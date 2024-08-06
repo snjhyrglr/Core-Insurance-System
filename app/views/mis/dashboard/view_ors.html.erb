@@ -24,10 +24,6 @@
     <% end %>
 
   </div>
-
-  <div class="">
-    <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
-  </div>
 </div>
 
 <% unless @type == "ne" %>
@@ -191,4 +187,6 @@
   </table>
 <% end %>
 
-
+  <div class="mb-3">
+    <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
+  </div>
