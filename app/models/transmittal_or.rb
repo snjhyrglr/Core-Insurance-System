@@ -26,6 +26,6 @@ class TransmittalOr < ApplicationRecord
 
   private
   def set_or_number
-    self.receipt_number = self.transmittable.official_receipt
+    self.receipt_number = self.transmittable.official_receipt if self.transmittal.mis?
   end
 end

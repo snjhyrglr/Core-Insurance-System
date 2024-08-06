@@ -3,7 +3,7 @@ class TransmittalsController < ApplicationController
 
   # GET /transmittals
   def index
-    Rails.logger.debug "Params: #{params[:q].inspect}"
+    # Rails.logger.debug "Params: #{params[:q].inspect}"
     @q = Transmittal.ransack(params[:q])
     @transmittals = @q.result.includes(:transmittal_ors)
 
@@ -19,6 +19,7 @@ class TransmittalsController < ApplicationController
       @transmittals = Transmittal.all
     end
 
+    # Added receipt_number to transmittal_ors to be able to search by OR number using ransack gem
     # if params[:search].present?
     #   if current_user.is_mis?
     #     group_remit = GroupRemit.find_by(official_receipt: params[:search])
@@ -31,9 +32,9 @@ class TransmittalsController < ApplicationController
     #   end
     # end
 
-    # if params[:date_from].present? && params[:date_to].present?
-    #   @transmittals = @transmittals.where(created_at: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
-    # end
+    if params[:date_from].present? && params[:date_to].present?
+      @transmittals = @transmittals.where(created_at: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
+    end
 
     @pagy, @transmittals = pagy(@transmittals, items: 20)
   end
