@@ -24,6 +24,11 @@
     <% end %>
 
   </div>
+
+  <%= render '/accounting/shared/date_filter', url: mis_view_ors_path, req_type: nil do %>
+    <%= hidden_field_tag :t, params[:t] %>
+    <%= hidden_field_tag :e, params[:e] %>
+  <% end %>
 </div>
 
 <% unless @type == "ne" %>

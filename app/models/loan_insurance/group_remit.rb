@@ -1,4 +1,5 @@
 class LoanInsurance::GroupRemit < GroupRemit
+  before_destroy :remove_unused_batches
   validates :type, inclusion: { in: ["LoanInsurance::GroupRemit"], message: "is not valid" }
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
@@ -111,5 +112,13 @@ batch_status: "terminated")
 
   def batches_with_incorrect_prem
     batches.where("premium != system_premium OR unused != system_unused")
+  end
+
+  def remove_unused_batches
+    batches.each do |batch|
+      if batch.unused_loan_id.present?
+        batch.remove_unused_loan
+      end
+    end
   end
 end

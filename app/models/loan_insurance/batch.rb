@@ -364,6 +364,11 @@ class LoanInsurance::Batch < Batch
     approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
   end
 
+  def remove_unused_loan
+    unused_Loan = LoanInsurance::Batch.find(self.unused_loan_id)
+    unused_Loan.update!(status: :recent, terminate_date: nil)
+  end
+
   private
 
   def skip_validation

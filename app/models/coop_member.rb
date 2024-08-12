@@ -28,7 +28,7 @@ class CoopMember < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     ["process_claims"]
   end
-  
+
   def to_s
     "#{full_name.titleize}"
   end
@@ -88,7 +88,7 @@ class CoopMember < ApplicationRecord
     dates = loan_batches.where.not(loan_insurance_batches: { status: [:terminated, :expired] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end).pluck(:effectivity_date)
     dates.max
   end
-  
+
   def get_ri_batches(ri_start, ri_end)
     loan_batches.where.not(loan_insurance_batches: { status: [:terminated, :expired] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end)
   end

@@ -11,12 +11,13 @@
 
 <div class="<%= flex_justify_align('between') %>">
   <%= search_form_for @q do |f| %>
+    <%= hidden_field_tag :e, current_user.id  %>
     <div class="input-group mb-3">
       <%= f.text_field :code_or_transmittal_ors_receipt_number_cont, placeholder: 'Search Code/OR #', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
       <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
         <%= bootstrap_icon "search" %>
       <% end %>
-      <%= link_to transmittals_path, class: "btn btn-outline-secondary" do %>
+      <%= link_to transmittals_path(e: current_user.id), class: "btn btn-outline-secondary" do %>
         <%= bootstrap_icon "arrow-counterclockwise" %>
       <% end %>
       <%= link_to new_transmittal_path, class: 'btn btn-primary' do %>
@@ -25,7 +26,9 @@
     </div>
   <% end %>
 
-  <%= render '/accounting/shared/date_filter', url: transmittals_path, req_type: nil %>
+  <%= render '/accounting/shared/date_filter', url: transmittals_path(e: params[:e]), req_type: nil do %>
+    <%= hidden_field_tag :e, current_user.id  %>
+  <% end %>
 </div>
 
 
