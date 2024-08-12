@@ -314,6 +314,7 @@ class LoanInsurance::Batch < Batch
   def compute_premium(encoded_premium, agreement)
     if encoded_premium.present? && encoded_premium != 0
       self.premium = encoded_premium
+      rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
       self.system_premium = agreement.with_markup? ?  (loan_amount / 1000 ) * (rate_with_markup * terms) : (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
     elsif agreement.with_markup?
       rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
