@@ -22,7 +22,7 @@ module CsvGenerator
   end
 
   def lppi_summary_csv(data, filename, unusable = false)
-    csv_data = lppi_report(data, unusable = false)
+    csv_data = lppi_report(data, unusable)
 
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
