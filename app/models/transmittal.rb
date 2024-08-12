@@ -31,7 +31,7 @@ class Transmittal < ApplicationRecord
     self.code = case self.transmittal_type
     when "mis"
       count = Transmittal.where(transmittal_type: :mis).count
-      "MIS-TRANMISTTAL-" + sprintf("%05d", count + 1)
+      "MISTR-" + sprintf("%05d", count + 1)
     else
       count = Transmittal.where(transmittal_type: :und).count
       "UND-TRANMISTTAL-" + sprintf("%05d", count + 1)
@@ -53,5 +53,13 @@ class Transmittal < ApplicationRecord
     else
       Treasury::CashierEntry::ORS + ProcessCoverage::PCS
     end
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    ["code"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["transmittal_ors"]
   end
 end

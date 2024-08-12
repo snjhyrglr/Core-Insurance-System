@@ -134,8 +134,7 @@ class BatchImportService
       }
 
       unless member.persisted?
-        create_denied_member(member, "Dependent denied: #{dependent_hash[:first_name]} #{dependent_hash[:middle_name]} #{dependent_hash[:last_name]} - Principal is not a cooperative member.", nil,
-true)
+        create_denied_member(member, "Dependent denied: #{dependent_hash[:first_name]} #{dependent_hash[:middle_name]} #{dependent_hash[:last_name]} - Principal is not a cooperative member.", nil, true)
         progress_counter += 1
         update_progress(total_members, progress_counter)
         next

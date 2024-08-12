@@ -18,10 +18,10 @@ class CoopMembersController < InheritedResources::Base
     @pagy_members, @filtered_members = pagy(f_members, items: 10)
   end
 
-  def new_ca 
+  def new_ca
     @cooperative = Cooperative.find(params[:s])
     @member = Member.new
-    
+
   end
 
   def new

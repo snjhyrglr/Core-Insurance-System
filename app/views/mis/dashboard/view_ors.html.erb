@@ -25,9 +25,10 @@
 
   </div>
 
-  <div class="">
-    <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
-  </div>
+  <%= render '/accounting/shared/date_filter', url: mis_view_ors_path, req_type: nil do %>
+    <%= hidden_field_tag :t, params[:t] %>
+    <%= hidden_field_tag :e, params[:e] %>
+  <% end %>
 </div>
 
 <% unless @type == "ne" %>
@@ -191,4 +192,6 @@
   </table>
 <% end %>
 
-
+  <div class="mb-3">
+    <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
+  </div>
