@@ -1,4 +1,5 @@
 class LoanInsurance::Batch < Batch
+  before_validation :check_expiry_date
   attr_accessor :encoded_premium
   attr_accessor :encoded_unused
 
@@ -438,5 +439,11 @@ class LoanInsurance::Batch < Batch
     # month_difference = ((today - effectivity_date) / 30).to_f.round
   end
 
-
+  def check_expiry_date
+    if expiry_date.present? && effectivity_date.present?
+      if expiry_date < effectivity_date
+        errors.add(:expiry_date, "should be greater than effectivity date")
+      end
+    end
+  end
 end
