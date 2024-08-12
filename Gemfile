@@ -159,4 +159,4 @@ gem 'spreadsheet'
 #gem for datatable
 gem 'ajax-datatables-rails'
 gem 'cancancan' # for authorization
-
+gem 'paper_trail' # for versioning and audit trail

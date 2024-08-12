@@ -1,4 +1,5 @@
 class AgreementsController < ApplicationController
+  before_action :set_paper_trail_whodunnit # paper_trail
   before_action :authenticate_user!
   # before_action :check_employee
   before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors ]
