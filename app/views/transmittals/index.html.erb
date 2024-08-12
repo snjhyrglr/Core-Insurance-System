@@ -1,5 +1,5 @@
 
-<div class="<%= flex_justify_align('between') %>">
+<div class="<%= flex_justify_align('between') %> mb-3">
   <div class="<%= flex_justify_align('between', 'center') %> gap-1">
     <%= link_to :back , class: "btn btn-sm btn-outline-secondary" do %>
       <%= bootstrap_icon "chevron-left" %>
@@ -7,14 +7,17 @@
 
       <%= content_tag :h1, "#{params[:e] ? 'My ' : ''}Transmittals", class: 'mb-0' %>
   </div>
+</div>
 
-  <%= form_with(url: transmittals_path, method: :get, authenticty_token: :false) do |f| %>
+<div class="<%= flex_justify_align('between') %>">
+  <%= search_form_for @q do |f| %>
+    <%= hidden_field_tag :e, current_user.id  %>
     <div class="input-group mb-3">
-      <%= f.text_field :search, placeholder: 'Search OR Number', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
+      <%= f.text_field :code_or_transmittal_ors_receipt_number_cont, placeholder: 'Search Code/OR #', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
       <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
         <%= bootstrap_icon "search" %>
       <% end %>
-      <%= link_to transmittals_path, class: "btn btn-outline-secondary" do %>
+      <%= link_to transmittals_path(e: current_user.id), class: "btn btn-outline-secondary" do %>
         <%= bootstrap_icon "arrow-counterclockwise" %>
       <% end %>
       <%= link_to new_transmittal_path, class: 'btn btn-primary' do %>
@@ -22,17 +25,21 @@
       <% end %>
     </div>
   <% end %>
+
+  <%= render '/accounting/shared/date_filter', url: transmittals_path(e: params[:e]), req_type: nil do %>
+    <%= hidden_field_tag :e, current_user.id  %>
+  <% end %>
 </div>
 
 
 <table class="<%= table_sm_hoverable %>">
   <thead>
     <tr>
-      <th>#</th>
       <th>Code</th>
+      <th class='text-center'>Date Transmitted</th>
+      <th class='text-center'>ORs/PCs Count</th>
       <th>Description</th>
-      <th>ORs/PCs Count</th>
-      <th>Type</th>
+      <th class='text-center'>Type</th>
       <th></th>
     </tr>
   </thead>
@@ -41,22 +48,24 @@
     <% unless @transmittals.empty? %>
       <% @transmittals.order(created_at: :asc).each do |transmittal| %>
         <tr>
-
-        <th scope="row"><%= transmittal.id %></th>
-        <td>
-          <%= transmittal.code %> <br>
-          <%= content_tag :small, transmittal.created_at.strftime('%m/%d/%Y'), class: "fst-italic" %>
-        </td>
-        <td><%= transmittal.description %></td>
-        <td><%= transmittal.transmittal_ors.count %></td>
-        <td><%= transmittal_type(transmittal.transmittal_type) %></td>
-    
           <td>
-            <%= link_to 'View', transmittal, class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_transmittal_path(transmittal), class: 'btn btn-secondary btn-sm' %>
-            <%= link_to "Delete", transmittal, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+            <%= transmittal.code %> <br>
           </td>
-
+          <td class='text-center'><%= content_tag :small, transmittal.created_at.strftime('%m/%d/%Y'), class: "fst-italic" %></td>
+          <td class='text-center'><%= transmittal.transmittal_ors.count %></td>
+          <td><%= transmittal.description %></td>
+          <td class='text-center'><%= transmittal_type(transmittal.transmittal_type) %></td>
+          <td class='text-center'>
+            <%= link_to transmittal, class: 'btn btn-outline-primary btn-sm', title: 'view' do %>  
+              <i class="bi bi-eye-fill"></i>
+            <% end %>
+            <%= link_to edit_transmittal_path(transmittal), class: 'btn btn-outline-primary btn-sm', title: 'edit' do %>
+              <i class="bi bi-pencil-square"></i>
+            <% end %>
+            <%= link_to transmittal, class: "btn btn-outline-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" }, title: 'delete' do %>
+              <i class="bi bi-trash-fill"></i>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     <% else %>

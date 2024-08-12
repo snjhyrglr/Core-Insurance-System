@@ -3,45 +3,40 @@ class TransmittalsController < ApplicationController
 
   # GET /transmittals
   def index
-    # @transmittals = case current_user
-    # when
-    #   Transmittal.where(transmittal_type: :mis)
-    # else
-    #   Transmittal.where(transmittal_type: :und)
-    # end
-    # @transmittals = Transmittal.all
+    # Rails.logger.debug "Params: #{params[:q].inspect}"
+    @q = Transmittal.ransack(params[:q])
+    @transmittals = @q.result.includes(:transmittal_ors)
 
     if current_user.is_mis?
-      type = :mis
       if params[:e].present?
-        @transmittals = Transmittal.where(transmittal_type: type, user: User.find(params[:e]))
+        @transmittals = @transmittals.where(transmittal_type: :mis, user: User.find(params[:e]))
       else
-        @transmittals = Transmittal.where(transmittal_type: type)
+        @transmittals = @transmittals.where(transmittal_type: :mis)
       end
     elsif current_user.is_und?
-      type = :und
-      @transmittals = Transmittal.where(transmittal_type: type)
+      @transmittals = @transmittals.where(transmittal_type: :und)
     else
       @transmittals = Transmittal.all
     end
 
-    if params[:search].present?
-      if current_user.is_mis?
-        group_remit = GroupRemit.find_by(official_receipt: params[:search])
-        payment = Payment.find_by(payable: group_remit)
-        # payment = Payment.includes(:group_remit).find_by(group_remit: { official_receipt: params[:search]})
-        cashier_entry = Treasury::CashierEntry.find_by(entriable: payment)
-        # @transmittals = Transmittal.includes(:transmittal_ors).where(transmittal_ors: { transmittable: cashier_entry}, transmittal_type: type)
-        @transmittals = @transmittals.includes(:transmittal_ors).where(transmittal_ors: { transmittable: cashier_entry})
-      else
-        process_coverage = ProcessCoverage.includes(:group_remit).find_by(group_remit: { official_receipt: params[:search]})
-        # @transmittals = Transmittal.includes(:transmittal_ors).where(transmittal_ors: { transmittable: process_coverage}, transmittal_type: type)
-        @transmittals = @transmittals.includes(:transmittal_ors).where(transmittal_ors: { transmittable: process_coverage})
-      end
+    # Added receipt_number to transmittal_ors to be able to search by OR number using ransack gem
+    # if params[:search].present?
+    #   if current_user.is_mis?
+    #     group_remit = GroupRemit.find_by(official_receipt: params[:search])
+    #     payment = Payment.find_by(payable: group_remit)
+    #     cashier_entry = Treasury::CashierEntry.find_by(entriable: payment)
+    #     @transmittals = @transmittals.includes(:transmittal_ors).where(transmittal_ors: { transmittable: cashier_entry})
+    #   else
+    #     process_coverage = ProcessCoverage.includes(:group_remit).find_by(group_remit: { official_receipt: params[:search]})
+    #     @transmittals = @transmittals.includes(:transmittal_ors).where(transmittal_ors: { transmittable: process_coverage})
+    #   end
+    # end
+
+    if params[:date_from].present? && params[:date_to].present?
+      @transmittals = @transmittals.where(created_at: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
     end
 
-
-    @pagy, @transmittals = pagy(@transmittals, items: 10)
+    @pagy, @transmittals = pagy(@transmittals, items: 20)
   end
 
   # GET /transmittals/1
@@ -51,9 +46,9 @@ class TransmittalsController < ApplicationController
 
   # GET /transmittals/new
   def new
-    # raise 'errors'
     @type = params[:b_ids].present? ? "mis" : nil
     @group_remit_ids = GroupRemit.where(id: params[:b_ids]).pluck(:id)
+
     if Rails.env.development?
       @transmittal = Transmittal.new(description: FFaker::Lorem.phrase)
     else
@@ -118,8 +113,6 @@ class TransmittalsController < ApplicationController
     # Only allow a list of trusted parameters through.
     def transmittal_params
       params.require(:transmittal).permit(:description, :transmittal_type, :group_remit_ids,
-        #transmittal_ors_attributes: [:id, :transmittal_id, :transmittable_id, :transmittable_type, :_destroy]
-        # transmittal_ors_attributes: [:global_owner]
         transmittal_ors_attributes: [:global_transmittable, :_destroy]
       )
     end
