@@ -1345,12 +1345,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_033904) do
     t.date "effectivity"
     t.date "expiry"
     t.integer "status"
-    t.integer "approved_count"
-    t.decimal "approved_total_coverage", precision: 20, scale: 4
-    t.decimal "approved_total_prem", precision: 20, scale: 4
-    t.integer "denied_count"
-    t.decimal "denied_total_coverage", precision: 20, scale: 4
-    t.decimal "denied_total_prem", precision: 20, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "und_route"
