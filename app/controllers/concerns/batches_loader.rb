@@ -41,7 +41,7 @@ module BatchesLoader
     end
 
     def paginate_batches
-      @pagy, @batches = pagy(@f_batches, items: 10)
+      @pagy, @batches = pagy(@f_batches.order(created_at: :desc), items: 10)
     end
   end
 
