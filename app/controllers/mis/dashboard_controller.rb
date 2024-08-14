@@ -14,9 +14,9 @@ class Mis::DashboardController < ApplicationController
             when 'enc'
               GroupRemit.where(mis_entry: true).order(created_at: :desc)
             when 'nt'
-              GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true)
+              GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true).where(mis_user: params[:e].present? ? current_user.id : nil)
             when 'ne'
-              Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+              Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt)).where(employee: params[:e].present? ? current_user.userable : nil)
            end
 
     if params[:search].present?
