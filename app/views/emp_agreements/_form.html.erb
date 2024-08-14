@@ -14,7 +14,7 @@
     </div>
     <div class="row">
       <div class="col-6">
-        <%= f.association :agreement, input_html: { data: { controller: "ts--select" }}, label_method: :coop_name, order: :coop_name, disabled: val %>
+        <%= f.association :agreement, collection: EmpAgreement::AGREEMENTS, input_html: { data: { controller: "ts--select" }}, label_method: :coop_name, order: :coop_name, disabled: val %>
         <% if val == true %>
           <%= f.association :agreement, label_method: :coop_name, order: :coop_name, as: :hidden %>
           <%= f.input :old_emp_agreement, input_html: { value: @old_emp_agreement.id }, as: :hidden %>

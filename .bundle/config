@@ -1,2 +1,2 @@
 ---
-BUNDLE_BUILD__MYSQL2: "--with-ldflags=-L/opt/homebrew/Cellar/zstd/1.5.5/lib"
+BUNDLE_BUILD__MYSQL2: "--with-opt-dir=/opt/homebrew/opt/openssl@3 --with-mysql-dir=/opt/homebrew/opt/mysql --with-mysql-config=/opt/homebrew/opt/mysql/bin/mysql_config"

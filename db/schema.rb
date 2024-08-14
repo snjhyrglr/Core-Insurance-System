@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_12_073110) do
   create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -1355,12 +1355,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
     t.date "effectivity"
     t.date "expiry"
     t.integer "status"
-    t.integer "approved_count"
-    t.decimal "approved_total_coverage", precision: 20, scale: 4
-    t.decimal "approved_total_prem", precision: 20, scale: 4
-    t.integer "denied_count"
-    t.decimal "denied_total_coverage", precision: 20, scale: 4
-    t.decimal "denied_total_prem", precision: 20, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "und_route"
@@ -1554,6 +1548,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
     t.string "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "branch_id"
+    t.index ["branch_id"], name: "index_teams_on_branch_id"
   end
 
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1562,6 +1558,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
     t.bigint "transmittable_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "receipt_number"
     t.index ["transmittable_type", "transmittable_id"], name: "index_transmittal_ors_on_transmittable"
     t.index ["transmittal_id"], name: "index_transmittal_ors_on_transmittal_id"
   end
@@ -1646,6 +1643,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
     t.boolean "insurance", default: false
     t.boolean "discounted", default: false
     t.text "particulars"
+    t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -1726,6 +1724,16 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "versions", charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
+    t.string "item_type", limit: 191, null: false
+    t.bigint "item_id", null: false
+    t.string "event", null: false
+    t.string "whodunnit"
+    t.text "object", size: :long
+    t.datetime "created_at"
+    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
+  end
+
   create_table "voucher_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "requestable_type", null: false
     t.bigint "requestable_id", null: false
@@ -1786,6 +1794,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
   add_foreign_key "dependent_health_decs", "batch_dependents"
   add_foreign_key "dependent_remarks", "batch_dependents"
   add_foreign_key "emp_approvers", "employees", column: "approver_id"
+  add_foreign_key "employees", "branches"
   add_foreign_key "employees", "departments"
   add_foreign_key "general_ledgers", "treasury_accounts", column: "account_id"
   add_foreign_key "general_ledgers", "treasury_sub_accounts", column: "sub_account_id"
@@ -1820,6 +1829,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_06_064314) do
   add_foreign_key "read_messages", "claim_remarks"
   add_foreign_key "read_messages", "users"
   add_foreign_key "sip_pbs", "plan_units"
+  add_foreign_key "teams", "branches"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"

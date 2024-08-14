@@ -238,9 +238,13 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def remove_unused
     batch = LoanInsurance::Batch.find(params[:id])
-    @unused_Loan = LoanInsurance::Batch.find(batch.unused_loan_id)
+    # @unused_Loan = LoanInsurance::Batch.find(batch.unused_loan_id)
 
-    @unused_Loan.update!(status: :recent, terminate_date: nil)
+    # @unused_Loan.update!(status: :recent, terminate_date: nil)
+    # batch.update!(unused_loan_id: nil, excess: 0)
+    # loan_rate = LoanInsurance::Rate.find(batch.loan_insurance_rate_id)
+    # batch.calculate_values(batch.group_remit.agreement, loan_rate)
+    batch.remove_unused_loan
     batch.update!(unused_loan_id: nil, excess: 0)
     loan_rate = LoanInsurance::Rate.find(batch.loan_insurance_rate_id)
     batch.calculate_values(batch.group_remit.agreement, loan_rate)

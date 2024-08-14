@@ -1,4 +1,5 @@
 class LoanInsurance::GroupRemit < GroupRemit
+  before_destroy :remove_unused_batches
   validates :type, inclusion: { in: ["LoanInsurance::GroupRemit"], message: "is not valid" }
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
@@ -20,10 +21,15 @@ batch_status: "terminated")
   end
 
   def set_total_premiums_and_fees
-    self.gross_premium = approved_premium_due
-    self.coop_commission = approved_coop_commissions
-    self.agent_commission = approved_agent_commissions
-    self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
+    # self.gross_premium = approved_premium_due
+    # self.coop_commission = approved_coop_commissions
+    # self.agent_commission = approved_agent_commissions
+    # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
+
+    self.gross_premium = commisionable_premium
+    self.coop_commission = total_coop_commissions
+    self.agent_commission = total_agent_commissions
+    self.net_premium = computed_net_premium
 
     unless self.type == "BatchRemit"
 
@@ -34,7 +40,6 @@ batch_status: "terminated")
           self.update_batch_coverages
 
           # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
-          binding.pry
           if denied_premiums > 0
             self.refund_amount = denied_premiums
             # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
@@ -107,5 +112,13 @@ batch_status: "terminated")
 
   def batches_with_incorrect_prem
     batches.where("premium != system_premium OR unused != system_unused")
+  end
+
+  def remove_unused_batches
+    batches.each do |batch|
+      if batch.unused_loan_id.present?
+        batch.remove_unused_loan
+      end
+    end
   end
 end

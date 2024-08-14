@@ -132,10 +132,12 @@ Rails.application.routes.draw do
     get :coop, on: :collection
     get :treasury, on: :collection
     get :accounting, on: :collection
+    get :coso, on: :collection
     get :admin, on: :collection
+    get :admin_marketing, on: :collection
   end
-  
-  resources :analytics do 
+
+  resources :analytics do
     get :claims, on: :collection
   end
 
@@ -152,6 +154,7 @@ Rails.application.routes.draw do
     get :show_details, on: :member
     post :update_ors, on: :member
     get :selected, on: :member
+    get :modal_list, on: :collection
   end
 
   # resources :agreement_benefits
@@ -472,6 +475,7 @@ Rails.application.routes.draw do
     get "dashboard", to: "dashboard#index"
     get "cooperatives", to: "cooperatives#index"
     get "view_ors", to: "dashboard#view_ors"
+    get "user_ors", to: "dashboard#user_ors"
 
     resources :members, only: [:index, :show]
   end
