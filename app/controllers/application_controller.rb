@@ -2,7 +2,7 @@ class ApplicationController < ActionController::Base
   include Pagy::Backend
 
   add_flash_types :warning
-  before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!
+  before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!, :set_agreement_team
 
   def root
     if current_user.admin?
@@ -75,6 +75,12 @@ class ApplicationController < ActionController::Base
       end
       # raise "error"
     end
+  end
+
+  def set_agreement_team 
+    # @agreement = Agreement.join
+    # @agreements = Agreement.joins(emp_agreement: { team: :team_users })
+    #                   .where(employee_team: { employee_id: current_user.id })
   end
 
   def set_current_date
