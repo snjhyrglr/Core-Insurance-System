@@ -137,6 +137,7 @@ class DashboardsController < ApplicationController
 
   def mis
     @encoded = GroupRemit.where(mis_entry: true, mis_user: current_user.id)
+    @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
     @transmitted = TransmittalOr.joins(:transmittal).where(transmittal: { user: current_user })
     @with_ors = GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true, mis_user: current_user.id)
@@ -172,7 +173,7 @@ class DashboardsController < ApplicationController
 
     #CLAIMS
     @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee" unless @claims_user_authority_level.nil?
-    
+
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @process_claims = Claims::ProcessClaim.all
     @claim_reinsurances = Claims::ClaimReinsurance.all
@@ -184,7 +185,7 @@ class DashboardsController < ApplicationController
 
     @agreements = Agreement.all
     @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
-    @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%") 
+    @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
 
     @total_gross_premium = @process_coverages.to_a.sum { |pc| pc.group_remit.gross_premium }
     @total_approved_gross_premium = @approved_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
@@ -201,7 +202,7 @@ class DashboardsController < ApplicationController
     @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
 
     @team = current_user.userable.team
-    
+
     render :index
   end
 

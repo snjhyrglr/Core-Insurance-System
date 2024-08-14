@@ -35,7 +35,7 @@
   <%= form_tag new_transmittal_path(b_ids: []), method: :get, data: { turbo_frame: "modal" } do %>
     <% if @type == "nt" %>
       <div class="float-end">
-        <%= submit_tag 'Transmit selected', name: 'transmit', onclick: "return confirm('Are you sure?')", class: "btn btn-primary mb-2" %>
+        <%= submit_tag 'Transmit selected', name: 'transmit', class: "btn btn-primary mb-2" %>
       </div>
     <% end %>
     <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">

@@ -1,11 +1,16 @@
 
 <div class="<%= flex_justify_align('between','center') %> gap-3 mb-3">   
-  <%= content_tag :h4, "Members", class: 'text-primary mb-0' %>
+  <div class="d-flex gap-1">
+    <%= link_to authenticated_root_path , class: "btn btn-sm btn-outline-secondary" do %>
+      <%= bootstrap_icon "chevron-left" %>
+    <% end %>
+    <%= content_tag :h4, "Members", class: 'text-primary mb-0' %>
+  </div>
 
   <div class="d-flex gap-1">
     <%= search_form_for @q, url: mis_members_path do |f| %>
       <div class="d-flex gap-1">
-        <%= f.text_field :first_name_or_middle_name_or_last_name_cont, class: 'form-control filter_field', placeholder: "Member's name" %>
+        <%= f.text_field :coop_members_full_name_cont, class: 'form-control filter_field', placeholder: "Ex. Dela Cruz, Juan P" %>
         <%= button_tag(type: 'submit', class: "#{small_btn('warning text-dark')} filter_btn", value: 'members', style: 'width: 40px') do %>
           <i class='bi bi-search'></i>
         <% end %>

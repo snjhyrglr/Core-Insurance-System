@@ -5,7 +5,7 @@ class TransmittalsController < ApplicationController
   def index
     # Rails.logger.debug "Params: #{params[:q].inspect}"
     @q = Transmittal.ransack(params[:q])
-    @transmittals = @q.result.includes(:transmittal_ors)
+    @transmittals = @q.result.includes(:transmittal_ors).distinct
 
     if current_user.is_mis?
       if params[:e].present?
@@ -47,7 +47,8 @@ class TransmittalsController < ApplicationController
   # GET /transmittals/new
   def new
     @type = params[:b_ids].present? ? "mis" : nil
-    @group_remit_ids = GroupRemit.where(id: params[:b_ids]).pluck(:id)
+    @group_remits = GroupRemit.where(id: params[:b_ids])
+    @group_remit_ids = @group_remits.pluck(:id)
 
     if Rails.env.development?
       @transmittal = Transmittal.new(description: FFaker::Lorem.phrase)
