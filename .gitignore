@@ -18,4 +18,5 @@ log/development.log
 /config/.DS_Store
 .vscode/*
 config/database.yml
+config/secrets.yml
 ```
