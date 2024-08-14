@@ -192,8 +192,12 @@ class LppiImportService
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
-      new_batch.save!
-      increment_added_members_counter
+      begin
+        new_batch.save!
+        increment_added_members_counter
+      rescue ActiveRecord::RecordInvalid => e
+        create_denied_member(member, e.message)
+      end
     end
   end
 

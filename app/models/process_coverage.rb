@@ -63,12 +63,12 @@ class ProcessCoverage < ApplicationRecord
 
   def set_default_attributes
     self.status = :for_process
-    self.approved_count = 0
-    self.approved_total_coverage = 0
-    self.approved_total_prem = 0
-    self.denied_count = 0
-    self.denied_total_coverage = 0
-    self.denied_total_prem = 0
+    # self.approved_count = 0
+    # self.approved_total_coverage = 0
+    # self.approved_total_prem = 0
+    # self.denied_count = 0
+    # self.denied_total_coverage = 0
+    # self.denied_total_prem = 0
 
     # self.set_batches_for_review
   end
@@ -252,7 +252,7 @@ class ProcessCoverage < ApplicationRecord
   def get_lppi_expiry
     self.group_remit.batches.order(expiry_date: :asc).pluck(:expiry_date).last
   end
-  
+
 
   def self.index_cov_list(approver_id, status, date_range)
     # joins(group_remit: { agreement: { emp_agreements: {employee: :emp_approver} } }).where( emp_approver: { approver_id: approver_id }, emp_agreements: { active: true}).where(status: status, created_at: date_range)
@@ -263,7 +263,7 @@ class ProcessCoverage < ApplicationRecord
   def self.cov_list_analyst(user, status=nil, type=nil)
     case type
     when nil
-      where(processor: nil, status: status, team: user.team) 
+      where(processor: nil, status: status, team: user.team)
       # where(team: user.team, status: status)
     when "process"
       # where(processor: user, status: ["approved", "denied"])
@@ -308,7 +308,7 @@ class ProcessCoverage < ApplicationRecord
   #   end
   # end
 
-  
+
   def self.to_csv
     attributes = %w{id cooperative plan marketing gross_premium coop_service_fee agent_commission net_premium region processor}
 

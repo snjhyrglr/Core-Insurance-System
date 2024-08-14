@@ -1,4 +1,5 @@
 class LoanInsurance::Batch < Batch
+  before_validation :check_expiry_date
   attr_accessor :encoded_premium
   attr_accessor :encoded_unused
 
@@ -314,8 +315,12 @@ class LoanInsurance::Batch < Batch
   def compute_premium(encoded_premium, agreement)
     if encoded_premium.present? && encoded_premium != 0
       self.premium = encoded_premium
-      rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
-      self.system_premium = agreement.with_markup? ?  (loan_amount / 1000 ) * (rate_with_markup * terms) : (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
+      if agreement.with_markup?
+        rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+        self.system_premium = (loan_amount / 1000 ) * (rate_with_markup * terms)
+      else
+        self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
+      end
     elsif agreement.with_markup?
       rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
       self.premium = (loan_amount / 1000 ) * (rate_with_markup * terms) # use encoded premium by MIS if present
@@ -438,5 +443,11 @@ class LoanInsurance::Batch < Batch
     # month_difference = ((today - effectivity_date) / 30).to_f.round
   end
 
-
+  def check_expiry_date
+    if expiry_date.present? && effectivity_date.present?
+      if expiry_date < effectivity_date
+        errors.add(:expiry_date, "should be greater than effectivity date")
+      end
+    end
+  end
 end

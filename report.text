@@ -1,0 +1,265 @@
+
+[1m[35m== Brakeman Report ==
+[0m
+[32mApplication Path[0m: /Users/1cisp-it-rong/workspace/cis_life_main
+[32mRails Version[0m: 7.0.8
+[32mBrakeman Version[0m: 6.1.2
+[32mScan Date[0m: 2024-08-13 08:43:42 +0800
+[32mDuration[0m: 13.086925 seconds
+[32mChecks Run[0m: BasicAuth, BasicAuthTimingAttack, CSRFTokenForgeryCVE, ContentTag, CookieSerialization, CreateWith, CrossSiteScripting, DefaultRoutes, Deserialize, DetailedExceptions, DigestDoS, DynamicFinders, EOLRails, EOLRuby, EscapeFunction, Evaluation, Execute, FileAccess, FileDisclosure, FilterSkipping, ForgerySetting, HeaderDoS, I18nXSS, JRubyXML, JSONEncoding, JSONEntityEscape, JSONParsing, LinkTo, LinkToHref, MailTo, MassAssignment, MimeTypeDoS, ModelAttrAccessible, ModelAttributes, ModelSerialize, NestedAttributes, NestedAttributesBypass, NumberToCurrency, PageCachingCVE, Pathname, PermitAttributes, QuoteTableName, Ransack, Redirect, RegexDoS, Render, RenderDoS, RenderInline, ResponseSplitting, RouteDoS, SQL, SQLCVEs, SSLVerify, SafeBufferManipulation, SanitizeConfigCve, SanitizeMethods, SelectTag, SelectVulnerability, Send, SendFile, SessionManipulation, SessionSettings, SimpleFormat, SingleQuotes, SkipBeforeFilter, SprocketsPathTraversal, StripTags, SymbolDoSCVE, TemplateInjection, TranslateBug, UnsafeReflection, UnsafeReflectionMethods, ValidationRegex, VerbConfusion, WeakRSAKey, WithoutProtection, XMLDoS, YAMLParsing
+
+[1m[35m== Overview ==
+[0m
+[32mControllers[0m: 137
+[32mModels[0m: 131
+[32mTemplates[0m: 947
+[32mErrors[0m: 0
+[32mSecurity Warnings[0m: 30
+
+[1m[35m== Warning Types ==
+[0m
+[32mDynamic Render Path[0m: 26
+[32mMass Assignment[0m: 3
+[32mSession Setting[0m: 1
+
+[1m[35m== Warnings ==
+[0m
+[32mConfidence[0m: [31mHigh[0m
+[32mCategory[0m: Mass Assignment
+[32mCheck[0m: PermitAttributes
+[32mMessage[0m: Potentially dangerous key allowed for mass assignment
+[32mCode[0m: params.require(:accounting_account_beginning_balance).permit([33m:account_id[0m, :balance, :year)
+[32mFile[0m: app/controllers/accounting/account_beginning_balances_controller.rb
+[32mLine[0m: 56
+
+[32mConfidence[0m: [31mHigh[0m
+[32mCategory[0m: Mass Assignment
+[32mCheck[0m: PermitAttributes
+[32mMessage[0m: Potentially dangerous key allowed for mass assignment
+[32mCode[0m: params.require(:general_ledger).permit(:description, [33m:account_id[0m, :sub_account_id, :amount, :ledger_type)
+[32mFile[0m: app/controllers/general_ledgers_controller.rb
+[32mLine[0m: 138
+
+[32mConfidence[0m: [31mHigh[0m
+[32mCategory[0m: Mass Assignment
+[32mCheck[0m: PermitAttributes
+[32mMessage[0m: Potentially dangerous key allowed for mass assignment
+[32mCode[0m: params.require(:treasury_payment).permit(:payment_type, :check_no, [33m:account_id[0m, :amount, :cashier_entry_id)
+[32mFile[0m: app/controllers/treasury/payments_controller.rb
+[32mLine[0m: 56
+
+[32mConfidence[0m: [31mHigh[0m
+[32mCategory[0m: Session Setting
+[32mCheck[0m: SessionSettings
+[32mMessage[0m: Session secret should not be included in version control
+[32mFile[0m: config/secrets.yml
+[32mLine[0m: 3
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Accounting::AccountBeginningBalance.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/accounting/account_beginning_balances/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Accounting::Check.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/accounting/checks/show.html.erb
+[32mLine[0m: 46
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Accounting::DebitAdvice.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/accounting/debit_advices/show.html.erb
+[32mLine[0m: 9
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Accounting::Journal.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/accounting/journals/show.html.erb
+[32mLine[0m: 19
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => (((Accounting::Check or Accounting::Journal) or Accounting::DebitAdvice) or Accounting::VoucherRequest).find([33mparams[:check_id][0m).remarks.order(:created_at => :desc), {})
+[32mFile[0m: app/views/accounting/remarks/index.html.erb
+[32mLine[0m: 14
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Actuarial::ReserveBatch.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/actuarial/reserve_batches/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Actuarial::Reserve.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/actuarial/reserves/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => @batch.batch_beneficiaries.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/batch_beneficiaries/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => @batch.batch_dependents.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/batch_dependents/show.html.erb
+[32mLine[0m: 6
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::Cause.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/causes/show.html.erb
+[32mLine[0m: 1
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::CfAccount.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/cf_accounts/show.html.erb
+[32mLine[0m: 4
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::CfAvailment.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/cf_availments/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::CfReplenish.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/cf_replenishes/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::ClaimDocument.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/claim_documents/show.html.erb
+[32mLine[0m: 3
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::ClaimPayment.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/claim_payments/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::ClaimRequestForPayment.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/claim_request_for_payments/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Claims::ClaimType.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/claims/claim_types/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => LoanInsurance::Detail.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/loan_insurance/details/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => LoanInsurance::Loan.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/loan_insurance/loans/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => LoanInsurance::Rate.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/loan_insurance/rates/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => LoanInsurance::Retention.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/loan_insurance/retentions/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Payment.find(params[:payment_id]).remarks.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/payments/remarks/show.html.erb
+[32mLine[0m: 8
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Treasury::Account.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/treasury/accounts/show.html.erb
+[32mLine[0m: 9
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Treasury::PaymentType.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/treasury/payment_types/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Treasury::Payment.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/treasury/payments/show.html.erb
+[32mLine[0m: 2
+
+[32mConfidence[0m: [38mWeak[0m
+[32mCategory[0m: Dynamic Render Path
+[32mCheck[0m: Render
+[32mMessage[0m: Render path contains parameter value
+[32mCode[0m: render(action => Treasury::SubAccount.find([33mparams[:id][0m), {})
+[32mFile[0m: app/views/treasury/sub_accounts/show.html.erb
+[32mLine[0m: 9
+
