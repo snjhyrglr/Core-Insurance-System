@@ -5,7 +5,7 @@ class Claims::ProcessClaim < ApplicationRecord
   validates_presence_of :cooperative_id, :agreement_id, :entry_type, :date_incident
 
   def to_s
-    coop_member.full_name.titleize
+    insurable.full_name.titleize
   end
 
   scope :grouped_benefits_sum, -> {
@@ -123,7 +123,7 @@ class Claims::ProcessClaim < ApplicationRecord
   def get_age
     unless self.date_incident.nil?
       today = self.date_incident
-      birthdate = self.coop_member.birthdate
+      birthdate = self.insurable.birthdate
       age = today.year - birthdate.year
 
       # Adjust age if the user's birthday hasn't occurred yet this year

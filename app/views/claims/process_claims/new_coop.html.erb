@@ -1,3 +1,13 @@
-<div class="col-md-6" style="margin: auto">
-  <%= render "form_coop", url: create_coop_claims_process_claims_path(v: @process_claim, cm: @coop_member, lb: @loan_batch.present? ? @loan_batch.id : '') %>
-</div>
+<%# <div class="col-md-6" style="margin: auto"> %>
+<%#= render "layouts/modal/remote_modal_lg", title: "Claims" do %>
+<%# end %>
+
+<%= turbo_frame_tag "modal-xl" do %>
+  <div class="modal-header">
+    <h4 class="modal-title" id="newItemRemoteModalLabel">Member Details</h4>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body remote_modal_body" id="remote_modal_body">
+    <%= render "form_coop", url: create_coop_claims_process_claims_path(v: @process_claim, cm: @coop_member, lb: @loan_batch.present? ? @loan_batch.id : '') %>
+  </div>
+<% end %>
