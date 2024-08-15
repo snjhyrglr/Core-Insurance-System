@@ -25,6 +25,8 @@
             <% end %>
           <% else %>
             <% case current_user.userable.department_id %>
+              <% when 28 %>
+                <%= link_to "Agreement", agreements_path, class: "dropdown-item" %>
               <% when 11 %>
                 <%= render 'layouts/partials/accounting_nav' %>
               <% when 26 %>
