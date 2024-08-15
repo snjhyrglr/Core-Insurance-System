@@ -20,6 +20,7 @@ class DashboardsController < ApplicationController
         # end
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
         @process_claims = Claims::ProcessClaim.all
+        
         @claim_reinsurances = Claims::ClaimReinsurance.all
         @claims_fund = Claims::CfAccount.all
         @cf_availments = Claims::CfAvailment.all

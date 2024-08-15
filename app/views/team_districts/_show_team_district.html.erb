@@ -1,0 +1,23 @@
+<div class="card">
+    <h5 class="card-header">Team District</h5>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Cooperative</th>
+                    <th scope="col">Branch</th>
+                    <th scope="col"><%= link_to 'Add', new_team_district_path(p: @team), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } %></th>
+                </tr>
+            </thead>
+            <tbody>
+                <% @team.team_districts.each do |td| %>
+                <tr>
+                    <td><%= td.cooperative %></td>
+                    <td><%= td.coop_branch %></td>
+                    <td><%= link_to "Delete", td, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %></td>
+                </tr>
+                <% end %>
+            </tbody>
+        </table>
+    </div>
+</div>
