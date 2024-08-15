@@ -2,6 +2,8 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
+ 
+  resources :team_districts
   resources :banks
   resources :branches
   resources :employee_teams

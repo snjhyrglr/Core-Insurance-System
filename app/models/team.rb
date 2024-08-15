@@ -3,6 +3,7 @@ class Team < ApplicationRecord
   has_many :employees, through: :employee_teams
   has_many :emp_agreements
   has_many :agreements, through: :emp_agreements
+  has_many :team_districts, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
   has_many :process_coverages
   belongs_to :branch

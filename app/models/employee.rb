@@ -2,7 +2,7 @@ class Employee < ApplicationRecord
   mount_uploader :report, ReportUploader
 
   belongs_to :department
-  belongs_to :branch
+  # belongs_to :branch
 
   has_one :employee_team
   has_one :team, through: :employee_team
@@ -16,7 +16,7 @@ class Employee < ApplicationRecord
   has_many :processor_pcs, class_name: "ProcessCoverage", foreign_key: 'processor_id'
   has_many :approver_pcs, class_name: "ProcessCoverage", foreign_key: 'approver_id'
 
-  validates_presence_of :last_name, :first_name, :branch_id, :department_id, :designation
+  validates_presence_of :last_name, :first_name, :department_id, :designation
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
 
   accepts_nested_attributes_for :user

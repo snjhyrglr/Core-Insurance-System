@@ -1,8 +1,8 @@
-<div class="mb-1">
+<%# <div class="mb-1"> %>
   <%#= link_to show_insurance_coop_member_path(@coop_member), class: small_btn('secondary') do %>
     <%# <i class="bi bi-chevron-left"></i> %>
     <%# end %>
-  </div>
+  <%# </div> %>
   <%= simple_form_for(@process_claim, url: url) do |f| %>
     <%# <div class="row"> %>
     <%# <div class="col-md-6"> %>
@@ -13,15 +13,15 @@
           <dt class="col-sm-4">Insurance:</dt>
           <dd class="col-sm-8"><%= @process_claim.agreement.plan %></dd>
           <dt class="col-sm-4">Name:</dt>
-          <dd class="col-sm-8 text-primary"><%= @process_claim.coop_member.get_fullname %></dd>
+          <dd class="col-sm-8 text-primary"><%= @process_claim.insurable.get_fullname %></dd>
           <dt class="col-sm-4">Birthdate</dt>
-          <dd class="col-sm-8"> <%= to_shortdate(@process_claim.coop_member.member.birth_date) %></dd>
+          <dd class="col-sm-8"> <%= to_shortdate(@process_claim.insurable.member.birth_date) %></dd>
           <dt class="col-sm-4">Branch:</dt>
-          <dd class="col-sm-8"><%= @process_claim.coop_member.coop_branch %></dd>
+          <dd class="col-sm-8"><%= @process_claim.insurable.coop_branch %></dd>
           <dt class="col-sm-4">Mobile number:</dt>
-          <dd class="col-sm-8"><%= @process_claim.coop_member.member.mobile_number %></dd>
+          <dd class="col-sm-8"><%= @process_claim.insurable.member.mobile_number %></dd>
           <dt class="col-sm-4">Email:</dt>
-          <dd class="col-sm-8"><%= @process_claim.coop_member.member.email %> </dd>
+          <dd class="col-sm-8"><%= @process_claim.insurable.member.email %> </dd>
         </dl>
         <% if @loan_batch.present? %>
           <dl class="row">
@@ -50,9 +50,9 @@
             <% benefit_names = @process_claim.agreement_benefit.product_benefits.joins(:benefit).pluck('LOWER(benefits.name)') %>
           <% end %>
           <%= f.association :claim_type, 
-                          collection: Claims::ClaimTypeAgreement.where(agreement_id: @process_claim.agreement_id),
-                          label_method: :claim_type,  
-                          value_method: :claim_type_id,
+                          # collection: Claims::ClaimTypeAgreement.where(agreement_id: @process_claim.agreement_id),
+                          # label_method: :claim_type,  
+                          # value_method: :claim_type_id,
                           error: "*Required", wrapper_html: {class: "col-6"} %>
         </div>
       </div>
@@ -65,7 +65,8 @@
         <%= f.hidden_field :agreement_id %>
         <%= f.hidden_field :cooperative_id %>
         <%= f.hidden_field :agreement_benefit_id %>
-        <%= f.hidden_field :coop_member_id %>
+        <%= f.hidden_field :insurable_type %>
+        <%= f.hidden_field :insurable_id %>
         <%= render 'claimant', f: f %>
       </div>
       <div class="card-footer text-center">

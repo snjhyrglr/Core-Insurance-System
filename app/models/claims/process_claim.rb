@@ -5,7 +5,7 @@ class Claims::ProcessClaim < ApplicationRecord
   validates_presence_of :cooperative_id, :agreement_id, :entry_type, :date_incident
 
   def to_s
-    coop_member.full_name.titleize
+    insurable.full_name.titleize
   end
 
   scope :grouped_benefits_sum, -> {

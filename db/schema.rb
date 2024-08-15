@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_12_073110) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_14_073700) do
   create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -1543,6 +1543,17 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_12_073110) do
     t.index ["agreement_id"], name: "index_special_arrangements_on_agreement_id"
   end
 
+  create_table "team_districts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "team_id", null: false
+    t.bigint "cooperative_id", null: false
+    t.bigint "coop_branch_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["coop_branch_id"], name: "index_team_districts_on_coop_branch_id"
+    t.index ["cooperative_id"], name: "index_team_districts_on_cooperative_id"
+    t.index ["team_id"], name: "index_team_districts_on_team_id"
+  end
+
   create_table "teams", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.string "description"
@@ -1794,7 +1805,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_12_073110) do
   add_foreign_key "dependent_health_decs", "batch_dependents"
   add_foreign_key "dependent_remarks", "batch_dependents"
   add_foreign_key "emp_approvers", "employees", column: "approver_id"
-  add_foreign_key "employees", "branches"
   add_foreign_key "employees", "departments"
   add_foreign_key "general_ledgers", "treasury_accounts", column: "account_id"
   add_foreign_key "general_ledgers", "treasury_sub_accounts", column: "sub_account_id"
@@ -1829,6 +1839,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_12_073110) do
   add_foreign_key "read_messages", "claim_remarks"
   add_foreign_key "read_messages", "users"
   add_foreign_key "sip_pbs", "plan_units"
+  add_foreign_key "team_districts", "coop_branches"
+  add_foreign_key "team_districts", "cooperatives"
+  add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
