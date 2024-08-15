@@ -35,12 +35,12 @@
             </tbody>
           </table>
         </div>
-        <% if team.employees.present? %>
-          <div class="card-footer">
+        <div class="card-footer">
+          <% if team.employees.present? %>
             <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %></h5>
-            <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
-          </div>
-        <% end %>
+          <% end %>
+        <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
+        </div>
       </div>
     </div>
     <div class="col-6">
