@@ -2,7 +2,7 @@ class Employee < ApplicationRecord
   mount_uploader :report, ReportUploader
 
   belongs_to :department
-  # belongs_to :branch
+  belongs_to :branch
 
   has_one :employee_team
   has_one :team, through: :employee_team
