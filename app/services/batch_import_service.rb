@@ -340,12 +340,12 @@ class BatchImportService
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     new_batch = Batch.new(coop_member_id: coop_member.id)
     b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:rank])
-
+    
     Batch.process_batch(
       new_batch,
       @group_remit,
       b_rank,
-      mis_user? ? batch_hash[:premium] : nil
+      mis_user? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) ? batch_hash[:premium] : nil
     )
 
     if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age
