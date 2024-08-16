@@ -113,7 +113,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @coop_member = CoopMember.find(params[:cm])
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
-
+    @process_claim.date_file
 
     if Rails.env.development?
       set_dummy_value
@@ -144,7 +144,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.status = :pending
     @rel_css = process_claim_params[:relationship].empty? ? "is-invalid" : "is-valid"
     @coop_member = @process_claim.insurable
-
+    @process_claim.date_file = Date.today 
 
     unless process_claim_params[:date_incident].empty?
       @process_claim.age = @process_claim.get_age.to_i
@@ -177,6 +177,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.agreement_benefit_id = nil if @agreement.plan.acronym == "LPPI"
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
     @process_claim.age = @process_claim.get_age.to_i
+    @process_claim.date_file = Date.today 
     # raise "errors"
 
     respond_to do |format|

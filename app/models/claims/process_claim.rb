@@ -168,6 +168,10 @@ class Claims::ProcessClaim < ApplicationRecord
     end
   end
 
+  def get_insurance_batches
+    # batches = Batch.
+  end
+
   belongs_to :insurable, polymorphic: true
   # belongs_to :coop_member
   belongs_to :cooperative
