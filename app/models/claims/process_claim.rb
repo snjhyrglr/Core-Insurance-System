@@ -168,8 +168,9 @@ class Claims::ProcessClaim < ApplicationRecord
     end
   end
 
-  def get_insurance_batches
-    # batches = Batch.
+  def get_claims_benefits
+    batches = LoanInsurance::Batch.where(coop_member: self.insurable, expiry_date: self.date_incident..)
+    self.claim_benefits.create!(benefit_id: 1, amount: batches.sum(:loan_amount))
   end
 
   belongs_to :insurable, polymorphic: true

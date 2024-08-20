@@ -63,7 +63,7 @@
             <%= f.input :date_file, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
             <%= f.input :date_incident, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
             <%= f.association :claim_type, prompt: "Select claim type", collection: Claims::ClaimType.order(:name), wrapper_html: { class: 'col-md-6' }, input_html: { id: "type_id", data: { action: "change->claims#toggleTargets", claims_target: "typeSelect" } } %>
-            <%= f.association :cause, prompt: "Select a cause", collection: Claims::Cause.order(:name), wrapper_html: { class: 'col-md-6' } %>
+            <%= f.association :cause, label: 'Medical Code', prompt: "Select a cause", collection: Claims::Cause.order(:name), wrapper_html: { class: 'col-md-6' } %>
             <%= f.association :claim_type_nature, label: "Nature of claim", prompt: "Select a nature of claim", collection: Claims::ClaimTypeNature.order(:name) %>
             <%#= f.association :agreement, prompt: "Select agreement", collection: Agreement.where(cooperative: @process_claim.cooperative) %>
             <%#= f.association :agreement, prompt: "Select agreement", collection: @agreement %>
@@ -75,10 +75,10 @@
           </div>
           <%= f.simple_fields_for :claim_cause do |cc| %>
             <div data-claims-target="life">
-              <%= cc.input :icd, label: "ICD" %>
-              <%= cc.input :acd, label: "ACD" %>
-              <%= cc.input :ucd, label: "UCD" %>
-              <%= cc.input :osccd, label: "OSCCD" %>
+              <%= cc.input :icd, label: "Immediate Cause (ICD)" %>
+              <%= cc.input :acd, label: "Antecedent Cause (ACD)" %>
+              <%= cc.input :ucd, label: "Underlying Cause (UCD)" %>
+              <%= cc.input :osccd, label: "Other significant conditions contributing to death (OSCCD)" %>
               <%= cc.input :postmortem, label: "Postmortem Certification of Death" %>
             </div>
             <div data-claims-target="others">
