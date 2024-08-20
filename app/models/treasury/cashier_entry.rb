@@ -3,7 +3,7 @@ class Treasury::CashierEntry < ApplicationRecord
   before_save :add_deposit, :check_fields, :format_or_no
   before_validation :unique_or_no
 
-  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :employee_id, :branch_id, :global_entriable, :particulars
+  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars, :employee_id, :global_entriable
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
   # enum branch: { head_office: 0, cagayan_de_oro: 1, iloilo: 2, davao: 3, }
@@ -13,7 +13,7 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :branch
   belongs_to :employee
   belongs_to :agent, optional: true
-  belongs_to :entriable, polymorphic: true
+  belongs_to :entriable, polymorphic: true, optional: true
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
 
@@ -115,7 +115,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def unique_or_no
     if self.new_record?
-      if Treasury::CashierEntry.where(status: :posted, vatable: self.vatable, or_no: self.or_no).present?
+      if Treasury::CashierEntry.where(status: :posted, vatable: self.vatable, or_no: self.or_no, branch: self.branch).present?
         errors.add(:or_no, "has already been taken")
       end
     end

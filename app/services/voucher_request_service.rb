@@ -52,7 +52,7 @@ class VoucherRequestService
         end
       end
     elsif @requestable.is_a?(Claims::ProcessClaim)
-      "Payment for #{@requestable.agreement.plan.acronym} #{benefit_names} benefit of #{@requestable.coop_member.get_fullname} as per claim date filed #{@requestable.date_file.strftime("%m/%d/%Y")}. Incident Date #{@requestable.date_incident.strftime("%m/%d/%Y")}"
+      "Payment for #{@requestable.agreement.plan.acronym} #{benefit_names} benefit of #{@requestable.insurable.get_fullname} as per claim date filed #{@requestable.date_file.strftime("%m/%d/%Y")}. Incident Date #{@requestable.date_incident.strftime("%m/%d/%Y")}"
     end
   end
 
