@@ -16,7 +16,11 @@ class Mis::DashboardController < ApplicationController
             when 'nt'
               GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true).where(mis_user: params[:e].present? ? current_user.id : nil)
             when 'ne'
-              Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt)).where(employee: params[:e].present? ? current_user.userable : nil)
+              if params[:e].present?
+                Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt)).where(employee: current_user.userable)
+              else
+                Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+              end
            end
 
     if params[:search].present?
