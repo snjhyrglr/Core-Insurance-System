@@ -23,6 +23,8 @@ class Employee < ApplicationRecord
 
   # enum branch: { head_office: 0, cagayan_de_oro: 1, iloilo: 2, davao: 3}
 
+  alias_attribute :signed_fullname, :get_fullname
+
   ANALYSTS = Employee.joins(:user).where(department_id: [17, 23, 21, 20], user: { rank: 1 })
   HEADS = Employee.joins(:user).where(department_id: 17, user: { rank: 2 })
   APPROVER = Employee.where(id: [107, 54, 144, 29, 26])
@@ -32,7 +34,11 @@ class Employee < ApplicationRecord
   end
 
   def get_fullname
-    "#{first_name} #{middle_name[0]} #{last_name}".titleize
+    if first_name.present?
+      "#{first_name} #{middle_name[0]} #{last_name}".titleize
+    else
+      "#{last_name}".titleize
+    end
   end
 
   def get_approver
@@ -40,12 +46,20 @@ class Employee < ApplicationRecord
   end
 
   def initials_name
-    "#{first_name[0]}#{middle_name[0].upcase} #{last_name.titleize}"
+    if first_name.present?
+      "#{first_name[0]}#{middle_name[0].upcase} #{last_name.titleize}"
+    else
+      "#{last_name.titleize}"
+    end
   end
 
-  def signed_fullname
-    "#{first_name} #{middle_name[0]}. #{last_name}".titleize
-  end
+  # def signed_fullname
+  #   if first_name.present?
+  #     "#{first_name} #{middle_name[0]} #{last_name}".titleize
+  #   else
+  #     "#{last_name}".titleize
+  #   end
+  # end
 
   def emp_email
     "#{get_fullname} - #{user&.email}"
