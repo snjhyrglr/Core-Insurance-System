@@ -226,8 +226,12 @@ class ProcessCoverage < ApplicationRecord
 
   def get_or_number
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_no
-    approved_payments = self.group_remit.payments.approved
-    approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_no
+    if group_remit.mis_entry?
+      group_remit.official_receipt
+    else
+      approved_payments = self.group_remit.payments.approved
+      approved_payments.first.nil? ? "(No O.R.)" : approved_payments.first.entries.first&.or_no
+    end
   end
 
   def get_or_date
@@ -263,7 +267,9 @@ class ProcessCoverage < ApplicationRecord
   def self.cov_list_analyst(user, status=nil, type=nil)
     case type
     when nil
-      where(processor: nil, status: status, team: user.team)
+      teams = EmployeeTeam.where(employee: user).pluck(:team_id)
+      where(processor: nil, status: status, team: teams)
+      # where(processor: nil, status: status, team: user.team)
       # where(team: user.team, status: status)
     when "process"
       # where(processor: user, status: ["approved", "denied"])

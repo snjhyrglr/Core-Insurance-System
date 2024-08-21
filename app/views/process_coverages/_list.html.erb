@@ -10,11 +10,13 @@
       <% unless process_coverages.count == 0 %>
         <% process_coverages.each do |pc| %>
           <tr>
-            <%  %>
             <% term = pc.effectivity.nil? ? 0 : (pc.expiry.year * 12 + pc.expiry.month) - (pc.effectivity.year * 12 + pc.effectivity.month)%>
             <td><%= pc.id %></td>
             <td>
               <strong><%= pc&.group_remit&.cooperative %></strong> <br>
+              <% if pc.group_remit.mis_entry? %>
+                <strong>O.R. No.:<%= pc.group_remit.official_receipt %></strong><br>
+              <% end %>
               <small><%= link_to pc.group_remit, pc, data: {turbo: false} %></small> <br>
               <small><i><%= pc.group_remit.agreement.plan %></i></small> <br>
               <small><%= pc.agent.nil? ? "-" : pc.agent %></small> <br>
@@ -22,10 +24,10 @@
                 <small>Effectivity: <%= pc.effectivity %> / Expiry: <%= pc.expiry %></small> <br>
               <% end %>
               <small>Status: <%= process_status(pc.status) %></small> <br>
-              <small>Processor: <%= pc.processor %></small><br>
+              <small>Underwriting Analyst: <b><%= pc.processor %></b></small><br>
               <small>Entry Type: <%= entry_type(pc.group_remit.mis_entry) %></small>
               <% if pc.group_remit.mis_entry? %>
-                <br><small>Encoder: <%= User.get_encoder(pc.group_remit.mis_user) %></small>
+                <br><small>Encoder: <b><%= User.get_encoder(pc.group_remit.mis_user) %></b></small>
               <% end %>
             </td>
             <td>

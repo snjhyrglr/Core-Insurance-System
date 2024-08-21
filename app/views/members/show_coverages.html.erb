@@ -78,6 +78,7 @@
             <th>Terms</th>
             <th>Loan</th>
             <th>Premium</th>
+            <th>Status</th>
             <th>Actions</th>
           </thead>
           <tbody>
@@ -96,6 +97,7 @@
                   <%= lppi.loan&.name %> - <%= to_currency(lppi.loan_amount) %>
                 </td>
                 <td><%= to_currency(lppi.premium) %></td>
+                <td><%= insurance_status(lppi.insurance_status) %></td>
                 <td>
                   <% if lppi.remarks.exists? %>
                     <%= link_to modal_remarks_loan_insurance_batch_path(lppi), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>
