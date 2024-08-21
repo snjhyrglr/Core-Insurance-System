@@ -67,7 +67,9 @@ class ProcessCoveragesController < ApplicationController
 
     elsif current_user.analyst?
       # @process_coverages_x = ProcessCoverage.joins(group_remit: { agreement: :plan, batches: {} }).where(team: current_user.userable.team)
-      @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: current_user.userable.team)
+      teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+      # @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: current_user.userable.team)
+      @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team.where(status: :for_process, processor: nil)
       # @for_process_coverages = @process_coverages_x.where(processor: nil)
