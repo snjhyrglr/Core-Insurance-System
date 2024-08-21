@@ -17,10 +17,31 @@ class Mis::DashboardController < ApplicationController
               GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true).where(mis_user: params[:e].present? ? current_user.id : nil)
             when 'ne'
               if params[:e].present?
-                Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt)).where(employee: current_user.userable)
+                ors = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt)).where(employee: current_user.userable)
               else
-                Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+                ors = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
               end
+
+              if params[:date_from].present? && params[:date_to].present?
+                ors = ors.where(or_date: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
+              end
+
+              if params[:branch].present?
+                case params[:branch]
+                when 'cdo'
+                  ors = ors.where(branch_id: 6)
+                when 'davao'
+                  ors = ors.where(branch_id: 1)
+                when 'ho'
+                  ors = ors.where(branch_id: 5)
+                when 'iloilo'
+                  ors = ors.where(branch_id: 2)
+                when 'qc'
+                  ors = ors.where(branch_id: 3)
+                end
+              end
+
+              ors
            end
 
     if params[:search].present?
@@ -31,10 +52,6 @@ class Mis::DashboardController < ApplicationController
       end
     else
       @filtered_ors = @ors
-    end
-
-    if params[:date_from].present? && params[:date_to].present?
-      @filtered_ors = @filtered_ors.where(created_at: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
     end
 
     @pagy_ors, @filtered_ors = pagy(@filtered_ors, items: 25)
