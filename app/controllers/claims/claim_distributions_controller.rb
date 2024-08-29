@@ -12,6 +12,12 @@ class Claims::ClaimDistributionsController < ApplicationController
           @claim_distribution.coop_bank = @coop_bank
           @claim_distribution.relationship = "Cooperative"
         end
+
+        unless params[:c].nil?
+          @claim_distribution.name = @process_claim.cooperative.name
+          @claim_distribution.relationship = "Cooperative"
+          @claim_distribution.amount = @process_claim.get_benefit_claim_total
+        end
     end
     
     def create 
@@ -51,7 +57,7 @@ class Claims::ClaimDistributionsController < ApplicationController
         @claim_distribution.destroy
 
         respond_to do |format|
-        format.html { redirect_to claims_file_claims_process_claim_path(@process_claim), notice: "Claim coverage was successfully destroyed." }
+        format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Claim coverage was successfully destroyed." }
         format.json { head :no_content }
         end
     end

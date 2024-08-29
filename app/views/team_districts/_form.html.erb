@@ -1,41 +1,35 @@
 <%= simple_form_for(@team_district) do |f| %>
     <%= f.error_notification %>
     <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
-
-    <%#= f.association :cooperative %>
-    <%#= f.association :coop_branch %>
     <% @cooperatives = Cooperative.all %>
     <div data-controller='coop'>
-        <div class="row">
-          <%= f.association :cooperative, collection: @cooperatives, 
-              input_html: { 
-                id: "coop_id", 
-                data: { 
-                  action: "change->coop#change", 
-                  controller: "ts--select" 
-                }
-              }, 
-              label: false,
-              prompt: "Select a Cooperative",
-              error: '*Required' %>
-        </div>
-        <div class="row"></div>
-            <%= f.association :coop_branch, collection: @branches, 
-                input_html: { 
-                    id: "branch_id", 
-                    style: 'font-size: 0.8rem;',
-                    data: { 
-                    coop_target: "branchSelect"
-                    }
-                }, 
-                label: false,
-                prompt: "Select Branch",
-                wrapper_html: {style: 'margin-bottom: 0 !important;'},
-                error: '*Required' %>
-          </div>
-        </div>
-        <div class="form-actions text-end">
-            <%= f.button :submit, class: 'btn-success' %>
-        </div>
+      <%= f.hidden_field :team_id %>
+      <%= f.association :cooperative, collection: @cooperatives, 
+          input_html: { 
+            id: "coop_id", 
+            data: { 
+              action: "change->coop#change", 
+              controller: "ts--select" 
+            }
+          }, 
+          label: false,
+          prompt: "Select a Cooperative",
+          error: '*Required' %>
+      <%= f.association :coop_branch, collection: @branches, 
+          input_html: { 
+              id: "branch_id", 
+              style: 'font-size: 0.8rem;',
+              data: { 
+              coop_target: "branchSelect"
+              }
+          }, 
+          label: false,
+          prompt: "Select Branch",
+          wrapper_html: {style: 'margin-bottom: 0 !important;'},
+          error: '*Required' %>
+      
+    </div>
+    <div class="form-actions text-end">
+        <%= f.button :submit, class: 'btn-success' %>
     </div>
 <% end %>

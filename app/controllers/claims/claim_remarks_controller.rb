@@ -35,7 +35,7 @@ class Claims::ClaimRemarksController < ApplicationController
     elsif @status == "3"
       @claim_remark.status = :reconsider
     end
-    @claim_remark.remark = FFaker::HealthcareIpsum.paragraph
+    @claim_remark.remark = FFaker::HealthcareIpsum.paragraph if Rails.env.development?
     # @claim_remark.status =
     # raise "error"
   end
@@ -56,7 +56,7 @@ class Claims::ClaimRemarksController < ApplicationController
     elsif params[:c] == "0"
       @claim_remark.coop = :false
     end
-    @claim_remark.user = current_user
+    @claim_remark.user = current_user 
     # @claim_remark.status = params[:s]
     # @claim_remark.remark = FFaker::HealthcareIpsum.paragraph if Rails.env.development?
   end

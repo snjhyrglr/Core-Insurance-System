@@ -46,6 +46,7 @@
           <div class="row">
             <%= f.hidden_field :agreement_id %>
             <%= f.hidden_field :cooperative_id %>
+            <%= f.hidden_field :coop_branch_id %>
             <%= f.hidden_field :insurable_type, value: @process_claim.insurable.class.name %>
             <%= f.hidden_field :insurable_id, value: @process_claim.insurable_id %>
             <%#= f.input :date_file %>
