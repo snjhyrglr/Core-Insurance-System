@@ -9,7 +9,7 @@ class Claims::ProcessClaimsController < ApplicationController
     # @pagy, @process_claims = @q.result(distinct: true)
     # @pagy, @cooperatives = pagy(@q, items: 10 )
 
-    @q = Claims::ProcessClaim.ransack(params[:q])
+    @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
     @process_claims = @q.result(distinct: true)
 
     # use pagy
@@ -24,11 +24,11 @@ class Claims::ProcessClaimsController < ApplicationController
     @q = Claims::ProcessClaim.ransack(params[:q])
     @process_claims = @q.result(distinct: true)
     unless params[:p].nil?
-      @process_claims = Claims::ProcessClaim.where(claim_route: params[:p])
+      @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: params[:p])
       @display = Claims::ProcessClaim.get_route(params[:p].to_i).to_s.humanize.titleize
     end
     unless params[:s].nil?
-      @process_claims = Claims::ProcessClaim.where(status: params[:s])
+      @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team).where(status: params[:s])
       case params[:s]
       when 0
         @display = "Approved Claims"
@@ -41,7 +41,7 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def index_claim_type
-    @q = Claims::ProcessClaim.ransack(params[:q])
+    @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
     @process_claims = @q.result(distinct: true)
     @claim_type = Claims::ClaimType.find(params[:p])
     @process_claims = @process_claims.where(claim_type: @claim_type)
@@ -124,7 +124,6 @@ class Claims::ProcessClaimsController < ApplicationController
     # raise "errors"
     @process_claim = Claims::ProcessClaim.new
     @coop_member = CoopMember.find(params[:cm])
-    @process_claim.insurable = @coop_member
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
     @process_claim.date_file = Date.today
@@ -350,11 +349,18 @@ class Claims::ProcessClaimsController < ApplicationController
             when 1
               @process_claim.update!(claim_route: @claim_track.route_id, status: :filing, claim_filed: 0, processing: 0, approval: 0, payment: 0)
             when 2
-              import_product_benefit if @process_claim.documentation_review?
+              @process_claim.import_product_benefit if @process_claim.documentation_review?
               @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
-              @process_claim.get_claims_benefits if @process_claim.claim_benefits.empty?
+              @process_claim.get_lppi_benefits if @process_claim.claim_benefits.empty?
+              @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
+              # raise "errors"
             when 3
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :process, processing: 1)
+              # raise "errors"
+              unless @process_claim.check_claim_amount 
+                return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Claim Benefits, Coverage, and Distribution must be equal."
+              else 
+                @process_claim.update!(claim_route: @claim_track.route_id, status: :process, processing: 1, user: current_user)
+              end
             when 4
               @process_claim.update!(claim_route: @claim_track.route_id, user_id: current_user)
             when 8
@@ -397,24 +403,6 @@ class Claims::ProcessClaimsController < ApplicationController
     end
   end
 
-  def import_product_benefit
-    if @process_claim.claim_type == Claims::ClaimType.find_by(name: "Hospital Confinement Claim")
-      @benefit = Benefit.find_by(name: "Hospital Income Benefit")
-      @process_claim.claim_benefits.create(process_claim_id: @process_claim.id, benefit: @benefit, amount: @process_claim.claim_confinements.sum(:amount))
-    else
-      @product_benefit = ProductBenefit.where(agreement_benefit: @process_claim.agreement_benefit)
-      @product_benefit.each do | pb |
-        @process_claim.claim_benefits.create(process_claim_id: @process_claim.id, benefit_id: pb.benefit_id, amount: pb.coverage_amount)
-      end
-    end
-    @batch = Batch.where(coop_member: @process_claim.insurable, agreement_benefit: @process_claim.agreement_benefit)
-    @batch.each do |b|
-      @process_claim.claim_coverages.create(process_claim: @process_claim, coverageable: b)
-    end
-    # @process_claim.claim_benefits.create(
-    #   @product_benefit.map { |pb| { process_claim_id: @process_claim.id, benefit_id: pb.benefit_id, amount: pb.coverage_amount } }
-    # )
-  end
   # PATCH/PUT /process_claims/1
   def update
     # raise "error"
@@ -450,17 +438,17 @@ class Claims::ProcessClaimsController < ApplicationController
     redirect_to show_insurance_coop_member_path(@coop_member), alert: "Claim cancelled"
   end
 
-  def claims_dashboard
-    @user_levels = current_user.user_levels.where(active: 1) if current_user
-    @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee"
-    # unless @claims_user_authority_level == "Claims Evaluator" ||  @claims_user_authority_level == "COSO (Approver)" || @claims_user_authority_level == "President (Approver)"
-    #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
-    # end
-    @coop_messages = Claims::ClaimRemark.where(coop: 1)
-    @process_claims = Claims::ProcessClaim.all
-    # end
-    # raise "errors"
-  end
+  # def claims_dashboard
+  #   @user_levels = current_user.user_levels.where(active: 1) if current_user
+  #   @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee"
+  #   # unless @claims_user_authority_level == "Claims Evaluator" ||  @claims_user_authority_level == "COSO (Approver)" || @claims_user_authority_level == "President (Approver)"
+  #   #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
+  #   # end
+  #   @coop_messages = Claims::ClaimRemark.where(coop: 1)
+  #   @process_claims = Claims::ProcessClaim.all
+  #   # end
+  #   # raise "errors"
+  # end
 
   private
   # Use callbacks to share common setup or constraints between actions.
@@ -472,7 +460,7 @@ class Claims::ProcessClaimsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def process_claim_params
-    params.require(:claims_process_claim).permit(:coop_bank, :claim_retrieval_id, :claim_type_nature_id, :cooperative_id, :coop_member_id, :claim_route, :agreement_id, :agreement_benefit_id, :batch_id, :coop_member_id, :cause_id, :claim_type_id, :date_file, :claim_filed, :processing, :approval, :payment, :coop_member_type, :date_incident, :entry_type, :claimant_name, :claimant_email, :claimant_contact_no, :nature_of_claim, :agreement_benefit_id, :relationship, :old_code, :user_id, :insurable_type, :insurable_id,
+    params.require(:claims_process_claim).permit(:coop_bank, :claim_retrieval_id, :claim_type_nature_id, :cooperative_id, :coop_member_id, :claim_route, :agreement_id, :agreement_benefit_id, :batch_id, :coop_member_id, :cause_id, :claim_type_id, :date_file, :claim_filed, :processing, :approval, :payment, :coop_member_type, :date_incident, :entry_type, :claimant_name, :claimant_email, :claimant_contact_no, :nature_of_claim, :agreement_benefit_id, :relationship, :old_code, :user_id, :insurable_type, :insurable_id, :coop_branch_id,
       claim_documents_attributes: [:id, :document, :document_type, :_destroy],
       process_tracks_attributes: [:id, :description, :route_id, :trackable_type, :trackable_id ],
       claim_benefits_param: [:id, :benefit_id, :amount, :status],

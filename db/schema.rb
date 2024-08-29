@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_22_065456) do
   create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -915,10 +915,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "department_id", null: false
+    t.integer "branch"
     t.string "report"
-    t.bigint "branch_id"
     t.string "code"
-    t.index ["branch_id"], name: "index_employees_on_branch_id"
     t.index ["department_id"], name: "index_employees_on_department_id"
   end
 
@@ -1340,12 +1339,14 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.bigint "user_id"
     t.string "insurable_type", null: false
     t.bigint "insurable_id", null: false
+    t.bigint "coop_branch_id"
     t.index ["agreement_benefit_id"], name: "index_process_claims_on_agreement_benefit_id"
     t.index ["agreement_id"], name: "index_process_claims_on_agreement_id"
     t.index ["cause_id"], name: "index_process_claims_on_cause_id"
     t.index ["claim_retrieval_id"], name: "index_process_claims_on_claim_retrieval_id"
     t.index ["claim_type_id"], name: "index_process_claims_on_claim_type_id"
     t.index ["claim_type_nature_id"], name: "index_process_claims_on_claim_type_nature_id"
+    t.index ["coop_branch_id"], name: "index_process_claims_on_coop_branch_id"
     t.index ["cooperative_id"], name: "index_process_claims_on_cooperative_id"
     t.index ["insurable_type", "insurable_id"], name: "index_process_claims_on_insurable"
     t.index ["user_id"], name: "index_process_claims_on_user_id"
@@ -1807,7 +1808,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
   add_foreign_key "dependent_health_decs", "batch_dependents"
   add_foreign_key "dependent_remarks", "batch_dependents"
   add_foreign_key "emp_approvers", "employees", column: "approver_id"
-  add_foreign_key "employees", "branches"
   add_foreign_key "employees", "departments"
   add_foreign_key "general_ledgers", "treasury_accounts", column: "account_id"
   add_foreign_key "general_ledgers", "treasury_sub_accounts", column: "sub_account_id"

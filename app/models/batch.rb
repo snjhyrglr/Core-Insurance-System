@@ -8,14 +8,14 @@ class Batch < ApplicationRecord
   validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
   # batch.status
   enum status: {
-    recent: 0,
+    recent: 0, # change to New
     renewal: 1,
     transferred: 2,
     reinstated: 3,
-    for_reconsideration: 4,
+    for_reconsideration: 4, # reconsider
     reloan: 5,
-    terminated: 6,
-    expired: 7
+    terminated: 6, # cancel coverage
+    expired: 7 # remove
   }
 
   # batch.insurance_status
@@ -23,7 +23,7 @@ class Batch < ApplicationRecord
     approved: 0,
     denied: 1,
     pending: 2,
-    for_review: 3,
+    for_review: 3, # remove
     md_recom: 4
   }
 
@@ -37,7 +37,7 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
-
+  has_many :claim_coverages
   has_many :batch_group_remits
   has_many :group_remits, through: :batch_group_remits
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
