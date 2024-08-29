@@ -96,7 +96,7 @@ class BatchesController < ApplicationController
           # if batch.valid_health_dec
             # batch.update_attribute(:insurance_status, "approved") if batch.valid_health_dec
           batch.update_attribute(:insurance_status, "approved")
-          @process_coverage.increment!(:approved_count)
+          # @process_coverage.increment!(:approved_count)
           approved_count += 1
           # end
         end

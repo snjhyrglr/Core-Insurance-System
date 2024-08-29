@@ -1,31 +1,11 @@
 <div class="row mb-2">
-  <div class="col-md-8">
-    <div class="accordion" id="accordionFilter">
-      <div class="accordion-item">
-        <h2 class="accordion-header">
-          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="true" aria-controls="collapseFilter">Filters</button>
-        </h2>
-        <div id="collapseFilter" class="accordion-collapse collapse" data-bs-parent="#accordionFilter">
-          <div class="accordion-body">
-            <%= link_to "18-65 New", process_coverage_path(process_coverage, search: "regular_new"), class: "btn btn-sm btn-outline-primary mb-1"  %>
-            <%= link_to "18-65 Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "btn btn-sm btn-outline-primary mb-1" %>
-            <%= link_to "Overage", process_coverage_path(process_coverage, search: "overage"), class: "btn btn-sm btn-outline-warning mb-1"  %>
-            <%= link_to "w/ Health Dec", process_coverage_path(process_coverage, search: "health_decs"), class: "btn btn-sm btn-outline-secondary mb-1"  %>
-            <%= link_to "For Reconsideration", process_coverage_path(process_coverage, search: "reconsider"), class: "btn btn-sm btn-outline-info mb-1"  %>
-            <%= link_to "Substandard", process_coverage_path(process_coverage, search: "substandard"), class: "btn btn-sm btn-outline-danger mb-1"  %>
-            <%= link_to "View All", process_coverage_path(process_coverage), class: "btn btn-sm btn-outline-success mb-1"  %>
-            <hr>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="col-md-4">
-    <%= form_with url: process_coverage_path(process_coverage), method: :get do %>
-      <div class="form-group d-flex gap-3">
-        <%= text_field_tag 'search_member', nil, placeholder: 'Member name...', class: "form-control", style: "width: auto", required: true %>
-        <%= submit_tag 'Search', class: "btn btn-primary"%>
+    <%= form_with url: process_coverage_path(process_coverage), method: :get do |f| %>
+      <div class="input-group d-flex">
+        <%= f.text_field :search_member, placeholder: 'Search name...', class: "form-control", label: false, aria: { label: "Search", describedby: "button-addon" } %>
+        <%= button_tag type: "submit", class: "btn btn-primary" do %>
+          <%= bootstrap_icon 'search' %>
+        <% end %>
       </div>
     <% end %>
     <br>
@@ -36,16 +16,28 @@
   <div data-controller="checkbox-select-all">
     <%= form_tag update_batch_selected_process_coverages_path(p_id: process_coverage, b_ids: []), method: :patch, data: { turbo: false } do %>
       <div class="row mb-2">
-        <div class="col-2">
+        <div class="col-6">
           <%= check_box_tag 'btncheck1', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all#toggleChildren", checkbox_select_all_target: "parent" } %>
           <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary' %>
+          <%= render 'shared/filter_btn' do %>
+            <li><%= link_to "18-65 New", process_coverage_path(process_coverage, search: "regular_new"), class: "dropdown-item" %></li>
+            <li><%= link_to "18-65 Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "dropdown-item"%></li>
+            <li><%= link_to "Overage", process_coverage_path(process_coverage, search: "overage"), class: "dropdown-item" %></li>
+            <li><%= link_to "w/ Health Dec", process_coverage_path(process_coverage, search: "health_decs"), class: "dropdown-item" %></li>
+            <li><%= link_to "For Reconsideration", process_coverage_path(process_coverage, search: "reconsider"), class: "dropdown-item" %></li>
+            <li><%= link_to "Substandard", process_coverage_path(process_coverage, search: "substandard"), class: "dropdown-item" %></li>
+            <li><%= link_to "View All", process_coverage_path(process_coverage), class: "dropdown-item" %></li>
+            <hr>
+            <li><%= link_to "Loan Amount", process_coverage_path(process_coverage, f_sort: "amount"), class: "dropdown-item" %></li>
+            <li><%= link_to "Age", process_coverage_path(process_coverage, f_sort: "age"), class: "dropdown-item" %></li>
+            <li><%= link_to "Premium", process_coverage_path(process_coverage, f_sort: "premium"), class: "dropdown-item" %></li>
+          <% end %>
         </div>
-        <div class="col-10">
+        <div class="col-6">
           <%# if ['for_process', 'pending', 'reconsiderations_processed'].include?(process_coverage.status) %>
           <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
-            <% if process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).count > 0 %>
+            <% if process_coverage.group_remit.batches.where(insurance_status: :for_review).count > 0 %>
               <div class="text-end">
-                <%#= link_to "Approve All", approve_all_group_remit_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-success", onclick: "return confirm('Are you sure?')", method: :get %>
                 <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-success", onclick: "return confirm('Are you sure?')", method: :get %>
                 <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary" %>
                 <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger" %>
@@ -64,7 +56,7 @@
           <% else %>
             <th>Savings Amount</th>
           <% end %>
-          <th>Terms</th>
+          <th class="col-2">Terms</th>
           <th>Premium</th>
           <th>Insurance Status</th>
           <th>Adjusted Premium/Coverage</th>

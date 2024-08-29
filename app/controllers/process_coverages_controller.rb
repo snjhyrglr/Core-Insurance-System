@@ -67,7 +67,9 @@ class ProcessCoveragesController < ApplicationController
 
     elsif current_user.analyst?
       # @process_coverages_x = ProcessCoverage.joins(group_remit: { agreement: :plan, batches: {} }).where(team: current_user.userable.team)
-      @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: current_user.userable.team)
+      teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+      # @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: current_user.userable.team)
+      @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team.where(status: :for_process, processor: nil)
       # @for_process_coverages = @process_coverages_x.where(processor: nil)
@@ -391,6 +393,7 @@ class ProcessCoveragesController < ApplicationController
     @plan = @process_coverage.get_plan
     if ["LPPI","SII"].include?(@plan.acronym)
       @batches_o = @process_coverage.group_remit.batches
+
       if params[:search].present?
         @batches = case params[:search]
         when "regular_new" then @batches_o.where(age: 18..65, status: 0)
@@ -411,8 +414,17 @@ class ProcessCoveragesController < ApplicationController
         "%#{params[:search_member]}%", "%#{params[:search_member]}%")
       end
 
+      if params[:f_sort].present?
+        @batches = case params[:f_sort]
+        when "amount" then @batches_o.order(loan_amount: :desc)
+        when "age" then @batches_o.order(age: :desc)
+        when "premium" then @batches_o.order(premium: :desc)
+        end
+      end
+
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
+      @cashier_entry = @group_remit.cashier_entry
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
 

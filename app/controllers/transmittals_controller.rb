@@ -46,7 +46,7 @@ class TransmittalsController < ApplicationController
 
   # GET /transmittals/new
   def new
-    @type = params[:b_ids].present? ? "mis" : nil
+  @type = params[:b_ids].present? ? "mis" : nil
     @group_remits = GroupRemit.where(id: params[:b_ids])
     @group_remit_ids = @group_remits.pluck(:id)
 

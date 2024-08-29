@@ -7,6 +7,7 @@
       </div>
       <div class="col-6">
         <%= render "process_remarks", process_remarks: @filtered_remarks, process_coverage: process_coverage %>
+        <%= render "pc_buttons", process_coverage: process_coverage %>
         <% if process_coverage.group_remit.remarks.present? %>
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
@@ -121,7 +122,7 @@
     <% end %>
     <% col = process_coverage.group_remit.batches.where(insurance_status: "for_review").count == 0 ? "4" : "3" %>
     <div class="row mb-3 mt-3">
-      <%= render "process_coverages/partials/pro_cov_partials/gyrt_accordion", process_coverage: process_coverage, insured_types2: @insured_types2 %>
+      <%#= render "process_coverages/partials/pro_cov_partials/gyrt_accordion", process_coverage: process_coverage, insured_types2: @insured_types2 %>
       <div class="col-md-4">
         <%= form_with url: process_coverage_path(process_coverage), method: :get do %>
           <div class="form-group d-flex gap-3">
@@ -138,14 +139,23 @@
         <div data-controller="checkbox-select-all">
           <% if (current_user.rank == "head" && process_coverage.for_head_approval?) || (current_user.rank == "analyst" && process_coverage.for_process?) %>
             <div class="row mb-2">
-              <div class="col-2">
+              <div class="col-6">
                 <div class="d-flex">
                   <%# b_name = %>
                   <%= check_box_tag 'btncheck1', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all#toggleChildren", checkbox_select_all_target: "parent" } %>
-                  <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary' %>
+                  <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary me-1' %>
+                  <%= render 'shared/filter_btn' do %>
+                    <li><%= link_to "18-65 New", process_coverage_path(process_coverage, search: "regular_new"), class: "dropdown-item" %></li>
+                    <li><%= link_to "18-65 Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "dropdown-item"%></li>
+                    <li><%= link_to "Overage", process_coverage_path(process_coverage, search: "overage"), class: "dropdown-item" %></li>
+                    <li><%= link_to "w/ Health Dec", process_coverage_path(process_coverage, search: "health_decs"), class: "dropdown-item" %></li>
+                    <li><%= link_to "For Reconsideration", process_coverage_path(process_coverage, search: "reconsider"), class: "dropdown-item" %></li>
+                    <li><%= link_to "Substandard", process_coverage_path(process_coverage, search: "substandard"), class: "dropdown-item" %></li>
+                    <li><%= link_to "View All", process_coverage_path(process_coverage), class: "dropdown-item" %></li>
+                  <% end %>
                 </div>
               </div>
-                <div class="col-10">
+                <div class="col-6">
                     <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
                       <% if process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).count > 0 %>
                         <div class="text-end">

@@ -21,7 +21,7 @@
         <% end %>
       </div>
       <div class="col-6">
-        <%= f.input :category_type, collection: EmpAgreement.category_types.keys.map { |type| [type.humanize.titleize, type] }, disabled: val %>
+        <%#= f.input :category_type, collection: EmpAgreement.category_types.keys.map { |type| [type.humanize.titleize, type] }, disabled: val %>
       </div>
     </div>
     <div class="form-check form-switch">
