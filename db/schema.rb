@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_29_054521) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_29_080214) do
   create_table "accounting_journal_entries", charset: "utf8mb4", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -1659,7 +1659,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_054521) do
     t.text "particulars"
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
     t.bigint "group_remit_id"
+    t.bigint "agreement_id"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
+    t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
     t.index ["employee_id"], name: "index_treasury_cashier_entries_on_employee_id"
     t.index ["entriable_type", "entriable_id"], name: "index_treasury_cashier_entries_on_entriable"

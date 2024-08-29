@@ -52,7 +52,7 @@
   </div>
 </div>
 
-<div class="row mt-2">
+<div class="row mt-2 mb-2">
   <div class="col-md-4">
     <div class="card text-dark bg-light mb-3 h-100">
       <div class="card-body">
@@ -60,8 +60,27 @@
         <h2 class="text-dark"><%= num_delimit(@team.employees.count) %></h2>
       </div>
       <div class="card-footer"><small>
-        <%= link_to "See members", @team, class: "link-primary" %> 
+        <%= link_to "View members", @team, class: "link-primary" %> 
       </small></div>
     </div>
   </div>
+  <div class="col-md-4">
+    <div class="card text-light bg-danger mb-3 h-100">
+      <div class="card-body">
+        <h4 class="card-title">O.R. without M.O.A.</h3>
+        <h2><%= num_delimit(@no_agreements.count) %></h2>
+      </div>
+      <div class="card-footer">
+            <small>                
+							<%= content_tag :a, "View Details",  
+								data: {bs_toggle: "modal",
+									bs_target: "#noAgreements"
+								}
+              %>
+            </small>
+          </div>
+    </div>
+  </div>
 </div>
+
+<%= render "dashboards/no_agreements" %>

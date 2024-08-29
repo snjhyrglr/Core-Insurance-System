@@ -64,4 +64,8 @@ class Agreement < ApplicationRecord
   def self.filtered(params)
     joins(:cooperative, :plan).where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
   end
+
+  def self.check_agreement(cooperative, plan)
+    find_by(cooperative: cooperative, plan: plan)
+  end
 end
