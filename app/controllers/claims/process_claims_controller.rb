@@ -113,7 +113,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @coop_member = CoopMember.find(params[:cm])
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
-
+    @process_claim.date_file
 
     if Rails.env.development?
       set_dummy_value
@@ -127,6 +127,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.insurable = @coop_member
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
+    @process_claim.date_file = Date.today
     @claim_cause = @process_claim.build_claim_cause
     @agreement = Agreement.where(cooperative: @process_claim.cooperative)
     set_dummy_value if Rails.env.development?
@@ -144,7 +145,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.status = :pending
     @rel_css = process_claim_params[:relationship].empty? ? "is-invalid" : "is-valid"
     @coop_member = @process_claim.insurable
-
+    @process_claim.date_file = Date.today 
 
     unless process_claim_params[:date_incident].empty?
       @process_claim.age = @process_claim.get_age.to_i
@@ -177,6 +178,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.agreement_benefit_id = nil if @agreement.plan.acronym == "LPPI"
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
     @process_claim.age = @process_claim.get_age.to_i
+    @process_claim.date_file = Date.today 
     # raise "errors"
 
     respond_to do |format|
@@ -350,6 +352,7 @@ class Claims::ProcessClaimsController < ApplicationController
             when 2
               import_product_benefit if @process_claim.documentation_review?
               @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
+              @process_claim.get_claims_benefits if @process_claim.claim_benefits.empty?
             when 3
               @process_claim.update!(claim_route: @claim_track.route_id, status: :process, processing: 1)
             when 4

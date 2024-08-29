@@ -44,7 +44,7 @@ class AgreementsController < ApplicationController
 
   def update_ors
     @ors = Treasury::CashierEntry.get_ors(@agreement)
-    if @ors.update(agreement: @agreement)
+    if @ors.update!(agreement: @agreement)
       redirect_to @agreement, notice: "O.Rs agreement updated!"
     else
       redirect_to @agreement, alert: "No O.Rs to be updated!"
@@ -58,7 +58,13 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
-      @agreement = Agreement.new()
+      if params[:cooperative].present?
+        @cooperative = Cooperative.find(params[:cooperative])
+        @plan = Plan.find(params[:plan])
+        @agreement = Agreement.new(cooperative: @cooperative, plan: @plan)
+      else
+        @agreement = Agreement.new()
+      end
     end
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
@@ -77,7 +83,6 @@ class AgreementsController < ApplicationController
       @agreement = Agreement.new(agreement_params)
       @agreement.emp_agreements.build(
         employee: current_user.userable,
-        category_type: :main_approver,
         team: current_user.userable.team
       )
     end

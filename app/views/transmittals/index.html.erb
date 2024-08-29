@@ -1,7 +1,7 @@
 
 <div class="<%= flex_justify_align('between') %> mb-3">
   <div class="<%= flex_justify_align('between', 'center') %> gap-1">
-    <%= link_to mis_dashboards_path , class: "btn btn-sm btn-outline-secondary" do %>
+    <%= link_to current_user.is_mis? ? mis_dashboards_path : process_coverages_path , class: "btn btn-sm btn-outline-secondary" do %>
       <%= bootstrap_icon "chevron-left" %>
     <% end %>
 

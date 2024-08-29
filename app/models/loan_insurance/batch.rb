@@ -147,6 +147,17 @@ class LoanInsurance::Batch < Batch
       calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
       true
     end
+
+    if self.group_remit.mis_entry?
+      if self.system_premium > self.premium
+        self.payment_category = :under_payment
+      elsif self.system_premium < self.premium
+        self.payment_category = :over_payment
+      else
+        self.payment_category = :regular
+      end
+    end
+
   end
 
   def get_terms
@@ -383,7 +394,7 @@ class LoanInsurance::Batch < Batch
 
   def set_terms_and_details
     self.terms = compute_terms(expiry_date, effectivity_date)
-    self.insurance_status = :for_review
+    self.insurance_status = :encoded
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
     self.middle_name = coop_member.member&.middle_name

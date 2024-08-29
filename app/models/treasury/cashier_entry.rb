@@ -13,9 +13,11 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :branch
   belongs_to :employee
   belongs_to :agent, optional: true
+
   belongs_to :entriable, polymorphic: true, optional: true
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
+  belongs_to :group_remit, optional: true
 
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
@@ -34,6 +36,10 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def self.receipt_book_pdf(employee_id, date_from, date_to, type)
     Reports::BooksPdfJob.perform_async(employee_id, date_from, date_to, type)
+  end
+
+  def self.get_cashier_entry(or_no, cooperative)
+    find_by(or_no: or_no, entriable: cooperative)
   end
 
   def reference

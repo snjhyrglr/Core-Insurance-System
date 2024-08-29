@@ -1,115 +1,108 @@
-<div class="card">
-  <div class="card-header"><%= process_coverage.get_plan %> - <%= process_coverage.get_or_number %></div>
+<div class="card border-<%= check_pc_status(@process_coverage.status) %>">
   <div class="card-body">
-    <%= content_tag :p do %>
-      <strong>Cooperative:</strong>
-      <%= process_coverage.group_remit.agreement.cooperative %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Address:</strong>
-      <%= process_coverage.group_remit.agreement.cooperative&.get_address %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Agent:</strong>
-      <%= process_coverage.group_remit.agreement.agent %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Group remit:</strong>
-      <%= process_coverage.group_remit %> |
-      <strong>MOA:</strong>
-      <%#= link_to process_coverage.group_remit.agreement.moa_no, agreement_path(id: process_coverage.group_remit.agreement) %>
-      <%= link_to process_coverage.group_remit.agreement.moa_no, show_details_agreement_path(process_coverage.group_remit.agreement), data: { turbo_frame: "remote_modal" } %>
-    <% end %>
-    <!-- <%= content_tag :p do %>
-      <strong>MOA:</strong>
-      <%#= link_to process_coverage.group_remit.agreement.moa_no, agreement_path(id: process_coverage.group_remit.agreement) %>
-      <%= link_to process_coverage.group_remit.agreement.moa_no, show_details_agreement_path(process_coverage.group_remit.agreement), data: { turbo_frame: "remote_modal" } %>
-      <%#= link_to process_coverage.group_remit.agreement.moa_no, agreement_path(id: process_coverage.group_remit.moa,for_modal: "yes"), data: { turbo_frame: "remote_modal" } %>
-    <% end %> -->
-    <%= content_tag :p do %>
-      <strong>Effectivity:</strong>
-      <!-- <%= process_coverage.effectivity.nil? ? "-" : month_day_year(process_coverage.effectivity) %> | -->
-      <%= month_day_year(process_coverage.get_lppi_effective) %> |
-      <strong>Expiry:</strong>
-      <!-- <%= process_coverage.effectivity.nil? ? "-" : month_day_year(process_coverage.expiry) %> -->
-      <%= month_day_year(process_coverage.get_lppi_expiry) %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Regular Count:</strong>
-      <%= process_coverage.count_regular_batches(18..65) %> |
-      <strong>Overage Count:</strong>
-      <%= process_coverage.count_overage_batches %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Minimum Participation:</strong>
-      <%#= num_delimit(@process_coverage.group_remit.agreement.minimum_participation) %> |
-      <strong>Enrolled:</strong>
-      <%#= num_delimit(@process_coverage.group_remit.batches.count) %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Status:</strong>
-      <%= process_status(@process_coverage.status) %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Total Life Coverage:</strong>
-      <%= to_currency(process_coverage.sum_batches_loan_amount) %>
-    <% end %>
-    <%= content_tag :p do %>
-      <strong>Total Gross Premium:</strong>
-      <%= to_currency(@total_gross_prem) %> | 
-      <strong>Total Net Premium:</strong>
-      <%= to_currency(@total_net_prem) %>
-    <% end %>
-    <%# if process_coverage.status == "pending" || process_coverage.status == "for_process" %>
-    <%# if (current_user.analyst? || current_user.head? || current_user.senior_officer?) && @process_coverage.count_members("denied") == 0 && @process_coverage.count_members("pending") == 0 && @total_net_premium <= session[:max_amount] %>
-    <div class="btn-group">
-      <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "approve") %>">
-        <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "Approve", class: "btn btn-sm btn-success mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-          <%= bootstrap_icon "check-lg" %> Approve
-        <% end %>
-      </div>
-      <%# end %>
-      <!-- div class="<%#= show_approve_button_pc(current_user.rank, @process_coverage) %>">
-      </div -->
-      <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "deny") %>">
-        <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "btn btn-sm btn-danger mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-          <%= bootstrap_icon "x-lg" %> Deny
-        <% end %>
-      </div>
-      <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "for_head_review") %>">
-        <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "Approve", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-          <%= bootstrap_icon "forward-fill" %> For Head Review
-        <% end %>
-      </div>
-      <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "for_vp_review") %>">
-        <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "Approve", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-          <%= bootstrap_icon "forward-fill" %> For VP Review
-        <% end %>
+    <div class="row">
+      <div class="col-3">COOPERATIVE</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= process_coverage.group_remit.agreement.cooperative %></div>
+    </div>
+    <div class="row">
+      <div class="col-3">BRANCH</div>
+      <div class="col-2">:</div>
+      <div class="col-6">-</div>
+    </div>
+    <div class="row">
+      <div class="col-3">ADDRESS</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= process_coverage.group_remit.agreement.cooperative&.get_address %></div>
+    </div>
+    <div class="row">
+      <div class="col-3">PLAN</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= process_coverage.get_plan %></div>
+    </div>
+    <div class="row">
+      <div class="col-3">AGENT</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= process_coverage.group_remit.agreement.agent %></div>
+    </div>
+    <div class="row">
+      <div class="col-3">M.O.A.</div>
+      <div class="col-2">:</div>
+      <div class="col-6">
+        <%= link_to "View", show_details_agreement_path(process_coverage.group_remit.agreement), data: { turbo_frame: "remote_modal" } %>
       </div>
     </div>
-    
-      <% if current_user.head? && process_coverage.for_head_approval? %>
-        <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess"), title: "Reassess", class: "btn btn-sm btn-primary mb-2", data: { turbo_frame: "remote_modal" } do %>
-          <%= bootstrap_icon "pencil-square" %> Re-assessment
-        <% end %>
-      <% end %>
-    <%# if current_user.analyst? && (process_coverage.approved? || process_coverage.denied?) %>
-      <%#= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reprocess", rem_status: "reprocess"), title: "Reprocess", class: "btn btn-sm btn-warning mb-2", data: { turbo_frame: "remote_modal" } do %>
-        <%#= bootstrap_icon "arrow-repeat" %> <!--Reprocess -->
-      <%# end %>
-    <%# end %>
-    <%# if (current_user.head? || current_user.senior_officer?) && (process_coverage.reprocess_request?) %>
-    <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "re_approve") %>">
-      <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reprocess", rem_status: "reprocess_approved"), title: "Reprocess", class: "btn btn-sm btn-warning mb-2", data: { turbo_frame: "remote_modal" } do %>
-        <%= bootstrap_icon "arrow-repeat" %> Approve Reprocess
-      <% end %>
+    <div class="row">
+      <div class="col-3">STATUS</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= process_status(@process_coverage.status) %></div>
     </div>
-
-    <% if process_coverage.approved? %>
-      <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-secondary mb-2" do %>
-        <%= bootstrap_icon "box-arrow-down" %> Download Summary Report
-      <% end %>
-    <% end %>
-
+    <div class="row">
+      <div class="col-3">TOTAL COUNT</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= @group_remit.batches.count %></div>
+    </div>
+  </div>
+</div>
+<div class="card mt-2">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-6">
+        <div class="row">
+          <div class="col">
+            O.R. NO.
+          </div>
+          <div class="col">
+            <%= @cashier_entry&.or_no %>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="row">
+          <div class="col">
+            O.R. DATE.
+          </div>
+          <div class="col">
+            <%= month_day_year(@cashier_entry&.or_date) %>
+          </div>
+        </div>
+      </div>
+    </div>
+    <hr>
+    <div class="row mt-3">
+      <div class="col-6">
+        AMOUNT DEPOSITED:
+      </div>
+      <div class="col-6">
+        <%= to_currency(@cashier_entry&.deposit) %>
+      </div>
+    </div>
+    <hr>
+    <div class="row mt-2">
+      <div class="col-6">
+        GROSS PREMIUM:
+      </div>
+      <div class="col-6">
+        <%= to_currency(@cashier_entry&.amount) %>
+      </div>
+    </div>
+    <hr>
+    <div class="row mt-2">
+      <div class="col-6">
+        SERVICE FEE:
+      </div>
+      <div class="col-6">
+        <%= to_currency(@cashier_entry&.service_fee) %>
+      </div>
+    </div>
+    <hr>
+    <div class="row mt-2">
+      <div class="col-6">
+        NET PREMIUM:
+      </div>
+      <div class="col-6">
+        <%= to_currency(@cashier_entry&.net_amount) %>
+      </div>
+    </div>
   </div>
 </div>

@@ -1,0 +1,43 @@
+<div class="modal fade" id="noAgreements" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center" id="staticBackdropLabel">
+          without Agreement
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-striped">
+          <thead>
+            <th>ID</th>
+            <th>Cooperative</th>
+            <th>Plan</th>
+            <th>O.R.</th>
+            <th class="col-2">O.R. Date</th>
+            <th></th>
+          </thead>
+          <tbody>
+            <% @no_agreements.each do |record| %>
+              <tr>
+                <td><%= record.id %></td>
+                <td><%= record.entriable %></td>
+                <td><%= record.plan %></td>
+                <td><%= record.or_no %></td>
+                <td><%= month_day_year(record.or_date) %></td>
+                <td>
+                  <% moa = Agreement.check_agreement(record.entriable, record.plan) %>
+                  <% if moa.present? %>
+                    <%= link_to "View", moa, class: "link-primary" %>
+                  <% else %>
+                    <%= link_to "Create", new_agreement_path(cooperative: record.entriable, plan: record.plan), class: "link-success" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
