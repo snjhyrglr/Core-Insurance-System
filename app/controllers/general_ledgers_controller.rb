@@ -6,8 +6,15 @@ class GeneralLedgersController < ApplicationController
   def post
     ActiveRecord::Base.transaction do
       if @entry.update!(status: :posted)
-        # params[:e_t] = entry type
         if params[:e_t] == 'ce'
+          if (@ledgers.total_debit != @ledgers.total_credit) || @ledgers.empty?
+            return redirect_to entry_path, alert: "Unable to submit OR, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total not equal.'}"
+          end
+
+          if params[:e_t] != 'jv' and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
+            return redirect_to entry_path, alert: "Unable to submit OR, credit and debit total not equal to total amount"
+          end
+
           if @entry.remittance?
             pay_service = PaymentService.new(@entry.entriable, current_user, @entry)
             pay_service.post_payment
@@ -137,5 +144,15 @@ class GeneralLedgersController < ApplicationController
   def general_ledger_params
     params.require(:general_ledger).permit(:description, :account_id, :sub_account_id, :amount, :ledger_type)
   end
+
+  # def ledger_validation(entry)
+  #   if (@ledgers.total_debit != @ledgers.total_credit) || @ledgers.empty?
+  #     return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total not equal.'}"
+  #   end
+
+  #   if params[:e_t] != 'jv' and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
+  #     return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
+  #   end
+  # end
 
 end

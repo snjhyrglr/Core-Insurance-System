@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_29_065040) do
   create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -914,7 +914,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.string "designation"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "department_id", null: false
+    t.bigint "department_id"
     t.string "report"
     t.bigint "branch_id"
     t.string "code"
@@ -1628,8 +1628,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
   create_table "treasury_cashier_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "or_no"
     t.date "or_date"
-    t.string "entriable_type", null: false
-    t.bigint "entriable_id", null: false
+    t.string "entriable_type"
+    t.bigint "entriable_id"
     t.bigint "treasury_account_id", null: false
     t.decimal "amount", precision: 15, scale: 2, default: "0.0"
     t.datetime "created_at", null: false
@@ -1657,6 +1657,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.boolean "discounted", default: false
     t.text "particulars"
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
+    t.boolean "cash"
+    t.boolean "check"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"

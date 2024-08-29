@@ -89,13 +89,20 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def create
-    # raise 'errors'
-    if params[:or_no].present?
+    binding.pry
+    if params[:pid].present?
       @agreement = Agreement.find(params[:agreement_id])
+      official_receipt = Treasury::CashierEntry.find_by(id: params[:pid])
+      existing_gr = official_receipt.group_remit
+      encoder = User.find(existing_gr.mis_user).full_name
+
+      if existing_gr.present?
+        return redirect_to mis_view_ors_path(t: 'ne'), alert: "OR already encoded by #{encoder}"
+      end
     end
 
     @group_remit = @agreement.group_remits.new
-    @group_remit.official_receipt = params[:or_no] if params[:or_no].present?
+    @group_remit.official_receipt = official_receipt.or_no if official_receipt.present?
     @group_remit.type = "LoanInsurance::GroupRemit"
     @group_remit.name = @agreement.plan.acronym == "LPPI" ? "LPPI-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}" : "#{@agreement.plan.acronym.upcase}-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}"
 
