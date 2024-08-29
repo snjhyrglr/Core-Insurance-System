@@ -1,7 +1,7 @@
 module ApplicationHelper
   include Pagy::Frontend
 
-  def to_number(amount) 
+  def to_number(amount)
     number_with_delimiter(amount)
   end
   def to_currency(amount)
@@ -267,6 +267,15 @@ module ApplicationHelper
       "Not Tranmistted ORs"
     when "ne"
       "ORs for Encoding"
+    end
+  end
+
+  def environment_header(url)
+    case url
+    when 'localhost'
+      content_tag(:div, 'DEVELOPMENT', class: 'alert alert-warning text-center')
+    when 'demo.cis.1cisp.coop'
+      content_tag(:div, 'YOU ARE CURRENTLY USING DEMO VERSION', class: 'alert alert-warning text-center')
     end
   end
 

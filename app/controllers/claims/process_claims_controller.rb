@@ -127,6 +127,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.insurable = @coop_member
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
+    @process_claim.date_file = Date.today
     @claim_cause = @process_claim.build_claim_cause
     @agreement = Agreement.where(cooperative: @process_claim.cooperative)
     set_dummy_value if Rails.env.development?
@@ -351,6 +352,7 @@ class Claims::ProcessClaimsController < ApplicationController
             when 2
               import_product_benefit if @process_claim.documentation_review?
               @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
+              @process_claim.get_claims_benefits if @process_claim.claim_benefits.empty?
             when 3
               @process_claim.update!(claim_route: @claim_track.route_id, status: :process, processing: 1)
             when 4

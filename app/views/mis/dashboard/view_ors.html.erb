@@ -25,10 +25,20 @@
 
   </div>
 
-  <%= render '/accounting/shared/date_filter', url: mis_view_ors_path, req_type: nil do %>
-    <%= hidden_field_tag :t, params[:t] %>
-    <%= hidden_field_tag :e, params[:e] %>
-  <% end %>
+  <div class="d-flex gap-1">
+    <%= render '/accounting/shared/date_filter', url: mis_view_ors_path, req_type: nil do %>
+      <%= hidden_field_tag :t, params[:t] %>
+      <%= hidden_field_tag :e, params[:e] %>
+    <% end %>
+    <%= render 'shared/filter_btn' do %>
+      <li><%= link_to "All", mis_view_ors_path(t: "ne", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "CDO", mis_view_ors_path(t: "ne", branch: :cdo, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Davao", mis_view_ors_path(t: "ne", branch: :davao, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Head Office", mis_view_ors_path(t: "ne", branch: :ho, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Iloilo", mis_view_ors_path(t: "ne", branch: :iloilo, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Quezon City", mis_view_ors_path(t: "ne", branch: :qc, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+    <% end %>
+  </div>
 </div>
 
 <% unless @type == "ne" %>
@@ -84,6 +94,7 @@
       <th class="text-center">OR No.</th>
       <th class="text-center" style="min-width: 100px">OR Date</th>
       <th class="text-center">Cooperative</th>
+      <th class="text-center">Branch</th>
       <th class="text-center">Plan</th>
       <th></th>
     </thead>
@@ -102,6 +113,7 @@
               <%= payment.entriable %> <br>
               <%= coop_with_moa(payment.agreement.present?) %>
             </td>
+            <td class="<%= centered_cell %>" ><%= payment.branch.name %></td>
             <td class="<%= centered_cell %>"><%= payment&.plan %></td>
             <td class="<%= centered_cell %>">
               <% unless payment&.check_if_mis_encoded.nil? %>
