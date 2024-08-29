@@ -27,6 +27,11 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
+  def under_payment_csv(data, filename)
+    csv_data = under_payment_report(data)
+    send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
+  end
+
   def generic_data(data)
     rejected_attributes = %w[id created_at updated_at group_remit_id]
 
@@ -163,10 +168,10 @@ module CsvGenerator
           record.birthdate,
           record.age,
           record.coop_member.member.gender,
-          record.loan_amount.to_f,
+          view_context.to_currency(record.loan_amount),
           record&.loan&.name,
-          record.effectivity_date,
-          record.expiry_date,
+          view_context.month_day_year(record.effectivity_date),
+          view_context.month_day_year(record.expiry_date),
           record.terms,
           gross,
           unusable ? unuse : '-',
@@ -179,6 +184,39 @@ module CsvGenerator
       csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? data.sum(:unused) : nil, data.sum(:coop_sf_amount), total_net]
     end
     csv_data
+  end
+
+  def under_payment_report(data)
+    csv_data = CSV.generate(headers: true) do |csv|
+      header_row = ["No.", "Last Name", "First Name", "Middle Name", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid", "Correct Premium", "Underpayment"]
+      csv << header_row
+
+      data.each_with_index do |record, index|
+        last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
+        first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
+        middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+
+        premium_paid = record.premium
+        correct_premium = record.system_premium
+        under_payment = correct_premium - premium_paid
+
+        csv << [
+          index + 1,
+          last_name,
+          first_name,
+          middle_name,
+          view_context.to_currency(record.loan_amount),
+          record&.loan&.name,
+          view_context.month_day_year(record.effectivity_date),
+          view_context.month_day_year(record.expiry_date),
+          record.terms,
+          premium_paid,
+          correct_premium,
+          under_payment
+        ]
+      end
+      csv_data
+    end
   end
 
   # def product_monitor(data)

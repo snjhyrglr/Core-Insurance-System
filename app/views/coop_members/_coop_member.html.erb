@@ -92,86 +92,166 @@
       <%= @member.legal_spouse %>
     </div>
   </div>
-  <div class="row">
-    <h6 class="text-primary mt-3 mb-0"><i class="bi bi-telephone"></i> Contact</h6>
-  </div>
-  <hr class=" mb-3 mt-0">
-  <div class="row ps-3 pe-3 mb-1">
-    <div class="col-2 text-secondary">
-      Email
-    </div>
-    <div class="col-4">
-      <%= @member.email %>
-    </div>
-    <div class="col-2 text-secondary">
-      Mobile no.
-    </div>
-    <div class="col-4">
-      <%= @member.mobile_number %>
-    </div>
-  </div>
-  <div class="row ps-3 pe-3 mb-1">
-    <div class="col-2 text-secondary">
-      Address
-    </div>
-    <div class="col-10">
-      <%= @member.full_address %>
-    </div>
-  </div>
-  <% if member.occupation.present? %>
+  <% unless current_user.medical_director? %>
     <div class="row">
-      <h6 class="text-primary mt-3 mb-0"><i class="bi bi-briefcase"></i> Work</h6>
+      <h6 class="text-primary mt-3 mb-0"><i class="bi bi-telephone"></i> Contact</h6>
     </div>
     <hr class=" mb-3 mt-0">
     <div class="row ps-3 pe-3 mb-1">
       <div class="col-2 text-secondary">
-        Employer
+        Email
       </div>
-      <div class="col-10">
-        <%= @member.employer %>
+      <div class="col-4">
+        <%= @member.email %>
+      </div>
+      <div class="col-2 text-secondary">
+        Mobile no.
+      </div>
+      <div class="col-4">
+        <%= @member.mobile_number %>
       </div>
     </div>
     <div class="row ps-3 pe-3 mb-1">
       <div class="col-2 text-secondary">
-        Position
-      </div>
-      <div class="col-4">
-        <%= @member.occupation %>
-      </div>
-      <div class="col-2 text-secondary">
-        Work no.
-      </div>
-      <div class="col-4">
-        <%= @member.work_phone_number %>
-      </div>
-    </div>
-    <div class="row ps-3 pe-3 mb-1">
-      <div class="col-2 text-secondary">
-        Work address
+        Address
       </div>
       <div class="col-10">
-        <%= @member.work_address %>
+        <%= @member.full_address %>
+      </div>
+    </div>
+    <% if member.occupation.present? %>
+      <div class="row">
+        <h6 class="text-primary mt-3 mb-0"><i class="bi bi-briefcase"></i> Work</h6>
+      </div>
+      <hr class=" mb-3 mt-0">
+      <div class="row ps-3 pe-3 mb-1">
+        <div class="col-2 text-secondary">
+          Employer
+        </div>
+        <div class="col-10">
+          <%= @member.employer %>
+        </div>
+      </div>
+      <div class="row ps-3 pe-3 mb-1">
+        <div class="col-2 text-secondary">
+          Position
+        </div>
+        <div class="col-4">
+          <%= @member.occupation %>
+        </div>
+        <div class="col-2 text-secondary">
+          Work no.
+        </div>
+        <div class="col-4">
+          <%= @member.work_phone_number %>
+        </div>
+      </div>
+      <div class="row ps-3 pe-3 mb-1">
+        <div class="col-2 text-secondary">
+          Work address
+        </div>
+        <div class="col-10">
+          <%= @member.work_address %>
+        </div>
+      </div>
+    <% end %>
+  
+    <div class="row">
+      <h6 class="text-primary mt-3 mb-0"><i class="bi bi-person-vcard"></i> Other</h6>
+    </div>
+    <hr class=" mb-3 mt-0">
+    <div class="row ps-3 pe-3 mb-1">
+      <div class="col-2 text-secondary">
+        SSS number
+      </div>
+      <div class="col-4">
+        <%= @member.sss_no %>
+      </div>
+      <div class="col-2 text-secondary">
+        TIN number
+      </div>
+      <div class="col-4">
+        <%= @member.tin_no %>
       </div>
     </div>
   <% end %>
-  <div class="row">
-    <h6 class="text-primary mt-3 mb-0"><i class="bi bi-person-vcard"></i> Other</h6>
-  </div>
-  <hr class=" mb-3 mt-0">
-  <div class="row ps-3 pe-3 mb-1">
-    <div class="col-2 text-secondary">
-      SSS number
+
+  <% if current_user.medical_director? %>
+    <div class="row">
+      <h6 class="text-primary mt-3 mb-0"><i class="bi bi-cash"></i> Insurance</h6>
     </div>
-    <div class="col-4">
-      <%= @member.sss_no %>
+    <hr class=" mb-3 mt-0">
+    <div class="row ps-3 pe-3 mb-1">
+      <div class="col-2 text-secondary">
+        Loan Type
+      </div>
+      <div class="col-4">
+        <%= batch.loan&.name %>
+      </div>
+      <div class="col-2 text-secondary">
+        Premium
+      </div>
+      <div class="col-4">
+        <%= to_currency(batch.premium) %>
+      </div>
     </div>
-    <div class="col-2 text-secondary">
-      TIN number
+    <div class="row ps-3 pe-3 mb-1">
+      <div class="col-2 text-secondary">
+        Loan Amount
+      </div>
+      <div class="col-4">
+        <%= to_currency(batch.loan_amount) %>
+      </div>
+      <div class="col-2 text-secondary">
+        Unused Premium
+      </div>
+      <div class="col-4">
+        <%= to_currency(batch.unused) %>
+      </div>
     </div>
-    <div class="col-4">
-      <%= @member.tin_no %>
+    <div class="row ps-3 pe-3 mb-1">
+      <div class="col-2 text-secondary">
+        Terms
+      </div>
+      <div class="col-4">
+        <%= batch.terms %>
+      </div>
+      <div class="col-2 text-secondary">
+        Premium Due
+      </div>
+      <div class="col-4">
+        <%= to_currency(batch.premium_due) %>
+      </div>
     </div>
-  </div>
+    <div class="row ps-3 pe-3 mb-1">
+      <div class="col-2 text-secondary">
+        Release Date
+      </div>
+      <div class="col-4">
+        <%= to_shortdate(batch.date_release) %>
+      </div>
+      <div class="col-2 text-secondary">
+        Maturity Date
+      </div>
+      <div class="col-4">
+        <%= to_shortdate(batch.date_mature) %>
+      </div>
+    </div>
+    <div class="row ps-3 pe-3 mb-1">
+      <div class="col-2 text-secondary">
+        Effectivity Date
+      </div>
+      <div class="col-4">
+        <%= to_shortdate(batch.effectivity_date) %>
+      </div>
+      <div class="col-2 text-secondary">
+        Expiry Date
+      </div>
+      <div class="col-4">
+        <%= to_shortdate(batch.expiry_date) %>
+      </div>
+    </div>
+  <% end %>
 </div>
 <%# </div> %>
 <%# </div> %>

@@ -4,7 +4,7 @@
       <div class="">
         <div class="<%= flex_justify_align('', 'center') %> gap-1">
           <p class="mb-0 text-muted"><small>Receipt Number</small></p>
-          <p class="mb-0 badge bg-primary"><%= entry.branch.name.upcase %></p>
+          <p class="mb-0 badge bg-primary"><%= entry&.branch&.name&.upcase %></p>
           <p class="mb-0 badge bg-primary"><%= entry.vatable? ? 'VAT' : 'Non-VAT' %></p>
           <p class="mb-0 <%= entry.decorate.status_badge %>"><%= entry.status.humanize.upcase %></p>
         </div>
@@ -72,7 +72,7 @@
           <span class="small"><%= to_curr(entry.amount) %></span>
         </div>
 
-        <% if entry.service_fee > 0 %>
+        <% if entry.service_fee.present? && entry.service_fee > 0 %>
           <div class="<%= flex_justify_align('between') %>">
             <span class="small">Service Fee</span>
             <span class="small">(<%= to_curr(entry.service_fee) %>)</span>
@@ -122,7 +122,7 @@
 
         
 
-        <% if entry.deposit > 0 %>
+        <% if entry.deposit.present? && entry.deposit > 0 %>
           <hr style="opacity: 1; border-color: black !important">
           <div class="<%= flex_justify_align('between') %>">
             <span class="small">Total Sales</span>
