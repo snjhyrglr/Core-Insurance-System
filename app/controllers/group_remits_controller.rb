@@ -43,8 +43,8 @@ class GroupRemitsController < InheritedResources::Base
         @group_remit.save!
 
         create_process_coverage(@group_remit)
-
-        @process_coverage.save!
+        
+        @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save! 
 
         respond_to do |format|
           format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), notice: "Enrollment list submitted" }

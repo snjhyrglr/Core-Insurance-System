@@ -202,9 +202,9 @@ class ProcessCoverage < ApplicationRecord
   def count_pending_for_review_batches(klass)
     case klass
     when "LoanInsurance::Batch"
-      self.group_remit.batches.where(loan_insurance_batches: { insurance_status: [:for_review, :pending] }).count
+      self.group_remit.batches.where(loan_insurance_batches: { insurance_status: [:for_review] }).count
     else
-      self.group_remit.batches.where(batches: { insurance_status: [:for_review, :pending] }).count
+      self.group_remit.batches.where(batches: { insurance_status: [:for_review] }).count
     end
   end
 

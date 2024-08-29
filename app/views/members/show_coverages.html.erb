@@ -79,6 +79,7 @@
             <th>Loan</th>
             <th>Premium</th>
             <th>Status</th>
+            <th>Substandard</th>
             <th>Actions</th>
           </thead>
           <tbody>
@@ -98,6 +99,13 @@
                 </td>
                 <td><%= to_currency(lppi.premium) %></td>
                 <td><%= insurance_status(lppi.insurance_status) %></td>
+                <td>
+                  <% if lppi.adjusted_coverages.present? && lppi.adjusted_coverages.where(status: :approved).count == 0 %>
+                    <%= link_to "Open", adjustments_loan_insurance_batch_path(lppi), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } %>
+                  <% else %>
+                    <%= content_tag :p, "None", class: "lead" %>
+                  <% end %>
+                </td>
                 <td>
                   <% if lppi.remarks.exists? %>
                     <%= link_to modal_remarks_loan_insurance_batch_path(lppi), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>

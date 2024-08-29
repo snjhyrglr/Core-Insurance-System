@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
+ActiveRecord::Schema[7.0].define(version: 2024_08_29_054521) do
   create_table "accounting_journal_entries", charset: "utf8mb4", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -374,7 +374,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.datetime "updated_at", null: false
     t.decimal "premium", precision: 10, scale: 2
     t.integer "age"
-    t.integer "insurance_status", default: 3
+    t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
     t.bigint "agreement_benefit_id", null: false
@@ -392,6 +392,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.date "birthdate"
     t.integer "terms"
     t.decimal "system_premium", precision: 10, scale: 2
+    t.integer "payment_category", default: 0
     t.index ["agreement_benefit_id"], name: "index_batches_on_agreement_benefit_id"
     t.index ["coop_member_id"], name: "index_batches_on_coop_member_id"
   end
@@ -1117,6 +1118,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.decimal "system_unused", precision: 15, scale: 2, default: "0.0"
     t.string "old_cov_code"
     t.string "old_mem_code"
+    t.integer "payment_category", default: 0
     t.index ["coop_member_id"], name: "index_loan_insurance_batches_on_coop_member_id"
     t.index ["group_remit_id"], name: "index_loan_insurance_batches_on_group_remit_id"
     t.index ["loan_insurance_loan_id"], name: "index_loan_insurance_batches_on_loan_insurance_loan_id"
@@ -1641,7 +1643,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.decimal "withholding_tax", precision: 15, scale: 2, default: "0.0"
     t.boolean "vatable", default: false
     t.integer "branch"
-    t.bigint "agreement_id"
     t.bigint "plan_id"
     t.bigint "employee_id"
     t.string "code"
@@ -1657,11 +1658,12 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_15_080918) do
     t.boolean "discounted", default: false
     t.text "particulars"
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
+    t.bigint "group_remit_id"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
-    t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
     t.index ["employee_id"], name: "index_treasury_cashier_entries_on_employee_id"
     t.index ["entriable_type", "entriable_id"], name: "index_treasury_cashier_entries_on_entriable"
+    t.index ["group_remit_id"], name: "index_treasury_cashier_entries_on_group_remit_id"
     t.index ["plan_id"], name: "index_treasury_cashier_entries_on_plan_id"
     t.index ["treasury_account_id"], name: "index_treasury_cashier_entries_on_treasury_account_id"
   end

@@ -24,7 +24,14 @@ class Batch < ApplicationRecord
     denied: 1,
     pending: 2,
     for_review: 3,
-    md_recom: 4
+    md_recom: 4,
+    encoded: 5, # default insurance_status upon encoding
+  }
+
+  enum payment_category: {
+    regular: 0,
+    under_payment: 1,
+    over_payment: 2
   }
 
   scope :filter_by_member_name, ->(name) {
@@ -155,6 +162,14 @@ class Batch < ApplicationRecord
       # end
 
       batch.status = :recent
+    end
+
+    if batch.system_premium > batch.premium
+      batch.payment_category = :under_payment
+    elsif batch.system_premium < batch.premium
+      batch.payment_category = :over_payment
+    else
+      batch.payment_category = :regular
     end
 
   end

@@ -19,10 +19,24 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def lppi_summary
-    @batches = @group_remit.batches
+    
+    @batches = case params[:type]
+    when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
+    else
+      @group_remit.batches
+    end
 
-    lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+    if @batches.empty? 
+      redirect_to @group_remit.process_coverage, alert: "No listings to be download."
+    else
+      if params[:type].present?
+        under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
+      else
+        lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+      end
+    end
     # generate_csv(data, filename, balance = nil)
+    
   end
 
   def submit
@@ -48,7 +62,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
             # @process_coverage.approver_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee.emp_approver.approver_id
             @process_coverage.team_id = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).team_id
             @process_coverage.set_default_attributes
-            @process_coverage.save!
+            @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
             # raise 'errors'
             if @group_remit.agreement.plan.acronym == "LPPI"
               format.html { redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Group remit submitted" }
