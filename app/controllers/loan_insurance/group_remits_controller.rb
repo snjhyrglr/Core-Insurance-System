@@ -120,6 +120,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     begin
       if @group_remit.save!
+        Treasury::CashierEntry.find_by(or_no: @group_remit.official_receipt).update!(group_remit: @group_remit) if @group_remit.official_receipt.present?
         if @group_remit.agreement.plan.acronym == "LPPI"
           redirect_to loan_insurance_group_remit_path(@group_remit), notice: "New batch created"
         else
