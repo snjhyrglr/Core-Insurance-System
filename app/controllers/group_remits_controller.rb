@@ -121,6 +121,7 @@ class GroupRemitsController < InheritedResources::Base
 
         if params[:or_no].present?
           @group_remit.update!(official_receipt: params[:or_no])
+          Treasury::CashierEntry.find_by(or_no: params[:or_no]).update!(group_remit: @group_remit)
         end
 
         if current_user.is_mis?

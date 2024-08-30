@@ -36,7 +36,7 @@
         <div class="col-6">
           <%# if ['for_process', 'pending', 'reconsiderations_processed'].include?(process_coverage.status) %>
           <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
-            <% if process_coverage.group_remit.batches.where(insurance_status: :for_review).count > 0 %>
+            <% if process_coverage.group_remit.batches.where(insurance_status: [:for_review, :pending]).count > 0 %>
               <div class="text-end">
                 <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-success", onclick: "return confirm('Are you sure?')", method: :get %>
                 <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary" %>
