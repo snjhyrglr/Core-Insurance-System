@@ -120,7 +120,8 @@ class LoanInsurance::Batch < Batch
       self.status = :recent
     end
     # requires no health declaration if loan amount is less than or equal to agreement's nel
-    if self.loan_amount <= agreement.nel
+    # if self.loan_amount <= agreement.nel
+    if self.loan_amount <= self.rate.nel
       self.valid_health_dec = true
     else
       cm = coop_member

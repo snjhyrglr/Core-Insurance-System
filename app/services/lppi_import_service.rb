@@ -7,11 +7,17 @@ class LppiImportService
     @cooperative = cooperative
     @agreement = @group_remit.agreement
     @current_user = current_user
-    @headers = ["FIRST_NAME", "LAST_NAME", "BIRTHDATE", "EFFECTIVITY_DATE", "EXPIRY_DATE", "LOAN_AMOUNT"]
+    # @headers = ["FIRST_NAME", "LAST_NAME", "BIRTHDATE", "EFFECTIVITY_DATE", "EXPIRY_DATE", "LOAN_AMOUNT"]
+    @headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "GENDER", "EFFECTIVITY_DATE", "EXPIRY_DATE", "LOAN_AMOUNT"]
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
 
   def import
+    
+    import_service = MemberImportService.new(@spreadsheet, @cooperative, @current_user)
+    import_result = import_service.import
+    import_result
+
     initialize_counters_and_arrays
     headers = extract_headers(@spreadsheet, "LPPI")
 

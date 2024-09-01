@@ -33,7 +33,7 @@
           <table class="table">
             <thead>
               <th>Age</th>
-              <th>Rate (monthly)</th>
+              <th>Rate</th>
               <th></th>
             </thead>
             <tbody>
@@ -44,7 +44,8 @@
                     <small><%= to_currency(rate.min_amount) %> to <%= to_currency(rate.max_amount) %></small>
                   </td>
                   <td>
-                    <%= content_tag :p, "#{to_currency(rate.annual_rate / 12.to_d)} / 1000" %>
+                    <%= content_tag :p, "#{to_currency(rate.annual_rate / 12.to_d)} / 1000 - MONTHLY" %>
+                    <%= content_tag :p, "#{to_currency(rate.annual_rate)} - ANNUAL" %>
                     <% if moa.with_markup? %>
                       <%= content_tag :p, "Mark-up Rate: #{rate.markup_rate}" %>
                     <% end %>
