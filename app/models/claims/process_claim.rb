@@ -59,7 +59,7 @@ class Claims::ProcessClaim < ApplicationRecord
     documentation_review: 1, #submitted # Claims filed
     claim_filed: 2,
     claim_review: 3, # processing
-    evaluation: 4,
+    evaluator_review: 4,
     evaluation_coso: 5,
     evaluation_president: 6,
     process_completed: 7, # approved
@@ -228,10 +228,18 @@ class Claims::ProcessClaim < ApplicationRecord
     @batch.each do |b|
       self.claim_coverages.create(process_claim: self, batch: b)
     end
-    # @process_claim.claim_benefits.create(
-    #   @product_benefit.map { |pb| { process_claim_id: @process_claim.id, benefit_id: pb.benefit_id, amount: pb.coverage_amount } }
-    # )
   end
+
+  def get_approvers(my_user, authority_level)
+    claim_approver = Claims::ClaimApprover.find_by(process_claim: self, authority_level: authority_level)
+    if claim_approver.nil?
+      Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
+    else 
+      claim_approver.update!(user: my_user)
+    end
+  end
+
+  
 
 
   belongs_to :insurable, polymorphic: true
@@ -257,6 +265,7 @@ class Claims::ProcessClaim < ApplicationRecord
   has_many :claim_distributions, dependent: :destroy
   has_many :remarks, as: :remarkable, dependent: :destroy
   has_many :cf_availments, dependent: :destroy, class_name: "Claims::CfAvailment"
+  has_many :claim_approvers, dependent: :destroy
   has_one :loan_batch, class_name: "LoanInsurance::Batch"
   
 

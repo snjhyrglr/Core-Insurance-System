@@ -1,0 +1,9 @@
+
+<%= render @agreement_request %>
+
+<div>
+  <%= link_to "Edit", edit_agreement_request_path(@agreement_request), class: 'btn btn-primary' %> |
+  <%= link_to "Back", agreement_requests_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @agreement_request, method: :delete, class: 'btn btn-danger' %>
+</div>

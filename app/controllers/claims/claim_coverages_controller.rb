@@ -13,6 +13,12 @@ class Claims::ClaimCoveragesController < ApplicationController
     @process_claim = Claims::ProcessClaim.find(params[:v])
     @claim_coverage = @process_claim.claim_coverages.build(claim_coverage_params)
     # @claim_benefit = ClaimBenefit.new(claim_benefit_params)
+    if @process_claim.date_incident < @claim_coverage.expiry
+      @claim_coverage.coverage_type = "Previous"
+      @claim_coverage.amount_cover = 0
+    else 
+      @claim_coverage.coverage_type = "Current"
+    end
     respond_to do |format|
       if @claim_coverage.save!
         format.html { redirect_back fallback_location: @process_claim, notice: "Coverage was successfully created." }

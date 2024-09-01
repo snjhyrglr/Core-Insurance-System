@@ -81,6 +81,17 @@
           </div>
     </div>
   </div>
+  <div class="col-md-4">
+    <div class="card text-dark bg-warning mb-3 h-100">
+      <div class="card-body">
+        <h4 class="card-title">Agreement Request</h3>
+        <h2><%= num_delimit(@agreement_request.pending.count) %></h2>
+      </div>
+      <div class="card-footer"><small>
+        <%= link_to "View request", agreement_requests_url, class: "link-secondary" %> 
+      </small></div>
+    </div>
+  </div>
 </div>
 
 <%= render "dashboards/no_agreements" %>
