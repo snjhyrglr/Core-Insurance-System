@@ -1,0 +1,12 @@
+<th scope="row"><%= agreement_request.id %></th>
+        <td><%= agreement_request.cooperative %> <br>
+        <small>Requested by: <%= agreement_request.user %> <span class="badge bg-primary"><%= agreement_request.status.humanize %></span></small>
+        </td>
+        <td><%= agreement_request.plan %></td>
+    
+          <td>
+            <%#= link_to 'View', agreement_request, class: 'btn btn-secondary btn-sm' %>
+            <%#= link_to 'Edit', edit_agreement_request_path(agreement_request), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Create Agreement', new_agreement_path(ar: agreement_request), class: 'btn btn-primary btn-sm', target: '_blank' %>
+            <%#= link_to "Delete", agreement_request, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>

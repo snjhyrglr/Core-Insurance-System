@@ -1,0 +1,24 @@
+
+<%= simple_form_for(@agreement_request) do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+
+  <div class="form-inputs mb-3">
+    <%#= f.association :cooperative_id %>
+    <%= f.association :cooperative, 
+              input_html: { 
+                id: "coop_id", 
+                data: { 
+                  action: "change->coop#change", 
+                  controller: "ts--select" 
+                }
+              }, 
+              prompt: "Select a Cooperative" %>
+    <%= f.association :plan %>
+  </div>
+
+  <div class="form-actions text-end">
+    <%= link_to "Back", agreement_requests_path, class: 'btn btn-secondary' %>
+    <%= f.button :submit, class: 'btn-success' %>
+  </div>
+<% end %>

@@ -1,2 +1,9 @@
-<%= f.input :unusable, wrapper_html: { class: "col-md-4" }, label: 'with Unuse?' %>
-<%= f.input :with_markup, wrapper_html: { class: "col-md-4" }, label: 'with Mark-Up?' %>
+<div class="card">
+    <h5 class="card-header text-primary">LPPI Setup</h5>
+    <div class="card-body">
+        <div class="form-check form-switch"> 
+            <%= f.input :unusable, label: 'The agreement contains unused premium provisions' %>
+            <%= f.input :with_markup, label: 'with Mark-Up?' %>
+        </div>
+    </div>
+</div>

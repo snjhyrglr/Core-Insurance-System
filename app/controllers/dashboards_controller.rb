@@ -22,7 +22,7 @@ class DashboardsController < ApplicationController
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
         # @process_claims = Claims::ProcessClaim.all
         @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
-
+ 
         @claim_reinsurances = Claims::ClaimReinsurance.all
         @claims_fund = Claims::CfAccount.all
         @cf_availments = Claims::CfAvailment.all
@@ -204,7 +204,7 @@ class DashboardsController < ApplicationController
     @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
     @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
     @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
-
+    @agreement_request AgreementRequest.all
     @team = current_user.userable.team
 
     render :index

@@ -1,0 +1,26 @@
+<%= content_tag :h1, "List of Agreement Requests" %>
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Cooperative</th>
+            <th>Plan</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr class="table-warning"><td colspan="4"><strong>Pending</strong></td></tr>
+      <% @agreement_requests.pending.each do |agreement_request| %>
+        <tr>
+          <%= render 'agreement_requests/index_row', agreement_request: agreement_request %>
+        </tr>
+      <% end %>
+      <% @agreement_requests.done.each do |agreement_request| %>
+        <tr>
+          <%= render 'agreement_requests/index_row', agreement_request: agreement_request %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
