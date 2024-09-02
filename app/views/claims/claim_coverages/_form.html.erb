@@ -39,10 +39,10 @@
                   flatpickr_prev_arrow: "Prev" } } %>
     </div>
     <div class="row">
-      <%= f.input :amount, label: "Amount Insured", wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :amount_cover, label: "Amount Covered", wrapper_html: { class: "col-md-4" } %>
-      <%#= f.input :coverage_type, label: "Coverage Type", collection: Claims::ClaimCoverage::Coverage_status, wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :status, collection: Claims::ClaimCoverage::Status, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :amount, label: "Amount Insured", wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :amount_cover, label: "Amount Covered", wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :coverage_type, label: "Coverage Type", collection: Claims::ClaimCoverage::Coverage_status, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :status, collection: Claims::ClaimCoverage::Status, wrapper_html: { class: "col-md-6" } %>
     </div>
   </div>
   <br>
