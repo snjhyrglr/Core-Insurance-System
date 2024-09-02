@@ -15,6 +15,10 @@
         </div>
         <%= render_lppi_delete_btn(@group_remit) %>
       <% end %>
-
+    <%= link_to "Enroll Member", new_member_path(cooperative_id: @group_remit.agreement.cooperative.id), 
+        class: small_btn('outline-primary'), 
+        data: {
+          turbo_frame: "modal-xl"
+        } %>
     </div>
   <% end %>

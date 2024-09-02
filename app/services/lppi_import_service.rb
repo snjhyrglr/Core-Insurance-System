@@ -98,7 +98,8 @@ class LppiImportService
       first_name: row["FIRST_NAME"].to_s.squish.upcase,
       middle_name: row["MIDDLE_NAME"].to_s.squish.upcase,
       last_name: row["LAST_NAME"].to_s.squish.upcase,
-      birth_date: row["BIRTHDATE"],
+      # birth_date: row["BIRTHDATE"],
+      birth_date: row["BIRTHDATE"].nil? ? "0001-01-01" : row["BIRTHDATE"],
       effectivity_date: row["EFFECTIVITY_DATE"],
       expiry_date: row["EXPIRY_DATE"],
       release_date: row["RELEASE_DATE"],
@@ -155,6 +156,12 @@ class LppiImportService
     @progress_tracker.update(progress: (processed_members.to_f / total.to_f) * 100)
   end
 
+  def check_member_birth_date(batch)
+    date_checker = Date.parse("0001-01-01")
+
+    batch.batch_remarks.create!(remark: "Please verify member's birth date (0001-01-01).", user: @current_user.userable) if batch.coop_member.member.birth_date == date_checker
+  end
+
   def create_batch(member, batch_hash)
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
@@ -200,6 +207,7 @@ class LppiImportService
     else
       begin
         new_batch.save!
+        check_member_birth_date(new_batch)
         increment_added_members_counter
       rescue ActiveRecord::RecordInvalid => e
         create_denied_member(member, e.message)
