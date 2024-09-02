@@ -41,8 +41,11 @@ class AgreementBenefitsController < ApplicationController
     if @agreement_benefit.save
       redirect_to @agreement_benefit.agreement, notice: "Agreement benefit was successfully created."
     else
-      render :new, status: :unprocessable_entity
-      format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      respond_to do |format|
+        # render :new, status: :unprocessable_entity
+        format.html { render :new, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -51,8 +54,10 @@ class AgreementBenefitsController < ApplicationController
     if @agreement_benefit.update(agreement_benefit_params)
       redirect_to @agreement_benefit.agreement, notice: "Agreement benefit was successfully updated."
     else
-      render :edit, status: :unprocessable_entity
-      format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      end
     end
   end
 
