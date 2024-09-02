@@ -13,7 +13,7 @@
       <% when 14 %>
           <%= render 'actuarial' %>
       <% when 19 %>
-          <%= render 'claims' unless @claims_user_authority_level.nil? %>
+          <%= render 'claims' unless @claims_user_authority_level.nil? && @process_claims.nil? %>
       <% when 26 %>
           <%= render 'treasury' %>
       <% when 15 %>

@@ -65,6 +65,12 @@ class AgreementsController < ApplicationController
         @agreement = Agreement.new()
       end
     end
+    unless params[:ar].nil? 
+      ar = AgreementRequest.find(params[:ar])
+      @agreement.cooperative = ar.cooperative 
+      @agreement.plan = ar.plan 
+      ar.update!(status: :done)
+    end
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
     set_dummy_value
