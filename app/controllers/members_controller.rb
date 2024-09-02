@@ -34,6 +34,9 @@ class MembersController < InheritedResources::Base
     if params[:coop_id].present?
       @cooperative = Cooperative.find(params[:coop_id])
     end
+
+    @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
+
     @member = Member.new()
     dummy_data
     @coop_member = @member.coop_members.build
@@ -66,6 +69,7 @@ class MembersController < InheritedResources::Base
   end
 
   def create
+    @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
     @member = Member.find_or_initialize_by(
       first_name: member_params[:first_name].squish,
       middle_name: member_params[:middle_name].squish,
@@ -99,7 +103,11 @@ class MembersController < InheritedResources::Base
               redirect_to coop_members_path(cooperative_id: @cooperative.id),
               notice: "#{'Member enrolled.'}"
             elsif current_user.userable_type == "Employee"
-              redirect_to cooperative_path(@cooperative), notice: "#{'Member enrolled.'}"
+              if @group_remit.present?
+                redirect_to @group_remit, notice: "#{'Member enrolled.'}"
+              else
+                redirect_to cooperative_path(@cooperative), notice: "#{'Member enrolled.'}"
+              end
             end
           }
         else
