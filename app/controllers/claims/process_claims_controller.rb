@@ -9,7 +9,8 @@ class Claims::ProcessClaimsController < ApplicationController
     # @pagy, @process_claims = @q.result(distinct: true)
     # @pagy, @cooperatives = pagy(@q, items: 10 )
 
-    @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
+    # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
+    @q = Claims::ProcessClaim.ransack(params[:q])
     @process_claims = @q.result(distinct: true)
 
     # use pagy
@@ -24,7 +25,8 @@ class Claims::ProcessClaimsController < ApplicationController
     @q = Claims::ProcessClaim.ransack(params[:q])
     @process_claims = @q.result(distinct: true)
     unless params[:p].nil?
-      @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: params[:p])
+      # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: params[:p])
+      @process_claims = Claims::ProcessClaim.where(claim_route: params[:p])
       @display = Claims::ProcessClaim.get_route(params[:p].to_i).to_s.humanize.titleize
     end
     unless params[:s].nil?
@@ -41,7 +43,8 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def index_claim_type
-    @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
+    # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
+    @q = Claims::ProcessClaim.ransack(params[:q])
     @process_claims = @q.result(distinct: true)
     @claim_type = Claims::ClaimType.find(params[:p])
     @process_claims = @process_claims.where(claim_type: @claim_type)

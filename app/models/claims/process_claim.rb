@@ -273,7 +273,7 @@ class Claims::ProcessClaim < ApplicationRecord
   #   joins(cooperative: { team_district: :team })
   #   .where(teams: { id: user.teams.pluck(:id) })
   # }
-  scope :for_team, ->(team) { joins(:cooperative).where(cooperatives: { id: team.cooperative_ids }) }
+  # scope :for_team, ->(team) { joins(:cooperative).where(cooperatives: { id: team.cooperative_ids }) }
 
   # has_one :claim_request_for_payment, dependent: :destroy
   has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: "Accounting::VoucherRequest"

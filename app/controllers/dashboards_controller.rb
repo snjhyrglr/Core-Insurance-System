@@ -14,8 +14,9 @@ class DashboardsController < ApplicationController
 
     def claims
         @user_levels = current_user.user_levels.where(active: 1) if current_user
-        @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) unless @claims_user_authority_level.nil?
-        @for_evaluation.where(user: current_user) if @claims_user_authority_level == "Claims Evaluator"
+        # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil? 
+        @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) 
+        @for_evaluation.where(user: current_user) if @claims_user_authority_level == "Claims Evaluator" 
         # unless @claims_user_authority_level == "Claims Evaluator" ||  @claims_user_authority_level == "COSO (Approver)" || @claims_user_authority_level == "President (Approver)"
         #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
         # end
