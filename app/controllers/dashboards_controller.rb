@@ -14,14 +14,14 @@ class DashboardsController < ApplicationController
 
     def claims
         @user_levels = current_user.user_levels.where(active: 1) if current_user
-        @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee" unless @claims_user_authority_level.nil?
+        @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) unless @claims_user_authority_level.nil?
         @for_evaluation.where(user: current_user) if @claims_user_authority_level == "Claims Evaluator"
         # unless @claims_user_authority_level == "Claims Evaluator" ||  @claims_user_authority_level == "COSO (Approver)" || @claims_user_authority_level == "President (Approver)"
         #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
         # end
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
-        # @process_claims = Claims::ProcessClaim.all
-        @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
+        @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
+        # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
  
         @claim_reinsurances = Claims::ClaimReinsurance.all
         @claims_fund = Claims::CfAccount.all
@@ -200,12 +200,12 @@ class DashboardsController < ApplicationController
 
   def admin_marketing
     @cooperatives = Cooperative.all
-    @agreements = current_user.userable.team.agreements.distinct(:plan)
-    @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
-    @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
-    @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
-    @agreement_request AgreementRequest.all
     @team = current_user.userable.team
+    @agreements = current_user.userable.team.agreements.distinct(:plan) unless @team.nil?
+    # @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
+    # @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
+    @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
+    @agreement_request = AgreementRequest.all
 
     render :index
   end

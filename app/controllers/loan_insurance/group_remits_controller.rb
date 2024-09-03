@@ -6,7 +6,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   before_action :set_group_remit, only: %i[submit show destroy lppi_summary]
 
   def index
-    @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q])
+    @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q]) unless @agreement.nil?
     @group_remits = @q.result(distinct: true)
     @group_remit_size = @group_remits.size
     @pagy, @group_remits = pagy(@group_remits, items: 10)
@@ -170,7 +170,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     when "sii"
       @agreement = @cooperative.agreements.sii.decorate
     else
-      @agreement = @cooperative.agreements.lppi.decorate
+      @agreement = @cooperative.agreements.lppi.decorate unless @cooperative.nil?
     end
   end
 

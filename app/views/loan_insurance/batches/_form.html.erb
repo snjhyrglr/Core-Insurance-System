@@ -31,14 +31,18 @@
         </div>
       </div>
       <div class="row">
-        <%= render 'layouts/partials/flatpickr',
+        <%#= render 'layouts/partials/flatpickr',
           form: f, 
           attribute: :effectivity_date,
           max_date: false,
           placeholder: 'Effectivity',
           css_class: 'col-md-6'
         %>
-        <%= render 'layouts/partials/flatpickr', 
+        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+        <%= f.input :expiry_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+        <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+        <%= f.input :date_mature, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+        <%#= render 'layouts/partials/flatpickr', 
           form: f, 
           attribute: :expiry_date, 
           max_date: false,
@@ -47,14 +51,14 @@
         %>
       </div>
       <div class="row">
-        <%= render 'layouts/partials/flatpickr', 
+        <%#= render 'layouts/partials/flatpickr', 
           form: f, 
           attribute: :date_release, 
           max_date: false,
           placeholder: 'Release', 
           css_class: 'col-md-6' 
         %>
-        <%= render 'layouts/partials/flatpickr', 
+        <%#= render 'layouts/partials/flatpickr', 
           form: f, 
           attribute: :date_mature, 
           max_date: false,

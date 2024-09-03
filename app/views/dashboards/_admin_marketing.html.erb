@@ -24,7 +24,7 @@
       <div class="card bg-success">
         <div class="card-body">
           <p class="text-light card-title">LPPI</p>
-          <h2 class="text-light"><%= @lppi_agreements.count %></h2>
+          <h2 class="text-light"><%= @lppi_agreements.count unless @lppi_agreements.nil? %></h2>
         </div>
         <div class="card-footer">
           <%= link_to "View", modal_list_agreements_path(agreements: "lppi"), data: { turbo_frame: "modal-xl" }, class: "link-light" %>
@@ -33,7 +33,7 @@
       <div class="card bg-warning">
         <div class="card-body">
           <p class="text-dark card-title">GYRT</p>
-          <h2 class="text-dark"><%= @gyrt_agreements.count %></h2>
+          <h2 class="text-dark"><%= @gyrt_agreements.count unless @gyrt_agreements.nil? %></h2>
         </div>
         <div class="card-footer">
           <%= link_to "View", modal_list_agreements_path(agreements: "gyrt"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
