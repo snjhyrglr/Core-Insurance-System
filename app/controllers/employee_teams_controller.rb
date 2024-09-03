@@ -43,13 +43,14 @@ class EmployeeTeamsController < ApplicationController
   # DELETE /employee_teams/1
   def destroy
     @employee_team.destroy
-    redirect_to employee_teams_url, notice: "Employee team was successfully destroyed.", status: :see_other
+    redirect_to @team, notice: "Employee team was successfully destroyed.", status: :see_other
   end
 
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_employee_team
       @employee_team = EmployeeTeam.find(params[:id])
+      @team = @employee_team.team
     end
 
     # Only allow a list of trusted parameters through.
