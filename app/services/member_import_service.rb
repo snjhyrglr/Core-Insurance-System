@@ -40,7 +40,7 @@ class MemberImportService
         last_name: row["LAST_NAME"] == nil ? nil : row["LAST_NAME"].strip,
         first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].strip,
         middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].strip,
-        birth_date: row["BIRTHDATE"],
+        birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
         gender: row["GENDER"] == nil ? nil : row["GENDER"].strip
         # civil_status: row["Civil Status"]
         # suffix: row["Suffix"] == nil ? nil : row["Suffix"].strip,

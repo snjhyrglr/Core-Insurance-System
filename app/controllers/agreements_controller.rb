@@ -49,7 +49,6 @@ class AgreementsController < ApplicationController
     else
       redirect_to @agreement, alert: "No O.Rs to be updated!"
     end
-
   end
 
   # GET /agreements/new
