@@ -204,7 +204,7 @@ class DashboardsController < ApplicationController
     @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
     @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
     @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
-    @agreement_request AgreementRequest.all
+    @agreement_request = AgreementRequest.all
     @team = current_user.userable.team
 
     render :index
