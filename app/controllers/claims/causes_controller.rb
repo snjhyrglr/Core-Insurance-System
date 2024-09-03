@@ -25,7 +25,7 @@ class Claims::CausesController < ApplicationController
     @cause = Claims::Cause.new(cause_params)
 
     if @cause.save
-      redirect_to claims_cause_path(@cause), notice: "Cause was successfully created."
+      redirect_to claims_causes_url, notice: "Cause was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -34,7 +34,7 @@ class Claims::CausesController < ApplicationController
   # PATCH/PUT /causes/1
   def update
     if @cause.update(cause_params)
-      redirect_to  claims_cause_path(@cause), notice: "Cause was successfully updated."
+      redirect_to claims_causes_url, notice: "Cause was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -54,6 +54,6 @@ class Claims::CausesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def cause_params
-    params.require(:cause).permit(:name, :description)
+    params.require(:claims_cause).permit(:name, :description)
   end
 end

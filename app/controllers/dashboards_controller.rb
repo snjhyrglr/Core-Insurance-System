@@ -20,7 +20,7 @@ class DashboardsController < ApplicationController
         #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
         # end
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
-        @process_claims = Claims::ProcessClaim.all
+        @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
         # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
  
         @claim_reinsurances = Claims::ClaimReinsurance.all

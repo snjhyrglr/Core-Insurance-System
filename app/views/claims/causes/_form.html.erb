@@ -1,6 +1,6 @@
 <%#= simple_form_for(cause, url: cause.persisted? ? claims_cause_path : claims_cause_create_cause_path)  do |f| %>
   <%#= simple_form_for(claims_cause_path(@cause)) do |f| %>
-    <%= simple_form_for(@cause, url: url, method: meth) do |f| %>
+    <%= simple_form_for(@cause) do |f| %>
       <%= f.error_notification %>
       <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
       <div class="form-inputs mb-3">
