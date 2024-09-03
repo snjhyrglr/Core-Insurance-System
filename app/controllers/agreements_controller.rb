@@ -85,10 +85,11 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
+      @team = Team.find(params[:agreement][:team_id])
       @agreement = Agreement.new(agreement_params)
       @agreement.emp_agreements.build(
         employee: current_user.userable,
-        team: current_user.userable.team
+        team: @team
       )
     end
 
