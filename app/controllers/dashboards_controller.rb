@@ -201,10 +201,11 @@ class DashboardsController < ApplicationController
 
   def admin_marketing
     @cooperatives = Cooperative.all
-    @team = current_user.userable.team
-    @agreements = current_user.userable.team.agreements.distinct(:plan) unless @team.nil?
-    # @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
-    # @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
+    @teams = current_user.userable.teams
+    # @agreements = current_user.userable.team&.agreements&.distinct(:plan) unless @team.nil?
+    @agreements = Agreement.where(team: @teams)
+    @lppi_agreements = @agreements&.includes(:plan)&.where(plan: { acronym: "LPPI" })
+    @gyrt_agreements = @agreements&.includes(:plan)&.references(:plans)&.where("plans.acronym LIKE ?", "%GYRT%")
     @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
     @agreement_request = AgreementRequest.all
 

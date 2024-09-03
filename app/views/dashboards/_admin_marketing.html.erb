@@ -15,29 +15,35 @@
       <div class="card bg-info">
         <div class="card-body">
           <p class="text-dark card-title">OVERALL</p>
-          <h2 class="text-dark"><%= @agreements.count %></h2>
+          <h2 class="text-dark"><%= @agreements.present? ? @agreements.count : 0 %></h2>
         </div>
-        <div class="card-footer">
-          <%= link_to "View", modal_list_agreements_path(agreements: "all"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
-        </div>
+        <% if @agreements.present? %>
+          <div class="card-footer">
+            <%= link_to "View", modal_list_agreements_path(agreements: "all"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
+          </div>
+        <% end %>
       </div>
       <div class="card bg-success">
         <div class="card-body">
           <p class="text-light card-title">LPPI</p>
-          <h2 class="text-light"><%= @lppi_agreements.count unless @lppi_agreements.nil? %></h2>
+          <h2 class="text-light"><%= @lppi_agreements.present? ? @lppi_agreements.count : 0 %></h2>
         </div>
-        <div class="card-footer">
-          <%= link_to "View", modal_list_agreements_path(agreements: "lppi"), data: { turbo_frame: "modal-xl" }, class: "link-light" %>
-        </div>
+        <% if @lppi_agreements.present? %>
+          <div class="card-footer">
+            <%= link_to "View", modal_list_agreements_path(agreements: "lppi"), data: { turbo_frame: "modal-xl" }, class: "link-light" %>
+          </div>
+        <% end %>
       </div>
       <div class="card bg-warning">
         <div class="card-body">
           <p class="text-dark card-title">GYRT</p>
-          <h2 class="text-dark"><%= @gyrt_agreements.count unless @gyrt_agreements.nil? %></h2>
+          <h2 class="text-dark"><%= @gyrt_agreements.present? ? @gyrt_agreements.count : 0 %></h2>
         </div>
-        <div class="card-footer">
-          <%= link_to "View", modal_list_agreements_path(agreements: "gyrt"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
-        </div>
+        <% if @gyrt_agreements.present? %>
+          <div class="card-footer">
+            <%= link_to "View", modal_list_agreements_path(agreements: "gyrt"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
+          </div>
+        <% end %>
       </div>
       <div class="card bg-secondary">
         <div class="card-body">
@@ -56,12 +62,12 @@
   <div class="col-md-4">
     <div class="card text-dark bg-light mb-3 h-100">
       <div class="card-body">
-        <h4 class="text-dark card-title"><%= @team.name %></h3>
-        <h2 class="text-dark"><%= num_delimit(@team.employees.count) %></h2>
+        <% @teams.each do |team| %>
+          <h4 class="text-dark card-title"><%= team&.name %></h4>
+          <h2 class="text-dark"><%= num_delimit(team.present? ? 0 : team&.employees&.count) %></h2>
+          <small><%= link_to "View members", team, class: "link-primary" %></small>
+        <% end %>
       </div>
-      <div class="card-footer"><small>
-        <%= link_to "View members", @team, class: "link-primary" %> 
-      </small></div>
     </div>
   </div>
   <div class="col-md-4">
