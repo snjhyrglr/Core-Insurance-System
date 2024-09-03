@@ -121,13 +121,17 @@ class LoanInsurance::Batch < Batch
     end
     # requires no health declaration if loan amount is less than or equal to agreement's nel
     # if self.loan_amount <= agreement.nel
-    if self.loan_amount <= self.rate.nel
-      self.valid_health_dec = true
+    if self.rate.nil?
+      self.valid_health_dec = false
     else
-      cm = coop_member
-      prev_cov = coop_member.loan_batches.order(effectivity_date: :desc).last
-
-      self.valid_health_dec = prev_cov.present? ? prev_cov.valid_health_dec : false
+      if self.loan_amount <= self.rate.nel
+        self.valid_health_dec = true
+      else
+        cm = coop_member
+        prev_cov = coop_member.loan_batches.order(effectivity_date: :desc).last
+  
+        self.valid_health_dec = prev_cov.present? ? prev_cov.valid_health_dec : false
+      end
     end
 
     if effectivity_date < Date.today
@@ -139,11 +143,11 @@ class LoanInsurance::Batch < Batch
         self.insurance_status = :pending
       end
     end
-
     #! do not add code after this validation as this is the return value of the method
     #! please add them above this comment
     if self.rate.nil?
       loan_rate
+      calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
     else
       calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
       true
@@ -314,14 +318,23 @@ class LoanInsurance::Batch < Batch
     if agreement.with_markup == true
       self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf), premium_due)
     else
-      self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+      if loan_rate == 0
+        self.coop_sf_amount = 0
+      else
+        self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+      end
     end
 
-    if self.group_remit.agreement.comm_type == "Net Commission"
-      self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due - self.coop_sf_amount)
+    self.agent_sf_amount = case loan_rate
+    when 0 then 0
     else
-      self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due)
+      if self.group_remit.agreement.comm_type == "Net Commission"
+        calculate_service_fee(loan_rate.agent_sf, premium_due - self.coop_sf_amount)
+      else
+        self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due)
+      end
     end
+
   end
 
   def compute_premium(encoded_premium, agreement)
@@ -331,7 +344,11 @@ class LoanInsurance::Batch < Batch
         rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
         self.system_premium = (loan_amount / 1000 ) * (rate_with_markup * terms)
       else
-        self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
+        if self.rate.nil?
+          self.system_premium = 0
+        else
+          self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
+        end
       end
     elsif agreement.with_markup?
       rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
@@ -408,11 +425,16 @@ class LoanInsurance::Batch < Batch
 
   def find_loan_rate(agreement)
     # self.rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age).where("? BETWEEN min_amount AND max_amount", loan_amount).first
-
+    date_checker = Date.parse("0001-01-01")
     age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age)
 
     if age_loan_rate.empty?
-      return :no_rate_for_age
+      if coop_member.member.birth_date == date_checker
+        self.system_premium = 0 #to accept blank birth_dates for MIS entries
+        return 0
+      else
+        return :no_rate_for_age
+      end
     else
       self.rate = age_loan_rate.where("? BETWEEN min_amount AND max_amount", loan_amount).first
 

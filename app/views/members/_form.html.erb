@@ -3,16 +3,20 @@
     <%# <div class="text-secondary sm-secondary-text fst-italic mb-3">(Fields with '*' are required)</div> %>
     <div class="form-inputs">
       <div class="row">
+        <% if @group_remit.present? %>
+          <%= f.input :group_remit, as: :hidden, input_html: { value: @group_remit.id } %>
+        <% end %>
         <h6 class="text-primary mt-3"><i class="bi bi-person"></i> Personal</h6>
         <%= f.input :first_name, error: '*Required', label: "First name", wrapper_html: { class: "col-md-4" } %>
         <%= f.input :middle_name, error: '*Required', label: "MI", wrapper_html: { class: "col-md-2" } %>
         <%= f.input :last_name, error: '*Required', label: "Last name", wrapper_html: { class: "col-md-4" }%>
         <%= f.input :suffix, wrapper_html: { class: "col-md-2" } %>
-        <%= f.input :birth_date, as: :string, error: '*Required', input_html: {data: {
+        <%#= f.input :birth_date, as: :string, error: '*Required', input_html: {data: {
         controller: "flatpickr",
             flatpickr_max_date: Time.zone.now,
             flatpickr_next_arrow: "Next",
             flatpickr_prev_arrow: "Prev"}}, wrapper_html: { class: "col-md-2" } %>
+        <%= f.input :birth_date, as: :string, error: '*Required', input_html: { type: 'date' }, wrapper_html: { class: "col-md-2" } %>    
         <%= f.input :birth_place, wrapper_html: { class: "col-md-4" } %>
         <%= f.input :gender, collection: [['Male', 'MALE'], ['Female', 'FEMALE']] , error: '*Required', class: 'form-select mb-3', label: "Gender", wrapper_html: { class: "col-md-2" }%>
         <%= f.input :height, label: "Height (cm)", wrapper_html: { class: "col-md-2" }  %>
