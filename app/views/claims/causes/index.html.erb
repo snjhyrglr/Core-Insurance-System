@@ -1,6 +1,6 @@
 <%= content_tag :h1, "List of Causes" %>
 <div class="text-end mb-3">
-  <%= link_to new_claims_cause_path, class: 'btn btn-primary' do %>
+  <%= link_to new_claims_cause_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } do %>
     New Cause
   <% end %>
 </div>

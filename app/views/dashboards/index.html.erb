@@ -25,7 +25,7 @@
           <%= render 'coso' %>
         <% end %>
       <% when 28 %>
-        <%= render 'admin_marketing' %>
+        <%= render 'admin_marketing' unless @agreements.nil? %>
     <% end %>
   <% end %>
 </div>
