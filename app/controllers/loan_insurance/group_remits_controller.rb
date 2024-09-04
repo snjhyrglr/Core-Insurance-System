@@ -19,14 +19,14 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def lppi_summary
-    
+
     @batches = case params[:type]
     when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
     else
       @group_remit.batches
     end
 
-    if @batches.empty? 
+    if @batches.empty?
       redirect_to @group_remit.process_coverage, alert: "No listings to be download."
     else
       if params[:type].present?
@@ -36,7 +36,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       end
     end
     # generate_csv(data, filename, balance = nil)
-    
+
   end
 
   def submit
@@ -103,20 +103,25 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def create
-    binding.pry
     if params[:pid].present?
       @agreement = Agreement.find(params[:agreement_id])
       official_receipt = Treasury::CashierEntry.find_by(id: params[:pid])
       existing_gr = official_receipt.group_remit
-      encoder = User.find(existing_gr.mis_user).full_name
 
       if existing_gr.present?
+        encoder = User.find(existing_gr.mis_user).get_fullname
+
         return redirect_to mis_view_ors_path(t: 'ne'), alert: "OR already encoded by #{encoder}"
       end
     end
 
     @group_remit = @agreement.group_remits.new
-    @group_remit.official_receipt = official_receipt.or_no if official_receipt.present?
+
+    if official_receipt.present?
+      @group_remit.official_receipt = official_receipt.or_no
+      @group_remit.cashier_entry = official_receipt
+    end
+
     @group_remit.type = "LoanInsurance::GroupRemit"
     @group_remit.name = @agreement.plan.acronym == "LPPI" ? "LPPI-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}" : "#{@agreement.plan.acronym.upcase}-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}"
 
