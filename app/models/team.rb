@@ -36,4 +36,8 @@ class Team < ApplicationRecord
   def approved_count
     process_coverages.where(status: :approved).count
   end
+
+  def get_approver
+    employee_teams.find_by(head: true)&.employee
+  end
 end

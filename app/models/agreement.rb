@@ -70,4 +70,8 @@ class Agreement < ApplicationRecord
   def self.check_agreement(cooperative, plan)
     find_by(cooperative: cooperative, plan: plan)
   end
+
+  def get_team
+    emp_agreements.find_by(active: true).team
+  end
 end

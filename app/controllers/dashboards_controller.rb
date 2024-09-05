@@ -203,7 +203,7 @@ class DashboardsController < ApplicationController
     @cooperatives = Cooperative.all
     @teams = current_user.userable.teams
     # @agreements = current_user.userable.team&.agreements&.distinct(:plan) unless @team.nil?
-    @agreements = Agreement.where(team: @teams)
+    @agreements = Agreement.includes(:emp_agreements).where(emp_agreements: { team: @teams })
     @lppi_agreements = @agreements&.includes(:plan)&.where(plan: { acronym: "LPPI" })
     @gyrt_agreements = @agreements&.includes(:plan)&.references(:plans)&.where("plans.acronym LIKE ?", "%GYRT%")
     @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
