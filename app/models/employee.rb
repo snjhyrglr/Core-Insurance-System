@@ -42,7 +42,7 @@ class Employee < ApplicationRecord
   end
 
   def get_approver
-    team.employee_teams.find_by(head: true).employee
+    teams.first.employee_teams.find_by(head: true).employee
   end
 
   def initials_name
@@ -87,4 +87,5 @@ class Employee < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     ["user"]
   end
+
 end
