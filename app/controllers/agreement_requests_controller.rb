@@ -28,7 +28,7 @@ class AgreementRequestsController < ApplicationController
     @agreement_request.status = :pending 
 
     if @agreement_request.save
-      redirect_to root_path, notice: "Agreement request was successfully created."
+      redirect_to request.referer, notice: "Agreement request was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
