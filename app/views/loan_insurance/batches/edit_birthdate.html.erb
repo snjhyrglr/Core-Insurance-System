@@ -1,0 +1,15 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal-header">
+    <%= content_tag :h5, "Edit Birthdate", class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  
+  <div class="modal-body">
+    <%#= render "form", batch: @batch, group_remit_id: @group_remit.id %>
+    <%= simple_form_for @batch, url: update_birthdate_loan_insurance_batch_path(), method: :patch do |f| %>
+      <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, label: "Birth date (mm/dd/yyyy)" %>
+
+      <%= f.submit 'Update', class: "btn btn-success" %>
+    <% end %>
+  </div>
+<% end %>

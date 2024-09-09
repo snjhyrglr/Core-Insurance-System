@@ -31,7 +31,8 @@ class AgreementsController < ApplicationController
   end
 
   def modal_list
-    current_user_agreements = current_user.userable.team.agreements.distinct(:plan)
+    # current_user_agreements = current_user.userable.teams.agreements.distinct(:plan)
+    current_user_agreements = Agreement.get_team_agreements(current_user.userable)
     
     @agreements = case params[:agreements]
       when "all" then current_user_agreements

@@ -1,5 +1,5 @@
 class LoanInsurance::BatchesController < ApplicationController
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate ]
   before_action :set_group_remit, only: %i[ new import edit]
 
   def import
@@ -73,6 +73,10 @@ class LoanInsurance::BatchesController < ApplicationController
 
   # GET /loan_insurance/batches/1/edit
   def edit
+  end
+
+  def edit_birthdate
+
   end
 
   # POST /loan_insurance/batches
@@ -177,7 +181,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
-
+        
         @batch.update!(batch_params)
         @batch.rate = nil
         # result = @batch.process_batch
@@ -234,6 +238,45 @@ class LoanInsurance::BatchesController < ApplicationController
     # else
     #   render :edit, status: :unprocessable_entity
     # end
+  end
+
+  def update_birthdate
+    updated_birthdate = Date.parse(params[:loan_insurance_batch][:birthdate])
+    @group_remit = @batch.group_remit
+    @team = @group_remit.agreement.teams.first
+    @process_coverage = @group_remit.process_coverage if @group_remit.process_coverage.present?
+
+
+    begin
+      @batch.transaction do
+        @batch.coop_member.member.update!(birth_date: updated_birthdate)
+        encoded_prem = @batch.premium
+        encoded_unused = @batch.unused
+
+        result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
+
+        case result
+          when :no_rate_for_amount
+            raise ActiveRecord::RangeError
+          when :no_dates
+            raise ActiveRecord::RecordInvalid
+        end
+
+        @batch.batch_remarks.build(status: :pending, remark: "Birthdate updated: #{updated_birthdate}", user: current_user.userable)
+        @batch.save!
+        @team.notifications.create!(message: "Birthdate of member: #{@batch.coop_member} updated to #{updated_birthdate}", process_coverage: @process_coverage)
+        
+
+        redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Birthdate updated"
+      end
+
+    rescue ActiveRecord::RangeError => e
+      @batch.errors.add(:loan_amount, "doesn't have a rate available")
+      render :edit_birthdate, status: :unprocessable_entity
+    rescue ActiveRecord::RecordInvalid => e
+      render :edit_birthdate, status: :unprocessable_entity
+    end
+
   end
 
   def remove_unused

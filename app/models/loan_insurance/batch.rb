@@ -354,7 +354,12 @@ class LoanInsurance::Batch < Batch
       rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
       self.premium = (loan_amount / 1000 ) * (rate_with_markup * terms) # use encoded premium by MIS if present
     else
-      self.premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+      if rate.present?
+        self.premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+      else # if no birthdate and no premium encoded
+        self.system_premium = 0
+        self.premium = 0
+      end
     end
   end
 
@@ -412,7 +417,7 @@ class LoanInsurance::Batch < Batch
 
   def set_terms_and_details
     self.terms = compute_terms(expiry_date, effectivity_date)
-    self.insurance_status = :encoded
+    self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
     self.middle_name = coop_member.member&.middle_name

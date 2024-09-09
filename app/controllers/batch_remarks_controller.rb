@@ -54,6 +54,7 @@ class BatchRemarksController < ApplicationController
   # POST /batch_remarks
   def create
     # @batch_remark = BatchRemark.new(batch_remark_params)
+    
     unless params[:batch_remark][:status] == "md_reco"
       @batch = check_class(params[:batch_type], params[:batch_id])
     else
@@ -66,7 +67,10 @@ class BatchRemarksController < ApplicationController
     # @batch_remark.remarkable_type = @batch.class.name
     @ref = @batch.id
     @batch_remark.remarkable = @batch
+
     @batch_status = params[:batch_remark][:batch_status]
+    @batch_remark.status = :mis_correction if params[:batch_remark][:mis_correction].to_i == 1 
+
     @rem_status = remark_status(@batch_status)
 
     @process_coverage = ProcessCoverage.find_by(id: params[:batch_remark][:process_coverage])&.id
@@ -80,7 +84,7 @@ class BatchRemarksController < ApplicationController
         if @batch_remark.save
 
           # redirect_to @batch_remark, notice: "Batch remark was successfully created."
-          if params[:batch_remark][:batch_status] == "Pending"
+          if params[:batch_remark][:batch_status] == "Pending" || @batch_remark.mis_correction?
             # format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
             @batch.update(insurance_status: :pending)
             if params[:batch_type] == "BatchDependent"

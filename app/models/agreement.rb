@@ -22,6 +22,7 @@ class Agreement < ApplicationRecord
   has_many :benefits, through: :product_benefits
   has_many :emp_agreements
   has_many :employees, through: :emp_agreements
+  has_many :teams, through: :emp_agreements
   has_many :group_remits
   has_many :process_claims, class_name: "Claims::ProcessClaim", dependent: :destroy
   has_many :claim_type_agreements, class_name: "Claims::ClaimTypeAgreement", dependent: :destroy
@@ -73,5 +74,9 @@ class Agreement < ApplicationRecord
 
   def get_team
     emp_agreements.find_by(active: true).team
+  end
+
+  def self.get_team_agreements(current_user)
+    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
   end
 end
