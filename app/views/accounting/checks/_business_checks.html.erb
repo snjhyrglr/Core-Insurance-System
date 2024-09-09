@@ -22,6 +22,7 @@
         <th class="text-center" style="width: 120px">Check No.</th>
         <th class="text-center">Payee</th>
         <th class="text-center">Type</th>
+        <th class="text-center">Prepared By</th>
         <th class="text-center">Amount</th>
         <th class="text-center">Status</th>
 
@@ -39,6 +40,7 @@
             </td>
             <td><%= check.payee %></td>
             <td class='text-center'><%= check.check_type&.humanize %></td>
+            <td class="text-end"><%= check.employee %></td>
             <td class="text-end"><%= to_curr check.amount %></td>
             <td class="text-center"><span class="<%= check.decorate.check_badge %>"><%= check.decorate.check_text %></span></td>
             <% if !voucher.cancelled? && current_user.is_treasurer? && !voucher.claimable? %>
@@ -60,7 +62,7 @@
         <% end %>
       <% else %>
         <tr>
-          <td colspan="4" class="text-center">No business check yet.</td>
+          <td colspan="8" class="text-center">No business check yet.</td>
         </tr>
       <% end %>
     </tbody>
@@ -68,7 +70,7 @@
     <% if business_checks.present? %>
       <tfoot>
         <tr>
-          <th class="text-end" colspan="<%= current_user.is_treasurer? && !voucher.claimable? ? '4' : '4' %>">Total</th>
+          <th class="text-end" colspan="<%= current_user.is_treasurer? && !voucher.claimable? ? '5' : '5' %>">Total</th>
           <th class="text-end"><%= to_curr voucher.business_checks.sum(:amount) %></th>
         </tr>
       </tfoot>

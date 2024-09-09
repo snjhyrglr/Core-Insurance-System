@@ -4,9 +4,7 @@
   <div class="form-inputs mb-3" data-controller="hider">
     <div class="row">
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
-      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' } %>
-
-     
+      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
         <%#= f.input :or_date, as: :string, input_html: {data: {
           controller: "flatpickr",
           flatpickr_max_date: Date.today,
@@ -49,7 +47,7 @@
           value_method: :to_global_id, 
           label: 'Payor', 
           error: '*Required',
-          input_html: { data: { controller: "ts--select", action: "change->coop#search_agreement" } }
+          input_html: { data: { controller: "ts--select"} }
         %>
       <% end %>
     </div>

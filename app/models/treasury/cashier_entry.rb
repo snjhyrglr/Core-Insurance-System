@@ -30,6 +30,10 @@ class Treasury::CashierEntry < ApplicationRecord
     self.or_no
   end
 
+  def set_net_amount
+    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
+  end
+
   def for_transmittal
     "#{self.or_no} - #{entriable}"
   end
@@ -135,19 +139,6 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def check_fields
-    # unless self.insurance?
-    #   self.agent = nil
-    #   self.plan = nil
-    #   self.deposit = 0
-    #   self.service_fee = 0
-    #   self.unuse = 0
-    # end
-
-    unless self.discounted?
-      self.discount = 0
-      self.withholding_tax = 0
-    end
-
     unless self.vatable?
       self.vat_exempt = 0
       self.zero_rated = 0

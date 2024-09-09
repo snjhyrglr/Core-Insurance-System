@@ -14,16 +14,16 @@ class DashboardsController < ApplicationController
 
     def claims
         @user_levels = current_user.user_levels.where(active: 1) if current_user
-        # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil? 
-        @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) 
-        @for_evaluation.where(user: current_user) if @claims_user_authority_level == "Claims Evaluator" 
+        # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
+        @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators)
+        @for_evaluation.where(user: current_user) if @claims_user_authority_level == "Claims Evaluator"
         # unless @claims_user_authority_level == "Claims Evaluator" ||  @claims_user_authority_level == "COSO (Approver)" || @claims_user_authority_level == "President (Approver)"
         #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
         # end
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
         @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
         # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
- 
+
         @claim_reinsurances = Claims::ClaimReinsurance.all
         @claims_fund = Claims::CfAccount.all
         @cf_availments = Claims::CfAvailment.all
@@ -67,6 +67,11 @@ class DashboardsController < ApplicationController
       @cancelled_ors = Treasury::CashierEntry.cancelled.where(employee: current_user.userable)
       # @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
       @pending_ors = Treasury::CashierEntry.pending.where(employee: current_user.userable)
+      @checks = Treasury::BusinessCheck.where(employee: current_user.userable)
+      @sent_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :sent)
+      @issued_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :issued)
+      @cancelled_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :cancelled)
+
       # @need_approval = Treasury::CashierEntry.for_approval
       @payments = Payment.for_review
       @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)

@@ -12,8 +12,9 @@ class Treasury::BusinessCheckDecorator < ApplicationDecorator
 
   def check_badge
     case object.status
-      when "unclaimed" then "badge bg-warning text-dark"
-      when "claimed" then "badge bg-success"
+      when "issued" then "badge bg-warning text-dark"
+      when "sent" then "badge bg-success"
+      when "cancelled" then "badge bg-danger"
     end
   end
 

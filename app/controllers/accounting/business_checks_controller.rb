@@ -17,6 +17,7 @@ class Accounting::BusinessChecksController < ApplicationController
   def create
     @check = @business_checks.build(check_params)
     @total_amount = @business_checks.sum(:amount) + @check.amount
+    @check.employee = current_user.userable
 
     if @total_amount > @voucher.amount
       return redirect_to accounting_check_path(@voucher), alert: "Business check denied. Total amount of business checks is greater than the voucher amount."

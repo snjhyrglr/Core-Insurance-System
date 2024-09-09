@@ -9,6 +9,14 @@ class Treasury::BusinessChecksController < ApplicationController
     @q = Treasury::BusinessCheck.ransack(params[:q])
     @checks = @q.result
 
+    if params[:current].present?
+      @checks = @checks.where(employee: current_user.userable)
+    end
+
+    if params[:status].present?
+      @checks = @checks.where(status: params[:status])
+    end
+
     @pagy, @checks = pagy(@checks, items: 10)
   end
 

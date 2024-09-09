@@ -29,6 +29,10 @@
             <%= link_to entry.decorate.cancel_path, data: {turbo_confirm: 'Cancel receipt?', turbo_method: :get}, class: 'btn btn-danger btn-sm mt-1', title: 'Cancel receipt' do %>
               <i class="bi bi-x-circle-fill"></i><span> Cancel</span>
             <% end %>
+          <% elsif (Date.today - entry.or_date).to_i <= 30 and current_user.head? %>
+            <%= link_to entry.decorate.edit_path, class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'}, title: 'Edit receipt' do %> 
+              <i class="bi bi-pencil"></i><span> Edit</span>
+            <% end %>
           <% end %>
         </div>
 
@@ -48,6 +52,11 @@
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payee: </span>
         <span class="small col-10"><%= entry.coop %></span>
+      </div>
+
+      <div class="row mb-3">
+        <span class="small fw-bold col-2">Address: </span>
+        <span class="small col-10"><%= entry.coop.get_address %></span>
       </div>
 
       <div class="row mb-3">
@@ -82,8 +91,8 @@
         </div>
         <hr style="opacity: 1; border-color: black !important">
         <div class="<%= flex_justify_align('between') %>">
-          <span class="small">Amount Deposited</span>
-          <span class="small"><%= to_curr(entry.deposit) %></span>
+          <span class="small">Total Sales</span>
+          <span class="small"><%= to_curr(entry.amount) %></span>
         </div>
 
         <% if entry.service_fee.present? && entry.service_fee > 0 %>
@@ -100,17 +109,15 @@
           </div>
         <% end %>
 
-        <% if entry.discounted? %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Discount</span>
-            <span class="small">(<%= to_curr(entry.discount) %>)</span>
-          </div>
+        <div class="<%= flex_justify_align('between') %>">
+          <span class="small">Discount</span>
+          <span class="small">(<%= to_curr(entry.discount) %>)</span>
+        </div>
 
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Withholding Tax</span>
-            <span class="small">(<%= to_curr(entry.withholding_tax) %>)</span>
-          </div>
-        <% end %>
+        <div class="<%= flex_justify_align('between') %>">
+          <span class="small">Withholding Tax</span>
+          <span class="small">(<%= to_curr(entry.withholding_tax) %>)</span>
+        </div>
 
         <% if entry.vatable? %>
           <div class="<%= flex_justify_align('between') %>">
@@ -134,15 +141,11 @@
           </div>
         <% end %>
 
-        
-
-        <% if entry.deposit.present? && entry.deposit > 0 %>
-          <hr style="opacity: 1; border-color: black !important">
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Total Sales</span>
-            <span class="small"><%= to_curr(entry.amount) %></span>
-          </div>
-        <% end %>
+        <hr style="opacity: 1; border-color: black !important">
+        <div class="<%= flex_justify_align('between') %>">
+          <span class="small">Amount Due</span>
+          <span class="small"><%= to_curr(entry.net_amount) %></span>
+        </div>
       </div>
     </div>
 

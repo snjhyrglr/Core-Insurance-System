@@ -77,14 +77,14 @@ class Treasury::CashierEntriesController < ApplicationController
   def create
     @entry = Treasury::CashierEntry.new(entry_params.merge(employee: current_user.userable))
     @entry.branch = current_user.userable.branch
+    @entry.set_net_amount
 
     if @entry.entriable_type == "Remittance"
       @group_remit = @entry.entriable
     end
 
-    @entry.check_agreement
-
-    if @entry.save!
+    if @entry.save
+      @entry.check_agreement
       # if @entry.entriable_type == "Remittance"
       #   approve_payment(@group_remit.payments.last.id)
       # end
@@ -98,6 +98,7 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def update
     if @entry.update(entry_params)
+      @entry.set_net_amount
       @entry.check_agreement # check if the entry has a plan or agreement
 
       redirect_to @entry, notice: "Entry updated"
@@ -119,7 +120,7 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def set_entriables
-    @entriables = Cooperative.all.order(:name)
+    @entriables = Cooperative.all.order(:name).select(:name, :id) + Payee.all.order(:name).select(:name, :id)
   end
 
   # Only allow a list of trusted parameters through.
