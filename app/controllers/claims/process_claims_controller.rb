@@ -437,9 +437,12 @@ class Claims::ProcessClaimsController < ApplicationController
   # DELETE /process_claims/1
   def destroy
     @coop_member = @process_claim.insurable
+    @cooperative = @process_claim.cooperative
 
     @process_claim.destroy
-    redirect_to show_insurance_coop_member_path(@coop_member), alert: "Claim cancelled"
+    redirect_to show_insurance_coop_member_path(@coop_member), alert: "Claim cancelled" if current_user.userable_type == "CoopUser"
+    redirect_to index_show_claims_process_claims_path, alert: "Claim cancelled" if current_user.userable_type == "Employee"
+
   end
 
   # def claims_dashboard
@@ -459,7 +462,6 @@ class Claims::ProcessClaimsController < ApplicationController
   def set_process_claim
     @process_claim = Claims::ProcessClaim.find(params[:id])
     @loan_batch = @process_claim.loan_batch if @process_claim.loan_batch.present?
-
   end
 
   # Only allow a list of trusted parameters through.
