@@ -42,7 +42,7 @@ class ClaimsPdf < Prawn::Document
           text "Insured:", size: 9
         end
         bounding_box([100, y_position - gap], width: 190, height: 20) do
-          text @pc.insurable.get_fullname.titleize, size: 9, style: :bold
+          text @pc.insurable.get_fullname, size: 9, style: :bold
           text "Birthdate: #{to_shortdate(@pc.insurable.birthdate)} Age: #{@pc.age}", size: 9
           # transparent(0.5) { stroke_bounds }
         end
@@ -51,13 +51,142 @@ class ClaimsPdf < Prawn::Document
           text "Cooperative:", size: 9
         end
         bounding_box([100, y_position - gap], width: 190, height: 70) do
-          text @pc.cooperative.name.titleize, size: 9, style: :bold
-          text @pc.cooperative.get_fulladdress, size: 9
+          text @pc.cooperative.name, size: 9, style: :bold
+          text @pc.cooperative.get_fulladdress.titleize, size: 9
           text @pc.cooperative.geo_region.name, size: 9
           # transparent(0.5) { stroke_bounds }
         end
       end
-      claim_details
+      # claim_details
+      text "II. Claim Details", size: 10, style: :bold
+      move_down 10
+      indent(10) do
+        # y_position = bounds.top
+        # gap = 15
+        y_position = cursor
+        bounding_box([0, cursor], width: 100, height: 10) do
+          text "Date Filed:", size: 9
+        end
+        bounding_box([100, y_position], width: 180, height: 10) do
+          text to_shortdate(@pc.date_file), size: 9
+        end
+        move_down 5
+        y_position = cursor
+        bounding_box([0, cursor], width: 100, height: 10) do
+          text "Date Incident:", size: 9
+        end
+        bounding_box([100, y_position], width: 180, height: 10) do
+          text to_shortdate(@pc.date_incident), size: 9
+        end
+        move_down 5
+        y_position = cursor
+        bounding_box([0, cursor], width: 100, height: 10) do
+          # transparent(0.5) { stroke_bounds }
+          text "Claim Type:", size: 9
+        end
+        bounding_box([100, y_position], width: 180, height: 10) do
+          # transparent(0.5) { stroke_bounds }
+          text @pc.claim_type.name, size: 9
+        end
+        move_down 5
+        y_position = cursor
+        bounding_box([0, y_position], width: 100, height: 10) do
+          # transparent(0.5) { stroke_bounds }
+          text "Nature of Claim:", size: 9
+        end
+        bounding_box([100, y_position], width: 180, height: 10) do
+          # transparent(0.5) { stroke_bounds }
+          text @pc.claim_type_nature.name, size: 9
+        end
+        move_down 5
+        y_position = cursor
+        bounding_box([0, y_position], width: 100, height: 10) do
+          text "Cause:", size: 9
+        end
+        bounding_box([100, y_position], width: 180, height: 10) do
+          text @pc.cause.name, size: 9
+        end
+        move_down 5
+        y_position = cursor
+        unless @pc.claim_cause.nil?
+          unless @pc.claim_cause.icd == "" || @pc.claim_cause.icd.nil?
+            bounding_box([0, y_position], width: 100, height: 10) do
+              text "ICD:", size: 9
+            end
+            bounding_box([100, y_position], width: 190) do
+              # transparent(0.5) { stroke_bounds }
+              text @pc.claim_cause.icd, size: 9, align: :justify
+            end
+          end
+          unless @pc.claim_cause.acd == "" || @pc.claim_cause.acd.nil?
+            move_down 5
+            y_position = cursor
+            bounding_box([0, y_position], width: 100, height: 10) do
+              text "ACD:", size: 9
+            end
+            bounding_box([100, y_position], width: 190) do
+              # transparent(0.5) { stroke_bounds }
+              text @pc.claim_cause.acd, size: 9, align: :justify
+            end
+          end
+          unless @pc.claim_cause.ucd == "" || @pc.claim_cause.ucd.nil?
+            move_down 5
+            y_position = cursor
+            bounding_box([0, y_position], width: 100, height: 10) do
+              text "UCD:", size: 9
+            end
+            bounding_box([100, y_position], width: 190) do
+              # transparent(0.5) { stroke_bounds }
+              text @pc.claim_cause.ucd, size: 9, align: :justify
+            end
+          end
+          unless @pc.claim_cause.osccd == "" || @pc.claim_cause.osccd.nil?
+            move_down 5
+            y_position = cursor
+            bounding_box([0, y_position], width: 100, height: 10) do
+              text "OSCCD:", size: 9
+            end
+            bounding_box([100, y_position], width: 190) do
+              # transparent(0.5) { stroke_bounds }
+              text @pc.claim_cause.osccd, size: 9, align: :justify
+            end
+          end
+          unless @pc.claim_cause.postmortem == "" || @pc.claim_cause.postmortem.nil?
+            move_down 5
+            y_position = cursor
+            bounding_box([0, y_position], width: 100, height: 10) do
+              text "Postmortem:", size: 9
+            end
+            bounding_box([100, y_position], width: 190) do
+              # transparent(0.5) { stroke_bounds }
+              text @pc.claim_cause.postmortem, size: 9, align: :justify
+            end
+          end
+          unless @pc.claim_cause.cause_of_incident == "" || @pc.claim_cause.cause_of_incident.nil?
+            move_down 5
+            y_position = cursor
+            bounding_box([0, y_position], width: 100, height: 10) do
+              text "Cause of Incident:", size: 9
+            end
+            bounding_box([100, y_position], width: 190) do
+              # transparent(0.5) { stroke_bounds }
+              text @pc.claim_cause.cause_of_incident, size: 9, align: :justify
+            end
+          end
+          unless @pc.claim_confinements.empty?
+            data = [["Admit", "Discharge", "Days", "Amount"]]
+            @pc.claim_confinements.each do |cc|
+              data += [["#{cc.date_admit}", "#{cc.date_discharge}", "#{cc.terms}", "#{num_format(cc.amount)}"]]
+            end
+            table data do
+              row(0).font_style = :bold
+              columns(3).align = :right
+              self.column_widths = [60,60,40,80]
+              self.cell_style = {:size => 8}
+            end
+          end
+        end
+      end
     end
 
   end
@@ -191,7 +320,7 @@ class ClaimsPdf < Prawn::Document
 
   def insurance_details(cur)
     y_position = cur
-    bounding_box([310, y_position], width: 220, height: 230) do
+    bounding_box([310, y_position], width: 220, height: 300) do
       # transparent(0.5) { stroke_bounds }
       text "III. Insurance Details", size: 10, style: :bold
 
