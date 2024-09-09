@@ -3,6 +3,8 @@ class Agreement < ApplicationRecord
   # validates_presence_of :cooperative_id, :plan_id, :agent_id, :moa_no, :contestability, :nel, :nml, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation
   validates_presence_of :cooperative_id, :plan_id#, :agent_id, :comm_type
 
+  attr_accessor :team_id
+
   scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
   scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
   scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
@@ -67,5 +69,9 @@ class Agreement < ApplicationRecord
 
   def self.check_agreement(cooperative, plan)
     find_by(cooperative: cooperative, plan: plan)
+  end
+
+  def get_team
+    emp_agreements.find_by(active: true).team
   end
 end

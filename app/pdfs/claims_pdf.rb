@@ -21,7 +21,8 @@ class ClaimsPdf < Prawn::Document
     move_down 10
     claim_coverage
     cur2 = cursor
-    processing_steps(cur2)
+    claim_approver(cur2)
+    # processing_steps(cur2)
     claim_remarks(cur2)
   end
 
@@ -30,7 +31,7 @@ class ClaimsPdf < Prawn::Document
   end
 
   def insured_information
-    bounding_box([0, cursor], width: 300, height: 200) do
+    bounding_box([0, cursor], width: 300, height: 250) do
       #  transparent(0.5) { stroke_bounds }
       gap = 20
       y_position = cursor
@@ -49,9 +50,10 @@ class ClaimsPdf < Prawn::Document
         bounding_box([0, y_position - gap], width: 200, height: 150) do
           text "Cooperative:", size: 9
         end
-        bounding_box([100, y_position - gap], width: 190, height: 50) do
+        bounding_box([100, y_position - gap], width: 190, height: 70) do
           text @pc.cooperative.name.titleize, size: 9, style: :bold
-          text @pc.cooperative.get_address, size: 9
+          text @pc.cooperative.get_fulladdress, size: 9
+          text @pc.cooperative.geo_region.name, size: 9
           # transparent(0.5) { stroke_bounds }
         end
       end
@@ -233,18 +235,13 @@ class ClaimsPdf < Prawn::Document
       indent(10) do
         y_position = bounds.top
         data = [["Process", "Date"]]
-        @pc.process_tracks.order(created_at: :desc).each do |ct|
+        subquery = ProcessTrack.select('route_id, MAX(created_at) as latest_created_at').group(:route_id)
+        pt = @pc.process_tracks.joins("INNER JOIN (#{subquery.to_sql}) AS sub ON process_tracks.route_id = sub.route_id AND process_tracks.created_at = sub.latest_created_at").order('sub.latest_created_at')
+        # raise "errors"
+        pt.each do |ct|
+        # @pc.process_tracks.order(created_at: :desc).each do |ct|
           data += [[ "#{Claims::ProcessClaim.get_route(ct.route_id).to_s.humanize.titleize} 
                  by #{ct.user}", "#{to_shortdate(ct.created_at)}" ]]
-          # bounding_box([0, y_position - gap], width: 120, height: 20) do
-          #   transparent(0.5) { stroke_bounds }
-          #   text ProcessClaim.get_route(ct.route_id).to_s.humanize.titleize, size: 9
-          #   text "#{ct.description} by #{ct.user}", size: 7
-          # end
-          # bounding_box([120, y_position - gap], width: 80, height: 20) do
-          #   transparent(0.5) { stroke_bounds }
-          #   text to_shortdate(ct.created_at), size: 9
-          # end
           y_position -= gap
         end
         table data do
@@ -269,6 +266,7 @@ class ClaimsPdf < Prawn::Document
           data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}","#{cc.status}","#{cc.get_duration}"]]
           i += 1
         end
+        data += [[ {content: "Total", colspan: 6}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: "", colspan: 2} ]]
         previous = @pc.claim_coverages.where(coverage_type: "Previous")
         unless previous.empty?
           data += [[ {content: "Previous", colspan: 9} ]]
@@ -317,22 +315,7 @@ class ClaimsPdf < Prawn::Document
           # end
         end
       end
-      # bounding_box([310, bounds.top], width: 230, height: 200) do
-      #   # transparent(0.5) { stroke_bounds }
-      #   text "VII. Benefit Distribution", size: 10, style: :bold
-
-      #   data = [["Pariculars", "Amount"]]
-      #   data += [["Piwong Multi-Purpose Cooperative","#{num_format(149000)}"]]
-      #   data += [["Total",num_format(149000)]]
-      #   indent(10) do
-      #     table data do
-      #           row(0).font_style = :bold
-      #           columns(1).align = :right
-      #           self.column_widths = [140,80]
-      #           self.cell_style = {:size => 8}
-      #     end
-      #   end
-      # end
+      
     end
   end
 
@@ -341,7 +324,7 @@ class ClaimsPdf < Prawn::Document
     # bounding_box([310, y_position], width: 220, height: 120) do
       # transparent(0.5) { stroke_bounds }
       text "IV. Benefit Distribution", size: 10, style: :bold
-
+      move_down 10
       data = [["Pariculars", "Amount"]]
       @pc.claim_distributions.each do |cd|
         data += [["#{cd.name} (#{cd.relationship})","#{num_format(cd.amount)}"]]
@@ -356,6 +339,24 @@ class ClaimsPdf < Prawn::Document
         end
       end
     # end
+  end
+
+  def claim_approver(cur)
+    y_position = cur - 20
+    bounding_box([310, y_position], width: 220) do
+      text "IV. Claims Approver", size: 10, style: :bold
+      data = [[ "Approver", "Signagure" ]]
+      @pc.claim_approvers.each do |ca| 
+        data += [[ "#{ca.user}
+                #{ca.user.userable.designation}","" ]]
+      end
+      indent(10) do
+        table data do 
+          self.column_widths = [130,80]
+          self.cell_style = {:size => 8}
+        end
+      end
+    end
   end
 
 

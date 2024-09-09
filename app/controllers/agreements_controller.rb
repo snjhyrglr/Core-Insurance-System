@@ -49,7 +49,6 @@ class AgreementsController < ApplicationController
     else
       redirect_to @agreement, alert: "No O.Rs to be updated!"
     end
-
   end
 
   # GET /agreements/new
@@ -66,6 +65,12 @@ class AgreementsController < ApplicationController
         @agreement = Agreement.new()
       end
     end
+    unless params[:ar].nil? 
+      ar = AgreementRequest.find(params[:ar])
+      @agreement.cooperative = ar.cooperative 
+      @agreement.plan = ar.plan 
+      ar.update!(status: :done)
+    end
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
     set_dummy_value
@@ -80,10 +85,11 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
+      @team = Team.find(params[:agreement][:team_id])
       @agreement = Agreement.new(agreement_params)
       @agreement.emp_agreements.build(
         employee: current_user.userable,
-        team: current_user.userable.team
+        team: @team
       )
     end
 

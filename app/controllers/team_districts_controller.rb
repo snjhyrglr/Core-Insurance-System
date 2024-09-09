@@ -11,16 +11,17 @@ class TeamDistrictsController < ApplicationController
     @team_district = TeamDistrict.new(team_district_params)
     @team = @team_district.team
     if @team_district.save
-      return redirect_to team_url(@team), notice: "Dependent was successfully created."
+      return redirect_to team_url(@team), notice: "District was successfully created."
     else
       render :new, status: :unprocessable_entity
+      format.turbo_stream { render :form_update, status: :unprocessable_entity }
       format.turbo_stream { render :form_update, status: :unprocessable_entity }
     end
   end
 
   def destroy
     @team_district.destroy
-    return redirect_to team_url(@team), notice: "Dependent was successfully created."
+    return redirect_to team_url(@team), notice: "District was successfully created."
   end
 
   private

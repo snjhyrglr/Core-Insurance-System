@@ -4,6 +4,7 @@ class Team < ApplicationRecord
   has_many :emp_agreements
   has_many :agreements, through: :emp_agreements
   has_many :team_districts, dependent: :destroy
+  has_many :cooperatives, through: :team_districts
   has_many :notifications, as: :notifiable, dependent: :destroy
   has_many :process_coverages
   belongs_to :branch
@@ -34,5 +35,9 @@ class Team < ApplicationRecord
 
   def approved_count
     process_coverages.where(status: :approved).count
+  end
+
+  def get_approver
+    employee_teams.find_by(head: true)&.employee
   end
 end

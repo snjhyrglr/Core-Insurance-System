@@ -10,6 +10,7 @@
       <%= link_to "Back", cooperative_path(@process_claim.cooperative), class: "btn btn-secondary btn-lg"  %>
     <% end %>
     <%= f.button :submit, 'Save Claim', class: 'btn-success btn-lg' %>
+    <%= link_to 'Request Agreement', new_agreement_request_path(p: @process_claim.cooperative), class: 'btn btn-warning btn-lg', data: { turbo_frame: "remote_modal" } %>
   </div>
   <div class="row">
     <div class="col-md-6">
@@ -46,6 +47,7 @@
           <div class="row">
             <%= f.hidden_field :agreement_id %>
             <%= f.hidden_field :cooperative_id %>
+            <%= f.hidden_field :coop_branch_id %>
             <%= f.hidden_field :insurable_type, value: @process_claim.insurable.class.name %>
             <%= f.hidden_field :insurable_id, value: @process_claim.insurable_id %>
             <%#= f.input :date_file %>
@@ -91,3 +93,4 @@
     </div>
   </div>
 <% end %>
+<%#=console%>

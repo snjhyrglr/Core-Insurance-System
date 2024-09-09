@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_08_29_080214) do
-  create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2024_09_01_125032) do
+  create_table "accounting_journal_entries", charset: "utf8mb4", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
     t.bigint "journal_id", null: false
@@ -234,7 +234,19 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_080214) do
     t.index ["group_proposal_id"], name: "index_agreement_proposals_on_group_proposal_id"
   end
 
-  create_table "agreements", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "agreement_requests", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "cooperative_id"
+    t.bigint "plan_id"
+    t.bigint "user_id"
+    t.integer "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooperative_id"], name: "index_agreement_requests_on_cooperative_id"
+    t.index ["plan_id"], name: "index_agreement_requests_on_plan_id"
+    t.index ["user_id"], name: "index_agreement_requests_on_user_id"
+  end
+
+  create_table "agreements", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "plan_id"
     t.bigint "cooperative_id"
     t.bigint "agent_id"
@@ -494,7 +506,18 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_080214) do
     t.index ["requestable_type", "requestable_id"], name: "index_check_voucher_requests_on_requestable"
   end
 
-  create_table "claim_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "claim_approvers", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "process_claim_id"
+    t.bigint "authority_level_id"
+    t.bigint "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["authority_level_id"], name: "index_claim_approvers_on_authority_level_id"
+    t.index ["process_claim_id"], name: "index_claim_approvers_on_process_claim_id"
+    t.index ["user_id"], name: "index_claim_approvers_on_user_id"
+  end
+
+  create_table "claim_attachments", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "process_claim_id", null: false
     t.bigint "claim_type_document_id", null: false
     t.datetime "created_at", null: false
@@ -1342,12 +1365,14 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_080214) do
     t.bigint "user_id"
     t.string "insurable_type", null: false
     t.bigint "insurable_id", null: false
+    t.bigint "coop_branch_id"
     t.index ["agreement_benefit_id"], name: "index_process_claims_on_agreement_benefit_id"
     t.index ["agreement_id"], name: "index_process_claims_on_agreement_id"
     t.index ["cause_id"], name: "index_process_claims_on_cause_id"
     t.index ["claim_retrieval_id"], name: "index_process_claims_on_claim_retrieval_id"
     t.index ["claim_type_id"], name: "index_process_claims_on_claim_type_id"
     t.index ["claim_type_nature_id"], name: "index_process_claims_on_claim_type_nature_id"
+    t.index ["coop_branch_id"], name: "index_process_claims_on_coop_branch_id"
     t.index ["cooperative_id"], name: "index_process_claims_on_cooperative_id"
     t.index ["insurable_type", "insurable_id"], name: "index_process_claims_on_insurable"
     t.index ["user_id"], name: "index_process_claims_on_user_id"
@@ -1504,7 +1529,14 @@ ActiveRecord::Schema[7.0].define(version: 2024_08_29_080214) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "remarks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "relationships", charset: "utf8mb4", force: :cascade do |t|
+    t.string "name"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "remarks", charset: "utf8mb4", force: :cascade do |t|
     t.text "remark"
     t.string "remarkable_type", null: false
     t.bigint "remarkable_id", null: false

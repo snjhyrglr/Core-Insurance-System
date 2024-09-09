@@ -3,18 +3,21 @@ class MemberImportService
     @spreadsheet = spreadsheet
     @cooperative = cooperative
     @current_user = current_user
-    @required_headers = ["First Name", "Middle Name", "Last Name", "Birthdate", "Gender"]
+    # @required_headers = ["First Name", "Middle Name", "Last Name", "Birthdate", "Gender"]
+    @required_headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "GENDER"]
     @progress = @current_user.create_progress_tracker(progress: 0.0)
   end
 
   def import
-    headers = extract_headers(@spreadsheet, "Members_Data")
+    # headers = extract_headers(@spreadsheet, "Members_Data")
+    headers = extract_headers(@spreadsheet, "LPPI")
 
     if headers.nil?
       return "Incorrect/Missing sheet name: Members_Data"
     end
 
-    members_spreadsheet = parse_file("Members_Data")
+    # members_spreadsheet = parse_file("Members_Data")
+    members_spreadsheet = parse_file("LPPI")
 
     missing_headers = find_missing_headers(@required_headers, headers)
 
@@ -29,11 +32,16 @@ class MemberImportService
     members_spreadsheet.drop(1).each do |row|
       # Extract member data from CSV row
       member_hash = {
-        last_name: row["Last Name"] == nil ? nil : row["Last Name"].strip,
-        first_name: row["First Name"] == nil ? nil : row["First Name"].strip,
-        middle_name: row["Middle Name"] == nil ? nil : row["Middle Name"].strip,
-        birth_date: row["Birthdate"],
-        gender: row["Gender"] == nil ? nil : row["Gender"].strip
+        # last_name: row["Last Name"] == nil ? nil : row["Last Name"].strip,
+        # first_name: row["First Name"] == nil ? nil : row["First Name"].strip,
+        # middle_name: row["Middle Name"] == nil ? nil : row["Middle Name"].strip,
+        # birth_date: row["Birthdate"],
+        # gender: row["Gender"] == nil ? nil : row["Gender"].strip
+        last_name: row["LAST_NAME"] == nil ? nil : row["LAST_NAME"].strip,
+        first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].strip,
+        middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].strip,
+        birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
+        gender: row["GENDER"] == nil ? nil : row["GENDER"].strip
         # civil_status: row["Civil Status"]
         # suffix: row["Suffix"] == nil ? nil : row["Suffix"].strip,
         # birth_place: row["Birth Place"],
@@ -59,11 +67,14 @@ class MemberImportService
       begin
         coop_member_hash = {
           cooperative_id: @cooperative.id,
-          coop_branch_id: @cooperative.coop_branches.find_by(name: row["Branch"].strip).id,
-          membership_date: row["Membership Date"] == nil ? Date.today : row["Membership Date"]
+          coop_branch_id: @cooperative.coop_branches.find_by(name: row["BRANCH"].strip).id,
+          membership_date: row["MEMBERSHIP_DATE"] == nil ? Date.today : row["MEMBERSHIP_DATE"]
+          # coop_branch_id: @cooperative.coop_branches.find_by(name: row["Branch"].strip).id,
+          # membership_date: row["Membership Date"] == nil ? Date.today : row["Membership Date"]
         }
       rescue NoMethodError => e
-        create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Coop branch not found: #{row["Branch"]}")
+        # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Coop branch not found: #{row["Branch"]}")
+        create_denied_enrollee(row["FIRST_NAME"], row["MIDLLE_NAME"], row["LAST_NAME"], "Coop branch not found: #{row["BRANCH"]}")
         denied_enrollees_counter += 1
         progress_counter += 1
         update_progress(total_members, progress_counter)
@@ -85,7 +96,8 @@ class MemberImportService
 
         if coop_member.persisted?
           updated_members_counter += 1
-          create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Member information updated")
+          # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Member information updated")
+          create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], "Member information updated")
         else
           created_members_counter += 1
         end
@@ -99,7 +111,8 @@ class MemberImportService
           new_coop_member = new_member.coop_members.create(coop_member_hash) if new_member.save!
           created_members_counter += 1 if new_coop_member.save!
         rescue ActiveRecord::RecordInvalid => e
-          create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], e.message)
+          # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], e.message)
+          create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], e.message)
           denied_enrollees_counter += 1
           progress_counter += 1
           update_progress(total_members, progress_counter)

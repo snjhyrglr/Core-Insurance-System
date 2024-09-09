@@ -4,8 +4,8 @@ class Employee < ApplicationRecord
   belongs_to :department
   belongs_to :branch
 
-  has_one :employee_team
-  has_one :team, through: :employee_team
+  has_many :employee_teams #to address multiple team for admin_marketing
+  has_many :teams, through: :employee_teams #to address multiple team for admin_marketing
   has_one :emp_approver
   has_one :user, as: :userable, dependent: :destroy
   has_many :emp_agreements
@@ -42,7 +42,7 @@ class Employee < ApplicationRecord
   end
 
   def get_approver
-    team.employee_teams.find_by(head: true).employee
+    teams.first.employee_teams.find_by(head: true).employee
   end
 
   def initials_name
@@ -87,4 +87,5 @@ class Employee < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     ["user"]
   end
+
 end

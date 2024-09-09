@@ -82,8 +82,12 @@ class Treasury::CashierEntriesController < ApplicationController
       @group_remit = @entry.entriable
     end
 
-    if @entry.save
-      @entry.check_agreement
+    @entry.check_agreement
+
+    if @entry.save!
+      # if @entry.entriable_type == "Remittance"
+      #   approve_payment(@group_remit.payments.last.id)
+      # end
 
       redirect_to @entry, notice: "Entry added"
     else

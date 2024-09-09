@@ -63,13 +63,18 @@
             <div class="col-md-6 mb-3">
                 <div class="card text-dark bg-info h-100">
                 <div class="card-body">
-                    <% if @for_evaluation.count == 0 %>
-                        <h5 class="card-title">Great news,</h5>
-                        <small class="text-muted">You currently have no pending claims for evaluation. Keep up the excellent work!</small>
-                    <% else %>
-                        <h5 class="card-title">For Evaluation</h5>
-                        <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
-                        <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, index_show_claims_process_claims_path(p: get_route_evaluators), class: "text-dark" %></h2>
+                    <% if current_user.userable.employee_teams.nil? %>
+                      <h5 class="card-title">Join a team!!!</h5>
+                    <% else %> 
+                        <% if @for_evaluation.count == 0 %>
+                            <h5 class="card-title">Great news,</h5>
+                            <small class="text-muted">You currently have no pending claims for evaluation. Keep up the excellent work!</small>
+                        <% else %>
+                            <h5 class="card-title">For Evaluation</h5>
+                            <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
+                            <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, index_show_claims_process_claims_path(p: get_route_evaluators), class: "text-dark" %></h2>
+                        <% end %>
+
                     <% end %>
                 </div>
                 <div class="card-footer">

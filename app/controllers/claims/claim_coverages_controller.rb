@@ -13,6 +13,7 @@ class Claims::ClaimCoveragesController < ApplicationController
     @process_claim = Claims::ProcessClaim.find(params[:v])
     @claim_coverage = @process_claim.claim_coverages.build(claim_coverage_params)
     # @claim_benefit = ClaimBenefit.new(claim_benefit_params)
+
     respond_to do |format|
       if @claim_coverage.save!
         format.html { redirect_back fallback_location: @process_claim, notice: "Coverage was successfully created." }
@@ -41,10 +42,11 @@ class Claims::ClaimCoveragesController < ApplicationController
   def destroy
     @claim_coverage.destroy
 
-    respond_to do |format|
-      format.html { redirect_to claims_file_process_claim_path(@process_claim), notice: "Claim coverage was successfully destroyed." }
-      format.json { head :no_content }
-    end
+    return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Claim coverage was successfully destroyed."
+    # respond_to do |format|
+    #   format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Claim coverage was successfully destroyed." }
+    #   format.json { head :no_content }
+    # end
   end
   private
   # Use callbacks to share common setup or constraints between actions.

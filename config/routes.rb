@@ -2,6 +2,8 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
+  resources :relationships
+  resources :agreement_requests
  
   resources :team_districts
   resources :banks
