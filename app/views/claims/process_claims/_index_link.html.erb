@@ -16,4 +16,5 @@
   <%#= link_to "Edit", edit_ca_claims_process_claim_path(p), class: "btn btn-warning btn-sm" %>
   <%#= link_to "View", show_coop_claims_process_claim_path(p), class: "btn btn-warning btn-sm"  %>
   <%= link_to "View", claim_process_claims_process_claim_path(p), class: "btn btn-warning btn-sm"  %>
+  <%= link_to '<i class="bi bi-trash3"></i>'.html_safe, p, class: "btn btn-danger btn-sm", data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } unless p.processing %>
 <% end %>
