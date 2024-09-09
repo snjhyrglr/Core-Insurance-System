@@ -473,7 +473,7 @@ class ClaimsPdf < Prawn::Document
   def claim_approver(cur)
     y_position = cur - 20
     bounding_box([310, y_position], width: 220) do
-      text "IV. Claims Approver", size: 10, style: :bold
+      text "VII. Claims Approver", size: 10, style: :bold
       data = [[ "Approver", "Signature" ]]
       @pc.claim_approvers.each do |ca| 
         data += [[ "#{ca.user}
