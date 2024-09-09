@@ -126,7 +126,7 @@ class Claims::ProcessClaim < ApplicationRecord
     unless self.date_incident.nil? && self.date_file.nil?
       today = self.date_incident
       birthdate = self.insurable.birthdate
-      age = today.year - birthdate.year
+      self.age = today.year - birthdate.year
 
       # Adjust age if the user's birthday hasn't occurred yet this year
       self.age -= 1 if today < birthdate + age.years
