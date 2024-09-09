@@ -116,8 +116,8 @@ class Claims::ProcessClaimsController < ApplicationController
     @coop_member = CoopMember.find(params[:cm])
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
-    @process_claim.date_file
-
+    @process_claim.date_file = Date.today
+    @process_claim.date_incident = Date.today
     if Rails.env.development?
       set_dummy_value
     end
@@ -130,6 +130,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.insurable = @coop_member
     @process_claim.cooperative = @coop_member.cooperative
     @process_claim.date_file = Date.today
+    @process_claim.date_incident = Date.today
     @claim_cause = @process_claim.build_claim_cause
     @agreement = Agreement.where(cooperative: @process_claim.cooperative)
     set_dummy_value if Rails.env.development?
@@ -148,10 +149,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @rel_css = process_claim_params[:relationship].empty? ? "is-invalid" : "is-valid"
     @coop_member = @process_claim.insurable
     @process_claim.date_file = Date.today 
-
-    unless process_claim_params[:date_incident].empty?
-      @process_claim.age = @process_claim.get_age.to_i
-    end
+    @process_claim.date_incident = Date.today
 
     respond_to do |format|
       if @process_claim.save
@@ -179,7 +177,6 @@ class Claims::ProcessClaimsController < ApplicationController
     @agreement = Agreement.find(params[:claims_process_claim][:agreement_id])
     @process_claim.agreement_benefit_id = nil if @agreement.plan.acronym == "LPPI"
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
-    @process_claim.age = @process_claim.get_age.to_i
     @process_claim.date_file = Date.today 
     # raise "errors"
 
@@ -355,8 +352,10 @@ class Claims::ProcessClaimsController < ApplicationController
             when 2
               @process_claim.import_product_benefit if @process_claim.documentation_review?
               @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
-              @process_claim.get_lppi_benefits if @process_claim.claim_benefits.empty?
-              @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
+              if @process_claim.claim_benefits.empty?
+                @process_claim.get_lppi_benefits 
+                @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
+              end
               # raise "errors"
             when 3
               # raise "errors"
