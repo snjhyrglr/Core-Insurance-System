@@ -147,6 +147,7 @@ class DashboardsController < ApplicationController
     @with_ors = GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true, mis_user: current_user.id)
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
+    @for_correction = LoanInsurance::Batch.includes(:batch_remarks).where(batch_remarks: { status: :mis_correction }).where(birthdate: "0001-01-01")
 
     render :index
   end

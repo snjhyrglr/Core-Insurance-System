@@ -1,0 +1,38 @@
+<div class="modal fade" id="misCorrection" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center" id="staticBackdropLabel">
+          MIS Correction
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table">
+          <thead>
+            <th>Name</th>
+            <th>Cooperative</th>
+            <th>O.R. Number</th>
+            <th></th>
+          </thead>
+          <tbody>
+            <% if @for_correction.count > 0 %>
+              <% @for_correction.each do |batch| %>
+                <tr>
+                  <td><%= batch.coop_member %></td>
+                  <td><%= batch.group_remit.agreement.cooperative %></td>
+                  <td><%= batch.group_remit.official_receipt %></td>
+                  <td><%= link_to "View", loan_insurance_group_remit_path(batch.group_remit, batch_filter: "#{batch.coop_member.member.last_name}"), class: "btn btn-sm btn-primary" %></td>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan=3 class="lead text-center">NO Record(s).</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

@@ -85,14 +85,10 @@
             <h2><%= num_delimit(@no_agreements.count) %></h2>
           </div>
           <div class="card-footer">
-                <small>                
-                  <%= content_tag :a, "View Details",  
-                    data: {bs_toggle: "modal",
-                      bs_target: "#noAgreements"
-                    }
-                  %>
-                </small>
-              </div>
+            <small>
+              <%= link_to "View details", "#", data: { bs_toggle: "modal", bs_target: "#noAgreements" }, class: "link-light" %>
+            </small>
+          </div>
         </div>
       </div>
       <div class="col-md-6">

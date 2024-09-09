@@ -292,6 +292,8 @@ Rails.application.routes.draw do
       post :accept_adjustment, on: :member
       post :cancel_coverage, on: :member
       get :adjustments, on: :member
+      get :edit_birthdate, on: :member
+      patch :update_birthdate, on: :member
       collection do
         get :approve_all
       end

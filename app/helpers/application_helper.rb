@@ -185,6 +185,7 @@ module ApplicationHelper
       when "md_reco" then content_tag(:span, "M.D Recommendation", class: "badge rounded-pill bg-warning")
       when "request" then content_tag(:span, "Requesting for reconsideration", class: "badge rounded-pill bg-warning text-dark")
       when "terminated" then content_tag(:span, "Terminated", class: "badge rounded-pill bg-danger")
+      when "mis_correction" then content_tag(:span, "For Correction", class: "badge rounded-pill bg-warning")
 
     end
   end
