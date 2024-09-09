@@ -2,6 +2,8 @@ class Claims::ProcessClaim < ApplicationRecord
   attr_accessor :batch_id, :coop_bank
   before_destroy :remove_from_loan_batch
 
+  before_save :get_age
+
   validates_presence_of :cooperative_id, :agreement_id, :entry_type, :date_incident
 
   def to_s
@@ -121,16 +123,16 @@ class Claims::ProcessClaim < ApplicationRecord
   end
 
   def get_age
-    unless self.date_incident.nil?
+    unless self.date_incident.nil? && self.date_file.nil?
       today = self.date_incident
       birthdate = self.insurable.birthdate
       age = today.year - birthdate.year
 
       # Adjust age if the user's birthday hasn't occurred yet this year
-      age -= 1 if today < birthdate + age.years
+      self.age -= 1 if today < birthdate + age.years
 
     else
-      age = 0
+      self.age = 0
     end
   end
 
