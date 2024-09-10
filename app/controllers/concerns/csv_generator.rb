@@ -145,7 +145,7 @@ module CsvGenerator
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
-      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
+      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
       data.each_with_index do |record, index|
@@ -168,18 +168,19 @@ module CsvGenerator
           record.birthdate,
           record.age,
           record.coop_member.member.gender,
-          view_context.to_currency(record.loan_amount),
+          record&.loan_amount,
           record&.loan&.name,
           view_context.month_day_year(record.effectivity_date),
           view_context.month_day_year(record.expiry_date),
           record.terms,
+          view_context.batch_status_report(record.status),
           gross,
           unusable ? unuse : '-',
           coop_sf,
           net
         ]
       end
-      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
+      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
       csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? data.sum(:unused) : nil, data.sum(:coop_sf_amount), total_net]
     end

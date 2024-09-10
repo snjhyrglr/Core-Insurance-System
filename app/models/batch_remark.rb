@@ -15,7 +15,8 @@ class BatchRemark < ApplicationRecord
     terminated: 4,
     prem_adjust: 5,
     cov_adjust: 6,
-    mis_correction: 7
+    mis_correction: 7,
+    corrected: 8
   }
 
 end

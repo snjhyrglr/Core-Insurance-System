@@ -86,6 +86,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def show
     @batch = @group_remit.batches.build(premium: 0)
+    @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
+    @agreement = @group_remit.agreement if @agreement.nil?
     @coop_members = @cooperative.coop_members
 
     load_batches

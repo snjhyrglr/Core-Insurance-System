@@ -17,7 +17,11 @@ class CoopAgreementsController < ApplicationController
 
   # GET /agreements/new
   def new
-    @agreement = @cooperative.agreements.build(description: FFaker::Lorem.paragraph, plan_id: 1)
+    if Rails.env.development?
+      @agreement = @cooperative.agreements.build(description: FFaker::Lorem.paragraph, plan_id: 1)
+    else
+      @agreement = @cooperative.agreements.build
+    end
   end
 
   # GET /agreements/1/edit

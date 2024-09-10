@@ -409,6 +409,23 @@ class LoanInsurance::Batch < Batch
     unused_Loan.update!(status: :recent, terminate_date: nil)
   end
 
+  def self.corrected_batches
+    includes(:batch_remarks).where(batch_remarks: { status: :corrected }).pluck(:remarkable_id)
+  end
+
+  def self.get_for_corrected_batches(corrected_batches)
+    includes(:batch_remarks).where(batch_remarks: { status: :mis_correction }).where.not(batch_remarks: { remarkable_id: corrected_batches })
+  end
+
+  def remarks_correction(type)
+    case type
+    when "for_correction"
+      batch_remarks.where(status: :mis_correction)
+    when "corrected"
+      batch_remarks.where(status: :corrected)
+    end
+  end
+
   private
 
   def skip_validation

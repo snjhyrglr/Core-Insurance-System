@@ -52,8 +52,17 @@
               <small class="text-muted">
                 While you were away, the following claims have been assigned to you for evaluation:
               </small>
-              <br>
-              <h2 class="text-center mt-3"><%= link_to @selected_process_coverages.count, cov_list_process_coverages_path(cov_type: "Selected", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></h2>
+              <hr>
+              <div class="row">
+                <div class="col-6">
+                  <p class="text-center">from MIS</p>
+                  <h2 class="text-center mt-3"><%= link_to @selected_process_coverages.where(group_remit: { mis_entry: true }).count, cov_list_process_coverages_path(cov_type: "Selected", encoded_by: "mis", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></h2>
+                </div>
+                <div class="col-6">
+                  <p class="text-center">from Coops</p>
+                  <h2 class="text-center mt-3"><%= link_to @selected_process_coverages.where.not(group_remit: { mis_entry: true }).count, cov_list_process_coverages_path(cov_type: "Selected", encoded_by: "coop", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></h2>
+                </div>
+              </div>
             <% else %>
               <h5 class="card-title"></h5>
               <small>

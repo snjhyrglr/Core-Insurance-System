@@ -19,7 +19,14 @@ class AgreementsController < ApplicationController
     if params[:f].present?
       @agreements = @agreements_x.joins(:plan).where(plan: { id: params[:f] })
     end
+
+    if params[:transfer].present?
+      @agreements = @agreements_x.where(transferred: true)
+    end
     # @agreements = Agreement.all
+
+    @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
+    
   end
 
   # GET /agreements/1
@@ -60,7 +67,7 @@ class AgreementsController < ApplicationController
     else
       if params[:cooperative].present?
         @cooperative = Cooperative.find(params[:cooperative])
-        @plan = Plan.find(params[:plan])
+        @plan = Plan.find(params[:plan]) if params[:plan].present?
         @agreement = Agreement.new(cooperative: @cooperative, plan: @plan)
       else
         @agreement = Agreement.new()
