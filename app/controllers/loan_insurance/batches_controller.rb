@@ -262,7 +262,7 @@ class LoanInsurance::BatchesController < ApplicationController
             raise ActiveRecord::RecordInvalid
         end
 
-        @batch.batch_remarks.build(status: :pending, remark: "Birthdate updated: #{updated_birthdate}", user: current_user.userable)
+        @batch.batch_remarks.build(status: :corrected, remark: "Birthdate updated: #{updated_birthdate}", user: current_user.userable)
         @batch.save!
         @team.notifications.create!(message: "Birthdate of member: #{@batch.coop_member} updated to #{updated_birthdate}", process_coverage: @process_coverage)
         

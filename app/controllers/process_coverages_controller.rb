@@ -283,7 +283,7 @@ class ProcessCoveragesController < ApplicationController
 
       when "Selected"
         if current_user.analyst?
-          ProcessCoverage.cov_list_analyst(current_user.userable, "", "selected")
+          ProcessCoverage.cov_list_analyst(current_user.userable, "", "selected", params[:encoded_by])
         end
 
       when "Processed"
@@ -394,6 +394,7 @@ class ProcessCoveragesController < ApplicationController
 
   # GET /process_coverages/1
   def show
+    @page = params[:p_batch]
     @plan = @process_coverage.get_plan
     if ["LPPI","SII"].include?(@plan.acronym)
       @batches_o = @process_coverage.group_remit.batches
@@ -402,6 +403,7 @@ class ProcessCoveragesController < ApplicationController
         @batches = case params[:search]
         when "regular_new" then @batches_o.where(age: 18..65, status: 0)
         when "regular_ren" then @batches_o.where(age: 18..65, status: 1..2)
+        when "reinstatement" then @batches_o.where(status: 3)
         when "overage" then @batches_o.where(age: 66..)
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
         when "substandard" then @batches_o.where(substandard: true)
@@ -426,7 +428,7 @@ class ProcessCoveragesController < ApplicationController
         end
       end
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination1"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
       @cashier_entry = @group_remit.cashier_entry
 
@@ -713,6 +715,7 @@ class ProcessCoveragesController < ApplicationController
 
   def approve_batch
     # raise 'errors'
+    @page = params[:current_page]
     @batch = case params[:batch_type]
     when "LoanInsurance::Batch"
       LoanInsurance::Batch.find(params[:batch])
@@ -728,7 +731,8 @@ class ProcessCoveragesController < ApplicationController
           # @process_coverage.increment!(:approved_count)
           # @process_coverage.update(approved_count: @process_coverage.count_batches_approved(params[:batch_type]), denied_count: @process_coverage.count_batches_denied(params[:batch_type]))
           # @process_coverage.update(approved_count: @process_coverage.count_batches("approved"), denied_count: @process_coverage.count_batches("denied"))
-          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch Approved!" }
+          # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch Approved!" }
+          format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
         end
       end
 
