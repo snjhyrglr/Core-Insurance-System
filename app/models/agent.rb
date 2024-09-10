@@ -15,4 +15,7 @@ class Agent < ApplicationRecord
     # test = 5
     full_name.present? ? full_name : "#{last_name}, #{first_name}"
   end
+  def get_fullname
+    "#{last_name}, #{first_name}"
+  end
 end

@@ -1,6 +1,7 @@
 
 class Claims::ProcessClaimsController < ApplicationController
   include ProcessClaimHelper
+  require 'csv'
   before_action :set_process_claim, only: %i[ show edit update destroy show_coop show_ca claim_route claims_file claim_process update_status edit_ca update_ca print_sheet edit_coop update_coop approve_claim_debit]
 
   def index
@@ -15,6 +16,20 @@ class Claims::ProcessClaimsController < ApplicationController
 
     # use pagy
     @pagy, @process_claims = pagy(@process_claims, items: 5)
+
+    respond_to do |format|
+      format.html
+      format.csv do 
+        start_date = params[:start_date] || Date.today.beginning_of_month
+        end_date = params[:end_date] || Date.today.end_of_day
+
+        claims = Claims::ProcessClaim.where(date_file: start_date..end_date)
+        send_data claims.to_csv, 
+              filename: "claims_#{start_date}_to_#{end_date}.csv", 
+              content_type: 'text/csv'
+        # send_data Claims::ProcessClaim.to_csv, filename: "Claims-#{Date.today}.csv", content_type: 'text/csv'
+      end
+    end
   end
 
   def index_coop

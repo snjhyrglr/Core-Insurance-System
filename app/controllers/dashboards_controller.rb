@@ -4,6 +4,7 @@ class DashboardsController < ApplicationController
     def admin
       @users = User.all
       @schedules = DemoSchedule.all
+      @agreement_request = AgreementRequest.all
       render :index
     end
 
