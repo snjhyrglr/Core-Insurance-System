@@ -22,6 +22,7 @@
         <th class="text-center" style="width: 120px">Check No.</th>
         <th class="text-center">Payee</th>
         <th class="text-center">Type</th>
+        <th class="text-center">Prepared By</th>
         <th class="text-center">Amount</th>
         <th class="text-center">Status</th>
 
@@ -39,10 +40,17 @@
             </td>
             <td><%= check.payee %></td>
             <td class='text-center'><%= check.check_type&.humanize %></td>
+            <td class="text-end"><%= check.employee %></td>
             <td class="text-end"><%= to_curr check.amount %></td>
             <td class="text-center"><span class="<%= check.decorate.check_badge %>"><%= check.decorate.check_text %></span></td>
-            <% if !voucher.cancelled? && current_user.is_treasurer? && !voucher.claimable? %>
-              <td class="text-center">
+            <td class="text-center d-flex gap-1">
+              <% if !voucher.cancelled? && current_user.is_treasurer? && !voucher.claimable? && !check.issued? && !check.cancelled? %>
+                <%= link_to update_status_treasury_check_path(check, status: :issued), 
+                  class: small_btn('outline-success'), 
+                  title: 'Issue Check',
+                  data: { turbo_confirm: 'Reminder: Once check is issued it can no longer be edited or deleted. Proceed?', turbo_method: :get } do %>
+                    <i class="bi bi-check-circle-fill"></i>
+                <% end %>
                 <%= link_to edit_accounting_check_business_path(voucher, check), 
                   class: small_btn('outline-primary'), 
                   title: 'Edit check', data: {turbo_frame: 'modal'} do %>
@@ -50,17 +58,30 @@
                 <% end %>
                 <%= link_to accounting_check_business_path(voucher, check), 
                   class: small_btn('outline-danger'), 
-                  title: 'Remove check',
+                  title: 'Delete check',
                   data: {turbo_confirm: 'Remove check?', turbo_method: :delete} do %>
                   <i class="bi bi-trash"></i>
                 <% end %>
-              </td>
-            <% end %>
+              <% elsif check.issued? %>
+                <%= link_to print_treasury_check_path(check, format: :pdf), 
+                  class: small_btn('outline-primary'), 
+                  target: '_blank', 
+                  title: 'Print Check' do %>
+                    <i class="bi bi-printer-fill"></i>
+                <% end %>
+                <%= link_to update_status_treasury_check_path(check, status: :cancelled), 
+                  class: small_btn('outline-danger'), 
+                  title: 'Cancel check',
+                  data: {turbo_confirm: 'Cancel this check?', turbo_method: :get} do %>
+                  <i class="bi bi-x-circle-fill"></i>
+                <% end %>
+              <% end %>
+            </td>
           </tr>
         <% end %>
       <% else %>
         <tr>
-          <td colspan="4" class="text-center">No business check yet.</td>
+          <td colspan="8" class="text-center">No business check yet.</td>
         </tr>
       <% end %>
     </tbody>
@@ -68,11 +89,13 @@
     <% if business_checks.present? %>
       <tfoot>
         <tr>
-          <th class="text-end" colspan="<%= current_user.is_treasurer? && !voucher.claimable? ? '4' : '4' %>">Total</th>
+          <th class="text-end" colspan="<%= current_user.is_treasurer? && !voucher.claimable? ? '5' : '5' %>">Total</th>
           <th class="text-end"><%= to_curr voucher.business_checks.sum(:amount) %></th>
         </tr>
       </tfoot>
     <% end %>
   </table>
 </div>
+
+
 

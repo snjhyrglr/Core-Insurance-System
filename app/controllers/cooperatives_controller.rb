@@ -96,6 +96,7 @@ class CooperativesController < ApplicationController
   def select_agreement
     @target = params[:target]
     @agreements = Agreement.where(cooperative_id: params[:id])
+
     respond_to do |format|
       format.turbo_stream
     end
@@ -105,6 +106,7 @@ class CooperativesController < ApplicationController
     @target = params[:target]
     @coop = Cooperative.find(params[:id])
     @plans = Plan.where.not(id: @coop.plans.pluck(:id))
+
     respond_to do |format|
       format.turbo_stream
     end

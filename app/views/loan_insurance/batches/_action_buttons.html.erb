@@ -1,6 +1,6 @@
 <% batch_presenter = BatchPresenter.new(batch, agreement) %>
 
-<div  class="<%= flex_justify_align('center') %> gap-1" >
+<div  class="d-flex gap-1 flex-wrap" style="width: 110px">
 	<%= link_to loan_insurance_batch_path(batch),
 		data: {turbo_frame: "modal-xl"}, 
 		class: small_btn('outline-primary'), 
