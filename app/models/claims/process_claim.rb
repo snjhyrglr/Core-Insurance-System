@@ -108,6 +108,12 @@ class Claims::ProcessClaim < ApplicationRecord
     claim_route.to_s.humanize.titleize
   end
 
+ def get_processor_team 
+  unless self.user.nil?
+    self.user.userable.employee_team.team
+  end
+ end
+
   def get_benefit_claim_total
     # ClaimBenefit.where(process_claim: pc).sum(:amount)
     claim_benefits.sum(:amount)
@@ -238,6 +244,23 @@ class Claims::ProcessClaim < ApplicationRecord
       Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
     else 
       claim_approver.update!(user: my_user)
+    end
+  end
+
+  def get_claim_amount(type)
+    if type == "amount"
+      self.claim_coverages.sum(:amount)
+    elsif type == "cover"
+      self.claim_coverages.sum(:amount_cover)
+    end
+  end
+
+  def self.to_csv 
+    CSV.generate(col_sep: ";") do |csv|
+      csv << ["id", "Date File","Cooperative", "Marketing", "Area", "Insured", "Age", "Plan", "Amount", "Amount Released", "Claim Type", "Medical Code", "Nature of Claim", "Claim Status", "Route", "Retrieval", "Processor", "CA Team", "created_at"]
+      all.each do |reg| 
+        csv << [reg.id, reg.date_file, reg.cooperative.name, reg.agreement.agent, "Area", reg.insurable.get_fullname, reg.age, reg.agreement.plan, reg.get_claim_amount("amount"), reg.get_claim_amount("cover"), reg.claim_type, reg.cause, reg.claim_type_nature, reg.status.humanize, reg.claim_route.humanize, reg.claim_retrieval, reg.user, "CA Team", reg.created_at]
+      end
     end
   end
 
