@@ -376,6 +376,8 @@ Rails.application.routes.draw do
     resources :business_checks, as: 'checks', path: 'checks', only: %w[index edit update] do
       get :requests, on: :collection
       get :search, on: :collection
+      get :print, on: :member
+      get :update_status, on: :member
     end
 
     # resources :payments

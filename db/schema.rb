@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_09_035448) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_09_075007) do
   create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -1646,7 +1646,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_09_035448) do
   end
 
   create_table "treasury_business_checks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.integer "check_number"
+    t.string "check_number"
     t.date "check_date"
     t.decimal "amount", precision: 15, scale: 2
     t.integer "check_type"

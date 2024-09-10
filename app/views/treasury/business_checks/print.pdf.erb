@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset='utf-8' />
+    <%= wicked_pdf_stylesheet_link_tag "application" %>
+    <%= wicked_pdf_stylesheet_link_tag "bootstrap" %>
+  </head>
+  <body>
+    <div>
+      <div class="row mb-3">
+        <div class="col-6 text-end" style="font-size: .8rem"><%= @check.check_number %></div>
+      </div>
+      <div class="row mb-2">
+        <div class="col-6 text-end" style="font-size: .8rem"><%= @check.check_number %></div>
+        <div class="col-6 text-end h5">
+          <span class="me-4"><%= @check_date_month.html_safe %></span>
+          <span class="me-4"><%= @check_date_day.html_safe %></span>
+          <span class=""><%= @check_date_year.html_safe %></span>
+        </div>
+      </div>  
+      <div class="row mb-3">
+        <div class="col-1"></div>
+        <div class="col-8 h6 ps-4"><%= @check.payee.upcase %></div>
+        <div class="col-3 text-start h6 ps-5"><%= to_curr @check.amount %></div>
+      </div>
+      <div class="row">
+        <div class="col-11 ps-5"><%= @amount_in_words %></div>
+      </div>
+  </body>
+</html>

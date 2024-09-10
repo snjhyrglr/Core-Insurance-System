@@ -6,7 +6,7 @@ class Accounting::BusinessChecksController < ApplicationController
   end
 
   def new
-    last_check_no = @business_checks.maximum(:check_number)
+    last_check_no = @business_checks.last.check_number.to_i
     initiate_check_no = last_check_no ? last_check_no + 1 : 1
     @check = @business_checks.build(amount: @voucher.amount, check_date: Date.today, check_number: initiate_check_no, check_type: :regular)
   end
@@ -16,7 +16,7 @@ class Accounting::BusinessChecksController < ApplicationController
 
   def create
     @check = @business_checks.build(check_params)
-    @total_amount = @business_checks.sum(:amount) + @check.amount
+    @total_amount = @business_checks.where.not(status: :cancelled).sum(:amount) + @check.amount
     @check.employee = current_user.userable
 
     if @total_amount > @voucher.amount
