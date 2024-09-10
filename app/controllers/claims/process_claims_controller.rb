@@ -45,7 +45,7 @@ class Claims::ProcessClaimsController < ApplicationController
       @display = Claims::ProcessClaim.get_route(params[:p].to_i).to_s.humanize.titleize
     end
     unless params[:s].nil?
-      @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team).where(status: params[:s])
+      @process_claims = Claims::ProcessClaim.where(status: params[:s])
       case params[:s]
       when 0
         @display = "Approved Claims"
@@ -324,9 +324,9 @@ class Claims::ProcessClaimsController < ApplicationController
     @claim_track.route_id = params[:p]
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i
+      @process_claim.get_approvers(current_user, @claims_user_authority_level)
       unless @claim_track.reconsider?
         @claim_track.route_id = approver_routes(@process_claim,@claims_user_authority_level.maxAmount, @claim_track.status)
-        @process_claim.get_approvers(current_user, @claims_user_authority_level) if @claim_track.approved?
         if @process_claim.check_authority_level(@claims_user_authority_level.maxAmount)
           @process_claim.update(status: :denied) if @claim_track.denied?
           @process_claim.update(status: :approved) if @claim_track.approved?
