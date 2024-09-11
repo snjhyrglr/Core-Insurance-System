@@ -1,5 +1,5 @@
 class AgreementsController < ApplicationController
-  load_and_authorize_resource
+  load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
   before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors ]
 
@@ -34,6 +34,7 @@ class AgreementsController < ApplicationController
   end
 
   def show_details
+    authorize! :read, @agreement
   end
 
   def modal_list

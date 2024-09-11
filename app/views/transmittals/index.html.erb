@@ -56,8 +56,10 @@
             <%= link_to params[:e].present? ? transmittal_path(transmittal, e: current_user.id) : transmittal, class: 'btn btn-outline-primary btn-sm', title: 'view' do %>  
               <i class="bi bi-eye-fill"></i>
             <% end %>
-            <%= link_to transmittal, class: "btn btn-outline-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" }, title: 'delete' do %>
-              <i class="bi bi-trash-fill"></i>
+            <% if params[:e] %>
+              <%= link_to transmittal, class: "btn btn-outline-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" }, title: 'delete' do %>
+                <i class="bi bi-trash-fill"></i>
+              <% end %>
             <% end %>
           </td>
         </tr>

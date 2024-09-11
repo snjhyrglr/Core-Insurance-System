@@ -9,7 +9,7 @@ class TransmittalsController < ApplicationController
 
     if current_user.is_mis?
       if params[:e].present?
-        @transmittals = @transmittals.where(transmittal_type: :mis, user: User.find(params[:e]))
+        @transmittals = @transmittals.where(transmittal_type: :mis, user: current_user)
       else
         @transmittals = @transmittals.where(transmittal_type: :mis)
       end

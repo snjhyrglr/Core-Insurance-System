@@ -2,8 +2,12 @@
   <%= link_to cooperatives_path, class: "btn btn-sm btn-outline-secondary", title: "Back" do %>
     <i class="bi bi-chevron-left"></i>
   <% end %>
-  <%= link_to edit_cooperative_path(cooperative), class: "btn btn-sm btn-outline-primary #{flex_justify_align('', 'center')} gap-1", title: "Edit" do %>
-    <i class="bi bi-pencil-square"></i>
+  <% if can? :edit, Cooperative %>
+    <%= link_to edit_cooperative_path(cooperative), 
+      class: "btn btn-sm btn-outline-primary #{flex_justify_align('', 'center')} gap-1", 
+      title: "Edit" do %>
+      <i class="bi bi-pencil-square"></i>
+    <% end %>
   <% end %>
 </div>
 <div id="<%= dom_id cooperative %>">

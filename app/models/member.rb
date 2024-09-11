@@ -1,6 +1,5 @@
 class Member < ApplicationRecord
-  before_validation :uppercase_fields
-  before_validation :validate_phone_format
+  before_validation :uppercase_fields, :check_birthdate, :validate_phone_format
 
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
@@ -160,6 +159,12 @@ class Member < ApplicationRecord
     self.suffix = self.suffix ? self.suffix.squish.upcase : ''
     self.civil_status = self.civil_status ? self.civil_status.squish.upcase : ''
     self.gender = self.gender ? self.gender.squish.upcase : ''
+  end
+
+  def check_birthdate
+    if age < 0 || age > 120
+      errors.add(:birth_date, "Invalid birth date")
+    end
   end
 
   def self.coop_member_details(coop_members)

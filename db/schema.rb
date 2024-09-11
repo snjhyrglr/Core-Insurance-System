@@ -10,7 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_09_075007) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_11_075940) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.date "date_voucher"
+    t.string "voucher"
+    t.string "payable_type", null: false
+    t.bigint "payable_id", null: false
+    t.decimal "amount", precision: 15, scale: 2
+    t.text "particulars"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["payable_type", "payable_id"], name: "index_accounting_check_vouchers_on_payable"
+  end
+
   create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -1111,7 +1123,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_09_075007) do
     t.decimal "agent_sf_amount", precision: 10, scale: 2
     t.boolean "valid_health_dec", default: false
     t.decimal "loan_amount", precision: 10, scale: 2
-    t.bigint "loan_insurance_rate_id", null: false
+    t.bigint "loan_insurance_rate_id"
     t.boolean "reinsurance"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1692,10 +1704,10 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_09_075007) do
     t.boolean "discounted", default: false
     t.text "particulars"
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
-    t.boolean "cash"
-    t.boolean "check"
     t.bigint "group_remit_id"
     t.bigint "agreement_id"
+    t.boolean "cash"
+    t.boolean "check"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -1790,7 +1802,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_09_075007) do
   create_table "voucher_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "requestable_type", null: false
     t.bigint "requestable_id", null: false
-    t.decimal "amount", precision: 10
+    t.decimal "amount", precision: 15, scale: 2
     t.integer "status"
     t.string "requester"
     t.text "particulars"

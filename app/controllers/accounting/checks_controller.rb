@@ -43,7 +43,7 @@ class Accounting::ChecksController < ApplicationController
   # end
 
   def claimable
-    total_business_checks = @check.business_checks.sum(:amount)
+    total_business_checks = @check.business_checks.issued.sum(:amount)
 
     if @check.amount != total_business_checks
       return redirect_to accounting_check_path(@check), alert: "Total amount of business checks is not equal to the voucher amount"
@@ -56,6 +56,10 @@ class Accounting::ChecksController < ApplicationController
 
       if requestable.is_a?(Claims::ProcessClaim)
         requestable.update!(claim_route: 12, payment: 1)
+        claim_track = requestable.process_tracks.build
+        claim_track.route_id = 12
+        claim_track.user_id = current_user.id
+        claim_track.save!
         coop = requestable.insurable.cooperative
         Notification.create(notifiable: coop, message: "Claim for #{requestable.insurable.full_name} is claimable")
       elsif requestable.is_a?(ProcessCoverage)

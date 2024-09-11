@@ -6,37 +6,39 @@
   <%=  render 'member_import_modal' %>
 <% end %>
 <div class="<%= flex_justify_align('','') %> gap-3">
-  <% unless current_user.is_mis? %>
+  <% if current_user.is_coop_user? %>
     <%= content_tag :h3, 'Members', class: 'text-primary mb-0'  %>
   <% end %>
-  <div class="d-flex gap-1 mb-3">
-    <div class="mb-1">
-      <%= link_to "Enroll", new_member_path(cooperative_id: @cooperative.id), 
-        class: small_btn('outline-primary'), 
-        data: {
-          turbo_frame: "modal-xl"
-        } %>
-    </div>
-    <!-- Necessary for both Coop and MIS batch enrollment please don't remove  -->
-    <div class="mb-1">
-      <% if mis_user?(current_user) %>
-        <%= render 'coop_members/member_import_btn' %>
-      <% elsif current_user.userable_type == "CoopUser" %>
-        <%= render 'member_import_btn' %>
-      <% end %>
-    </div>
-    <%  if @cooperative.denied_enrollees.present? %>
-      <div class="">
-        <%= link_to denied_enrollees_path, class: "#{small_btn('outline-danger')} position-relative" do %>
-          Remarks
-          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-            !
-            <span class="visually-hidden">unread messages</span>
-          </span>
+  <% if can? :create, Member %>
+    <div class="d-flex gap-1 mb-3">
+      <div class="mb-1">
+        <%= link_to "Enroll", new_member_path(cooperative_id: @cooperative.id), 
+          class: small_btn('outline-primary'), 
+          data: {
+            turbo_frame: "modal-xl"
+          } %>
+      </div>
+      <!-- Necessary for both Coop and MIS batch enrollment please don't remove  -->
+      <div class="mb-1">
+        <% if mis_user?(current_user) %>
+          <%= render 'coop_members/member_import_btn' %>
+        <% elsif current_user.userable_type == "CoopUser" %>
+          <%= render 'member_import_btn' %>
         <% end %>
       </div>
-    <% end %>
-  </div>
+      <%  if @cooperative.denied_enrollees.present? %>
+        <div class="">
+          <%= link_to denied_enrollees_path, class: "#{small_btn('outline-danger')} position-relative" do %>
+            Remarks
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              !
+              <span class="visually-hidden">unread messages</span>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
 </div>
 <div class="d-flex justify-content-between align-items-center mb-3">
   <div class="d-flex align-items-center gap-1 mb-1">
@@ -93,7 +95,7 @@
           <td><%= coop_member.coop_branch.name.titleize %></td>
           <td>
             <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, coop_member, class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'}, title: 'Show' %>
-            <% unless current_user.is_mis? %>
+            <% if can? :edit, Member %>
               <%= link_to '<i class="bi bi-pencil-square"></i>'.html_safe, edit_member_path(member, cooperative_id: @cooperative.id), class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'}, title: 'Edit' %>
             <% end %>
             <% if (current_user.is_coop_user? or current_user.is_mis?) and coop_member.with_coverages? %>

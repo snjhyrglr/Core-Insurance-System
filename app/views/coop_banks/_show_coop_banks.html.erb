@@ -1,9 +1,9 @@
-<%= link_to 'New Bank', new_bank_path, class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
+<%= link_to 'New Bank', new_bank_path, class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } if current_user.is_claims? %>
 <table class="table">
     <thead>
         <tr>
             <th scope="col">Account</th>
-            <th scope="col"><%= link_to 'New Account', new_coop_bank_path(p: @cooperative), class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
+            <th scope="col"><%= link_to 'New Account', new_coop_bank_path(p: @cooperative), class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } if current_user.is_claims? %>
             </th>
         </tr>
     </thead>

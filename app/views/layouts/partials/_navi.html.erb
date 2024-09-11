@@ -35,6 +35,8 @@
                 <%= link_to "Members Database", mis_members_path, class: "nav-link" %>
                 <%= render 'layouts/partials/nav_dropdown', title: 'Data Entries' do %>
                   <%= link_to "Cooperatives", cooperatives_path, class: "dropdown-item" %>
+                  <%= link_to "Encoded ORs", mis_user_ors_path(t: "enc"), class: "dropdown-item" %>
+                  <%= link_to "My Transmittals", transmittals_path(e: true), class: "dropdown-item" %>
                 <% end %>
               <% when 27 %>
                 <%= render 'layouts/partials/nav_dropdown', title: 'Audit' do %>
