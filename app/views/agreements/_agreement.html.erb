@@ -63,7 +63,7 @@
       </div>
     </div>
     <div class="card-footer">
-      <%= link_to "Edit", edit_agreement_path(agreement), class: 'btn btn-sm btn-secondary' %> |
+      <%= link_to "Edit", edit_agreement_path(agreement), class: 'btn btn-sm btn-secondary' if can? :manage, agreement%> 
       <%= link_to "Back", agreements_path, class: 'btn btn-sm btn-secondary' %>
       
     </div>

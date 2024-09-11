@@ -1,5 +1,5 @@
 <div class="card">
-    <div class="card-header"><div class="text-end"><%= link_to 'Add Rate', new_loan_insurance_rate_path(a_id: @agreement.id), class: "btn btn-info btn-sm text-end", data: { turbo_frame: "remote_modal" } %></div></div>
+    <div class="card-header"><div class="text-end"><%= link_to 'Add Rate', new_loan_insurance_rate_path(a_id: @agreement.id), class: "btn btn-info btn-sm text-end", data: { turbo_frame: "remote_modal" } if can? :create, @agreement %></div></div>
     <div class="card-body">
         <table class="table">
             <thead>
@@ -25,10 +25,12 @@
                     <td><%= to_curr(rate.nml) %></td>
                     <td><%= to_curr(rate.max_amount) %></td>
                     <td><%= rate.contestability %></td>
-                    <td>
-                        <%= link_to 'Edit', edit_loan_insurance_rate_path(rate), class: 'link-primary', data: { turbo_frame: "remote_modal" } %> |
-                        <%= link_to "Delete", rate, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "link-danger" %>
-                    </td>
+                    <% if can? :manage, @agreement %>
+                        <td>
+                            <%= link_to 'Edit', edit_loan_insurance_rate_path(rate), class: 'link-primary', data: { turbo_frame: "remote_modal" } %> |
+                            <%= link_to "Delete", rate, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "link-danger" %>
+                        </td>
+                    <% end %>
                 </tr>
                 <% end %>
             </tbody>

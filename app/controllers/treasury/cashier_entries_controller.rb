@@ -152,7 +152,7 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def or_series
     if Treasury::CashierEntry.where(branch: current_user.userable.branch).present?
-      Treasury::CashierEntry.where(branch: current_user.userable.branch).order(:or_no).last.or_no.to_i + 1
+      Treasury::CashierEntry.where(branch: current_user.userable.branch).last.or_no.to_i + 1
     else
       1
     end

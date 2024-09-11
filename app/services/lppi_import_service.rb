@@ -13,7 +13,7 @@ class LppiImportService
   end
 
   def import
-    
+
     import_service = MemberImportService.new(@spreadsheet, @cooperative, @current_user)
     import_result = import_service.import
     import_result
@@ -214,8 +214,4 @@ class LppiImportService
       end
     end
   end
-
-  # def find_duplicate_member(id)
-  #   @group_remit.batches.find_by(coop_member_id: id)
-  # end
 end
