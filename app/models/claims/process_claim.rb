@@ -256,7 +256,8 @@ class Claims::ProcessClaim < ApplicationRecord
   end
 
   def self.to_csv 
-    CSV.generate(col_sep: ";") do |csv|
+    # CSV.generate(col_sep: ";") do |csv|
+    CSV.generate do |csv|
       csv << ["id", "Date File","Cooperative", "Marketing", "Area", "Insured", "Age", "Plan", "Amount", "Amount Released", "Claim Type", "Medical Code", "Nature of Claim", "Claim Status", "Route", "Retrieval", "Processor", "CA Team", "created_at"]
       all.each do |reg| 
         csv << [reg.id, reg.date_file, reg.cooperative.name, reg.agreement.agent, "Area", reg.insurable.get_fullname, reg.age, reg.agreement.plan, reg.get_claim_amount("amount"), reg.get_claim_amount("cover"), reg.claim_type, reg.cause, reg.claim_type_nature, reg.status.humanize, reg.claim_route.humanize, reg.claim_retrieval, reg.user, "CA Team", reg.created_at]
