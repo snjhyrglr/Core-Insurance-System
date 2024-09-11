@@ -10,17 +10,18 @@ class Claims::ClaimCoveragesController < ApplicationController
   end
 
   def create
-    @process_claim = Claims::ProcessClaim.find(params[:v])
-    @claim_coverage = @process_claim.claim_coverages.build(claim_coverage_params)
+    @claim_coverage = Claims::ClaimCoverage.new(claim_coverage_params)
+    # @claim_coverage.process_claim = @process_claim
+    # @claim_coverage = @process_claim.claim_coverages.build(claim_coverage_params)
     # @claim_benefit = ClaimBenefit.new(claim_benefit_params)
-
+    # @claim_coverage.amount_cover = 0 unless @claim_coverage.coverage_type=="Current"
     respond_to do |format|
       if @claim_coverage.save!
-        format.html { redirect_back fallback_location: @process_claim, notice: "Coverage was successfully created." }
+        format.html { redirect_to request.referer, notice: "Coverage was successfully created." }
         format.json { render :show, status: :created, location: @claim_benefit }
       else
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @claim_benefit.errors, status: :unprocessable_entity }
+        format.json { render json: @claim_coverage.errors, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
@@ -29,7 +30,7 @@ class Claims::ClaimCoveragesController < ApplicationController
   def update
     respond_to do |format|
       if @claim_coverage.update(claim_coverage_params)
-        format.html { redirect_back fallback_location: @process_claim, notice: "Coverage was successfully created." }
+        format.html { redirect_to request.referer, notice: "Coverage was successfully created." }
         format.json { render :show, status: :ok, location: @claim_coverage }
       else
         format.html { render :edit, status: :unprocessable_entity }

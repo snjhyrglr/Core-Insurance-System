@@ -1,11 +1,20 @@
 class Claims::ClaimCoverage < ApplicationRecord
   belongs_to :process_claim
   belongs_to :batch, optional: true
+  validates :coverage_type, presence: true
+  before_save :before_save_coverage
   # belongs_to :coverageable, polymorphic: true
 
   Coverage_status = ["Current", "Previous"]
   Status = ["Approved", "Denied", "Pending", "Reconsider"]
 
+  def before_save_coverage 
+    unless self.coverage_type=="Current"
+      self.amount_cover = 0
+      self.status = ""
+    end
+  end
+  
   def get_duration
     date_start = effectivity
     date_end = process_claim.date_incident
