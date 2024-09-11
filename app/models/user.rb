@@ -65,15 +65,19 @@ class User < ApplicationRecord
   end
 
   def is_accountant?
-    userable.department_id == 11
+    userable_type == "Employee" && userable.department_id == 11
   end
 
   def is_employee?
     userable_type == "Employee"
   end
 
+  def is_admin_marketing?
+    userable_type == "Employee" && userable.department_id == 28
+  end
+
   def is_treasurer?
-    userable.department_id == 26
+    userable_type == "Employee" && userable.department_id == 26
   end
 
   def is_mis?

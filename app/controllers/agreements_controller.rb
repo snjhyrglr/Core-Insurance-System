@@ -1,7 +1,6 @@
 class AgreementsController < ApplicationController
+  load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
-  before_action :authenticate_user!
-  # before_action :check_employee
   before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors ]
 
   # GET /agreements
@@ -26,7 +25,7 @@ class AgreementsController < ApplicationController
     # @agreements = Agreement.all
 
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
-    
+
   end
 
   # GET /agreements/1
@@ -35,12 +34,13 @@ class AgreementsController < ApplicationController
   end
 
   def show_details
+    authorize! :read, @agreement
   end
 
   def modal_list
     # current_user_agreements = current_user.userable.teams.agreements.distinct(:plan)
     current_user_agreements = Agreement.get_team_agreements(current_user.userable)
-    
+
     @agreements = case params[:agreements]
       when "all" then current_user_agreements
       when "lppi" then current_user_agreements.includes(:plan).where(plan: { acronym: "LPPI" })
@@ -73,10 +73,10 @@ class AgreementsController < ApplicationController
         @agreement = Agreement.new()
       end
     end
-    unless params[:ar].nil? 
+    unless params[:ar].nil?
       ar = AgreementRequest.find(params[:ar])
-      @agreement.cooperative = ar.cooperative 
-      @agreement.plan = ar.plan 
+      @agreement.cooperative = ar.cooperative
+      @agreement.plan = ar.plan
       ar.update!(status: :done)
     end
     # @agreement.agreement_benefits.build

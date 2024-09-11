@@ -87,19 +87,32 @@
   <% end %>
 </div>
 
-<% if @batches.present? %>
-  <div class="text-start">
-    <p class="lead">TOTAL MEMBER ENROLLED: <b><%= @group_remit.batches.count %></b></p>
-  </div>
-<% end %>
-
 <div class="">
   <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
 
-  <div class="">
-    <%= turbo_frame_tag "computation" do %>
-      <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
-    <% end %>
+
+  <div class="mt-1">
+    <div class="<%= flex_justify_align('between') %> gap-1">
+      <% if @batches.present? %>
+        <div class="card pt-4" style="max-height: 300px; width: 500px; margin-left: auto">
+          <div class="card-body">
+            <div class="text-secondary d-flex justify-content-between">
+              <%= content_tag :span, "Total members:", style: "font-size: .8rem" %>
+              <%= content_tag :span, "#{@group_remit.batches.count}", style: "color: var(--bs-blue); font-size: .8rem"%>
+            </div>
+            <hr>
+            <div class="text-secondary d-flex justify-content-between">
+              <%= content_tag :span, "Total loan amount:", style: "font-size: .8rem" %>
+              <%= content_tag :span, "#{to_curr @group_remit.batches.sum(:loan_amount)}", style: "color: var(--bs-blue); font-size: .8rem"%>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <%= turbo_frame_tag "computation" do %>
+        <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
+      <% end %>
+    </div>
 
     <% if @group_remit.under_review? || @group_remit.paid? %>
       <div class="float-end mb-3">

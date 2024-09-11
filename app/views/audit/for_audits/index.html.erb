@@ -25,7 +25,7 @@
             <td class="text-center align-middle" style="min-width: 100px">
               <% if voucher.type == "Accounting::Check" %>
                 <%= link_to accounting_check_path(voucher), title: 'Show' do %>
-                  <%= (voucher.type == "Accounting::Check" ? "CV" : "") + voucher.voucher %>
+                  <%= voucher.voucher %>
                 <% end %>
               <% elsif voucher.type == "Accounting::DebitAdvice" %>
                 <%= link_to accounting_debit_advice_path(voucher), title: 'Show' do %>

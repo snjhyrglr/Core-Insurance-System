@@ -1,5 +1,6 @@
 class Agent < ApplicationRecord
   # validates_presence_of :first_name, :middle_name, :last_name
+  before_validation :uppercase_fields
 
   belongs_to :agent_group, optional: true
   # belongs_to :group_proposal
@@ -15,7 +16,16 @@ class Agent < ApplicationRecord
     # test = 5
     full_name.present? ? full_name : "#{last_name}, #{first_name}"
   end
+
   def get_fullname
     "#{last_name}, #{first_name}"
+  end
+
+  private
+
+  def uppercase_fields
+    self.last_name = self.last_name ? self.last_name.squish.upcase : ''
+    self.first_name = self.first_name ? self.first_name.squish.upcase : ''
+    self.middle_name = self.middle_name ? self.middle_name.squish.upcase : ''
   end
 end
