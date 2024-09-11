@@ -12,7 +12,7 @@ class Ability
 
     if user.is_claims?
       can :read, Agreement
-      can :read, Member
+      can :manage, Member
       can :manage, Claims::ClaimCoverage
     end
 
