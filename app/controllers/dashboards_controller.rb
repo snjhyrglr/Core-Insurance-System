@@ -5,6 +5,25 @@ class DashboardsController < ApplicationController
       @users = User.all
       @schedules = DemoSchedule.all
       @agreement_request = AgreementRequest.all
+      start_date = params[:start_date]
+      end_date = params[:end_date]
+      
+      @process_coverages = ProcessCoverage.where(process_date: nil)
+    if start_date.present? && end_date.present?
+      @process_claims = Claims::ProcessClaim.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @finish_process = ProcessCoverage.where.not(process_date: nil)
+                                        .where(process_date: start_date..end_date)
+    else  
+      @process_claims = Claims::ProcessClaim.all
+      @agreements = Agreement.all
+      @loan_batches = LoanInsurance::Batch.all
+      @group_remits = GroupRemit.all
+      @finish_process = ProcessCoverage.where.not(process_date: nil)
+    end 
+      # raise "errors"
       render :index
     end
 
