@@ -58,14 +58,15 @@ class Member < ApplicationRecord
     # where(for_reinsurance: true)
     joins(coop_members: :loan_batches)
     .where(for_reinsurance: true)
-    .where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", date_from, date_from, date_to, date_to)
+    .where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", date_from, date_from, date_to, date_to).where("loan_insurance_batches.insurance_status = ?", :approved)
+    
   end
 
   def get_for_ri_sum(ri, retention)
     ri_start = ri.reinsurance.date_from
     ri_end = ri.reinsurance.date_to
 
-    total_loan_amount = self.coop_members.joins(:loan_batches).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end).sum(:loan_amount)
+    total_loan_amount = self.coop_members.joins(:loan_batches).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end).where("loan_insurance_batches.insurance_status = ?", :approved).sum(:loan_amount)
 
     if total_loan_amount >= retention
       self.coop_members.each do |cm|

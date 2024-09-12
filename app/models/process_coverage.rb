@@ -347,4 +347,28 @@ class ProcessCoverage < ApplicationRecord
     arel_table
   end
 
+  def approval(current_user, net_premium=nil)
+    if current_user.analyst?
+      if net_premium <= current_user.get_und_authority_level
+        self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+        :within_ua_authority_level
+      else
+        self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
+        :for_head_approval
+      end
+    elsif current_user.head?
+      if net_premium <= current_user.get_und_authority_level
+        self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
+        :approved_by_head
+      else
+        self.update!(status: :for_vp_approval)
+        :for_vp_approval
+      end
+    elsif current_user.senior_officer?
+      self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
+      :approved_by_vp
+    end
+
+  end
+
 end

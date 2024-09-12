@@ -610,35 +610,16 @@ class ProcessCoveragesController < ApplicationController
     klass_name = @process_coverage.group_remit.batches.first.class.name
 
     respond_to do |format|
-      if current_user.rank == "analyst"
-
-        if @max_amount >= @total_gross_prem
-          if @process_coverage.count_batches("denied") > 0
-            @process_coverage.update(status: :for_head_approval, process_date: Date.today, who_processed: current_user.userable)
-            format.html { redirect_to process_coverage_path(@process_coverage), notice: "Process Coverage for Head Approval!" }
-          else
-            @process_coverage.update(status: :approved, process_date: Date.today, evaluate_date: Date.today, who_approved: current_user.userable)
-            format.html { redirect_to process_coverage_path(@process_coverage), notice: "Process Coverage Approved!" }
-          end
-        else
-          @process_coverage.update_attribute(:status, "for_head_approval")
-          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Process Coverage for Head Approval!" }
-        end
-
-      elsif current_user.rank == "head"
-
-        if @max_amount >= @total_gross_prem
-          @process_coverage.update(status: :approved, evaluate_date: Date.today, who_approved: current_user.userable)
-          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Process Coverage Approved!" }
-        else
-          @process_coverage.update_attribute(:status, "for_vp_approval")
-          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Process Coverage for VP approval!" }
-        end
-
-      elsif current_user.rank == "senior_officer"
-        @process_coverage.update(status: :approved, evaluate_date: Date.today, who_approved: current_user.userable)
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Process Coverage Approved!" }
+      result = @process_coverage.approval(current_user, @total_gross_prem)
+      case result
+      when [:within_ua_authority_level, :approved_by_head, :approved_by_vp]
+        format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
+      when :for_head_approval
+        format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
+      when :for_vp_approval
+        format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
       end
+      
     end
 
     @process_coverage.group_remit.set_total_premiums_and_fees
