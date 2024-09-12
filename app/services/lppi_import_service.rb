@@ -197,7 +197,6 @@ class LppiImportService
                 )
 
     result = new_batch.process_batch(batch_hash[:premium], @current_user, batch_hash[:unused])
-
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}")
     elsif result == :no_rate_for_amount
