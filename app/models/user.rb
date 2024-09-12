@@ -100,6 +100,10 @@ class User < ApplicationRecord
     find(id).userable
   end
 
+  def get_und_authority_level
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true).authority_level.maxAmount
+  end
+
   private
 
   def password_complexity
