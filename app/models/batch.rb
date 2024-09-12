@@ -163,15 +163,6 @@ class Batch < ApplicationRecord
 
       batch.status = :recent
     end
-
-    if batch.system_premium > batch.premium
-      batch.payment_category = :under_payment
-    elsif batch.system_premium < batch.premium
-      batch.payment_category = :over_payment
-    else
-      batch.payment_category = :regular
-    end
-
   end
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)
