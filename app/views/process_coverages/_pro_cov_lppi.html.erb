@@ -22,6 +22,7 @@
           <%= render 'shared/filter_btn' do %>
             <li><%= link_to "18-65 New", process_coverage_path(process_coverage, search: "regular_new"), class: "dropdown-item" %></li>
             <li><%= link_to "18-65 Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "dropdown-item"%></li>
+            <li><%= link_to "Reinstatement", process_coverage_path(process_coverage, search: "reinstatement"), class: "dropdown-item"%></li>
             <li><%= link_to "Overage", process_coverage_path(process_coverage, search: "overage"), class: "dropdown-item" %></li>
             <li><%= link_to "w/ Health Dec", process_coverage_path(process_coverage, search: "health_decs"), class: "dropdown-item" %></li>
             <li><%= link_to "For Reconsideration", process_coverage_path(process_coverage, search: "reconsider"), class: "dropdown-item" %></li>
@@ -93,9 +94,18 @@
                   <%= process_dates("Terms", batch.get_terms) %><br>
                 </td>
                 <td>
-                  <div class="row">
-                    <%= process_premiums("Premium", batch.premium)%>
-                  </div>
+                  <% if process_coverage.group_remit.mis_entry? %>
+                    <div class="row">
+                      <%= process_premiums("Encoded Premium", batch.premium)%>
+                    </div>
+                    <div class="row">
+                      <%= process_premiums("System Premium", batch.system_premium)%>
+                    </div>
+                  <% else %>
+                    <div class="row">
+                      <%= process_premiums("Premium", batch.premium)%>
+                    </div>
+                  <% end %>
                   <% if @plan.acronym == "LPPI" %>
                     <div class="row">
                       <%= process_premiums("Unused Prem", batch.unused) %>
@@ -165,22 +175,22 @@
                   <% unless process_coverage.approved? %>
                     <!--div class="<%#= batch_buttons(current_user.rank, batch.insurance_status, process_coverage.status) %>" -->
                     <div class="<%= batch_buttons(current_user.rank, "approve", batch.insurance_status, process_coverage.status) %>">
-                      <%= link_to approve_batch_process_coverage_path(batch: batch, batch_type: batch.class.name), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "btn btn-sm btn-success mb-1" do %>
+                      <%= link_to approve_batch_process_coverage_path(batch: batch, batch_type: batch.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "btn btn-sm btn-success mb-1" do %>
                         <%= bootstrap_icon "check-lg" %>
                       <% end %>
                     </div>
                     <div class="<%= batch_buttons(current_user.rank, "pending", batch.insurance_status, process_coverage.status) %>">
-                      <%= link_to new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "Pending", batch_type: batch.class.name), title: "Pending", class: "btn btn-sm btn-secondary mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
+                      <%= link_to new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "Pending", batch_type: batch.class.name, current_page: @page), title: "Pending", class: "btn btn-sm btn-secondary mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
                         <%= bootstrap_icon "arrow-clockwise" %>
                       <% end %>
                     </div>
                     <div class="<%= batch_buttons(current_user.rank, "deny", batch.insurance_status, process_coverage.status) %>">
-                      <%= link_to new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "Deny", batch_type: batch.class.name), title: "Deny", class: "btn btn-sm btn-danger mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
+                      <%= link_to new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "Deny", batch_type: batch.class.name, p_bcurrent_pageatch: @page), title: "Deny", class: "btn btn-sm btn-danger mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
                         <%= bootstrap_icon "x-lg" %>
                       <% end %>
                     </div>
                     <div class="<%= reconsider_button(current_user.rank, batch.insurance_status, process_coverage.status) %>">
-                      <%= link_to reconsider_batch_process_coverage_path(batch: batch, batch_type: batch.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-warning mb-1" do %>
+                      <%= link_to reconsider_batch_process_coverage_path(batch: batch, batch_type: batch.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-warning mb-1" do %>
                         <%= bootstrap_icon "arrow-repeat" %>
                       <% end %>
                     </div>

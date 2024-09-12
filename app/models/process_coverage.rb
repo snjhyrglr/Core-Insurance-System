@@ -264,7 +264,7 @@ class ProcessCoverage < ApplicationRecord
     where(status: status, created_at: date_range)
   end
 
-  def self.cov_list_analyst(user, status=nil, type=nil)
+  def self.cov_list_analyst(user, status=nil, type=nil, encoded_by=nil)
     case type
     when nil
       teams = EmployeeTeam.where(employee: user).pluck(:team_id)
@@ -279,7 +279,11 @@ class ProcessCoverage < ApplicationRecord
       where(processor: user, status: ["for_head_approval", "for_vp_approval"])
     #   where(team: user.team, status: ["for_head_approval", "for_vp_approval"])
     when "selected"
-      where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
+      if encoded_by == "mis"
+        includes(:group_remit).where(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
+      else
+        includes(:group_remit).where.not(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
+      end
     when "approved"
       where(status: :approved).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
     when "denied"

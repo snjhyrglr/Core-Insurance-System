@@ -34,6 +34,7 @@ class DashboardsController < ApplicationController
 
     def claims
         @user_levels = current_user.user_levels.where(active: 1) if current_user
+
         # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil? 
         @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) 
         case @claims_user_authority_level.name
@@ -46,11 +47,11 @@ class DashboardsController < ApplicationController
         else
           @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3) 
         end
-
+      
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
         @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
         # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
- 
+
         @claim_reinsurances = Claims::ClaimReinsurance.all
         @claims_fund = Claims::CfAccount.all
         @cf_availments = Claims::CfAvailment.all
@@ -92,9 +93,14 @@ class DashboardsController < ApplicationController
       @encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
       @posted_ors = Treasury::CashierEntry.posted.where(employee: current_user.userable)
       @cancelled_ors = Treasury::CashierEntry.cancelled.where(employee: current_user.userable)
-      @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
+      # @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
       @pending_ors = Treasury::CashierEntry.pending.where(employee: current_user.userable)
-      @need_approval = Treasury::CashierEntry.for_approval
+      @checks = Treasury::BusinessCheck.where(employee: current_user.userable)
+      @sent_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :sent)
+      @issued_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :issued)
+      @cancelled_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :cancelled)
+
+      # @need_approval = Treasury::CashierEntry.for_approval
       @payments = Payment.for_review
       @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
       @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
@@ -167,6 +173,8 @@ class DashboardsController < ApplicationController
   # end
 
   def mis
+    
+
     @encoded = GroupRemit.where(mis_entry: true, mis_user: current_user.id)
     @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
@@ -174,6 +182,9 @@ class DashboardsController < ApplicationController
     @with_ors = GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true, mis_user: current_user.id)
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
+
+    @corrected = LoanInsurance::Batch.corrected_batches
+    @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
 
     render :index
   end
@@ -197,10 +208,10 @@ class DashboardsController < ApplicationController
 
     #UNDERWRITING
     @process_coverages = ProcessCoverage.includes(:group_remit).where.not(group_remit: { gross_premium: nil })
-    @for_approval_pcs = ProcessCoverage.where(status: :for_vp_approval)
-    @approved_pcs = ProcessCoverage.where(status: :approved)
-    @denied_pcs = ProcessCoverage.where(status: :denied)
-    @pending_pcs = ProcessCoverage.where(status: [:pending, :for_head_approval, :for_vp_approval])
+    @for_approval_pcs = ProcessCoverage.includes(:group_remit).where(status: :for_vp_approval)
+    @approved_pcs = ProcessCoverage.includes(:group_remit).where(status: :approved)
+    @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
+    @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
 
     #CLAIMS
     @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee" unless @claims_user_authority_level.nil?
@@ -218,20 +229,25 @@ class DashboardsController < ApplicationController
     @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
     @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
 
-    @total_gross_premium = @process_coverages.to_a.sum { |pc| pc.group_remit.gross_premium }
-    @total_approved_gross_premium = @approved_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
-    @total_denied_gross_premium = @denied_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
-    @total_pending_gross_premium = @pending_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
+    @total_gross_premium = @process_coverages.sum(:gross_premium)
+    @total_approved_gross_premium = @approved_pcs.sum(:gross_premium)
+    @total_denied_gross_premium = @denied_pcs.sum(:gross_premium)
+    @total_pending_gross_premium = @pending_pcs.sum(:gross_premium)
+    # @total_gross_premium = @process_coverages.to_a.sum { |pc| pc.group_remit.gross_premium }
+    # @total_approved_gross_premium = @approved_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
+    # @total_denied_gross_premium = @denied_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
+    # @total_pending_gross_premium = @pending_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
 
     render :index
   end
 
   def admin_marketing
     @cooperatives = Cooperative.all
-    @team = current_user.userable.team
-    @agreements = current_user.userable.team.agreements.distinct(:plan) unless @team.nil?
-    # @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
-    # @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
+    @teams = current_user.userable.teams
+    # @agreements = current_user.userable.team&.agreements&.distinct(:plan) unless @team.nil?
+    @agreements = Agreement.includes(:emp_agreements).where(emp_agreements: { team: @teams })
+    @lppi_agreements = @agreements&.includes(:plan)&.where(plan: { acronym: "LPPI" })
+    @gyrt_agreements = @agreements&.includes(:plan)&.references(:plans)&.where("plans.acronym LIKE ?", "%GYRT%")
     @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
     @agreement_request = AgreementRequest.all
 

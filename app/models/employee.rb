@@ -4,8 +4,8 @@ class Employee < ApplicationRecord
   belongs_to :department
   belongs_to :branch
 
-  has_one :employee_team
-  has_one :team, through: :employee_team
+  has_many :employee_teams #to address multiple team for admin_marketing
+  has_many :teams, through: :employee_teams #to address multiple team for admin_marketing
   has_one :emp_approver
   has_one :user, as: :userable, dependent: :destroy
   has_many :emp_agreements
@@ -15,6 +15,7 @@ class Employee < ApplicationRecord
   has_many :vouchers, class_name: "Accounting::Voucher"
   has_many :processor_pcs, class_name: "ProcessCoverage", foreign_key: 'processor_id'
   has_many :approver_pcs, class_name: "ProcessCoverage", foreign_key: 'approver_id'
+  has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: 'employee_id'
 
   validates_presence_of :last_name, :first_name, :department_id, :designation
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
@@ -42,7 +43,7 @@ class Employee < ApplicationRecord
   end
 
   def get_approver
-    team.employee_teams.find_by(head: true).employee
+    teams.first.employee_teams.find_by(head: true).employee
   end
 
   def initials_name
@@ -87,4 +88,5 @@ class Employee < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     ["user"]
   end
+
 end

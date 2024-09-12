@@ -129,7 +129,7 @@ class LoanInsurance::Batch < Batch
       else
         cm = coop_member
         prev_cov = coop_member.loan_batches.order(effectivity_date: :desc).last
-  
+
         self.valid_health_dec = prev_cov.present? ? prev_cov.valid_health_dec : false
       end
     end
@@ -143,26 +143,16 @@ class LoanInsurance::Batch < Batch
         self.insurance_status = :pending
       end
     end
+
     #! do not add code after this validation as this is the return value of the method
     #! please add them above this comment
     if self.rate.nil?
       loan_rate
-      calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
+      # calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
     else
       calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
       true
     end
-
-    if self.group_remit.mis_entry?
-      if self.system_premium > self.premium
-        self.payment_category = :under_payment
-      elsif self.system_premium < self.premium
-        self.payment_category = :over_payment
-      else
-        self.payment_category = :regular
-      end
-    end
-
   end
 
   def get_terms
@@ -286,7 +276,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def calculate_values(agreement, loan_rate, encoded_premium = nil, encoded_unused = nil, current_user = nil)
-    compute_premium(encoded_premium, agreement)
+    compute_premium(encoded_premium, agreement, current_user)
 
     self.excess = 0 # reset excess value
 
@@ -326,18 +316,18 @@ class LoanInsurance::Batch < Batch
     end
 
     self.agent_sf_amount = case loan_rate
-    when 0 then 0
-    else
-      if self.group_remit.agreement.comm_type == "Net Commission"
-        calculate_service_fee(loan_rate.agent_sf, premium_due - self.coop_sf_amount)
-      else
-        self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due)
-      end
-    end
+                            when 0 then 0
+                            else
+                              if self.group_remit.agreement.comm_type == "Net Commission"
+                                calculate_service_fee(loan_rate.agent_sf, premium_due - self.coop_sf_amount)
+                              else
+                                self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due)
+                              end
+                           end
 
   end
 
-  def compute_premium(encoded_premium, agreement)
+  def compute_premium(encoded_premium, agreement, current_user = nil)
     if encoded_premium.present? && encoded_premium != 0
       self.premium = encoded_premium
       if agreement.with_markup?
@@ -350,11 +340,31 @@ class LoanInsurance::Batch < Batch
           self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
         end
       end
+
+      if self.group_remit.mis_entry?
+        if self.system_premium.present?
+          if self.system_premium > self.premium
+            self.payment_category = :under_payment
+            self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
+          elsif self.system_premium < self.premium
+            self.payment_category = :over_payment
+            self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
+          end
+        else
+          self.payment_category = :regular
+        end
+      end
+
     elsif agreement.with_markup?
       rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
       self.premium = (loan_amount / 1000 ) * (rate_with_markup * terms) # use encoded premium by MIS if present
     else
-      self.premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+      if rate.present?
+        self.premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+      else # if no birthdate and no premium encoded
+        self.system_premium = 0
+        self.premium = 0
+      end
     end
   end
 
@@ -404,6 +414,23 @@ class LoanInsurance::Batch < Batch
     unused_Loan.update!(status: :recent, terminate_date: nil)
   end
 
+  def self.corrected_batches
+    includes(:batch_remarks).where(batch_remarks: { status: :corrected }).pluck(:remarkable_id)
+  end
+
+  def self.get_for_corrected_batches(corrected_batches)
+    includes(:batch_remarks).where(batch_remarks: { status: :mis_correction }).where.not(batch_remarks: { remarkable_id: corrected_batches })
+  end
+
+  def remarks_correction(type)
+    case type
+    when "for_correction"
+      batch_remarks.where(status: :mis_correction)
+    when "corrected"
+      batch_remarks.where(status: :corrected)
+    end
+  end
+
   private
 
   def skip_validation
@@ -412,7 +439,7 @@ class LoanInsurance::Batch < Batch
 
   def set_terms_and_details
     self.terms = compute_terms(expiry_date, effectivity_date)
-    self.insurance_status = :encoded
+    self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
     self.middle_name = coop_member.member&.middle_name

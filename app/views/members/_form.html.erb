@@ -16,7 +16,7 @@
             flatpickr_max_date: Time.zone.now,
             flatpickr_next_arrow: "Next",
             flatpickr_prev_arrow: "Prev"}}, wrapper_html: { class: "col-md-2" } %>
-        <%= f.input :birth_date, as: :string, error: '*Required', input_html: { type: 'date' }, wrapper_html: { class: "col-md-2" } %>    
+        <%= f.input :birth_date, as: :string, error: '*Check', input_html: { type: 'date' }, wrapper_html: { class: "col-md-2" } %>    
         <%= f.input :birth_place, wrapper_html: { class: "col-md-4" } %>
         <%= f.input :gender, collection: [['Male', 'MALE'], ['Female', 'FEMALE']] , error: '*Required', class: 'form-select mb-3', label: "Gender", wrapper_html: { class: "col-md-2" }%>
         <%= f.input :height, label: "Height (cm)", wrapper_html: { class: "col-md-2" }  %>

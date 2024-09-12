@@ -1,5 +1,6 @@
 
 class Claims::ClaimCoveragesController < ApplicationController
+  load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_claim_coverage, only: %i[ edit update destroy ]
   def new
     @process_claim = Claims::ProcessClaim.find(params[:v])

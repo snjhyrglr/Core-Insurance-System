@@ -11,7 +11,7 @@
     <% else %>
       <%= f.association :team %>
     <% end %>
-    <%= f.association :employee, label_method: :emp_email, input_html: { data: { controller: "ts--select" } } %>
+    <%= f.association :employee, collection: Employee.where.not(id: @team.employee_teams.pluck(:employee_id)), label_method: :emp_email, input_html: { data: { controller: "ts--select" } } %>
     <%= f.input :head %>
   </div>
 

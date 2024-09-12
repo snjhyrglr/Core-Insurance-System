@@ -4,9 +4,10 @@ class Treasury::BusinessCheck < ApplicationRecord
   alias_attribute :number, :check_number
 
   enum check_type: { regular: 0, manager: 1 }
-  enum status: {unclaimed: 0, claimed: 1}
+  enum status: {pending: 0, issued: 1, cancelled: 2}
 
   belongs_to :voucher, class_name: "Accounting::Check"
+  belongs_to :employee
 
   private
 

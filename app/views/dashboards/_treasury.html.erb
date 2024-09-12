@@ -1,56 +1,4 @@
-<div class="card-group h-100 mb-3">
-    <div class="card bg-info">
-    <div class="card-body">
-      <p class="text-dark card-title">OVERALL</p>
-      <h2 class="text-dark"><%= @encoded_ors.count %></h2>
-      <small class="text-dark"><%= to_currency(@encoded_ors.sum(:amount)) %></small>
-    </div>
-    <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(u: current_user.userable.id), class: "text-dark" %></small></div>
-  </div>
-  <div class="card bg-success">
-    <div class="card-body">
-      <p class="text-light card-title">POSTED</p>
-      <h2 class="text-dark"><%= @posted_ors.count %></h2>
-      <small class="text-dark"><%= to_currency(@posted_ors.sum(:amount)) %></small>
-    </div>
-    <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :posted, u: current_user.userable.id), class: "text-light" %></small></div>
-  </div>
-  <div class="card bg-danger">
-    <div class="card-body">
-      <p class="text-light card-title">CANCELLED</p>
-      <h2 class="text-dark"><%= @cancelled_ors.count %></h2>
-      <small class="text-dark"><%= to_currency(@cancelled_ors.sum(:amount)) %></small>
-    </div>
-    <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id), class: "text-light" %></small></div>
-  </div>
-  <div class="card bg-warning">
-    <div class="card-body">
-      <p class="card-title">FOR APPROVAL</p>
-      <h2 class="text-dark"><%= @for_approval_ors.count %></h2>
-      <small class="text-dark"><%= to_currency(@for_approval_ors.sum(:amount)) %></small>
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :for_approval, u: current_user.userable.id), class: "text-dark" %></small></div>
-  </div>
-  <div class="card bg-warning">
-    <div class="card-body">
-      <p class="card-title">PENDING</p>
-      <h2 class="text-dark"><%= @pending_ors.count %></h2>
-      <small class="text-dark"><%= to_currency(@pending_ors.sum(:amount)) %></small>
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :pending, u: current_user.userable.id), class: "text-dark" %></small></div>
-  </div>
-</div>
-
-<div class="card-group mb-3">
-  <% if current_user.head? %>
-    <div class="card">
-      <div class="card-body">
-      <p class="text-primary card-title">NEED APPROVAL</p>
-      <h2 class="text-muted"><%= @need_approval.count %></h2>
-      </div>
-      <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_for_approval_path, class: "text-muted" %></small></div>
-    </div>
-  <% end %>
+<div class="card-group mb-5">
   <div class="card">
     <div class="card-body">
     <p class="text-primary card-title">FOR OR</p>
@@ -75,3 +23,81 @@
     <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_debit_advices_path, class: "text-muted" %></small></div>
   </div>
 </div>
+
+<div class="row">
+  <div class="col-6">
+    <h5>Invoice</h5>
+    <div class="card-group mb-3">
+        <div class="card">
+        <div class="card-body">
+          <p class="text-primary card-title">OVERALL</p>
+          <h2 class="text-muted"><%= @encoded_ors.count %></h2>
+          <small class="text-muted"><%= to_currency(@encoded_ors.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(u: current_user.userable.id), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-success card-title">POSTED</p>
+          <h2 class="text-muted"><%= @posted_ors.count %></h2>
+          <small class="text-muted"><%= to_currency(@posted_ors.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :posted, u: current_user.userable.id), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-warning card-title">PENDING</p>
+          <h2 class="text-muted"><%= @pending_ors.count %></h2>
+          <small class="text-muted"><%= to_currency(@pending_ors.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :pending, u: current_user.userable.id), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-danger card-title">CANCELLED</p>
+          <h2 class="text-muted"><%= @cancelled_ors.count %></h2>
+          <small class="text-muted"><%= to_currency(@cancelled_ors.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id), class: "text-muted" %></small></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6">
+    <h5>Business Check</h5>
+    <div class="card-group mb-5">
+        <div class="card">
+        <div class="card-body">
+          <p class="text-primary card-title">OVERALL</p>
+          <h2 class="text-muted"><%= @checks.count %></h2>
+          <small class="text-muted"><%= to_currency(@checks.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_checks_path(current: true), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-success card-title">SENT</p>
+          <h2 class="text-muted"><%= @sent_checks.count %></h2>
+          <small class="text-muted"><%= to_currency(@sent_checks.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_checks_path(current: true, status: :sent), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-warning card-title">ISSUED</p>
+          <h2 class="text-muted"><%= @issued_checks.count %></h2>
+          <small class="text-muted"><%= to_currency(@issued_checks.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_checks_path(current: true, status: :issued), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-danger card-title">CANCELLED</p>
+          <h2 class="text-muted"><%= @cancelled_checks.count %></h2>
+          <small class="text-muted"><%= to_currency(@cancelled_checks.sum(:amount)) %></small>
+        </div>
+        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, treasury_checks_path(current: true, status: :cancelled), class: "text-muted" %></small></div>
+      </div>
+    </div>
+  </div>
+</div>
+

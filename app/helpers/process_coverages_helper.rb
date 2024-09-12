@@ -296,4 +296,13 @@ module ProcessCoveragesHelper
     when "for_head_review", "for_vp_review" then "secondary"
     end
   end
+
+  def yes_or_no(val)
+    if val == "true"
+      content_tag(:span, "YES", class: "text-success")
+    else
+      content_tag(:span, "NO", class: "text-secondary")
+    end
+  end
+
 end

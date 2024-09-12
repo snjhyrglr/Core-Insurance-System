@@ -3,6 +3,8 @@ class Agreement < ApplicationRecord
   # validates_presence_of :cooperative_id, :plan_id, :agent_id, :moa_no, :contestability, :nel, :nml, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation
   validates_presence_of :cooperative_id, :plan_id#, :agent_id, :comm_type
 
+  attr_accessor :team_id
+
   scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
   scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
   scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
@@ -20,6 +22,7 @@ class Agreement < ApplicationRecord
   has_many :benefits, through: :product_benefits
   has_many :emp_agreements
   has_many :employees, through: :emp_agreements
+  has_many :teams, through: :emp_agreements
   has_many :group_remits
   has_many :process_claims, class_name: "Claims::ProcessClaim", dependent: :destroy
   has_many :claim_type_agreements, class_name: "Claims::ClaimTypeAgreement", dependent: :destroy
@@ -67,5 +70,13 @@ class Agreement < ApplicationRecord
 
   def self.check_agreement(cooperative, plan)
     find_by(cooperative: cooperative, plan: plan)
+  end
+
+  def get_team
+    emp_agreements.find_by(active: true).team
+  end
+
+  def self.get_team_agreements(current_user)
+    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
   end
 end

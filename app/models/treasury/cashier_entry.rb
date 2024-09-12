@@ -30,6 +30,10 @@ class Treasury::CashierEntry < ApplicationRecord
     self.or_no
   end
 
+  def set_net_amount
+    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
+  end
+
   def for_transmittal
     "#{self.or_no} - #{entriable}"
   end
@@ -72,7 +76,9 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def show_agent
-    self.agent or entriable.payable.agreement.agent
+    if self.agreement.present?
+      self.agreement.agent or entriable.payable.agreement.agent
+    end
   end
 
   def total_amount
@@ -101,12 +107,12 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def check_agreement
     if plan.present?
-      moa = Agreement.find_by(cooperative: entriable, plan: plan)
-
-      if moa.present?
-        self.agreement = moa
-      end
+      self.agreement = Agreement.find_by(cooperative: entriable, plan: plan)
+    else
+      self.agreement = nil
     end
+
+    save!
   end
 
   def add_deposit
@@ -133,19 +139,6 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def check_fields
-    unless self.insurance?
-      self.agent = nil
-      self.plan = nil
-      self.deposit = 0
-      self.service_fee = 0
-      self.unuse = 0
-    end
-
-    unless self.discounted?
-      self.discount = 0
-      self.withholding_tax = 0
-    end
-
     unless self.vatable?
       self.vat_exempt = 0
       self.zero_rated = 0

@@ -4,7 +4,7 @@ require "sidekiq/web"
 Rails.application.routes.draw do
   resources :relationships
   resources :agreement_requests
- 
+
   resources :team_districts
   resources :banks
   resources :branches
@@ -292,6 +292,8 @@ Rails.application.routes.draw do
       post :accept_adjustment, on: :member
       post :cancel_coverage, on: :member
       get :adjustments, on: :member
+      get :edit_birthdate, on: :member
+      patch :update_birthdate, on: :member
       collection do
         get :approve_all
       end
@@ -342,7 +344,7 @@ Rails.application.routes.draw do
       # get :for_approval_index, on: :collection
       get :claimable, on: :member
       # get :cancel, on: :member
-      resources :business_checks, as: 'business', except: [:index]
+      resources :business_checks, as: 'business'
       get :requests, on: :collection
       resources :remarks
       get :download, on: :member
@@ -376,6 +378,8 @@ Rails.application.routes.draw do
     resources :business_checks, as: 'checks', path: 'checks', only: %w[index edit update] do
       get :requests, on: :collection
       get :search, on: :collection
+      get :print, on: :member
+      get :update_status, on: :member
     end
 
     # resources :payments

@@ -4,12 +4,36 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    return unless user.is_mis?
+    if user.is_mis?
+      can :read, Agreement
+      can :manage, Cooperative
+      can :manage, Member
+    end
 
-    can :read, Member
+    if user.is_claims?
+      can :read, Agreement
+      can :manage, Member
+      can :manage, Claims::ClaimCoverage
+    end
 
-    return unless user.admin?
+    if user.is_auditor?
+      can :read, Agreement
+    end
 
-    can :manage, :all
+    if user.is_admin_marketing?
+      can :manage, Agreement
+      can :manage, Cooperative
+    end
+
+    if user.is_treasurer?
+      can :manage, Treasury::BusinessCheck
+    end
+
+    if user.is_coop_user?
+      can :manage, Cooperative
+      can :manage, Member
+    end
+
+    can :manage, :all if user.admin?
   end
 end

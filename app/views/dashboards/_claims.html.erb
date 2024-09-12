@@ -64,7 +64,7 @@
             <div class="col-md-6 mb-3">
                 <div class="card text-dark bg-info h-100">
                 <div class="card-body">
-                    <% if current_user.userable.employee_team.nil? %>
+                    <% if current_user.userable.employee_teams.nil? %>
                       <h5 class="card-title">Join a team!!!</h5>
                     <% else %> 
                         <% if @for_evaluation.count == 0 %>

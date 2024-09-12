@@ -70,13 +70,18 @@ class MembersController < InheritedResources::Base
 
   def create
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
-    @member = Member.find_or_initialize_by(
-      first_name: member_params[:first_name].squish,
-      middle_name: member_params[:middle_name].squish,
-      last_name: member_params[:last_name].squish,
-      birth_date: member_params[:birth_date]
-    )
 
+    begin
+      @member = Member.find_or_initialize_by(
+        first_name: member_params[:first_name].squish,
+        middle_name: member_params[:middle_name].squish,
+        last_name: member_params[:last_name].squish,
+        birth_date: member_params[:birth_date]
+      )
+    rescue ActiveRecord::StatementInvalid
+      return render :new, status: :unprocessable_entity
+    end
+    
     if @member.persisted?
       coop_member = @cooperative.coop_members.find_or_initialize_by(member_id: @member.id)
       coop_member.new_record? ? persisted = false : persisted = true
