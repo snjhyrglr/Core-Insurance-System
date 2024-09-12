@@ -40,6 +40,9 @@ class DashboardsController < ApplicationController
         case @claims_user_authority_level.name
         when "Claims Evaluator"
           return 4
+          current_teams = current_user.employee.teams
+          @for_evaluation = Claims::ProcessClaim.joins(user: { employee: :teams })
+          .where(claim_route: 4, teams: { id: current_teams.pluck(:id) })
         # when "COSO (Approver)"
         #   return 5
         # when "President (Approver)"
