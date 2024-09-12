@@ -381,7 +381,8 @@ class Claims::ProcessClaimsController < ApplicationController
                 @process_claim.update!(claim_route: @claim_track.route_id, status: :process, processing: 1, user: current_user)
               end
             when 4
-              @process_claim.update!(claim_route: @claim_track.route_id, user_id: current_user)
+              @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
+              @process_claim.get_approvers(current_user, @claims_user_authority_level)
             when 8
               @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
               ActiveRecord::Base.transaction do
