@@ -36,7 +36,8 @@ class Reinsurance < ApplicationRecord
         # ri_mem.total_loan_amount = member.total_loan_amount
         ri_mem.total_loan_amount = total
         ri_mem.ri_amount = total - retention
-        ri_mem.ri_prem = (ri_mem.ri_amount.to_f / 1000) * (0.2 * ri_term) #change rate to actuarial&reinsurance rate
+        # ri_mem.ri_prem = (ri_mem.ri_amount.to_f / 1000) * (0.2 * ri_term) #change rate to actuarial&reinsurance rate
+        ri_mem.ri_prem = 0 #change rate to actuarial&reinsurance rate
         ri_mem.save!
   
         member.get_for_ri_sum(ri_mem, retention)

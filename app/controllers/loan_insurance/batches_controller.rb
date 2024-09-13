@@ -1,5 +1,5 @@
 class LoanInsurance::BatchesController < ApplicationController
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md ]
   before_action :set_group_remit, only: %i[ new import edit]
 
   def import
@@ -319,6 +319,19 @@ class LoanInsurance::BatchesController < ApplicationController
 
       redirect_to show_insurance_coop_member_path(coop_member), alert: "Member loan terminated"
     end
+  end
+
+  def cancel_md
+    # raise 'errors'
+    respond_to do |format|
+      if @batch.update(insurance_status: :for_review, for_md: false)
+        @batch.batch_remarks.where(status: :md_reco).destroy_all
+
+        format.html { redirect_to @batch.group_remit.process_coverage, notice: "Cancel M.D. Recommendation"}
+        format.turbo_stream { render turbo_stream: turbo_stream.update("approved_message", partial: "layouts/notification") }
+      end
+    end
+
   end
 
   def approve_all

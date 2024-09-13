@@ -709,11 +709,9 @@ class ProcessCoveragesController < ApplicationController
         format.html { redirect_to process_coverage_path(@process_coverage), alert: "Please check pending and/or for review dependent(s) for that coverage." }
       else
         if @batch.update_attribute(:insurance_status, 0)
-          # @process_coverage.increment!(:approved_count)
-          # @process_coverage.update(approved_count: @process_coverage.count_batches_approved(params[:batch_type]), denied_count: @process_coverage.count_batches_denied(params[:batch_type]))
-          # @process_coverage.update(approved_count: @process_coverage.count_batches("approved"), denied_count: @process_coverage.count_batches("denied"))
           # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch Approved!" }
           format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
+          format.turbo_stream { render turbo_stream: turbo_stream.update("approved_message", partial: "layouts/notification") }
         end
       end
 

@@ -225,6 +225,7 @@ Rails.application.routes.draw do
     get :member_agreements, on: :member
     get :show_insurance, on: :member
     get :find_member, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :denied_enrollees, only: [:index] do
@@ -294,6 +295,7 @@ Rails.application.routes.draw do
       get :adjustments, on: :member
       get :edit_birthdate, on: :member
       patch :update_birthdate, on: :member
+      get :cancel_md, on: :member
       collection do
         get :approve_all
       end
