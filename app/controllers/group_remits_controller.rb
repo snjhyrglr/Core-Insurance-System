@@ -1,11 +1,12 @@
 class GroupRemitsController < InheritedResources::Base
   include Container
   include Counter
+  include CsvGenerator
   include BatchesLoader
 
   before_action :authenticate_user!
   # before_action :check_userable_type
-  before_action :set_group_remit, only: %i[show edit update destroy submit payment]
+  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary]
   before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -43,8 +44,8 @@ class GroupRemitsController < InheritedResources::Base
         @group_remit.save!
 
         create_process_coverage(@group_remit)
-        
-        @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save! 
+
+        @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
 
         respond_to do |format|
           format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), notice: "Enrollment list submitted" }
@@ -159,6 +160,18 @@ class GroupRemitsController < InheritedResources::Base
     end
   end
 
+  def gyrt_summary
+    @batches = @group_remit.batches
+
+    if @batches.empty?
+      redirect_to @group_remit, alert: "No listings to be download."
+    else
+      gyrt_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}")
+    end
+    # generate_csv(data, filename, balance = nil)
+
+  end
+
   private
 
   def set_group_remit
@@ -177,7 +190,7 @@ class GroupRemitsController < InheritedResources::Base
   def set_anniversary(anniversary_type, anniv_id)
     if anniversary_type.downcase == "single" || anniversary_type.downcase == "multiple"
       anniv_date = @agreement.anniversaries.find_by(id: anniv_id)
-      anniv_date.anniversary_date 
+      anniv_date.anniversary_date
     elsif (anniversary_type.downcase == "12 months" or anniversary_type.nil?)
       Date.today.prev_month.end_of_month.next_year
     end

@@ -227,6 +227,7 @@ Rails.application.routes.draw do
     get :member_agreements, on: :member
     get :show_insurance, on: :member
     get :find_member, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :denied_enrollees, only: [:index] do
@@ -248,6 +249,8 @@ Rails.application.routes.draw do
     delete "destroy_all", to: "denied_members#destroy_all"
     get :submit, on: :member
     get :renewal, on: :member
+    get :gyrt_summary, on: :member
+    
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
@@ -296,6 +299,7 @@ Rails.application.routes.draw do
       get :adjustments, on: :member
       get :edit_birthdate, on: :member
       patch :update_birthdate, on: :member
+      get :cancel_md, on: :member
       collection do
         get :approve_all
       end
@@ -460,10 +464,10 @@ Rails.application.routes.draw do
     get :set_premium_batch, on: :member
     get :refund_form, on: :member
     post :update_batch_prem, on: :member
-    get :approve
-    get :deny
-    get :reassess
-    get :reprocess
+    get :approve, on: :member
+    get :deny, on: :member
+    get :reassess, on: :member
+    get :reprocess, on: :member
     get :modal_remarks, on: :member
     get :psheet, on: :member
     get :cov_list, on: :collection

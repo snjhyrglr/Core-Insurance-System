@@ -111,6 +111,11 @@ class AgreementsController < ApplicationController
   # PATCH/PUT /agreements/1
   def update
     if @agreement.update(agreement_params)
+      @team = Team.find(params[:agreement][:team_id])
+      @agreement.emp_agreements.build(
+        employee: current_user.userable,
+        team: @team
+      )
       redirect_to @agreement, notice: "Agreement was successfully updated."
     else
       render :edit, status: :unprocessable_entity
