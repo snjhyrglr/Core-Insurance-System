@@ -94,7 +94,7 @@
   <div class="mt-1">
     <div class="<%= flex_justify_align('between') %> gap-1">
       <% if @batches.present? %>
-        <div class="card pt-4" style="max-height: 300px; width: 500px; margin-left: auto">
+        <div class="card pt-4" style="height: 150px; width: 500px; margin-left: auto">
           <div class="card-body">
             <div class="text-secondary d-flex justify-content-between">
               <%= content_tag :span, "Total members:", style: "font-size: .8rem" %>
@@ -113,12 +113,6 @@
         <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
       <% end %>
     </div>
-
-    <% if @group_remit.under_review? || @group_remit.paid? %>
-      <div class="float-end mb-3">
-        <%= link_to "Download Summary Report", lppi_summary_loan_insurance_group_remit_path, class: "btn btn-success" %>
-      </div>
-    <% end %>
   </div>
 </div>
 

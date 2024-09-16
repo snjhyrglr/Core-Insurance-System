@@ -27,6 +27,12 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
+  def gyrt_summary_csv(data, filename)
+    csv_data = gyrt_report(data)
+
+    send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
+  end
+
   def under_payment_csv(data, filename)
     csv_data = under_payment_report(data)
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
@@ -184,6 +190,51 @@ module CsvGenerator
       empty_columns = [""] * empty_columns_count
       csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? data.sum(:unused) : nil, data.sum(:coop_sf_amount), total_net]
     end
+
+    csv_data
+  end
+
+  def gyrt_report(data)
+    # raise 'errors'
+    total_net = 0
+    csv_data = CSV.generate(headers: true) do |csv|
+      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", "Coop SF", "Net Prem"]
+      csv << header_row
+
+      data.each_with_index do |record, index|
+        last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
+        first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
+        middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+
+        gross = record.premium
+        coop_sf = record.coop_sf_amount
+        net = gross - coop_sf
+
+        total_net += net
+        csv << [
+          index + 1,
+          last_name,
+          first_name,
+          middle_name,
+          record.coop_member.member.suffix,
+          record.birthdate,
+          record.age,
+          record.coop_member.member.gender,
+          view_context.month_day_year(record.effectivity_date),
+          view_context.month_day_year(record.expiry_date),
+          record.terms,
+          view_context.batch_status_report(record.status),
+          gross,
+          coop_sf,
+          net
+        ]
+      end
+
+      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", "Coop SF", "Net Prem"].count - 4
+      empty_columns = [""] * empty_columns_count
+      csv << empty_columns + ["TOTAL: ", data.sum(:premium), data.sum(:coop_sf_amount), total_net]
+    end
+
     csv_data
   end
 
