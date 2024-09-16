@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_11_075940) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_16_031945) do
   create_table "accounting_journal_entries", charset: "utf8mb4", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
@@ -1006,10 +1006,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_11_075940) do
     t.bigint "plan_unit_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "agent_id"
     t.string "anniversary_type"
-    t.index ["agent_id"], name: "index_group_proposals_on_agent_id"
+    t.string "creator_type"
+    t.bigint "creator_id"
     t.index ["cooperative_id"], name: "index_group_proposals_on_cooperative_id"
+    t.index ["creator_type", "creator_id"], name: "index_group_proposals_on_creator"
     t.index ["plan_id"], name: "index_group_proposals_on_plan_id"
     t.index ["plan_unit_id"], name: "index_group_proposals_on_plan_unit_id"
   end

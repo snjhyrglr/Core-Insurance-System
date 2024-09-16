@@ -4,7 +4,7 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch reconsider_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch reconsider_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess ]
 
   # GET /process_coverages
   def index
@@ -597,32 +597,30 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def approve
-
     @max_amount = params[:max_amount].to_i
     @total_life_cov = params[:total_life_cov].to_i
     # @total_net_prem = params[:total_net_prem].to_i
     @total_gross_prem = params[:total_gross_prem].to_i
     # raise 'errors'
 
-    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage_id])
+    @process_coverage = ProcessCoverage.find_by(id: params[:id])
     # compute group remit total premiums, fees and set status to :for_payment
     # @process_coverage.group_remit.set_total_premiums_and_fees
     klass_name = @process_coverage.group_remit.batches.first.class.name
 
-    respond_to do |format|
-      result = @process_coverage.approval(current_user, @total_gross_prem)
-      case result
-      when [:within_ua_authority_level, :approved_by_head, :approved_by_vp]
-        format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
-      when :for_head_approval
-        format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
-      when :for_vp_approval
-        format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
+    result = @process_coverage.approval(current_user, @total_gross_prem)
+    
+      respond_to do |format|
+        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp
+          format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
+        elsif result == :for_head_approval
+          format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
+        elsif result == :for_vp_approval
+          format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
+        end
       end
-      
-    end
-
     @process_coverage.group_remit.set_total_premiums_and_fees
+      
   end
 
   def refund_form
@@ -651,7 +649,7 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def deny
-    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage_id])
+    @process_coverage = ProcessCoverage.find_by(id: params[:id])
 
     respond_to do |format|
       if @process_coverage.update_attribute(:status, "denied")
