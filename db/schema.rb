@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_11_075940) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_12_060946) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -581,6 +581,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_11_075940) do
     t.decimal "ri_reported", precision: 18, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "status"
+    t.string "reported"
+    t.string "recovered"
     t.index ["claim_coverage_id"], name: "index_claim_coverage_reinsurances_on_claim_coverage_id"
     t.index ["claim_reinsurance_id"], name: "index_claim_coverage_reinsurances_on_claim_reinsurance_id"
     t.index ["reinsurer_id"], name: "index_claim_coverage_reinsurances_on_reinsurer_id"
@@ -647,7 +650,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_11_075940) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.date "date_request"
+    t.integer "recover"
     t.index ["process_claim_id"], name: "index_claim_reinsurances_on_process_claim_id"
+    t.index ["user_id"], name: "index_claim_reinsurances_on_user_id"
   end
 
   create_table "claim_remarks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

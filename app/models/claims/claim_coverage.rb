@@ -3,6 +3,7 @@ class Claims::ClaimCoverage < ApplicationRecord
   belongs_to :batch, optional: true
   validates :coverage_type, presence: true
   before_save :before_save_coverage
+  has_many :claim_coverage_reinsurances, dependent: :destroy
   # belongs_to :coverageable, polymorphic: true
 
   Coverage_status = ["Current", "Previous"]

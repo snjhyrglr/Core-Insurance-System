@@ -2,7 +2,7 @@ class ProcessCoverage < ApplicationRecord
   attr_accessor :premium, :loan_amount, :payment_type, :particulars
 
   belongs_to :group_remit
-
+  
   belongs_to :agent, optional: true
 
   belongs_to :processor, class_name: "Employee", optional: true
@@ -17,7 +17,7 @@ class ProcessCoverage < ApplicationRecord
 
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
-
+  has_many :batches, through: :group_remit
   delegate :cooperative, to: :group_remit
 
 

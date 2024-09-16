@@ -90,7 +90,7 @@ class Accounting::RemarksController < ApplicationController
     claim_track.save!
     process_claim.update!(
       claim_route: route,
-      status: :process
+      status: :evaluation
     )
   end
 end
