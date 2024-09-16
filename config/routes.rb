@@ -246,6 +246,8 @@ Rails.application.routes.draw do
     delete "destroy_all", to: "denied_members#destroy_all"
     get :submit, on: :member
     get :renewal, on: :member
+    get :gyrt_summary, on: :member
+    
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
