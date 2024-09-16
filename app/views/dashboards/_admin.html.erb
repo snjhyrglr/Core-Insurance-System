@@ -102,6 +102,10 @@
                         <td>Finish Process(by OR)</td>
                         <td><%= num_delimit(@finish_process.count) %></td>
                     </tr>
+                    <tr>
+                        <td>Finish Process(by Coverage)</td>
+                        <td><%= num_delimit(@finish_process.in_batches.count) %></td>
+                    </tr>
                 </tbody>
             </table>
         </div>

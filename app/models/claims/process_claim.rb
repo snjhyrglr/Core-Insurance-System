@@ -41,7 +41,7 @@ class Claims::ProcessClaim < ApplicationRecord
     denied: 1,
     pending: 2,
     reconsider: 3,
-    process: 4,
+    evaluation: 4,
     denied_due_to_non_compliance: 5,
     reconsider_approved: 6,
     reconsider_denied: 7,
@@ -251,6 +251,7 @@ class Claims::ProcessClaim < ApplicationRecord
       Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
     else 
       claim_approver.update!(user: my_user)
+      self.udpate!(user: my_user)
     end
   end
 

@@ -59,6 +59,8 @@ Rails.application.routes.draw do
     resources :claim_coverage_reinsurances do
       get :claim_reinsurance_create, to: "claim_coverage_reinsurances#claim_reinsurance_create", as: "claim_ri_create", on: :collection
       get :claim_reinsurance_update, to: "claim_coverage_reinsurances#claim_reinsurance_update", as: "claim_ri_update", on: :member
+      get :coverage_reinsurance_unreported, as: "unreported", on: :member
+      
     end
 
     resources :causes do
