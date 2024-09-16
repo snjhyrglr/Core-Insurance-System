@@ -460,10 +460,10 @@ Rails.application.routes.draw do
     get :set_premium_batch, on: :member
     get :refund_form, on: :member
     post :update_batch_prem, on: :member
-    get :approve
-    get :deny
-    get :reassess
-    get :reprocess
+    get :approve, on: :member
+    get :deny, on: :member
+    get :reassess, on: :member
+    get :reprocess, on: :member
     get :modal_remarks, on: :member
     get :psheet, on: :member
     get :cov_list, on: :collection

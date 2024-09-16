@@ -65,7 +65,8 @@
       </div>
       <div class="tab-pane fade" id="pills-loan" role="tabpanel" aria-labelledby="pills-loan-tab">
         <div class="card-body">
-            <% plan = @batch.group_remit.agreement.plan.acronym %>
+            <%# plan = @batch.group_remits.agreement.plan.acronym %>
+            <% plan = @group_remit.agreement.plan.acronym %>
             <% if plan == "LPPI" %>
             <hr>
             <div class="row">
@@ -144,7 +145,7 @@
               </div>
             </div>
             <hr>
-            <% else %>
+            <% elsif plan == "SII" %>
               <%= render "loan_insurance/batches/sii_show" %>
             <% end %>
             
