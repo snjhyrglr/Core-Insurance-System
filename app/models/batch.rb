@@ -177,7 +177,6 @@ class Batch < ApplicationRecord
         batch.payment_category = :regular
       end
     end
-
   end
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)

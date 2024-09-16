@@ -40,14 +40,15 @@ class DashboardsController < ApplicationController
         case @claims_user_authority_level.name
         when "Claims Evaluator"
           current_teams = current_user.userable.teams
-          # @for_evaluation = Claims::ProcessClaim.joins(user: { userable: :teams })
+          @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
           # .where(claim_route: 4, teams: { id: current_teams.pluck(:id) })
           # @for_evaluation = Claims::ProcessClaim.where(user: User.where(userable: current_teams.employees))
           # when "COSO (Approver)"
           #   return 5
           # when "President (Approver)"
           #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 6) 
-          @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 4) 
+          # @for_evaluation = Claims::ProcessClaim.where(claim_route: 4) 
+          # raise "errors"
         else
           @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3) 
         end
