@@ -1,4 +1,5 @@
 <div id="<%= dom_id agreement %>">
+  <%= render "import_rate_modal" %>
   <div class="card mb-3">
     <div class="card-body">
       <h4> <%= agreement.cooperative %> </h4>
@@ -69,18 +70,32 @@
     </div>
   </div>
 </div>
-<% if @agreement.plan_id == 2 || @agreement.plan_id == 8 %> <!-- for LPPI & SII -->
+<% if ['LPPI', 'SII'].any? { |acronym| @agreement.plan.acronym.include?(acronym) } %> <!-- for LPPI & SII -->
   <%= render 'agreements/show_loan_rates', agreement: @agreement %>
 <% else %>
-  <%= link_to 'Add Agreement Plan', new_agreement_benefit_path(a_id: @agreement.id), class: "btn btn-primary btn-sm mb-2", data: { turbo_frame: "remote_modal" } %>
+  <div class="mb-2">
+    <%= link_to 'Add Agreement Plan', new_agreement_benefit_path(a_id: @agreement.id), class: "btn btn-primary btn-sm", data: { turbo_frame: "remote_modal" } %>
+    <%= content_tag :button, '<i class="bi bi-upload"></i>&nbsp;Upload Agreement Plans'.html_safe, 
+      class: small_btn('success'),
+      data: {bs_toggle: "modal",
+        bs_target: "#rateImport"}
+    %>  
+  </div>
   <div class="row">
     <% @agreement_benefits.each do |ab| %>
       <div class="col-md-4 mb-3">
         <div class="card">
           <div class="card-header text-center">
-            <strong class="text-primary"><%= ab.name %></strong>
-            <%= link_to edit_agreement_benefit_path(ab), class: "text-muted", data: { turbo_frame: "remote_modal" } do %>
-              <%= bootstrap_icon "pencil-square" %> Edit
+            <strong class="text-primary"><%= ab.insured_type.titleize %></strong>
+            <% if can? :manage, @agreement %>
+              <% unless ab.batches.present? || ab.batch_dependents.present? %>
+                <%= link_to edit_agreement_benefit_path(ab), class: "text-muted", data: { turbo_frame: "remote_modal" } do %>
+                  <%= bootstrap_icon "pencil-square" %> Edit
+                <% end %>
+                <%= link_to agreement_benefit_path(ab), class: "text-danger", data: { turbo_confirm: "Delete #{ab.insured_type.titleize}", turbo_method: :delete} do %>
+                  <i class="bi bi-trash"></i> Delete
+                <% end %>
+              <% end %>
             <% end %>
           </div>
           <div class="card-body">
