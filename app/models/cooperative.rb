@@ -1,7 +1,9 @@
 class Cooperative < ApplicationRecord
+  validates :name, presence: true
   before_save :upcase_name
 
-  has_many :coop_users
+  has_many :payees, dependent: :destroy
+  has_many :coop_users, dependent: :destroy
   has_many :coop_branches, dependent: :destroy
   has_many :coop_banks, dependent: :destroy
   has_many :treasury_accounts, through: :coop_banks
@@ -10,14 +12,14 @@ class Cooperative < ApplicationRecord
   has_many :members, through: :coop_members
   has_many :loan_batches, class_name: "LoanInsurance::Batch", through: :coop_members
 
-  has_many :agreements
-  has_many :plans, through: :agreements
+  has_many :agreements, dependent: :destroy
+  has_many :plans, through: :agreements, dependent: :destroy
   # has_many :agreements
   has_many :group_remits, through: :agreements
   has_many :batches, through: :group_remits
-  has_many :process_claims, class_name: "Claims::ProcessClaim"
+  has_many :process_claims, class_name: "Claims::ProcessClaim", dependent: :destroy
   has_many :claim_coverages, through: :process_claims
-  has_many :denied_enrollees
+  has_many :denied_enrollees, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
 
   has_many :check_vouchers, as: :payable, class_name: "Accounting::Check", dependent: :destroy

@@ -192,7 +192,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @agreement = Agreement.find(params[:claims_process_claim][:agreement_id])
     @process_claim.agreement_benefit_id = nil if @agreement.plan.acronym == "LPPI"
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
-    @process_claim.date_file = Date.today 
+    
     # raise "errors"
 
     respond_to do |format|
@@ -209,13 +209,7 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def update_ca
-    # if @process_claim.claim_cause.nil?
-    #   if @process_claim.claim_cause.save
-    #     redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Claims was successfully added."
-    #   else
-    #     render :edit, status: :unprocessable_entity
-    #   end
-    # else
+   
       if @process_claim.update(process_claim_params)
           redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Process claim was successfully updated."
       else
@@ -317,11 +311,12 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def claim_route
-    # @process_claim.claim_track = ProcessTrack.build
-    # @claim_track = ProcessTrack.new
-    # raise "errors"
+
     @claim_track = @process_claim.process_tracks.build
     @claim_track.route_id = params[:p]
+    @claim_track.user_id = current_user.id
+
+    #CHANGE STATUS SET ROUTE
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i
       @process_claim.get_approvers(current_user, @claims_user_authority_level)
@@ -343,21 +338,26 @@ class Claims::ProcessClaimsController < ApplicationController
         @process_claim.update!(status: :reconsider)
       end
     end
-    @claim_track.user_id = current_user.id
-    # raise "errors"
+
     #CHECK THE ATTACH DOCUMENTS
-    # unless current_user.userable_type == "Employee"
-      if @process_claim.coop_file? || @process_claim.analyst_file? || @process_claim.incomplete_document?
-        document_status = @process_claim.attach_document_status
-        @status_message = document_status[:status_message]
-        status = document_status[:status]
-        return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == "CoopUser"
-        return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == "Employee"
+    
+    if @process_claim.coop_file? || @process_claim.analyst_file? || @process_claim.incomplete_document?
+      document_status = @process_claim.attach_document_status
+      @status_message = document_status[:status_message]
+      status = document_status[:status]
+      return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == "CoopUser"
+      return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == "Employee"
+    end
+
+    if @claim_track.route_id == 3
+      if @process_claim.cause.nil? || @process_claim.claim_type_nature.nil?
+        # raise "errors"
+        return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Must input cause and nature of claim"
+
       end
-    # end
+    end
 
 
-    # raise "errors"
     respond_to do |format|
       if @claim_track.save
         unless @claim_track.reconsider?
@@ -378,10 +378,11 @@ class Claims::ProcessClaimsController < ApplicationController
               unless @process_claim.check_claim_amount 
                 return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Claim Benefits, Coverage, and Distribution must be equal."
               else 
-                @process_claim.update!(claim_route: @claim_track.route_id, status: :process, processing: 1, user: current_user)
+                @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
               end
             when 4
-              @process_claim.update!(claim_route: @claim_track.route_id, user_id: current_user)
+              @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
+              @process_claim.get_approvers(current_user, @claims_user_authority_level)
             when 8
               @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
               ActiveRecord::Base.transaction do

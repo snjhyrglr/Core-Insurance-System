@@ -1,5 +1,8 @@
-<h1>Editing cooperative</h1>
+<%# <h1>Editing cooperative</h1> %>
 
-<%= render "form", cooperative: @cooperative %>
+<%#= render "form", cooperative: @cooperative %>
 
-<br>
+<%# <br> %>
+<%= render "layouts/modal/remote_modal_lg", title: "Edit" do %>
+    <%= render "form", cooperative: @cooperative %>
+<% end %>

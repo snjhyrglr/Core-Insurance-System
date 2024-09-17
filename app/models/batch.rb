@@ -65,6 +65,10 @@ class Batch < ApplicationRecord
 
   # alias_attribute :batches, :reserve_batches
 
+  def get_batch_main_benefit_coverage
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true}).coverage_amount
+  end
+
   def full_name
     "#{self.last_name}, #{self.first_name} #{self.middle_name}"
     # "#{self.coop_member.member.last_name}, #{self.coop_member.member.first_name} #{self.coop_member.member.middle_name}"
@@ -163,6 +167,16 @@ class Batch < ApplicationRecord
       # end
 
       batch.status = :recent
+    end
+
+    if group_remit.mis_entry?
+      if batch.system_premium > batch.premium
+        batch.payment_category = :under_payment
+      elsif batch.system_premium < batch.premium
+        batch.payment_category = :over_payment
+      else
+        batch.payment_category = :regular
+      end
     end
   end
 

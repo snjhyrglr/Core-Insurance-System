@@ -59,6 +59,8 @@ Rails.application.routes.draw do
     resources :claim_coverage_reinsurances do
       get :claim_reinsurance_create, to: "claim_coverage_reinsurances#claim_reinsurance_create", as: "claim_ri_create", on: :collection
       get :claim_reinsurance_update, to: "claim_coverage_reinsurances#claim_reinsurance_update", as: "claim_ri_update", on: :member
+      get :coverage_reinsurance_unreported, as: "unreported", on: :member
+      
     end
 
     resources :causes do
@@ -227,6 +229,7 @@ Rails.application.routes.draw do
     get :member_agreements, on: :member
     get :show_insurance, on: :member
     get :find_member, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :denied_enrollees, only: [:index] do
@@ -298,6 +301,7 @@ Rails.application.routes.draw do
       get :adjustments, on: :member
       get :edit_birthdate, on: :member
       patch :update_birthdate, on: :member
+      get :cancel_md, on: :member
       collection do
         get :approve_all
       end
@@ -462,10 +466,10 @@ Rails.application.routes.draw do
     get :set_premium_batch, on: :member
     get :refund_form, on: :member
     post :update_batch_prem, on: :member
-    get :approve
-    get :deny
-    get :reassess
-    get :reprocess
+    get :approve, on: :member
+    get :deny, on: :member
+    get :reassess, on: :member
+    get :reprocess, on: :member
     get :modal_remarks, on: :member
     get :psheet, on: :member
     get :cov_list, on: :collection

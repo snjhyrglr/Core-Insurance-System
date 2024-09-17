@@ -82,6 +82,7 @@ class BatchRemarksController < ApplicationController
 
       respond_to do |format|
         if @batch_remark.save
+          binding.pry
 
           # redirect_to @batch_remark, notice: "Batch remark was successfully created."
           if params[:batch_remark][:batch_status] == "Pending" || @batch_remark.mis_correction?
@@ -95,6 +96,7 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
+              format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
               format.turbo_stream
             end
             # format.html { redirect_to modal_remarks_process_coverage_path(@process_coverage, batch: @batch)}
@@ -111,6 +113,7 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
+              format.html { redirect_to process_coverage_path(@pc), notice: "Batch Denied" }
               format.turbo_stream
             end
             #   format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage.id, batch: @batch, batch_type: params[:batch_remark][:batch_type])}

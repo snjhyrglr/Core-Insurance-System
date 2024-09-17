@@ -395,7 +395,7 @@ class ClaimsPdf < Prawn::Document
           data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}","#{cc.status}","#{cc.get_duration}"]]
           i += 1
         end
-        data += [[ {content: "Total", colspan: 6}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: "", colspan: 2} ]]
+        data += [[ {content: "Total", colspan: 5}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount))}", "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: "", colspan: 2} ]]
         previous = @pc.claim_coverages.where(coverage_type: "Previous")
         unless previous.empty?
           data += [[ {content: "Previous", colspan: 9} ]]
@@ -428,7 +428,7 @@ class ClaimsPdf < Prawn::Document
         #   data += [[ "#{cr.user.userable.get_fullname}", "#{cr.status.titleize}", "#{cr.remark}" ]]
         # end
         indent(10) do
-          @pc.claim_remarks.where(coop: 0).each do |cr|
+          @pc.claim_remarks.where(coop: 0).order(created_at: :desc).each do |cr|
             status = ""
             status += "(#{cr.status.titleize})" unless cr.status.nil?
 

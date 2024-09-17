@@ -32,7 +32,6 @@ class ProcessRemarksController < ApplicationController
     @total_gross_prem = params[:total_gross_prem].to_i
 
     @process_coverage = ProcessCoverage.find_by(id: params[:ref])
-    # binding.pry
 
     if @process_status == "Approve" || @process_status == "Deny"
 
@@ -46,7 +45,7 @@ class ProcessRemarksController < ApplicationController
           if denied_count > 0
             @rem_status = "for_head_approval"
           else
-            @rem_status = "approved"
+            @rem_status = params[:rem_status]
           end
         else
           @rem_status = "for_head_approval"
@@ -64,7 +63,6 @@ class ProcessRemarksController < ApplicationController
     else
       @rem_status = params[:rem_status]
     end
-
 
 
     @process_coverage = ProcessCoverage.find(params[:ref])
@@ -117,7 +115,7 @@ class ProcessRemarksController < ApplicationController
     @process_remark = ProcessRemark.new(process_remark_params)
     @process_remark.user_type = current_user.userable_type
     @process_remark.user_id = current_user.userable_id
-    # raise 'errors'
+    
     respond_to do |format|
       if @process_remark.save
         # binding.pry
@@ -132,13 +130,13 @@ class ProcessRemarksController < ApplicationController
             end
           end
 
-          format.html { redirect_to process_coverage_approve_path(process_coverage_id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem])}
+          format.html { redirect_to approve_process_coverage_path(id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem])}
         elsif params[:process_remark][:process_status] == "Deny"
-          format.html { redirect_to process_coverage_deny_path(process_coverage_id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to deny_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reassess"
-          format.html { redirect_to process_coverage_reassess_path(process_coverage_id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to reassess_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reprocess"
-          format.html { redirect_to process_coverage_reprocess_path(process_coverage_id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to reprocess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         else
           format.html { redirect_to process_coverage_url(params[:process_remark][:process_coverage_id]), notice: "Process remark was successfully created." }
           format.json { render :show, status: :created, location: @process_remark }
