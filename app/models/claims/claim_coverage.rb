@@ -1,7 +1,7 @@
 class Claims::ClaimCoverage < ApplicationRecord
   belongs_to :process_claim
   belongs_to :batch, optional: true
-  validates :coverage_type, presence: true
+  validates :coverage_type, :effectivity, :expiry, presence: true
   before_save :before_save_coverage
   has_many :claim_coverage_reinsurances, dependent: :destroy
   # belongs_to :coverageable, polymorphic: true

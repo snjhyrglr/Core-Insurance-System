@@ -3,7 +3,7 @@
     <div class="<%= flex_justify_align('','center') %> gap-3 mb-3">
       <%= content_tag :h3, "List of Cooperatives", class: 'text-primary' %>
       <% if current_user.admin? %>
-        <%= link_to 'New', new_cooperative_path, class: 'btn btn-sm btn-primary' %>
+        <%= link_to 'Add Cooperative', new_cooperative_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } %>
       <% end %>
     </div>
   </div>
@@ -29,6 +29,7 @@
     <thead>
       <tr>
         <th>Details</th>
+        <th></th>
       </tr>
     </thead>
 
@@ -58,6 +59,9 @@
                 <small><i class="bi bi-envelope-at text-primary"></i> No email provided</small>
               <% end %>
             </td> 
+            <td>
+              <%= link_to 'Edit', edit_cooperative_path(cooperative), class: "link-secondary", data: { turbo_frame: "remote_modal" } if current_user.admin? %>
+            </td>
           </tr>
         <% end %>
 

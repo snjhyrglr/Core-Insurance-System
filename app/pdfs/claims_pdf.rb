@@ -428,7 +428,7 @@ class ClaimsPdf < Prawn::Document
         #   data += [[ "#{cr.user.userable.get_fullname}", "#{cr.status.titleize}", "#{cr.remark}" ]]
         # end
         indent(10) do
-          @pc.claim_remarks.where(coop: 0).each do |cr|
+          @pc.claim_remarks.where(coop: 0).order(created_at: :desc).each do |cr|
             status = ""
             status += "(#{cr.status.titleize})" unless cr.status.nil?
 
