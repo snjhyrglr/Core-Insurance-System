@@ -251,7 +251,7 @@ class Claims::ProcessClaim < ApplicationRecord
       Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
     else 
       claim_approver.update!(user: my_user)
-      self.update!(user: my_user) unless authority_level.evaluator?
+      self.update!(user: my_user) if self.user.nil?
     end
   end
 
