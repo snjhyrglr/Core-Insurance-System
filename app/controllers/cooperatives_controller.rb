@@ -69,7 +69,7 @@ class CooperativesController < ApplicationController
   def update
     respond_to do |format|
       if @cooperative.update(cooperative_params)
-        format.html { redirect_to cooperative_url(@cooperative), notice: "Cooperative was successfully updated." }
+        format.html { redirect_to request.referer, notice: "Cooperative was successfully updated." }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
