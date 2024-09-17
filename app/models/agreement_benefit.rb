@@ -1,13 +1,13 @@
 class AgreementBenefit < ApplicationRecord
-  before_save :upcase_name
-  validates_presence_of :name, :min_age, :max_age, :exit_age, :insured_type # :with_dependent
+  # before_save :upcase_name
+  validates_presence_of :min_age, :max_age, :exit_age, :insured_type # :with_dependent
 
   scope :with_name_like, -> (name) { where("name LIKE ?", "%#{name}%") }
 
   has_many :batches
   has_many :batch_dependents
   has_many :product_benefits, dependent: :destroy
-  has_many :dependent_benefits, dependent: :destroy
+  # has_many :dependent_benefits, dependent: :destroy
   has_many :benefits, through: :product_benefits
   has_many :prcoess_claims
   belongs_to :agreement, optional: true
@@ -26,15 +26,15 @@ class AgreementBenefit < ApplicationRecord
     dependent_parent: 3,
     dependent_children: 4,
     dependent_sibling: 5,
-    option_4: 6,
-    option_3: 7,
-    option_2: 8,
-    option_1: 9
+    ranking_option_4: 6,
+    ranking_option_3: 7,
+    ranking_option_2: 8,
+    ranking_option_1: 9
   }
 
-  def upcase_name
-    self.name = self.name.upcase
-  end
+  # def upcase_name
+  #   self.name = self.name.upcase
+  # end
 
   def get_product_benefits
     self.product_benefits

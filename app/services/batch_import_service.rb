@@ -1,4 +1,7 @@
 class BatchImportService
+  include SpreadsheetReader
+
+  attr_reader :spreadsheet, :group_remit, :cooperative, :agreement, :current_user, :progress_tracker
   def initialize(spreadsheet, group_remit, cooperative, current_user)
     @spreadsheet = spreadsheet
     @group_remit = group_remit
@@ -24,7 +27,7 @@ class BatchImportService
     initialize_counters_and_arrays
     agreement_benefits = @agreement.agreement_benefits
     # Principal batch import section
-    principal_headers = extract_headers(@spreadsheet, "PRINCIPAL")
+    principal_headers = extract_headers(@spreadsheet, "PRINCIPAL", 1)
 
     if principal_headers.nil?
       return "Incorrect/Missing sheet name: PRINCIPAL"
@@ -58,6 +61,7 @@ class BatchImportService
       coop_member = @cooperative.coop_members.find_by(member_id: member.id)
 
       unless member.persisted?
+        next if member.first_name.blank? || member.last_name.blank? || member.birth_date.blank?
         create_denied_member(member, "Unenrolled member.")
         progress_counter += 1
         update_progress(total_members, progress_counter)
@@ -235,22 +239,6 @@ class BatchImportService
 
   private
 
-  def find_missing_headers(required_headers, headers)
-    required_headers - headers
-  end
-
-  def extract_headers(spreadsheet, sheet_name)
-    begin
-      spreadsheet.sheet(sheet_name).row(1).compact.map(&:strip)
-    rescue RangeError
-      return nil
-    end
-  end
-
-  def parse_file(sheet_name)
-    @spreadsheet.sheet(sheet_name).parse(headers: true).delete_if { |row| row.all?(&:blank?) }
-  end
-
   def create_denied_member(member, reason, effectivity = nil, dependent = nil)
     age = member.instance_of?(MemberDependent)  ? member.age : member.age(effectivity)
 
@@ -340,7 +328,7 @@ class BatchImportService
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     new_batch = Batch.new(coop_member_id: coop_member.id)
     b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:rank])
-    
+
     Batch.process_batch(
       new_batch,
       @group_remit,
@@ -365,19 +353,6 @@ class BatchImportService
     new_batch.save!
 
     new_batch.denied? ? @denied_members_counter += 1 : @added_members_counter += 1
-  end
-
-  def update_progress(total, processed_members)
-    @progress_tracker.update(progress: (processed_members.to_f / total.to_f) * 100)
-  end
-
-  def check_missing_headers(sheet_name, expected_headers, actual_headers)
-    missing_headers = expected_headers - actual_headers
-    if missing_headers.any?
-      return "The following headers are missing in #{sheet_name}: #{missing_headers.join(', ')}"
-    end
-
-    nil
   end
 
   def mis_user?

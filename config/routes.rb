@@ -159,6 +159,8 @@ Rails.application.routes.draw do
     post :update_ors, on: :member
     get :selected, on: :member
     get :modal_list, on: :collection
+    post :import_agreements, on: :collection
+    post :import_rates, on: :member
   end
 
   # resources :agreement_benefits
@@ -247,7 +249,7 @@ Rails.application.routes.draw do
     get :submit, on: :member
     get :renewal, on: :member
     get :gyrt_summary, on: :member
-    
+
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member

@@ -13,7 +13,6 @@ class LppiImportService
   end
 
   def import
-
     import_service = MemberImportService.new(@spreadsheet, @cooperative, @current_user)
     import_result = import_service.import
     import_result
@@ -199,9 +198,9 @@ class LppiImportService
     result = new_batch.process_batch(batch_hash[:premium], @current_user, batch_hash[:unused])
 
     if result == :no_rate_for_age
-      create_denied_member(member, "No rate available for members with age: #{new_batch.age}")
+      create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
     elsif result == :no_rate_for_amount
-      create_denied_member(member, "No rate available for members age #{new_batch.age} and loan amount #{number_to_currency(batch_hash[:loan_amount], unit: "")}")
+      create_denied_member(member, "No rate available for members age #{new_batch.age} and loan amount #{number_to_currency(batch_hash[:loan_amount], unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
