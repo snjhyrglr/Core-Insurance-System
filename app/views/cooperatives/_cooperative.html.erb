@@ -5,7 +5,7 @@
   <% if can? :edit, Cooperative %>
     <%= link_to edit_cooperative_path(cooperative), 
       class: "btn btn-sm btn-outline-primary #{flex_justify_align('', 'center')} gap-1", 
-      title: "Edit" do %>
+      title: "Edit", data: { turbo_frame: "remote_modal" } do %>
       <i class="bi bi-pencil-square"></i>
     <% end %>
   <% end %>

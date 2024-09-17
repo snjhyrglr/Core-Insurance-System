@@ -49,6 +49,7 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/1/edit
   def edit
+    @cooperative = Cooperative.find(params[:id])
   end
 
   # POST /cooperatives or /cooperatives.json
@@ -79,11 +80,13 @@ class CooperativesController < ApplicationController
 
   # DELETE /cooperatives/1 or /cooperatives/1.json
   def destroy
-    @cooperative.destroy
+    @cooperative = Cooperative.find(params[:id])
+    if @cooperative.destroy!
 
-    respond_to do |format|
-      format.html { redirect_to cooperatives_url, notice: "Cooperative was successfully destroyed." }
-      format.json { head :no_content }
+      respond_to do |format|
+        format.html { redirect_to cooperatives_url, alert: "Cooperative was successfully destroyed." }
+        format.json { head :no_content }
+      end
     end
   end
 
