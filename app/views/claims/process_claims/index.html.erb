@@ -59,13 +59,13 @@
   </thead>
   <tbody>
     <tr class="table-warning"><td colspan="4"><strong>Microinsurance</strong></td></tr>
-    <% @process_claims.joins(agreement: :plan).where(plans: { micro: 1 }).order(date_file: :desc).each do |process_claim| %>
+    <% @process_claims.joins(agreement: :plan).where(plans: { micro: 1 }).order(date_file: :asc).each do |process_claim| %>
       <tr>
         <%= render 'index_row', process_claim: process_claim %>
       </tr>
     <% end %>
     <tr class="table-primary"><td colspan="4"><strong>Everything else</strong></td></tr>
-    <% @process_claims.joins(agreement: :plan).where(plans: { micro: 0 }).order(date_file: :desc).each do |process_claim| %>
+    <% @process_claims.joins(agreement: :plan).where(plans: { micro: 0 }).order(date_file: :asc).each do |process_claim| %>
       <tr>
         <%= render 'index_row', process_claim: process_claim %>
       </tr>
