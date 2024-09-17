@@ -5,6 +5,8 @@ class Claims::ClaimCoveragesController < ApplicationController
   def new
     @process_claim = Claims::ProcessClaim.find(params[:v])
     @claim_coverage = @process_claim.claim_coverages.build
+    @claim_coverage.effectivity = Date.today()
+    @claim_coverage.expiry = Date.today()
   end
 
   def edit

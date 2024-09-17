@@ -1,4 +1,5 @@
 class Cooperative < ApplicationRecord
+  validates :name, presence: true
   before_save :upcase_name
 
   has_many :coop_users
