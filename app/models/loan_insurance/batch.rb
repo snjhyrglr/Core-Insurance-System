@@ -148,6 +148,12 @@ class LoanInsurance::Batch < Batch
     #! please add them above this comment
     if self.rate.nil?
       loan_rate
+      if group_remit.mis_entry?
+        self.premium = encoded_premium
+        self.system_premium = 0
+        self.coop_sf_amount = 0
+        self.agent_sf_amount = 0
+      end
       # calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
     else
       calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)

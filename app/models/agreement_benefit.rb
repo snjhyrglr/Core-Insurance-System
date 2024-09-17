@@ -26,10 +26,10 @@ class AgreementBenefit < ApplicationRecord
     dependent_parent: 3,
     dependent_children: 4,
     dependent_sibling: 5,
-    ranking_bod: 6,
-    ranking_senior_officer: 7,
-    ranking_junior_officer: 8,
-    ranking_rank_and_file: 9
+    option_4: 6,
+    option_3: 7,
+    option_2: 8,
+    option_1: 9
   }
 
   def upcase_name
