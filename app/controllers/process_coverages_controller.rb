@@ -731,7 +731,7 @@ class ProcessCoveragesController < ApplicationController
         if @batch.update_attribute(:insurance_status, 0)
           # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch Approved!" }
           format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
-          format.turbo_stream { render turbo_stream: turbo_stream.update("approved_message", partial: "layouts/notification") }
+          format.turbo_stream
         end
       end
 
