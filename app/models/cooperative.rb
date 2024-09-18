@@ -89,7 +89,7 @@ class Cooperative < ApplicationRecord
   end
 
   def get_fulladdress
-    "#{street}, #{geo_municipality}, #{geo_province}"
+    [street, geo_barangay, geo_municipality, geo_province].compact.join(', ')
   end
 
   def coop_member_details

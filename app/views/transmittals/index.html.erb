@@ -20,6 +20,7 @@
       <%= link_to params[:e].present? ? transmittals_path(e: current_user.id) : transmittals_path, class: "btn btn-outline-secondary" do %>
         <%= bootstrap_icon "arrow-counterclockwise" %>
       <% end %>
+      <%= link_to "New", new_transmittal_path, class: "btn btn-outline-primary" %>
     </div>
   <% end %>
 
@@ -56,10 +57,14 @@
             <%= link_to params[:e].present? ? transmittal_path(transmittal, e: current_user.id) : transmittal, class: 'btn btn-outline-primary btn-sm', title: 'view' do %>  
               <i class="bi bi-eye-fill"></i>
             <% end %>
+            <%= link_to pdf_generator_generate_pdf_path(transmittal: transmittal.id, format: :pdf), class: "btn btn-sm btn-outline-secondary", title: "PDF" do %>
+              <%= bootstrap_icon "filetype-pdf" %>
+            <% end %>
             <% if params[:e] %>
               <%= link_to transmittal, class: "btn btn-outline-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" }, title: 'delete' do %>
                 <i class="bi bi-trash-fill"></i>
               <% end %>
+              
             <% end %>
           </td>
         </tr>
