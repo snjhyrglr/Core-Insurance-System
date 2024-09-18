@@ -8,6 +8,11 @@ class Agreement < ApplicationRecord
   scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
   scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
   scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
+  scope :no_rates, -> {
+    left_joins(:loan_rates, :agreement_benefits)
+    .where(loan_rates: { agreement_id: nil })
+    .where(agreement_benefits: { agreement_id: nil })
+  }
 
   Comm_type = ["Gross Commission", "Net Commission"]
   Anniversary = ["Single", "Multiple", "12 Months"]

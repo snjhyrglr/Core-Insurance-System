@@ -1,11 +1,12 @@
 # app/services/csv_import_service.rb
 class CsvImportService
-  def initialize(type, file, cooperative, group_remit=nil, current_user=nil)
+  def initialize(type, file, cooperative=nil, group_remit=nil, current_user=nil, agreement: nil)
     @type = type
     @file = file
     @cooperative = cooperative
     @group_remit = group_remit
     @current_user = current_user
+    @agreement = agreement
   end
 
   def import
@@ -22,7 +23,10 @@ class CsvImportService
                       when :batch then BatchImportService.new(spreadsheet, @group_remit, @cooperative, @current_user)
                       when :lppi then LppiImportService.new(spreadsheet, @group_remit, @cooperative, @current_user)
                       when :sii then SiiImportService.new(spreadsheet, @group_remit, @cooperative, @current_user)
+                      when :agreement then AgreementImportService.new(spreadsheet, @current_user)
+                      when :rates then RateImportService.new(spreadsheet, @agreement, @current_user)
                      end
+                     
     import_result = import_service.import
     import_result
   end

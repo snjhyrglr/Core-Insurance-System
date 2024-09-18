@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
+
+ActiveRecord::Schema[7.0].define(version: 2024_09_16_065100) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -853,6 +854,15 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "denied_agreements", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "cooperative_id", null: false
+    t.string "reason"
+    t.bigint "plan_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooperative_id"], name: "index_denied_agreements_on_cooperative_id"
+    t.index ["plan_id"], name: "index_denied_agreements_on_plan_id"
+  end
   create_table "denied_dependents", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.string "age"
@@ -1861,6 +1871,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
   add_foreign_key "coop_members", "members"
   add_foreign_key "coop_users", "coop_branches"
   add_foreign_key "coop_users", "cooperatives"
+  add_foreign_key "denied_agreements", "cooperatives"
+  add_foreign_key "denied_agreements", "plans"
   add_foreign_key "denied_dependents", "batches"
   add_foreign_key "denied_dependents", "group_remits"
   add_foreign_key "denied_enrollees", "cooperatives"

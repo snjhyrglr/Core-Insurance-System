@@ -64,7 +64,7 @@ class AgreementBenefitsController < ApplicationController
   # DELETE /agreement_benefits/1
   def destroy
     @agreement_benefit.destroy
-    redirect_to agreement_benefits_url, notice: "Agreement benefit was successfully destroyed."
+    redirect_to @agreement_benefit.agreement, alert: "Agreement Plan removed"
   end
 
   private
