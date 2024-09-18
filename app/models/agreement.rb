@@ -1,4 +1,6 @@
 class Agreement < ApplicationRecord
+  mount_uploader :masterlists, MasterlistUploader
+
   has_paper_trail # track all changes to the model
   # validates_presence_of :cooperative_id, :plan_id, :agent_id, :moa_no, :contestability, :nel, :nml, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation
   validates_presence_of :cooperative_id, :plan_id#, :agent_id, :comm_type

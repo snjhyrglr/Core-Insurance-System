@@ -153,6 +153,10 @@ class AgreementsController < ApplicationController
     redirect_to @agreement, notice: import_result
   end
 
+  def upload_masterlist
+    raise 'errors'
+  end
+
   private
   # Use callbacks to share common setup or constraints between actions.
   def set_agreement
