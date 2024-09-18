@@ -371,8 +371,8 @@ class ProcessCoverage < ApplicationRecord
 
   end
   
-  def self.get_analyst_approved_pcs(current_user)
-    where(status: :approved, processor: current_user.userable)
+  def self.get_analyst_approved_pcs(current_user, pc_ids)
+    where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
   end
 
 end
