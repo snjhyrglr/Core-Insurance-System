@@ -163,6 +163,7 @@ Rails.application.routes.draw do
     get :modal_list, on: :collection
     post :import_agreements, on: :collection
     post :import_rates, on: :member
+    post :upload_masterlist, on: :member
   end
 
   # resources :agreement_benefits
