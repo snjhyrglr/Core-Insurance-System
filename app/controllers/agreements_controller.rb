@@ -1,7 +1,7 @@
 class AgreementsController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
-  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors ]
+  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates]
 
   # GET /agreements
   def index
@@ -22,10 +22,13 @@ class AgreementsController < ApplicationController
     if params[:transfer].present?
       @agreements = @agreements_x.where(transferred: true)
     end
+
+    if ActiveModel::Type::Boolean.new.cast(params[:no_rates])
+      @agreements = @agreements.no_rates
+    end
     # @agreements = Agreement.all
 
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
-
   end
 
   # GET /agreements/1
@@ -134,6 +137,20 @@ class AgreementsController < ApplicationController
     respond_to do |format|
       format.turbo_stream
     end
+  end
+
+  def import_agreements
+    import_service = CsvImportService.new(:agreement, params[:file], nil, nil, current_user)
+    import_result = import_service.import
+
+    redirect_to agreements_url, notice: import_result
+  end
+
+  def import_rates
+    import_service = CsvImportService.new(:rates, params[:file], nil, nil, current_user, agreement: @agreement)
+    import_result = import_service.import
+
+    redirect_to @agreement, notice: import_result
   end
 
   private

@@ -55,7 +55,7 @@ class LoanInsurance::RatesController < ApplicationController
   # DELETE /loan_insurance/rates/1
   def destroy
     @rate.destroy
-    redirect_to rates_url, notice: "Rate was successfully destroyed.", status: :see_other
+    redirect_to @agreement, alert: "Rate removed", status: :see_other
   end
 
   private
