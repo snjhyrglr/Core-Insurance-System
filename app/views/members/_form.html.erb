@@ -28,6 +28,7 @@
         <div class="col-md-6">
           <small class="text-primary"><i class="bi bi-diagram-3"></i> Cooperative</small>
           <%= f.simple_fields_for coop_member do |member| %>
+            <%#= @cooperative.name %>
             <div class="form-group align-items-end coop-member-form">
               <div class="row">
                 <%= member.hidden_field :cooperative_id, value: @cooperative.id %>
