@@ -1,5 +1,10 @@
 <%= turbo_frame_tag "cov_list_pagination" do %>
   <%= render PaginationComponent.new(results: @pagy_pc) %>
+
+  <% if @process_coverages.count > 0 %>
+    <%= render "cov_list_search" %>
+  <% end %>
+
   <table class="table">
     <thead>
       <th>ID</th>

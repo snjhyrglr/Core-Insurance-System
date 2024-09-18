@@ -280,4 +280,11 @@ module ApplicationHelper
     end
   end
 
+  def modal_btn(btn_name, target_name, css)
+    content_tag :button, "<i class='bi bi-upload'></i>&nbsp;#{btn_name}".html_safe,
+    class: css,
+    data: {bs_toggle: "modal",
+    bs_target: "##{target_name}"}
+  end
+
 end

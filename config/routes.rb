@@ -2,6 +2,7 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
+  get 'pdf_generator/generate_pdf'
   resources :relationships
   resources :agreement_requests
 
@@ -163,6 +164,7 @@ Rails.application.routes.draw do
     get :modal_list, on: :collection
     post :import_agreements, on: :collection
     post :import_rates, on: :member
+    post :upload_masterlist, on: :member
   end
 
   # resources :agreement_benefits
@@ -479,6 +481,7 @@ Rails.application.routes.draw do
     get :und, on: :collection
     get :gen_csv, on: :collection
     post :set_processor, on: :member
+    get :search, on: :collection
   end
 
   get "product_csv", to: "process_coverages#product_csv"

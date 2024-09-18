@@ -72,11 +72,14 @@ class AgreementImportService
       agreement.with_markup = row["WITH MARK UP?"] == "Y" ? true : false
       agreement.coop_sf = row["COOP SF (%)"].to_d
       agreement.agent_sf = row["AGENT SF (%)"].to_d
-      agreement.anniversary_type = row["<html><b>GYRT PLANS ONLY:</b><b>\nANNIVERSARY TYPE</b></html>"].titleize
+      agreement.anniversary_type = row["<html><b>GYRT PLANS ONLY:</b><b>\nANNIVERSARY TYPE</b></html>"]&.titleize
       agreement.special_arrangements.build(arrangement: row["SPECIAL ARRANGEMENTS"])
-      anniv_dates = row["<html><b>GYRT PLANS ONLY:</b><b>\nANNIVERSARY DATE(S)</b></html>"].split(",").map(&:strip)
-      anniv_dates.each do |d|
-        agreement.anniversaries.build(anniversary_date: d, name: d.to_date.strftime("%B %d"))
+      anniv_dates = row["<html><b>GYRT PLANS ONLY:</b><b>\nANNIVERSARY DATE(S)</b></html>"]&.split(",")&.map(&:strip)
+
+      if anniv_dates.present?
+        anniv_dates.each do |d|
+          agreement.anniversaries.build(anniversary_date: d, name: d.to_date.strftime("%B %d"))
+        end
       end
 
       if row["CLAIM TYPE:\nLIFE"] == "Y"

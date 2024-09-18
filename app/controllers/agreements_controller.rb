@@ -1,7 +1,7 @@
 class AgreementsController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
-  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates]
+  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist]
 
   # GET /agreements
   def index
@@ -151,6 +151,10 @@ class AgreementsController < ApplicationController
     import_result = import_service.import
 
     redirect_to @agreement, notice: import_result
+  end
+
+  def upload_masterlist
+    return redirect_to @agreement, alert: "No file uploaded!" if params[:file].nil?
   end
 
   private

@@ -121,7 +121,8 @@
                     </div>
                   </td>
                   <td id="<%= "batch_#{batch.id}"%>" >
-                    <%= insurance_status(batch.insurance_status) %>
+                    <%= insurance_status(batch.insurance_status) %> <br>
+                    <%= check_payment(batch.payment_category) %>
                   </td>
                   <td>
                     <%# if batch.adjusted_prem > 0 || batch.adjusted_cov > 0 %>
