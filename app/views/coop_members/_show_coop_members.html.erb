@@ -11,13 +11,6 @@
   <% end %>
   <% if can? :create, Member %>
     <div class="d-flex gap-1 mb-3">
-      <div class="mb-1">
-        <%= link_to "Enroll", new_member_path(cooperative_id: @cooperative.id), 
-          class: small_btn('outline-primary'), 
-          data: {
-            turbo_frame: "modal-xl"
-          } %>
-      </div>
       <!-- Necessary for both Coop and MIS batch enrollment please don't remove  -->
       <div class="mb-1">
         <% if mis_user?(current_user) %>
@@ -42,6 +35,11 @@
 </div>
 <div class="d-flex justify-content-between align-items-center mb-3">
   <div class="d-flex align-items-center gap-1 mb-1">
+    <%= link_to '<i class="bi bi-person-plus"></i> New Member'.html_safe, new_member_path(coop_id: @cooperative.id), 
+          class: small_btn('outline-primary'), 
+          data: {
+            turbo_frame: "modal-xl"
+          } %>
     <%= search_form_for @q, url: mis_user?(current_user) ? cooperative_path(@cooperative.id) : coop_members_path(cooperative_id: @cooperative.id), method: :get do |f| %>
       <div class="form-group d-flex gap-1">
         <%= f.search_field :first_name_or_middle_name_or_last_name_or_email_or_mobile_number_or_coop_members_full_name_cont, placeholder: "Member Name", class: "form-control" %>
