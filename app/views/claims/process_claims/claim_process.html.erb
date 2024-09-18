@@ -1,5 +1,5 @@
 <div class="mb-3">
-  <%= render 'action_button' %>
+  <%= render 'action_button' if can? :manage, Claims::ProcessClaim %>
 </div>
 <div class="row">
   <div class="col-md-6">
@@ -57,6 +57,7 @@
           </div>
           <div class="step <%= "active" if @process_claim.payment %>"> <span class="icon"> <i class="bi bi-cash-coin"></i> </span> <span class="text"> <small> Payment </small>  </span> </div>
         </div>
+        <h5 class="text-primary">Total <%= @process_claim.get_total_tat %></h5>
         <%= render 'show_claim_track' %>
       </div>
     </div>

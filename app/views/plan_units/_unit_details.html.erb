@@ -1,6 +1,7 @@
 
 <div class="card col-6 border-info">
-  <% if plan_unit.plan_id == 5 || plan_unit.plan_id == 6 %> <!-- SIP & GBLISS -->
+  <%# if plan_unit.plan_id == 5 || plan_unit.plan_id == 6 %> <!-- SIP & GBLISS -->
+  <% if plan_unit.plan.acronym == "SIP" || plan_unit.plan.acronym == "GBLISS" %> <!-- SIP & GBLISS -->
     <div class="card-body">
       <table class="table table-hover">
         <thead>
@@ -21,7 +22,8 @@
       </h3>
     </div>
   
-  <% elsif plan_unit.plan_id == 7 %> <!-- KOOPAMILYA -->
+  <%# elsif plan_unit.plan_id == 7 %> <!-- KOOPAMILYA -->
+  <% elsif plan_unit.plan.acronym == "KOOPamilya" %> <!-- KOOPAMILYA -->
     <div class="card-body">
       <h5 class="card-title">Term of Insurance</h5>
       <p class="card-text">

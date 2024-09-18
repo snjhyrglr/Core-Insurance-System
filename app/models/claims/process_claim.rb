@@ -41,7 +41,7 @@ class Claims::ProcessClaim < ApplicationRecord
     denied: 1,
     pending: 2,
     reconsider: 3,
-    process: 4,
+    evaluation: 4,
     denied_due_to_non_compliance: 5,
     reconsider_approved: 6,
     reconsider_denied: 7,
@@ -99,6 +99,14 @@ class Claims::ProcessClaim < ApplicationRecord
     claim_routes.key(i)
   end
 
+  def get_total_tat 
+    start_date = self.process_tracks.order(created_at: :desc).take.created_at
+    end_date = self.process_tracks.order(created_at: :asc).take.created_at
+    seconds_difference = (start_date.to_time - end_date.to_time).to_i
+    days = (seconds_difference / 1.day).to_i
+    hours = ((seconds_difference % 1.day) / 1.hour).to_i
+    return "#{days} days, #{hours} hours"
+  end
 
   def payable
     cooperative
@@ -143,7 +151,7 @@ class Claims::ProcessClaim < ApplicationRecord
   end
 
   def check_claim_amount
-    sum_amount = self.claim_coverages.sum(:amount_cover)
+    sum_amount = self.claim_coverages.where(coverage_type: "Current").sum(:amount_cover)
     if sum_amount == self.claim_benefits.sum(:amount) && sum_amount == self.claim_distributions.sum(:amount)
       return true
     else 
@@ -188,7 +196,6 @@ class Claims::ProcessClaim < ApplicationRecord
   def get_lppi_benefits
     
     # binding.pry
-    
     coverages = LoanInsurance::Batch.joins(:group_remit).where(group_remit: { agreement: self.agreement }, coop_member: self.insurable, expiry_date: self.date_incident..)
     self.claim_benefits.create!(benefit_id: 1, amount: coverages.sum(:loan_amount)) if coverages.sum(:loan_amount) > 0
     self.claim_distributions.create!(name: self.cooperative.name, relationship: "Cooperative", amount: coverages.sum(:loan_amount)) if self.claim_distributions.empty? && coverages.sum(:loan_amount) > 0
@@ -244,6 +251,7 @@ class Claims::ProcessClaim < ApplicationRecord
       Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
     else 
       claim_approver.update!(user: my_user)
+      self.update!(user: my_user) if self.user.nil?
     end
   end
 
@@ -300,7 +308,7 @@ class Claims::ProcessClaim < ApplicationRecord
   #   joins(cooperative: { team_district: :team })
   #   .where(teams: { id: user.teams.pluck(:id) })
   # }
-  # scope :for_team, ->(team) { joins(:cooperative).where(cooperatives: { id: team.cooperative_ids }) }
+  scope :for_team, ->(team) { joins(:cooperative).where(cooperatives: { id: team.cooperative_ids }) }
 
   # has_one :claim_request_for_payment, dependent: :destroy
   accepts_nested_attributes_for :claim_cause

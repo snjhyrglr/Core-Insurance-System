@@ -27,11 +27,11 @@ class GroupProposalsController < ApplicationController
 
   # POST /group_proposals
   def create
-    if current_user.userable_type == "Agent"
+    # if current_user.userable_type == "Agent"
       @group_proposal = current_user.userable.group_proposals.build(group_proposal_params)
-    else
-      @group_proposal = GroupProposal.new(group_proposal_params)
-    end
+    # else
+      # @group_proposal = GroupProposal.new(group_proposal_params)
+    # end
 
     count = Agreement.joins(:plan).where(plan: {acronym: @group_proposal.plan.acronym}).count
     

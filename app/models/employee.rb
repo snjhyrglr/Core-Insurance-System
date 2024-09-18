@@ -17,6 +17,8 @@ class Employee < ApplicationRecord
   has_many :approver_pcs, class_name: "ProcessCoverage", foreign_key: 'approver_id'
   has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: 'employee_id'
 
+  has_many :group_proposals
+
   validates_presence_of :last_name, :first_name, :department_id, :designation
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
 

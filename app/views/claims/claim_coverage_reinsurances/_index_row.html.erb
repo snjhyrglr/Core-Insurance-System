@@ -1,0 +1,22 @@
+<tr>
+<th scope="row"><%= process_claim.id %></th>
+<td><strong><%= process_claim.insurable.get_fullname %></strong> <br>
+    <%= process_claim.cooperative %> <br>
+    <small><%= process_claim.agreement.agent %></small> <br>
+    <small>
+    Date Requested: <%= to_shortdate(cr.date_request) %>
+    <%= content_tag :span, cr.status.titleize, class: "badge rounded-pill text-bg-light"  %>
+    </small>
+</td>
+<td><strong><%= process_claim.agreement.plan %></strong> <br>
+    <%= content_tag :small, process_claim.claim_type %> <br>
+    <%= content_tag :small, "Date Filed: #{to_shortdate(process_claim.date_file)}" unless process_claim.date_file.nil? %></td>
+<%# <td><%= process_claim.batch %>
+<td>
+    <% if current_user.userable.department_id == 14 %>
+    <%= link_to 'Show', claims_claim_coverage_reinsurance_path(cr), class: "btn btn-secondary" %>
+    <% else %>
+    <%= link_to "View", claim_process_claims_process_claim_path(process_claim), class: "btn btn-warning btn-sm"  %>
+    <% end %>
+</td>
+</tr>

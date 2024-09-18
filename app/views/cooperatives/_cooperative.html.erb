@@ -1,15 +1,24 @@
-<div class="mb-1 <%= flex_justify_align('', 'center') %> gap-1">
-  <%= link_to cooperatives_path, class: "btn btn-sm btn-outline-secondary", title: "Back" do %>
-    <i class="bi bi-chevron-left"></i>
-  <% end %>
+
   <% if can? :edit, Cooperative %>
-    <%= link_to edit_cooperative_path(cooperative), 
-      class: "btn btn-sm btn-outline-primary #{flex_justify_align('', 'center')} gap-1", 
-      title: "Edit" do %>
-      <i class="bi bi-pencil-square"></i>
-    <% end %>
+    <div class="row mb-2">
+      <div class="col-md-6">
+        <%= link_to cooperatives_path, class: "btn btn-sm btn-outline-secondary", title: "Back" do %>
+          <i class="bi bi-chevron-left"></i> Index
+        <% end %>
+        <%= link_to edit_cooperative_path(cooperative), 
+          class: "btn btn-sm btn-outline-primary", 
+          title: "Edit", data: { turbo_frame: "remote_modal" } do %>
+          <i class="bi bi-pencil-square"></i> Edit
+        <% end %>
+      </div>
+      <div class="col-md-6">
+        <div class="text-end">
+          <%= link_to 'Delete', cooperative, method: :delete, data: { turbo_method: :delete, turbo_confirm: "Do you want to delete?" }, class: "btn btn-danger btn-sm" if current_user.admin? %>
+        </div>
+      </div>
+    </div>
   <% end %>
-</div>
+
 <div id="<%= dom_id cooperative %>">
   <div class="card mb-3">
     <div class="card-body">

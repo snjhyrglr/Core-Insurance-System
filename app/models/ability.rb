@@ -14,6 +14,32 @@ class Ability
       can :read, Agreement
       can :manage, Member
       can :manage, Claims::ClaimCoverage
+      can :manage, Claims::ProcessClaim
+      can :manage, Claims::Cause
+      can :manage, Claims::CfAccount
+      can :manage, Claims::CfAvailment
+      can :manage, Claims::CfLedger
+      can :manage, Claims::CfReplenish
+      can :manage, Claims::ClaimApprover
+      can :manage, Claims::ClaimAttachment
+      can :manage, Claims::ClaimBenefit
+      can :manage, Claims::ClaimCause
+      can :manage, Claims::ClaimConfinement
+      can :manage, Claims::ClaimCoverageReinsurance
+      can :manage, Claims::ClaimCoverage
+      can :manage, Claims::ClaimDistribution
+      can :manage, Claims::ClaimDocumentRequest
+      can :manage, Claims::ClaimDocument
+      can :manage, Claims::ClaimPayment
+      can :manage, Claims::ClaimReinsurance
+      can :manage, Claims::ClaimRemark
+      can :manage, Claims::ClaimRequestForPayment
+      can :manage, Claims::ClaimRetrieval
+      can :manage, Claims::ClaimTypeBenefit
+      can :manage, Claims::ClaimTypeDocument
+      can :manage, Claims::ClaimTypeNature
+      can :manage, Claims::ClaimType
+    
     end
 
     if user.is_auditor?
@@ -33,6 +59,10 @@ class Ability
       can :manage, Cooperative
       can :manage, Member
     end
+
+    # if user.is_actuarial? 
+
+    # end
 
     can :manage, :all if user.admin?
   end

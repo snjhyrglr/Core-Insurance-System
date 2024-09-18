@@ -47,6 +47,14 @@
       <div class="col-2">:</div>
       <div class="col-6"><%= yes_or_no(@group_remit.agreement.transferred) %></div>
     </div>
+    <% if process_coverage.approved? %>
+      <hr>
+      <div class="row">
+        <div class="col-3">PROCESSING SHEET</div>
+        <div class="col-2">:</div>
+        <div class="col-6"><%= link_to "Download", psheet_process_coverage_path(process_coverage, format: :pdf), data: {turbo: false} %></div>
+      </div>
+    <% end %>
   </div>
 </div>
 <div class="card mt-2">

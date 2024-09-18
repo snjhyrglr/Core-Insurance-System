@@ -582,6 +582,9 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_012813) do
     t.decimal "ri_reported", precision: 18, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "status"
+    t.string "reported"
+    t.string "recovered"
     t.index ["claim_coverage_id"], name: "index_claim_coverage_reinsurances_on_claim_coverage_id"
     t.index ["claim_reinsurance_id"], name: "index_claim_coverage_reinsurances_on_claim_reinsurance_id"
     t.index ["reinsurer_id"], name: "index_claim_coverage_reinsurances_on_reinsurer_id"
@@ -648,7 +651,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_012813) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.date "date_request"
+    t.integer "recover"
     t.index ["process_claim_id"], name: "index_claim_reinsurances_on_process_claim_id"
+    t.index ["user_id"], name: "index_claim_reinsurances_on_user_id"
   end
 
   create_table "claim_remarks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -806,7 +813,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_012813) do
     t.text "description"
     t.string "registration_number"
     t.integer "tin_number"
-    t.string "cooperative_type"
     t.string "acronym"
     t.string "street"
     t.string "email"
@@ -817,6 +823,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_012813) do
     t.bigint "geo_barangay_id"
     t.bigint "coop_type_id"
     t.string "old_code"
+    t.string "category"
+    t.string "asset_size"
     t.index ["coop_type_id"], name: "index_cooperatives_on_coop_type_id"
     t.index ["geo_barangay_id"], name: "index_cooperatives_on_geo_barangay_id"
     t.index ["geo_municipality_id"], name: "index_cooperatives_on_geo_municipality_id"
@@ -855,7 +863,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_012813) do
     t.index ["cooperative_id"], name: "index_denied_agreements_on_cooperative_id"
     t.index ["plan_id"], name: "index_denied_agreements_on_plan_id"
   end
-
   create_table "denied_dependents", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.string "age"
@@ -1029,10 +1036,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_012813) do
     t.bigint "plan_unit_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "agent_id"
     t.string "anniversary_type"
-    t.index ["agent_id"], name: "index_group_proposals_on_agent_id"
+    t.string "creator_type"
+    t.bigint "creator_id"
     t.index ["cooperative_id"], name: "index_group_proposals_on_cooperative_id"
+    t.index ["creator_type", "creator_id"], name: "index_group_proposals_on_creator"
     t.index ["plan_id"], name: "index_group_proposals_on_plan_id"
     t.index ["plan_unit_id"], name: "index_group_proposals_on_plan_unit_id"
   end

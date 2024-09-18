@@ -19,11 +19,13 @@
         <%= f.association :coop_type, label: "Type of Cooperative", wrapper_html: { class: "col col-md-6" } %>
         <%= f.input :registration_number, wrapper_html: { class: "col col-md-6" } %>
         <%= f.input :email, wrapper_html: { class: "col col-md-6"} %>
+        <%= f.input :category, wrapper_html: { class: "col col-md-6"} %>
+        <%= f.input :asset_size, wrapper_html: { class: "col col-md-6"} %>
       </div>
     </div>
     <br>
     <div class="form-actions text-end">
       <%= f.button :submit, class: "btn btn-primary" %>
-      <%= link_to "Back", cooperatives_path, class: "btn btn-secondary" %>
+      <%#= link_to "Back", cooperatives_path, class: "btn btn-secondary" %>
     </div>
   <% end %>

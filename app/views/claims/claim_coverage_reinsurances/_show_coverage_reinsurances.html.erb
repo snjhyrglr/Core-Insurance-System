@@ -11,6 +11,7 @@
       <th class="text-primary">ORNO</th>
       <th class="text-primary">Effectivity</th>
       <th class="text-primary">Expiry</th>
+      <th class="text-primary">Status</th>
       <th class="text-end text-primary">Amount Insured</th>
       <th class="text-end text-primary">Amount Benefit</th>
       <th class="text-end text-primary">1CISP</th>
@@ -34,22 +35,33 @@
             <small><%= to_shortdate(cc.or_date) %></small></td>
           <td><small><%= to_shortdate(cc.effectivity) %></small> </td>
           <td><small><%= to_shortdate(cc.expiry) %></small></td>
+          <td><small><%= cc.status %> </small></td>
           <td class="text-end"> <small><%= to_curr(cc.amount) %></small> </td>
           <td class="text-end"> <small><%= to_curr(cc.amount_cover) %></small> </td>
           <% sum_ri = @coverage_reinsurances.where(claim_coverage: cc).sum(:amount) %>
           <td class="text-end"> <small><%= to_curr(cc.amount_cover - sum_ri) %></small> </td>
            <% @reinsurers.each do |r| %>
-              <% coverage_reinsurance = @coverage_reinsurances.find_by(reinsurer: r, claim_coverage: cc) %>
-              <td class="text-end"><small>
-                <% if current_user.userable.department_id == 14 %>
-                  <%= link_to to_curr(coverage_reinsurance.amount), edit_claims_claim_coverage_reinsurance_path(coverage_reinsurance), data: { turbo_frame: "remote_modal" } unless coverage_reinsurance.nil? %>
-                <% else %>
-                  <%= to_curr(coverage_reinsurance.amount) unless coverage_reinsurance.nil? %>
-                <% end %>
-                </small></td>
+              <% @unreported = cc.claim_coverage_reinsurances.where(status: :unreported) %>
+              <% if @unreported.empty? %>
+                <% coverage_reinsurance = cc.claim_coverage_reinsurances.find_by(reinsurer: r) %>
+                <%# coverage_reinsurance = @coverage_reinsurances.find_by(reinsurer: r, claim_coverage: cc) %>
+                <td class="text-end"><small>
+                  <%= coverage_reinsurance.status.humanize unless coverage_reinsurance.nil? || coverage_reinsurance.status.nil? %>
+                  <% if current_user.userable.department_id == 14 %>
+                    <%= link_to to_curr(coverage_reinsurance.amount), edit_claims_claim_coverage_reinsurance_path(coverage_reinsurance), data: { turbo_frame: "remote_modal" } unless coverage_reinsurance.nil? %>
+                  <% else %>
+                    <%= to_curr(coverage_reinsurance.amount) unless coverage_reinsurance.nil? %>
+                  <% end %>
+                  </small></td>
+              <% else %> 
+                <td colspan="<%@reinsurers.count%>" class="text-end"> <small class="text-danger">Unreported</small> </td>
+              <% end %>
            <% end %>
           <td class="text-end">
-            <%= link_to '<i class="bi bi-plus-circle"></i>'.html_safe, new_claims_claim_coverage_reinsurance_path(c: cc, r: @claim_reinsurance), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } if current_user.userable.department_id == 14 %>
+            <%  if current_user.userable.department_id == 14 %>
+              <%= link_to '<i class="bi bi-plus-circle"></i>'.html_safe, new_claims_claim_coverage_reinsurance_path(c: cc, r: @claim_reinsurance), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } %>
+              <%= link_to '<i class="bi bi-clipboard-x"></i>'.html_safe, unreported_claims_claim_coverage_reinsurance_path(@claim_reinsurance, c: cc,), class: 'btn btn-outline-danger btn-sm', data: { turbo_confirm: "This coverage is unreported?" } if @unreported.empty? %>
+            <% end %>
           </td>
         </tr>
       <% end %>
@@ -80,7 +92,7 @@
           <% unless params[:action] == 'show_coop' %>
             <td class="text-end">
               <%#= link_to 'View', benefit_claim, class: 'btn' %>
-              <%= link_to '<i class="bi bi-pencil-square"></i>'.html_safe, new_claims_claim_coverage_reinsurance_path(c: cc), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } %>      
+              <%#= link_to '<i class="bi bi-pencil-square"></i>'.html_safe, new_claims_claim_coverage_reinsurance_path(c: cc), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } %>      
             </td>
           <% end %>
         </tr>
