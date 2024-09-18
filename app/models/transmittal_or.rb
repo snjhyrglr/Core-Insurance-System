@@ -16,6 +16,10 @@ class TransmittalOr < ApplicationRecord
     where(transmittable_type: ["Remittance", "LoanInsurance::GroupRemit", "BatchRemit"]).pluck(:transmittable_id)
   end
 
+  def self.get_or_transmittal(transmittable)
+    find_by(transmittable: transmittable)&.transmittal&.code
+  end
+
   def self.ransackable_associations(auth_object = nil)
     ["transmittal"]
   end
