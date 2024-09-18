@@ -83,7 +83,7 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def set_agreement_team 
+  def set_agreement_team
     # @agreement = Agreement.join
     # @agreements = Agreement.joins(emp_agreement: { team: :team_users })
     #                   .where(employee_team: { employee_id: current_user.id })

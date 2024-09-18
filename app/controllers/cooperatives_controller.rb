@@ -1,6 +1,6 @@
 class CooperativesController < ApplicationController
   # before_action :check_userable_type, except: %i[ selected ]
-  before_action :set_cooperative, only: %i[ show edit update destroy ]
+  # before_action :set_coop, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
   # GET /cooperatives or /cooperatives.json
@@ -124,7 +124,7 @@ class CooperativesController < ApplicationController
 
   private
 
-  def set_cooperative
+  def set_coop
     @cooperative = Cooperative.find(params[:id])
   end
   # Only allow a list of trusted parameters through.

@@ -12,7 +12,7 @@
   <% if can? :create, Member %>
     <div class="d-flex gap-1 mb-3">
       <div class="mb-1">
-        <%= link_to "Enroll", new_member_path(cooperative_id: @cooperative.id), 
+        <%= link_to "Enroll", new_member_path(c_id: @cooperative.id), 
           class: small_btn('outline-primary'), 
           data: {
             turbo_frame: "modal-xl"
