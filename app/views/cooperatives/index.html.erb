@@ -49,16 +49,10 @@
                 <small><i class="bi bi-geo-alt text-primary"></i> <%= cooperative.get_address %> </small> <br>
               <% end %>
 
-              <% if cooperative.contact_number.present? %>
-                <small><i class="bi bi-telephone text-primary"></i> <%= cooperative.contact_number %></small> <br>
+              <% if cooperative.registration_number.present? %>
+                <small><i class="bi bi-envelope-at text-primary"></i> <%= cooperative.registration_number %></small>
               <% else %>
-                <small><i class="bi bi-telephone text-primary"></i> No contact number provided</small> <br>
-              <% end %>
-
-              <% if cooperative.email.present? %>
-                <small><i class="bi bi-envelope-at text-primary"></i> <%= cooperative.email %></small>
-              <% else %>
-                <small><i class="bi bi-envelope-at text-primary"></i> No email provided</small>
+                <small><i class="bi bi-envelope-at text-primary"></i> No registration number</small>
               <% end %>
             </td> 
             <td>
