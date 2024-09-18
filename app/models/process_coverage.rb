@@ -370,5 +370,9 @@ class ProcessCoverage < ApplicationRecord
     end
 
   end
+  
+  def self.get_analyst_approved_pcs(current_user)
+    where(status: :approved, processor: current_user.userable)
+  end
 
 end

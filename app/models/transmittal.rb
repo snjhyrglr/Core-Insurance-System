@@ -49,7 +49,8 @@ class Transmittal < ApplicationRecord
     if current_user.is_mis?
       Treasury::CashierEntry::ORS
     elsif current_user.is_und?
-      ProcessCoverage::PCS
+      # ProcessCoverage::PCS
+      ProcessCoverage.get_analyst_approved_pcs(current_user)
     else
       Treasury::CashierEntry::ORS + ProcessCoverage::PCS
     end
