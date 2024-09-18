@@ -1,5 +1,6 @@
 class CooperativesController < ApplicationController
   # before_action :check_userable_type, except: %i[ selected ]
+  before_action :set_cooperative, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
   # GET /cooperatives or /cooperatives.json
@@ -49,7 +50,6 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/1/edit
   def edit
-    @cooperative = Cooperative.find(params[:id])
   end
 
   # POST /cooperatives or /cooperatives.json
@@ -80,7 +80,6 @@ class CooperativesController < ApplicationController
 
   # DELETE /cooperatives/1 or /cooperatives/1.json
   def destroy
-    @cooperative = Cooperative.find(params[:id])
     if @cooperative.destroy!
 
       respond_to do |format|
@@ -124,10 +123,14 @@ class CooperativesController < ApplicationController
   end
 
   private
+
+  def set_cooperative
+    @cooperative = Cooperative.find(params[:id])
+  end
   # Only allow a list of trusted parameters through.
   def cooperative_params
     # params.require(:cooperative).permit(:coop_type_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :name, :description, :registration_no, :tin, :acronym, :contact_no, :email)
-    params.require(:cooperative).permit(:coop_type_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :name, :description, :registration_number, :tin_number, :acronym, :contact_details, :email,
+    params.require(:cooperative).permit(:coop_type_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :name, :description, :registration_number, :tin_number, :acronym, :contact_details, :email, :category, :asset_size,
       coop_branches_params: [:id, :name, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :contact_details])
   end
 
