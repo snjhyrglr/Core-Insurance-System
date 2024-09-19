@@ -40,7 +40,7 @@
           data: {
             turbo_frame: "modal-xl"
           } %>
-    <%= search_form_for @q, url: mis_user?(current_user) ? cooperative_path(@cooperative.id) : coop_members_path(cooperative_id: @cooperative.id), method: :get do |f| %>
+    <%= search_form_for @q, url: mis_user?(current_user) || current_user.userable_type == "Employee" ? cooperative_path(@cooperative.id) : coop_members_path(cooperative_id: @cooperative.id), method: :get do |f| %>
       <div class="form-group d-flex gap-1">
         <%= f.search_field :first_name_or_middle_name_or_last_name_or_email_or_mobile_number_or_coop_members_full_name_cont, placeholder: "Member Name", class: "form-control" %>
         <%= button_tag(type: 'submit', class: small_btn('warning text-dark'), style: "width: 40px") do %>
@@ -48,7 +48,7 @@
         <% end %>
       </div>
     <% end %>
-    <%= link_to current_user.is_mis? ? cooperative_path(@cooperative) : coop_members_path(cooperative_id: @cooperative.id), class: "btn btn-secondary", title: "Reload" do %>
+    <%= link_to current_user.is_mis? || current_user.userable_type == "Employee" ? cooperative_path(@cooperative) : coop_members_path(cooperative_id: @cooperative.id), class: "btn btn-secondary", title: "Reload" do %>
       <i class="bi bi-arrow-clockwise"></i>
     <% end %>
   </div>
@@ -60,6 +60,9 @@
   <table class="table table-striped table-bordered table-hover align-middle">
     <thead>
       <tr>
+        <% if current_user.admin? %>
+          <th>ID</th>
+        <% end %>
         <th scope="col" >Name</th>
         <th scope="col" >Branch</th>
         <th scope="col" >Actions</th>
@@ -74,6 +77,9 @@
       <% @filtered_members.each do |member| %>
         <% coop_member = member.coop_members.find_by(cooperative_id: @cooperative.id)%>
         <tr>
+          <% if current_user.admin? %>
+            <td><%= member.id %></td>
+          <% end %>
           <td>
             <div class="<%= flex_justify_align('','center') %> gap-2">
               <% if coop_member.deceased? %>
@@ -99,9 +105,9 @@
             <% if (current_user.is_coop_user? or current_user.is_mis?) and coop_member.with_coverages? %>
               <%= link_to '<i class="bi bi-shield-check"></i>'.html_safe, show_insurance_coop_member_path(coop_member), class: small_btn('outline-primary'), title: 'Coverages' %>
             <% end %>
-            <%  if current_user.is_claims? %>
-              <%= link_to '<i class="bi bi-clipboard-pulse"></i>'.html_safe, new_ca_claims_process_claims_path(cm: coop_member), class: small_btn('outline-primary'), title: 'File Claims' %>
-            <% end  %>
+            <%= link_to '<i class="bi bi-clipboard-pulse"></i>'.html_safe, new_ca_claims_process_claims_path(cm: coop_member), class: small_btn('outline-primary'), title: 'File Claims' if current_user.is_claims? %>
+           <%= link_to '<i class="bi bi-trash3"></i>'.html_safe, coop_member.member, method: :delete, data: { turbo_method: :delete, turbo_confirm: 'Do you want to delete?' }, class: 'btn btn-danger btn-sm' if current_user.admin? %>
+
             <%# end %>
             <%# <% if coop_member.batches.joins(:group_remits).where(group_remits: { type: 'BatchRemit' }).exists? %>
             <%# <%= link_to 'Insurance', member_agreements_coop_member_path(coop_member), class: 'btn btn-sm btn-primary' %>
