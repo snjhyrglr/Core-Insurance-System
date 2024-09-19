@@ -31,7 +31,6 @@ class MembersController < InheritedResources::Base
 
   def new
     # byebug
-    binding.pry
     if params[:coop_id].present?
       @cooperative = Cooperative.find(params[:coop_id])
     end
