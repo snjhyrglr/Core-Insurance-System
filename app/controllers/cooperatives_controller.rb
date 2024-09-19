@@ -70,9 +70,9 @@ class CooperativesController < ApplicationController
   # PATCH/PUT /cooperatives/1 or /cooperatives/1.json
   def update
     # @cooperative = Cooperative.find(params[:id])
-
+    @coop = Cooperative.find(params[:id])
     respond_to do |format|
-      if @cooperative.update(cooperative_params)
+      if @coop.update(cooperative_params)
         format.html { redirect_to request.referer, notice: "Cooperative was successfully updated." }
       else
         format.html { render :edit, status: :unprocessable_entity }
