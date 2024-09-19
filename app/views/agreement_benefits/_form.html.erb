@@ -4,7 +4,7 @@
     <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
     <div class="form-inputs">
       <%= f.select :insured_type, options_for_select(AgreementBenefit.insured_types.keys.map { |key| [key.humanize, key] }), { prompt: 'Select Type' }, { class: 'form-control mb-3' } %>
-      <%#= f.input :name %>
+      <%= f.input :name %>
       <%= f.input :description %>
       <div class="row">
         <%= f.input :min_age, wrapper_html: { class: "col-md-4" } %>
