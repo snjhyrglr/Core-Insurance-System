@@ -83,7 +83,8 @@ class CooperativesController < ApplicationController
 
   # DELETE /cooperatives/1 or /cooperatives/1.json
   def destroy
-    if @cooperative.destroy!
+    @coop = Cooperative.find(params[:id])
+    if @coop.destroy!
 
       respond_to do |format|
         format.html { redirect_to cooperatives_url, alert: "Cooperative was successfully destroyed." }
