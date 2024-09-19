@@ -55,11 +55,11 @@ class CooperativesController < ApplicationController
 
   # POST /cooperatives or /cooperatives.json
   def create
-    @cooperative = Cooperative.new(cooperative_params)
+    @coop = Cooperative.new(cooperative_params)
 
     respond_to do |format|
-      if @cooperative.save
-        format.html { redirect_to cooperative_url(@cooperative), notice: "Cooperative added" }
+      if @coop.save
+        format.html { redirect_to cooperative_url(@coop), notice: "Cooperative added" }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
