@@ -6,4 +6,8 @@ class GeoBarangay < ApplicationRecord
   def to_s
     name
   end
+
+  def to_show 
+    self.name + '(' + geo_region.name + ')'
+  end
 end
