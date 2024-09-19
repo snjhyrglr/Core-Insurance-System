@@ -56,11 +56,8 @@
                 <small><i class="bi bi-geo-alt text-primary"></i> <%= cooperative.get_address %> </small> <br>
               <% end %>
 
-              <% if cooperative.registration_number.present? %>
-                <small><i class="bi bi-r-circle"></i> <%= cooperative.registration_number %></small>
-              <% else %>
-                <small><i class="bi bi-r-circle"></i> No registration number</small>
-              <% end %>
+                <small><i class="bi bi-r-circle"></i> <%= cooperative.registration_number %> | <i class="bi bi-person-circle"></i> Members <%= cooperative.coop_members.count %> | <i class="bi bi-bookmarks-fill"></i> Agreement <%= cooperative.agreements.count %></small>
+          
             </td> 
             <% if current_user.admin? %>
             <td>
