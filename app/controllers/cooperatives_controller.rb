@@ -50,6 +50,7 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/1/edit
   def edit
+    # @cooperative = Cooperative.find(params[:id])
   end
 
   # POST /cooperatives or /cooperatives.json
@@ -68,6 +69,8 @@ class CooperativesController < ApplicationController
 
   # PATCH/PUT /cooperatives/1 or /cooperatives/1.json
   def update
+    # @cooperative = Cooperative.find(params[:id])
+
     respond_to do |format|
       if @cooperative.update(cooperative_params)
         format.html { redirect_to request.referer, notice: "Cooperative was successfully updated." }

@@ -56,8 +56,12 @@
               <% end %>
             </td> 
             <td>
+<<<<<<< HEAD
               <%= link_to 'Edit', edit_cooperative_path(cooperative), class: "link-secondary", data: { turbo_frame: "remote_modal" } if current_user.admin? %>
               <%#d raise "errors" %>
+=======
+              <%= link_to 'Edit', edit_cooperative_path(cooperative, c_id: cooperative.id), class: "link-secondary", data: { turbo_frame: "remote_modal" } if current_user.admin? %>
+>>>>>>> main
               <%#= link_to 'Delete', cooperative, method: :delete, data: { turbo_method: :delete, turbo_confirm: "Do you want to delete?" }, class: "link-danger" if current_user.admin? %>
             </td>
           </tr>
@@ -71,4 +75,3 @@
     </tbody>
   </table>
 </div>
-

@@ -14,7 +14,7 @@ class TransmittalsController < ApplicationController
         @transmittals = @transmittals.where(transmittal_type: :mis)
       end
     elsif current_user.is_und?
-      @transmittals = @transmittals.where(transmittal_type: :und)
+      @transmittals = @transmittals.where(transmittal_type: :und, user: current_user)
     else
       @transmittals = Transmittal.all
     end
