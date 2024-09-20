@@ -29,6 +29,7 @@ class BatchRemarksController < ApplicationController
     @batch_status = params[:batch_status]
     @rem_status = remark_status(@batch_status)
     @process_coverage = ProcessCoverage.find(params[:pro_cov])
+    @page_num = params[:current_page]
 
     # @batch_type = params[:batch_type].nil? ? "Batch" : params[:batch_type]
   end
@@ -73,6 +74,8 @@ class BatchRemarksController < ApplicationController
 
     @rem_status = remark_status(@batch_status)
 
+    @page = params[:batch_remark][:page_num]
+
     @process_coverage = ProcessCoverage.find_by(id: params[:batch_remark][:process_coverage])&.id
     @pc = ProcessCoverage.find(params[:batch_remark][:process_coverage])
         
@@ -82,7 +85,6 @@ class BatchRemarksController < ApplicationController
 
       respond_to do |format|
         if @batch_remark.save
-          binding.pry
 
           # redirect_to @batch_remark, notice: "Batch remark was successfully created."
           if params[:batch_remark][:batch_status] == "Pending" || @batch_remark.mis_correction?
