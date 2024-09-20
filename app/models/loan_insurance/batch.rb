@@ -250,6 +250,10 @@ class LoanInsurance::Batch < Batch
     self.batch_remarks.where(status: 2).count
   end
 
+  def underpayment_amount
+    system_premium - premium
+  end
+
   def self.get_ri_batches(ri_period)
     where(effectivity_date: ri_period, loan_amount: 350000.., insurance_status: :approved)
     # where(effectivity_date: ri_period, loan_amount: 350000.., insurance_status: :approved)

@@ -375,38 +375,44 @@ class ProcessCoveragesController < ApplicationController
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
 
-    respond_to do |format|
-      if ids.nil?
-        format.html { redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!" }
-        # redirect_back fallback_location: @pro_cov, alert: "Please select batch(es) to update!"
-      else
+    
+    if ids.nil?
+      # format.html { redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!" }
+      redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
+      # redirect_back fallback_location: @pro_cov, alert: "Please select batch(es) to update!"
+    else
 
-        if params[:approve]
-          case @pro_cov.get_batch_class_name
-          when "LoanInsurance::Batch"
-            LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :approved)
-          else
-            Batch.where(id: ids).update_all(insurance_status: :approved)
-          end
-
-          # @pro_cov.increment!(:approved_count, ids.length)
-          # redirect_to process_coverage_path(@pro_cov), notice: "Selected Coverages Approved!"
-          format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" }
-
-        elsif params[:deny]
-          case @pro_cov.get_batch_class_name
-          when "LoanInsurance::Batch"
-            LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :denied)
-          else
-            Batch.where(id: ids).update_all(insurance_status: :denied)
-          end
-
-          # @pro_cov.increment!(:denied_count, ids.length)
-          # redirect_to process_coverage_path(@pro_cov), alert: "Selected Coverages Denied!"
-          format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!" }
+      if params[:approve]
+        case @pro_cov.get_batch_class_name
+        when "LoanInsurance::Batch"
+          LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :approved)
+        else
+          Batch.where(id: ids).update_all(insurance_status: :approved)
         end
 
+        # @pro_cov.increment!(:approved_count, ids.length)
+        # redirect_to process_coverage_path(@pro_cov), notice: "Selected Coverages Approved!"
+        # format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" }
+        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" 
+      elsif params[:deny]
+        case @pro_cov.get_batch_class_name
+        when "LoanInsurance::Batch"
+          LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :denied)
+        else
+          Batch.where(id: ids).update_all(insurance_status: :denied)
+        end
+
+        # @pro_cov.increment!(:denied_count, ids.length)
+        # redirect_to process_coverage_path(@pro_cov), alert: "Selected Coverages Denied!"
+        # format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!" }
+        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!"
       end
+
+    end
+
+    respond_to do |format|
+      format.html
+      format.turbo_stream
     end
 
 
@@ -794,16 +800,21 @@ class ProcessCoveragesController < ApplicationController
 
   def reconsider_batch
 
+    @page = params[:current_page]
+
     @batch = case params[:batch_type]
     when "LoanInsurance::Batch"
       LoanInsurance::Batch.find(params[:batch])
     else
       Batch.find(params[:batch])
-             end
+    end
 
     respond_to do |format|
       if @batch.update_attribute(:insurance_status, 3)
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch updated to For Review!" }
+      flash.now[:success] = "Batch updated to For Review!"
+      format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page) }
+      format.turbo_stream { render turbo_stream: turbo_stream.replace("flash-messages", partial: "layouts/notificaion") }
+      # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch updated to For Review!" }
       end
     end
   end
