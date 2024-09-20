@@ -12,7 +12,7 @@
   <% if can? :create, Member %>
     <div class="d-flex gap-1 mb-3">
       <!-- Necessary for both Coop and MIS batch enrollment please don't remove  -->
-      <div class="mb-1">
+      <div class="mb-1">1
         <% if mis_user?(current_user) %>
           <%= render 'coop_members/member_import_btn' %>
         <% elsif current_user.userable_type == "CoopUser" %>
