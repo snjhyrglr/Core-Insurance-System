@@ -68,7 +68,9 @@
               <td class="text-center"><%= group_remit.agreement.cooperative %></td>
               <td class="text-center"><%= group_remit.count_batches %></td>
               <td class="text-center"><%= group_remit.agreement.plan.acronym %></td>
-              <td class="text-center"></td>
+              <td class="text-center">
+                <%= link_to 'view', group_remit.decorate.link_to_show(c_id: group_remit.agreement.cooperative), class: small_btn('outline-primary') %>
+              </td>
             </tr>
           <% end %>
         <% end %>

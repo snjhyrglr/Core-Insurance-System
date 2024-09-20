@@ -49,7 +49,7 @@ class GeoRegionsController < ApplicationController
 
   def selected
     @target = params[:target]
-    @provinces = GeoProvince.where(geo_region_id: params[:id])
+    @provinces = GeoProvince.where(geo_region_id: params[:id]).order(:name)
     respond_to do |format|
       format.turbo_stream
     end

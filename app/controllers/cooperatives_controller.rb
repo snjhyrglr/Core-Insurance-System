@@ -55,11 +55,11 @@ class CooperativesController < ApplicationController
 
   # POST /cooperatives or /cooperatives.json
   def create
-    @cooperative = Cooperative.new(cooperative_params)
+    @coop = Cooperative.new(cooperative_params)
 
     respond_to do |format|
-      if @cooperative.save
-        format.html { redirect_to cooperative_url(@cooperative), notice: "Cooperative added" }
+      if @coop.save
+        format.html { redirect_to cooperative_url(@coop), notice: "Cooperative added" }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
@@ -70,9 +70,9 @@ class CooperativesController < ApplicationController
   # PATCH/PUT /cooperatives/1 or /cooperatives/1.json
   def update
     # @cooperative = Cooperative.find(params[:id])
-
+    @coop = Cooperative.find(params[:id])
     respond_to do |format|
-      if @cooperative.update(cooperative_params)
+      if @coop.update(cooperative_params)
         format.html { redirect_to request.referer, notice: "Cooperative was successfully updated." }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -83,7 +83,8 @@ class CooperativesController < ApplicationController
 
   # DELETE /cooperatives/1 or /cooperatives/1.json
   def destroy
-    if @cooperative.destroy!
+    @coop = Cooperative.find(params[:id])
+    if @coop.destroy!
 
       respond_to do |format|
         format.html { redirect_to cooperatives_url, alert: "Cooperative was successfully destroyed." }

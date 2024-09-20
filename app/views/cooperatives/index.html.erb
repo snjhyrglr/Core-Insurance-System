@@ -11,7 +11,7 @@
 <div class="<%= flex_justify_align('between', 'center') %> mb-0">
   <%= search_form_for @q do |f| %>
     <div class="form-group d-flex justify-content-end gap-1">
-      <%= f.text_field :name_cont, class: 'form-control', placeholder: 'Search Cooperative' %>
+      <%= f.text_field :name_or_registration_number_or_old_code_cont, class: 'form-control', placeholder: 'Search Cooperative' %>
       <%= button_tag(type: 'submit', class: small_btn('warning'), style: "width: 40px") do %>
         <i class='bi bi-search'></i>
       <% end %>
@@ -21,16 +21,20 @@
     </div>
   <% end %>
 
-  <%== pagy_bootstrap_nav(@pagy) %>
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1  %>
 
 </div>
 <table class ="table table-striped">
   <table class="table table-striped table-bordered table-hover">
     <thead>
       <tr>
+        <% if current_user.admin? %>
         <th>ID</th>
+        <% end %>
         <th>Details</th>
+        <% if current_user.admin? %>
         <th></th>
+        <% end %>
       </tr>
     </thead>
 
@@ -38,7 +42,10 @@
       <% if @cooperatives.present? %>
         <% @cooperatives.order(:name).each do |cooperative| %>
           <tr>
-            <td><%= cooperative.id %></td>
+            <% if current_user.admin? %>
+              <td><%= cooperative.id %></td>
+              
+            <% end %>
             <td>
               <%= link_to cooperative_path(cooperative, c_id: cooperative.id) do %>
                 <strong><%= cooperative.name %></strong> <small class="text-primary"><%= cooperative.acronym %></small> <br>
@@ -49,16 +56,15 @@
                 <small><i class="bi bi-geo-alt text-primary"></i> <%= cooperative.get_address %> </small> <br>
               <% end %>
 
-              <% if cooperative.registration_number.present? %>
-                <small><i class="bi bi-envelope-at text-primary"></i> <%= cooperative.registration_number %></small>
-              <% else %>
-                <small><i class="bi bi-envelope-at text-primary"></i> No registration number</small>
-              <% end %>
+                <small><i class="bi bi-r-circle"></i> <%= cooperative.registration_number %> | <i class="bi bi-person-circle"></i> Members <%= cooperative.coop_members.count %> | <i class="bi bi-bookmarks-fill"></i> Agreement <%= cooperative.agreements.count %> | Old Code <%= cooperative.old_code %></small>
+          
             </td> 
+            <% if current_user.admin? %>
             <td>
               <%= link_to 'Edit', edit_cooperative_path(cooperative, c_id: cooperative.id), class: "link-secondary", data: { turbo_frame: "remote_modal" } if current_user.admin? %>
               <%#= link_to 'Delete', cooperative, method: :delete, data: { turbo_method: :delete, turbo_confirm: "Do you want to delete?" }, class: "link-danger" if current_user.admin? %>
             </td>
+            <% end %>
           </tr>
         <% end %>
 
