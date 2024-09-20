@@ -49,7 +49,9 @@ class Transmittal < ApplicationRecord
     if current_user.is_mis?
       Treasury::CashierEntry::ORS
     elsif current_user.is_und?
-      ProcessCoverage::PCS
+      # ProcessCoverage::PCS
+      pc_ids = TransmittalOr.where(transmittable_type: "ProcessCoverage").pluck(:transmittable_id)
+      ProcessCoverage.get_analyst_approved_pcs(current_user, pc_ids)
     else
       Treasury::CashierEntry::ORS + ProcessCoverage::PCS
     end

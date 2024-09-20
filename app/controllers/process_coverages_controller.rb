@@ -6,6 +6,14 @@ class ProcessCoveragesController < ApplicationController
   before_action :set_process_coverage,
   only: %i[ show edit update destroy approve_batch deny_batch pending_batch reconsider_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess ]
 
+  def search
+    @title = params[:title]
+    @process_coverages = ProcessCoverage.where(id: params[:pc_ids])
+
+
+    @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
+  end
+
   # GET /process_coverages
   def index
     @arel_pcs = ProcessCoverage.arel_table
@@ -344,8 +352,21 @@ class ProcessCoveragesController < ApplicationController
                          end
 
     @title = params[:title]
+    @cov_type = params[:cov_type]
+    @date_type = params[:date_type]
+
+    if params[:search].present?
+      @process_coverages = @process_coverages.joins(group_remit: { agreement: [:cooperative, :plan] }).where("group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+    else
+      @process_coverages
+    end
 
     @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
+
+    respond_to do |format|
+      format.html
+      format.turbo_stream
+    end
 
   end
 
@@ -431,6 +452,7 @@ class ProcessCoveragesController < ApplicationController
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
       @cashier_entry = @group_remit.cashier_entry
+      @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
 
@@ -709,7 +731,7 @@ class ProcessCoveragesController < ApplicationController
         if @batch.update_attribute(:insurance_status, 0)
           # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch Approved!" }
           format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
-          format.turbo_stream { render turbo_stream: turbo_stream.update("approved_message", partial: "layouts/notification") }
+          format.turbo_stream
         end
       end
 

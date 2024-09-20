@@ -47,7 +47,7 @@ class GeoMunicipalitiesController < ApplicationController
 
   def selected
     @target = params[:target]
-    @barangays = GeoBarangay.where(geo_municipality_id: params[:id])
+    @barangays = GeoBarangay.where(geo_municipality_id: params[:id]).order(:name)
     respond_to do |format|
       format.turbo_stream
     end

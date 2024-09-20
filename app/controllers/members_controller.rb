@@ -156,6 +156,14 @@ class MembersController < InheritedResources::Base
     end
   end
 
+  def destroy
+    @member.destroy 
+
+    respond_to do |format|
+      redirect_to cooperative_path(@cooperative), notice: "Member was successfully updated."
+    end
+  end
+
   private
 
   def set_member

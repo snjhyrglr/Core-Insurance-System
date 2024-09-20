@@ -305,4 +305,12 @@ module ProcessCoveragesHelper
     end
   end
 
+  def check_payment(val)
+    if val == "under_payment"
+      content_tag(:span, "UNDERPAYMENT", class: "text-danger")
+    elsif val == "over_payment"
+      content_tag(:span, "OVERPAYMENT", class: "text-warning")
+    end
+  end
+
 end

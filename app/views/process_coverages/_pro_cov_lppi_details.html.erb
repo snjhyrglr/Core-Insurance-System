@@ -47,6 +47,21 @@
       <div class="col-2">:</div>
       <div class="col-6"><%= yes_or_no(@group_remit.agreement.transferred) %></div>
     </div>
+    <div class="row">
+      <div class="col-3">EFFECTIVITY</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_effective) %></div>
+    </div>
+    <div class="row">
+      <div class="col-3">EXPIRY</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_expiry) %></div>
+    </div>
+    <div class="row">
+      <div class="col-3">TRANSMITTAL</div>
+      <div class="col-2">:</div>
+      <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
+    </div>
     <% if process_coverage.approved? %>
       <hr>
       <div class="row">

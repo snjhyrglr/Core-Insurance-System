@@ -32,6 +32,9 @@ class Cooperative < ApplicationRecord
   belongs_to :geo_municipality, optional: true
   belongs_to :geo_barangay, optional: true
 
+  CATEGORIES = ["Primary", "Secondary", "Special", "Tertiary"]
+  ASSETSIZES = ["Large", "Medium", "Micro", "Small"]
+  
   def get_claims_per_benefit
     process_claims.includes(claim_benefits: :benefit).where(claim_filed: :true).group(:name).sum(:amount).to_a
   end
