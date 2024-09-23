@@ -22,7 +22,7 @@ class GeoMunicipalitiesController < ApplicationController
   # POST /geo_municipalities
   def create
     @geo_municipality = GeoMunicipality.new(geo_municipality_params)
-
+    # raise "erros"
     if @geo_municipality.save
       redirect_to @geo_municipality, notice: "Geo municipality was successfully created."
     else
@@ -61,6 +61,6 @@ class GeoMunicipalitiesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def geo_municipality_params
-    params.require(:geo_municipality).permit(:geo_region_id, :geo_provice_id)
+    params.require(:geo_municipality).permit(:geo_region_id, :geo_province_id, :name)
   end
 end
