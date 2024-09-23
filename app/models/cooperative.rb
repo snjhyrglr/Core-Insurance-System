@@ -1,5 +1,6 @@
 class Cooperative < ApplicationRecord
   validates :name, presence: true
+  validates :registration_number, uniqueness: true, allow_nil: true
   before_save :upcase_name
 
   has_many :payees, dependent: :destroy
@@ -107,7 +108,7 @@ class Cooperative < ApplicationRecord
   end
 
   def self.ransackable_attributes(auth_object = nil)
-    ['name']
+    ['name', 'registration_number', 'old_code']
   end
 
   def self.ransackable_associations(auth_object = nil)

@@ -19,13 +19,13 @@ class Claims::ProcessClaimsController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.csv do 
+      format.csv do
         start_date = params[:start_date] || Date.today.beginning_of_month
         end_date = params[:end_date] || Date.today.end_of_day
 
         claims = Claims::ProcessClaim.where(date_file: start_date..end_date)
-        send_data claims.to_csv, 
-              filename: "claims_#{start_date}_to_#{end_date}.csv", 
+        send_data claims.to_csv,
+              filename: "claims_#{start_date}_to_#{end_date}.csv",
               content_type: 'text/csv'
         # send_data Claims::ProcessClaim.to_csv, filename: "Claims-#{Date.today}.csv", content_type: 'text/csv'
       end
@@ -163,7 +163,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.status = :pending
     @rel_css = process_claim_params[:relationship].empty? ? "is-invalid" : "is-valid"
     @coop_member = @process_claim.insurable
-    @process_claim.date_file = Date.today 
+    @process_claim.date_file = Date.today
     @process_claim.date_incident = Date.today
 
     respond_to do |format|
@@ -191,17 +191,18 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.status = :pending
     @agreement = Agreement.find(params[:claims_process_claim][:agreement_id])
     @process_claim.agreement_benefit_id = nil if @agreement.plan.acronym == "LPPI"
+
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
-    
+
     # raise "errors"
 
     respond_to do |format|
-      if @process_claim.save!
+      if @process_claim.save
         @process_claim.process_tracks.create(route_id: 17, user: current_user)
         format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Claims was successfully added." }
         format.json { render :show, status: :created, location: @process_claim }
       else
-        format.html { render :new_ca, status: :unprocessable_entity }
+        format.html { render :new_ca, status: :unprocessable_entity, alert: "Please check the form" }
         format.json { render json: @process_claim.errors, status: :unprocessable_entity }
         # format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
@@ -209,7 +210,7 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def update_ca
-   
+
       if @process_claim.update(process_claim_params)
           redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Process claim was successfully updated."
       else
@@ -340,7 +341,7 @@ class Claims::ProcessClaimsController < ApplicationController
     end
 
     #CHECK THE ATTACH DOCUMENTS
-    
+
     if @process_claim.coop_file? || @process_claim.analyst_file? || @process_claim.incomplete_document?
       document_status = @process_claim.attach_document_status
       @status_message = document_status[:status_message]
@@ -368,16 +369,16 @@ class Claims::ProcessClaimsController < ApplicationController
               @process_claim.import_product_benefit if @process_claim.documentation_review?
               @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
               if @process_claim.claim_benefits.empty?
-                @process_claim.get_lppi_benefits 
+                @process_claim.get_lppi_benefits
                 @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
               end
               # raise "errors"
             when 3
               # raise "errors"
               return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Please provide your recommendation." if @process_claim.claim_remarks.empty?
-              unless @process_claim.check_claim_amount 
+              unless @process_claim.check_claim_amount
                 return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Claim Benefits, Coverage, and Distribution must be equal."
-              else 
+              else
                 @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
               end
             when 4

@@ -81,7 +81,7 @@ class MembersController < InheritedResources::Base
     rescue ActiveRecord::StatementInvalid
       return render :new, status: :unprocessable_entity
     end
-    
+
     if @member.persisted?
       coop_member = @cooperative.coop_members.find_or_initialize_by(member_id: @member.id)
       coop_member.new_record? ? persisted = false : persisted = true
@@ -153,6 +153,14 @@ class MembersController < InheritedResources::Base
       else
         format.html { render :new, status: :unprocessable_entity }
       end
+    end
+  end
+
+  def destroy
+    @member.destroy 
+
+    respond_to do |format|
+      redirect_to cooperative_path(@cooperative), notice: "Member was successfully updated."
     end
   end
 

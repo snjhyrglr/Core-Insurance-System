@@ -9,25 +9,10 @@
   </div>
   <div class="card">
     <div class="card-body">
-    <p class="text-primary card-title">MY TRANSMITTALS</p>
-    <h2 class="text-muted"><%= @transmitted.count %></h2>
-
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, transmittals_path(e: true), class: "text-muted" %></small></div>
-  </div>
-  <div class="card">
-    <div class="card-body">
     <p class="text-primary card-title">ORS FOR ENCODING</p>
     <h2 class="text-muted"><%= @not_encoded.count %></h2>
     </div>
     <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, mis_view_ors_path(t: "ne"), class: "text-muted" %></small></div>
-  </div>
-  <div class="card">
-    <div class="card-body">
-    <p class="text-primary card-title">ENCODED ORS</p>
-    <h2 class="text-muted"><%= @encoded.count %></h2>
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, mis_user_ors_path(t: "enc"), class: "text-muted" %></small></div>
   </div>
   <div class="card">
     <div class="card-body">

@@ -155,6 +155,14 @@ class AgreementsController < ApplicationController
 
   def upload_masterlist
     return redirect_to @agreement, alert: "No file uploaded!" if params[:file].nil?
+
+    @agreement.masterlists = params[:file]
+
+    if @agreement.save
+      redirect_to @agreement, notice: "Masterlist uploaded!"
+    else
+      redirect_to @agreement, alert: "Unable to upload masterlist!"
+    end
   end
 
   private

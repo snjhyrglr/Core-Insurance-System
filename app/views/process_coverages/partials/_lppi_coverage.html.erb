@@ -1,0 +1,106 @@
+<div class="row mb-2">
+  <div class="col-md-4">
+    <%= form_with url: process_coverage_path(process_coverage), method: :get do |f| %>
+      <div class="input-group d-flex">
+        <%= f.text_field :search_member, placeholder: 'Search name...', class: "form-control", label: false, aria: { label: "Search", describedby: "button-addon" } %>
+        <%= button_tag type: "submit", class: "btn btn-primary" do %>
+          <%= bootstrap_icon 'search' %>
+        <% end %>
+      </div>
+    <% end %>
+    <br>
+  </div>
+</div>
+<%= turbo_frame_tag "pc_pagination1" do %>
+<div id="batch_update">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Member</th>
+                <th scope="col"></th>
+                <%# <th scope="col">Status</th> %>
+                <th scope="col">Effectivity - Expiry</th>
+                <th scope="col">Terms</th>
+                <%# <th scope="col">Loan</th> %>
+                <th scope="col" class="text-end">Sum Insured</th>
+                <%# <th scope="col">Expiry</th> %>
+                <th scope="col" class="text-end">Due</th>
+                <th scope="col" class="text-end">Paid</th>
+                <% if process_coverage.group_remit.agreement.unusable? %>
+                    <th scope="col" class="text-end">Unuse</th>
+                <% end %>
+                <th scope="col" class="text-end">Coop SF</th>
+                <th scope="col" class="text-end">Net</th>
+                <th scope="col">Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <% @filtered_batches.each do |cov| %>
+                <tr>
+                    <% birth_date = cov.coop_member.member.birth_date %>
+                    
+                    <td>
+                        <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
+                        
+                        <small> <%= to_shortdate(cov.coop_member.member.birth_date) %> Age: <%= cov.age %></small>
+                    </td>
+                    <td><small><%= batch_status(cov.status) %></small></td>
+                    <td>
+                        <small>
+                        <%= to_shortdate(cov.effectivity_date) %> -
+                        <%= to_shortdate(cov.expiry_date)  %>
+                        </small>
+                    </td>
+                    <td>
+                        <%= cov.get_terms %>
+                    </td>
+                    <td class="text-end"> <%= to_curr(cov.loan_amount) %></td>
+                    <td class="text-end"><%= to_curr(cov.system_premium) %></td>
+                    <td class="text-end"><%= to_curr(cov.premium) %> <br>
+                    <small><%= check_payment(cov.payment_category) %></small>
+                    </td>
+                    <% if process_coverage.group_remit.agreement.unusable? %>
+                        <td class="text-end">
+                            <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov.unused_loan_id), class: "btn btn-sm btn-info mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
+                        </td>
+                    <% end %>
+                    <td class="text-end"><%= to_curr(cov.coop_sf_amount) %></td>
+                    <td class="text-end"><%= to_curr(cov.premium - cov.coop_sf_amount) %></td>
+                    <td>
+                        <% unless process_coverage.approved? %>
+                            <div class="dropdown">
+                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <%= cov.insurance_status.humanize %>
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                    <%= link_to 'Approve',approve_batch_process_coverage_path(batch: cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true } %>
+                                    <%= link_to 'Pending',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true } %>
+                                    <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "deny", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true } %>
+                                    <%= link_to 'For Review',reconsider_batch_process_coverage_path(batch: cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", title: "Revert", method: :get, class: "dropdown-item"  %>
+                                </ul>
+                            </div>
+                        <% else %>
+                            <small><%= cov.insurance_status.humanize %></small>
+                        <%end %>
+                    </td>
+                    <td>
+                    <% if cov.batch_remarks.count == 0 %>
+                      <%= content_tag :small do %>
+                        <% if cov.insurance_status == "approved" %>
+                         <i class="bi bi-chat-left"></i>
+                        <% else %>
+                          <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+                        <% end %>
+                      <% end %>
+                    <% else %>
+                      <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
+                      <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, batch: batch), data: { turbo_frame: "reg_form_modal" } %>
+                    <% end %>
+                  </td>
+                </tr>
+            <% end %>
+        </tbody>
+    </table>
+</div>
+<% end %>
