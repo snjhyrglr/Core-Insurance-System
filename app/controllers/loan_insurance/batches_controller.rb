@@ -356,19 +356,17 @@ class LoanInsurance::BatchesController < ApplicationController
       end
     end
 
-    respond_to do |format|
-      
-      # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
-      if approved_count == for_approved_count
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!" }
-      elsif approved_count < for_approved_count && approved_count > 0
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "#{approved_count} batch(es) have been approved!" }
-      else
-        format.html { redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!" }
-      end
-
-      format.turbo_stream
+   
+    
+    # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
+    if approved_count == for_approved_count
+      redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
+    elsif approved_count < for_approved_count && approved_count > 0
+      redirect_to process_coverage_path(@process_coverage), notice: "#{approved_count} batch(es) have been approved!"
+    else
+      redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
     end
+
 
   end
 

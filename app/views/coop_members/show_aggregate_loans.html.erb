@@ -18,11 +18,11 @@
         <tbody>
           <% @batches.each do |batch| %>
             <tr>
-              <td><%= batch.loan_amount %></td>
-              <td><%= batch.effectivity_date %></td>
-              <td><%= batch.expiry_date %></td>
+              <td><%= to_currency(batch.loan_amount) %></td>
+              <td><%= month_day_year(batch.effectivity_date) %></td>
+              <td><%= month_day_year(batch.expiry_date) %></td>
               <td><%= batch.terms %></td>
-              <td><%= batch.premium %></td>
+              <td><%= to_currency(batch.premium) %></td>
             </tr>
           <% end %>
         </tbody>

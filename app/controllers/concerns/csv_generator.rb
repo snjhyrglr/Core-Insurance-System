@@ -160,8 +160,8 @@ module CsvGenerator
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
 
         gross = record.premium
-        unuse = record.unused
-        coop_sf = record.coop_sf_amount
+        unuse = record.unused.present? ? record.unused : 0
+        coop_sf = record.coop_sf_amount.present? ? record.coop_sf_amount : 0
         net = gross - (unuse + coop_sf)
 
         total_net += net

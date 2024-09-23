@@ -280,7 +280,7 @@ class ProcessCoverage < ApplicationRecord
     #   where(team: user.team, status: ["for_head_approval", "for_vp_approval"])
     when "selected"
       if encoded_by == "mis"
-        includes(:group_remit).where(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
+        includes(:group_remit).where(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending"])
       else
         includes(:group_remit).where.not(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
       end
