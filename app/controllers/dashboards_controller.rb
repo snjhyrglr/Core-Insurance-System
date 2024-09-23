@@ -10,7 +10,7 @@ class DashboardsController < ApplicationController
       
       @process_coverages = ProcessCoverage.where(process_date: nil)
     if start_date.present? && end_date.present?
-      @process_claims = Claims::ProcessClaim.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
