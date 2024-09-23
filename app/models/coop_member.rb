@@ -72,7 +72,7 @@ class CoopMember < ApplicationRecord
   end
 
   def check_5m_coverages
-    aggregate_loan.sum(:loan_amount) >= 550000 ? true : false
+    aggregate_loan.sum(:loan_amount) >= 100000 ? true : false
   end
 
   def aggregate_loan

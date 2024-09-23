@@ -157,6 +157,7 @@ gem 'numbers_and_words'
 gem 'spreadsheet'
 
 #gem for datatable
+gem 'jquery-datatables'
 gem 'ajax-datatables-rails'
 gem 'cancancan' # for authorization
 gem 'paper_trail' # for versioning and audit trail

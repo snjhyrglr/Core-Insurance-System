@@ -30,7 +30,8 @@ class EmployeesController < ApplicationController
   # POST /employees or /employees.json
   def create
     @form = :employee
-    @employee = Employee.new(employee_params)
+    # @employee = Employee.new(employee_params)
+    @employee = Employee.find_or_initialize_by(last_name: params[:employee][:last_name], first_name: params[:employee][:first_name])
 
     # initialize other forms
     # new agent

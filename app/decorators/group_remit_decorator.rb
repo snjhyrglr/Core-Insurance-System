@@ -81,12 +81,12 @@ class GroupRemitDecorator < Draper::Decorator
   end
 
 
-  def link_to_show
+  def link_to_show(params = {})
     case object.class.name
     when "LoanInsurance::GroupRemit"
-      loan_insurance_group_remit_path(object)
+      loan_insurance_group_remit_path(object, params)
     else
-      group_remit_path(object)
+      group_remit_path(object, params)
     end
   end
 

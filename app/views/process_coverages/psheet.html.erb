@@ -38,7 +38,7 @@
               <p class="text-uppercase">OR NO:</p>
             </div>
             <div class="col-6">
-              <p><b><%= @process_coverage.group_remit&.or_number %></b></p>
+              <p><b><%= @process_coverage.get_or_number %></b></p>
             </div>
           </div> <br>
           <div class="row">
@@ -46,7 +46,7 @@
               <p class="text-uppercase">OR Date:</p>
             </div>
             <div class="col-6">
-              <p><b><%= @process_coverage.group_remit.payments&.last&.entries&.last&.or_date %></b></p>
+              <p><b><%= @process_coverage.get_or_date %></b></p>
             </div>
           </div>
         </div>
@@ -236,30 +236,32 @@
 
     <!-- APPROVAL PART -->
     <div class="underwriting">
-      <% unless @process_coverage.who_processed.nil? %>
-        <div class="row mb-5">
-          <div class="col-6 ps-5">
-            <div>
-              <span class="text-uppercase">Processed by:</span>
-            </div>
-            <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.who_processed.signed_fullname %></span>
-            <div>
-            <span class="text-uppercase"><%= @process_coverage.who_processed.designation %></span>
-            </div>
-          </div>
-        </div>
-      <% end %>
+      <%# unless @process_coverage.who_processed.nil? %>
       <div class="row mb-5">
         <div class="col-6 ps-5">
           <div>
-            <span class="text-uppercase">Approved by:</span>
+            <span class="text-uppercase">Processed by:</span>
           </div>
-          <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.who_approved.signed_fullname %></span>
+          <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.processor.signed_fullname %></span>
           <div>
-          <span class="text-uppercase"><%= @process_coverage.who_approved.designation %></span>
+          <span class="text-uppercase"><%= @process_coverage.processor.designation %></span>
           </div>
         </div>
-      </div>  
+      </div>
+      <%# end %>
+      <% if @process_coverage.who_approved.present? %>
+        <div class="row mb-5">
+          <div class="col-6 ps-5">
+            <div>
+              <span class="text-uppercase">Approved by:</span>
+            </div>
+            <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.who_approved.signed_fullname %></span>
+            <div>
+            <span class="text-uppercase"><%= @process_coverage.who_approved.designation %></span>
+            </div>
+          </div>
+        </div>  
+      <% end %>
     </div>
 
   </div>

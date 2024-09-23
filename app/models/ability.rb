@@ -60,6 +60,10 @@ class Ability
       can :manage, Member
     end
 
+    if user.is_und?
+      can :read, Agreement
+    end
+
     # if user.is_actuarial? 
 
     # end
