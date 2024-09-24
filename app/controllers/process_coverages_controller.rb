@@ -90,7 +90,7 @@ class ProcessCoveragesController < ApplicationController
       @self_for_approvals_pcs = @self_process_coverages.where(status: [:for_head_approval, :for_vp_approval])
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
 
-      @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process, :for_head_approval, :for_vp_approval])
+      @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
@@ -434,10 +434,13 @@ class ProcessCoveragesController < ApplicationController
         when "overage" then @batches_o.where(age: 66..)
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
         when "substandard" then @batches_o.where(substandard: true)
+        when "for_nml" then @batches_o.where(id: @process_coverage.group_remit.get_for_nmls)
+        when "over" then @batches_o.where(payment_category: :over_payment)
+        when "under" then @batches_o.where(payment_category: :under_payment)
           # when "health_decs" then @batches_o.joins(:batch_health_decs)
         when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
                      # when "health_decs" then @batches_o.joins(:batch_health_dec).where.not(batch_health_decs: { health_dec_question_id: nil })
-                   end
+        end
       else
         @batches = @batches_o
       end

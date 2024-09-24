@@ -1,27 +1,3 @@
-<div class="card-group mb-2">
-  <div class="card bg-secondary text-light">
-    <div class="card-header">For Review/Pending</div>
-    <div class="card-body">
-      Count: <%= @group_remit.batches.where(insurance_status: [:for_review, :pending]).count %> <br>
-      Premium: <%= to_currency(@group_remit.batches.where(insurance_status: [:for_review, :pending]).sum(:premium)) %>
-    </div>
-  </div>
-  <div class="card bg-success text-light">
-    <div class="card-header">Approved</div>
-    <div class="card-body">
-      Count: <%= @group_remit.batches.where(insurance_status: :approved).count %> <br>
-      Premium: <%= to_currency(@group_remit.batches.where(insurance_status: :approved).sum(:premium)) %>
-    </div>
-  </div>
-  <div class="card bg-danger text-light">
-    <div class="card-header">Denied</div>
-    <div class="card-body">
-      Count: <%= @group_remit.batches.where(insurance_status: :denied).count %> <br>
-      Premium: <%= to_currency(@group_remit.batches.where(insurance_status: :denied).sum(:premium)) %>
-    </div>
-  </div>
-</div>
-
 <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head?) %>
   <div class="card">
     <div class="card-body">

@@ -10,20 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.date "date_voucher"
-    t.string "voucher"
-    t.string "payable_type", null: false
-    t.bigint "payable_id", null: false
-    t.decimal "amount", precision: 15, scale: 2
-    t.text "particulars"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["payable_type", "payable_id"], name: "index_accounting_check_vouchers_on_payable"
-  end
-
-  create_table "accounting_journal_entries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2024_09_24_024621) do
+  create_table "accounting_journal_entries", charset: "utf8mb4", force: :cascade do |t|
     t.string "journable_type", null: false
     t.bigint "journable_id", null: false
     t.bigint "journal_id", null: false
@@ -826,6 +814,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
     t.string "old_code"
     t.string "category"
     t.string "asset_size"
+    t.string "contact_person"
+    t.string "designation"
     t.index ["coop_type_id"], name: "index_cooperatives_on_coop_type_id"
     t.index ["geo_barangay_id"], name: "index_cooperatives_on_geo_barangay_id"
     t.index ["geo_municipality_id"], name: "index_cooperatives_on_geo_municipality_id"
@@ -865,7 +855,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
     t.index ["plan_id"], name: "index_denied_agreements_on_plan_id"
   end
 
-  create_table "denied_dependents", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "denied_dependents", charset: "utf8mb4", force: :cascade do |t|
     t.string "name"
     t.string "age"
     t.string "reason"
@@ -1072,6 +1062,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_18_032002) do
     t.integer "refund_status", default: 0
     t.integer "mis_user"
     t.bigint "coop_branch_id"
+    t.date "or_date"
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"

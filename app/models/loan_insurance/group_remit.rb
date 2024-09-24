@@ -121,4 +121,45 @@ batch_status: "terminated")
       end
     end
   end
+
+  def total_loan_amount(type)
+    case type
+    when "all"
+      batches.sum(:loan_amount)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:loan_amount)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:loan_amount)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:loan_amount)
+    when "over"
+      batches.where(payment_category: :pending).sum(:loan_amount)
+    when "under"
+      batches.where(payment_category: :under).sum(:loan_amount)
+    end
+  end
+
+  def total_premium_paid(type)
+    case type
+    when "all"
+      batches.sum(:premium)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:premium)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:premium)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:premium)
+    when "over"
+      batches.where(payment_category: :pending).sum(:premium)
+    when "under"
+      batches.where(payment_category: :under).sum(:premium)
+    end
+  end
+
+  def get_for_nmls
+    batches.joins(:coop_member).select do |batch|
+      batch.coop_member.check_5m_coverages
+    end.map(&:id)
+  end
+
 end

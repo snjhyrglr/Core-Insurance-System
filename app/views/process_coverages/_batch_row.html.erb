@@ -23,26 +23,26 @@
   <td>
     <% if process_coverage.group_remit.mis_entry? %>
       <div class="row">
-        <%= process_premiums("Encoded Premium", batch.premium)%>
+        <%= process_premiums("Gross Premium Paid", batch.premium)%>
       </div>
       <div class="row">
-        <%= process_premiums("System Premium", batch.system_premium)%>
+        <%= process_premiums("Gross Premium Due", batch.system_premium)%>
       </div>
     <% else %>
       <div class="row">
-        <%= process_premiums("Premium", batch.premium)%>
+        <%= process_premiums("Gross Premium Paid", batch.premium)%>
       </div>
     <% end %>
     <% if plan.acronym == "LPPI" %>
       <div class="row">
-        <%= process_premiums("Unused Prem", batch.unused) %>
+        <%= process_premiums("Unused Premium", batch.unused) %>
       </div>
     <% end %>
     <div class="row">
       <%= process_premiums("Coop's SF", batch.coop_sf_amount) %>
     </div>
     <div class="row">
-      <%= process_premiums("Net Prem", (batch.premium - batch.coop_sf_amount)) %>
+      <%= process_premiums("Net Premium", (batch.premium - batch.coop_sf_amount)) %>
     </div>
   </td>
   <td id="<%= "batch_#{batch.id}"%>" >
@@ -126,12 +126,6 @@
         <% end %>
       </div>
 
-      <% if batch.coop_member.check_5m_coverages %>
-        <%= link_to show_aggregate_loans_coop_member_path(batch.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
-          <%= bootstrap_icon "eye" %>
-        <% end %>
-      <% end %>
-
       <% if batch.for_md? %>
         <%= link_to cancel_md_loan_insurance_batch_path(batch), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "btn btn-sm btn-warning mb-2" do %>
           <%= bootstrap_icon "x-lg" %>
@@ -149,9 +143,14 @@
           <% end %>
         <% end %>
       <% end %>
-      
-
     <% end %>
+    
+    <% if batch.coop_member.check_5m_coverages %>
+      <%= link_to show_aggregate_loans_coop_member_path(batch.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+        <%= bootstrap_icon "eye" %>
+      <% end %>
+    <% end %>
+
     <% if batch.batch_health_decs.present?  || batch.coop_member.batch_health_decs.present? %>
       <%= link_to health_dec_group_remit_batch_path(group_remit, batch, for_und: true, batch_type: batch.class.name), class: "btn btn-sm btn-warning mb-1", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
         <%= bootstrap_icon "file-earmark-medical" %>

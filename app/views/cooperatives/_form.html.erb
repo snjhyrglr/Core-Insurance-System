@@ -17,12 +17,16 @@
       </div>
       <div class="row">
         <%= f.input :street %>
-        <%= f.input :registration_number, wrapper_html: { class: "col col-md-4" } %>
-        <%= f.association :coop_type, label: "Type of Cooperative", wrapper_html: { class: "col col-md-4" } %>
-        <%= f.input :email, wrapper_html: { class: "col col-md-4"} %>
-        <%= f.input :category, collection: Cooperative::CATEGORIES, prompt: "Choose a category", wrapper_html: { class: "col col-md-4"} %>
-        <%= f.input :asset_size, collection: Cooperative::ASSETSIZES, prompt: "Choose a Size", wrapper_html: { class: "col col-md-4"} %>
-        <%= f.input :old_code, wrapper_html: { class: "col col-md-4"} %>
+        <%= f.input :registration_number, wrapper_html: { class: "col-md-4" } %>
+        <%= f.association :coop_type, label: "Type of Cooperative", wrapper_html: { class: "col-md-4" } %>
+        <%= f.input :email, wrapper_html: { class: "col-md-4"} %>
+        <%= f.input :category, collection: Cooperative::CATEGORIES, prompt: "Choose a category", wrapper_html: { class: "col-md-4"} %>
+        <%= f.input :asset_size, collection: Cooperative::ASSETSIZES, prompt: "Choose a Size", wrapper_html: { class: "col-md-4"} %>
+        <%= f.input :old_code, wrapper_html: { class: "col-md-4"} %>
+      </div>
+      <div class="row">
+        <%= f.input :contact_person, wrapper_html: { class: "col-md-6" } %>
+        <%= f.input :designation, wrapper_html: { class: "col-md-6" } %>
       </div>
     </div>
     <br>

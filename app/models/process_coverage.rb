@@ -173,10 +173,18 @@ class ProcessCoverage < ApplicationRecord
 
   def count_batches(status)
     case status
+    when "all"
+      self.group_remit.batches.count
     when "approved"
       self.group_remit.batches.where(insurance_status: :approved).count
     when "denied"
       self.group_remit.batches.where(insurance_status: :denied).count
+    when "pending"
+      self.group_remit.batches.where(insurance_status: :pending).count
+    when "over"
+      self.group_remit.batches.where(payment_category: :over_payment).count
+    when "under"
+      self.group_remit.batches.where(insurance_status: :under_payment).count
     end
   end
 
@@ -280,7 +288,7 @@ class ProcessCoverage < ApplicationRecord
     #   where(team: user.team, status: ["for_head_approval", "for_vp_approval"])
     when "selected"
       if encoded_by == "mis"
-        includes(:group_remit).where(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
+        includes(:group_remit).where(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending"])
       else
         includes(:group_remit).where.not(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
       end
