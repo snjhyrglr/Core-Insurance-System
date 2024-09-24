@@ -1,4 +1,3 @@
-
 <ul class="nav nav-tabs" id="myTab" role="tablist">
   <li class="nav-item" role="presentation">
     <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Processing Sheet</button>
@@ -47,11 +46,6 @@
           <div class="col-3">STATUS</div>
           <div class="col-2">:</div>
           <div class="col-6"><%= process_status(@process_coverage.status) %></div>
-        </div>
-        <div class="row">
-          <div class="col-3">TOTAL COUNT</div>
-          <div class="col-2">:</div>
-          <div class="col-6"><%= @group_remit.batches.count %></div>
         </div>
         <div class="row">
           <div class="col-3">TRANSFERRED BUSINESS?</div>

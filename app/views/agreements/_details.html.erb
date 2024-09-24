@@ -14,11 +14,7 @@
       <div class="w-100 mb-2"></div>
       <div class="col-3">Cooperative Officers</div>
       <div class="col-9">
-        <%# @proposal.officers.each_with_index do |officer, index| %>
-          <%#= content_tag :p, officer.full_name, class: "fw-bold w-75 mb-0" %>
-          <%#= content_tag :p,  officer.designation, class: "w-75 mb-0" %>
-          <%#= content_tag :div, "", class: "w-100 mb-2" %>
-          <%# end %>
+        <%= content_tag :p, moa.cooperative&.contact_person&.upcase %>
       </div>
       <div class="w-100 mb-2"></div>
       <div class="col-3">Marketing Agent</div>

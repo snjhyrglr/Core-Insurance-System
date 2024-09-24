@@ -15,8 +15,6 @@
       <%= transmittal.transmittal_type %>
     </p>
 
-    <h5>PDF</h5>
-    <%= link_to "Generate PDF", pdf_generator_generate_pdf_path(transmittal: transmittal.id, format: :pdf), class: "btn btn-sm btn-primary" %>
   </div>
 
   <table class="<%= table_sm_hoverable %>">
@@ -24,6 +22,7 @@
       <th>OR Number</th>
       <th>OR Date</th>
       <th>Cooperative</th>
+      <th>Plan</th>
       <th>Members Count</th>
       <% unless transmittal.und? %>
         <th></th>
@@ -61,6 +60,7 @@
             </td>
             <td><%= val.transmittable.get_or_date %></td>
             <td><%= val.transmittable.group_remit.cooperative %></td>
+            <td><%= val.transmittable.group_remit.agreement.plan %></td>
             <td><%= val.transmittable.group_remit.batches.count %></td>
           </tr>
         <% end %>

@@ -176,7 +176,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   private
   # create a secure params
   def group_remit_params
-    params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt)
+    params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt, :or_date)
   end
 
   def set_agreement
