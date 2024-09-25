@@ -32,28 +32,30 @@ class ClaimsPdf < Prawn::Document
 
   def insured_information
     bounding_box([0, cursor], width: 300, height: 250) do
-      #  transparent(0.5) { stroke_bounds }
       gap = 20
       y_position = cursor
       text "I. Insured Information", size: 10, style: :bold
       move_down 10
       indent(10) do
-        bounding_box([0, y_position - gap], width: 200, height: 150) do
+        bounding_box([0, y_position - gap], width: 200, height: 20) do
           text "Insured:", size: 9
         end
-        bounding_box([100, y_position - gap], width: 190, height: 20) do
+        bounding_box([100, y_position - gap], width: 190, height: 30) do
+          # transparent(0.5) { stroke_bounds }
           text @pc.insurable.get_fullname, size: 9, style: :bold
           text "Birthdate: #{to_shortdate(@pc.insurable.birthdate)} Age: #{@pc.age}", size: 9
           # transparent(0.5) { stroke_bounds }
         end
-        y_position -= 25
-        bounding_box([0, y_position - gap], width: 200, height: 150) do
+        # y_position -= 20
+        move_down 10
+        y_position = cursor
+        bounding_box([0, y_position], width: 200, height: 20) do
           text "Cooperative:", size: 9
         end
-        bounding_box([100, y_position - gap], width: 190, height: 70) do
+        bounding_box([100, y_position], width: 190, height: 70) do
           text @pc.cooperative.name, size: 9, style: :bold
-          text @pc.cooperative.get_fulladdress.titleize, size: 9
-          text @pc.cooperative.geo_region.name, size: 9
+          text @pc.cooperative.get_address.titleize, size: 9
+          # text @pc.cooperative.geo_region.name, size: 9
           # transparent(0.5) { stroke_bounds }
         end
       end

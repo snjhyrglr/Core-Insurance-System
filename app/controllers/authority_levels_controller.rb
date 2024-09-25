@@ -26,7 +26,7 @@ class AuthorityLevelsController < ApplicationController
     @authority_level = AuthorityLevel.new(authority_level_params)
 
     if @authority_level.save
-      redirect_to new_user_level_path,  notice: "Authority level was successfully created."
+      redirect_to authority_levels_path,  notice: "Authority level was successfully created."
       # redirect_to @authority_level, notice: "Authority level was successfully created."
     else
       render :new, status: :unprocessable_entity
@@ -37,7 +37,7 @@ class AuthorityLevelsController < ApplicationController
   def update
     if @authority_level.update(authority_level_params)
       # redirect_to @authority_level, notice: "Authority level was successfully updated."
-      redirect_to new_user_level_path, notice: "Authority level was successfully updated."
+      redirect_to authority_levels_path, notice: "Authority level was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -46,7 +46,7 @@ class AuthorityLevelsController < ApplicationController
   # DELETE /authority_levels/1
   def destroy
     @authority_level.destroy
-    edirect_to new_user_level_path, notice: "Authority level was successfully destroyed."
+    edirect_to authority_levels_path, notice: "Authority level was successfully destroyed."
   end
 
   private
