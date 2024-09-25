@@ -1,7 +1,7 @@
 class AgreementsController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
-  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist]
+  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab ]
 
   # GET /agreements
   def index
@@ -60,6 +60,17 @@ class AgreementsController < ApplicationController
     else
       redirect_to @agreement, alert: "No O.Rs to be updated!"
     end
+  end
+
+  def add_units
+  end
+
+  def create_ab
+    binding.pry
+
+    # @agreement.add_units(params[:])
+
+
   end
 
   # GET /agreements/new
