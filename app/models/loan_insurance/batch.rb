@@ -442,6 +442,10 @@ class LoanInsurance::Batch < Batch
     end
   end
 
+  def get_under_over_payment
+    system_premium - premium
+  end
+
   private
 
   def skip_validation

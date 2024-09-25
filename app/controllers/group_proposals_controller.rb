@@ -79,6 +79,8 @@ class GroupProposalsController < ApplicationController
         @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'))
   
         if @group_proposal.save
+          UnitAvail.create!(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan, plan_unit: @group_proposal.plan_unit)
+
           format.html { redirect_to @group_proposal, notice: "Group proposal was successfully created" }
         
           # @agreement = Agreement.find_or_initialize_by(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan)

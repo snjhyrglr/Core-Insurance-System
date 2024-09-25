@@ -99,7 +99,10 @@
                   <td class="text-end"> <%= to_curr(cov.loan_amount) %></td>
                   <td class="text-end"><%= to_curr(cov.system_premium) %></td>
                   <td class="text-end"><%= to_curr(cov.premium) %> <br>
-                  <small><%= check_payment(cov.payment_category) %></small>
+                  <% if cov.under_payment? || cov.over_payment? %>
+                    <small><%= check_payment(cov.payment_category) %></small><br>
+                    <small>(<%= cov.get_under_over_payment %>)</small>
+                  <% end %>
                   </td>
                   <% if process_coverage.group_remit.agreement.unusable? %>
                     <td class="text-end">

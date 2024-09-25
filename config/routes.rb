@@ -165,6 +165,8 @@ Rails.application.routes.draw do
     post :import_agreements, on: :collection
     post :import_rates, on: :member
     post :upload_masterlist, on: :member
+    get :add_units, on: :member
+    post :create_ab, on: :member
   end
 
   # resources :agreement_benefits
