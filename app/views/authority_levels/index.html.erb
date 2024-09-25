@@ -2,7 +2,7 @@
 
 
 <div class="text-end mb-3">
-  <%= link_to new_authority_level_path, class: 'btn btn-primary' do %>
+  <%= link_to new_authority_level_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } do %>
     New Authority Level
   <% end %>
 </div>
@@ -30,7 +30,7 @@
     
           <td>
             <%= link_to 'View', authority_level, class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_authority_level_path(authority_level), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_authority_level_path(authority_level), class: 'btn btn-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
             <%= link_to "Delete", authority_level, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
           </td>
 
