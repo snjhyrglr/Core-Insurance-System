@@ -1,6 +1,6 @@
 class Cooperative < ApplicationRecord
   validates :name, presence: true
-  validates :registration_number, uniqueness: true, allow_nil: true
+  validates :registration_number, uniqueness: true, allow_nil: true, allow_blank: true
   before_save :upcase_name
 
   has_many :payees, dependent: :destroy
