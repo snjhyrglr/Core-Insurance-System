@@ -469,7 +469,11 @@ class GroupRemit < ApplicationRecord
   def sum_approved_batches_net_prem
     case agreement.plan.acronym
     when "LPPI"
-      sum_approved_batches_premium - (sum_approved_batches_unused + sum_approved_batches_sf)
+      if agreement.unusable?
+        sum_approved_batches_premium - (sum_approved_batches_unused + sum_approved_batches_sf)
+      else
+        sum_approved_batches_premium - sum_approved_batches_sf
+      end
     else
       sum_approved_batches_premium - sum_approved_batches_sf
     end

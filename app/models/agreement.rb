@@ -5,7 +5,7 @@ class Agreement < ApplicationRecord
   # validates_presence_of :cooperative_id, :plan_id, :agent_id, :moa_no, :contestability, :nel, :nml, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation
   validates_presence_of :cooperative_id, :plan_id#, :agent_id, :comm_type
 
-  attr_accessor :team_id
+  attr_accessor :team_id, :unit
 
   scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
   scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
@@ -85,5 +85,42 @@ class Agreement < ApplicationRecord
 
   def self.get_team_agreements(current_user)
     includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
+  end
+
+  def add_units(plan_unit)
+    plan_unit = PlanUnit.find_by(id: plan_unit)
+    
+    if plan_unit.plan.acronym == "SIP"
+      abs = SipAb.all
+      abs.each do |ab|
+        agreement_benefit = agreement.agreement_benefits.build(
+          name: ab.name,
+          min_age: ab.min_age,
+          max_age: ab.max_age,
+          insured_type: ab.insured_type,
+          exit_age: ab.exit_age,
+          with_dependent: ab.principal? ? true : false
+        )
+        # ab.sip_pbs.where(plan_unit_id: self.plan_unit_id).each do |pb|
+        self.plan_unit.unit_benefits.each do |pb|
+          prod_benefit = agreement_benefit.product_benefits.build(
+            coverage_amount: pb.coverage_amount,
+            premium: pb.benefit_id == 1 ? self.plan_unit.total_prem : 0,
+            benefit: pb.benefit
+          )
+
+        end
+      end
+    elsif plan_unit.plan.acronym == "GBLISS"
+      agreement_benefits = self.agreement_benefits.build(
+        name: "Principal",
+        plan: self.plan,
+        min_age: entry_age_from,
+        max_age: entry_age_to,
+        insured_type: 1,
+        exit_age: exit_age
+      )
+    end
+
   end
 end
