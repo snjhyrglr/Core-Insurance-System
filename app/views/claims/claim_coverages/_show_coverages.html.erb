@@ -25,6 +25,7 @@
       <th class="text-end text-primary">Amount Benefit</th>
       <th class="text-primary">Status</th>
       <th class="text-primary">Duration</th>
+      <th class="text-primary">Code</th>
       <th class="text-primary"></th>
     </tr>
   </thead>
@@ -55,6 +56,7 @@
             <span class="badge <%= badge_bg %>"><%= cc.status %></span>
           </td>
           <td><small><%= cc.get_duration %></small></td>
+          <td><small><%= cc.ifrs_code %></small></td>
           <% if can? :manage, cc %>
             <td class="text-end">
               <%#= link_to 'View', benefit_claim, class: 'btn' %>

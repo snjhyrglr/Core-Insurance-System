@@ -135,13 +135,15 @@ class LoanInsurance::Batch < Batch
     end
 
     # if effectivity_date < Date.today
-    if effectivity_date < group_remit.or_date
-      if ((group_remit.or_date - effectivity_date).to_i / 30) >= 2 #months
-        self.batch_remarks.build(remark: "The remittance is late by over 60 days as of today.",
-        status: :pending,
-        user: current_user.userable
-        )
-        self.insurance_status = :pending
+    unless group_remit.or_date.nil?
+      if effectivity_date < group_remit.or_date
+        if ((group_remit.or_date - effectivity_date).to_i / 30) >= 2 #months
+          self.batch_remarks.build(remark: "The remittance is late by over 60 days as of today.",
+          status: :pending,
+          user: current_user.userable
+          )
+          self.insurance_status = :pending
+        end
       end
     end
 

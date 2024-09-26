@@ -3,11 +3,11 @@
   <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
   <div class="form-inputs mb-3">
     <div class="row">
-      <%= f.input :orno, label: "ORNO", wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :orno, label: "ORNO", wrapper_html: { class: "col-md-3" } %>
       
-      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
-      <%= f.input :bsno, label: "BSNO", wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :bs_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' } %>
+      <%= f.input :bsno, label: "BSNO", wrapper_html: { class: "col-md-3" } %>
+      <%= f.input :bs_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' } %>
     </div>
 
     <div class="row">
@@ -25,8 +25,9 @@
     <div class="row">
       <%= f.input :amount, label: "Amount Insured", wrapper_html: { class: "col-md-6" } %>
       <%= f.input :amount_cover, label: "Amount Benefit", wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :coverage_type, label: "Coverage Type", collection: Claims::ClaimCoverage::Coverage_status, wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :status, collection: Claims::ClaimCoverage::Status, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :coverage_type, label: "Coverage Type", collection: Claims::ClaimCoverage::Coverage_status, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :status, collection: Claims::ClaimCoverage::Status, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :ifrs_code, label: "IFRS Code", wrapper_html: { class: "col-md-4" } %>
       <%= f.hidden_field :process_claim_id %>
     </div>
   </div>
