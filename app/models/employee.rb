@@ -8,6 +8,7 @@ class Employee < ApplicationRecord
   has_many :teams, through: :employee_teams #to address multiple team for admin_marketing
   has_one :emp_approver
   has_one :user, as: :userable, dependent: :destroy
+  # has_many :users, as: :userable, dependent: :destroy
   has_many :emp_agreements
   has_many :agreements, through: :emp_agreements
   has_many :notifications, as: :notifiable, dependent: :destroy
@@ -17,9 +18,9 @@ class Employee < ApplicationRecord
   has_many :approver_pcs, class_name: "ProcessCoverage", foreign_key: 'approver_id'
   has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: 'employee_id'
 
-  has_many :group_proposals
+  has_many :group_proposals, as: :creator
 
-  validates_presence_of :last_name, :first_name, :department_id, :designation
+  validates_presence_of :last_name, :first_name, :department_id, :designation, :employee_number
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
 
   accepts_nested_attributes_for :user

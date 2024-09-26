@@ -8,4 +8,8 @@ class Plan < ApplicationRecord
   def to_s
     name
   end
+
+  def self.micro_plans
+    where(micro: true)
+  end
 end

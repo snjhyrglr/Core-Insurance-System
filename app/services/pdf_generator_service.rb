@@ -83,7 +83,7 @@ class PdfGeneratorService
   end
 
   def result_section
-    report_header = ['O.R. No.', 'Cooperative', 'Plan']
+    report_header = ['O.R. No.', 'Cooperative', 'Plan', 'Count']
     report_data = [report_header]
     data_count = @process_coverages.count
 
@@ -91,9 +91,10 @@ class PdfGeneratorService
       or_no = record.get_or_number.nil? ? "-" : record.get_or_number  
       coop = record.group_remit&.agreement&.cooperative.name
       plan = record.group_remit&.agreement&.plan&.acronym
+      count = record.group_remit&.batches.count
 
       report_data += [[
-        or_no, coop, plan
+        or_no, coop, plan, count
     ]]
     end
 

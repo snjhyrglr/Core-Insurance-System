@@ -3,7 +3,7 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title text-center" id="staticBackdropLabel">
-          <%= "#{current_user.userable.team.name} INVENTORY " %>
+          <%= "#{current_user.userable.teams.first.name} INVENTORY " %>
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
@@ -19,7 +19,7 @@
                 :
               </div>
               <div class="col-5">
-                <%= current_user.userable.team.for_assignment_count %>
+                <%= current_user.userable.teams.first.for_assignment_count %>
               </div>
             </div>
           </li>
@@ -32,7 +32,7 @@
                 :
               </div>
               <div class="col-5">
-                <%= current_user.userable.team.for_process_count %>
+                <%= current_user.userable.teams.first.for_process_count %>
               </div>
             </div>
           </li>
@@ -45,7 +45,7 @@
                 :
               </div>
               <div class="col-5">
-                <%= current_user.userable.team.approved_count %>
+                <%= current_user.userable.teams.first.approved_count %>
               </div>
             </div>
           </li>
@@ -53,7 +53,7 @@
         <hr>
         <h5>by Analysts count</h5>
         <ul class="list-group">
-          <% current_user.userable.team.get_team_members.each do |member| %>
+          <% current_user.userable.teams.first.get_team_members.each do |member| %>
             <li class="list-group-item">
               <%= content_tag :span, member.employee.get_fullname, class: "lead" %>
               <br>

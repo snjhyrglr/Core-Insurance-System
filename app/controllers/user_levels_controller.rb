@@ -3,7 +3,8 @@ class UserLevelsController < ApplicationController
 
   # GET /user_levels
   def index
-    @user_levels = UserLevel.all
+    # @user_levels = UserLevel.all
+    @user_levels_grouped = UserLevel.includes(:authority_level).group_by { |user_level| user_level.authority_level.entry_type }
   end
 
   # GET /user_levels/1

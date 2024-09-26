@@ -1,5 +1,6 @@
 class Cooperative < ApplicationRecord
   validates :name, presence: true
+  validates :registration_number, uniqueness: true, allow_nil: true, allow_blank: true
   before_save :upcase_name
 
   has_many :payees, dependent: :destroy
@@ -80,7 +81,6 @@ class Cooperative < ApplicationRecord
     #   "#{street}, #{geo_municipality.name}, #{geo_province.name}, #{geo_region.name}"
     # end
     # street = self.street if !self.street.blank?
-
     [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(", ")
   end
 
@@ -107,7 +107,7 @@ class Cooperative < ApplicationRecord
   end
 
   def self.ransackable_attributes(auth_object = nil)
-    ['name']
+    ['name', 'registration_number', 'old_code']
   end
 
   def self.ransackable_associations(auth_object = nil)

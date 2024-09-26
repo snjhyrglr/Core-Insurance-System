@@ -356,6 +356,8 @@ class LoanInsurance::BatchesController < ApplicationController
       end
     end
 
+   
+    
     # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
     if approved_count == for_approved_count
       redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
@@ -364,6 +366,7 @@ class LoanInsurance::BatchesController < ApplicationController
     else
       redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
     end
+
 
   end
 

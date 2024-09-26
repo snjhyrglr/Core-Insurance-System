@@ -1,135 +1,144 @@
-<div class="card border-<%= check_pc_status(@process_coverage.status) %>">
-  <div class="card-body">
-    <div class="row">
-      <div class="col-3">COOPERATIVE</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= process_coverage.group_remit.agreement.cooperative %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">BRANCH</div>
-      <div class="col-2">:</div>
-      <div class="col-6">-</div>
-    </div>
-    <div class="row">
-      <div class="col-3">ADDRESS</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= process_coverage.group_remit.agreement.cooperative&.get_address %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">PLAN</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= process_coverage.get_plan %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">AGENT</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= process_coverage.group_remit.agreement.agent %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">M.O.A.</div>
-      <div class="col-2">:</div>
-      <div class="col-6">
-        <%= link_to "View", show_details_agreement_path(process_coverage.group_remit.agreement), data: { turbo_frame: "remote_modal" } %>
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Processing Sheet</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">O.R. Details</button>
+  </li>
+</ul>
+<div class="tab-content" id="myTabContent">
+  <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+    <div class="card border-<%= check_pc_status(@process_coverage.status) %> mt-2">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-3">COOPERATIVE</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.group_remit.agreement.cooperative %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">BRANCH</div>
+          <div class="col-2">:</div>
+          <div class="col-6">-</div>
+        </div>
+        <div class="row">
+          <div class="col-3">ADDRESS</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.group_remit.agreement.cooperative&.get_address %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">PLAN</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.get_plan %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">AGENT</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.group_remit.agreement.agent %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">M.O.A.</div>
+          <div class="col-2">:</div>
+          <div class="col-6">
+            <%= link_to "View", show_details_agreement_path(process_coverage.group_remit.agreement), data: { turbo_frame: "remote_modal" } %>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-3">STATUS</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_status(@process_coverage.status) %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">TRANSFERRED BUSINESS?</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= yes_or_no(@group_remit.agreement.transferred) %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">EFFECTIVITY</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_effective) %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">EXPIRY</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_expiry) %></div>
+        </div>
+        <div class="row">
+          <div class="col-3">TRANSMITTAL</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
+        </div>
+        <% if process_coverage.approved? %>
+          <hr>
+          <div class="row">
+            <div class="col-3">PROCESSING SHEET</div>
+            <div class="col-2">:</div>
+            <div class="col-6"><%= link_to "Download", psheet_process_coverage_path(process_coverage, format: :pdf), data: {turbo: false} %></div>
+          </div>
+        <% end %>
       </div>
     </div>
-    <div class="row">
-      <div class="col-3">STATUS</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= process_status(@process_coverage.status) %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">TOTAL COUNT</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= @group_remit.batches.count %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">TRANSFERRED BUSINESS?</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= yes_or_no(@group_remit.agreement.transferred) %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">EFFECTIVITY</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_effective) %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">EXPIRY</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_expiry) %></div>
-    </div>
-    <div class="row">
-      <div class="col-3">TRANSMITTAL</div>
-      <div class="col-2">:</div>
-      <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
-    </div>
-    <% if process_coverage.approved? %>
-      <hr>
-      <div class="row">
-        <div class="col-3">PROCESSING SHEET</div>
-        <div class="col-2">:</div>
-        <div class="col-6"><%= link_to "Download", psheet_process_coverage_path(process_coverage, format: :pdf), data: {turbo: false} %></div>
-      </div>
-    <% end %>
   </div>
-</div>
-<div class="card mt-2">
-  <div class="card-body">
-    <div class="row">
-      <div class="col-6">
+  <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+    <div class="card mt-2">
+      <div class="card-body">
         <div class="row">
-          <div class="col">
-            O.R. NO.
+          <div class="col-6">
+            <div class="row">
+              <div class="col">
+                O.R. NO.
+              </div>
+              <div class="col">
+                <%= @cashier_entry.present? ? @cashier_entry&.or_no : @group_remit&.official_receipt %>
+              </div>
+            </div>
           </div>
-          <div class="col">
-            <%= @cashier_entry.present? ? @cashier_entry&.or_no : @group_remit&.official_receipt %>
+          <div class="col-6">
+            <div class="row">
+              <div class="col">
+                O.R. DATE.
+              </div>
+              <div class="col">
+                <%= month_day_year(@cashier_entry&.or_date) %>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="col-6">
-        <div class="row">
-          <div class="col">
-            O.R. DATE.
+        <hr>
+        <div class="row mt-3">
+          <div class="col-6">
+            AMOUNT DEPOSITED:
           </div>
-          <div class="col">
-            <%= month_day_year(@cashier_entry&.or_date) %>
+          <div class="col-6">
+            <%= to_currency(@cashier_entry&.deposit) %>
           </div>
         </div>
-      </div>
-    </div>
-    <hr>
-    <div class="row mt-3">
-      <div class="col-6">
-        AMOUNT DEPOSITED:
-      </div>
-      <div class="col-6">
-        <%= to_currency(@cashier_entry&.deposit) %>
-      </div>
-    </div>
-    <hr>
-    <div class="row mt-2">
-      <div class="col-6">
-        GROSS PREMIUM:
-      </div>
-      <div class="col-6">
-        <%= to_currency(@cashier_entry&.amount) %>
-      </div>
-    </div>
-    <hr>
-    <div class="row mt-2">
-      <div class="col-6">
-        SERVICE FEE:
-      </div>
-      <div class="col-6">
-        <%= to_currency(@cashier_entry&.service_fee) %>
-      </div>
-    </div>
-    <hr>
-    <div class="row mt-2">
-      <div class="col-6">
-        NET PREMIUM:
-      </div>
-      <div class="col-6">
-        <%= to_currency(@cashier_entry&.amount) %>
+        <hr>
+        <div class="row mt-2">
+          <div class="col-6">
+            GROSS PREMIUM:
+          </div>
+          <div class="col-6">
+            <%= to_currency(@cashier_entry&.amount) %>
+          </div>
+        </div>
+        <hr>
+        <div class="row mt-2">
+          <div class="col-6">
+            SERVICE FEE:
+          </div>
+          <div class="col-6">
+            <%= to_currency(@cashier_entry&.service_fee) %>
+          </div>
+        </div>
+        <hr>
+        <div class="row mt-2">
+          <div class="col-6">
+            NET PREMIUM:
+          </div>
+          <div class="col-6">
+            <%= to_currency(@cashier_entry&.amount) %>
+          </div>
+        </div>
       </div>
     </div>
   </div>

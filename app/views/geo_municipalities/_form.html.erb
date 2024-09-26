@@ -6,7 +6,7 @@
   <div class="form-inputs">
    <%= f.input :name %>
     <%= f.association :geo_region %>
-    <%= f.association :geo_province %>
+    <%= f.association :geo_province, collection: GeoProvince.all.order(:name) %>
   </div>
   <br>
   <div class="form-actions text-end">

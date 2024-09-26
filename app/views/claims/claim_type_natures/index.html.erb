@@ -1,6 +1,6 @@
 <%= content_tag :h1, "Nature of Claims" %>
 <div class="text-end mb-3">
-  <%= link_to new_claims_claim_type_nature_path, class: 'btn btn-primary' do %>
+  <%= link_to new_claims_claim_type_nature_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } do %>
     New Cause
   <% end %>
 </div>
@@ -22,7 +22,7 @@
           <td><%= nature.description %></td>
           <td>
             <%#= link_to 'View', claims_cause_path(nature), class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_claims_claim_type_nature_path(nature), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_claims_claim_type_nature_path(nature), class: 'btn btn-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
             <%= link_to "Delete", claims_claim_type_nature_path(nature), class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
           </td>
         </tr>

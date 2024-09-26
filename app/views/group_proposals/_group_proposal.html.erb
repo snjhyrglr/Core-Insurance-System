@@ -64,8 +64,8 @@
   </div-->
   <% if group_proposal.plan.acronym == "GBLISS" %>
     <%= render "group_proposals/bliss_features", gp: group_proposal %>
-  <% elsif group_proposal.plan.acronym == "GBLISS" %>
-    <%= render "group_proposals/bliss_features", gp: group_proposal %>
+  <% elsif group_proposal.plan.acronym == "SIP" %>
+    <%= render "group_proposals/sip_features", gp: group_proposal %>
   <% elsif group_proposal.plan.acronym == "KOOPamilya" %>
     <%= render "group_proposals/koopamilya_features", gp: group_proposal %>
   <% end %>

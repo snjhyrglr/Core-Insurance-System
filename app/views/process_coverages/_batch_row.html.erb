@@ -1,0 +1,184 @@
+<tr class="<%= check_md_reco(batch) %>">
+  <% mem_bday = batch.coop_member.member.birth_date %>
+  <td>
+    <% unless batch.insurance_status == "approved" || batch.insurance_status == "denied" %>
+      <%= check_box_tag "b_ids[]", batch.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
+    <% end %>
+  </td>
+  <td>
+    <!-- <%= link_to batch.coop_member.member, show_insurance_coop_member_path(batch.coop_member, pro_cov: true), class: "link-primary", data: { turbo_frame: "modal-xl" } %> <br>-->
+    <%= link_to batch.coop_member.member, show_coverages_member_path(batch.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
+    <%= content_tag :small, "Age: #{mem_bday.nil? ? "0" : batch.age}" %> <br>
+    <%= content_tag :small, mem_bday.nil? ? "No Birthday" : "Birthday: #{mem_bday.strftime('%b-%d-%Y')}", class: "text-secondary" %> <br>
+    <%= batch_status(batch.status) %> <%= batch.substandard? ? substandard(batch.substandard) : "" %>
+  </td>
+  <td>
+    <%= to_currency(batch.loan_amount) %>
+  </td>
+  <td>
+    <%= process_dates("Eff", month_day_year(batch.effectivity_date)) %> <br>
+    <%= process_dates("Exp", month_day_year(batch.expiry_date)) %> <br>
+    <%= process_dates("Terms", batch.get_terms) %><br>
+  </td>
+  <td>
+    <% if process_coverage.group_remit.mis_entry? %>
+      <div class="row">
+        <%= process_premiums("Gross Premium Paid", batch.premium)%>
+      </div>
+      <div class="row">
+        <%= process_premiums("Gross Premium Due", batch.system_premium)%>
+      </div>
+    <% else %>
+      <div class="row">
+        <%= process_premiums("Gross Premium Paid", batch.premium)%>
+      </div>
+    <% end %>
+    <% if plan.acronym == "LPPI" %>
+      <div class="row">
+        <%= process_premiums("Unused Premium", batch.unused) %>
+      </div>
+    <% end %>
+    <div class="row">
+      <%= process_premiums("Coop's SF", batch.coop_sf_amount) %>
+    </div>
+    <div class="row">
+      <%= process_premiums("Net Premium", (batch.premium - batch.coop_sf_amount)) %>
+    </div>
+  </td>
+  <td id="<%= "batch_#{batch.id}"%>" >
+    <%= insurance_status(batch.insurance_status) %> <br>
+    <%= check_payment(batch.payment_category) %> <br>
+    <% if batch.under_payment? %>
+      <%= content_tag :small, to_currency(batch.underpayment_amount) %>
+    <% end %>
+  </td>
+  <td>
+    <%# if batch.adjusted_prem > 0 || batch.adjusted_cov > 0 %>
+      <%#= process_premiums("Adjusted Premium", batch.adjusted_prem) %>           
+      <%#= process_premiums("Adjusted Coverage",batch.adjusted_cov) %>
+    <%# end %>
+    <% if batch.adjusted_coverages.present? && batch.adjusted_coverages.where(status: :approved).count == 0 %>
+      <%= link_to "Open", adjustments_loan_insurance_batch_path(batch), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } %>
+    <% end %>
+    <% if batch.adjusted_coverages.where(status: :approved).count > 0 %>
+      <% if batch.adjusted_cov > 0 %>
+        <%= to_currency(batch.adjusted_cov) %>
+      <% end %>
+      <% if batch.adjusted_prem > 0 %>
+        <div class="row">
+          <%= process_premiums("Premium", batch.adjusted_prem) %>
+        </div>
+        <div class="row">
+          <%= process_premiums("Unused Prem", batch.adjusted_unuse) %>
+        </div>
+        <div class="row">
+          <%= process_premiums("Coop's SF", batch.adjusted_coop_sf) %>
+        </div>
+        <div class="row">
+          <%= process_premiums("Net Prem", batch.adjusted_premium_due) %> 
+        </div>
+      <% end %>
+    <% end %>
+  </td>
+  <td>
+    <% if batch.batch_health_decs.present? %>
+      <% batch.batch_health_decs.where(answerable_type: "HealthDec").each do |bhd| %>
+        <%= health_dec_answer(bhd.answerable.valid_answer, bhd.answer, bhd.answerable_type) %> <br>
+      <% end %>
+    <% else %>
+      <% if batch.coop_member.batch_health_decs.present? %>
+        <% batch.coop_member.batch_health_decs.where(answerable_type: "HealthDec").each do |bhd| %>
+          <%= health_dec_answer(bhd.answerable.valid_answer, bhd.answer, bhd.answerable_type) %> <br>
+        <% end %>
+      <% end %>
+    <% end %>
+  </td>
+  <% if plan.acronym == "LPPI" %>
+    <td>
+      <% unless batch.unused_loan_id.nil? %>
+        <%= link_to unuse_batch_loan_insurance_batch_path(batch.unused_loan_id), class: "btn btn-sm btn-info mb-1", data: { turbo_frame: "modal-xl", turbo: true } do %>
+          <%= bootstrap_icon "eye" %>
+        <% end %>
+      <% end %>
+    </td>
+  <% end %>
+  <td>
+    <% unless process_coverage.approved? %>
+      <!--div class="<%#= batch_buttons(current_user.rank, batch.insurance_status, process_coverage.status) %>" -->
+      <div class="<%= batch_buttons(current_user.rank, "approve", batch.insurance_status, process_coverage.status) %>">
+        <%= link_to approve_batch_process_coverage_path(batch: batch, batch_type: batch.class.name, current_page: page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "btn btn-sm btn-success mb-1", data: { turbo: true } do %>
+          <%= bootstrap_icon "check-lg" %>
+        <% end %>
+      </div>
+      <div class="<%= batch_buttons(current_user.rank, "pending", batch.insurance_status, process_coverage.status) %>">
+        <%= link_to new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "Pending", batch_type: batch.class.name, current_page: page), title: "Pending", class: "btn btn-sm btn-secondary mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
+          <%= bootstrap_icon "arrow-clockwise" %>
+        <% end %>
+      </div>
+      <div class="<%= batch_buttons(current_user.rank, "deny", batch.insurance_status, process_coverage.status) %>">
+        <%= link_to new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "Deny", batch_type: batch.class.name, current_page: page), title: "Deny", class: "btn btn-sm btn-danger mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
+          <%= bootstrap_icon "x-lg" %>
+        <% end %>
+      </div>
+      <div class="<%= reconsider_button(current_user.rank, batch.insurance_status, process_coverage.status) %>">
+        <%= link_to reconsider_batch_process_coverage_path(batch: batch, batch_type: batch.class.name, current_page: page), onclick: "return confirm('Are you sure?')", title: "Revert", method: :get, data: { turbo: true }, class: "btn btn-sm btn-warning mb-1" do %>
+          <%= bootstrap_icon "arrow-repeat" %>
+        <% end %>
+      </div>
+
+      <% if batch.for_md? %>
+        <%= link_to cancel_md_loan_insurance_batch_path(batch), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "btn btn-sm btn-warning mb-2" do %>
+          <%= bootstrap_icon "x-lg" %>
+        <% end %>
+      <% end %>
+
+      <% unless batch.approved? %>
+        <%# if current_user.head? && !batch.valid_health_dec? && batch.check_md_reco > 0 %>
+        <% if !batch.valid_health_dec? && batch.check_md_reco > 0 %>
+          <%# if batch.adjusted_prem == 0 %>
+          <% unless batch.adjusted_coverages.where(status: :approved).count > 0 %>
+            <%= link_to set_premium_batch_process_coverage_path(batch: batch, batch_type: batch.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-info mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } do %>
+              <%= bootstrap_icon "coin" %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+    
+    <% if batch.coop_member.check_5m_coverages %>
+      <%= link_to show_aggregate_loans_coop_member_path(batch.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+        <%= bootstrap_icon "eye" %>
+      <% end %>
+    <% end %>
+
+    <% if batch.batch_health_decs.present?  || batch.coop_member.batch_health_decs.present? %>
+      <%= link_to health_dec_group_remit_batch_path(group_remit, batch, for_und: true, batch_type: batch.class.name), class: "btn btn-sm btn-warning mb-1", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
+        <%= bootstrap_icon "file-earmark-medical" %>
+      <% end %>
+    <% end %>
+    <% if batch.valid_health_dec == false %>
+      <% if batch.for_md == false %>
+        <%# unless batch.insurance_status == "approved" || batch.insurance_status == "denied" %>
+        <% if batch.insurance_status == "for_review" || batch.insurance_status == "pending" %>
+          <%= link_to transfer_to_md_process_coverage_path(batch: batch, batch_type: batch.class.name), onclick: "return confirm('Are you sure?')", title: "For M.D. Review", method: :get, class: "btn btn-sm btn-warning mb-1" do %>
+            <%= bootstrap_icon "arrow-up-right" %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </td>
+  <td>
+    <% if batch.batch_remarks.count == 0 %>
+      <%= content_tag :small do %>
+        <% if batch.insurance_status == "approved" %>
+          No Remark(s)
+        <% else %>
+          <%= link_to "No Remark(s)", new_batch_remark_path(ref: batch, pro_cov: process_coverage, batch_status: "New", batch_type: batch.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, batch: batch, batch_type: batch.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
+      <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, batch: batch), data: { turbo_frame: "reg_form_modal" } %>
+    <% end %>
+  </td>
+</tr>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
+ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -232,6 +232,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
     t.decimal "exit_age", precision: 10, scale: 3
     t.boolean "with_dependent", default: false
     t.integer "batches_count"
+    t.integer "principal_id"
     t.index ["agreement_id"], name: "index_agreement_benefits_on_agreement_id"
     t.index ["option_id"], name: "index_agreement_benefits_on_option_id"
     t.index ["plan_id"], name: "index_agreement_benefits_on_plan_id"
@@ -605,6 +606,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "batch_id"
+    t.string "ifrs_code"
     t.index ["batch_id"], name: "index_claim_coverages_on_batch_id"
     t.index ["process_claim_id"], name: "index_claim_coverages_on_process_claim_id"
   end
@@ -825,6 +827,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
     t.string "old_code"
     t.string "category"
     t.string "asset_size"
+    t.string "contact_person"
+    t.string "designation"
     t.index ["coop_type_id"], name: "index_cooperatives_on_coop_type_id"
     t.index ["geo_barangay_id"], name: "index_cooperatives_on_geo_barangay_id"
     t.index ["geo_municipality_id"], name: "index_cooperatives_on_geo_municipality_id"
@@ -1075,6 +1079,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
     t.integer "refund_status", default: 0
     t.integer "mis_user"
     t.bigint "coop_branch_id"
+    t.date "or_date"
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"
@@ -1370,6 +1375,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
     t.datetime "updated_at", null: false
     t.boolean "dependable", default: false
     t.boolean "micro"
+    t.integer "plan_type"
   end
 
   create_table "process_claims", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1774,6 +1780,17 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_20_063738) do
     t.string "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "unit_avails", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "cooperative_id"
+    t.bigint "plan_id"
+    t.bigint "plan_unit_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooperative_id"], name: "index_unit_avails_on_cooperative_id"
+    t.index ["plan_id"], name: "index_unit_avails_on_plan_id"
+    t.index ["plan_unit_id"], name: "index_unit_avails_on_plan_unit_id"
   end
 
   create_table "unit_benefits", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

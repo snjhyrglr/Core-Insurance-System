@@ -153,13 +153,13 @@ class PsheetPdf < Prawn::Document
       end
       # text "Color", leading: 2
       bounding_box([x_position, y_position], width: (bounds.right - x_position)) do
-        text "#{@view.to_currency(@pro_cov.group_remit.sum_approved_batches_premium)} ", leading: 2
+        text "#{@view.to_currency(@pro_cov.group_remit.total_gross_premium)} ", leading: 2
         if @pro_cov.get_plan_acronym == "LPPI"
-          text "#{@view.to_currency(@pro_cov.group_remit.sum_approved_batches_unused)} ", leading: 2
+          text "#{@view.to_currency(@pro_cov.group_remit.total_unused_premium)} ", leading: 2
         end
-        text "#{@view.to_currency(@pro_cov.group_remit.sum_approved_batches_sf)} ", leading: 2
+        text "#{@view.to_currency(@pro_cov.group_remit.approved_coop_commissions)} ", leading: 2
         pad(5) {stroke_horizontal_rule}
-        text "<b>#{@view.to_currency(@pro_cov.group_remit.sum_approved_batches_net_prem)}</b> ", leading: 2, inline_format: true
+        text "<b>#{@view.to_currency(@pro_cov.group_remit.total_premium_due)}</b> ", leading: 2, inline_format: true
         pad(5) {stroke_horizontal_rule}
   
       end

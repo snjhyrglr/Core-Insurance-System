@@ -90,7 +90,7 @@ class ProcessCoveragesController < ApplicationController
       @self_for_approvals_pcs = @self_process_coverages.where(status: [:for_head_approval, :for_vp_approval])
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
 
-      @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process, :for_head_approval, :for_vp_approval])
+      @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
@@ -375,38 +375,44 @@ class ProcessCoveragesController < ApplicationController
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
 
-    respond_to do |format|
-      if ids.nil?
-        format.html { redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!" }
-        # redirect_back fallback_location: @pro_cov, alert: "Please select batch(es) to update!"
-      else
+    
+    if ids.nil?
+      # format.html { redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!" }
+      redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
+      # redirect_back fallback_location: @pro_cov, alert: "Please select batch(es) to update!"
+    else
 
-        if params[:approve]
-          case @pro_cov.get_batch_class_name
-          when "LoanInsurance::Batch"
-            LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :approved)
-          else
-            Batch.where(id: ids).update_all(insurance_status: :approved)
-          end
-
-          # @pro_cov.increment!(:approved_count, ids.length)
-          # redirect_to process_coverage_path(@pro_cov), notice: "Selected Coverages Approved!"
-          format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" }
-
-        elsif params[:deny]
-          case @pro_cov.get_batch_class_name
-          when "LoanInsurance::Batch"
-            LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :denied)
-          else
-            Batch.where(id: ids).update_all(insurance_status: :denied)
-          end
-
-          # @pro_cov.increment!(:denied_count, ids.length)
-          # redirect_to process_coverage_path(@pro_cov), alert: "Selected Coverages Denied!"
-          format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!" }
+      if params[:approve]
+        case @pro_cov.get_batch_class_name
+        when "LoanInsurance::Batch"
+          LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :approved)
+        else
+          Batch.where(id: ids).update_all(insurance_status: :approved)
         end
 
+        # @pro_cov.increment!(:approved_count, ids.length)
+        # redirect_to process_coverage_path(@pro_cov), notice: "Selected Coverages Approved!"
+        # format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" }
+        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" 
+      elsif params[:deny]
+        case @pro_cov.get_batch_class_name
+        when "LoanInsurance::Batch"
+          LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :denied)
+        else
+          Batch.where(id: ids).update_all(insurance_status: :denied)
+        end
+
+        # @pro_cov.increment!(:denied_count, ids.length)
+        # redirect_to process_coverage_path(@pro_cov), alert: "Selected Coverages Denied!"
+        # format.html { redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!" }
+        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!"
       end
+
+    end
+
+    respond_to do |format|
+      format.html
+      format.turbo_stream
     end
 
 
@@ -428,10 +434,13 @@ class ProcessCoveragesController < ApplicationController
         when "overage" then @batches_o.where(age: 66..)
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
         when "substandard" then @batches_o.where(substandard: true)
+        when "for_nml" then @batches_o.where(id: @process_coverage.group_remit.get_for_nmls)
+        when "over" then @batches_o.where(payment_category: :over_payment)
+        when "under" then @batches_o.where(payment_category: :under_payment)
           # when "health_decs" then @batches_o.joins(:batch_health_decs)
         when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
                      # when "health_decs" then @batches_o.joins(:batch_health_dec).where.not(batch_health_decs: { health_dec_question_id: nil })
-                   end
+        end
       else
         @batches = @batches_o
       end
@@ -794,16 +803,21 @@ class ProcessCoveragesController < ApplicationController
 
   def reconsider_batch
 
+    @page = params[:current_page]
+
     @batch = case params[:batch_type]
     when "LoanInsurance::Batch"
       LoanInsurance::Batch.find(params[:batch])
     else
       Batch.find(params[:batch])
-             end
+    end
 
     respond_to do |format|
       if @batch.update_attribute(:insurance_status, 3)
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch updated to For Review!" }
+      flash.now[:success] = "Batch updated to For Review!"
+      format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page) }
+      format.turbo_stream { render turbo_stream: turbo_stream.replace("flash-messages", partial: "layouts/notificaion") }
+      # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch updated to For Review!" }
       end
     end
   end
@@ -841,7 +855,7 @@ class ProcessCoveragesController < ApplicationController
     @batches_x = @process_coverage.group_remit.batches
     @total_life_cov = case @process_coverage.get_plan_acronym
     when "LPPI"
-      @process_coverage.group_remit.total_loan_amount
+      @process_coverage.group_remit.total_loan_amount("all")
     else
       ProductBenefit.joins(agreement_benefit: :batches).where("batches.id IN (?)", @batches_x.pluck(:id)).where(batches: { insurance_status: :approved }).where("product_benefits.benefit_id = ?", 1).sum(:coverage_amount)
     end

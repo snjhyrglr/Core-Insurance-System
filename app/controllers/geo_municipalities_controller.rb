@@ -22,9 +22,9 @@ class GeoMunicipalitiesController < ApplicationController
   # POST /geo_municipalities
   def create
     @geo_municipality = GeoMunicipality.new(geo_municipality_params)
-
+    # raise "erros"
     if @geo_municipality.save
-      redirect_to @geo_municipality, notice: "Geo municipality was successfully created."
+      redirect_to geo_municipalities_path, notice: "Geo municipality was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -33,7 +33,7 @@ class GeoMunicipalitiesController < ApplicationController
   # PATCH/PUT /geo_municipalities/1
   def update
     if @geo_municipality.update(geo_municipality_params)
-      redirect_to @geo_municipality, notice: "Geo municipality was successfully updated."
+      redirect_to geo_municipalities_path, notice: "Geo municipality was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -61,6 +61,6 @@ class GeoMunicipalitiesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def geo_municipality_params
-    params.require(:geo_municipality).permit(:geo_region_id, :geo_provice_id)
+    params.require(:geo_municipality).permit(:geo_region_id, :geo_province_id, :name)
   end
 end

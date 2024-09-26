@@ -134,8 +134,9 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    if effectivity_date < Date.today
-      if ((Date.today - effectivity_date).to_i / 30) >= 2 #months
+    # if effectivity_date < Date.today
+    if effectivity_date < group_remit.or_date
+      if ((group_remit.or_date - effectivity_date).to_i / 30) >= 2 #months
         self.batch_remarks.build(remark: "The remittance is late by over 60 days as of today.",
         status: :pending,
         user: current_user.userable
@@ -248,6 +249,10 @@ class LoanInsurance::Batch < Batch
 
   def check_md_reco
     self.batch_remarks.where(status: 2).count
+  end
+
+  def underpayment_amount
+    system_premium - premium
   end
 
   def self.get_ri_batches(ri_period)
@@ -435,6 +440,10 @@ class LoanInsurance::Batch < Batch
     when "corrected"
       batch_remarks.where(status: :corrected)
     end
+  end
+
+  def get_under_over_payment
+    system_premium - premium
   end
 
   private
