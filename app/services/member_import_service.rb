@@ -1,8 +1,9 @@
 class MemberImportService
-  def initialize(spreadsheet, cooperative, current_user)
+  def initialize(spreadsheet, cooperative, current_user, type=nil)
     @spreadsheet = spreadsheet
     @cooperative = cooperative
     @current_user = current_user
+    @type = type
     # @required_headers = ["First Name", "Middle Name", "Last Name", "Birthdate", "Gender"]
     @required_headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "GENDER"]
     @progress = @current_user.create_progress_tracker(progress: 0.0)
@@ -10,14 +11,14 @@ class MemberImportService
 
   def import
     # headers = extract_headers(@spreadsheet, "Members_Data")
-    headers = extract_headers(@spreadsheet, "LPPI")
+    headers = extract_headers(@spreadsheet, @type.nil? ? "Members_Data" : @type)
 
     if headers.nil?
       return "Incorrect/Missing sheet name: Members_Data"
     end
 
     # members_spreadsheet = parse_file("Members_Data")
-    members_spreadsheet = parse_file("LPPI")
+    members_spreadsheet = parse_file(@type.nil? ? "Members_Data" : @type)
 
     missing_headers = find_missing_headers(@required_headers, headers)
 
@@ -41,8 +42,8 @@ class MemberImportService
         first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].strip,
         middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].strip,
         birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
-        gender: row["GENDER"] == nil ? nil : row["GENDER"].strip
-        # civil_status: row["Civil Status"]
+        gender: row["GENDER"] == nil ? nil : row["GENDER"].strip,
+        civil_status: row["CIVIL_STATUS"]
         # suffix: row["Suffix"] == nil ? nil : row["Suffix"].strip,
         # birth_place: row["Birth Place"],
         # address: row["Address"],
@@ -74,7 +75,7 @@ class MemberImportService
         }
       rescue NoMethodError => e
         # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Coop branch not found: #{row["Branch"]}")
-        create_denied_enrollee(row["FIRST_NAME"], row["MIDLLE_NAME"], row["LAST_NAME"], "Coop branch not found: #{row["BRANCH"]}")
+        create_denied_enrollee(row["FIRST_NAME"], row["MIDLLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"], "Coop branch not found: #{row["BRANCH"]}", :no_branch)
         denied_enrollees_counter += 1
         progress_counter += 1
         update_progress(total_members, progress_counter)
@@ -96,8 +97,6 @@ class MemberImportService
 
         if coop_member.persisted?
           updated_members_counter += 1
-          # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Member information updated")
-          create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], "Member information updated")
         else
           created_members_counter += 1
         end
@@ -111,8 +110,7 @@ class MemberImportService
           new_coop_member = new_member.coop_members.create(coop_member_hash) if new_member.save!
           created_members_counter += 1 if new_coop_member.save!
         rescue ActiveRecord::RecordInvalid => e
-          # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], e.message)
-          create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], e.message)
+          create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"], e.message, :invalid_details)
           denied_enrollees_counter += 1
           progress_counter += 1
           update_progress(total_members, progress_counter)
@@ -153,11 +151,17 @@ class MemberImportService
     @progress.update(progress: (processed_members.to_f / total.to_f * 100))
   end
 
-  def create_denied_enrollee(first_name, middle_name, last_name, reason)
-    denied_enrollee = DeniedEnrollee.create(
-      name: "#{first_name} #{middle_name} #{last_name}",
-      reason: reason,
-      cooperative_id: @cooperative.id
+  def create_denied_enrollee(first_name, middle_name, last_name, birthdate, reason, type)
+    denied_enrollee = DeniedEnrollee.find_or_initialize_by(
+      first_name: first_name,
+      last_name: last_name,
+      birthdate: birthdate
     )
+
+    denied_enrollee.middle_name = middle_name
+    denied_enrollee.reason = reason
+    denied_enrollee.concern_type = type
+    denied_enrollee.cooperative = @cooperative
+    denied_enrollee.save!
   end
 end
