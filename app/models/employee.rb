@@ -92,4 +92,8 @@ class Employee < ApplicationRecord
     ["user"]
   end
 
+  def self.create_emp(params)
+    # binding.pry
+    find_or_initialize_by(employee_number: params[:employee_number])
+  end
 end

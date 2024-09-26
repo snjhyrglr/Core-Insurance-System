@@ -31,7 +31,8 @@ class EmployeesController < ApplicationController
   def create
     @form = :employee
     # @employee = Employee.new(employee_params)
-    @employee = Employee.find_or_initialize_by(employee_number: params[:employee][:employee_number])
+    @employee = Employee.create_emp(employee_params)
+    # @employee = Employee.find_or_initialize_by(employee_number: params[:employee][:employee_number])
 
     # initialize other forms
     # new agent
