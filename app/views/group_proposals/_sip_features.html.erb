@@ -1,0 +1,56 @@
+<div class="card">
+  <div class="card-header">
+    <h4>SALIENT FEATURES OF THE PLAN</h4>
+  </div>
+  <div class="card-body">
+    <h5 class="card-title">Plan Description</h5>
+    <p class="card-text">
+      <%= gp.plan.description %>
+    </p>
+    <h5 class="card-title">Minimum Participation</h5>
+    <p class="card-text">
+      At least <b><%= gp.agreement.minimum_participation.humanize %> (<%= gp.agreement.minimum_participation %>)</b> eligible members shall be enrolled by the cooperative to implement this plan.
+    </p>
+    <h5 class="card-title">Eligibility</h5>
+    <div class="container">
+      <table class="table">
+        <thead>
+          <th>Insured_type</th>
+          <th>Entry Age To</th>
+          <th>Entry Age From</th>
+          <th>Exit Age</th>
+        </thead>
+        <tbody>
+          <% SipAb.all.order(:insured_type).each do |insured_type| %>
+            <tr>
+              <td><%= insured_type.name %></td>
+              <td><%= insured_type.min_age %></td>
+              <td><%= insured_type.max_age %></td>
+              <td><%= insured_type.exit_age %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <h5 class="card-title">Benefit Provision</h5>
+    <p class="card-text">
+      <table class="table">
+        <thead>
+          <th>Coverage</th>
+          <th>Sum Insured</th>
+        </thead>
+        <tbody>
+          <% gp.plan_unit.unit_benefits.each do |ub| %>
+            <tr>
+              <td><%= ub.benefit.name %></td>
+              <td><%= to_currency(ub.coverage_amount) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </p>
+    <p class="card-text">
+      <small><b>Note: AD & D, TPD, and HIB is only applicable to members age 18 to 65 years old. Renewal of members whose age is 66 to 69 years old will be covered only with Life and Burial Benefit</b></small>
+    </p>
+  </div>
+</div>

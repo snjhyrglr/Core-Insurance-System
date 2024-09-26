@@ -87,9 +87,25 @@ batch_status: "terminated")
     batches.sum(:excess)
   end
 
-  def total_loan_amount
-    batches.sum(:loan_amount)
+  def total_coop_comm
+    batches.sum(:coop_sf_amount)
   end
+
+  def total_under_payment
+    batches.where(payment_category: :under_payment).sum(:premium)
+  end
+  
+  def total_up_sf
+    batches.where(payment_category: :under_payment).sum(:coop_sf_amount)
+  end
+
+  def total_up_less_sf
+    total_under_payment - total_up_sf
+  end
+
+  # def total_loan_amount
+  #   batches.sum(:loan_amount)
+  # end
 
   def total_premium_due
     batches.sum(:premium_due)

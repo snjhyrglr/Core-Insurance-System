@@ -168,7 +168,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def sum_batches_net_premium # gyrt
-    self.group_remit.batches.where(insurance_status: :approved).sum(:premium) - (self.group_remit.batches.where(insurance_status: :approved).sum(:coop_sf_amount) + self.group_remit.batches.where(insurance_status: :approved).sum(:agent_sf_amount))
+    self.group_remit.batches.where(insurance_status: :approved).sum(:premium) - (self.group_remit.batches.where(insurance_status: :approved).sum(:coop_sf_amount))
   end
 
   def count_batches(status)

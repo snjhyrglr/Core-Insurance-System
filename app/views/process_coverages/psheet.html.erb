@@ -180,9 +180,9 @@
             <div>Less Service Fee</div>
           </div>
           <div class="col-4">
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.sum_approved_batches_premium) %></div>
-            <div class="text-end">0.00</div>
-            <div class="text-end"><%= psheet_currency(@process_coverage.sum_batches_service_fee) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_gross_premium) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_unused_premium) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm) %></div>
           </div>
         </div>
         <div class="row">
@@ -202,8 +202,8 @@
           </div>
           <div class="col-4">
             <div class="text-end"><%= psheet_currency(@process_coverage.sum_batches_net_premium) %></div>
-            <div class="text-end">0.00</div>
-            <div class="text-end">0.00</div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_under_payment) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_up_sf) %></div>
           </div>
         </div>
         <div class="row">
@@ -211,7 +211,7 @@
             <div class="fw-bold fst-italic">Net Under Payment</div>
           </div>
           <div class="col-4">
-            <div class="text-end">0.00</div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_up_less_sf) %></div>
           </div>
         </div>
         
