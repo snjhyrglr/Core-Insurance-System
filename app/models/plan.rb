@@ -8,4 +8,10 @@ class Plan < ApplicationRecord
   def to_s
     name
   end
+
+  enum plan_type: {
+    rated: 0,
+    gyrt: 1,
+    other_plant: 2
+  }
 end
