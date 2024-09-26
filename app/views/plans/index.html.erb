@@ -26,7 +26,7 @@
         <th scope="row"><%= plan.id %></th>
         <td>
             <strong><%= plan.name %></strong> <small class="text-primary"><%= plan.acronym %></small> <br>
-              <small><%= plan.description %></small>
+              <small><%= plan.description %> | <%= plan.plan_type&.humanize %></small>
           </td>
     
           <td>

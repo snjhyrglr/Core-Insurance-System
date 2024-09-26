@@ -9,11 +9,13 @@
       <%= f.input :acronym, wrapper_html: { class: "col-md-4" } %>
     </div>
     <div class="row">
-      <%= f.input :entry_age_from, wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :entry_age_to, wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :exit_age, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :entry_age_from, wrapper_html: { class: "col-md-3" } %>
+      <%= f.input :entry_age_to, wrapper_html: { class: "col-md-3" } %>
+      <%= f.input :exit_age, wrapper_html: { class: "col-md-3" } %>
+      <%= f.input :plan_type, collection: Plan.plan_types.keys.map { |plan_type| [plan_type.humanize, plan_type] }, wrapper_html: { class: "col-md-3" } %>
     </div>
     <div class="row">
+      <%#= f.input :plan_type, Plan.plan_types.keys.map { |plan_type| [plan_type.humanize, plan_type] } %>
       <%= f.input :min_participation, wrapper_html: { class: "col-md-4" } %>
       <%= f.input :description, wrapper_html: { class: "col-md-4" } %>
       <div class="form-check form-switch">
