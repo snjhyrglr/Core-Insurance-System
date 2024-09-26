@@ -190,7 +190,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.claim_route = :analyst_file if @process_claim.id.nil?
     @process_claim.status = :pending
     @agreement = Agreement.find(params[:claims_process_claim][:agreement_id])
-    @process_claim.agreement_benefit_id = nil if @agreement.plan.acronym == "LPPI" || @agreement.plan.acronym == "SII"
+    @process_claim.agreement_benefit_id = nil if @agreement.plan.rated?
 
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
 
@@ -380,6 +380,7 @@ class Claims::ProcessClaimsController < ApplicationController
                 return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Claim Benefits, Coverage, and Distribution must be equal."
               else
                 @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
+                @process_claim.udpate!(user_id: current_user) if @process_claim.user_id.nil?
               end
             when 4
               @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)

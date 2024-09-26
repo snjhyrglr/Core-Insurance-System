@@ -2,6 +2,7 @@
 class Claims::ClaimCoveragesController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_claim_coverage, only: %i[ edit update destroy ]
+
   def new
     @process_claim = Claims::ProcessClaim.find(params[:v])
     @claim_coverage = @process_claim.claim_coverages.build
@@ -52,6 +53,7 @@ class Claims::ClaimCoveragesController < ApplicationController
     #   format.json { head :no_content }
     # end
   end
+
   private
   # Use callbacks to share common setup or constraints between actions.
   def set_claim_coverage
@@ -63,6 +65,6 @@ class Claims::ClaimCoveragesController < ApplicationController
   def claim_coverage_params
     # params.require(:claim_coverage).permit(:process_claim_id, :batch, :amount_cover, :coverage_type,
           # batch_attributes: [:id, :effectivity, :expiry])
-    params.require(:claims_claim_coverage).permit(:orno, :or_date, :bsno, :bs_date, :effectivity, :expiry, :amount, :amount_cover, :coverage_type, :status, :process_claim_id)
+    params.require(:claims_claim_coverage).permit(:orno, :or_date, :bsno, :bs_date, :effectivity, :expiry, :amount, :amount_cover, :coverage_type, :status, :process_claim_id, :ifrs_code)
   end
 end

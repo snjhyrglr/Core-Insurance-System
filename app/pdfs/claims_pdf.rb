@@ -390,19 +390,19 @@ class ClaimsPdf < Prawn::Document
       # transparent(0.5) { stroke_bounds }
       text "V. Policy Coverage", size: 10, style: :bold
       indent(10) do 
-        data = [["#","ORNO", "ORdate", "Effectivity","Expiry","Amount Insured","Benefit","Status","Duration"]]
-        data += [[ {content: "Current", colspan: 9} ]]
+        data = [["#","ORNO", "ORdate", "Effectivity","Expiry","Insured","Benefit","Status","Duration", "Code"]]
+        data += [[ {content: "Current", colspan: 10} ]]
         i = 1
         @pc.claim_coverages.where(coverage_type: "Current").each do |cc|
-          data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}","#{cc.status}","#{cc.get_duration}"]]
+          data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}","#{cc.status}","#{cc.get_duration}", "#{cc.ifrs_code}"]]
           i += 1
         end
-        data += [[ {content: "Total", colspan: 5}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount))}", "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: "", colspan: 2} ]]
+        data += [[ {content: "Total", colspan: 5}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount))}", "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: "", colspan: 3} ]]
         previous = @pc.claim_coverages.where(coverage_type: "Previous")
         unless previous.empty?
-          data += [[ {content: "Previous", colspan: 9} ]]
+          data += [[ {content: "Previous", colspan: 10} ]]
           previous.each do |cc|
-            data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}","",""]]
+            data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}","","",""]]
             i += 1
           end
         end
@@ -484,7 +484,7 @@ class ClaimsPdf < Prawn::Document
       indent(10) do
         table data do 
           self.column_widths = [130,80]
-          self.cell_style = {:size => 8}
+          self.cell_style = {:size => 9}
         end
       end
     end
