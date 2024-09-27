@@ -31,7 +31,10 @@ class EmployeesController < ApplicationController
   def create
     @form = :employee
     # @employee = Employee.new(employee_params)
-    @employee = Employee.create_emp(employee_params)
+    #@employee = Employee.create_emp(employee_params)
+    # @employee = Employee.find_or_initialize_by(employee_number: params[:employee][:employee_number]]
+    # raise "errors"
+    @employee = Employee.new(employee_params)
     # @employee = Employee.find_or_initialize_by(employee_number: params[:employee][:employee_number])
 
     # initialize other forms
@@ -44,7 +47,7 @@ class EmployeesController < ApplicationController
     @coop_user.build_user
 
     respond_to do |format|
-      if @employee.save
+      if @employee.save!
         format.html { redirect_to unauthenticated_root_path, notice: "Account created successfully. Please wait for the admin to approve your account." }
       else
         format.html { render 'devise/registrations/new', status: :unprocessable_entity }

@@ -36,9 +36,10 @@ class MembersController < InheritedResources::Base
     end
 
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
+    denied_enrollee = DeniedEnrollee.find(params[:de]) if params[:de].present?
+    # dummy_data
+    @member = Member.new(last_name: denied_enrollee.last_name, first_name: denied_enrollee.first_name, middle_name: denied_enrollee.middle_name, birth_date: denied_enrollee.birthdate)
 
-    @member = Member.new()
-    dummy_data
     @coop_member = @member.coop_members.build
     @prov = @muni = @brgy = []
   end
@@ -98,23 +99,28 @@ class MembersController < InheritedResources::Base
           end
         }
       else
-        @member.assign_attributes(member_params)
+        @member.assign_attributes(member_params.except(:denied_enrollee_id))
 
         if @member.save
-
-          format.html {
-            if current_user.userable_type == "CoopUser"
-              # coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
-              redirect_to coop_members_path(cooperative_id: @cooperative.id),
-              notice: "#{'Member enrolled.'}"
-            elsif current_user.userable_type == "Employee"
-              if @group_remit.present?
-                redirect_to @group_remit, notice: "#{'Member enrolled.'}"
-              else
-                redirect_to cooperative_path(@cooperative), notice: "#{'Member enrolled.'}"
+          if member_params[:denied_enrollee_id].present?
+            denied_enrollee = DeniedEnrollee.find(member_params[:denied_enrollee_id])
+            denied_enrollee.destroy
+            format.html { redirect_to denied_enrollees_path, notice: "#{'Member added'}" }
+          else
+            format.html {
+              if current_user.userable_type == "CoopUser"
+                # coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
+                redirect_to coop_members_path(cooperative_id: @cooperative.id),
+                notice: "#{'Member added'}"
+              elsif current_user.userable_type == "Employee"
+                if @group_remit.present?
+                  redirect_to @group_remit, notice: "#{'Member added'}"
+                else
+                  redirect_to cooperative_path(@cooperative), notice: "#{'Member added'}"
+                end
               end
-            end
-          }
+            }
+          end
         else
           format.html { render :new, status: :unprocessable_entity }
         end
@@ -141,7 +147,7 @@ class MembersController < InheritedResources::Base
     @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
 
     respond_to do |format|
-      if @member.update(member_params)
+      if @member.update(member_params.except(:denied_enrollee_id))
         format.html {
           if current_user.userable_type == "CoopUser"
             redirect_to coop_members_path,
@@ -157,7 +163,7 @@ class MembersController < InheritedResources::Base
   end
 
   def destroy
-    @member.destroy 
+    @member.destroy
 
     respond_to do |format|
       redirect_to cooperative_path(@cooperative), notice: "Member was successfully updated."
@@ -170,7 +176,7 @@ class MembersController < InheritedResources::Base
     @member = Member.find(params[:id])
   end
   def member_params
-    params.require(:member).permit(:birth_place, :address, :sss_no, :tin_no, :civil_status, :legal_spouse, :height, :weight, :occupation, :employer, :work_address, :work_phone_number, :last_name, :first_name, :middle_name, :suffix, :email, :mobile_number, :birth_date, :gender, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id,
+    params.require(:member).permit(:denied_enrollee_id, :birth_place, :address, :sss_no, :tin_no, :civil_status, :legal_spouse, :height, :weight, :occupation, :employer, :work_address, :work_phone_number, :last_name, :first_name, :middle_name, :suffix, :email, :mobile_number, :birth_date, :gender, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id,
       coop_members_attributes: [:id, :cooperative_id, :coop_branch_id, :membership_date, :transferred, :_destroy])
   end
 

@@ -12,4 +12,10 @@ class Plan < ApplicationRecord
   def self.micro_plans
     where(micro: true)
   end
+
+  enum plan_type: {
+    rated: 0,
+    gyrt: 1,
+    other_plant: 2
+  }
 end

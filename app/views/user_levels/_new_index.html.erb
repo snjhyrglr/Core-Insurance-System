@@ -1,0 +1,31 @@
+<% @user_levels_grouped.each do |entry_type, user_levels| %>
+  <div class="card">
+    <h4 class="card-header"><%= entry_type.titleize %></h4>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Authority Level</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <% user_levels.each do |user_level| %>
+                    <tr>
+                        <td><%= user_level.user.get_fullname %> 
+                        <small class="text-muted"><%= user_level.user.userable.designation %></small>
+                        </td>
+                        <td><%= user_level.authority_level %></td>
+                        <td>
+                            <%= link_to 'Edit', edit_user_level_path(user_level), class: 'btn btn-secondary btn-sm' %>
+                            <%= link_to "Delete", user_level, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+                        </td>
+                    </tr>
+                    
+                <% end %>
+            </tbody>
+        </table>
+    </div>
+  </div>
+<% end %>
