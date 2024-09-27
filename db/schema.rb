@@ -883,11 +883,15 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
   end
 
   create_table "denied_enrollees", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "name"
     t.string "reason"
     t.bigint "cooperative_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "first_name"
+    t.string "middle_name"
+    t.string "last_name"
+    t.date "birthdate"
+    t.integer "concern_type"
     t.index ["cooperative_id"], name: "index_denied_enrollees_on_cooperative_id"
   end
 
