@@ -437,6 +437,8 @@ class ProcessCoveragesController < ApplicationController
         when "for_nml" then @batches_o.where(id: @process_coverage.group_remit.get_for_nmls)
         when "over" then @batches_o.where(payment_category: :over_payment)
         when "under" then @batches_o.where(payment_category: :under_payment)
+        when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age)
+        when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..)
           # when "health_decs" then @batches_o.joins(:batch_health_decs)
         when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
                      # when "health_decs" then @batches_o.joins(:batch_health_dec).where.not(batch_health_decs: { health_dec_question_id: nil })
