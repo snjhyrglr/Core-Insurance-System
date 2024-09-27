@@ -10,9 +10,9 @@ class ApplicationController < ActionController::Base
       # redirect_to admin_dashboard_user_index_path
     else
       case current_user.userable_type
-      when "Agent" then redirect_to agents_path
-      when "CoopUser" then redirect_to coop_dashboards_path
-      when "Employee"
+      when 'Agent' then redirect_to agents_path
+      when 'CoopUser' then redirect_to coop_dashboards_path
+      when 'Employee'
 
         if current_user.medical_director?
           redirect_to med_directors_home_path
@@ -49,7 +49,7 @@ class ApplicationController < ActionController::Base
 
   def set_cooperative
     if current_user
-      if current_user.userable_type == "CoopUser"
+      if current_user.userable_type == 'CoopUser'
         session[:c_id] ||= current_user.userable.cooperative_id
         @cooperative ||= Cooperative.find_by(id: session[:c_id])
       elsif params[:c_id]
@@ -72,6 +72,7 @@ class ApplicationController < ActionController::Base
         if ul.authority_level.claim?
           session[:claims_max_amount] = ul.authority_level.maxAmount
           @claims_user_authority_level = ul.authority_level
+          @claims_user_levels = user_levels
         elsif ul.authority_level.reconsider?
           session[:reconsider_limit] = ul.authority_level.maxAmount
           @claims_user_reconsider = ul.authority_level
@@ -98,25 +99,25 @@ class ApplicationController < ActionController::Base
   end
 
   def check_agent
-    unless current_user.userable_type == "Agent" || current_user.userable_type == "Employee"
+    unless current_user.userable_type == 'Agent' || current_user.userable_type == 'Employee'
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
 
   def check_emp_department
-    unless (current_user.userable_type == "Employee" && (current_user.userable.department_id == 17 || current_user.userable.department_id == 28)) || current_user.senior_officer? # check if underwriting
+    unless (current_user.userable_type == 'Employee' && (current_user.userable.department_id == 17 || current_user.userable.department_id == 28)) || current_user.senior_officer? # check if underwriting
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
 
   def check_actuarial_reinsurance
-    unless (current_user.userable_type == "Employee" && current_user.userable.department_id == 14) || current_user.senior_officer? # check if underwriting
+    unless (current_user.userable_type == 'Employee' && current_user.userable.department_id == 14) || current_user.senior_officer? # check if underwriting
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
 
   def check_employee
-    unless current_user.userable_type == "Employee"
+    unless current_user.userable_type == 'Employee'
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
