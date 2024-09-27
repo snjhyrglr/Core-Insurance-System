@@ -191,7 +191,7 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
     @process_claim.claim_route = :analyst_file if @process_claim.id.nil?
     @process_claim.status = :pending
     @agreement = Agreement.find(params[:claims_process_claim][:agreement_id])
-    @process_claim.agreement_benefit_id = nil if @agreement.plan.plan_type == :rated
+    @process_claim.agreement_benefit_id = nil if @agreement.plan.rated?
 
     # @process_claim.micro = 1 if @process_claim.agreement.plan.micro
 

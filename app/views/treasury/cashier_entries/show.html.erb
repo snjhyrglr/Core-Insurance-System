@@ -1,5 +1,5 @@
 <% if current_user.is_mis? %>
-  <%= turbo_frame_tag 'modal-lg' do %>
+  <%= turbo_frame_tag 'modal-xl' do %>
     <div class="modal-header">
       <%= content_tag :h5, "Receipt", class: "modal-title text-center", id: "staticBackdropLabel" %>
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
