@@ -24,7 +24,7 @@
               <p class="text-uppercase">PS Date:</p>
             </div>
             <div class="col-6">
-              <p><b><%= to_longdate(@process_coverage.created_at) %></b></p>
+              <p><b><%= month_day_year(@process_coverage.created_at) %></b></p>
             </div>
           </div><br>
         </div>
@@ -46,7 +46,7 @@
               <p class="text-uppercase">OR Date:</p>
             </div>
             <div class="col-6">
-              <p><b><%= @process_coverage.get_or_date %></b></p>
+              <p><b><%= month_day_year(@process_coverage.get_or_date) %></b></p>
             </div>
           </div>
         </div>

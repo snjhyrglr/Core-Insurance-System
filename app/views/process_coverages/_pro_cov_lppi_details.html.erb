@@ -99,7 +99,7 @@
               </div>
               <div class="col">
                 <%#= month_day_year(@cashier_entry&.or_date) %>
-                <%= @cashier_entry&.or_date.present? ? @cashier_entry&.or_date : @group_remit&.or_date  %>
+                <%= month_day_year(@cashier_entry&.or_date.present? ? @cashier_entry&.or_date : @group_remit&.or_date) %>
               </div>
             </div>
           </div>

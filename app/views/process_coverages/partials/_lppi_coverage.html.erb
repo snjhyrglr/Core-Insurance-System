@@ -30,6 +30,8 @@
               <li><%= link_to "For N.M.L.", process_coverage_path(process_coverage, search: "for_nml"), class: "dropdown-item" %></li>
               <li><%= link_to "Overpayment", process_coverage_path(process_coverage, search: "over"), class: "dropdown-item" %></li>
               <li><%= link_to "Underpayment", process_coverage_path(process_coverage, search: "under"), class: "dropdown-item" %></li>
+              <li><%= link_to "Under (age)", process_coverage_path(process_coverage, search: "u_age"), class: "dropdown-item" %></li>
+              <li><%= link_to "Over (age)", process_coverage_path(process_coverage, search: "o_age"), class: "dropdown-item" %></li>
               <li><%= link_to "View All", process_coverage_path(process_coverage), class: "dropdown-item" %></li>
               <hr>
               <li><%= link_to "Loan Amount", process_coverage_path(process_coverage, f_sort: "amount"), class: "dropdown-item" %></li>
