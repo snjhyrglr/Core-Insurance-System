@@ -35,13 +35,13 @@ module ProcessClaimHelper
     @claims_user_levels.each do |ul|
       case ul.authority_level.name
       when 'Claims Evaluator'
-        return true if process_claim.claim_route == 'evaluation'
+        return true if process_claim.evaluator_review?
       when 'COSO (Approver)'
-        return true if process_claim.claim_route == 'evaluation_coso'
+        return true if process_claim.evaluation_coso?
       when 'President (Approver)'
-        return true if process_claim.claim_route == 'evaluation_president'
+        return true if process_claim.evaluation_president?
       else
-        return true if process_claim.claim_route == 'claim_review'
+        return true if process_claim.claim_review?
       end
     end
     return false
