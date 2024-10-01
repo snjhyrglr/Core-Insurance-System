@@ -40,6 +40,7 @@
   </div>
   <div class="col-md-5">
     <div class="text-end">
+      <%# raise "errors" %>
       <% if @process_claim.processing? && current_user.is_claims? %>
         <% if validate_evaluator(@process_claim) %>
           <% if @process_claim.reconsider? %>
