@@ -37,10 +37,12 @@ class MembersController < InheritedResources::Base
 
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
     denied_enrollee = DeniedEnrollee.find(params[:de]) if params[:de].present?
-    # dummy_data
-    # @member = Member.new(last_name: denied_enrollee.last_name, first_name: denied_enrollee.first_name, middle_name: denied_enrollee.middle_name, birth_date: denied_enrollee.birthdate)
-
-    @member = Member.new()
+    @member = if params[:de].present?
+                Member.new(last_name: denied_enrollee.last_name , first_name: denied_enrollee.first_name, middle_name: denied_enrollee.middle_name, birth_date: denied_enrollee.birthdate)
+              else
+                Member.new
+              end
+  
     @coop_member = @member.coop_members.build
     @prov = @muni = @brgy = []
   end

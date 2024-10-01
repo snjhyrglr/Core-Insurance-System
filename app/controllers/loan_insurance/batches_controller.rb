@@ -370,6 +370,14 @@ class LoanInsurance::BatchesController < ApplicationController
 
   end
 
+  def approve_all_without_checking
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    @batches = @process_coverage.get_batches
+
+    @batches.update!(insurance_status: :approved)
+    redirect_to @process_coverage, notice: "All batches have been approved!"
+  end
+
   def adjustments
 
   end

@@ -190,7 +190,7 @@ module CsvGenerator
       empty_columns = [""] * empty_columns_count
       csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? data.sum(:unused) : nil, data.sum(:coop_sf_amount), total_net]
     end
-
+    
     csv_data
   end
 

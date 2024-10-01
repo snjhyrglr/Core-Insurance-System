@@ -4,26 +4,27 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["parent", "child"]
   connect() {
+    console.log("Connected to checkbox controller")
     this.parentTarget.checked = false
     this.childTargets.map(x => x.checked = false)
 
     // this.loadCheckedStateFromLocalStorage()    
   }
-  
-  toggleChildren(){
+
+  toggleChildren() {
     const label = this.element.querySelector('label[for="' + this.parentTarget.id + '"]')
 
     if (this.parentTarget.checked) {
       this.childTargets.map(x => x.checked = true)
       label.innerText = 'Unselect All';
     } else {
-      this.childTargets.map(x => x.checked = false) 
+      this.childTargets.map(x => x.checked = false)
       label.innerText = 'Select All';
     }
 
   }
 
-  toggleParent(){
+  toggleParent() {
     if (this.childTargets.map(x => x.checked).includes(false)) {
       this.parentTarget.checked = false
     } else {

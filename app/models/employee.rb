@@ -20,7 +20,7 @@ class Employee < ApplicationRecord
 
   has_many :group_proposals, as: :creator
 
-  validates_presence_of :last_name, :first_name, :department_id, :designation, :employee_number
+  validates_presence_of :last_name, :first_name, :department_id, :designation
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
 
   accepts_nested_attributes_for :user
@@ -92,4 +92,8 @@ class Employee < ApplicationRecord
     ["user"]
   end
 
+  def self.create_emp(params)
+    # binding.pry
+    find_or_initialize_by(employee_number: params[:employee_number])
+  end
 end

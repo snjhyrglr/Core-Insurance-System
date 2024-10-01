@@ -172,6 +172,23 @@ batch_status: "terminated")
     end
   end
 
+  def total_premium_due(type)
+    case type
+    when "all"
+      batches.sum(:system_premium)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:system_premium)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:system_premium)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:system_premium)
+    when "over"
+      batches.where(payment_category: :pending).sum(:system_premium)
+    when "under"
+      batches.where(payment_category: :under).sum(:system_premium)
+    end
+  end
+
   def get_for_nmls
     batches.joins(:coop_member).select do |batch|
       batch.coop_member.check_5m_coverages
