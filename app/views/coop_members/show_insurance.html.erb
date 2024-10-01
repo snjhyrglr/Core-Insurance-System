@@ -97,9 +97,6 @@
             <th>Terms</th>
             <th>Loan</th>
             <th>Premium</th>
-            <% unless current_user.is_mis? %>
-              <th class="text-center">Actions</th>
-            <% end %>
           </thead>
           <tbody>
             <% @batch_lppi.order(created_at: :desc).each do |lppi| %>
@@ -116,16 +113,13 @@
                 </td>
                 <td><%= to_curr(lppi.premium) %></td>
                 <% unless current_user.is_mis? %>
-                  <td class="text-center">
-                    <% if lppi.remarks.exists? %>
-                      <%= link_to modal_remarks_loan_insurance_batch_path(lppi), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>
-                        <i class="bi bi-card-list"></i>
-                      <% end %>
-                    <% end %>
-                    <% unless lppi.terminated? || lppi.expired? %>
-                      <%= link_to 'Terminate', terminate_loan_insurance_batch_path(lppi), class: small_btn('danger'), data: {turbo_frame: '_top', turbo_confirm: 'Terminate loan?', turbo_method: :get}  %>
-                    <% end %>
-                  </td>
+                  <% if lppi.remarks.exists? %>
+                    <td class="text-center">
+                        <%= link_to modal_remarks_loan_insurance_batch_path(lppi), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>
+                          <i class="bi bi-card-list"></i>
+                        <% end %>
+                    </td>
+                  <% end %>
                 <% end %>
               </tr>
             <% end %>

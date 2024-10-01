@@ -1,0 +1,50 @@
+<div class="card">
+    <% if can? :create, @agreement %>
+        <div class="card-header d-flex gap-1">
+            <div><%= link_to 'Add Rate', new_loan_insurance_rate_path(a_id: @agreement.id), class: "btn btn-primary btn-sm", data: { turbo_frame: "remote_modal" } %></div>
+            <%= content_tag :button, '<i class="bi bi-upload"></i>&nbsp;Upload Rates'.html_safe, 
+                class: small_btn('success'),
+                data: {bs_toggle: "modal",
+                bs_target: "#rateImport"}
+            %>  
+        </div>
+    <% end %>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Eligibility</th>
+                    <th scope="col">Rate</th>
+                    <th scope="col">Service Fee</th>
+                    <th scope="col">Agent Comm</th>
+                    <th scope="col">NEL</th>
+                    <th scope="col">NML</th>
+                    <th scope="col">Max Amount</th>
+                    <th scope="col">Contestability</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% @agreement.loan_rates.each do |rate| %>
+                <tr>
+                    <td><%= rate.min_age %> to <%= rate.max_age %> years old</td>
+                    <td><%= to_curr(rate.annual_rate) %></td>
+                    <td><%= rate.coop_sf %></td>
+                    <td><%= rate.agent_sf %></td>
+                    <td><%= to_curr(rate.nel) %></td>
+                    <td><%= to_curr(rate.nml) %></td>
+                    <td><%= to_curr(rate.max_amount) %></td>
+                    <td><%= rate.contestability %></td>
+                    <% if can? :manage, @agreement %>
+                        <% unless rate.batches.present? %>
+                            <td>
+                                <%= link_to "#{bootstrap_icon('pencil-square')} Edit".html_safe, edit_loan_insurance_rate_path(rate), class: 'link-primary', data: { turbo_frame: "remote_modal" } %> |
+                                <%= link_to '<i class="bi bi-trash"></i> Delete'.html_safe, rate, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "link-danger" %>
+                            </td>
+                        <% end %>
+                    <% end %>
+                </tr>
+                <% end %>
+            </tbody>
+        </table>
+    </div>
+</div>

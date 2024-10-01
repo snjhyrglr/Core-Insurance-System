@@ -19,11 +19,15 @@
           <% if group_remit_is_payable?(@group_remit) %>
             <%= render 'group_remits/payment', group_remit: @group_remit %>  
           <% end %>
-          
         </div>
 
-        <% if @group_remit.official_receipt.present? %>
-          <%= content_tag :span, "(OR# #{@group_remit.official_receipt})", class: "text-dark small" %>
+        
+        <% if @group_remit.cashier_entry.present? %>
+          <% if current_user.is_mis? %>
+            <%= link_to "OR# #{@group_remit.cashier_entry}", treasury_cashier_entry_path(@group_remit.cashier_entry), class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'} %>
+          <% else %>
+            <%= content_tag :span, "(OR# #{@group_remit.official_receipt})", class: "text-dark small" %>
+          <% end %>
         <% end %>
 
       </div>
@@ -66,7 +70,6 @@
     <table class="table table-hover">
       <thead>
         <tr class="table-dark">
-          <th class="text-center" scope="col">ID</th>
           <th class="text-center" scope="col">Members</th>
           <th class="text-center" scope="col"><%= @agreement.plan.acronym == "SII" ? 'Savings Amount' : 'Loan Amount' %></th>
           <th class="text-center" scope="col">Terms</th>
@@ -88,20 +91,31 @@
   <% end %>
 </div>
 
-
 <div class="">
-  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1%>
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
 
-  <div class="">
-    <%= turbo_frame_tag "computation" do %>
-      <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
-    <% end %>
 
-    <% if @group_remit.under_review? || @group_remit.paid? %>
-      <div class="float-end mb-3">
-        <%= link_to "Download Summary Report", lppi_summary_loan_insurance_group_remit_path, class: "btn btn-success" %>
-      </div>
-    <% end %>
+  <div class="mt-1">
+    <div class="<%= flex_justify_align('between') %> gap-1">
+      <% if @batches.present? %>
+        <div class="card pt-4" style="height: 150px; width: 500px; margin-left: auto">
+          <div class="card-body">
+            <div class="text-secondary d-flex justify-content-between">
+              <%= content_tag :span, "Total members:", style: "font-size: .8rem" %>
+              <%= content_tag :span, "#{@group_remit.batches.count}", style: "color: var(--bs-blue); font-size: .8rem"%>
+            </div>
+            <hr>
+            <div class="text-secondary d-flex justify-content-between">
+              <%= content_tag :span, "Total loan amount:", style: "font-size: .8rem" %>
+              <%= content_tag :span, "#{to_curr @group_remit.batches.sum(:loan_amount)}", style: "color: var(--bs-blue); font-size: .8rem"%>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <%= turbo_frame_tag "computation" do %>
+        <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
+      <% end %>
+    </div>
   </div>
 </div>
-

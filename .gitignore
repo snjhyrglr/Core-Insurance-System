@@ -4,6 +4,7 @@
 /log/*
 log/development.log
 .DS_Store
+**/.DS_Store
 tmp/*
 dump.rdb
 .byebug_history
@@ -18,4 +19,5 @@ log/development.log
 /config/.DS_Store
 .vscode/*
 config/database.yml
+config/secrets.yml
 ```

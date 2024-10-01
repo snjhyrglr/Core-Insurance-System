@@ -1,7 +1,7 @@
 class AgreementsController < ApplicationController
-  before_action :authenticate_user!
-  # before_action :check_employee
-  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors ]
+  load_and_authorize_resource only: %i[ index show new create edit update destroy ]
+  before_action :set_paper_trail_whodunnit # paper_trail
+  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab ]
 
   # GET /agreements
   def index
@@ -18,7 +18,17 @@ class AgreementsController < ApplicationController
     if params[:f].present?
       @agreements = @agreements_x.joins(:plan).where(plan: { id: params[:f] })
     end
+
+    if params[:transfer].present?
+      @agreements = @agreements_x.where(transferred: true)
+    end
+
+    if ActiveModel::Type::Boolean.new.cast(params[:no_rates])
+      @agreements = @agreements.no_rates
+    end
     # @agreements = Agreement.all
+
+    @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
   end
 
   # GET /agreements/1
@@ -27,15 +37,39 @@ class AgreementsController < ApplicationController
   end
 
   def show_details
+    authorize! :read, @agreement
+  end
+
+  def modal_list
+    # current_user_agreements = current_user.userable.teams.agreements.distinct(:plan)
+    current_user_agreements = Agreement.get_team_agreements(current_user.userable)
+
+    @agreements = case params[:agreements]
+      when "all" then current_user_agreements
+      when "lppi" then current_user_agreements.includes(:plan).where(plan: { acronym: "LPPI" })
+      when "gyrt" then current_user_agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
+    end
+
+    @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 10, page_param: :agreement, link_extra: 'data-turbo-frame="agree_pagination"')
   end
 
   def update_ors
     @ors = Treasury::CashierEntry.get_ors(@agreement)
-    if @ors.update(agreement: @agreement)
+    if @ors.update!(agreement: @agreement)
       redirect_to @agreement, notice: "O.Rs agreement updated!"
     else
       redirect_to @agreement, alert: "No O.Rs to be updated!"
     end
+  end
+
+  def add_units
+  end
+
+  def create_ab
+    binding.pry
+
+    # @agreement.add_units(params[:])
+
 
   end
 
@@ -45,7 +79,19 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
-      @agreement = Agreement.new()
+      if params[:cooperative].present?
+        @cooperative = Cooperative.find(params[:cooperative])
+        @plan = Plan.find(params[:plan]) if params[:plan].present?
+        @agreement = Agreement.new(cooperative: @cooperative, plan: @plan)
+      else
+        @agreement = Agreement.new()
+      end
+    end
+    unless params[:ar].nil?
+      ar = AgreementRequest.find(params[:ar])
+      @agreement.cooperative = ar.cooperative
+      @agreement.plan = ar.plan
+      ar.update!(status: :done)
     end
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
@@ -61,11 +107,11 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
+      @team = Team.find(params[:agreement][:team_id])
       @agreement = Agreement.new(agreement_params)
       @agreement.emp_agreements.build(
         employee: current_user.userable,
-        category_type: :main_approver,
-        team: current_user.userable.team
+        team: @team
       )
     end
 
@@ -79,6 +125,11 @@ class AgreementsController < ApplicationController
   # PATCH/PUT /agreements/1
   def update
     if @agreement.update(agreement_params)
+      @team = Team.find(params[:agreement][:team_id])
+      @agreement.emp_agreements.build(
+        employee: current_user.userable,
+        team: @team
+      )
       redirect_to @agreement, notice: "Agreement was successfully updated."
     else
       render :edit, status: :unprocessable_entity
@@ -96,6 +147,32 @@ class AgreementsController < ApplicationController
     @agreement_benefits = AgreementBenefit.where(agreement: params[:id])
     respond_to do |format|
       format.turbo_stream
+    end
+  end
+
+  def import_agreements
+    import_service = CsvImportService.new(:agreement, params[:file], nil, nil, current_user)
+    import_result = import_service.import
+
+    redirect_to agreements_url, notice: import_result
+  end
+
+  def import_rates
+    import_service = CsvImportService.new(:rates, params[:file], nil, nil, current_user, agreement: @agreement)
+    import_result = import_service.import
+
+    redirect_to @agreement, notice: import_result
+  end
+
+  def upload_masterlist
+    return redirect_to @agreement, alert: "No file uploaded!" if params[:file].nil?
+
+    @agreement.masterlists = params[:file]
+
+    if @agreement.save
+      redirect_to @agreement, notice: "Masterlist uploaded!"
+    else
+      redirect_to @agreement, alert: "Unable to upload masterlist!"
     end
   end
 

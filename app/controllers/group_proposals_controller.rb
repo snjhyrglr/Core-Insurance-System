@@ -27,11 +27,13 @@ class GroupProposalsController < ApplicationController
 
   # POST /group_proposals
   def create
-    if current_user.userable_type == "Agent"
-      @group_proposal = current_user.userable.group_proposals.build(group_proposal_params)
-    else
-      @group_proposal = GroupProposal.new(group_proposal_params)
-    end
+    # if current_user.userable_type == "Agent"
+    @agent = Agent.find(params[:group_proposal][:creator_id])
+
+    @group_proposal = @agent.group_proposals.build(group_proposal_params)
+    # else
+      # @group_proposal = GroupProposal.new(group_proposal_params)
+    # end
 
     count = Agreement.joins(:plan).where(plan: {acronym: @group_proposal.plan.acronym}).count
     
@@ -74,9 +76,11 @@ class GroupProposalsController < ApplicationController
         format.html { redirect_to new_group_proposal_path, alert: "Cooperative and Plan selected already exists." }
       else
 
-        @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), current_user)
+        @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'))
   
         if @group_proposal.save
+          UnitAvail.create!(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan, plan_unit: @group_proposal.plan_unit)
+
           format.html { redirect_to @group_proposal, notice: "Group proposal was successfully created" }
         
           # @agreement = Agreement.find_or_initialize_by(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan)

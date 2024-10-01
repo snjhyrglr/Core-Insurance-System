@@ -16,15 +16,6 @@ class AgreementBenefitsController < ApplicationController
   def new
     @agreement = Agreement.find_by(id: params[:a_id])
     @agreement_benefit = @agreement.agreement_benefits.build
-    #@agreement = Agreement.find(params[:v])
-    #@agreement_benefit = @agreement.agreement_benefits.build
-    # @agreement_benefit.plan = @agreement.plan
-    # @agreement_benefit = AgreementBenefit.new
-    # if params[:a] == 'plan'
-    #   @agreement_benefit.plan_id = params[:id]
-    # end
-    # raise "errors"
-    # default_value
   end
 
 
@@ -34,15 +25,19 @@ class AgreementBenefitsController < ApplicationController
 
   # POST /agreement_benefits
   def create
-    @agreement = Agreement.find(params[:agreement])
     # @agreement_benefit = AgreementBenefit.new(agreement_benefit_params)
+
+    @agreement = Agreement.find(params[:agreement])
     @agreement_benefit = @agreement.agreement_benefits.build(agreement_benefit_params)
 
     if @agreement_benefit.save
       redirect_to @agreement_benefit.agreement, notice: "Agreement benefit was successfully created."
     else
-      render :new, status: :unprocessable_entity
-      format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      respond_to do |format|
+        # render :new, status: :unprocessable_entity
+        format.html { render :new, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -51,15 +46,17 @@ class AgreementBenefitsController < ApplicationController
     if @agreement_benefit.update(agreement_benefit_params)
       redirect_to @agreement_benefit.agreement, notice: "Agreement benefit was successfully updated."
     else
-      render :edit, status: :unprocessable_entity
-      format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      end
     end
   end
 
   # DELETE /agreement_benefits/1
   def destroy
     @agreement_benefit.destroy
-    redirect_to agreement_benefits_url, notice: "Agreement benefit was successfully destroyed."
+    redirect_to @agreement_benefit.agreement, alert: "Agreement Plan removed"
   end
 
   private

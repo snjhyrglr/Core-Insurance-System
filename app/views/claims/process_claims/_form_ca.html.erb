@@ -10,6 +10,7 @@
       <%= link_to "Back", cooperative_path(@process_claim.cooperative), class: "btn btn-secondary btn-lg"  %>
     <% end %>
     <%= f.button :submit, 'Save Claim', class: 'btn-success btn-lg' %>
+    <%= link_to 'Request Agreement', new_agreement_request_path(p: @process_claim.cooperative), class: 'btn btn-warning btn-lg', data: { turbo_frame: "remote_modal" } %>
   </div>
   <div class="row">
     <div class="col-md-6">
@@ -46,6 +47,7 @@
           <div class="row">
             <%= f.hidden_field :agreement_id %>
             <%= f.hidden_field :cooperative_id %>
+            <%= f.hidden_field :coop_branch_id %>
             <%= f.hidden_field :insurable_type, value: @process_claim.insurable.class.name %>
             <%= f.hidden_field :insurable_id, value: @process_claim.insurable_id %>
             <%#= f.input :date_file %>
@@ -63,22 +65,22 @@
             <%= f.input :date_file, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
             <%= f.input :date_incident, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
             <%= f.association :claim_type, prompt: "Select claim type", collection: Claims::ClaimType.order(:name), wrapper_html: { class: 'col-md-6' }, input_html: { id: "type_id", data: { action: "change->claims#toggleTargets", claims_target: "typeSelect" } } %>
-            <%= f.association :cause, prompt: "Select a cause", collection: Claims::Cause.order(:name), wrapper_html: { class: 'col-md-6' } %>
+            <%= f.association :cause, label: 'Medical Code', prompt: "Select a cause", collection: Claims::Cause.order(:name), wrapper_html: { class: 'col-md-6' } %>
             <%= f.association :claim_type_nature, label: "Nature of claim", prompt: "Select a nature of claim", collection: Claims::ClaimTypeNature.order(:name) %>
             <%#= f.association :agreement, prompt: "Select agreement", collection: Agreement.where(cooperative: @process_claim.cooperative) %>
             <%#= f.association :agreement, prompt: "Select agreement", collection: @agreement %>
             <div data-controller="agreements">
               <%#= f.association :agreement, prompt: "Select agreement", collection: @process_claim.cooperative.agreements %>
-              <%= f.association :agreement, label: "Agreement", prompt: "Select a Agreement",collection: Agreement.where(cooperative_id: @process_claim.cooperative_id), input_html: { class: 'form-select', data: { action: "change->agreements#search_agreement" } } %>
+              <%= f.association :agreement, label: "Agreement", prompt: "Select a Agreement", collection: Agreement.where(cooperative_id: @process_claim.cooperative_id), input_html: { class: 'form-select', data: { action: "change->agreements#search_agreement" } } %>
               <%= f.association :agreement_benefit, label: "Agreement Benefit", input_html: { class: 'form-select', id: 'agreement_id', data: { agreements_target: "agreementSelect" } }  %>
             </div>
           </div>
           <%= f.simple_fields_for :claim_cause do |cc| %>
             <div data-claims-target="life">
-              <%= cc.input :icd, label: "ICD" %>
-              <%= cc.input :acd, label: "ACD" %>
-              <%= cc.input :ucd, label: "UCD" %>
-              <%= cc.input :osccd, label: "OSCCD" %>
+              <%= cc.input :icd, label: "Immediate Cause (ICD)" %>
+              <%= cc.input :acd, label: "Antecedent Cause (ACD)" %>
+              <%= cc.input :ucd, label: "Underlying Cause (UCD)" %>
+              <%= cc.input :osccd, label: "Other significant conditions contributing to death (OSCCD)" %>
               <%= cc.input :postmortem, label: "Postmortem Certification of Death" %>
             </div>
             <div data-claims-target="others">

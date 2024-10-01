@@ -2,7 +2,7 @@ class DeniedEnrolleesController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    @denied_enrollees = @cooperative.denied_enrollees.order(created_at: :desc)
+    @denied_enrollees = @cooperative.denied_enrollees.order(:last_name)
   end
 
   def destroy

@@ -1,11 +1,12 @@
 class GroupRemitsController < InheritedResources::Base
   include Container
   include Counter
+  include CsvGenerator
   include BatchesLoader
 
   before_action :authenticate_user!
   # before_action :check_userable_type
-  before_action :set_group_remit, only: %i[show edit update destroy submit payment]
+  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary]
   before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -44,7 +45,7 @@ class GroupRemitsController < InheritedResources::Base
 
         create_process_coverage(@group_remit)
 
-        @process_coverage.save!
+        @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
 
         respond_to do |format|
           format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), notice: "Enrollment list submitted" }
@@ -121,6 +122,7 @@ class GroupRemitsController < InheritedResources::Base
 
         if params[:or_no].present?
           @group_remit.update!(official_receipt: params[:or_no])
+          Treasury::CashierEntry.find_by(or_no: params[:or_no]).update!(group_remit: @group_remit)
         end
 
         if current_user.is_mis?
@@ -156,6 +158,18 @@ class GroupRemitsController < InheritedResources::Base
         format.html { redirect_to coop_agreement_path(agreement), alert: "Group remit was successfully deleted." }
       end
     end
+  end
+
+  def gyrt_summary
+    @batches = @group_remit.batches
+
+    if @batches.empty?
+      redirect_to @group_remit, alert: "No listings to be download."
+    else
+      gyrt_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}")
+    end
+    # generate_csv(data, filename, balance = nil)
+
   end
 
   private

@@ -2,19 +2,20 @@ class GroupProposal < ApplicationRecord
   belongs_to :cooperative
   belongs_to :plan
   belongs_to :plan_unit
-  belongs_to :agent
-  has_one :agreement_proposal
+  # belongs_to :
+  belongs_to :creator, polymorphic: true
+  has_one :agreement_proposal, dependent: :destroy
   has_one :agreement, through: :agreement_proposal
   
 
   validates_presence_of :cooperative, :plan, :plan_unit
 
 
-  def create_agreement(ctr, current_user)
+  def create_agreement(ctr)
     agreement = self.build_agreement(
       cooperative: self.cooperative,
       plan: self.plan,
-      agent: current_user.userable_type == "Agent" ? current_user.userable : self.agent, # change value to actual agent_id
+      agent: self.creator, # change value to actual agent_id
       moa_no: "#{self.plan.acronym}-#{self.cooperative.acronym}-#{ctr}",
       entry_age_from: self.plan.entry_age_from,
       entry_age_to: self.plan.entry_age_to,
@@ -29,7 +30,7 @@ class GroupProposal < ApplicationRecord
       anniversary_type: "Single"
     )
     # agreement.save!
-    if self.plan_id == 7 #KOOPamilya
+    if self.plan.acronym == "KOOPamilya" #KOOPamilya
       abs = KoopamilyaAb.all
       abs.each do |ab|
         agreement_benefits = agreement.agreement_benefits.build(
@@ -53,7 +54,7 @@ class GroupProposal < ApplicationRecord
       end
     
     #SIP
-    elsif self.plan_id == 6
+    elsif self.plan.acronym == "SIP"
       abs = SipAb.all
       abs.each do |ab|
         agreement_benefit = agreement.agreement_benefits.build(
@@ -64,17 +65,18 @@ class GroupProposal < ApplicationRecord
           exit_age: ab.exit_age,
           with_dependent: ab.principal? ? true : false
         )
-        ab.sip_pbs.where(plan_unit_id: self.plan_unit_id).each do |pb|
+        # ab.sip_pbs.where(plan_unit_id: self.plan_unit_id).each do |pb|
+        self.plan_unit.unit_benefits.each do |pb|
           prod_benefit = agreement_benefit.product_benefits.build(
             coverage_amount: pb.coverage_amount,
-            premium: pb.premium,
+            premium: pb.benefit_id == 1 ? self.plan_unit.total_prem : 0,
             benefit: pb.benefit
           )
 
         end
       end
 
-    elsif self.plan_id == 8 #SII
+    elsif self.plan.acronym == "SII" #SII
       annual_rate = 10 #per annum
       loan_rate = agreement.loan_rates.build(
         min_age: agreement.entry_age_from,

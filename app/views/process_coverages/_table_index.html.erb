@@ -27,8 +27,8 @@
               <strong> <%= pc.group_remit.agreement.cooperative %> </strong> <%= content_tag :small, "#{pc.group_remit.agreement.cooperative.acronym}", class: "text-primary" %> <br>
               <%= pc.group_remit.agreement.agent %> <br>
               <%= content_tag :small, pc.group_remit.agreement.plan, class: "fw-lighter" %> <br>
-              Effectivity: <%= pc.effectivity.nil? ? "-" : month_day_year(pc.effectivity) %> <br>
-              Expiry: <%= pc.expiry.nil? ? "-" : month_day_year(pc.expiry) %> <br>
+              Effectivity: <%= pc.effectivity.nil? ? month_day_year(pc.get_lppi_effective) : month_day_year(pc.effectivity) %> <br>
+              Expiry: <%= pc.expiry.nil? ? month_day_year(pc.get_lppi_expiry) : month_day_year(pc.expiry) %> <br>
               <%= pluralize(pc.group_remit.batches.count, "Members") %> <br>
               <% sum_prem = pc.group_remit.batches.sum(:premium) %>
               <small>Premium <%= to_curr(sum_prem) %></small> <br>

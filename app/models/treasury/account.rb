@@ -1,6 +1,6 @@
 class Treasury::Account < ApplicationRecord
   validates_presence_of :name, :code, :account_type
-  # validates :code, uniqueness: true
+  validates :code, uniqueness: true
   validates :account_number, presence: true, length: { maximum: 18 }, format: { with: /\A\d+\z/ }, if: :bank?
 
   enum account_type: {
@@ -26,6 +26,7 @@ class Treasury::Account < ApplicationRecord
   has_many :beginning_balances, class_name: "Accounting::AccountBeginningBalance"
 
   scope :child_accounts, -> { where.not(code: ['A-1', 'L-1', 'S-1', 'E-1', 'I-1', 'M-1', 'A-1-2', 'A-1-1']).order(:name) }
+  scope :bank_accounts, -> { where("name LIKE ?", "Cash in Bank%").where.not(code: 'A-1-2').order(:name) }
 
 
   def to_s

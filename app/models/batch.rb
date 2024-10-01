@@ -8,14 +8,14 @@ class Batch < ApplicationRecord
   validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
   # batch.status
   enum status: {
-    recent: 0,
+    recent: 0, # change to New
     renewal: 1,
     transferred: 2,
     reinstated: 3,
-    for_reconsideration: 4,
+    for_reconsideration: 4, # reconsider
     reloan: 5,
-    terminated: 6,
-    expired: 7
+    terminated: 6, # cancel coverage
+    expired: 7 # remove
   }
 
   # batch.insurance_status
@@ -24,7 +24,15 @@ class Batch < ApplicationRecord
     denied: 1,
     pending: 2,
     for_review: 3,
-    md_recom: 4
+    md_recom: 4,
+    encoded: 5, # default insurance_status upon encoding
+    with_discrepancy: 6
+  }
+
+  enum payment_category: {
+    regular: 0,
+    under_payment: 1,
+    over_payment: 2
   }
 
   scope :filter_by_member_name, ->(name) {
@@ -37,7 +45,8 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
-
+  has_one :cooperative, through: :coop_member
+  has_many :claim_coverages
   has_many :batch_group_remits
   has_many :group_remits, through: :batch_group_remits
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
@@ -56,6 +65,10 @@ class Batch < ApplicationRecord
   alias_attribute :remarks, :batch_remarks
 
   # alias_attribute :batches, :reserve_batches
+
+  def get_batch_main_benefit_coverage
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true}).coverage_amount
+  end
 
   def full_name
     "#{self.last_name}, #{self.first_name} #{self.middle_name}"
@@ -157,6 +170,15 @@ class Batch < ApplicationRecord
       batch.status = :recent
     end
 
+    if group_remit.mis_entry?
+      if batch.system_premium > batch.premium
+        batch.payment_category = :under_payment
+      elsif batch.system_premium < batch.premium
+        batch.payment_category = :over_payment
+      else
+        batch.payment_category = :regular
+      end
+    end
   end
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)

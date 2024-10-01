@@ -2,6 +2,11 @@
 require "sidekiq/web"
 
 Rails.application.routes.draw do
+  get 'pdf_generator/generate_pdf'
+  resources :relationships
+  resources :agreement_requests
+
+  resources :team_districts
   resources :banks
   resources :branches
   resources :employee_teams
@@ -55,6 +60,8 @@ Rails.application.routes.draw do
     resources :claim_coverage_reinsurances do
       get :claim_reinsurance_create, to: "claim_coverage_reinsurances#claim_reinsurance_create", as: "claim_ri_create", on: :collection
       get :claim_reinsurance_update, to: "claim_coverage_reinsurances#claim_reinsurance_update", as: "claim_ri_update", on: :member
+      get :coverage_reinsurance_unreported, as: "unreported", on: :member
+      
     end
 
     resources :causes do
@@ -132,10 +139,12 @@ Rails.application.routes.draw do
     get :coop, on: :collection
     get :treasury, on: :collection
     get :accounting, on: :collection
+    get :coso, on: :collection
     get :admin, on: :collection
+    get :admin_marketing, on: :collection
   end
-  
-  resources :analytics do 
+
+  resources :analytics do
     get :claims, on: :collection
   end
 
@@ -152,6 +161,12 @@ Rails.application.routes.draw do
     get :show_details, on: :member
     post :update_ors, on: :member
     get :selected, on: :member
+    get :modal_list, on: :collection
+    post :import_agreements, on: :collection
+    post :import_rates, on: :member
+    post :upload_masterlist, on: :member
+    get :add_units, on: :member
+    post :create_ab, on: :member
   end
 
   # resources :agreement_benefits
@@ -218,6 +233,7 @@ Rails.application.routes.draw do
     get :member_agreements, on: :member
     get :show_insurance, on: :member
     get :find_member, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :denied_enrollees, only: [:index] do
@@ -239,6 +255,8 @@ Rails.application.routes.draw do
     delete "destroy_all", to: "denied_members#destroy_all"
     get :submit, on: :member
     get :renewal, on: :member
+    get :gyrt_summary, on: :member
+
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
@@ -285,6 +303,9 @@ Rails.application.routes.draw do
       post :accept_adjustment, on: :member
       post :cancel_coverage, on: :member
       get :adjustments, on: :member
+      get :edit_birthdate, on: :member
+      patch :update_birthdate, on: :member
+      get :cancel_md, on: :member
       collection do
         get :approve_all
       end
@@ -335,7 +356,7 @@ Rails.application.routes.draw do
       # get :for_approval_index, on: :collection
       get :claimable, on: :member
       # get :cancel, on: :member
-      resources :business_checks, as: 'business', except: [:index]
+      resources :business_checks, as: 'business'
       get :requests, on: :collection
       resources :remarks
       get :download, on: :member
@@ -369,6 +390,8 @@ Rails.application.routes.draw do
     resources :business_checks, as: 'checks', path: 'checks', only: %w[index edit update] do
       get :requests, on: :collection
       get :search, on: :collection
+      get :print, on: :member
+      get :update_status, on: :member
     end
 
     # resources :payments
@@ -447,10 +470,10 @@ Rails.application.routes.draw do
     get :set_premium_batch, on: :member
     get :refund_form, on: :member
     post :update_batch_prem, on: :member
-    get :approve
-    get :deny
-    get :reassess
-    get :reprocess
+    get :approve, on: :member
+    get :deny, on: :member
+    get :reassess, on: :member
+    get :reprocess, on: :member
     get :modal_remarks, on: :member
     get :psheet, on: :member
     get :cov_list, on: :collection
@@ -460,6 +483,7 @@ Rails.application.routes.draw do
     get :und, on: :collection
     get :gen_csv, on: :collection
     post :set_processor, on: :member
+    get :search, on: :collection
   end
 
   get "product_csv", to: "process_coverages#product_csv"
@@ -472,6 +496,7 @@ Rails.application.routes.draw do
     get "dashboard", to: "dashboard#index"
     get "cooperatives", to: "cooperatives#index"
     get "view_ors", to: "dashboard#view_ors"
+    get "user_ors", to: "dashboard#user_ors"
 
     resources :members, only: [:index, :show]
   end

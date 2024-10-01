@@ -2,10 +2,12 @@ class Claims::ProcessClaim < ApplicationRecord
   attr_accessor :batch_id, :coop_bank
   before_destroy :remove_from_loan_batch
 
+  before_save :get_age
+
   validates_presence_of :cooperative_id, :agreement_id, :entry_type, :date_incident
 
   def to_s
-    coop_member.full_name.titleize
+    insurable.full_name.titleize
   end
 
   scope :grouped_benefits_sum, -> {
@@ -39,7 +41,7 @@ class Claims::ProcessClaim < ApplicationRecord
     denied: 1,
     pending: 2,
     reconsider: 3,
-    process: 4,
+    evaluation: 4,
     denied_due_to_non_compliance: 5,
     reconsider_approved: 6,
     reconsider_denied: 7,
@@ -59,7 +61,7 @@ class Claims::ProcessClaim < ApplicationRecord
     documentation_review: 1, #submitted # Claims filed
     claim_filed: 2,
     claim_review: 3, # processing
-    evaluation: 4,
+    evaluator_review: 4,
     evaluation_coso: 5,
     evaluation_president: 6,
     process_completed: 7, # approved
@@ -97,6 +99,14 @@ class Claims::ProcessClaim < ApplicationRecord
     claim_routes.key(i)
   end
 
+  def get_total_tat 
+    start_date = self.process_tracks.order(created_at: :desc).take.created_at
+    end_date = self.process_tracks.order(created_at: :asc).take.created_at
+    seconds_difference = (start_date.to_time - end_date.to_time).to_i
+    days = (seconds_difference / 1.day).to_i
+    hours = ((seconds_difference % 1.day) / 1.hour).to_i
+    return "#{days} days, #{hours} hours"
+  end
 
   def payable
     cooperative
@@ -105,6 +115,12 @@ class Claims::ProcessClaim < ApplicationRecord
   def display_route(claim_routes)
     claim_route.to_s.humanize.titleize
   end
+
+ def get_processor_team 
+  unless self.user.nil?
+    self.user.userable.employee_team.team
+  end
+ end
 
   def get_benefit_claim_total
     # ClaimBenefit.where(process_claim: pc).sum(:amount)
@@ -121,16 +137,25 @@ class Claims::ProcessClaim < ApplicationRecord
   end
 
   def get_age
-    unless self.date_incident.nil?
+    unless self.date_incident.nil? && self.date_file.nil?
       today = self.date_incident
       birthdate = self.insurable.birthdate
-      age = today.year - birthdate.year
+      self.age = today.year - birthdate.year
 
       # Adjust age if the user's birthday hasn't occurred yet this year
-      age -= 1 if today < birthdate + age.years
+      self.age -= 1 if today < birthdate + age.years
 
     else
-      age = 0
+      self.age = 0
+    end
+  end
+
+  def check_claim_amount
+    sum_amount = self.claim_coverages.where(coverage_type: "Current").sum(:amount_cover)
+    if sum_amount == self.claim_benefits.sum(:amount) && sum_amount == self.claim_distributions.sum(:amount)
+      return true
+    else 
+      return false
     end
   end
 
@@ -168,9 +193,94 @@ class Claims::ProcessClaim < ApplicationRecord
     end
   end
 
+  def get_lppi_benefits
+    
+    # binding.pry
+    coverages = LoanInsurance::Batch.joins(:group_remit).where(group_remit: { agreement: self.agreement }, coop_member: self.insurable, expiry_date: self.date_incident..)
+    self.claim_benefits.create!(benefit_id: 1, amount: coverages.sum(:loan_amount)) if coverages.sum(:loan_amount) > 0
+    self.claim_distributions.create!(name: self.cooperative.name, relationship: "Cooperative", amount: coverages.sum(:loan_amount)) if self.claim_distributions.empty? && coverages.sum(:loan_amount) > 0
+    if self.claim_coverages.empty? 
+      all_coverages = LoanInsurance::Batch.joins(:group_remit).where(group_remit: { agreement_id: self.agreement_id }, coop_member: self.insurable)
+      all_coverages.each do |c|
+        if self.date_incident > c.expiry_date 
+          Claims::ClaimCoverage.create!(process_claim_id: self.id, orno: c.group_remit.official_receipt, effectivity: c.effectivity_date, expiry: c.expiry_date, amount: c.loan_amount, amount_cover: 0, coverage_type: "Previous")
+        else
+          Claims::ClaimCoverage.create!(process_claim_id: self.id, orno: c.group_remit.official_receipt, effectivity: c.effectivity_date, expiry: c.expiry_date, amount: c.loan_amount, amount_cover: c.loan_amount, coverage_type: "Current")
+        end
+      end
+    end
+  end
+
+  def get_group_benefits 
+    agreement_beneft = AgreementBenefit.find(self.agreement_benefit_id)
+    unless agreement_benefit.nil?
+      agreement_benefit.product_benefits.where(main: 1).each do |pb|
+        self.claim_benefits.create!(benefit_id: pb.benefit_id, amount: pb.coverage_amount)
+      end
+      
+      coverages = Batch.where(coop_member: self.insurable, agreement_benefit: self.agreement_benefit, expiry_date: self.date_incident..)
+      coverages.each do |c| 
+        Claims::ClaimCoverage.create!(process_claim_id: self.id, batch_id: c.id, orno: c.group_remit.official_receipt, effectivity: c.effectivity_date, expiry: c.expiry_date, amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(:amount), coverage_type: "Current")
+      end
+      coverages = Batch.where(coop_member: self.insurable, agreement_benefit: self.agreement_benefit, expiry_date: ..self.date_incident)
+      coverages.each do |c| 
+        Claims::ClaimCoverage.create!(process_claim_id: self.id, batch_id: c.id, orno: c.group_remit.official_receipt, effectivity: c.effectivity_date, expiry: c.expiry_date, amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(:amount), coverage_type: "Previous")
+      end
+    end
+  end
+
+  def import_product_benefit
+    if self.claim_type == Claims::ClaimType.find_by(name: "Hospital Confinement Claim")
+      @benefit = Benefit.find_by(name: "Hospital Income Benefit")
+      @process_claim.claim_benefits.create(process_claim_id: self.id, benefit: @benefit, amount: self.claim_confinements.sum(:amount))
+    else
+      @product_benefit = ProductBenefit.where(agreement_benefit: self.agreement_benefit)
+      @product_benefit.each do | pb |
+        self.claim_benefits.create(process_claim_id: self.id, benefit_id: pb.benefit_id, amount: pb.coverage_amount)
+      end
+    end
+    @batch = Batch.where(coop_member: self.insurable, agreement_benefit: self.agreement_benefit)
+    @batch.each do |b|
+      self.claim_coverages.create(process_claim: self, batch: b)
+    end
+  end
+
+  def get_approvers(my_user, authority_level)
+    claim_approver = Claims::ClaimApprover.find_by(process_claim: self, authority_level: authority_level)
+    if claim_approver.nil?
+      Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
+    else 
+      claim_approver.update!(user: my_user)
+      self.update!(user: my_user) if self.user.nil?
+    end
+  end
+
+  def get_claim_amount(type)
+    if type == "amount"
+      self.claim_coverages.sum(:amount)
+    elsif type == "cover"
+      self.claim_coverages.sum(:amount_cover)
+    end
+  end
+
+  def self.to_csv 
+    # CSV.generate(col_sep: ";") do |csv|
+    CSV.generate do |csv|
+      csv << ["id", "Date File","Cooperative", "Marketing", "Area", "Insured", "Age", "Plan", "Amount", "Amount Released", "Claim Type", "Medical Code", "Nature of Claim", "Claim Status", "Route", "Retrieval", "Processor", "CA Team", "created_at"]
+      all.each do |reg| 
+        csv << [reg.id, reg.date_file, reg.cooperative.name, reg.agreement.agent, "Area", reg.insurable.get_fullname, reg.age, reg.agreement.plan, reg.get_claim_amount("amount"), reg.get_claim_amount("cover"), reg.claim_type, reg.cause, reg.claim_type_nature, reg.status.humanize, reg.claim_route.humanize, reg.claim_retrieval, reg.user, "CA Team", reg.created_at]
+      end
+    end
+  end
+
+  
+
+
   belongs_to :insurable, polymorphic: true
   # belongs_to :coop_member
+  belongs_to :user, optional: true
   belongs_to :cooperative
+  belongs_to :coop_branch, optional: true
   belongs_to :agreement
   belongs_to :agreement_benefit, optional: true
   belongs_to :cause, optional: true
@@ -189,10 +299,18 @@ class Claims::ProcessClaim < ApplicationRecord
   has_many :claim_distributions, dependent: :destroy
   has_many :remarks, as: :remarkable, dependent: :destroy
   has_many :cf_availments, dependent: :destroy, class_name: "Claims::CfAvailment"
-  has_one :loan_batch, class_name: "LoanInsurance::Batch"
+  has_many :claim_approvers, dependent: :destroy
+  has_one :loan_batch, dependent: :destroy, class_name: "LoanInsurance::Batch"
+  has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: "Accounting::VoucherRequest"
+  
+
+  # scope :by_user_team, ->(user) {
+  #   joins(cooperative: { team_district: :team })
+  #   .where(teams: { id: user.teams.pluck(:id) })
+  # }
+  scope :for_team, ->(team) { joins(:cooperative).where(cooperatives: { id: team.cooperative_ids }) }
 
   # has_one :claim_request_for_payment, dependent: :destroy
-  has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: "Accounting::VoucherRequest"
   accepts_nested_attributes_for :claim_cause
   # belongs_to :batch
   has_many :claim_documents

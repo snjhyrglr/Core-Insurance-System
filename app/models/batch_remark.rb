@@ -1,5 +1,5 @@
 class BatchRemark < ApplicationRecord
-  attr_accessor :batch_status, :process_coverage
+  attr_accessor :batch_status, :process_coverage, :mis_correction
 
   validates :remark, presence: true
 
@@ -14,7 +14,9 @@ class BatchRemark < ApplicationRecord
     request: 3,
     terminated: 4,
     prem_adjust: 5,
-    cov_adjust: 6
+    cov_adjust: 6,
+    mis_correction: 7,
+    corrected: 8
   }
 
 end

@@ -1,10 +1,11 @@
 <% batch = batch.decorate %>
 
-<% if batch.coop_member.deceased? %>
-    <%= content_tag :span, 'DECEASED', class: badge('danger') %>
+<%# if batch.coop_member.deceased? %>
+    <%#= content_tag :span, 'DECEASED', class: badge('danger') %>
+<%# end %>
+<% unless batch.encoded? %>
+    <span class="<%= badge(batch.insurance_badge) %>"><%= batch.insurance_status.titleize %></span>
 <% end %>
-
-<span class="<%= badge(batch.insurance_badge) %>"><%= batch.insurance_status.titleize %></span>
 <span class="<%= badge(batch.status_badge) %>"><%= batch.status == 'recent' ? 'New' : batch.status.to_s.titleize %></span>
 
 <% if ['GYRTR', 'GYRTFR'].include?(agreement.plan.acronym) %>

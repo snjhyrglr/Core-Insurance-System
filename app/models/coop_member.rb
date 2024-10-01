@@ -28,7 +28,7 @@ class CoopMember < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     ["process_claims"]
   end
-  
+
   def to_s
     "#{full_name.titleize}"
   end
@@ -71,6 +71,18 @@ class CoopMember < ApplicationRecord
     LoanInsurance::Batch.where(coop_member_id: self).order(created_at: :desc)
   end
 
+  def check_5m_coverages
+    aggregate_loan.sum(:loan_amount) >= 5000000 ? true : false
+  end
+
+  def aggregate_loan
+    loan_batches.where(expiry_date: loans_latest_effectivity..)
+  end
+
+  def loans_latest_effectivity
+    loans.maximum(:effectivity_date)
+  end
+
   def with_coverages?
     # Retrieve all batches of the coop_member
     member_batches = self.batches
@@ -88,8 +100,8 @@ class CoopMember < ApplicationRecord
     dates = loan_batches.where.not(loan_insurance_batches: { status: [:terminated, :expired] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end).pluck(:effectivity_date)
     dates.max
   end
-  
+
   def get_ri_batches(ri_start, ri_end)
-    loan_batches.where.not(loan_insurance_batches: { status: [:terminated, :expired] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end)
+    loan_batches.where(loan_insurance_batches: { status: [:for_review, :approved] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end)
   end
 end

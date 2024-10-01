@@ -1,1 +1,21 @@
+<% if @agreement.masterlists.present? %>
+  <%= link_to 'See Masterlist', @agreement.masterlists.url, class: small_btn('success mb-2')  %>
+  <%= render "import_modal",
+    id_name: "uploadMasterlist",
+    title: "Re-upload Masterlist",
+    url: upload_masterlist_agreement_path(@agreement),
+    description: "Re-upload masterlist for this agreement."
+  %>
+  <%= modal_btn('Re-upload Masterlist', 'uploadMasterlist', "#{small_btn('outline-success')} mb-2") %>
+<% else %>
+  <%= render "import_modal",
+    id_name: "uploadMasterlist",
+    title: "Upload Masterlist",
+    url: upload_masterlist_agreement_path(@agreement),
+    description: "Upload masterlist for this agreement."
+  %>
+  <%= modal_btn('Upload Masterlist', 'uploadMasterlist', "#{small_btn('outline-success')} mb-2") %>
+<% end %>
+
+
 <%= render @agreement %>

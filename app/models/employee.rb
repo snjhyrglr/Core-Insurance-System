@@ -4,10 +4,11 @@ class Employee < ApplicationRecord
   belongs_to :department
   belongs_to :branch
 
-  has_one :employee_team
-  has_one :team, through: :employee_team
+  has_many :employee_teams #to address multiple team for admin_marketing
+  has_many :teams, through: :employee_teams #to address multiple team for admin_marketing
   has_one :emp_approver
   has_one :user, as: :userable, dependent: :destroy
+  # has_many :users, as: :userable, dependent: :destroy
   has_many :emp_agreements
   has_many :agreements, through: :emp_agreements
   has_many :notifications, as: :notifiable, dependent: :destroy
@@ -15,13 +16,18 @@ class Employee < ApplicationRecord
   has_many :vouchers, class_name: "Accounting::Voucher"
   has_many :processor_pcs, class_name: "ProcessCoverage", foreign_key: 'processor_id'
   has_many :approver_pcs, class_name: "ProcessCoverage", foreign_key: 'approver_id'
+  has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: 'employee_id'
 
-  validates_presence_of :last_name, :first_name, :branch_id, :department_id, :designation
+  has_many :group_proposals, as: :creator
+
+  validates_presence_of :last_name, :first_name, :department_id, :designation, :employee_number
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
 
   accepts_nested_attributes_for :user
 
   # enum branch: { head_office: 0, cagayan_de_oro: 1, iloilo: 2, davao: 3}
+
+  alias_attribute :signed_fullname, :get_fullname
 
   ANALYSTS = Employee.joins(:user).where(department_id: [17, 23, 21, 20], user: { rank: 1 })
   HEADS = Employee.joins(:user).where(department_id: 17, user: { rank: 2 })
@@ -32,19 +38,35 @@ class Employee < ApplicationRecord
   end
 
   def get_fullname
-    "#{first_name} #{middle_name[0]} #{last_name}".titleize
+    if first_name.present?
+      "#{first_name} #{middle_name[0]} #{last_name}".titleize
+    else
+      "#{last_name}".titleize
+    end
   end
 
   def get_approver
-    team.employee_teams.find_by(head: true).employee
+    teams.first.employee_teams.find_by(head: true).employee
   end
 
   def initials_name
-    "#{first_name[0]}#{middle_name[0].upcase} #{last_name.titleize}"
+    if first_name.present?
+      "#{first_name[0]}#{middle_name[0].upcase} #{last_name.titleize}"
+    else
+      "#{last_name.titleize}"
+    end
   end
 
-  def signed_fullname
-    "#{first_name} #{middle_name[0]}. #{last_name}".titleize
+  # def signed_fullname
+  #   if first_name.present?
+  #     "#{first_name} #{middle_name[0]} #{last_name}".titleize
+  #   else
+  #     "#{last_name}".titleize
+  #   end
+  # end
+
+  def emp_email
+    "#{get_fullname} - #{user&.email}"
   end
 
   def delete_uploaded_report
@@ -69,4 +91,5 @@ class Employee < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     ["user"]
   end
+
 end

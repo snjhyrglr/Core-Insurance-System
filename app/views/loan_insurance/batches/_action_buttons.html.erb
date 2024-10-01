@@ -1,6 +1,6 @@
 <% batch_presenter = BatchPresenter.new(batch, agreement) %>
 
-<div  class="<%= flex_justify_align('center') %> gap-1" >
+<div  class="d-flex gap-1 flex-wrap" style="width: 110px">
 	<%= link_to loan_insurance_batch_path(batch),
 		data: {turbo_frame: "modal-xl"}, 
 		class: small_btn('outline-primary'), 
@@ -83,6 +83,16 @@
 					<i class="bi bi-calendar2-x"></i>
 				<% end %>
 			<% end %>
+		<% end %>
+	<% end %>
+
+	<% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
+		<%= link_to edit_birthdate_loan_insurance_batch_path(batch, group_remit_id: group_remit.id),
+			data: {turbo_frame: "modal"}, 
+			class: small_btn('outline-primary'), 
+			title: 'Edit' do
+			%>
+				<i class="bi bi-pencil-square"></i>
 		<% end %>
 	<% end %>
 

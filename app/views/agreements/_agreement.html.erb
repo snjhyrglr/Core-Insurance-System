@@ -1,4 +1,5 @@
 <div id="<%= dom_id agreement %>">
+  <%= render "import_rate_modal" %>
   <div class="card mb-3">
     <div class="card-body">
       <h4> <%= agreement.cooperative %> </h4>
@@ -63,53 +64,41 @@
       </div>
     </div>
     <div class="card-footer">
-      <%= link_to "Edit", edit_agreement_path(agreement), class: 'btn btn-sm btn-secondary' %> |
+      <%= link_to "Edit", edit_agreement_path(agreement), class: 'btn btn-sm btn-secondary' if can? :manage, agreement%> 
       <%= link_to "Back", agreements_path, class: 'btn btn-sm btn-secondary' %>
+      
     </div>
   </div>
 </div>
-<% if @agreement.plan_id == 2 || @agreement.plan_id == 8 %> <!-- for LPPI & SII -->
-  <%= link_to new_loan_insurance_rate_path(a_id: @agreement.id), class: "btn btn-secondary btn-sm mb-2", data: { turbo_frame: "remote_modal" } do %>
-    Add Rate
-  <% end %>
-  <div class="row">
-    <% @agreement.loan_rates.each do |rate| %>
-      <div class="col-md-6 mb-3">
-        <div class="card">
-          <div class="card-header text-white bg-<%= rate.min_age <= 65 ? "primary" : "warning" %>">
-            <h5><%= rate.min_age %> to <%= rate.max_age %> years old</h5>
-            <small>Loan Amount: <%= to_currency(rate.min_amount) %> to <%= to_currency(rate.max_amount) %></small>
-          </div>
-          <div class="card-body">
-            <small>Annual Rate: <%= to_currency(rate.annual_rate) %></small> <br>
-            <small>Monthly Rate: <%= to_currency(rate.monthly_rate) %> / <%= to_currency(1000) %></small> <br>
-            <small>No Evidence Limit: <%= to_currency(rate.nel) %></small> <br>
-            <small>Non-medical Limit Rate: <%= to_currency(rate.nml) %></small> <br>
-            <small>Contestability: <%= pluralize(rate.contestability, "month") %></small> <br>
-            <% if @agreement.with_markup == true && rate.markup_rate != nil %>
-              <small>Mark-up Rate (monthly): <%= rate.markup_rate%></small> <br>
-              <small>Mark-up Coop SF: <%= number_to_percentage(rate.markup_sf, precision: 1) %></small> <br>
-            <% end %>
-          </div>
-          <div class="card-footer">
-            <%= link_to edit_loan_insurance_rate_path(rate), class: "btn btn-success btn-sm", data: { turbo_frame: "remote_modal" } do %>
-              Edit
-            <% end %>
-          </div>
-        </div>
-      </div>
+<% if ['LPPI', 'SII'].any? { |acronym| @agreement.plan.acronym.include?(acronym) } %> <!-- for LPPI & SII -->
+  <%= render 'agreements/show_loan_rates', agreement: @agreement %>
+<% else %>
+  <div class="mb-2">
+    <%= link_to 'Add Agreement Plan', new_agreement_benefit_path(a_id: @agreement.id), class: "btn btn-primary btn-sm", data: { turbo_frame: "remote_modal" } %>
+    <%= content_tag :button, '<i class="bi bi-upload"></i>&nbsp;Upload Agreement Plans'.html_safe, 
+      class: small_btn('success'),
+      data: {bs_toggle: "modal",
+        bs_target: "#rateImport"}
+    %>
+    <% if ["GBLISS", "SIP"].any? { |acronym| @agreement.plan.acronym.include?(acronym) } %>
+      <%= link_to "Add Unit(s)", add_units_agreement_path, class: "btn btn-primary btn-sm", data: { turbo_frame: "modal" } %>
     <% end %>
   </div>
-<% else %>
-  <%= link_to 'Add Agreement Plan', new_agreement_benefit_path(a_id: @agreement.id), class: "btn btn-primary btn-sm mb-2", data: { turbo_frame: "remote_modal" } %>
   <div class="row">
     <% @agreement_benefits.each do |ab| %>
       <div class="col-md-4 mb-3">
         <div class="card">
           <div class="card-header text-center">
-            <strong class="text-primary"><%= ab.name %></strong>
-            <%= link_to edit_agreement_benefit_path(ab), class: "text-muted", data: { turbo_frame: "remote_modal" } do %>
-              <%= bootstrap_icon "pencil-square" %> Edit
+            <strong class="text-primary"><%= ab.insured_type.titleize %></strong>
+            <% if can? :manage, @agreement %>
+              <% unless ab.batches.present? || ab.batch_dependents.present? %>
+                <%= link_to edit_agreement_benefit_path(ab), class: "text-muted", data: { turbo_frame: "remote_modal" } do %>
+                  <%= bootstrap_icon "pencil-square" %> Edit
+                <% end %>
+                <%= link_to agreement_benefit_path(ab), class: "text-danger", data: { turbo_confirm: "Delete #{ab.insured_type.titleize}", turbo_method: :delete} do %>
+                  <i class="bi bi-trash"></i> Delete
+                <% end %>
+              <% end %>
             <% end %>
           </div>
           <div class="card-body">

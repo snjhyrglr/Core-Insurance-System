@@ -6,7 +6,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   before_action :set_group_remit, only: %i[submit show destroy lppi_summary]
 
   def index
-    @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q])
+    @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q]) unless @agreement.nil?
     @group_remits = @q.result(distinct: true)
     @group_remit_size = @group_remits.size
     @pagy, @group_remits = pagy(@group_remits, items: 10)
@@ -19,10 +19,24 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def lppi_summary
-    @batches = @group_remit.batches
 
-    lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+    @batches = case params[:type]
+    when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
+    else
+      @group_remit.batches
+    end
+
+    if @batches.empty?
+      redirect_to @group_remit.process_coverage, alert: "No listings to be download."
+    else
+      if params[:type].present?
+        under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
+      else
+        lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+      end
+    end
     # generate_csv(data, filename, balance = nil)
+
   end
 
   def submit
@@ -48,7 +62,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
             # @process_coverage.approver_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee.emp_approver.approver_id
             @process_coverage.team_id = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).team_id
             @process_coverage.set_default_attributes
-            @process_coverage.save!
+            @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
             # raise 'errors'
             if @group_remit.agreement.plan.acronym == "LPPI"
               format.html { redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Group remit submitted" }
@@ -72,6 +86,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def show
     @batch = @group_remit.batches.build(premium: 0)
+    @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
+    @agreement = @group_remit.agreement if @agreement.nil?
     @coop_members = @cooperative.coop_members
 
     load_batches
@@ -89,13 +105,25 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def create
-    # raise 'errors'
-    if params[:or_no].present?
+    if params[:pid].present?
       @agreement = Agreement.find(params[:agreement_id])
+      official_receipt = Treasury::CashierEntry.find_by(id: params[:pid])
+      existing_gr = official_receipt.group_remit
+
+      if existing_gr.present?
+        encoder = User.find(existing_gr.mis_user).get_fullname
+
+        return redirect_to mis_view_ors_path(t: 'ne'), alert: "OR already encoded by #{encoder}"
+      end
     end
 
     @group_remit = @agreement.group_remits.new
-    @group_remit.official_receipt = params[:or_no] if params[:or_no].present?
+
+    if official_receipt.present?
+      @group_remit.official_receipt = official_receipt.or_no
+      @group_remit.cashier_entry = official_receipt
+    end
+
     @group_remit.type = "LoanInsurance::GroupRemit"
     @group_remit.name = @agreement.plan.acronym == "LPPI" ? "LPPI-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}" : "#{@agreement.plan.acronym.upcase}-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}"
 
@@ -106,6 +134,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     begin
       if @group_remit.save!
+        Treasury::CashierEntry.find_by(or_no: @group_remit.official_receipt).update!(group_remit: @group_remit) if @group_remit.official_receipt.present?
         if @group_remit.agreement.plan.acronym == "LPPI"
           redirect_to loan_insurance_group_remit_path(@group_remit), notice: "New batch created"
         else
@@ -147,7 +176,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   private
   # create a secure params
   def group_remit_params
-    params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt)
+    params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt, :or_date)
   end
 
   def set_agreement
@@ -155,7 +184,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     when "sii"
       @agreement = @cooperative.agreements.sii.decorate
     else
-      @agreement = @cooperative.agreements.lppi.decorate
+      @agreement = @cooperative.agreements.lppi.decorate unless @cooperative.nil?
     end
   end
 

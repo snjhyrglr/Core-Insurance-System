@@ -1,8 +1,9 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check
-  before_save :add_deposit, :check_fields, :unique_or_no #, :format_or_no
+  before_save :add_deposit, :check_fields, :format_or_no
+  before_validation :unique_or_no
 
-  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :employee_id, :branch_id, :global_entriable, :particulars
+  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars, :employee_id, :global_entriable
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
   # enum branch: { head_office: 0, cagayan_de_oro: 1, iloilo: 2, davao: 3, }
@@ -12,9 +13,11 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :branch
   belongs_to :employee
   belongs_to :agent, optional: true
-  belongs_to :entriable, polymorphic: true
+
+  belongs_to :entriable, polymorphic: true, optional: true
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
+  belongs_to :group_remit, optional: true
 
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
@@ -27,12 +30,20 @@ class Treasury::CashierEntry < ApplicationRecord
     self.or_no
   end
 
+  def set_net_amount
+    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
+  end
+
   def for_transmittal
     "#{self.or_no} - #{entriable}"
   end
 
   def self.receipt_book_pdf(employee_id, date_from, date_to, type)
     Reports::BooksPdfJob.perform_async(employee_id, date_from, date_to, type)
+  end
+
+  def self.get_cashier_entry(or_no, cooperative)
+    find_by(or_no: or_no, entriable: cooperative)
   end
 
   def reference
@@ -65,7 +76,9 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def show_agent
-    self.agent or entriable.payable.agreement.agent
+    if self.agreement.present?
+      self.agreement.agent or entriable.payable.agreement.agent
+    end
   end
 
   def total_amount
@@ -94,12 +107,12 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def check_agreement
     if plan.present?
-      moa = Agreement.find_by(cooperative: entriable, plan: plan)
-
-      if moa.present?
-        self.agreement = moa
-      end
+      self.agreement = Agreement.find_by(cooperative: entriable, plan: plan)
+    else
+      self.agreement = nil
     end
+
+    save!
   end
 
   def add_deposit
@@ -114,7 +127,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def unique_or_no
     if self.new_record?
-      if Treasury::CashierEntry.where(vatable: self.vatable, or_no: self.or_no).present?
+      if Treasury::CashierEntry.where(status: :posted, vatable: self.vatable, or_no: self.or_no, branch: self.branch).present?
         errors.add(:or_no, "has already been taken")
       end
     end
@@ -126,19 +139,6 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def check_fields
-    unless self.insurance?
-      self.agent = nil
-      self.plan = nil
-      self.deposit = 0
-      self.service_fee = 0
-      self.unuse = 0
-    end
-
-    unless self.discounted?
-      self.discount = 0
-      self.withholding_tax = 0
-    end
-
     unless self.vatable?
       self.vat_exempt = 0
       self.zero_rated = 0
@@ -146,4 +146,13 @@ class Treasury::CashierEntry < ApplicationRecord
       self.vat = 0
     end
   end
+
+  # def set_agent_commission
+  #   if self.agent.present?
+  #     if self.entriable_type == "Cooperative"
+
+  #     end
+  #   end
+  # end
+
 end

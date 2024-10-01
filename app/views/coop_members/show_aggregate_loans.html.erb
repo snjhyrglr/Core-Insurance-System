@@ -1,0 +1,31 @@
+<%= turbo_frame_tag "modal-xl" do %>
+  <div class="modal-header">
+      <%= content_tag :h5, class: 'modal-title text-primary' do %>
+        <%= @title %>
+      <% end %>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body sm-secondary-text">
+      <%= to_currency(@coop_member.aggregate_loan.sum(:loan_amount)) %>
+      <table class="table">
+        <thead>
+          <th>Loan_amount</th>
+          <th>Effectivity</th>
+          <th>Expiry</th>
+          <th>Terms</th>
+          <th>Premium</th>
+        </thead>
+        <tbody>
+          <% @batches.each do |batch| %>
+            <tr>
+              <td><%= to_currency(batch.loan_amount) %></td>
+              <td><%= month_day_year(batch.effectivity_date) %></td>
+              <td><%= month_day_year(batch.expiry_date) %></td>
+              <td><%= batch.terms %></td>
+              <td><%= to_currency(batch.premium) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+<% end %>

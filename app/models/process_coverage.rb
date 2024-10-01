@@ -1,8 +1,8 @@
 class ProcessCoverage < ApplicationRecord
-  attr_accessor :premium, :loan_amount, :payment_type
+  attr_accessor :premium, :loan_amount, :payment_type, :particulars
 
   belongs_to :group_remit
-
+  
   belongs_to :agent, optional: true
 
   belongs_to :processor, class_name: "Employee", optional: true
@@ -17,7 +17,7 @@ class ProcessCoverage < ApplicationRecord
 
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
-
+  has_many :batches, through: :group_remit
   delegate :cooperative, to: :group_remit
 
 
@@ -63,12 +63,12 @@ class ProcessCoverage < ApplicationRecord
 
   def set_default_attributes
     self.status = :for_process
-    self.approved_count = 0
-    self.approved_total_coverage = 0
-    self.approved_total_prem = 0
-    self.denied_count = 0
-    self.denied_total_coverage = 0
-    self.denied_total_prem = 0
+    # self.approved_count = 0
+    # self.approved_total_coverage = 0
+    # self.approved_total_prem = 0
+    # self.denied_count = 0
+    # self.denied_total_coverage = 0
+    # self.denied_total_prem = 0
 
     # self.set_batches_for_review
   end
@@ -168,15 +168,23 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def sum_batches_net_premium # gyrt
-    self.group_remit.batches.where(insurance_status: :approved).sum(:premium) - (self.group_remit.batches.where(insurance_status: :approved).sum(:coop_sf_amount) + self.group_remit.batches.where(insurance_status: :approved).sum(:agent_sf_amount))
+    self.group_remit.batches.where(insurance_status: :approved).sum(:premium) - (self.group_remit.batches.where(insurance_status: :approved).sum(:coop_sf_amount))
   end
 
   def count_batches(status)
     case status
+    when "all"
+      self.group_remit.batches.count
     when "approved"
       self.group_remit.batches.where(insurance_status: :approved).count
     when "denied"
       self.group_remit.batches.where(insurance_status: :denied).count
+    when "pending"
+      self.group_remit.batches.where(insurance_status: :pending).count
+    when "over"
+      self.group_remit.batches.where(payment_category: :over_payment).count
+    when "under"
+      self.group_remit.batches.where(insurance_status: :under_payment).count
     end
   end
 
@@ -202,9 +210,9 @@ class ProcessCoverage < ApplicationRecord
   def count_pending_for_review_batches(klass)
     case klass
     when "LoanInsurance::Batch"
-      self.group_remit.batches.where(loan_insurance_batches: { insurance_status: [:for_review, :pending] }).count
+      self.group_remit.batches.where(loan_insurance_batches: { insurance_status: [:for_review] }).count
     else
-      self.group_remit.batches.where(batches: { insurance_status: [:for_review, :pending] }).count
+      self.group_remit.batches.where(batches: { insurance_status: [:for_review] }).count
     end
   end
 
@@ -226,8 +234,12 @@ class ProcessCoverage < ApplicationRecord
 
   def get_or_number
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_no
-    approved_payments = self.group_remit.payments.approved
-    approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_no
+    if group_remit.mis_entry?
+      group_remit.official_receipt
+    else
+      approved_payments = self.group_remit.payments.approved
+      approved_payments.first.nil? ? "(No O.R.)" : approved_payments.first.entries.first&.or_no
+    end
   end
 
   def get_or_date
@@ -252,7 +264,7 @@ class ProcessCoverage < ApplicationRecord
   def get_lppi_expiry
     self.group_remit.batches.order(expiry_date: :asc).pluck(:expiry_date).last
   end
-  
+
 
   def self.index_cov_list(approver_id, status, date_range)
     # joins(group_remit: { agreement: { emp_agreements: {employee: :emp_approver} } }).where( emp_approver: { approver_id: approver_id }, emp_agreements: { active: true}).where(status: status, created_at: date_range)
@@ -260,20 +272,26 @@ class ProcessCoverage < ApplicationRecord
     where(status: status, created_at: date_range)
   end
 
-  def self.cov_list_analyst(user, status=nil, type=nil)
+  def self.cov_list_analyst(user, status=nil, type=nil, encoded_by=nil)
     case type
     when nil
-      where(processor: nil, status: status, team: user.team) 
+      teams = EmployeeTeam.where(employee: user).pluck(:team_id)
+      where(processor: nil, status: status, team: teams)
+      # where(processor: nil, status: status, team: user.team)
       # where(team: user.team, status: status)
     when "process"
       # where(processor: user, status: ["approved", "denied"])
       where(status: ["approved", "denied"]).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
       # where(team: user.team, status: ["approved", "denied"])
     when "eval"
-      # where(processor: user, status: ["for_head_approval", "for_vp_approval"])
-      where(team: user.team, status: ["for_head_approval", "for_vp_approval"])
+      where(processor: user, status: ["for_head_approval", "for_vp_approval"])
+    #   where(team: user.team, status: ["for_head_approval", "for_vp_approval"])
     when "selected"
-      where(processor: user, status: ["for_process", "pending"])
+      if encoded_by == "mis"
+        includes(:group_remit).where(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending"])
+      else
+        includes(:group_remit).where.not(group_remit: {mis_entry: true}).where(processor: user, status: ["for_process", "pending", "for_head_approval", "for_vp_approval"])
+      end
     when "approved"
       where(status: :approved).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
     when "denied"
@@ -308,7 +326,7 @@ class ProcessCoverage < ApplicationRecord
   #   end
   # end
 
-  
+
   def self.to_csv
     attributes = %w{id cooperative plan marketing gross_premium coop_service_fee agent_commission net_premium region processor}
 
@@ -335,6 +353,34 @@ class ProcessCoverage < ApplicationRecord
 
   def self.arel_pcs
     arel_table
+  end
+
+  def approval(current_user, net_premium=nil)
+    if current_user.analyst?
+      if net_premium <= current_user.get_und_authority_level
+        self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+        :within_ua_authority_level
+      else
+        self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
+        :for_head_approval
+      end
+    elsif current_user.head?
+      if net_premium <= current_user.get_und_authority_level
+        self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
+        :approved_by_head
+      else
+        self.update!(status: :for_vp_approval)
+        :for_vp_approval
+      end
+    elsif current_user.senior_officer?
+      self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
+      :approved_by_vp
+    end
+
+  end
+  
+  def self.get_analyst_approved_pcs(current_user, pc_ids)
+    where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
   end
 
 end

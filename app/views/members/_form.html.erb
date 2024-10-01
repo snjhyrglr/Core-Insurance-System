@@ -3,16 +3,23 @@
     <%# <div class="text-secondary sm-secondary-text fst-italic mb-3">(Fields with '*' are required)</div> %>
     <div class="form-inputs">
       <div class="row">
+        <% if @group_remit.present? %>
+          <%= f.input :group_remit, as: :hidden, input_html: { value: @group_remit.id } %>
+        <% end %>
+        <% if params[:de]%>
+          <%= f.input :denied_enrollee_id, as: :hidden, input_html: { value: params[:de] } %>
+        <% end %>
         <h6 class="text-primary mt-3"><i class="bi bi-person"></i> Personal</h6>
         <%= f.input :first_name, error: '*Required', label: "First name", wrapper_html: { class: "col-md-4" } %>
         <%= f.input :middle_name, error: '*Required', label: "MI", wrapper_html: { class: "col-md-2" } %>
         <%= f.input :last_name, error: '*Required', label: "Last name", wrapper_html: { class: "col-md-4" }%>
         <%= f.input :suffix, wrapper_html: { class: "col-md-2" } %>
-        <%= f.input :birth_date, as: :string, error: '*Required', input_html: {data: {
+        <%#= f.input :birth_date, as: :string, error: '*Required', input_html: {data: {
         controller: "flatpickr",
             flatpickr_max_date: Time.zone.now,
             flatpickr_next_arrow: "Next",
             flatpickr_prev_arrow: "Prev"}}, wrapper_html: { class: "col-md-2" } %>
+        <%= f.input :birth_date, as: :string, error: '*Check', input_html: { type: 'date' }, wrapper_html: { class: "col-md-2" } %>    
         <%= f.input :birth_place, wrapper_html: { class: "col-md-4" } %>
         <%= f.input :gender, collection: [['Male', 'MALE'], ['Female', 'FEMALE']] , error: '*Required', class: 'form-select mb-3', label: "Gender", wrapper_html: { class: "col-md-2" }%>
         <%= f.input :height, label: "Height (cm)", wrapper_html: { class: "col-md-2" }  %>
@@ -24,8 +31,10 @@
         <div class="col-md-6">
           <small class="text-primary"><i class="bi bi-diagram-3"></i> Cooperative</small>
           <%= f.simple_fields_for coop_member do |member| %>
+            <%#= @cooperative.name %>
             <div class="form-group align-items-end coop-member-form">
               <div class="row">
+              
                 <%= member.hidden_field :cooperative_id, value: @cooperative.id %>
                 <%= member.input :coop_branch_id, collection: @cooperative.coop_branches.map {|branch| [branch.name, branch.id]}, error: '*Required', class: "form-select", label: "Branch", wrapper_html: { class: "col-md-6" }  %>
                 <%= member.input :membership_date, as: :string, input_html: {data: {

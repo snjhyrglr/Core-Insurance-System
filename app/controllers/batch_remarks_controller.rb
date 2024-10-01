@@ -29,6 +29,7 @@ class BatchRemarksController < ApplicationController
     @batch_status = params[:batch_status]
     @rem_status = remark_status(@batch_status)
     @process_coverage = ProcessCoverage.find(params[:pro_cov])
+    @page_num = params[:current_page]
 
     # @batch_type = params[:batch_type].nil? ? "Batch" : params[:batch_type]
   end
@@ -54,6 +55,7 @@ class BatchRemarksController < ApplicationController
   # POST /batch_remarks
   def create
     # @batch_remark = BatchRemark.new(batch_remark_params)
+    
     unless params[:batch_remark][:status] == "md_reco"
       @batch = check_class(params[:batch_type], params[:batch_id])
     else
@@ -66,8 +68,13 @@ class BatchRemarksController < ApplicationController
     # @batch_remark.remarkable_type = @batch.class.name
     @ref = @batch.id
     @batch_remark.remarkable = @batch
+
     @batch_status = params[:batch_remark][:batch_status]
+    @batch_remark.status = :mis_correction if params[:batch_remark][:mis_correction].to_i == 1 
+
     @rem_status = remark_status(@batch_status)
+
+    @page = params[:batch_remark][:page_num]
 
     @process_coverage = ProcessCoverage.find_by(id: params[:batch_remark][:process_coverage])&.id
     @pc = ProcessCoverage.find(params[:batch_remark][:process_coverage])
@@ -80,7 +87,7 @@ class BatchRemarksController < ApplicationController
         if @batch_remark.save
 
           # redirect_to @batch_remark, notice: "Batch remark was successfully created."
-          if params[:batch_remark][:batch_status] == "Pending"
+          if params[:batch_remark][:batch_status] == "Pending" || @batch_remark.mis_correction?
             # format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
             @batch.update(insurance_status: :pending)
             if params[:batch_type] == "BatchDependent"
@@ -91,6 +98,7 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
+              format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
               format.turbo_stream
             end
             # format.html { redirect_to modal_remarks_process_coverage_path(@process_coverage, batch: @batch)}
@@ -98,7 +106,7 @@ class BatchRemarksController < ApplicationController
                         
             # format.html { redirect_to deny_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
             @batch.update(insurance_status: :denied)
-            @pc.update(approved_count: @pc.count_batches("approved"), denied_count: @pc.count_batches("denied"))
+            # @pc.update(approved_count: @pc.count_batches("approved"), denied_count: @pc.count_batches("denied"))
             if params[:batch_type] == "BatchDependent"
               format.html { redirect_to dependent_remarks_path(
                 batch_dependent_id: @batch.id,
@@ -107,6 +115,7 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
+              format.html { redirect_to process_coverage_path(@pc), notice: "Batch Denied" }
               format.turbo_stream
             end
             #   format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage.id, batch: @batch, batch_type: params[:batch_remark][:batch_type])}

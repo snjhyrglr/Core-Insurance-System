@@ -14,6 +14,7 @@
       <strong>Type:</strong>
       <%= transmittal.transmittal_type %>
     </p>
+
   </div>
 
   <table class="<%= table_sm_hoverable %>">
@@ -21,8 +22,11 @@
       <th>OR Number</th>
       <th>OR Date</th>
       <th>Cooperative</th>
+      <th>Plan</th>
       <th>Members Count</th>
-      <th></th>
+      <% unless transmittal.und? %>
+        <th></th>
+      <% end %>
     </thead>
     <tbody>
       <% @transmittables.each do |val| %>
@@ -56,11 +60,8 @@
             </td>
             <td><%= val.transmittable.get_or_date %></td>
             <td><%= val.transmittable.group_remit.cooperative %></td>
-            <td class="text-center">
-              <%= link_to remove_or_transmittal_path(or: val), class: small_btn('outline-danger'), title: "Remove", onclick: "return confirm('Are you sure?')" do %>
-                <%= bootstrap_icon "x-lg" %>
-              <% end %>
-            </td>
+            <td><%= val.transmittable.group_remit.agreement.plan %></td>
+            <td><%= val.transmittable.group_remit.batches.count %></td>
           </tr>
         <% end %>
       <% end %>

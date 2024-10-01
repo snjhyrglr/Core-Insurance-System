@@ -1,0 +1,108 @@
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <div class="row mb-2">
+      <div class="col">
+        <div class="card text-dark bg-light mb-3 h-100">
+          <div class="card-body">
+            <p class="text-dark card-title">COOPERATIVE COUNT</p>
+            <h2 class="text-dark"><%= num_delimit(@cooperatives.count) %></h2>
+          </div>
+          <div class="card-footer"><small>
+            <%= link_to "Go to Cooperative List", cooperatives_path, class: "link-primary" %> 
+          </small></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="card text-dark bg-light mb-3 h-100">
+          <div class="card-body">
+            <% @teams.each do |team| %>
+              <h4 class="text-dark card-title"><%= team&.name %></h4>
+              <h2 class="text-dark"><%= num_delimit(team.present? ? team&.employees&.count : 0) %></h2>
+              <small><%= link_to "View members", team, class: "link-primary" %></small>
+              <hr>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8 mb-3">
+    <div class="row mb-2">
+      <div class="col">
+        <div class="card-group h-100">
+          <div class="card bg-info">
+            <div class="card-body">
+              <p class="text-dark card-title">OVERALL</p>
+              <h2 class="text-dark"><%= @agreements.present? ? @agreements.count : 0 %></h2>
+            </div>
+            <% if @agreements.present? %>
+              <div class="card-footer">
+                <%= link_to "View", modal_list_agreements_path(agreements: "all"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
+              </div>
+            <% end %>
+          </div>
+          <div class="card bg-success">
+            <div class="card-body">
+              <p class="text-light card-title">LPPI</p>
+              <h2 class="text-light"><%= @lppi_agreements.present? ? @lppi_agreements.count : 0 %></h2>
+            </div>
+            <% if @lppi_agreements.present? %>
+              <div class="card-footer">
+                <%= link_to "View", modal_list_agreements_path(agreements: "lppi"), data: { turbo_frame: "modal-xl" }, class: "link-light" %>
+              </div>
+            <% end %>
+          </div>
+          <div class="card bg-warning">
+            <div class="card-body">
+              <p class="text-dark card-title">GYRT</p>
+              <h2 class="text-dark"><%= @gyrt_agreements.present? ? @gyrt_agreements.count : 0 %></h2>
+            </div>
+            <% if @gyrt_agreements.present? %>
+              <div class="card-footer">
+                <%= link_to "View", modal_list_agreements_path(agreements: "gyrt"), data: { turbo_frame: "modal-xl" }, class: "link-dark" %>
+              </div>
+            <% end %>
+          </div>
+          <div class="card bg-secondary">
+            <div class="card-body">
+              <p class="text-light card-title">OTHER PLANS</p>
+              <h2 class="text-light"><%= 0 %></h2>
+            </div>
+            <div class="card-footer">
+              <%= link_to "View", "#", class: "link-light" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card text-light bg-danger mb-3 h-100">
+          <div class="card-body">
+            <h4 class="card-title">O.R. without M.O.A.</h3>
+            <h2><%= num_delimit(@no_agreements.count) %></h2>
+          </div>
+          <div class="card-footer">
+            <small>
+              <%= link_to "View details", "#", data: { bs_toggle: "modal", bs_target: "#noAgreements" }, class: "link-light" %>
+            </small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card text-dark bg-warning mb-3 h-100">
+          <div class="card-body">
+            <h4 class="card-title">Agreement Request</h3>
+            <h2><%= num_delimit(@agreement_request.pending.count) %></h2>
+          </div>
+          <div class="card-footer"><small>
+            <%= link_to "View request", agreement_requests_url, class: "link-secondary" %> 
+          </small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%= render "dashboards/no_agreements" %>

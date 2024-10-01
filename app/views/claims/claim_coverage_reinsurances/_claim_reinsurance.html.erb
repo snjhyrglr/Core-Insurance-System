@@ -1,0 +1,17 @@
+<div class="card">
+    <div class="card-header">
+        <strong>Claim Details</strong>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-4">Date requested:</dt>
+            <dd class="col-sm-8"><%= to_shortdate(claim_reinsurance.date_request) %></dd> 
+            <dt class="col-sm-4">Requested by:</dt>
+            <dd class="col-sm-8"><%= claim_reinsurance.user.userable %></dd> 
+            <dt class="col-sm-4">Status:</dt>
+            <dd class="col-sm-8"><%= claim_reinsurance.status.humanize %></dd> 
+            <dt class="col-sm-4">Recoverable:</dt>
+            <dd class="col-sm-8"><%= claim_reinsurance.recover.humanize %></dd> 
+        </dl>
+    </div>
+</div>

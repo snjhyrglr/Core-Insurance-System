@@ -14,7 +14,7 @@ module ProcessCoveragesHelper
       case rank
       when "analyst"
         if status == "for_process" || status == "reprocess_approved" || status == "reassess"
-          if total_batches == batches_selected
+          if batches_for_review <= 0 && batches_denied == 0 #total_batches == batches_selected
             if net_premium <= session[:max_amount]
               "d-inline"
             else 
@@ -287,4 +287,30 @@ module ProcessCoveragesHelper
       content_tag(:span, "COOP", class: "badge bg-info")
     end
   end
+
+  def check_pc_status(val)
+    case val
+    when "approved" then "success"
+    when "denied" then "danger"
+    when "for_process" then "primary"
+    when "for_head_review", "for_vp_review" then "secondary"
+    end
+  end
+
+  def yes_or_no(val)
+    if val == "true"
+      content_tag(:span, "YES", class: "text-success")
+    else
+      content_tag(:span, "NO", class: "text-secondary")
+    end
+  end
+
+  def check_payment(val)
+    if val == "under_payment"
+      content_tag(:span, "Underpaid", class: "text-danger")
+    elsif val == "over_payment"
+      content_tag(:span, "Overpaid", class: "text-danger")
+    end
+  end
+
 end

@@ -22,8 +22,19 @@ module CsvGenerator
   end
 
   def lppi_summary_csv(data, filename, unusable = false)
-    csv_data = lppi_report(data, unusable = false)
+    csv_data = lppi_report(data, unusable)
 
+    send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
+  end
+
+  def gyrt_summary_csv(data, filename)
+    csv_data = gyrt_report(data)
+
+    send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
+  end
+
+  def under_payment_csv(data, filename)
+    csv_data = under_payment_report(data)
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
@@ -89,11 +100,11 @@ module CsvGenerator
 
   def ri_data(data, ri_start, ri_end)
     # raise 'errors'
-    months = (ri_start..ri_end).map { |d| d.strftime("%B") }.uniq
+    # months = (ri_start..ri_end).map { |d| d.strftime("%B") }.uniq
     csv_data = CSV.generate(headers: true) do |csv|
       # csv << ["Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms"]
-      header_row = ["Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms"]
-      header_row += months
+      header_row = ["Coverage Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms", "O.R. No.", "O.R. Date", "URD Status", "R.I. Date", "Terminated due to unused", "Fully paid Date"]
+      # header_row += months
       csv << header_row
 
       data.each do |record|
@@ -118,16 +129,19 @@ module CsvGenerator
             ri_batch.batch&.premium_due,
             ri_batch&.ri_effectivity,
             ri_batch&.ri_expiry,
-            ri_batch&.ri_terms
+            ri_batch&.ri_terms,
+            ri_batch&.batch&.get_or_number,
+            ri_batch&.batch&.get_or_date
           ]
         end
-        months.each do |ctr|
-          date = Date.parse(ctr)
-          monthly_total += [(record.sum_loan_amount_per_month(date.beginning_of_month, date.end_of_month) - @retention_limit)]
-        end
-        empty_columns_count = ["Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms"].count - 2
-        empty_columns = [""] * empty_columns_count
-        csv << empty_columns + [ "RI Amount: ", (record.sum_loan_amount - @retention_limit)] + monthly_total
+        # months.each do |ctr|
+        #   date = Date.parse(ctr)
+        #   monthly_total += [(record.sum_loan_amount_per_month(date.beginning_of_month, date.end_of_month) - @retention_limit)]
+        # end
+        # empty_columns_count = header_row.count - 2
+        # empty_columns_count = ["Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms"].count - 2
+        # empty_columns = [""] * empty_columns_count
+        # csv << empty_columns + [ "RI Amount: ", (record.sum_loan_amount - @retention_limit)] + monthly_total
       end
     end
     csv_data
@@ -137,7 +151,7 @@ module CsvGenerator
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
-      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
+      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
       data.each_with_index do |record, index|
@@ -146,8 +160,8 @@ module CsvGenerator
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
 
         gross = record.premium
-        unuse = record.unused
-        coop_sf = record.coop_sf_amount
+        unuse = record.unused.present? ? record.unused : 0
+        coop_sf = record.coop_sf_amount.present? ? record.coop_sf_amount : 0
         net = gross - (unuse + coop_sf)
 
         total_net += net
@@ -160,22 +174,101 @@ module CsvGenerator
           record.birthdate,
           record.age,
           record.coop_member.member.gender,
-          record.loan_amount.to_f,
+          record&.loan_amount,
           record&.loan&.name,
-          record.effectivity_date,
-          record.expiry_date,
+          view_context.month_day_year(record.effectivity_date),
+          view_context.month_day_year(record.expiry_date),
           record.terms,
+          view_context.batch_status_report(record.status),
           gross,
           unusable ? unuse : '-',
           coop_sf,
           net
         ]
       end
-      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
+      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
       csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? data.sum(:unused) : nil, data.sum(:coop_sf_amount), total_net]
     end
+
     csv_data
+  end
+
+  def gyrt_report(data)
+    # raise 'errors'
+    total_net = 0
+    csv_data = CSV.generate(headers: true) do |csv|
+      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", "Coop SF", "Net Prem"]
+      csv << header_row
+
+      data.each_with_index do |record, index|
+        last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
+        first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
+        middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+
+        gross = record.premium
+        coop_sf = record.coop_sf_amount
+        net = gross - coop_sf
+
+        total_net += net
+        csv << [
+          index + 1,
+          last_name,
+          first_name,
+          middle_name,
+          record.coop_member.member.suffix,
+          record.birthdate,
+          record.age,
+          record.coop_member.member.gender,
+          view_context.month_day_year(record.effectivity_date),
+          view_context.month_day_year(record.expiry_date),
+          record.terms,
+          view_context.batch_status_report(record.status),
+          gross,
+          coop_sf,
+          net
+        ]
+      end
+
+      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", "Coop SF", "Net Prem"].count - 4
+      empty_columns = [""] * empty_columns_count
+      csv << empty_columns + ["TOTAL: ", data.sum(:premium), data.sum(:coop_sf_amount), total_net]
+    end
+
+    csv_data
+  end
+
+  def under_payment_report(data)
+    csv_data = CSV.generate(headers: true) do |csv|
+      header_row = ["No.", "Last Name", "First Name", "Middle Name", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid", "Correct Premium", "Underpayment"]
+      csv << header_row
+
+      data.each_with_index do |record, index|
+        last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
+        first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
+        middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+
+        premium_paid = record.premium
+        correct_premium = record.system_premium
+        under_payment = correct_premium - premium_paid
+
+        csv << [
+          index + 1,
+          last_name,
+          first_name,
+          middle_name,
+          view_context.to_currency(record.loan_amount),
+          record&.loan&.name,
+          view_context.month_day_year(record.effectivity_date),
+          view_context.month_day_year(record.expiry_date),
+          record.terms,
+          premium_paid,
+          correct_premium,
+          under_payment
+        ]
+      end
+      csv_data
+    end
   end
 
   # def product_monitor(data)

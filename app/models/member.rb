@@ -1,7 +1,7 @@
 class Member < ApplicationRecord
-  before_validation :uppercase_fields
-  before_validation :validate_phone_format
+  attr_accessor :denied_enrollee_id
 
+  before_validation :uppercase_fields, :check_birthdate, :validate_phone_format
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true
@@ -34,10 +34,14 @@ class Member < ApplicationRecord
   end
 
   def age(effectivity_date = nil)
-    if effectivity_date.nil?
-      Date.today.year - self.birth_date.year - ((Date.today.month > self.birth_date.month || (Date.today.month == self.birth_date.month && Date.today.day >= self.birth_date.day)) ? 0 : 1)
+    if self.birth_date.present?
+      if effectivity_date.nil?
+        Date.today.year - self.birth_date.year - ((Date.today.month > self.birth_date.month || (Date.today.month == self.birth_date.month && Date.today.day >= self.birth_date.day)) ? 0 : 1)
+      else
+        ((effectivity_date - self.birth_date) / 365).round
+      end
     else
-      ((effectivity_date - self.birth_date) / 365).round
+      0
     end
   end
 
@@ -59,14 +63,15 @@ class Member < ApplicationRecord
     # where(for_reinsurance: true)
     joins(coop_members: :loan_batches)
     .where(for_reinsurance: true)
-    .where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", date_from, date_from, date_to, date_to)
+    .where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", date_from, date_from, date_to, date_to).where("loan_insurance_batches.insurance_status = ?", :approved)
+
   end
 
   def get_for_ri_sum(ri, retention)
     ri_start = ri.reinsurance.date_from
     ri_end = ri.reinsurance.date_to
 
-    total_loan_amount = self.coop_members.joins(:loan_batches).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end).sum(:loan_amount)
+    total_loan_amount = self.coop_members.joins(:loan_batches).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end).where("loan_insurance_batches.insurance_status = ?", :approved).sum(:loan_amount)
 
     if total_loan_amount >= retention
       self.coop_members.each do |cm|
@@ -162,6 +167,14 @@ class Member < ApplicationRecord
     self.gender = self.gender ? self.gender.squish.upcase : ''
   end
 
+  def check_birthdate
+    unless birth_date == Date.parse("0001-01-01")
+      if age < 0 || age > 120
+        errors.add(:birth_date, "invalid (#{birth_date})")
+      end
+    end
+  end
+
   def self.coop_member_details(coop_members)
     includes(coop_members: :coop_branch).where(coop_members: { id: coop_members&.ids }).order(:last_name)
   end
@@ -180,7 +193,7 @@ class Member < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    []
+    ["coop_members"]
   end
 
 end

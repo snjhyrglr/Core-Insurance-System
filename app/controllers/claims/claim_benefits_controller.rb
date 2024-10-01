@@ -40,10 +40,12 @@ class Claims::ClaimBenefitsController < ApplicationController
   end
 
   def destroy
+    @process_claim = @claim_benefit.process_claim
     @claim_benefit.destroy
 
     respond_to do |format|
-      format.html { redirect_to claims_claim_benefits_path, notice: "Claim benefit was successfully destroyed." }
+      # format.html { redirect_to claims_claim_benefits_path, notice: "Claim benefit was successfully destroyed." }
+      format.html { redirect_to @process_claim, notice: "Claim benefit was successfully destroyed." }
       format.json { head :no_content }
     end
   end

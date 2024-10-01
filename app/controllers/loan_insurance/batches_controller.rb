@@ -1,5 +1,5 @@
 class LoanInsurance::BatchesController < ApplicationController
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md ]
   before_action :set_group_remit, only: %i[ new import edit]
 
   def import
@@ -73,6 +73,10 @@ class LoanInsurance::BatchesController < ApplicationController
 
   # GET /loan_insurance/batches/1/edit
   def edit
+  end
+
+  def edit_birthdate
+
   end
 
   # POST /loan_insurance/batches
@@ -177,7 +181,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
-
+        
         @batch.update!(batch_params)
         @batch.rate = nil
         # result = @batch.process_batch
@@ -236,11 +240,54 @@ class LoanInsurance::BatchesController < ApplicationController
     # end
   end
 
+  def update_birthdate
+    updated_birthdate = Date.parse(params[:loan_insurance_batch][:birthdate])
+    @group_remit = @batch.group_remit
+    @team = @group_remit.agreement.teams.first
+    @process_coverage = @group_remit.process_coverage if @group_remit.process_coverage.present?
+
+
+    begin
+      @batch.transaction do
+        @batch.coop_member.member.update!(birth_date: updated_birthdate)
+        encoded_prem = @batch.premium
+        encoded_unused = @batch.unused
+
+        result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
+
+        case result
+          when :no_rate_for_amount
+            raise ActiveRecord::RangeError
+          when :no_dates
+            raise ActiveRecord::RecordInvalid
+        end
+
+        @batch.batch_remarks.build(status: :corrected, remark: "Birthdate updated: #{updated_birthdate}", user: current_user.userable)
+        @batch.save!
+        @team.notifications.create!(message: "Birthdate of member: #{@batch.coop_member} updated to #{updated_birthdate}", process_coverage: @process_coverage)
+        
+
+        redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Birthdate updated"
+      end
+
+    rescue ActiveRecord::RangeError => e
+      @batch.errors.add(:loan_amount, "doesn't have a rate available")
+      render :edit_birthdate, status: :unprocessable_entity
+    rescue ActiveRecord::RecordInvalid => e
+      render :edit_birthdate, status: :unprocessable_entity
+    end
+
+  end
+
   def remove_unused
     batch = LoanInsurance::Batch.find(params[:id])
-    @unused_Loan = LoanInsurance::Batch.find(batch.unused_loan_id)
+    # @unused_Loan = LoanInsurance::Batch.find(batch.unused_loan_id)
 
-    @unused_Loan.update!(status: :recent, terminate_date: nil)
+    # @unused_Loan.update!(status: :recent, terminate_date: nil)
+    # batch.update!(unused_loan_id: nil, excess: 0)
+    # loan_rate = LoanInsurance::Rate.find(batch.loan_insurance_rate_id)
+    # batch.calculate_values(batch.group_remit.agreement, loan_rate)
+    batch.remove_unused_loan
     batch.update!(unused_loan_id: nil, excess: 0)
     loan_rate = LoanInsurance::Rate.find(batch.loan_insurance_rate_id)
     batch.calculate_values(batch.group_remit.agreement, loan_rate)
@@ -274,6 +321,19 @@ class LoanInsurance::BatchesController < ApplicationController
     end
   end
 
+  def cancel_md
+    # raise 'errors'
+    respond_to do |format|
+      if @batch.update(insurance_status: :for_review, for_md: false)
+        @batch.batch_remarks.where(status: :md_reco).destroy_all
+
+        format.html { redirect_to @batch.group_remit.process_coverage, notice: "Cancel M.D. Recommendation"}
+        format.turbo_stream { render turbo_stream: turbo_stream.update("approved_message", partial: "layouts/notification") }
+      end
+    end
+
+  end
+
   def approve_all
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
     @batches = @process_coverage.get_batches
@@ -296,6 +356,8 @@ class LoanInsurance::BatchesController < ApplicationController
       end
     end
 
+   
+    
     # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
     if approved_count == for_approved_count
       redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
@@ -304,6 +366,7 @@ class LoanInsurance::BatchesController < ApplicationController
     else
       redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
     end
+
 
   end
 

@@ -35,14 +35,8 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def index
     @entry = Treasury::CashierEntry.new
-
-    # if params[:or_number].present?
-    #   @entries = Treasury::CashierEntry.where(or_no: params[:or_number])
-    # else
-    #   @entries = Treasury::CashierEntry.all.order(created_at: :desc)
-    # end
-
-    @q = Treasury::CashierEntry.ransack(params[:q])
+    entries = current_user.head? ? Treasury::CashierEntry.all : Treasury::CashierEntry.where(branch: current_user.userable.branch)
+    @q = entries.ransack(params[:q])
     @entries = @q.result.order(created_at: :desc)
     @entries = @entries.where(status: params[:status]) unless params[:status].nil?
     @entries = @entries.where(employee: params[:u]) unless params[:u].nil?
@@ -67,15 +61,14 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def new
-    last_series = Treasury::CashierEntry.all.present? ? Treasury::CashierEntry.last.or_no.to_i + 1 : 1
-    @entry = Treasury::CashierEntry.new(or_no: last_series, or_date: Date.today)
+    last_series = or_series
+    @entry = Treasury::CashierEntry.new(or_no: or_series, or_date: Date.today)
 
     if params[:gr_id].present?
       @group_remit = GroupRemit.find(params[:gr_id])
       @entry.amount = @group_remit.coop_net_premium
       @entry.payment = Treasury::CashierEntry.payments[@group_remit.agreement.plan.acronym.downcase]
     end
-
   end
 
   def edit
@@ -84,14 +77,14 @@ class Treasury::CashierEntriesController < ApplicationController
   def create
     @entry = Treasury::CashierEntry.new(entry_params.merge(employee: current_user.userable))
     @entry.branch = current_user.userable.branch
+    @entry.set_net_amount
 
     if @entry.entriable_type == "Remittance"
       @group_remit = @entry.entriable
     end
 
-    @entry.check_agreement
-
     if @entry.save
+      @entry.check_agreement
       # if @entry.entriable_type == "Remittance"
       #   approve_payment(@group_remit.payments.last.id)
       # end
@@ -103,16 +96,11 @@ class Treasury::CashierEntriesController < ApplicationController
 
   end
 
-  # def autofill
-  #   @entry.autofill(@entry.entriable)
-
-  #   redirect_to payment_entry_path(params[:p_id], @entry), notice: "Ledger entries added!"
-  # end
-
   def update
-    @entry.check_agreement # check if the entry has a plan or agreement
-
     if @entry.update(entry_params)
+      @entry.set_net_amount
+      @entry.check_agreement # check if the entry has a plan or agreement
+
       redirect_to @entry, notice: "Entry updated"
     else
       render :edit, status: :unprocessable_entity
@@ -132,12 +120,12 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def set_entriables
-    @entriables = Cooperative.all.order(:name)
+    @entriables = Cooperative.all.order(:name).select(:name, :id) + Payee.all.order(:name).select(:name, :id)
   end
 
   # Only allow a list of trusted parameters through.
   def entry_params
-    params.require(:treasury_cashier_entry).permit(:deposit, :service_fee, :or_no, :or_date, :global_entriable, :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax, :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars)
+    params.require(:treasury_cashier_entry).permit(:deposit, :service_fee, :or_no, :or_date, :global_entriable, :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax, :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check)
   end
 
   def amount_to_words(amount)
@@ -159,6 +147,14 @@ class Treasury::CashierEntriesController < ApplicationController
       "GROUP YEARLY RENEWABLE TERM (GYRT)"
     else
       type.titleize
+    end
+  end
+
+  def or_series
+    if Treasury::CashierEntry.where(branch: current_user.userable.branch).present?
+      Treasury::CashierEntry.where(branch: current_user.userable.branch).last.or_no.to_i + 1
+    else
+      1
     end
   end
 

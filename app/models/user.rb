@@ -10,12 +10,14 @@ class User < ApplicationRecord
   belongs_to :userable, polymorphic: true
   has_many :user_levels
   has_many :dependent_remarks
+  has_many :transmittals
   has_many :remarks, dependent: :destroy
   has_one :progress_tracker, as: :trackable, dependent: :destroy
 
   has_many :claim_remarks
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark
+  # has_many :employee_teams
   # accepts_nested_attributes_for :ff
   delegate :initials_name, to: :userable
 
@@ -63,15 +65,19 @@ class User < ApplicationRecord
   end
 
   def is_accountant?
-    userable.department_id == 11
+    userable_type == "Employee" && userable.department_id == 11
   end
 
   def is_employee?
     userable_type == "Employee"
   end
 
+  def is_admin_marketing?
+    userable_type == "Employee" && userable.department_id == 28
+  end
+
   def is_treasurer?
-    userable.department_id == 26
+    userable_type == "Employee" && userable.department_id == 26
   end
 
   def is_mis?
@@ -96,6 +102,10 @@ class User < ApplicationRecord
 
   def self.get_encoder(id)
     find(id).userable
+  end
+
+  def get_und_authority_level
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true).authority_level.maxAmount
   end
 
   private

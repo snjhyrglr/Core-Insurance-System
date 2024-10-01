@@ -117,6 +117,7 @@ gem "capistrano-rails", "~> 1.4"
 gem "capistrano-passenger", "~> 0.2.0"
 gem "capistrano-rbenv", "~> 2.1", ">= 2.1.4"
 gem "capistrano-linked-files"
+gem 'capistrano-sidekiq'
 
 gem "ed25519"
 gem "bcrypt_pbkdf"
@@ -156,6 +157,8 @@ gem 'numbers_and_words'
 gem 'spreadsheet'
 
 #gem for datatable
+# gem 'jquery-datatables'
 gem 'ajax-datatables-rails'
 gem 'cancancan' # for authorization
-
+gem 'paper_trail' # for versioning and audit trail
+gem "brakeman" # for security scanning

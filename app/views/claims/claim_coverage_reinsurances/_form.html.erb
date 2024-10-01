@@ -7,6 +7,9 @@
         <div class="row">
             <%= f.input :ri_reported, label: "Amount Reported", wrapper_html: { class: "col-md-6" } %>
             <%= f.input :amount, label: "Amount Covered", wrapper_html: { class: "col-md-6" } %>
+            <%= f.input :reported, label: "Reported", wrapper_html: { class: "col-md-6" } %>
+            <%= f.input :recovered, label: "Recovered", wrapper_html: { class: "col-md-6" } %>
+            <%= f.input :status, collection: Claims::ClaimCoverageReinsurance.statuses.keys.map { |status| [status.titleize, status] }, prompt: "Select Status", label: "Task Status" %>
         </div>
     </div>
     <br>

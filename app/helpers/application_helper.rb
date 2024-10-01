@@ -1,7 +1,7 @@
 module ApplicationHelper
   include Pagy::Frontend
 
-  def to_number(amount) 
+  def to_number(amount)
     number_with_delimiter(amount)
   end
   def to_currency(amount)
@@ -21,7 +21,7 @@ module ApplicationHelper
   end
 
   def to_shortdate(date)
-    date&.strftime("%b-%d-%Y")
+    date&.strftime("%b %d, %Y")
   end
   def start_month(val)
     val.beginning_of_month
@@ -185,6 +185,7 @@ module ApplicationHelper
       when "md_reco" then content_tag(:span, "M.D Recommendation", class: "badge rounded-pill bg-warning")
       when "request" then content_tag(:span, "Requesting for reconsideration", class: "badge rounded-pill bg-warning text-dark")
       when "terminated" then content_tag(:span, "Terminated", class: "badge rounded-pill bg-danger")
+      when "mis_correction" then content_tag(:span, "For Correction", class: "badge rounded-pill bg-warning")
 
     end
   end
@@ -268,6 +269,22 @@ module ApplicationHelper
     when "ne"
       "ORs for Encoding"
     end
+  end
+
+  def environment_header(url)
+    case url
+    when 'localhost'
+      content_tag(:div, 'DEVELOPMENT', class: 'alert alert-warning text-center')
+    when 'demo.cis.1cisp.coop'
+      content_tag(:div, 'YOU ARE CURRENTLY USING DEMO VERSION', class: 'alert alert-warning text-center')
+    end
+  end
+
+  def modal_btn(btn_name, target_name, css)
+    content_tag :button, "<i class='bi bi-upload'></i>&nbsp;#{btn_name}".html_safe,
+    class: css,
+    data: {bs_toggle: "modal",
+    bs_target: "##{target_name}"}
   end
 
 end

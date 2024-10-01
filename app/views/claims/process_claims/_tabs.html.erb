@@ -29,7 +29,7 @@
       <div class="row">
         <div class="col-md-6">
           <%= render 'claims/claim_benefits/show_benefit' %>
-          <%= render  'claims/claim_confinements/show_confinement' if @process_claim.claim_type == Claims::ClaimType.find_by(name: 'Hospital Confinement Claim') %>
+          <%#= render  'claims/claim_confinements/show_confinement' if @process_claim.claim_type == Claims::ClaimType.find_by(name: 'Hospital Confinement Claim') %>
         </div>
         <div class="col-md-6">
           <%= render 'claims/process_claims/insurance_details' %>
@@ -38,6 +38,9 @@
     </div>
     <div class="tab-pane fade show" role="tabpanel" id="coverage" aria-labelledby="coverage-tab">
       <%= render 'claims/claim_coverages/show_coverages' %>
+    </div>
+    <div class="tab-pane fade show" role="tabpanel" id="confine" aria-labelledby="confine-tab">
+      <%= render 'claims/claim_confinements/show_confinement' %>
     </div>
     <% unless @process_claim.claim_reinsurance.nil? %>
       <div class="tab-pane fade show" role="tabpanel" id="reinsurance" aria-labelledby="reinsurance-tab">

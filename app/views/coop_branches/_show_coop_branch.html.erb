@@ -28,7 +28,7 @@
       </tr>
     </thead>
     <tbody>
-      <% @coop_branches.each do |coop_branch| %>
+      <% @coop_branches.order(:name).each do |coop_branch| %>
         <tr>
           <td><strong><%= coop_branch.name %></strong> <br>
             <small><%= coop_branch.get_address %> <br>

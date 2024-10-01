@@ -1,8 +1,11 @@
-<div class="card">
+<%# <div class="card">
   <div class="card-header text-primary">
     New Cooperative
   </div>
   <div class="card-body">
-    <%= render "form", cooperative: @cooperative %>
   </div>
-</div>
+</div> %>
+
+<%= render "layouts/modal/remote_modal_lg", title: "New Cooperative" do %>
+    <%= render "form", cooperative: @cooperative %>
+<% end %>

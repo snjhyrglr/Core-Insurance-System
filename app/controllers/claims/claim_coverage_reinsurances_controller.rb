@@ -1,12 +1,12 @@
 class Claims::ClaimCoverageReinsurancesController < ApplicationController
-    before_action :set_claim_reinsurance, only: %i[ show claim_reinsurance_update ]
+    before_action :set_claim_reinsurance, only: %i[ show claim_reinsurance_update coverage_reinsurance_unreported ]
     before_action :set_claim_coverage_reinsurance, only: %i[ edit update destroy ]
 
     def claim_reinsurance_create
         @process_claim = Claims::ProcessClaim.find(params[:p])
         @claim_reinsurance = Claims::ClaimReinsurance.find_or_initialize_by(process_claim: @process_claim)
         @claim_reinsurance.status = :pending
-       
+        @claim_reinsurance.user = current_user
         if @claim_reinsurance.save()
             # @process_claim.process_track.create(route_id: 26, user_id: current_user.id)
             return redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Reinsurance Process Submitted"
@@ -27,11 +27,19 @@ class Claims::ClaimCoverageReinsurancesController < ApplicationController
         end
     end
 
+    def coverage_reinsurance_unreported 
+        @claim_coverage = Claims::ClaimCoverage.find(params[:c])
+        @claim_coverage.claim_coverage_reinsurances.destroy_all
+        Claims::ClaimCoverageReinsurance.create!(claim_coverage: @claim_coverage, claim_reinsurance: @claim_reinsurance, status: :unreported, amount: 0, ri_reported: 0)
+        return redirect_to claims_claim_coverage_reinsurance_path(@claim_reinsurance), notice: "Coverage Unreported"
+    end
+
     def index 
         @claim_reinsurances = Claims::ClaimReinsurance.all
     end
 
-    def show 
+    def show
+        @reinsurers = Reinsurer.all
     end
 
     def new 
@@ -46,6 +54,8 @@ class Claims::ClaimCoverageReinsurancesController < ApplicationController
         @claim_coverage_reinsurance = @claim_reinsurance.claim_coverage_reinsurances.build(coverage_reinsurance_params)
         respond_to do |format|
             if @claim_coverage_reinsurance.save!
+                unreported = @claim_coverage_reinsurance.claim_coverage.claim_coverage_reinsurances.where(status: :unreported)
+                unreported.destroy_all if unreported.present? 
                 return redirect_to claims_claim_coverage_reinsurance_path(@claim_reinsurance), notice: "Reinsurance Coverage Updated"
             else
                 format.html { render :new, status: :unprocessable_entity }
@@ -85,15 +95,15 @@ class Claims::ClaimCoverageReinsurancesController < ApplicationController
         @claim_reinsurance = Claims::ClaimReinsurance.find(params[:id])
         @process_claim = @claim_reinsurance.process_claim
         @coverage_reinsurances = Claims::ClaimCoverageReinsurance.where(claim_reinsurance: @claim_reinsurance)
-        @reinsurers = Reinsurer.all
+        
     end
 
     # Only allow a list of trusted parameters through.
     def coverage_reinsurance_params
-        params.require(:claims_claim_coverage_reinsurance).permit(:claim_reinsurance_id, :claim_coverage_id, :reinsurer_id, :amount, :ri_reported)
+        params.require(:claims_claim_coverage_reinsurance).permit(:claim_reinsurance_id, :claim_coverage_id, :reinsurer_id, :amount, :ri_reported, :status, :reported, :recovered)
     end
     def claim_reinsurance_params
-        params.require(:claims_claim_reinsurance).permit(:process_claim_id, :status)
+        params.require(:claims_claim_reinsurance).permit(:process_claim_id, :status, :date_request, :recover, :user_id)
     end
 
 end

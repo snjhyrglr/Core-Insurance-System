@@ -14,16 +14,12 @@
       <div class="w-100 mb-2"></div>
       <div class="col-3">Cooperative Officers</div>
       <div class="col-9">
-        <%# @proposal.officers.each_with_index do |officer, index| %>
-          <%#= content_tag :p, officer.full_name, class: "fw-bold w-75 mb-0" %>
-          <%#= content_tag :p,  officer.designation, class: "w-75 mb-0" %>
-          <%#= content_tag :div, "", class: "w-100 mb-2" %>
-          <%# end %>
+        <%= content_tag :p, moa.cooperative&.contact_person&.upcase %>
       </div>
       <div class="w-100 mb-2"></div>
       <div class="col-3">Marketing Agent</div>
       <div class="col-9">
-        <%= content_tag :p, moa.agent.to_s.upcase, class: "fw-bold w-75 mb-0" %>
+        <%= content_tag :p, moa&.agent&.to_s.upcase, class: "fw-bold w-75 mb-0" %>
       </div>
 
       <div class="w-100 border my-3"></div>
@@ -33,7 +29,7 @@
           <table class="table">
             <thead>
               <th>Age</th>
-              <th>Rate (monthly)</th>
+              <th>Rate</th>
               <th></th>
             </thead>
             <tbody>
@@ -44,7 +40,8 @@
                     <small><%= to_currency(rate.min_amount) %> to <%= to_currency(rate.max_amount) %></small>
                   </td>
                   <td>
-                    <%= content_tag :p, "#{to_currency(rate.annual_rate / 12.to_d)} / 1000" %>
+                    <%= content_tag :p, "#{to_currency(rate.annual_rate / 12.to_d)} / 1000 - MONTHLY" %>
+                    <%= content_tag :p, "#{to_currency(rate.annual_rate)} - ANNUAL" %>
                     <% if moa.with_markup? %>
                       <%= content_tag :p, "Mark-up Rate: #{rate.markup_rate}" %>
                     <% end %>

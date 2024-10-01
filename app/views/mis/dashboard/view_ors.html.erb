@@ -25,8 +25,19 @@
 
   </div>
 
-  <div class="">
-    <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
+  <div class="d-flex gap-1">
+    <%= render '/accounting/shared/date_filter', url: mis_view_ors_path, req_type: nil do %>
+      <%= hidden_field_tag :t, params[:t] %>
+      <%= hidden_field_tag :e, params[:e] %>
+    <% end %>
+    <%= render 'shared/filter_btn' do %>
+      <li><%= link_to "All", mis_view_ors_path(t: "ne", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "CDO", mis_view_ors_path(t: "ne", branch: :cdo, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Davao", mis_view_ors_path(t: "ne", branch: :davao, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Head Office", mis_view_ors_path(t: "ne", branch: :ho, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Iloilo", mis_view_ors_path(t: "ne", branch: :iloilo, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Quezon City", mis_view_ors_path(t: "ne", branch: :qc, date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+    <% end %>
   </div>
 </div>
 
@@ -34,7 +45,7 @@
   <%= form_tag new_transmittal_path(b_ids: []), method: :get, data: { turbo_frame: "modal" } do %>
     <% if @type == "nt" %>
       <div class="float-end">
-        <%= submit_tag 'Transmit selected', name: 'transmit', onclick: "return confirm('Are you sure?')", class: "btn btn-primary mb-2" %>
+        <%= submit_tag 'Transmit selected', name: 'transmit', class: "btn btn-primary mb-2" %>
       </div>
     <% end %>
     <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">
@@ -83,6 +94,7 @@
       <th class="text-center">OR No.</th>
       <th class="text-center" style="min-width: 100px">OR Date</th>
       <th class="text-center">Cooperative</th>
+      <th class="text-center">Branch</th>
       <th class="text-center">Plan</th>
       <th></th>
     </thead>
@@ -101,6 +113,7 @@
               <%= payment.entriable %> <br>
               <%= coop_with_moa(payment.agreement.present?) %>
             </td>
+            <td class="<%= centered_cell %>" ><%= payment.branch.name %></td>
             <td class="<%= centered_cell %>"><%= payment&.plan %></td>
             <td class="<%= centered_cell %>">
               <% unless payment&.check_if_mis_encoded.nil? %>
@@ -108,7 +121,7 @@
               <% else %>
 
                 <% if payment&.agreement&.plan&.acronym == "LPPI" %>
-                  <%= link_to "Encode", loan_insurance_group_remits_path(or_no: payment.or_no, agreement_id: payment.agreement.id, c_id: payment.entriable.id), data: { turbo_method: :post }, class: "btn btn-sm btn-outline-primary", onclick: "return confirm('Are you sure?')" %>
+                  <%= link_to "Encode", loan_insurance_group_remits_path(pid: payment.id, agreement_id: payment.agreement.id, c_id: payment.entriable.id), data: { turbo_method: :post }, class: "btn btn-sm btn-outline-primary", onclick: "return confirm('Are you sure?')" %>
                 <% elsif ["GYRT", "GYRTFR", "GYRTBR"].include?(payment&.agreement&.plan&.acronym) %>
                   <% if payment.agreement.anniversary_type.nil? or payment.agreement.anniversary_type.downcase == '12 months' %>
                     <% current_batch_remit = payment.agreement.group_remits.find_by(type: 'BatchRemit', effectivity_date: Date.today.beginning_of_month) %>
@@ -191,4 +204,6 @@
   </table>
 <% end %>
 
-
+  <div class="mb-3">
+    <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
+  </div>

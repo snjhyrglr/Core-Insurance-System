@@ -1,10 +1,20 @@
 class Agreement < ApplicationRecord
+  mount_uploader :masterlists, MasterlistUploader
+
+  has_paper_trail # track all changes to the model
   # validates_presence_of :cooperative_id, :plan_id, :agent_id, :moa_no, :contestability, :nel, :nml, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation
-  validates_presence_of :cooperative_id, :plan_id, :agent_id, :comm_type
+  validates_presence_of :cooperative_id, :plan_id#, :agent_id, :comm_type
+
+  attr_accessor :team_id, :unit
 
   scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
   scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
   scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
+  scope :no_rates, -> {
+    left_joins(:loan_rates, :agreement_benefits)
+    .where(loan_rates: { agreement_id: nil })
+    .where(agreement_benefits: { agreement_id: nil })
+  }
 
   Comm_type = ["Gross Commission", "Net Commission"]
   Anniversary = ["Single", "Multiple", "12 Months"]
@@ -19,6 +29,7 @@ class Agreement < ApplicationRecord
   has_many :benefits, through: :product_benefits
   has_many :emp_agreements
   has_many :employees, through: :emp_agreements
+  has_many :teams, through: :emp_agreements
   has_many :group_remits
   has_many :process_claims, class_name: "Claims::ProcessClaim", dependent: :destroy
   has_many :claim_type_agreements, class_name: "Claims::ClaimTypeAgreement", dependent: :destroy
@@ -62,5 +73,54 @@ class Agreement < ApplicationRecord
 
   def self.filtered(params)
     joins(:cooperative, :plan).where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
+  end
+
+  def self.check_agreement(cooperative, plan)
+    find_by(cooperative: cooperative, plan: plan)
+  end
+
+  def get_team
+    emp_agreements.find_by(active: true).team
+  end
+
+  def self.get_team_agreements(current_user)
+    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
+  end
+
+  def add_units(plan_unit)
+    plan_unit = PlanUnit.find_by(id: plan_unit)
+    
+    if plan_unit.plan.acronym == "SIP"
+      abs = SipAb.all
+      abs.each do |ab|
+        agreement_benefit = agreement.agreement_benefits.build(
+          name: ab.name,
+          min_age: ab.min_age,
+          max_age: ab.max_age,
+          insured_type: ab.insured_type,
+          exit_age: ab.exit_age,
+          with_dependent: ab.principal? ? true : false
+        )
+        # ab.sip_pbs.where(plan_unit_id: self.plan_unit_id).each do |pb|
+        self.plan_unit.unit_benefits.each do |pb|
+          prod_benefit = agreement_benefit.product_benefits.build(
+            coverage_amount: pb.coverage_amount,
+            premium: pb.benefit_id == 1 ? self.plan_unit.total_prem : 0,
+            benefit: pb.benefit
+          )
+
+        end
+      end
+    elsif plan_unit.plan.acronym == "GBLISS"
+      agreement_benefits = self.agreement_benefits.build(
+        name: "Principal",
+        plan: self.plan,
+        min_age: entry_age_from,
+        max_age: entry_age_to,
+        insured_type: 1,
+        exit_age: exit_age
+      )
+    end
+
   end
 end

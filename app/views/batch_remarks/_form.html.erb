@@ -7,11 +7,15 @@
       <%= f.input :remark, label: 'Reason' %>
     <% else %>
       <%= f.input :remark %>
+      <% if @batch.group_remit.mis_entry? %>
+        <%= f.input :mis_correction, as: :boolean, label: "For MIS correction" %>
+      <% end %>
     <% end %>
     <%= f.input :status, input_html: { value: @rem_status }, as: :hidden %>
     <%#= f.association :user %>
     <%= f.input :batch_status, input_html: { value: @batch_status }, as: :hidden %>
     <%= f.input :process_coverage, input_html: { value: @process_coverage.id }, as: :hidden %>
+    <%= f.input :page_num, input_html: { value: @page_num }, as: :hidden %>
     <%# <%= f.input :batch_type, input_html: { value: @batch_type } %> 
   </div>
   <div class="form-actions text-end">

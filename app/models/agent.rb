@@ -1,18 +1,31 @@
 class Agent < ApplicationRecord
   # validates_presence_of :first_name, :middle_name, :last_name
+  before_validation :uppercase_fields
 
   belongs_to :agent_group, optional: true
   # belongs_to :group_proposal
 
   has_one :user, as: :userable, dependent: :destroy
   has_many :agreements
-  has_many :group_proposals
+  has_many :group_proposals, as: :creator
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
 
   accepts_nested_attributes_for :user
 
   def to_s
     # test = 5
-    full_name
+    full_name.present? ? full_name : "#{last_name}, #{first_name}"
+  end
+
+  def get_fullname
+    "#{last_name}, #{first_name}"
+  end
+
+  private
+
+  def uppercase_fields
+    self.last_name = self.last_name ? self.last_name.squish.upcase : ''
+    self.first_name = self.first_name ? self.first_name.squish.upcase : ''
+    self.middle_name = self.middle_name ? self.middle_name.squish.upcase : ''
   end
 end
