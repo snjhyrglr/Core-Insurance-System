@@ -431,6 +431,8 @@ class ProcessCoveragesController < ApplicationController
         when "regular_new" then @batches_o.where(age: 18..65, status: 0)
         when "regular_ren" then @batches_o.where(age: 18..65, status: 1..2)
         when "reinstatement" then @batches_o.where(status: 3)
+        when "pending" then @batches_o.where(insurance_status: :pending)
+        when "denied" then @batches_o.where(insurance_status: :denied)
         when "overage" then @batches_o.where(age: 66..)
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
         when "substandard" then @batches_o.where(substandard: true)

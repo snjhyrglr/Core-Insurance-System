@@ -255,10 +255,17 @@
             <div>
               <span class="text-uppercase">Approved by:</span>
             </div>
-            <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.who_approved.signed_fullname %></span>
-            <div>
-            <span class="text-uppercase"><%= @process_coverage.who_approved.designation %></span>
-            </div>
+            <% if @process_coverage.approved? && @process_coverage.group_remit.batches.where.not(insurance_status: :approved).count > 0 %>
+              <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %></span>
+              <div>
+              <span class="text-uppercase"><%= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %></span>
+              </div>
+            <% else %>
+              <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.who_approved.signed_fullname %></span>
+              <div>
+              <span class="text-uppercase"><%= @process_coverage.who_approved.designation %></span>
+              </div>
+            <% end %>
           </div>
         </div>  
       <% end %>

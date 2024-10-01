@@ -308,6 +308,7 @@ Rails.application.routes.draw do
       get :cancel_md, on: :member
       collection do
         get :approve_all
+        get :approve_all_without_checking
       end
 
       member do

@@ -298,7 +298,7 @@ module ProcessCoveragesHelper
   end
 
   def yes_or_no(val)
-    if val == "true"
+    if val == true
       content_tag(:span, "YES", class: "text-success")
     else
       content_tag(:span, "NO", class: "text-secondary")
@@ -310,6 +310,12 @@ module ProcessCoveragesHelper
       content_tag(:span, "Underpaid", class: "text-danger")
     elsif val == "over_payment"
       content_tag(:span, "Overpaid", class: "text-danger")
+    end
+  end
+
+  def member_transferred(val)
+    if val == true
+      content_tag(:span, "Transferred", class: "text-secondary")
     end
   end
 
