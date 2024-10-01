@@ -6,7 +6,8 @@
           <th scope="col">Summary</th>
           <th scope="col">Count</th>
           <th scope="col">Coverage</th>
-          <th scope="col">Premium</th>
+          <th scope="col">Paid</th>
+          <th scope="col">Due</th>
         </tr>
       </thead>
       <tbody>
@@ -15,24 +16,28 @@
           <td><%= process_coverage.count_batches("all") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_loan_amount("all")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("all")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("all")) %></td>
         </tr>
         <tr>
           <td>Approved</td>
           <td><%= process_coverage.count_batches("approved") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_loan_amount("approved")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("approved")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("approved")) %></td>
         </tr>
         <tr>
           <td>Denied</td>
           <td><%= process_coverage.count_batches("denied") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_loan_amount("denied")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("denied")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("denied")) %></td>
         </tr>
         <tr>
           <td>Pending</td>
           <td><%= process_coverage.count_batches("pending") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_loan_amount("pending")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("pending")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("pending")) %></td>
         </tr>
         <% if process_coverage.group_remit.batches.where(payment_category: :over_paid).count > 0 %>
           <tr>
@@ -40,6 +45,7 @@
             <td><%= process_coverage.count_batches("over") %></td>
             <td><%= to_curr(process_coverage.group_remit.total_loan_amount("over")) %></td>
             <td><%= to_curr(process_coverage.group_remit.total_premium_paid("over")) %></td>
+            <td><%= to_curr(process_coverage.group_remit.total_premium_due("over")) %></td>
           </tr>
         <% end %>
 
@@ -49,6 +55,7 @@
             <td><%= process_coverage.count_batches("under") %></td>
             <td><%= to_curr(process_coverage.group_remit.total_loan_amount("under")) %></td>
             <td><%= to_curr(process_coverage.group_remit.total_premium_paid("under")) %></td>
+            <td><%= to_curr(process_coverage.group_remit.total_premium_due("under")) %></td>
           </tr>
         <% end %>
         <tr>
