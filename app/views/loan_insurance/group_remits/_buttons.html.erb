@@ -28,5 +28,5 @@
       <%= link_to "Download Summary Report", lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') %>
     <% end %>
 
-    <%= link_to "Remarks", group_remit_remarks_path(@group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
+    <%= link_to "Remarks", group_remit_remarks_path(@group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} if current_user.is_mis? %>
 </div>

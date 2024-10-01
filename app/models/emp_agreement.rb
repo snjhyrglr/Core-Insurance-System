@@ -13,5 +13,4 @@ class EmpAgreement < ApplicationRecord
   # }
 
   AGREEMENTS = Agreement.where.not(id: [EmpAgreement.distinct.pluck(:agreement_id)])
-
 end

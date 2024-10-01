@@ -8,6 +8,7 @@
           <p class="mb-0 badge bg-primary"><%= entry.vatable? ? 'VAT' : 'Non-VAT' %></p>
           <p class="mb-0 <%= entry.decorate.status_badge %>"><%= entry.status.humanize.upcase %></p>
           <% if entry.plan.present? and entry.agreement.nil? %>
+            <% console %>
             <p class="mb-0 badge bg-danger">NO MOA</p>
           <% end %>
         </div>
@@ -69,14 +70,14 @@
         <span class="small col-10"><%= entry.treasury_account %></span>
       </div>
 
-      <% if entry.plan.present? or entry.remittance? %>
+      <% if entry.plan.present? %>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Plan: </span>
           <span class="small col-10"><%= entry.plan %></span>
         </div>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Agent: </span>
-          <span class="small col-10"><%= entry.show_agent %></span>
+          <span class="small col-10"><%= entry.show_agent.to_s.upcase %></span>
         </div>
       <% end %>
 
@@ -144,7 +145,7 @@
         <hr style="opacity: 1; border-color: black !important">
         <div class="<%= flex_justify_align('between') %>">
           <span class="small">Amount Due</span>
-          <span class="small"><%= to_curr(entry.net_amount) %></span>
+          <span class="small"><%= to_curr(entry.net_amount <= 0 || entry.net_amount.nil? ? entry.amount : entry.net_amount) %></span>
         </div>
       </div>
     </div>
