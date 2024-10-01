@@ -6,6 +6,9 @@
         <% if @group_remit.present? %>
           <%= f.input :group_remit, as: :hidden, input_html: { value: @group_remit.id } %>
         <% end %>
+        <% if params[:de]%>
+          <%= f.input :denied_enrollee_id, as: :hidden, input_html: { value: params[:de] } %>
+        <% end %>
         <h6 class="text-primary mt-3"><i class="bi bi-person"></i> Personal</h6>
         <%= f.input :first_name, error: '*Required', label: "First name", wrapper_html: { class: "col-md-4" } %>
         <%= f.input :middle_name, error: '*Required', label: "MI", wrapper_html: { class: "col-md-2" } %>

@@ -1,6 +1,7 @@
 class Member < ApplicationRecord
-  before_validation :uppercase_fields, :check_birthdate, :validate_phone_format
+  attr_accessor :denied_enrollee_id
 
+  before_validation :uppercase_fields, :check_birthdate, :validate_phone_format
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true
@@ -63,7 +64,7 @@ class Member < ApplicationRecord
     joins(coop_members: :loan_batches)
     .where(for_reinsurance: true)
     .where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", date_from, date_from, date_to, date_to).where("loan_insurance_batches.insurance_status = ?", :approved)
-    
+
   end
 
   def get_for_ri_sum(ri, retention)
@@ -169,7 +170,7 @@ class Member < ApplicationRecord
   def check_birthdate
     unless birth_date == Date.parse("0001-01-01")
       if age < 0 || age > 120
-        errors.add(:birth_date, "Invalid birth date")
+        errors.add(:birth_date, "invalid (#{birth_date})")
       end
     end
   end

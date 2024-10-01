@@ -24,7 +24,7 @@
         
         <% if @group_remit.cashier_entry.present? %>
           <% if current_user.is_mis? %>
-            <%= link_to "OR# #{@group_remit.cashier_entry}", treasury_cashier_entry_path(@group_remit.cashier_entry), class: small_btn('outline-primary'), data: {turbo_frame: 'modal-lg'} %>
+            <%= link_to "OR# #{@group_remit.cashier_entry}", treasury_cashier_entry_path(@group_remit.cashier_entry), class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'} %>
           <% else %>
             <%= content_tag :span, "(OR# #{@group_remit.official_receipt})", class: "text-dark small" %>
           <% end %>
