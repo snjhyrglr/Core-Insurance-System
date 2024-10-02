@@ -18,11 +18,11 @@ class ClaimsPdf < Prawn::Document
 
     insured_information
     # claim_details
-    insurance_details(cur)
     # benefit_distribution(cur)
     move_down 10
     claim_coverage
     cur2 = cursor
+    insurance_details(cur)
     claim_approver(cur2)
     # processing_steps(cur2)
     claim_remarks(cur2)
@@ -33,7 +33,8 @@ class ClaimsPdf < Prawn::Document
   end
 
   def insured_information
-    bounding_box([0, cursor], width: 300, height: 250) do
+    bounding_box([0, cursor], width: 300, height: 320) do
+      # transparent(0.5) { stroke_bounds }
       gap = 20
       y_position = cursor
       text 'I. Insured Information', size: 10, style: :bold
@@ -43,7 +44,6 @@ class ClaimsPdf < Prawn::Document
           text 'Insured:', size: 9
         end
         bounding_box([100, y_position - gap], width: 190, height: 30) do
-          # transparent(0.5) { stroke_bounds }
           text @pc.insurable.get_fullname, size: 9, style: :bold
           text "Birthdate: #{to_shortdate(@pc.insurable.birthdate)} Age: #{@pc.age}", size: 9
           # transparent(0.5) { stroke_bounds }
@@ -54,7 +54,7 @@ class ClaimsPdf < Prawn::Document
         bounding_box([0, y_position], width: 200, height: 20) do
           text 'Cooperative:', size: 9
         end
-        bounding_box([100, y_position], width: 190, height: 70) do
+        bounding_box([100, y_position], width: 190, height: 50) do
           text @pc.cooperative.name, size: 9, style: :bold
           text @pc.cooperative.get_address, size: 9
           # text @pc.cooperative.geo_region.name, size: 9
@@ -185,39 +185,39 @@ class ClaimsPdf < Prawn::Document
   end
 
   def claim_coverage
-    bounding_box([0, cursor], width: 530) do
-      # transparent(0.5) { stroke_bounds }
-      text 'V. Policy Coverage', size: 10, style: :bold
-      indent(10) do
-        data = [['#','ORNO', 'ORdate', 'Effectivity','Expiry','Insured','Benefit','Status','Duration', 'Code']]
-        data += [[ {content: 'Current', colspan: 10} ]]
-        i = 1
-        @pc.claim_coverages.where(coverage_type: 'Current').each do |cc|
-          data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}",
+    # bounding_box([0, cursor], width: 530) do
+    # transparent(0.5) { stroke_bounds }
+    text 'V. Policy Coverage', size: 10, style: :bold
+    indent(10) do
+      data = [['#','ORNO', 'ORdate', 'Effectivity','Expiry','Insured','Benefit','Status','Duration', 'Code']]
+      data += [[ {content: 'Current', colspan: 10} ]]
+      i = 1
+      @pc.claim_coverages.where(coverage_type: 'Current').each do |cc|
+        data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}",
 "#{cc.status}","#{cc.get_duration}", "#{cc.ifrs_code}"]]
+        i += 1
+      end
+      data += [[ {content: 'Total', colspan: 5}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount))}",
+"#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: '', colspan: 3} ]]
+      previous = @pc.claim_coverages.where(coverage_type: 'Previous')
+      unless previous.empty?
+        data += [[ {content: 'Previous', colspan: 10} ]]
+        previous.each do |cc|
+          data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}",'',
+'','']]
           i += 1
         end
-        data += [[ {content: 'Total', colspan: 5}, "#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount))}",
-"#{num_format(@pc.claim_coverages.where(coverage_type: "Current").sum(:amount_cover))}", {content: '', colspan: 3} ]]
-        previous = @pc.claim_coverages.where(coverage_type: 'Previous')
-        unless previous.empty?
-          data += [[ {content: 'Previous', colspan: 10} ]]
-          previous.each do |cc|
-            data += [["#{i}","#{cc.orno}","#{to_shortdate(cc.or_date)}","#{to_shortdate(cc.effectivity)}","#{to_shortdate(cc.expiry)}","#{num_format(cc.amount)}","#{num_format(cc.amount_cover)}",'',
-'','']]
-            i += 1
-          end
-        end
-        table data do
-          row(0).font_style = :bold
-          # columns(0).align = :center
-          columns(4..6).align = :right
-          # self.column_widths = [40,60,60,60,60,60,40,110]
-          # self.column_widths = bounds.width / data.first.size
-          self.cell_style = {:size => 8}
-        end
+      end
+      table data do
+        row(0).font_style = :bold
+        # columns(0).align = :center
+        columns(4..6).align = :right
+        # self.column_widths = [40,60,60,60,60,60,40,110]
+        # self.column_widths = bounds.width / data.first.size
+        self.cell_style = {:size => 8}
       end
     end
+    # end
   end
 
   def claim_remarks(cur)
@@ -259,12 +259,12 @@ class ClaimsPdf < Prawn::Document
     @pc.claim_distributions.each do |cd|
       data += [["#{cd.name} (#{cd.relationship})","#{num_format(cd.amount)}"]]
     end
-    data += [['Total',"#{@pc.claim_distributions.sum(:amount)}"]]
+    data += [['Total',"#{num_format(@pc.claim_distributions.sum(:amount))}"]]
     indent(10) do
       table data do
         row(0).font_style = :bold
         columns(1).align = :right
-        self.column_widths = [130,80]
+        self.column_widths = [150,60]
         self.cell_style = {:size => 8}
       end
     end
@@ -309,7 +309,7 @@ class ClaimsPdf < Prawn::Document
     bounding_box([0, y_position], width: 100, height: 10) do
       text title, size: 9
     end
-    bounding_box([100, y_position], width: 180, height: 10) do
+    bounding_box([100, y_position], width: 180) do
       text value, size: 9
     end
   end
