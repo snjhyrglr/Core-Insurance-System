@@ -347,7 +347,7 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
       document_status = @process_claim.attach_document_status
       @status_message = document_status[:status_message]
       status = document_status[:status]
-      return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'CoopUser'
+      # return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'CoopUser'
       return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'Employee'
     end
 
