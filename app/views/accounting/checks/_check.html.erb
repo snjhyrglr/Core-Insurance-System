@@ -44,7 +44,7 @@
         <div class="<%= flex_justify_align('between', 'start') %>">
           <div class="">
             <p><small><strong>Voucher date:</strong> <span><%= month_day_year(check.date_voucher) %></span></small></p>
-            <p><small><strong>Created by:</strong> <span><%= check.employee.signed_fullname %></span></small></p>
+            <p><small><strong>Created by:</strong> <span><%= check&.employee&.signed_fullname %></span></small></p>
           </div>
           <% if check.post_date? %>
             <p><small><strong>Post date:</strong> <span><%= month_day_year(check.post_date) %></span></small></p>
@@ -71,7 +71,7 @@
 
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payee: </span>
-        <span class="small col-10"><%= check.payable.name %></span>
+        <span class="small col-10"><%= check&.payable&.name %></span>
       </div>
 
       <div class="row mb-3">

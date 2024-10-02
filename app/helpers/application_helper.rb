@@ -287,4 +287,8 @@ module ApplicationHelper
     bs_target: "##{target_name}"}
   end
 
+  def small_strong_p(title, data)
+    "<p><small><strong>#{title}:</strong> <span>#{data}</span></small></p>".html_safe
+  end
+
 end
