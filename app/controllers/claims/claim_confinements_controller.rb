@@ -15,7 +15,7 @@ class Claims::ClaimConfinementsController < ApplicationController
     @prod_benefits = @process_claim.agreement_benefit.product_benefits
     @hib = @prod_benefits.joins(:benefit).where(benefits: { hib: 1 }).first
     unless @hib.nil?
-      @claim_confinement.amount = @hib.coverage_amount * @claim_confinement.terms
+      @claim_confinement.compute_amount(@hib.coverage_amount)
       respond_to do |format|
         if @claim_confinement.save!
           compute_confinement
@@ -38,9 +38,11 @@ class Claims::ClaimConfinementsController < ApplicationController
 
   def update
     @claim_confinement.terms = @claim_confinement.days_confinement
-
-    @hib = ProductBenefit.find_by(agreement_benefit: @process_claim.agreement_benefit, benefit: @benefit)
-    @claim_confinement.amount = @hib.coverage_amount * @claim_confinement.terms
+    @process_claim = @claim_confinement.process_claim
+    @prod_benefits = @process_claim.agreement_benefit.product_benefits
+    @hib = @prod_benefits.joins(:benefit).where(benefits: { hib: 1 }).first
+    @claim_confinement.compute_amount(@hib.coverage_amount)
+    # @claim_confinement.amount = @hib.coverage_amount * @claim_confinement.terms
     respond_to do |format|
       if @claim_confinement.update(claim_confinement_params)
         # @process_claim.update!(claim_route: @claim_track.route_id, status: :process, claim_filed: 1, processing: 0, approval: 0, payment: 0)

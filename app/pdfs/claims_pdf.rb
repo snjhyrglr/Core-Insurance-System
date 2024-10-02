@@ -149,7 +149,7 @@ class ClaimsPdf < Prawn::Document
       move_down 10
       benefit_distribution
       move_down 10
-      claim_confinement
+      claim_confinement if @pc.claim_confinements.present?
     end
   end
 
