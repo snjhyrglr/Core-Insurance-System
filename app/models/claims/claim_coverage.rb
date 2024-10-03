@@ -18,12 +18,12 @@ class Claims::ClaimCoverage < ApplicationRecord
 
   def self.to_csv
     CSV.generate do |csv|
-      csv << ['id', 'Date File','Cooperative', 'Marketing', 'Region', 'Insured', 'Age', 'Plan', 'ORNO', 'OR date', 'Amount', 'Amount Released', 'Claim Type', 'Medical Code', 'Nature of Claim', 'Claim Status', 'Route',
+      csv << ['id', 'Date File','Cooperative', 'Marketing', 'Region', 'Insured', 'Gender', 'Age', 'Plan', 'Incident Date', 'Effectivy', 'Expiry', 'ORNO', 'OR date', 'Amount', 'Amount Released', 'Claim Type', 'Medical Code', 'Nature of Claim', 'Cause', 'ICD', 'ACD', 'UCD', 'OSCCD', 'Postmortem', 'Claim Status', 'Route',
 'Retrieval', 'Processor', 'CA Team', 'created_at', 'Code']
       all.each do |reg|
         pc = reg.process_claim
-        csv << [reg.id, pc.date_file, pc.cooperative.name, pc.agreement.agent, pc.cooperative.geo_region, pc.insurable.get_fullname, pc.age, pc.agreement.plan, reg.orno, reg.or_date,reg.amount,
-reg.amount_cover, pc.claim_type, pc.cause, pc.claim_type_nature, pc.status.humanize, pc.claim_route.humanize, pc.claim_retrieval, pc.user, 'CA Team', pc.created_at, reg.ifrs_code]
+        csv << [reg.id, pc.date_file, pc.cooperative.name, pc.agreement.agent, pc.cooperative.geo_region, pc.insurable.get_fullname, pc.insurable.member.gender, pc.age, pc.agreement.plan, pc.date_incident, reg.effectivity, reg.expiry, reg.orno, reg.or_date,reg.amount,
+reg.amount_cover, pc.claim_type, pc.cause, pc.claim_type_nature, pc.claim_cause.cause_of_incident, pc.claim_cause.icd, pc.claim_cause.acd, pc.claim_cause.ucd, pc.claim_cause.osccd, pc.claim_cause.postmortem, pc.status.humanize, pc.claim_route.humanize, pc.claim_retrieval, pc.user, 'CA Team', pc.created_at, reg.ifrs_code]
       end
     end
   end
