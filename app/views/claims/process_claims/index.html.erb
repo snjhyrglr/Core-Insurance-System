@@ -4,7 +4,8 @@
   <div class="col-md-6">
     <div class="card">
           <div class="card-body">
-              <%= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
+              <%#= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
+              <%= form_with url: cps_download_claims_process_claims_path(format: :csv), method: :get, local: true do %>
               <div class="row">
                   <div class="col-md-4">
                       <%= label_tag :start_date, "Start Date", class: "form-label" %>
