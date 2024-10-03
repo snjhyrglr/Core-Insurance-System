@@ -30,7 +30,7 @@
     <div class="text-end mb-3">
       <%= search_form_for @q do |f| %>
         <div class="form-group d-flex justify-content-end gap-1">
-          <%= f.text_field :insurable_of_CoopMember_type_full_name_cont, class: 'form-control', placeholder: 'Search full name' %>
+          <%= f.text_field :cooperative_name_or_insurable_of_CoopMember_type_full_name_cont, class: 'form-control', placeholder: 'Search name or cooperative' %>
           <%= button_tag(type: 'submit', class: small_btn('warning'), style: "width: 40px") do %>
             <i class='bi bi-search'></i>
           <% end %>
