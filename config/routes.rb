@@ -1,5 +1,5 @@
 
-require "sidekiq/web"
+require 'sidekiq/web'
 
 Rails.application.routes.draw do
   get 'pdf_generator/generate_pdf'
@@ -29,7 +29,7 @@ Rails.application.routes.draw do
   resources :reinsurers
   resources :claim_request_for_payments
   resources :claim_payments
-  get "actuarial/index"
+  get 'actuarial/index'
 
   namespace :actuarial do
     resources :reserves
@@ -45,40 +45,42 @@ Rails.application.routes.draw do
     get :reserves_index, on: :collection
   end
   namespace :claims do
-    resources :claim_types, :claim_documents, :claim_type_benefits, :claim_confinements, :claim_benefits, :claim_coverages, :claim_distributions, :claim_type_natures, :claim_type_agreements, :claim_retrievals
+    resources :claim_types, :claim_documents, :claim_type_benefits, :claim_confinements, :claim_benefits, :claim_coverages, :claim_distributions, :claim_type_natures, :claim_type_agreements,
+:claim_retrievals
 
     resources :cf_accounts do
-      get :index_critical, to: "cf_accounts#index_critical", on: :collection
+      get :index_critical, to: 'cf_accounts#index_critical', on: :collection
     end
 
     resources :cf_replenishes do
-      get :update_status, to: "cf_replenishes#update_status", on: :member
+      get :update_status, to: 'cf_replenishes#update_status', on: :member
     end
     resources :cf_availments do
-      get :update_status, to: "cf_availments#update_status", on: :member
+      get :update_status, to: 'cf_availments#update_status', on: :member
     end
     resources :claim_coverage_reinsurances do
-      get :claim_reinsurance_create, to: "claim_coverage_reinsurances#claim_reinsurance_create", as: "claim_ri_create", on: :collection
-      get :claim_reinsurance_update, to: "claim_coverage_reinsurances#claim_reinsurance_update", as: "claim_ri_update", on: :member
-      get :coverage_reinsurance_unreported, as: "unreported", on: :member
-      
+      get :claim_reinsurance_create, to: 'claim_coverage_reinsurances#claim_reinsurance_create', as: 'claim_ri_create', on: :collection
+      get :claim_reinsurance_update, to: 'claim_coverage_reinsurances#claim_reinsurance_update', as: 'claim_ri_update', on: :member
+      get :coverage_reinsurance_unreported, as: 'unreported', on: :member
+
     end
 
     resources :causes do
-      post 'create_cause', to: "causes#create"
+      post 'create_cause', to: 'causes#create'
     end
     resources :claim_attachments do
       get :attach_new_doc, on: :collection
     end
 
     resources :claim_type_documents do
-      get :document_request, to: "claim_type_documents#document_request", on: :member
+      get :document_request, to: 'claim_type_documents#document_request', on: :member
     end
 
     resources :process_claims do
-      get :new_coop, to: "process_claims#new_coop", on: :collection
-      post :create_coop, to: "process_claims#create_coop", on: :collection
-      get :index_coop, to: "process_claims#index_coop", on: :collection
+      get :cps_download, on: :collection
+      get :new_coop, to: 'process_claims#new_coop', on: :collection
+      post :create_coop, to: 'process_claims#create_coop', on: :collection
+      get :index_coop, to: 'process_claims#index_coop', on: :collection
       get :index_show, on: :collection
       get :index_claim_type, on: :collection
       get :show_coop, on: :member
@@ -86,23 +88,23 @@ Rails.application.routes.draw do
       get :claims_file, on: :member
       get :claim_process, on: :member
       get :update_status, on: :member
-      get :new_ca, to: "process_claims#new_ca", on: :collection
-      get :edit_ca, to: "process_claims#edit_ca", on: :member
-      get :edit_coop, to: "process_claims#edit_coop", on: :member
-      post :create_ca, to: "process_claims#create_ca", on: :collection
-      patch :update_ca, to: "process_claims#update_ca", on: :member
-      patch :update_coop, to: "process_claims#update_coop", on: :member
-      get :print_sheet, to: "process_claims#print_sheet", on: :member
-      get :claims_dashboard, to: "process_claims#claims_dashboard", on: :collection
+      get :new_ca, to: 'process_claims#new_ca', on: :collection
+      get :edit_ca, to: 'process_claims#edit_ca', on: :member
+      get :edit_coop, to: 'process_claims#edit_coop', on: :member
+      post :create_ca, to: 'process_claims#create_ca', on: :collection
+      patch :update_ca, to: 'process_claims#update_ca', on: :member
+      patch :update_coop, to: 'process_claims#update_coop', on: :member
+      get :print_sheet, to: 'process_claims#print_sheet', on: :member
+      get :claims_dashboard, to: 'process_claims#claims_dashboard', on: :collection
       get :approve_claim_debit, on: :member
       # get :claimable, on: :collection
       resources :remarks
     end
 
     resources :claim_remarks do
-      get :new_status, to: "claim_remarks#new_status", on: :collection
-      post :create_status, to: "claim_remarks#create_status", on: :collection
-      get :message_history, to: "claim_remarks#message_history", on: :collection
+      get :new_status, to: 'claim_remarks#new_status', on: :collection
+      post :create_status, to: 'claim_remarks#create_status', on: :collection
+      get :message_history, to: 'claim_remarks#message_history', on: :collection
       get :read_message, on: :member
       get :unread_messages, on: :collection
     end
@@ -113,8 +115,8 @@ Rails.application.routes.draw do
 
   resources :documents
   resources :emp_approvers
-  get "med_directors/home"
-  get "med_director/index"
+  get 'med_directors/home'
+  get 'med_director/index'
 
   resources :emp_agreements do
     get :transfer_index, on: :collection
@@ -198,18 +200,18 @@ Rails.application.routes.draw do
   get 'pages/president'
   get 'pages/coop'
   get 'pages/find_graph'
-  get "update_charts", to: "pages#update_charts", as: "update_charts"
-  get "select_charts", to: "pages#select_charts", as: "select_charts"
-  get "update_prem_annum", to: "pages#update_prem_annum", as: "update_prem_annum"
+  get 'update_charts', to: 'pages#update_charts', as: 'update_charts'
+  get 'select_charts', to: 'pages#select_charts', as: 'select_charts'
+  get 'update_prem_annum', to: 'pages#update_prem_annum', as: 'update_prem_annum'
   # get "/pages/modals/modal_charts", to: "pages#modal_charts", as: "modal_charts"
-  get "modal_charts", to: "pages#modal_charts", as: "modal_charts"
+  get 'modal_charts', to: 'pages#modal_charts', as: 'modal_charts'
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-  get "/progress", to: "progress#show"
-  get "/progress/update", to: "progress#update"
+  get '/progress', to: 'progress#show'
+  get '/progress/update', to: 'progress#update'
 
   # * Coop Module
   namespace :coop do
-    get "dashboard", to: "dashboard#index"
+    get 'dashboard', to: 'dashboard#index'
   end
 
   resources :cooperatives do
@@ -249,10 +251,10 @@ Rails.application.routes.draw do
   end
 
   resources :group_remits do
-    resources :remarks, controller: "group_remit/remarks"
-    get "denied_members", to: "denied_members#index"
-    get "download_csv", to: "denied_members#download_csv"
-    delete "destroy_all", to: "denied_members#destroy_all"
+    resources :remarks, controller: 'group_remit/remarks'
+    get 'denied_members', to: 'denied_members#index'
+    get 'download_csv', to: 'denied_members#download_csv'
+    delete 'destroy_all', to: 'denied_members#destroy_all'
     get :submit, on: :member
     get :renewal, on: :member
     get :gyrt_summary, on: :member
@@ -267,15 +269,15 @@ Rails.application.routes.draw do
       end
       # get :approve_selected, on: :collection
       # get :approve_all, on: :collection
-      resources :batch_health_decs, as: "health_declarations"
-      resources :dependent_health_decs, as: "dep_health_declarations"
-      resources :batch_dependents, as: "dependents" do
+      resources :batch_health_decs, as: 'health_declarations'
+      resources :dependent_health_decs, as: 'dep_health_declarations'
+      resources :batch_dependents, as: 'dependents' do
         get :health_dec, on: :member
         collection do
           get :show_all
         end
       end
-      resources :batch_beneficiaries, as: "beneficiaries"
+      resources :batch_beneficiaries, as: 'beneficiaries'
       resources :member_dependents do
         collection do
           post :create_beneficiary
@@ -312,7 +314,7 @@ Rails.application.routes.draw do
       end
 
       member do
-        get :show_unuse_batch, as: "unuse_batch"
+        get :show_unuse_batch, as: 'unuse_batch'
       end
 
       collection do
@@ -325,16 +327,16 @@ Rails.application.routes.draw do
       get :submit, on: :member
       get :edit_or, on: :member
       get :sii_index, on: :collection
-      get "lppi_summary", on: :member
+      get 'lppi_summary', on: :member
     end
 
     resources :history, only: [:index]
   end
 
   # get 'loan_insurance', to: 'loan_insurance#index'
-  get "insurance/accept", as: "accept_insurance"
+  get 'insurance/accept', as: 'accept_insurance'
   # get 'insurance/reject', as: 'reject_insurance'
-  get "insurance/terminate", as: "terminate_insurance"
+  get 'insurance/terminate', as: 'terminate_insurance'
 
   # * Finance Module Routes
   # accounting
@@ -378,8 +380,8 @@ Rails.application.routes.draw do
 
     resources :voucher_requests, only: %i[index show]
 
-    get "dashboard", to: "dashboard#index"
-    get "for_approval", to: "dashboard#for_approval"
+    get 'dashboard', to: 'dashboard#index'
+    get 'for_approval', to: 'dashboard#for_approval'
   end
 
   resources :payees
@@ -409,31 +411,31 @@ Rails.application.routes.draw do
       get :show_pdf, on: :collection
     end
 
-    get "dashboard", to: "dashboard#index"
-    get "for_approval", to: "dashboard#for_approval"
+    get 'dashboard', to: 'dashboard#index'
+    get 'for_approval', to: 'dashboard#for_approval'
 
     resources :debit_advices, only: %i[index]
   end
 
   resources :payments, only: %i[index create show] do
-    resources :entries, controller: "payments/entries" do
+    resources :entries, controller: 'payments/entries' do
       get :cancel, on: :member
     end
 
-    resources :remarks, controller: "payments/remarks"
+    resources :remarks, controller: 'payments/remarks'
   end
 
-  resources :treasury_cashier_entries, as: 'entries', path: 'entries' , controller: "treasury/cashier_entries" do
+  resources :treasury_cashier_entries, as: 'entries', path: 'entries' , controller: 'treasury/cashier_entries' do
     resources :general_ledgers, as: 'ledgers', path: 'ledger' do
       get :post, on: :collection
       get :for_approval, on: :collection
       get :autofill, on: :collection
     end
 
-    resources :billing_statements, as: 'bills', controller: "treasury/billing_statements"
+    resources :billing_statements, as: 'bills', controller: 'treasury/billing_statements'
   end
 
-  #* Audit Module Routes
+  # * Audit Module Routes
   namespace :audit do
     get 'dashboard', to: 'dashboard#index'
 
@@ -491,12 +493,13 @@ Rails.application.routes.draw do
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
 
+
   # * MIS module routes
   namespace :mis do
-    get "dashboard", to: "dashboard#index"
-    get "cooperatives", to: "cooperatives#index"
-    get "view_ors", to: "dashboard#view_ors"
-    get "user_ors", to: "dashboard#user_ors"
+    get 'dashboard', to: 'dashboard#index'
+    get 'cooperatives', to: 'cooperatives#index'
+    get 'view_ors', to: 'dashboard#view_ors'
+    get 'user_ors', to: 'dashboard#user_ors'
 
     resources :members, only: [:index, :show]
   end
@@ -506,21 +509,21 @@ Rails.application.routes.draw do
   ActiveAdmin.routes(self)
 
   devise_for :users, controllers: {
-    registrations: "users/registrations"
+    registrations: 'users/registrations'
   }
 
   devise_scope :user do
     authenticated :user do
-      root "application#root", as: :authenticated_root
+      root 'application#root', as: :authenticated_root
     end
 
     unauthenticated do
-      root "devise/sessions#new", as: :unauthenticated_root
+      root 'devise/sessions#new', as: :unauthenticated_root
     end
   end
 
   authenticate :user, -> (u) { u.admin? } do
-    mount Sidekiq::Web => "/sidekiq"
+    mount Sidekiq::Web => '/sidekiq'
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -528,7 +531,7 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "articles#index"
 
-  #* Reports Module Routes
+  # * Reports Module Routes
   namespace :reports do
     resources :accounts, only: [:index, :show] do
       get :trial_balance, on: :collection

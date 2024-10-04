@@ -4,7 +4,8 @@
   <div class="col-md-6">
     <div class="card">
           <div class="card-body">
-              <%= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
+              <%#= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
+              <%= form_with url: cps_download_claims_process_claims_path(format: :csv), method: :get, local: true do %>
               <div class="row">
                   <div class="col-md-4">
                       <%= label_tag :start_date, "Start Date", class: "form-label" %>
@@ -29,7 +30,7 @@
     <div class="text-end mb-3">
       <%= search_form_for @q do |f| %>
         <div class="form-group d-flex justify-content-end gap-1">
-          <%= f.text_field :insurable_of_CoopMember_type_full_name_cont, class: 'form-control', placeholder: 'Search full name' %>
+          <%= f.text_field :cooperative_name_or_insurable_of_CoopMember_type_full_name_cont, class: 'form-control', placeholder: 'Search name or cooperative' %>
           <%= button_tag(type: 'submit', class: small_btn('warning'), style: "width: 40px") do %>
             <i class='bi bi-search'></i>
           <% end %>

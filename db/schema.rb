@@ -419,6 +419,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_03_064301) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "benefit_type"
+    t.boolean "hib"
   end
 
   create_table "branches", charset: "utf8mb4", force: :cascade do |t|

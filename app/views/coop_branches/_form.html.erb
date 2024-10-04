@@ -11,7 +11,7 @@
         label: "Region", 
         input_html: { data: { action: "change->geography#search_provinces" } }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
-        wrapper_html: { class: "col-4" } %>
+        wrapper_html: { class: "col-6" } %>
       <%= f.association :geo_province, 
         collection: @prov, 
         label: "Province", 
@@ -20,7 +20,7 @@
           data: { action: "change->geography#search_municipalities", geography_target: "provinceSelect" } 
         }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
-        wrapper_html: { class: "col-4" } %>
+        wrapper_html: { class: "col-6" } %>
       <%= f.association :geo_municipality, 
         collection: @muni, 
         label: "Municipality", 
@@ -29,7 +29,7 @@
           data: { action: "change->geography#search_barangays", geography_target: "muniSelect" } 
         }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
-        wrapper_html: { class: "col-4" } %>
+        wrapper_html: { class: "col-6" } %>
       <%= f.association :geo_barangay, 
         collection: @brgy, 
         label: "Barangay", 
@@ -38,7 +38,7 @@
           data: { geography_target: "brgySelect" } 
         }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
-        wrapper_html: { class: "col-4" } %>
+        wrapper_html: { class: "col-6" } %>
     </div>
     <%= f.input :street %>
     <%= f.input :contact_details %>

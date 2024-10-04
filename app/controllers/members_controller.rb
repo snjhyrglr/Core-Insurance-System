@@ -15,7 +15,7 @@ class MembersController < InheritedResources::Base
 
     import_message = import_service.import
 
-    if current_user.userable_type == "CoopUser"
+    if current_user.userable_type == 'CoopUser'
       import_redirect(coop_members_path, import_message)
     else
       import_redirect(@cooperative, import_message)
@@ -37,9 +37,12 @@ class MembersController < InheritedResources::Base
 
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
     denied_enrollee = DeniedEnrollee.find(params[:de]) if params[:de].present?
-    # dummy_data
-    @member = Member.new(last_name: denied_enrollee.last_name, first_name: denied_enrollee.first_name, middle_name: denied_enrollee.middle_name, birth_date: denied_enrollee.birthdate)
-
+    @member = if params[:de].present?
+                Member.new(last_name: denied_enrollee.last_name , first_name: denied_enrollee.first_name, middle_name: denied_enrollee.middle_name, birth_date: denied_enrollee.birthdate)
+              else
+                Member.new
+              end
+  
     @coop_member = @member.coop_members.build
     @prov = @muni = @brgy = []
   end
@@ -91,10 +94,10 @@ class MembersController < InheritedResources::Base
     respond_to do |format|
       if persisted
         format.html {
-          if current_user.userable_type == "CoopUser"
+          if current_user.userable_type == 'CoopUser'
             redirect_to coop_members_path(cooperative_id: @cooperative.id),
             alert: "#{'Member already enrolled.'}"
-          elsif current_user.userable_type == "Employee"
+          elsif current_user.userable_type == 'Employee'
             redirect_to cooperative_path(@cooperative), alert: "#{'Member already enrolled.'}"
           end
         }
@@ -108,11 +111,11 @@ class MembersController < InheritedResources::Base
             format.html { redirect_to denied_enrollees_path, notice: "#{'Member added'}" }
           else
             format.html {
-              if current_user.userable_type == "CoopUser"
+              if current_user.userable_type == 'CoopUser'
                 # coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
                 redirect_to coop_members_path(cooperative_id: @cooperative.id),
                 notice: "#{'Member added'}"
-              elsif current_user.userable_type == "Employee"
+              elsif current_user.userable_type == 'Employee'
                 if @group_remit.present?
                   redirect_to @group_remit, notice: "#{'Member added'}"
                 else
@@ -149,11 +152,11 @@ class MembersController < InheritedResources::Base
     respond_to do |format|
       if @member.update(member_params.except(:denied_enrollee_id))
         format.html {
-          if current_user.userable_type == "CoopUser"
+          if current_user.userable_type == 'CoopUser'
             redirect_to coop_members_path,
-            notice: "Member was successfully updated."
-          elsif current_user.userable_type == "Employee"
-            redirect_to cooperative_path(@cooperative), notice: "Member was successfully updated."
+            notice: 'Member was successfully updated.'
+          elsif current_user.userable_type == 'Employee'
+            redirect_to cooperative_path(@cooperative), notice: 'Member was successfully updated.'
           end
         }
       else
@@ -166,7 +169,7 @@ class MembersController < InheritedResources::Base
     @member.destroy
 
     respond_to do |format|
-      redirect_to cooperative_path(@cooperative), notice: "Member was successfully updated."
+      redirect_to cooperative_path(@cooperative), notice: 'Member was successfully updated.'
     end
   end
 
@@ -181,7 +184,7 @@ class MembersController < InheritedResources::Base
   end
 
   def check_userable_type
-    unless current_user.userable_type == "CoopUser" || current_user.userable_type == "Employee"
+    unless current_user.userable_type == 'CoopUser' || current_user.userable_type == 'Employee'
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
