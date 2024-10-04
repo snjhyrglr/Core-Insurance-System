@@ -21,8 +21,12 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
-  def lppi_summary_csv(data, filename, unusable = false)
-    csv_data = lppi_report(data, unusable)
+  def lppi_summary_csv(data, filename, unusable = false, process_coverage=nil)
+    if process_coverage.present?
+      csv_data = lppi_report(data, unusable, process_coverage)
+    else
+      csv_data = lppi_report(data, unusable)
+    end
 
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
@@ -147,10 +151,14 @@ module CsvGenerator
     csv_data
   end
 
-  def lppi_report(data, unusable = false)
+  def lppi_report(data, unusable = false, process_coverage=nil)
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
+      if process_coverage.present?
+        und_header(csv, process_coverage)
+      end
+
       header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
@@ -269,6 +277,20 @@ module CsvGenerator
       end
       csv_data
     end
+  end
+
+  def und_header(csv, process_coverage)
+    coop = process_coverage.group_remit.cooperative
+    csv << ["COOPERATIVE: ", coop]
+    address = coop.get_fulladdress
+    csv << ["ADDRESS: ", address]
+    marketing = process_coverage.group_remit.agreement.agent
+    csv << ["MARKETING: ", marketing]
+    plan = process_coverage.group_remit.agreement.plan.acronym 
+    csv << ["PLAN: ", plan]
+    date_processed = view_context.month_day_year(process_coverage.process_date) 
+    csv << ["DATE PROCESSED: ", date_processed]
+    csv << []
   end
 
   # def product_monitor(data)
