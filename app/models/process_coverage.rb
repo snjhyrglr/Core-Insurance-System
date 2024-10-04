@@ -460,4 +460,19 @@ class ProcessCoverage < ApplicationRecord
     where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
   end
 
+  def update_reprocess(current_user, status=nil)
+    if current_user.analyst?
+      self.update(reprocess_status: :reprocess_requested)
+      return :requested
+    elsif current_user.head?
+      if status == "approve"
+        self.update(reprocess_status: :reprocess_approved, reprocess: true, status: :for_process)
+        return :approved
+      else
+        self.update(reprocess_status: :reprocess_denied)
+        return :denied
+      end
+    end
+  end
+
 end
