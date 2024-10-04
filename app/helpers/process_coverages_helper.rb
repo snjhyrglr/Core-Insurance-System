@@ -319,4 +319,11 @@ module ProcessCoveragesHelper
     end
   end
 
+  def reprocess_status(val)
+    case val
+      when "reprocess_requested" then content_tag(:span, "REQUESTED", class: "text-secondary")
+      when "reprocess_approved" then content_tag(:span, "APPROVED", class: "text-success")
+      when "reprocess_denied" then content_tag(:span, "DENIED", class: "text-danger")
+    end
+  end
 end

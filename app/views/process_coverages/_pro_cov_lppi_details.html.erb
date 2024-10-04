@@ -67,7 +67,7 @@
           <div class="col-2">:</div>
           <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
         </div>
-        <% if process_coverage.approved? %>
+        <% if process_coverage.approved? || process_coverage.denied? %>
           <hr>
           <div class="row">
             <div class="col-3">PROCESSING SHEET</div>
@@ -75,6 +75,34 @@
             <div class="col-6"><%= link_to "Download", psheet_process_coverage_path(process_coverage, format: :pdf), data: {turbo: false} %></div>
           </div>
         <% end %>
+        <hr>
+        <div class="row">
+          <% if process_coverage.reprocess_status.nil? && process_coverage.reprocess.nil? %>
+            <div class="col-3">REPROCESS?</div>
+            <div class="col-2">:</div>
+            <div class="col-6"><%= link_to "Request", reprocess_process_coverage_path(process_coverage), method: :get, onclick: "return confirm('Are you sure?')" %></div>
+          <% else %>
+            <div class="col-3">REPROCESS STATUS</div>
+            <div class="col-2">:</div>
+            <div class="col-6">
+              <%= reprocess_status(process_coverage.reprocess_status) %>
+            </div>
+            <% if current_user.head? && process_coverage.reprocess_requested? %>
+              <div class="col-3">REPROCESS?</div>
+              <div class="col-2">:</div>
+              <div class="col-6">
+                <div class="row">
+                  <div class="col">
+                    <%= link_to "Approve", reprocess_process_coverage_path(process_coverage, status: "approve"), method: :get, onclick: "return confirm('Are you sure?')", class: "link-success" %>
+                  </div>
+                  <div class="col">
+                    <%= link_to "Denied", reprocess_process_coverage_path(process_coverage, status: "deny"), method: :get, onclick: "return confirm('Are you sure?')", class: "link-danger"%>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+        </div>
       </div>
     </div>
   </div>

@@ -54,7 +54,7 @@ class ProcessCoveragesController < ApplicationController
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @approved_process_coverages = @process_coverages_x.where(status: :approved)
       # @pending_process_coverages = ProcessCoverage.where(status: :pending)
-      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested, reprocess: true)
+      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
@@ -557,23 +557,17 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def reprocess
-    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage_id])
+    result = @process_coverage.update_reprocess(current_user, params[:status])
 
-    respond_to do |format|
-      if current_user.analyst?
-        if @process_coverage.update_attribute(:status, "reprocess_request")
-          format.html { redirect_to process_coverage_path(@process_coverage), warning: "Reprocess request submitted!" }
-        end
-      elsif current_user.head? || current_user.senior_officer?
-        if @process_coverage.update_attribute(:status, "reprocess_approved")
-          @process_coverage.update(reprocess: true)
-          @process_coverage.group_remit.update(status: :under_review)
-          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Reprocess Coverage approved!" }
-        end
-      else
-        format.html { redirect_to process_coverage_path(@process_coverage), alert: "error" }
-      end
+    if result == :requested
+      msg = "Request to reprocess submitted."
+    elsif result == :approved
+      msg = "Request to reprocess Approved"
+    elsif result == :denied
+      msg = "Request to reprocess Denied"
     end
+
+    redirect_to @process_coverage, notice: msg
   end
 
   def approve_batch
