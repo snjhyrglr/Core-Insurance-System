@@ -56,6 +56,8 @@ class BatchRemarksController < ApplicationController
   def create
     # @batch_remark = BatchRemark.new(batch_remark_params)
     
+    binding.pry
+    
     unless params[:batch_remark][:status] == "md_reco"
       @batch = check_class(params[:batch_type], params[:batch_id])
     else
