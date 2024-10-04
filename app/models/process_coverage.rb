@@ -24,6 +24,11 @@ class ProcessCoverage < ApplicationRecord
   # audited
   # has_associated_audits
 
+  enum reprocess_status: {
+    reprocess_requested: 0,
+    reprocess_approved: 1,
+    reprocess_denied: 2
+  }
 
   enum status: {
     for_process: 0,
@@ -32,9 +37,6 @@ class ProcessCoverage < ApplicationRecord
     denied: 3,
     for_head_approval: 4,
     for_vp_approval: 5,
-    reprocess: 6, # done reprocessing
-    reprocess_approved: 7, # able to reprocess by UA
-    reprocess_request: 9, # UA request to reprocess
     reconsiderations_processed: 8,
     reassess: 10 # Reaassessment
   }
@@ -235,7 +237,7 @@ class ProcessCoverage < ApplicationRecord
   def get_or_number
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_no
     if group_remit.mis_entry?
-      group_remit.official_receipt
+      group_remit&.official_receipt
     else
       approved_payments = self.group_remit.payments.approved
       approved_payments.first.nil? ? "(No O.R.)" : approved_payments.first.entries.first&.or_no
@@ -244,10 +246,19 @@ class ProcessCoverage < ApplicationRecord
 
   def get_or_date
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_date
-    approved_payments = self.group_remit.payments.approved
-    approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
+    if group_remit.payments.present?
+      approved_payments = self.group_remit.payments.approved
+      approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
+    else
+      if group_remit.mis_entry?
+        if group_remit.cashier_entry.present?
+          group_remit.cashier_entry&.or_date
+        else
+          group_remit&.or_date
+        end
+      end
+    end
   end
-
 
   def get_principal_prem
     prem = self.group_remit.batches.where(insurance_status: "approved").sum(:premium)
@@ -265,11 +276,81 @@ class ProcessCoverage < ApplicationRecord
     self.group_remit.batches.order(expiry_date: :asc).pluck(:expiry_date).last
   end
 
+  def self.team_process_coverages(team)
+    where(team: team)
+  end
 
-  def self.index_cov_list(approver_id, status, date_range)
-    # joins(group_remit: { agreement: { emp_agreements: {employee: :emp_approver} } }).where( emp_approver: { approver_id: approver_id }, emp_agreements: { active: true}).where(status: status, created_at: date_range)
-    # where(status: status, created_at: date_range, approver_id: approver_id)
-    where(status: status, created_at: date_range)
+  def self.filter_cov_list(current_user, cov_type, start_date, end_date)
+    team = current_user.userable.teams
+    case cov_type
+    when "All"
+      if current_user.senior_officer?
+        all
+      end
+    when "For Process"
+      if current_user.head?
+        index_cov_list(current_user.userable_id, :for_process, start_date..end_date, team)
+      elsif current_user.senior_officer?
+        where(status: :for_process, created_at: start_date..end_date)
+      elsif current_user.analyst?
+        cov_list_analyst(current_user.userable, :for_process)
+      end
+    when "Evaluated"
+      if current_user.analyst?
+        cov_list_analyst(current_user.userable, "", "eval")
+      end
+    when "Selected"
+      if current_user.analyst?
+        cov_list_analyst(current_user.userable, "", "selected", params[:encoded_by])
+      end
+    when "Processed"
+      if current_user.analyst?
+        cov_list_analyst(current_user.userable, "", "process")
+      end
+    when "Denied"
+      if current_user.analyst?
+        cov_list_analyst(current_user.userable, "", "denied")
+      end
+    when "Approved"
+      if current_user.head?
+        index_cov_list(current_user.userable_id, :approved, start_date..end_date, team)
+      elsif current_user.senior_officer?
+        where(status: :approved, created_at: start_date..end_date)
+      elsif current_user.analyst?
+        cov_list_analyst(current_user.userable, "", "approved")
+      end
+    when "Reconsider"
+      if current_user.head?
+        index_cov_list(current_user.userable_id, :reprocess, start_date..end_date, team: team)
+      elsif current_user.senior_officer?
+        where(status: :reprocess, created_at: start_date..end_date)
+      end
+    when "Reassess"
+      if current_user.head?
+        index_cov_list(current_user.userable_id, :reassess, start_date..end_date, team: team)
+      elsif current_user.senior_officer?
+        where(status: :reassess, created_at: start_date..end_date)
+      end
+    when "Denied"
+      if current_user.head?
+        index_cov_list(current_user.userable_id, :denied, start_date..end_date, team: team)
+      elsif current_user.senior_officer?
+        where(status: :denied, created_at: start_date..end_date)
+      end
+    when "Pending"
+      if current_user.senior_officer?
+        where(status: [:pending, :for_vp_approval, :for_head_approval])
+      end
+    when "head approval" then ProcessCoverage.for_head_approvals(current_user) 
+    when "vp approval" then ProcessCoverage.for_vp_approvals(current_user) 
+
+    end
+
+  end
+
+
+  def self.index_cov_list(approver_id, status, date_range, team)
+    where(status: status, created_at: date_range, team: team)
   end
 
   def self.cov_list_analyst(user, status=nil, type=nil, encoded_by=nil)
@@ -304,12 +385,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.for_head_approvals(user)
-    case user.rank
-    when "head"
-      where(status: :for_head_approval, approver_id: user.userable_id)
-    when "senior_officer"
-      where(status: :for_head_approval)
-    end
+    team = user.userable.teams
+    where(status: :for_head_approval, approver_id: user.userable_id, team: team)
   end
 
   def self.for_vp_approvals(user)

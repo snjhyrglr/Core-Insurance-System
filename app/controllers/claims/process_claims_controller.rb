@@ -2,7 +2,25 @@
 class Claims::ProcessClaimsController < ApplicationController
   include ProcessClaimHelper
   require 'csv'
-  before_action :set_process_claim, only: %i[ show edit update destroy show_coop show_ca claim_route claims_file claim_process update_status edit_ca update_ca print_sheet edit_coop update_coop approve_claim_debit]
+  before_action :set_process_claim,
+only: %i[ show edit update destroy show_coop show_ca claim_route claims_file claim_process update_status edit_ca update_ca print_sheet edit_coop update_coop approve_claim_debit]
+
+  def cps_download
+    respond_to do |format|
+      format.csv do
+        start_date = params[:start_date] || Date.today.beginning_of_month
+        end_date = params[:end_date] || Date.today.end_of_day
+        claim_coverage = Claims::ClaimCoverage.joins(:process_claim)
+        .where(claim_coverages: { coverage_type: 'Current' })
+        .where(process_claims: { date_file: start_date..end_date })
+        # raise 'erors'
+
+        send_data claim_coverage.to_csv,
+              filename: "cps_#{start_date}_to_#{end_date}.csv",
+              content_type: 'text/csv'
+      end
+    end
+  end
 
   def index
     # @process_claims = Claims::ProcessClaim.all
@@ -48,7 +66,7 @@ class Claims::ProcessClaimsController < ApplicationController
       @process_claims = Claims::ProcessClaim.where(status: params[:s])
       case params[:s]
       when 0
-        @display = "Approved Claims"
+        @display = 'Approved Claims'
       end
     end
     # use pagy
@@ -71,11 +89,11 @@ class Claims::ProcessClaimsController < ApplicationController
     # respond_to do |format|
     #   format.html
     #   format.pdf do
-        pdf = ClaimsPdf.new(@process_claim, view_context)
-        send_data pdf.render,
-          filename: "#{@process_claim.insurable.get_fullname}.pdf",
-          type: 'application/pdf',
-          disposition: 'inline'
+    pdf = ClaimsPdf.new(@process_claim, view_context)
+    send_data pdf.render,
+      filename: "#{@process_claim.insurable.get_fullname}.pdf",
+      type: 'application/pdf',
+      disposition: 'inline'
     #   end
     # end
     # pdf = Prawn::Document.new
@@ -87,7 +105,6 @@ class Claims::ProcessClaimsController < ApplicationController
   end
   # GET /process_claims/1
   def show
-
   end
 
   def show_coop
@@ -112,7 +129,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @agreement = Agreement.find(params[:agreement_id])
     @group_remit = @agreement.group_remits.joins(:batches)
                            .where(batches: { coop_member_id: @coop_member.id })
-                           .order("group_remits.created_at DESC")
+                           .order('group_remits.created_at DESC')
                            .limit(1)
                            .first
     @batch = @group_remit.batches.find_by(coop_member_id: @coop_member.id)
@@ -161,7 +178,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.entry_type = :coop
     @process_claim.claim_route = :coop_file
     @process_claim.status = :pending
-    @rel_css = process_claim_params[:relationship].empty? ? "is-invalid" : "is-valid"
+    @rel_css = process_claim_params[:relationship].empty? ? 'is-invalid' : 'is-valid'
     @coop_member = @process_claim.insurable
     @process_claim.date_file = Date.today
     @process_claim.date_incident = Date.today
@@ -174,7 +191,7 @@ class Claims::ProcessClaimsController < ApplicationController
         end
 
         @process_claim.process_tracks.create(route_id: 0, user: current_user)
-        format.html { redirect_to show_coop_claims_process_claim_path(@process_claim), notice: "Claims was successfully added." }
+        format.html { redirect_to show_coop_claims_process_claim_path(@process_claim), notice: 'Claims was successfully added.' }
         format.json { render :show, status: :created, location: @anniversary }
       else
         format.html { render :new_coop, status: :unprocessable_entity }
@@ -199,10 +216,10 @@ class Claims::ProcessClaimsController < ApplicationController
     respond_to do |format|
       if @process_claim.save
         @process_claim.process_tracks.create(route_id: 17, user: current_user)
-        format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Claims was successfully added." }
+        format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), notice: 'Claims was successfully added.' }
         format.json { render :show, status: :created, location: @process_claim }
       else
-        format.html { render :new_ca, status: :unprocessable_entity, alert: "Please check the form" }
+        format.html { render :new_ca, status: :unprocessable_entity, alert: 'Please check the form' }
         format.json { render json: @process_claim.errors, status: :unprocessable_entity }
         # format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
@@ -211,11 +228,11 @@ class Claims::ProcessClaimsController < ApplicationController
 
   def update_ca
 
-      if @process_claim.update(process_claim_params)
-          redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Process claim was successfully updated."
-      else
-        render :edit, status: :unprocessable_entity
-      end
+    if @process_claim.update(process_claim_params)
+      redirect_to claim_process_claims_process_claim_path(@process_claim), notice: 'Process claim was successfully updated.'
+    else
+      render :edit, status: :unprocessable_entity
+    end
     # end
   end
 
@@ -267,7 +284,7 @@ class Claims::ProcessClaimsController < ApplicationController
     agreement = Agreement.find(process_claim_params[:agreement_id])
     @group_remit = agreement.group_remits.joins(:batches)
                            .where(batches: { coop_member_id: coop_member.id })
-                           .order("group_remits.created_at DESC")
+                           .order('group_remits.created_at DESC')
                            .limit(1)
                            .first
 
@@ -281,16 +298,16 @@ class Claims::ProcessClaimsController < ApplicationController
         @process_claim.relationship = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.relationship
         @process_claim.claimant_name = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.full_name.titleize
       rescue ActiveRecord::RecordNotFound
-        return redirect_to new_process_claim_path, alert: "The claim cannot be processed. The claimant name is not found."
+        return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The claimant name is not found.'
       end
 
     end
 
     if difference_in_months != nil && difference_in_months > 60
-      return redirect_to new_process_claim_path, alert: "The claim cannot be processed. The incident date has passed the 5-year claim period."
+      return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The incident date has passed the 5-year claim period.'
     end
 
-    if params[:process_claim][:coop_member_type] == "Batch"
+    if params[:process_claim][:coop_member_type] == 'Batch'
       @process_claim.insurable = Batch.find(params[:process_claim][:coop_member_id])
     else
       @process_claim.insurable = BatchDependent.find(params[:process_claim][:coop_member_id])
@@ -301,7 +318,7 @@ class Claims::ProcessClaimsController < ApplicationController
       respond_to do |format|
         if @process_claim.save!
           pt = Claims::ProcessTrack.create(route_id: 2, user: current_user, trackable: @process_claim)
-          format.html { redirect_to member_agreements_coop_member_path(coop_member), notice: "Claims submitted" }
+          format.html { redirect_to member_agreements_coop_member_path(coop_member), notice: 'Claims submitted' }
         end
       end
 
@@ -317,7 +334,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @claim_track.route_id = params[:p]
     @claim_track.user_id = current_user.id
 
-    #CHANGE STATUS SET ROUTE
+    # CHANGE STATUS SET ROUTE
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i
       @process_claim.get_approvers(current_user, @claims_user_authority_level)
@@ -340,20 +357,20 @@ class Claims::ProcessClaimsController < ApplicationController
       end
     end
 
-    #CHECK THE ATTACH DOCUMENTS
+    # CHECK THE ATTACH DOCUMENTS
 
     if @process_claim.coop_file? || @process_claim.analyst_file? || @process_claim.incomplete_document?
       document_status = @process_claim.attach_document_status
       @status_message = document_status[:status_message]
       status = document_status[:status]
-      return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == "CoopUser"
-      return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == "Employee"
+      # return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'CoopUser'
+      return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'Employee'
     end
 
     if @claim_track.route_id == 3
       if @process_claim.cause.nil? || @process_claim.claim_type_nature.nil?
         # raise "errors"
-        return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Must input cause and nature of claim"
+        return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Must input cause and nature of claim'
 
       end
     end
@@ -362,61 +379,61 @@ class Claims::ProcessClaimsController < ApplicationController
     respond_to do |format|
       if @claim_track.save
         unless @claim_track.reconsider?
-            case @claim_track.route_id
-            when 1
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :filing, claim_filed: 0, processing: 0, approval: 0, payment: 0)
-            when 2
-              @process_claim.import_product_benefit if @process_claim.documentation_review?
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
-              if @process_claim.claim_benefits.empty?
-                @process_claim.get_lppi_benefits
-                @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
-              end
-              # raise "errors"
-            when 3
-              # raise "errors"
-              return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Please provide your recommendation." if @process_claim.claim_remarks.empty?
-              unless @process_claim.check_claim_amount
-                return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Claim Benefits, Coverage, and Distribution must be equal."
+          case @claim_track.route_id
+          when 1
+            @process_claim.update!(claim_route: @claim_track.route_id, status: :filing, claim_filed: 0, processing: 0, approval: 0, payment: 0)
+          when 2
+            @process_claim.import_product_benefit if @process_claim.documentation_review?
+            @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
+            if @process_claim.claim_benefits.empty?
+              @process_claim.get_lppi_benefits
+              @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
+            end
+            # raise "errors"
+          when 3
+            # raise "errors"
+            return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Please provide your recommendation.' if @process_claim.claim_remarks.empty?
+            unless @process_claim.check_claim_amount
+              return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Claim Benefits, Coverage, and Distribution must be equal.'
+            else
+              @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
+              @process_claim.update!(user_id: current_user) if @process_claim.user_id.nil?
+            end
+          when 4
+            @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
+            @process_claim.get_approvers(current_user, @claims_user_authority_level)
+          when 8
+            @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
+            ActiveRecord::Base.transaction do
+              @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, approval: 1)
+
+              if @process_claim.voucher_requests&.last&.vouchers&.pending_audit.present?
+                # * put the check voucher to pending here
+                @process_claim.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
               else
-                @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
-                @process_claim.udpate!(user_id: current_user) if @process_claim.user_id.nil?
-              end
-            when 4
-              @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
-              @process_claim.get_approvers(current_user, @claims_user_authority_level)
-            when 8
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
-              ActiveRecord::Base.transaction do
-                @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, approval: 1)
+                account_id = process_claim_params[:coop_bank] if params[:pt] == 'debit_advice'
+                request = VoucherRequestService.new(@process_claim, @process_claim.get_benefit_claim_total, :claims_payment, current_user, params[:pt].to_sym, account_id)
 
-                if @process_claim.voucher_requests&.last&.vouchers&.pending_audit.present?
-                  #* put the check voucher to pending here
-                  @process_claim.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
+                if request.create_request
+                  format.html { redirect_to claims_process_claims_path(@process_claim), notice: "#{@process_claim.claim_route.to_s.humanize.titleize} status"  }
                 else
-                  account_id = process_claim_params[:coop_bank] if params[:pt] == 'debit_advice'
-                  request = VoucherRequestService.new(@process_claim, @process_claim.get_benefit_claim_total, :claims_payment, current_user, params[:pt].to_sym, account_id)
-
-                  if request.create_request
-                    format.html { redirect_to claims_process_claims_path(@process_claim), notice: "#{@process_claim.claim_route.to_s.humanize.titleize} status"  }
-                  else
-                    format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), alert: "Something went wrong" }
-                  end
+                  format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Something went wrong' }
                 end
               end
-            when 18
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :denied_due_to_non_compliance)
-            when 19
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :pending)
-            when 24
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :pending)
-              return redirect_to edit_ca_claims_process_claim_path(@process_claim)
-            else
-              @process_claim.update!(claim_route: @claim_track.route_id)
             end
+          when 18
+            @process_claim.update!(claim_route: @claim_track.route_id, status: :denied_due_to_non_compliance)
+          when 19
+            @process_claim.update!(claim_route: @claim_track.route_id, status: :pending)
+          when 24
+            @process_claim.update!(claim_route: @claim_track.route_id, status: :pending)
+            return redirect_to edit_ca_claims_process_claim_path(@process_claim)
+          else
+            @process_claim.update!(claim_route: @claim_track.route_id)
+          end
         end
 
-        if current_user.userable_type == "Employee"
+        if current_user.userable_type == 'Employee'
           return redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "#{@process_claim.claim_route.to_s.humanize.titleize} status"
         else
           return redirect_to show_coop_claims_process_claim_path(@process_claim), notice: "#{@process_claim.claim_route.to_s.humanize.titleize} status"
@@ -430,9 +447,9 @@ class Claims::ProcessClaimsController < ApplicationController
     # raise "error"
     if @process_claim.update(process_claim_params)
       if @process_claim.claim_filed?
-        redirect_to index_show_claims_process_claims_path(p: 2), notice: "Process claim was successfully updated."
+        redirect_to index_show_claims_process_claims_path(p: 2), notice: 'Process claim was successfully updated.'
       else
-        redirect_to index_show_process_claims_path(p: 3), notice: "Process claim was successfully updated."
+        redirect_to index_show_process_claims_path(p: 3), notice: 'Process claim was successfully updated.'
       end
     else
       render :edit, status: :unprocessable_entity
@@ -445,7 +462,7 @@ class Claims::ProcessClaimsController < ApplicationController
   def update_coop
     if @process_claim.update(process_claim_params)
       if @process_claim.coop_file?
-        redirect_to show_coop_claims_process_claim_path(@process_claim), notice: "Process claim was successfully updated."
+        redirect_to show_coop_claims_process_claim_path(@process_claim), notice: 'Process claim was successfully updated.'
       end
     else
       render :edit, status: :unprocessable_entity
@@ -458,8 +475,8 @@ class Claims::ProcessClaimsController < ApplicationController
     @cooperative = @process_claim.cooperative
 
     @process_claim.destroy
-    redirect_to show_insurance_coop_member_path(@coop_member), alert: "Claim cancelled" if current_user.userable_type == "CoopUser"
-    redirect_to index_show_claims_process_claims_path, alert: "Claim cancelled" if current_user.userable_type == "Employee"
+    redirect_to show_insurance_coop_member_path(@coop_member), alert: 'Claim cancelled' if current_user.userable_type == 'CoopUser'
+    redirect_to index_show_claims_process_claims_path, alert: 'Claim cancelled' if current_user.userable_type == 'Employee'
 
   end
 
@@ -498,8 +515,8 @@ class Claims::ProcessClaimsController < ApplicationController
 
   def set_dummy_value
     first_name = FFaker::NamePH.first_name
-    @process_claim.claimant_name = first_name + " " + FFaker::NamePH.last_name
+    @process_claim.claimant_name = first_name + ' ' + FFaker::NamePH.last_name
     @process_claim.claimant_contact_no = FFaker::PhoneNumber.phone_number
-    @process_claim.claimant_email = first_name + "@gmail.com"
+    @process_claim.claimant_email = first_name + '@gmail.com'
   end
 end

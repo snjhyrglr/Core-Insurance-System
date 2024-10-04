@@ -16,14 +16,15 @@
       <th class="text-primary">Date discharge</th>
       <th class="text-primary">Days</th>
       <th class="text-end text-primary">Amount</th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <% @process_claim.claim_confinements.each do |cc| %>
       <tr>
         <%# <td>= benefit_claim.id</td> %>
-        <td> <%= cc.date_admit %></td>
-        <td> <%= cc.date_discharge %></td>
+        <td> <%= to_shortdate(cc.date_admit) %></td>
+        <td> <%= to_shortdate(cc.date_discharge) %></td>
         <td> <%= cc.terms %></td>
         <td class="text-end"><%= to_curr(cc.amount) %></td>
         <% unless params[:action] == 'show' %>

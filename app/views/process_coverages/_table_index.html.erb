@@ -1,5 +1,7 @@
 <%= turbo_frame_tag "pro_cov_pagination" do %>
+
   <%= render PaginationComponent.new(results: @pagy_pc) %>
+
   <table class="table table-bordered table-hover mt-2">
     <thead>
       <tr>

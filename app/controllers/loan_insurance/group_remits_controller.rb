@@ -32,7 +32,11 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       if params[:type].present?
         under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
       else
-        lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+        if @group_remit.process_coverage.present?
+          lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable, @group_remit.process_coverage)
+        else
+          lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+        end
       end
     end
     # generate_csv(data, filename, balance = nil)
