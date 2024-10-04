@@ -5,9 +5,9 @@
     <%= f.hidden_field :cov_type, value: @cov_type %>
     <%= f.hidden_field :date_type, value: @date_type %>
     <%= f.hidden_field :current_date, value: Date.today %>
-    <% @process_coverages.pluck(:id).each do |pc_id| %>
-      <%= f.hidden_field "pc_ids[]", value: pc_id %>
-    <% end %>
+    <%# @process_coverages.pluck(:id).each do |pc_id| %>
+      <%#= f.hidden_field "pc_ids[]", value: pc_id %>
+    <%# end %>
     <%#= f.submit as: :button, class: "btn btn-outline-success", id: "button-addon2" do %>
     <%#= button_to "View All", process_coverages_path, class: "btn btn-outline-secondary btn-sm" %>
     <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>

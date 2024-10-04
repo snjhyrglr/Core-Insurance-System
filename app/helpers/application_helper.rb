@@ -287,4 +287,12 @@ module ApplicationHelper
     bs_target: "##{target_name}"}
   end
 
+  def container_check(current_user)
+    if current_user&.is_und?
+      "container-fluid"
+    else
+      "container"
+    end
+  end
+
 end

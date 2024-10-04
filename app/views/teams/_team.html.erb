@@ -26,7 +26,10 @@
               <% if team.employee_teams.where(head: false).present? %>
                 <% team.get_team_members.each do |et| %>
                   <tr>
-                    <td><%= et.employee %></td>
+                    <td>
+                      <%= et.employee %> <br>
+                      <%= content_tag :small, et.employee.user.email %>
+                    </td>
                     <td><%= et.employee.designation %></td>
                     <td><%= link_to '<i class="bi bi-x-square"></i>'.html_safe, et, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %></td>
                   </tr>

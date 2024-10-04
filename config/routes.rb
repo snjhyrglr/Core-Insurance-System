@@ -490,7 +490,6 @@ Rails.application.routes.draw do
   get "product_csv", to: "process_coverages#product_csv"
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
-  get "process_coverages/pdf/:id", to: "process_coverages#pdf", as: "pc_pdf"
 
   # * MIS module routes
   namespace :mis do
