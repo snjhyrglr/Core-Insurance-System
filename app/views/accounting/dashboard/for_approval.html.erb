@@ -19,7 +19,7 @@
             <%= link_to "#{'CV' if voucher.type == 'Accounting::Check'}#{voucher.voucher}", voucher, class: 'text-primary', title: 'View'%>
           </td>
           <td class="<%= centered_cell %>"><%= month_day_year(voucher.date_voucher) %></td>
-          <td class="<%= centered_cell %>"><%= voucher.payable %></td>
+          <td class="<%= centered_cell %>"><%= voucher&.payable %></td>
           <td class="<%= centered_cell %>"><%= to_curr(voucher.amount) %></td>
           <td class="<%= centered_cell %>">
             <span class="<%= voucher.decorate.status_badge %>"><%= voucher.status.titleize %></span>

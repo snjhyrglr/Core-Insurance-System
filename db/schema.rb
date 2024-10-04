@@ -24,8 +24,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_03_064301) do
   create_table "accounting_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
-    t.string "payable_type", null: false
-    t.bigint "payable_id", null: false
+    t.string "payable_type"
+    t.bigint "payable_id"
     t.bigint "treasury_account_id"
     t.decimal "amount", precision: 15, scale: 2
     t.text "particulars"
@@ -419,6 +419,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_03_064301) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "benefit_type"
+    t.boolean "hib"
   end
 
   create_table "branches", charset: "utf8mb4", force: :cascade do |t|

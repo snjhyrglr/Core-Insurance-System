@@ -1,9 +1,9 @@
 class Treasury::CashierEntry < ApplicationRecord
-  attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check
-  before_save :add_deposit, :check_fields, :format_or_no
-  before_validation :unique_or_no
+  attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
+  before_save :add_deposit, :check_fields#, :format_or_no
+  # before_validation :unique_or_no, :cash_or_check_is_present?
 
-  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars, :employee_id, :global_entriable
+  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars#, :global_entriable, :employee_id,
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
   # enum branch: { head_office: 0, cagayan_de_oro: 1, iloilo: 2, davao: 3, }
@@ -11,7 +11,7 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :treasury_account, class_name: "Treasury::Account"
   # belongs_to :treasury_payment_type, class_name: "Treasury::PaymentType", optional: true
   belongs_to :branch
-  belongs_to :employee
+  belongs_to :employee, optional: true
   belongs_to :agent, optional: true
 
   belongs_to :entriable, polymorphic: true, optional: true
@@ -106,8 +106,14 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def check_agreement
+    coop = if entriable.class.name == 'Payment'
+              entriable.payable.cooperative
+            else
+              entriable
+            end
+
     if plan.present?
-      self.agreement = Agreement.find_by(cooperative: entriable, plan: plan)
+      self.agreement = Agreement.find_by(cooperative: coop, plan: plan)
     else
       self.agreement = nil
     end
@@ -120,6 +126,13 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   private
+
+  def cash_or_check_is_present?
+    if self.cash.blank? && self.check.blank?
+      errors.add(:cash, "")
+      errors.add(:check, "")
+    end
+  end
 
   def format_or_no
     self.or_no = sprintf("%06d", self.or_no.to_i) # "00001"

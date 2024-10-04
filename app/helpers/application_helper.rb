@@ -287,6 +287,10 @@ module ApplicationHelper
     bs_target: "##{target_name}"}
   end
 
+  def small_strong_p(title, data)
+    "<p><small><strong>#{title}:</strong> <span>#{data}</span></small></p>".html_safe
+  end
+  
   def container_check(current_user)
     if current_user&.is_und?
       "container-fluid"

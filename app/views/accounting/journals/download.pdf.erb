@@ -12,11 +12,11 @@
       <div class="col-8">
         <div class="row mb-2">
           <div class="col-2">Payee</div>
-          <div class="col-10 pdf-bottom-border"><%= @journal.payable %></div>
+          <div class="col-10 pdf-bottom-border"><%= @journal&.payable %></div>
         </div>
         <div class="row">
           <div class="col-2">Address</div>
-          <div class="col-10 pdf-bottom-border" ><%= @journal.payable.get_address %></div>
+          <div class="col-10 pdf-bottom-border" ><%= @journal&.payable&.get_address %></div>
         </div>
       </div>
       <div class="col-1"></div>

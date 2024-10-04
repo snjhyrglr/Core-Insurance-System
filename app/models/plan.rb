@@ -3,7 +3,7 @@ class Plan < ApplicationRecord
 
   has_many :agreement_benefits
 
-  GROUP_PLANS = Plan.where(acronym: ["SIP", "SII", "GBLISS", "KOOPamilya"]).to_a
+  GROUP_PLANS = Plan.where(acronym: ['SIP', 'SII', 'GBLISS', 'KOOPamilya']).to_a
 
   def to_s
     name
@@ -16,6 +16,6 @@ class Plan < ApplicationRecord
   enum plan_type: {
     rated: 0,
     gyrt: 1,
-    other_plant: 2
+    other_plan: 2
   }
 end

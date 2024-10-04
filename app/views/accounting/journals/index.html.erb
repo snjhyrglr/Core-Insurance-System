@@ -54,7 +54,7 @@
             <%= link_to journal.voucher, journal, class: 'text-primary', title: 'View'%>
           </td>
           <td class="text-center align-middle"><%= month_day_year(journal.date_voucher) %></td>
-          <td class="align-middle"><%= journal.payable.name %></td>
+          <td class="align-middle"><%= journal&.payable&.name %></td>
           <td class="align-middle"><%= journal.particulars %></td>
           <td class="align-middle"><%= journal.employee %></td>
           <td class="text-center align-middle">

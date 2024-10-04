@@ -27,7 +27,7 @@ class BenefitsController < ApplicationController
 
     respond_to do |format|
       if @benefit.save
-        format.html { redirect_to benefit_url(@benefit), notice: "Benefit was successfully created." }
+        format.html { redirect_to benefit_url(@benefit), notice: 'Benefit was successfully created.' }
         format.json { render :show, status: :created, location: @benefit }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -40,7 +40,7 @@ class BenefitsController < ApplicationController
   def update
     respond_to do |format|
       if @benefit.update(benefit_params)
-        format.html { redirect_to benefit_url(@benefit), notice: "Benefit was successfully updated." }
+        format.html { redirect_to benefit_url(@benefit), notice: 'Benefit was successfully updated.' }
         format.json { render :show, status: :ok, location: @benefit }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -54,7 +54,7 @@ class BenefitsController < ApplicationController
     @benefit.destroy
 
     respond_to do |format|
-      format.html { redirect_to benefits_url, notice: "Benefit was successfully destroyed." }
+      format.html { redirect_to benefits_url, notice: 'Benefit was successfully destroyed.' }
       format.json { head :no_content }
     end
   end
@@ -67,6 +67,6 @@ class BenefitsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def benefit_params
-    params.require(:benefit).permit(:name, :acronym, :description)
+    params.require(:benefit).permit(:name, :acronym, :description, :hib)
   end
 end

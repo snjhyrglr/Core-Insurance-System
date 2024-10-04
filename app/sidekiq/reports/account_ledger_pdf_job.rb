@@ -51,9 +51,9 @@ class Reports::AccountLedgerPdfJob
     end
   end
 
-  def set_balance(date_from)
-    @balance = @account.general_ledgers.where(transaction_date: DateTime.new(Date.today.year, 1, 1)..date_from&.to_date&.prev_day).sum(:amount)
-    @total_debit = @searched_ledgers.debits.sum(:amount)
-    @total_credit = @searched_ledgers.credits.sum(:amount)
-  end
+  # def set_balance(date_from)
+  #   @balance = @account.general_ledgers.where(transaction_date: DateTime.new(Date.today.year, 1, 1)..date_from&.to_date&.prev_day).sum(:amount)
+  #   @total_debit = @searched_ledgers.debits.sum(:amount)
+  #   @total_credit = @searched_ledgers.credits.sum(:amount)
+  # end
 end

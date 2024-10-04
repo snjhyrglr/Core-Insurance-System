@@ -5,6 +5,23 @@ class Claims::ProcessClaimsController < ApplicationController
   before_action :set_process_claim,
 only: %i[ show edit update destroy show_coop show_ca claim_route claims_file claim_process update_status edit_ca update_ca print_sheet edit_coop update_coop approve_claim_debit]
 
+  def cps_download
+    respond_to do |format|
+      format.csv do
+        start_date = params[:start_date] || Date.today.beginning_of_month
+        end_date = params[:end_date] || Date.today.end_of_day
+        claim_coverage = Claims::ClaimCoverage.joins(:process_claim)
+        .where(claim_coverages: { coverage_type: 'Current' })
+        .where(process_claims: { date_file: start_date..end_date })
+        # raise 'erors'
+
+        send_data claim_coverage.to_csv,
+              filename: "cps_#{start_date}_to_#{end_date}.csv",
+              content_type: 'text/csv'
+      end
+    end
+  end
+
   def index
     # @process_claims = Claims::ProcessClaim.all
     # @q = Claims::ProcessClaim.ransack(params[:q])
@@ -88,7 +105,6 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
   end
   # GET /process_claims/1
   def show
-
   end
 
   def show_coop
@@ -347,7 +363,7 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
       document_status = @process_claim.attach_document_status
       @status_message = document_status[:status_message]
       status = document_status[:status]
-      return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'CoopUser'
+      # return redirect_to show_coop_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'CoopUser'
       return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: @status_message if status && current_user.userable_type == 'Employee'
     end
 
