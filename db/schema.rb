@@ -36,8 +36,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
   create_table "accounting_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
-    t.string "payable_type", null: false
-    t.bigint "payable_id", null: false
+    t.string "payable_type"
+    t.bigint "payable_id"
     t.bigint "treasury_account_id"
     t.decimal "amount", precision: 15, scale: 2
     t.text "particulars"

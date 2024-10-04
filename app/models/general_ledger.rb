@@ -82,7 +82,7 @@ class GeneralLedger < ApplicationRecord
       if self.ledgerable&.entriable_type == "Payment"
         self.ledgerable.entriable.payable.agreement.cooperative.name
       elsif self.ledgerable&.entriable_type == "Cooperative"
-        self.ledgerable.entriable.name
+        self.ledgerable&.entriable&.name
       else
         '-'
       end
