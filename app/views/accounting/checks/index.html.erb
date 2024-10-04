@@ -53,7 +53,7 @@
             <%= link_to "#{check.voucher}", check, class: 'text-primary', title: 'View'%>
           </td>
           <td class="text-center"><%= month_day_year(check.date_voucher) %></td>
-          <td><%= check.payable.name %></td>
+          <td><%= check&.payable&.name %></td>
           <td class="<%= centered_cell %>"><%= check.employee %></td>
           <td class="<%= centered_cell %>"><%= to_curr(check.amount) %></td>
           <td class="text-center">

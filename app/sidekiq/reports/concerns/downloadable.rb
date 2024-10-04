@@ -22,7 +22,10 @@ module Reports::Concerns::Downloadable
     end
 
     def set_balance(date_from)
-      @balance = @account.general_ledgers.where(transaction_date: DateTime.new(Date.today.year, 1, 1)..date_from&.to_date&.prev_day).sum(:amount)
+      # @balance = @account.general_ledgers.where(transaction_date: DateTime.new(Date.today.year, 1, 1)..date_from&.to_date&.prev_day).sum(:amount)
+      begin_balance = @account.class == Treasury::Account ? @account.beginning_balances.find_by(year: Date.today.year) : nil
+
+      @balance = (begin_balance&.debit || 0) - (begin_balance&.credit || 0)
     end
 
     def broadcast_download(employee)

@@ -22,7 +22,7 @@
             <%= link_to "#{journal.formatted_voucher}", journal, class: 'text-primary', title: 'View'%>
           </td>
           <td class="text-center"><%= month_day_year(journal.date_voucher) %></td>
-          <td><%= journal.payable %></td>
+          <td><%= journal&.payable %></td>
           <td><%= accountant.signed_fullname %></td>
         </tr>
       <% end %>
