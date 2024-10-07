@@ -86,7 +86,7 @@ class Accounting::ChecksController < ApplicationController
 
     @q = @checks.ransack(params[:q])
 
-    filtered_and_paginated_vouchers # concerns/accounting/filterable.rb
+    filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
 
   # GET /accounting/checks/1
@@ -102,7 +102,8 @@ class Accounting::ChecksController < ApplicationController
 
   # GET /accounting/checks/new
   def new
-    last_voucher = Accounting::Check.pluck(:voucher).last.gsub('CV', '').to_i
+    # last_voucher = Accounting::Check.pluck(:voucher).last.gsub('CV', '').to_i
+    last_voucher = Accounting::Check.where(branch: current_user.userable.branch).last.voucher.scan(/\d+/).join.to_i
     initiate_voucher = last_voucher ? last_voucher + 1 : 1
 
     if params[:rid].present?
