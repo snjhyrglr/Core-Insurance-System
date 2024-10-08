@@ -1,5 +1,5 @@
 class Accounting::Voucher < ApplicationRecord
-  validates_presence_of :date_voucher, :particulars, :voucher, :particulars, :status, :audit, :type, :branch#, :global_payable, :employee_id, :payable_type, :payable_id,
+  validates_presence_of :date_voucher, :particulars, :voucher, :particulars, :status, :audit, :type, :branch, :global_payable, :employee_id, :payable_type, :payable_id,
 
   belongs_to :payable, polymorphic: true, optional: true
   belongs_to :voucher_request, class_name: "Accounting::VoucherRequest", foreign_key: :request_id, optional: true
@@ -12,7 +12,6 @@ class Accounting::Voucher < ApplicationRecord
 
   enum audit: { for_audit: 0, approved: 1, pending_audit: 2 }
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
-  # enum branch: { head_office: 0, cagayan_de_oro: 1, iloilo: 2, davao: 3}
 
 
   scope :checks, -> { where(type: "Accounting::Check") }
