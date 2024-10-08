@@ -490,7 +490,13 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-
+  def self.batches_with_md_remarks(current_user, md)
+    includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).count > 0
+  end
+  
+  def self.batches_for_md_review(current_user)
+    includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true)
+  end
 
 
 

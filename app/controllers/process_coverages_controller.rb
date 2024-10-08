@@ -97,11 +97,11 @@ class ProcessCoveragesController < ApplicationController
 
       @md_reviewed= 0
 
+      md = User.find_by(rank: :medical_director)
       @for_md_review = 0
       @reviewed_batch = []
       @for_review_batch = []
-      @lppi_batches = LoanInsurance::Batch.includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).sort_by do |batch|
-        md = User.find_by(rank: :medical_director)
+      @lppi_batches = LoanInsurance::Batch.includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).sort_by do |batch|
         if batch.batch_remarks.where(user: md.userable).count > 0
           @md_reviewed += 1
           @reviewed_batch << batch

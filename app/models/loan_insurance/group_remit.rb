@@ -149,9 +149,9 @@ batch_status: "terminated")
     when "pending"
       batches.where(insurance_status: :pending).sum(:loan_amount)
     when "over"
-      batches.where(payment_category: :pending).sum(:loan_amount)
+      batches.where(payment_category: :over_payment).sum(:loan_amount)
     when "under"
-      batches.where(payment_category: :under).sum(:loan_amount)
+      batches.where(payment_category: :under_payment).sum(:loan_amount)
     end
   end
 
@@ -166,9 +166,9 @@ batch_status: "terminated")
     when "pending"
       batches.where(insurance_status: :pending).sum(:premium)
     when "over"
-      batches.where(payment_category: :pending).sum(:premium)
+      batches.where(payment_category: :over_payment).sum(:premium)
     when "under"
-      batches.where(payment_category: :under).sum(:premium)
+      batches.where(payment_category: :under_payment).sum(:premium)
     end
   end
 

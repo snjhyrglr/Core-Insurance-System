@@ -186,7 +186,7 @@ class ProcessCoverage < ApplicationRecord
     when "over"
       self.group_remit.batches.where(payment_category: :over_payment).count
     when "under"
-      self.group_remit.batches.where(insurance_status: :under_payment).count
+      self.group_remit.batches.where(payment_category: :under_payment).count
     end
   end
 
