@@ -50,7 +50,7 @@ class Agreement < ApplicationRecord
     end
 
   def coop_name
-    "#{cooperative.name} - #{plan.acronym}"
+    "#{cooperative&.name} - #{plan&.acronym}"
   end
   # filters anniversaries based on a given set of expiry dates
   def get_filtered_anniversaries(expiry_dates)
@@ -89,7 +89,7 @@ class Agreement < ApplicationRecord
 
   def add_units(plan_unit)
     plan_unit = PlanUnit.find_by(id: plan_unit)
-    
+
     if plan_unit.plan.acronym == "SIP"
       abs = SipAb.all
       abs.each do |ab|

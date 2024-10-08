@@ -33,7 +33,7 @@ class Accounting::JournalsController < ApplicationController
     end
 
     @q = @journals.ransack(params[:q])
-    filtered_and_paginated_vouchers # concerns/accounting/filterable.rb
+    filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
 
   def requests
