@@ -1,7 +1,7 @@
 class Accounting::Voucher < ApplicationRecord
-  validates_presence_of :date_voucher, :particulars, :voucher, :particulars, :status, :audit, :type, :branch, :global_payable, :employee_id, :payable_type, :payable_id
+  validates_presence_of :date_voucher, :particulars, :voucher, :particulars, :status, :audit, :type, :branch, :global_payable,:employee_id, :payable_type, :payable_id
 
-  belongs_to :payable, polymorphic: true, optional: true
+  belongs_to :payable, polymorphic: true
   belongs_to :voucher_request, class_name: "Accounting::VoucherRequest", foreign_key: :request_id, optional: true
   belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id, optional: true
   belongs_to :employee, optional: true
