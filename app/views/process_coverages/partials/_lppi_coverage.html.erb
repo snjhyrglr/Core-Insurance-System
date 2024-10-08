@@ -45,10 +45,17 @@
             <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
               <% if process_coverage.group_remit.batches.where(insurance_status: [:for_review, :pending]).count > 0 %>
                 <div class="text-end">
-                  <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-success", onclick: "return confirm('Are you sure?')", method: :get %>
-                  <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-warning", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
-                  <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary" %>
-                  <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger" %>
+                    <div class="dropdown d-inline-block">
+                      <button class="btn btn-secondary dropdown-toggle" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
+                        Action(s)
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
+                          <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get %>
+                          <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
+                          <%= link_to "Underpayment", process_coverages_path, method: :get, data: { turbo: false }, class: "dropdown-item" %>
+                        </ul>
+                    </div>
+                    <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary d-inline-block" %>
+                    <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger d-inline-block" %>
                 </div>
               <% end %>
             <% end %>
@@ -140,7 +147,8 @@
                           <% if cov.for_md? %>
                             <%= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>
                           <% end %>
-                          <% if cov.coop_member.check_5m_coverages %>
+                          <%# if cov.coop_member.check_5m_coverages %>
+                          <% if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_request?) %>
                             <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-info mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } %>
                           <% end %>
                           <% if cov.batch_health_decs.present? && !cov.md_recom? %>
@@ -150,11 +158,17 @@
                       </div>
                     <% else %>
                       <small><%= cov.insurance_status.humanize %></small>
-                    <%end %>
+                    <% end %>
                     <% if cov.batch_health_decs.present? %>
                        <br>
                       <%= link_to health_dec_group_remit_batch_path(@group_remit, cov, for_und: true, batch_type: cov.class.name), class: "btn btn-sm btn-warning mb-1", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
                          <%= bootstrap_icon "file-earmark-medical" %>
+                      <% end %>
+                    <% end %>
+                    <% if cov.coop_member.check_5m_coverages %>
+                      <br>
+                      <%= link_to show_aggregate_loans_coop_member_path(cov.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+                        <%= bootstrap_icon "eye" %>
                       <% end %>
                     <% end %>
                   </td>

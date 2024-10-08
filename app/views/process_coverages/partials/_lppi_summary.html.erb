@@ -39,7 +39,7 @@
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("pending")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_due("pending")) %></td>
         </tr>
-        <% if process_coverage.group_remit.batches.where(payment_category: :over_paid).count > 0 %>
+        <% if process_coverage.group_remit.batches.where(payment_category: :over_payment).count > 0 %>
           <tr>
             <td>Overpaid</td>
             <td><%= process_coverage.count_batches("over") %></td>
@@ -49,7 +49,7 @@
           </tr>
         <% end %>
 
-        <% if process_coverage.group_remit.batches.where(payment_category: :under_paid).count > 0 %>
+        <% if process_coverage.group_remit.batches.where(payment_category: :under_payment).count > 0 %>
           <tr>
             <td>Underpaid</td>
             <td><%= process_coverage.count_batches("under") %></td>
