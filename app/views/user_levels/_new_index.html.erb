@@ -13,8 +13,8 @@
             <tbody>
                 <% user_levels.each do |user_level| %>
                     <tr>
-                        <td><%= user_level.user.get_fullname %> 
-                        <small class="text-muted"><%= user_level.user.userable.designation %></small>
+                        <td><%= user_level&.user&.get_fullname %> 
+                        <small class="text-muted"><%= user_level.user&.userable&.designation %></small>
                         </td>
                         <td><%= user_level.authority_level %></td>
                         <td>
