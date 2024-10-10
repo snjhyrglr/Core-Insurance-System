@@ -22,6 +22,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     @batches = case params[:type]
     when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
+    when "no_bday" then @group_remit.batches.where(payment_category: :under_payment)
     else
       @group_remit.batches
     end
@@ -30,7 +31,11 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       redirect_to @group_remit.process_coverage, alert: "No listings to be download."
     else
       if params[:type].present?
-        under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
+        if params[:type] == "under_payment"
+          under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
+        elsif params[:type] == "no_bday"
+          under_payment_csv(@batches, "No Bday List for O.R. #{@group_remit&.official_receipt}")
+        end
       else
         if @group_remit.process_coverage.present?
           lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable, @group_remit.process_coverage)
