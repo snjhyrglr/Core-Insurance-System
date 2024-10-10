@@ -86,7 +86,10 @@ class GroupProposal < ApplicationRecord
         min_amount: 1,
         max_amount: 300000,
         coop_sf: 10, #change value
-        agent_sf: 0 #change value
+        agent_sf: 0, #change value
+        nel: 25000, #default nel
+        nml: 2000000, #default nml
+        contestability: 12
       )
       agreement.cooperative.loans.build(name: "SII", description: "For SII Plan", for_sii: true)
 

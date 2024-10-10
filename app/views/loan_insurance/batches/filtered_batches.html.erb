@@ -1,0 +1,114 @@
+<%= turbo_frame_tag "modal-xl" do %>
+  <div class="modal-header">
+    <h4 class="modal-title" id="newItemRemoteModalLabel">Filtered Batches</h4>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body remote_modal_body" id="remote_modal_body">
+    <div class="text-end">
+      <div class="dropdown">
+        <a class="btn btn-secondary dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+          Action(s)
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+          <%= button_to "Add Remarks All", add_remarks_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), method: :post, data: { turbo: false }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+          <%= button_to "Download", lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit, type: "under_payment"), method: :post, data: { turbo: false }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+        </ul>
+      </div>
+    </div>
+    <table class="table">
+      <thead>
+        <th scope="col">Member</th>
+        <th scope="col"></th>
+        <th scope="col">Effectivity - Expiry</th>
+        <th scope="col">Terms</th>
+        <th scope="col" class="text-end">Sum Insured</th>
+        <th scope="col" class="text-end">Due</th>
+        <th scope="col" class="text-end">Paid</th>
+        <% if @group_remit.agreement.unusable? %>
+            <th scope="col" class="text-end">Unuse</th>
+        <% end %>
+        <th scope="col" class="text-end">Coop SF</th>
+        <th scope="col" class="text-end">Net</th>
+        <th scope="col">Status</th>
+        <th></th>
+      </thead>
+      <tbody>
+        <% @filtered_batches.each do |cov| %>
+          <tr class="<%= check_md_reco(cov) %>">
+            <% birth_date = cov.coop_member.member.birth_date %>
+            <td>
+                <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
+                
+                <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>
+            </td>
+            <td>
+              <small>
+                <%= batch_status(cov.status) %> <br>
+                <%= member_transferred(cov.coop_member.transferred) %>
+              </small>
+            </td>
+            <td>
+              <small>
+              <%= month_day_year(cov.effectivity_date) %> -
+              <%= month_day_year(cov.expiry_date)  %>
+              </small>
+            </td>
+            <td>
+              <%= cov.get_terms %>
+            </td>
+            <td class="text-end"> <%= to_curr(cov.loan_amount) %></td>
+            <td class="text-end"><%= to_curr(cov.system_premium) %></td>
+            <td class="text-end"><%= to_curr(cov.premium) %> <br>
+            <% if cov.under_payment? || cov.over_payment? %>
+              <small><%= check_payment(cov.payment_category) %></small><br>
+              <small>(<%= cov.get_under_over_payment %>)</small>
+            <% end %>
+            </td>
+            <% if @group_remit.agreement.unusable? %>
+              <td class="text-end">
+                <% if cov.unused > 0 %>
+                  <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, cov.unused_loan_id), class: "link-info mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
+                <% else %>
+                  <%= to_curr(cov.unused) %>
+                <% end %>
+              </td>
+            <% end %>
+            <td class="text-end"><%= to_curr(cov.coop_sf_amount) %></td>
+            <td class="text-end"><%= to_curr(cov.premium - cov.coop_sf_amount) %></td>
+            <td>
+              <small><%= cov.insurance_status.humanize %></small>
+              <% if cov.batch_health_decs.present? %>
+                  <br>
+                <%= link_to health_dec_group_remit_batch_path(@group_remit, cov, for_und: true, batch_type: cov.class.name), class: "btn btn-sm btn-warning mb-1", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
+                    <%= bootstrap_icon "file-earmark-medical" %>
+                <% end %>
+              <% end %>
+              <% if cov.coop_member.check_5m_coverages %>
+                <br>
+                <%= link_to show_aggregate_loans_coop_member_path(cov.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+                  <%= bootstrap_icon "eye" %>
+                <% end %>
+              <% end %>
+            </td>
+            <td>
+              <% if cov.batch_remarks.count == 0 %>
+                <%= content_tag :small do %>
+                  <% if cov.insurance_status == "approved" %>
+                    <i class="bi bi-chat-left"></i>
+                  <% else %>
+                    <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: @group_remit.process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+                  <% end %>
+                <% end %>
+              <% else %>
+                <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(@group_remit.process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="mb-2">
+      <%= render PaginationComponent.new(results: @pagy_batches) %>
+    </div>
+  </div>
+<% end %>

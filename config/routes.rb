@@ -311,7 +311,8 @@ Rails.application.routes.draw do
       collection do
         get :approve_all
         get :approve_all_without_checking
-        get :view_filtered_batches
+        get :filtered_batches
+        post :add_remarks
       end
 
       member do

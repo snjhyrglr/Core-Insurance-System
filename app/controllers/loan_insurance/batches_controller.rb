@@ -1,6 +1,6 @@
 class LoanInsurance::BatchesController < ApplicationController
   before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md ]
-  before_action :set_group_remit, only: %i[ new import edit view_filtered_batches ]
+  before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks]
 
   def import
     import_service = CsvImportService.new(
@@ -250,6 +250,7 @@ class LoanInsurance::BatchesController < ApplicationController
     begin
       @batch.transaction do
         @batch.coop_member.member.update!(birth_date: updated_birthdate)
+        @batch.update!(birthdate: updated_birthdate)
         encoded_prem = @batch.premium
         encoded_unused = @batch.unused
 
@@ -382,8 +383,24 @@ class LoanInsurance::BatchesController < ApplicationController
 
   end
 
-  def view_filtered_batches
+  def filtered_batches
+    # raise 'errors'
+    @batches = @group_remit.get_filtered_batches(params[:type])
+    @pagy_batches, @filtered_batches = pagy(@batches, items: 15, page_param: :f_batches, link_extra: 'data-turbo-frame="modal-xl"')
+  end
+
+  def add_remarks
+    @batches = @group_remit.get_filtered_batches(params[:type])
+
+    @result = LoanInsurance::Batch.add_remarks(@batches.pluck(:id), params[:type], current_user)
     
+    respond_to do |format|
+      if @result > 0
+        format.html { redirect_to @group_remit.process_coverage, notice: "#{@result} batches set to pending." }
+      else
+        format.html { redirect_to @group_remit.process_coverage, alert: "No batch(es) updated." }
+      end
+    end
   end
 
   private

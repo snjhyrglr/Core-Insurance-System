@@ -39,11 +39,19 @@
         <%= bootstrap_icon "box-arrow-down" %> Summary Report
       <% end %>
 
-      <% if process_coverage.group_remit.batches.where(payment_category: :under_payment).present? %>
-        <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit, type: "under_payment"), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-          <%= bootstrap_icon "box-arrow-down" %> Underpayment
-        <% end %>
-      <% end %>
+      <div class="dropdown">
+        <a class="btn btn-secondary btn-sm dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+          Deficiency
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+          <% if process_coverage.group_remit.batches.where(payment_category: :under_payment).present? %>
+            <%= link_to "Underpayment", lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit, type: "under_payment"), class: "dropdown-item" %>
+          <% end %>
+          <% if process_coverage.group_remit.batches.where(birthdate: "0001-01-01").count > 0 %>
+            <%= link_to "No Birthdate(s)", lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit, type: "no_bday"), class: "dropdown-item" %>
+          <% end %>
+        </ul>
+      </div>
     </div>
   </div>
 <% end %>

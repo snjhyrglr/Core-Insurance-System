@@ -448,6 +448,22 @@ class LoanInsurance::Batch < Batch
     system_premium - premium
   end
 
+  def self.add_remarks(batch_ids, type, current_user)
+    ctr = 0
+    where(id: batch_ids).each do |batch|
+      if type == "under"
+        batch.batch_remarks.create!(remark: "Please settle underpayment", user: current_user.userable, status: :pending)
+        batch.update!(insurance_status: :pending)
+        ctr += 1
+      elsif type == "over"
+        batch.batch_remarks.create!(remark: "Overpayment", user: current_user.userable, status: :pending)
+        batch.update!(insurance_status: :pending)
+        ctr += 1
+      end
+    end
+    return ctr
+  end
+
   private
 
   def skip_validation
