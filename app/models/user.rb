@@ -33,10 +33,16 @@ class User < ApplicationRecord
   attribute :approved, :boolean, default: false
 
   def unread_messages
-    Claims::ClaimRemark.left_outer_joins(:read_messages)
+    case userable_type
+    when "Employee"
+      Claims::ClaimRemark.left_outer_joins(:read_messages)
            .where(coop: 1, read_messages: { id: nil })
           #  .or(Claims::ClaimRemark.left_outer_joins(:read_messages)
           #             .where.not(read_messages: { user_id: id }))
+    when "CoopUser"
+      Claims::ClaimRemark.left_outer_joins(:read_messages)
+           .where(coop: 1, read_messages: { id: self.id })
+    end
   end
 
   def self.ransackable_attributes(auth_object = nil)

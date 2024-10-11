@@ -11,7 +11,7 @@
       <% end %>
       <%#= f.input :moa_no, label: "MOA No.", wrapper_html: {class: "col-md-3" } %>
       <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-3" }, label: "Commission Type" %>
-      <%= f.input :team_id, collection: Team.all, wrapper_html: { class: "col-md-3" }, label: "Team", input_html: { data: { controller: "ts--select" } } %>
+      <%= f.input :team_id, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" }, label: "Territory", input_html: { data: { controller: "ts--select" } } %>
     </div>
     <div class="card">
         <h5 class="card-header text-primary">Transferred Business</h5>
