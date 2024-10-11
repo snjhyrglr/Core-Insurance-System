@@ -1,6 +1,6 @@
 <%= turbo_frame_tag "modal-xl" do %>
   <div class="modal-header">
-    <h4 class="modal-title" id="newItemRemoteModalLabel">Filtered Batches</h4>
+    <h4 class="modal-title" id="newItemRemoteModalLabel">Filtered Batches <%= @type %></h4>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
   <div class="modal-body remote_modal_body" id="remote_modal_body">
@@ -11,7 +11,7 @@
         </a>
         <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
           <%= button_to "Add Remarks All", add_remarks_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), method: :post, data: { turbo: false }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
-          <%= button_to "Download", lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit, type: "under_payment"), method: :post, data: { turbo: false }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+          <%= link_to "Download", lppi_summary_loan_insurance_group_remit_path(@group_remit, type: @type), method: :get, data: { turbo: false }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
         </ul>
       </div>
     </div>

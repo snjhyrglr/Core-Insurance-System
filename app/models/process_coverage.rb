@@ -280,7 +280,7 @@ class ProcessCoverage < ApplicationRecord
     where(team: team)
   end
 
-  def self.filter_cov_list(current_user, cov_type, start_date, end_date)
+  def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)
     team = current_user.userable.teams
     case cov_type
     when "All"
@@ -301,7 +301,7 @@ class ProcessCoverage < ApplicationRecord
       end
     when "Selected"
       if current_user.analyst?
-        cov_list_analyst(current_user.userable, "", "selected", params[:encoded_by])
+        cov_list_analyst(current_user.userable, "", "selected", encoded_by)
       end
     when "Processed"
       if current_user.analyst?

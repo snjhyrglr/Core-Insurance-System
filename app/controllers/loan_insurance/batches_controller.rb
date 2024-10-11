@@ -385,6 +385,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def filtered_batches
     # raise 'errors'
+    @type = params[:type]
     @batches = @group_remit.get_filtered_batches(params[:type])
     @pagy_batches, @filtered_batches = pagy(@batches, items: 15, page_param: :f_batches, link_extra: 'data-turbo-frame="modal-xl"')
   end
