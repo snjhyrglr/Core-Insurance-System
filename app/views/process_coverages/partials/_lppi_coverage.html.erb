@@ -52,7 +52,7 @@
                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
                       <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
                       <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
-                      <%= link_to "Underpayment", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                    <%= link_to "Underpayment", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                       <%= link_to "No Bday", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                       <%= link_to "Under Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                       <%= link_to "Over Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>

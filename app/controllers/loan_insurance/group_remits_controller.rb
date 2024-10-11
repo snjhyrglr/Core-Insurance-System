@@ -20,22 +20,25 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def lppi_summary
 
-    @batches = case params[:type]
-    when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
-    when "no_bday" then @group_remit.batches.where(payment_category: :under_payment)
-    else
-      @group_remit.batches
-    end
+    # @batches = case params[:type]
+    # when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
+    # when "no_bday" then @group_remit.batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    # else
+    #   @group_remit.batches
+    # end
+    @batches = @group_remit.get_filtered_batches(params[:type])
 
     if @batches.empty?
       redirect_to @group_remit.process_coverage, alert: "No listings to be download."
     else
       if params[:type].present?
-        if params[:type] == "under_payment"
-          under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
-        elsif params[:type] == "no_bday"
-          under_payment_csv(@batches, "No Bday List for O.R. #{@group_remit&.official_receipt}")
+        @title = case params[:type]
+          when "under_payment", "under" then "Underpayment List for O.R." 
+          when "no_bday" then  "No Bday List for O.R."
+          when "under_age" then  "Under Age List for O.R."
+          when "over_age" then "Over Age List for O.R."
         end
+        deficiency_csv(@batches, "#{@title} #{@group_remit&.official_receipt}", params[:type])
       else
         if @group_remit.process_coverage.present?
           lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable, @group_remit.process_coverage)

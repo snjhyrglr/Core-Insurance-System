@@ -37,8 +37,8 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
-  def under_payment_csv(data, filename)
-    csv_data = under_payment_report(data)
+  def deficiency_csv(data, filename, type)
+    csv_data = deficiency_report(data, type)
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
@@ -246,34 +246,57 @@ module CsvGenerator
     csv_data
   end
 
-  def under_payment_report(data)
+  def deficiency_report(data, type)
     csv_data = CSV.generate(headers: true) do |csv|
-      header_row = ["No.", "Last Name", "First Name", "Middle Name", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid", "Correct Premium", "Underpayment"]
+      if type == "no_bday"
+        header_row = ["No.", "Last Name", "First Name", "Middle Name", "Birthday", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid"]
+      else
+        header_row = ["No.", "Last Name", "First Name", "Middle Name", "Birthday", "Age", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid", "Correct Premium", "Underpayment"]
+      end
       csv << header_row
 
       data.each_with_index do |record, index|
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+        bday = view_context.month_day_year(record.birthdate)
 
         premium_paid = record.premium
         correct_premium = record.system_premium
         under_payment = correct_premium - premium_paid
 
-        csv << [
-          index + 1,
-          last_name,
-          first_name,
-          middle_name,
-          view_context.to_currency(record.loan_amount),
-          record&.loan&.name,
-          view_context.month_day_year(record.effectivity_date),
-          view_context.month_day_year(record.expiry_date),
-          record.terms,
-          premium_paid,
-          correct_premium,
-          under_payment
-        ]
+        if type == "no_bday"
+          csv << [
+            index + 1,
+            last_name,
+            first_name,
+            middle_name,
+            bday,
+            record.loan_amount,
+            record&.loan&.name,
+            view_context.month_day_year(record.effectivity_date),
+            view_context.month_day_year(record.expiry_date),
+            record.terms,
+            premium_paid
+          ]
+        else
+          csv << [
+            index + 1,
+            last_name,
+            first_name,
+            middle_name,
+            bday,
+            record.age,
+            record.loan_amount,
+            record&.loan&.name,
+            view_context.month_day_year(record.effectivity_date),
+            view_context.month_day_year(record.expiry_date),
+            record.terms,
+            premium_paid,
+            correct_premium,
+            under_payment
+          ]
+        end
       end
       csv_data
     end

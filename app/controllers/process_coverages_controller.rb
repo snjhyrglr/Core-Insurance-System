@@ -238,7 +238,7 @@ class ProcessCoveragesController < ApplicationController
     end
 
  
-    @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date)
+    @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date, params[:encoded_by])
 
     @title = params[:title]
     @cov_type = params[:cov_type]
