@@ -423,8 +423,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def remove_unused_loan
-    unused_Loan = LoanInsurance::Batch.find(self.unused_loan_id)
-    unused_Loan.update!(status: :recent, terminate_date: nil)
+    unused_loan = LoanInsurance::Batch.find(self.unused_loan_id)
+    unused_loan.update!(status: :recent, terminate_date: nil)
   end
 
   def self.corrected_batches

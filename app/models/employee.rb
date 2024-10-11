@@ -51,7 +51,7 @@ class Employee < ApplicationRecord
 
   def initials_name
     if first_name.present?
-      "#{first_name[0]}#{middle_name[0].upcase} #{last_name.titleize}"
+      "#{first_name[0]}#{middle_name[0]&.upcase} #{last_name.titleize}"
     else
       "#{last_name.titleize}"
     end

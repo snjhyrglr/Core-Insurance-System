@@ -1,15 +1,15 @@
 <tr>
-  <td class="text-center"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
-  <td class="text-center"><%= short_month_day_year group_remit.date_submitted %></td>
-  <td class="text-center"><%= group_remit.coop_branch %></td>
+  <td class="align-middle text-start"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
+  <td class="align-middle text-start"><%= short_month_day_year group_remit.date_submitted %></td>
+  <td class="align-middle text-start"><%= group_remit.coop_branch %></td>
   <td><%= group_remit.name %></td>
-  <td class="text-end"><%= to_curr(group_remit.total_gross_premium) %></td>
+  <td class="align-middle text-end"><%= to_curr(group_remit.total_gross_premium) %></td>
   <% if group_remit.agreement.plan.acronym == "LPPI" %>
-    <td class="text-end"><%= to_curr(group_remit.total_unused_premium) %></td>
+    <td class="align-middle text-end"><%= to_curr(group_remit.total_unused_premium) %></td>
   <% end %>
-  <td class="text-end"><%= to_curr(group_remit.total_premium_due("all")) %></td>
-  <td class="text-end">
-    <span class="<%= group_remit.decorate.status_badge %>"><%= group_remit.status.titleize %></span>
+  <td class="align-middle text-end"><%= to_curr(group_remit.total_premium_due("all")) %></td>
+  <td class="align-middle text-center">
+    <span class="align-middle <%= group_remit.decorate.status_badge %>"><%= group_remit.status.titleize %></span>
   </td>
-  <td class="text-center"><%= render 'action_buttons', gr: group_remit  %></td>
+  <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
 <tr>

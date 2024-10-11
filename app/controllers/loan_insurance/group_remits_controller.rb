@@ -53,7 +53,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def submit
     if @group_remit.batches.empty?
-      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit empty group remit!"
+      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No enrolled members."
     elsif @group_remit.mis_entry? && @group_remit.official_receipt.blank?
       return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Please enter the official receipt number!"
     end

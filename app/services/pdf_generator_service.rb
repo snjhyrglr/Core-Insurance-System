@@ -11,7 +11,7 @@ class PdfGeneratorService
         bold: ROBOTO_BOLD_FONT_PATH
       }
     )
-    
+
     @transmittal = transmittal
     @process_coverages = process_coverages
     @current_user = @transmittal.user.userable
@@ -62,8 +62,8 @@ class PdfGeneratorService
   def mid_section
     # mid_section_data = [['General', '', ''], ['Start time:', 'Duration:', 'Executed by:'],
     #           ["Apr 7, 2020 \n 10:33:57", '15m 9s', 'z-automation-sayvr@perfectmobile.com']]
-    
-    # mid_section_options = { 
+
+    # mid_section_options = {
     #   width: @document_width,
     #   row_colors: ['ffffff'],
     #   cell_style: {
@@ -88,7 +88,7 @@ class PdfGeneratorService
     data_count = @process_coverages.count
 
     @process_coverages.each do |record|
-      or_no = record.get_or_number.nil? ? "-" : record.get_or_number  
+      or_no = record.get_or_number.nil? ? "-" : record.get_or_number
       coop = record.group_remit&.agreement&.cooperative.name
       plan = record.group_remit&.agreement&.plan&.acronym
       count = record.group_remit&.batches.count
@@ -101,7 +101,7 @@ class PdfGeneratorService
     # report_data = [
     #        ['gehpbatosid4pp_oak6f', "Apple Chibn \n f7euq", 'BLOCKED'],
     #        ['gehpbatosid4pp_oak6f', "Apple Chibn \n f7euq", 'PASSED']]
-   
+
     report_data_options = {
      width: @document_width,
      row_colors: ['ffffff'],
@@ -112,7 +112,7 @@ class PdfGeneratorService
      }
     }
 
-   
+
     @pdf.table(report_data, report_data_options) do |table|
     test_status = table.rows(1..-1).column(-1)
 
@@ -129,7 +129,7 @@ class PdfGeneratorService
     end
   end
 
-  def signatories  
+  def signatories
     @pdf.move_down 50
 
     @pdf.font_size(10) { @pdf.text "Prepared by:", inline_format: true}
@@ -137,9 +137,9 @@ class PdfGeneratorService
     @pdf.move_down 10
 
     @pdf.font_size(10) { @pdf.text "<b>#{@current_user.signed_fullname}</b>", inline_format: true}
-    @pdf.move_down 5        
+    @pdf.move_down 5
     @pdf.font_size(8) { @pdf.text "<i>#{@current_user.designation}</i>", inline_format: true }
-   
+
   end
 
   def generate_pdf
