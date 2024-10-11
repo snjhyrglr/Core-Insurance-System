@@ -206,6 +206,8 @@ class LppiImportService
         increment_added_members_counter
       rescue ActiveRecord::RecordInvalid => e
         create_denied_member(member, e.message)
+      rescue ActiveRecord::StatementInvalid => e
+        create_denied_member(member, e.message.gsub("Mysql2::Error: ", "").gsub(" at row 1", ""))
       end
     end
   end
