@@ -9,6 +9,8 @@ class Team < ApplicationRecord
   has_many :process_coverages
   belongs_to :branch
 
+  scope :with_underwriting, -> { where('name LIKE ?', '%Underwriting%') }
+
   def to_s
     name
   end

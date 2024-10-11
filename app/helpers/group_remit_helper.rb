@@ -17,9 +17,10 @@ module GroupRemitHelper
 
   def render_denied_members_btn(group_remit)
     if group_remit.denied_members.present?
-      link_to group_remit_denied_members_path(group_remit), class: "#{small_btn('outline-danger')} position-relative" do
-        content_tag(:span, 'Rejected members') +
-        content_tag(:span, class: "position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger") do
+      link_to group_remit_denied_members_path(group_remit), class: "ms-3 #{small_btn('outline-danger')} position-relative" do
+        "<i class='bi bi-shield-fill-exclamation'></i> ".html_safe +
+        content_tag(:span, 'Rejected') +
+        content_tag(:span, class: "position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark") do
           '!'
         end
       end
@@ -40,7 +41,9 @@ module GroupRemitHelper
 
   def render_lppi_submit_btn(group_remit)
     if group_remit.complete_health_decs?
-      button_to 'Submit', submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('outline-primary'), data: {turbo_confirm: 'Submit group remit?' }
+      button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit this batch?' } do
+        "<i class='bi bi-send-fill'></i> Submit".html_safe
+      end
     else
       content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please answer all health declaration", style: "cursor: pointer" do
         content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
@@ -52,7 +55,9 @@ module GroupRemitHelper
 
   def render_lppi_delete_btn(group_remit)
     if group_remit.is_pending_or_renewal?
-      button_to "Delete Batch", loan_insurance_group_remit_path(group_remit), method: :delete, data: { turbo_confirm: 'Delete Batch?'}, class: small_btn('outline-danger')
+      button_to loan_insurance_group_remit_path(group_remit), method: :delete, data: { turbo_confirm: 'Delete Batch?'}, class: small_btn('danger') do
+        "<i class='bi bi-trash-fill'></i> Delete".html_safe
+      end
     end
   end
 
