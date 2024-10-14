@@ -1,6 +1,6 @@
 class LoanInsurance::BatchesController < ApplicationController
   before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md ]
-  before_action :set_group_remit, only: %i[ new import edit]
+  before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks]
 
   def import
     import_service = CsvImportService.new(
@@ -250,6 +250,7 @@ class LoanInsurance::BatchesController < ApplicationController
     begin
       @batch.transaction do
         @batch.coop_member.member.update!(birth_date: updated_birthdate)
+        @batch.update!(birthdate: updated_birthdate)
         encoded_prem = @batch.premium
         encoded_unused = @batch.unused
 
@@ -346,7 +347,7 @@ class LoanInsurance::BatchesController < ApplicationController
         # if (18..65).include?(batch.age)
         # if (batch.agreement_benefit.min_age..batch.agreement_benefit.max_age).include?(batch.age)
         if batch.get_rate_age_range
-          if batch.valid_health_dec
+          if batch.valid_health_dec && batch.regular?
             batch.update_attribute(:insurance_status, "approved") if batch.valid_health_dec
             approved_count += 1
           end
@@ -380,6 +381,27 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def adjustments
 
+  end
+
+  def filtered_batches
+    # raise 'errors'
+    @type = params[:type]
+    @batches = @group_remit.get_filtered_batches(params[:type])
+    @pagy_batches, @filtered_batches = pagy(@batches, items: 15, page_param: :f_batches, link_extra: 'data-turbo-frame="modal-xl"')
+  end
+
+  def add_remarks
+    @batches = @group_remit.get_filtered_batches(params[:type])
+
+    @result = LoanInsurance::Batch.add_remarks(@batches.pluck(:id), params[:type], current_user)
+    
+    respond_to do |format|
+      if @result > 0
+        format.html { redirect_to @group_remit.process_coverage, notice: "#{@result} batches set to pending." }
+      else
+        format.html { redirect_to @group_remit.process_coverage, alert: "No batch(es) updated." }
+      end
+    end
   end
 
   private

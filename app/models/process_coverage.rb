@@ -186,7 +186,7 @@ class ProcessCoverage < ApplicationRecord
     when "over"
       self.group_remit.batches.where(payment_category: :over_payment).count
     when "under"
-      self.group_remit.batches.where(insurance_status: :under_payment).count
+      self.group_remit.batches.where(payment_category: :under_payment).count
     end
   end
 
@@ -280,7 +280,7 @@ class ProcessCoverage < ApplicationRecord
     where(team: team)
   end
 
-  def self.filter_cov_list(current_user, cov_type, start_date, end_date)
+  def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)
     team = current_user.userable.teams
     case cov_type
     when "All"
@@ -301,7 +301,7 @@ class ProcessCoverage < ApplicationRecord
       end
     when "Selected"
       if current_user.analyst?
-        cov_list_analyst(current_user.userable, "", "selected", params[:encoded_by])
+        cov_list_analyst(current_user.userable, "", "selected", encoded_by)
       end
     when "Processed"
       if current_user.analyst?
@@ -458,6 +458,21 @@ class ProcessCoverage < ApplicationRecord
   
   def self.get_analyst_approved_pcs(current_user, pc_ids)
     where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
+  end
+
+  def update_reprocess(current_user, status=nil)
+    if current_user.analyst?
+      self.update(reprocess_status: :reprocess_requested)
+      return :requested
+    elsif current_user.head?
+      if status == "approve"
+        self.update(reprocess_status: :reprocess_approved, reprocess: true, status: :for_process)
+        return :approved
+      else
+        self.update(reprocess_status: :reprocess_denied)
+        return :denied
+      end
+    end
   end
 
 end

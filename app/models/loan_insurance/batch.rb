@@ -448,6 +448,22 @@ class LoanInsurance::Batch < Batch
     system_premium - premium
   end
 
+  def self.add_remarks(batch_ids, type, current_user)
+    ctr = 0
+    where(id: batch_ids).each do |batch|
+      if type == "under"
+        batch.batch_remarks.create!(remark: "Please settle underpayment", user: current_user.userable, status: :pending)
+        batch.update!(insurance_status: :pending)
+        ctr += 1
+      elsif type == "over"
+        batch.batch_remarks.create!(remark: "Overpayment", user: current_user.userable, status: :pending)
+        batch.update!(insurance_status: :pending)
+        ctr += 1
+      end
+    end
+    return ctr
+  end
+
   private
 
   def skip_validation
@@ -490,7 +506,13 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-
+  def self.batches_with_md_remarks(current_user, md)
+    includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).count > 0
+  end
+  
+  def self.batches_for_md_review(current_user)
+    includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true)
+  end
 
 
 

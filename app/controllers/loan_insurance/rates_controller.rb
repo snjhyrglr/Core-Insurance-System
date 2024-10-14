@@ -32,7 +32,7 @@ class LoanInsurance::RatesController < ApplicationController
 
     if @rate.save
       @rate.set_rate
-      redirect_back fallback_location: @agreement, notice: "LPPI Rate was successfully added."
+      redirect_back fallback_location: @agreement, notice: "#{@agreement.plan.acronym} Rate was successfully added."
       # redirect_to @rate, notice: "Rate was successfully created."
     else
       render :new, status: :unprocessable_entity

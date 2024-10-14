@@ -149,9 +149,9 @@ batch_status: "terminated")
     when "pending"
       batches.where(insurance_status: :pending).sum(:loan_amount)
     when "over"
-      batches.where(payment_category: :pending).sum(:loan_amount)
+      batches.where(payment_category: :over_payment).sum(:loan_amount)
     when "under"
-      batches.where(payment_category: :under).sum(:loan_amount)
+      batches.where(payment_category: :under_payment).sum(:loan_amount)
     end
   end
 
@@ -166,9 +166,9 @@ batch_status: "terminated")
     when "pending"
       batches.where(insurance_status: :pending).sum(:premium)
     when "over"
-      batches.where(payment_category: :pending).sum(:premium)
+      batches.where(payment_category: :over_payment).sum(:premium)
     when "under"
-      batches.where(payment_category: :under).sum(:premium)
+      batches.where(payment_category: :under_payment).sum(:premium)
     end
   end
 
@@ -193,6 +193,21 @@ batch_status: "terminated")
     batches.joins(:coop_member).select do |batch|
       batch.coop_member.check_5m_coverages
     end.map(&:id)
+  end
+
+  def get_filtered_batches(type=nil)
+    case type
+    when "under"
+      batches.where(payment_category: :under_payment)
+    when "over"
+      batches.where(payment_category: :over_payment)
+    when "no_bday"
+      batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "under_age"
+      batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "over_age"
+      batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    end
   end
 
 end

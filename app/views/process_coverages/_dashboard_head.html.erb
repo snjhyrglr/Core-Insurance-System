@@ -62,7 +62,6 @@
     <div class="row">
       <div class="col">
         <div class="card">
-          <div class="card-header text-secondary">REPROCESS</div>
           <div class="card-body">
             <div class="row">
               <div class="col-6">
@@ -75,13 +74,13 @@
                 <%= @request_reprocess_coverages.count %>
               </div>
               <div class="col-2">
-                <%= link_to "View", substandard_batches_process_coverages_path(type: "md"), class: "btn btn-sm btn-primary", data: { turbo_frame: "modal-xl" } %>
+                <%= link_to "View", "#", class: "btn btn-sm btn-primary", data: { bs_toggle: "modal", bs_target: "#reprocess" } %>
               </div>
             </div>
             <br>
             <div class="row">
               <div class="col-6">
-                For Approval
+                For M.D. Evaluation
               </div>
               <div class="col-1">
                 :
@@ -118,3 +117,5 @@
     </div>
   </div>
 </div>
+
+<%= render "process_coverages/partials/reprocess" %>

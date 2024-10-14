@@ -35,6 +35,8 @@ class Batch < ApplicationRecord
     over_payment: 2
   }
 
+  DEFAULT_DATE_NO_BDAY = "0001-01-01"
+
   scope :filter_by_member_name, ->(name) {
     joins(coop_member: :member)
       .where("members.first_name LIKE :name OR members.last_name LIKE :name", name: "%#{name}%")

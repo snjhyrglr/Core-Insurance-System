@@ -54,7 +54,7 @@ class ProcessCoveragesController < ApplicationController
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @approved_process_coverages = @process_coverages_x.where(status: :approved)
       # @pending_process_coverages = ProcessCoverage.where(status: :pending)
-      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested, reprocess: true)
+      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
@@ -97,11 +97,11 @@ class ProcessCoveragesController < ApplicationController
 
       @md_reviewed= 0
 
+      md = User.find_by(rank: :medical_director)
       @for_md_review = 0
       @reviewed_batch = []
       @for_review_batch = []
-      @lppi_batches = LoanInsurance::Batch.includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).sort_by do |batch|
-        md = User.find_by(rank: :medical_director)
+      @lppi_batches = LoanInsurance::Batch.includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).sort_by do |batch|
         if batch.batch_remarks.where(user: md.userable).count > 0
           @md_reviewed += 1
           @reviewed_batch << batch
@@ -110,7 +110,7 @@ class ProcessCoveragesController < ApplicationController
           @for_review_batch << batch
         end
       end
- 
+
 
       if params[:search].present?
         @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").where(
@@ -238,7 +238,7 @@ class ProcessCoveragesController < ApplicationController
     end
 
 
-    @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date)
+    @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date, params[:encoded_by])
 
     @title = params[:title]
     @cov_type = params[:cov_type]
@@ -318,8 +318,8 @@ class ProcessCoveragesController < ApplicationController
         when "for_nml" then @batches_o.where(id: @process_coverage.group_remit.get_for_nmls)
         when "over" then @batches_o.where(payment_category: :over_payment)
         when "under" then @batches_o.where(payment_category: :under_payment)
-        when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age)
-        when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..)
+        when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         end
       else
@@ -557,23 +557,17 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def reprocess
-    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage_id])
+    result = @process_coverage.update_reprocess(current_user, params[:status])
 
-    respond_to do |format|
-      if current_user.analyst?
-        if @process_coverage.update_attribute(:status, "reprocess_request")
-          format.html { redirect_to process_coverage_path(@process_coverage), warning: "Reprocess request submitted!" }
-        end
-      elsif current_user.head? || current_user.senior_officer?
-        if @process_coverage.update_attribute(:status, "reprocess_approved")
-          @process_coverage.update(reprocess: true)
-          @process_coverage.group_remit.update(status: :under_review)
-          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Reprocess Coverage approved!" }
-        end
-      else
-        format.html { redirect_to process_coverage_path(@process_coverage), alert: "error" }
-      end
+    if result == :requested
+      msg = "Request to reprocess submitted."
+    elsif result == :approved
+      msg = "Request to reprocess Approved"
+    elsif result == :denied
+      msg = "Request to reprocess Denied"
     end
+
+    redirect_to @process_coverage, notice: msg
   end
 
   def approve_batch
