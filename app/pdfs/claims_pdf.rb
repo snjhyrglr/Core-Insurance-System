@@ -285,6 +285,7 @@ class ClaimsPdf < Prawn::Document
           self.cell_style = {:size => 9}
         end
       end
+      coop_bank if @pc.cooperative.coop_banks.present?
     end
   end
 
@@ -300,6 +301,26 @@ class ClaimsPdf < Prawn::Document
         row(0).font_style = :bold
         columns(2).align = :right
         self.column_widths = [125,30,50]
+        self.cell_style = {:size => 8}
+      end
+    end
+  end
+
+  def coop_bank
+    move_down 10
+    # text 'Bank Details', size: 10, style: :bold
+    data = [['Bank']]
+    @pc.cooperative.coop_banks.each do |cb|
+      # @pc.claim_confinements.each do |cc|
+      data += [["#{cb.name}
+                #{cb.bank} - #{cb.branch}
+                #{cb.account_number}"]]
+    end
+    indent(10) do
+      table data do
+        row(0).font_style = :bold
+        # columns(2).align = :right
+        # self.column_widths = [100]
         self.cell_style = {:size => 8}
       end
     end
