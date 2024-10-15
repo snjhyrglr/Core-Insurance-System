@@ -13,7 +13,6 @@ class User < ApplicationRecord
   has_many :transmittals
   has_many :remarks, dependent: :destroy
   has_one :progress_tracker, as: :trackable, dependent: :destroy
-
   has_many :claim_remarks
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark

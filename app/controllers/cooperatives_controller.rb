@@ -9,7 +9,7 @@ class CooperativesController < ApplicationController
     @cooperatives = @q.result(distinct: true).includes(:geo_region, :geo_province, :geo_municipality, :geo_barangay)
 
     # use pagy
-    @pagy, @cooperatives = pagy(@cooperatives, items: 10, params: {active_tab: "cooperatives"})
+    @pagy, @cooperatives = pagy(@cooperatives, items: 10, params: {active_tab: 'cooperatives'})
   end
 
   # GET /cooperatives/1 or /cooperatives/1.json
@@ -26,12 +26,12 @@ class CooperativesController < ApplicationController
     f_members = @q.result(distinct: true).includes(:coop_members)
     @coop_branches = @r.result(distinct: true).includes(:cooperative)
 
-    @pagy_branches, @coop_branches = pagy(@coop_branches, items: 10, page_param: :pagy_branches, params: {active_tab: "branches"})
-    @pagy_members, @filtered_members = pagy(f_members, items: 10, page_param: :pagy_members, params: {active_tab: "members"})
+    @pagy_branches, @coop_branches = pagy(@coop_branches, items: 10, page_param: :pagy_branches, params: {active_tab: 'branches'})
+    @pagy_members, @filtered_members = pagy(f_members, items: 10, page_param: :pagy_members, params: {active_tab: 'members'})
 
     # set active tab if search branches btn is clicked
-    if params[:button] == "branches"
-      params[:active_tab] = "branches"
+    if params[:button] == 'branches'
+      params[:active_tab] = 'branches'
     end
   end
 
@@ -59,7 +59,7 @@ class CooperativesController < ApplicationController
 
     respond_to do |format|
       if @coop.save
-        format.html { redirect_to cooperative_url(@coop), notice: "Cooperative added" }
+        format.html { redirect_to request.referer, notice: 'Cooperative added' }
       else
         format.html { render :new, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
@@ -73,7 +73,7 @@ class CooperativesController < ApplicationController
     @coop = Cooperative.find(params[:id])
     respond_to do |format|
       if @coop.update!(cooperative_params)
-        format.html { redirect_to request.referer, notice: "Cooperative was successfully updated." }
+        format.html { redirect_to request.referer, notice: 'Cooperative was successfully updated.' }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
@@ -87,7 +87,7 @@ class CooperativesController < ApplicationController
     if @coop.destroy!
 
       respond_to do |format|
-        format.html { redirect_to cooperatives_url, alert: "Cooperative was successfully destroyed." }
+        format.html { redirect_to cooperatives_url, alert: 'Cooperative was successfully destroyed.' }
         format.json { head :no_content }
       end
     end
@@ -148,14 +148,14 @@ class CooperativesController < ApplicationController
     @cooperative.geo_municipality_id = @geo_municipality.shuffle.first.id
     @geo_barangay = GeoBarangay.where(geo_municipality_id: @cooperative.geo_municipality_id)
     @cooperative.geo_barangay_id = @geo_barangay.shuffle.first.id
-    @cooperative.street = FFaker::Address.neighborhood + " " + FFaker::Address.city_suffix
+    @cooperative.street = FFaker::Address.neighborhood + ' ' + FFaker::Address.city_suffix
     @coop_typ = @coop_type.shuffle.first
     @cooperative.coop_type_id = @coop_typ.id
-    @cooperative.name = FFaker::Venue.name + " " + @coop_typ.name
+    @cooperative.name = FFaker::Venue.name + ' ' + @coop_typ.name
     @cooperative.description = FFaker::HipsterIpsum.paragraph
     first_letters = @cooperative.name.split.map { |word| word[0] }
     @cooperative.acronym = first_letters.join
-    @cooperative.email = "support@" + first_letters.join + ".com"
+    @cooperative.email = 'support@' + first_letters.join + '.com'
     @cooperative.contact_details = FFaker::PhoneNumber.phone_number
     @cooperative.registration_no = FFaker::PhoneNumber.phone_number
     @cooperative.tin = FFaker::PhoneNumber.phone_number

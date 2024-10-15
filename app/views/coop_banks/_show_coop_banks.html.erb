@@ -1,4 +1,4 @@
-<%= link_to 'New Bank', new_bank_path, class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } if current_user.is_claims? %>
+<%#= link_to 'New Bank', new_bank_path, class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } if current_user.is_claims? %>
 <table class="table">
     <thead>
         <tr>
@@ -13,7 +13,8 @@
                 <td><strong><%= cb.name %></strong><br><small><%= cb.account_number %></small> |
                 <%= cb.bank %> - <small><%= cb.branch %></small></td>
                 <td> 
-                    <%= link_to 'Add', new_claims_claim_distribution_path(v: @process_claim, cb: cb), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } %>
+                    <%= link_to 'Add', new_claims_claim_distribution_path(v: @process_claim, cb: cb), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } unless @process_claim.nil? %>
+                    <%= link_to 'Edit', edit_coop_bank_path(cb), class: 'btn btn-outline-warning btn-sm', data: { turbo_frame: "remote_modal"} %>
                 </td>
             </tr>
         <% end %>

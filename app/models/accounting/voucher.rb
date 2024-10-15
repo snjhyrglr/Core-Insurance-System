@@ -30,6 +30,10 @@ class Accounting::Voucher < ApplicationRecord
     .order(created_at: :desc)
   end
 
+  def notify_creator(message)
+    Notification.create!(notifiable: self.employee, message: message)
+  end
+
   def global_payable
     self.payable.to_global_id if self.payable.present?
   end

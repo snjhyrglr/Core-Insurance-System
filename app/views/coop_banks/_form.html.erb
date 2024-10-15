@@ -3,7 +3,7 @@
   <div class="form-inputs mb-3">
     <%= f.input :name, label: 'Account Name' %>
     <%= f.input :account_number, input_html: { type: 'text', pattern: '\d*', title: 'Only numbers are allowed' } %>
-    <%= f.association :bank %>
+    <%= f.association :bank, collection: Bank.order(:name) %>
     <%= f.input :branch, label: 'Branch' %>
     <%= f.hidden_field :cooperative_id %>
   </div>

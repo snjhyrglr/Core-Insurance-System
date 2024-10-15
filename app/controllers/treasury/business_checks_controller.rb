@@ -1,4 +1,6 @@
 class Treasury::BusinessChecksController < ApplicationController
+  before_action :set_check, only: [:update_status, :print, :edit, :update]
+
   def index
     # if params[:check_number].present?
     #   @checks = Treasury::BusinessCheck.where(check_number: params[:check_number])
@@ -21,15 +23,14 @@ class Treasury::BusinessChecksController < ApplicationController
   end
 
   def update_status
-    @check = Treasury::BusinessCheck.find(params[:id])
-    @check.update(status: params[:status])
+    @check.update!(status: params[:status])
     @voucher = @check.voucher
+    @voucher.notify_creator("Business check for Check Voucher #{@voucher.voucher} #{params[:status]}.")
 
     redirect_to accounting_check_path(@voucher), notice: "Check #{params[:status]}"
   end
 
   def print
-    @check = Treasury::BusinessCheck.find(params[:id])
     @amount_in_words = amount_to_words(@check.amount)
     @check_date_month = @check.check_date.strftime("%m").split('').join('&nbsp;&nbsp;')
     @check_date_day = @check.check_date.strftime("%d").split('').join('&nbsp;&nbsp;')
@@ -45,12 +46,9 @@ class Treasury::BusinessChecksController < ApplicationController
   end
 
   def edit
-    @check = Treasury::BusinessCheck.find(params[:id])
   end
 
   def update
-    @check = Treasury::BusinessCheck.find(params[:id])
-
     if @check.update(check_params.merge(status: :claimed))
       redirect_to accounting_check_path(@check.voucher), notice: "Business check updated"
     else
@@ -77,6 +75,10 @@ class Treasury::BusinessChecksController < ApplicationController
 
   def check_params
     params.require(:treasury_business_check).permit(:notes)
+  end
+
+  def set_check
+    @check = Treasury::BusinessCheck.find(params[:id])
   end
 
   def search_voucher
