@@ -23,8 +23,6 @@
               <li><%= link_to "18-65 New", process_coverage_path(process_coverage, search: "regular_new"), class: "dropdown-item" %></li>
               <li><%= link_to "18-65 Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "dropdown-item"%></li>
               <li><%= link_to "Reinstatement", process_coverage_path(process_coverage, search: "reinstatement"), class: "dropdown-item"%></li>
-              <li><%= link_to "Pending", process_coverage_path(process_coverage, search: "pending"), class: "dropdown-item"%></li>
-              <li><%= link_to "Denied", process_coverage_path(process_coverage, search: "denied"), class: "dropdown-item"%></li>
               <li><%= link_to "Overage", process_coverage_path(process_coverage, search: "overage"), class: "dropdown-item" %></li>
               <li><%= link_to "w/ Health Dec", process_coverage_path(process_coverage, search: "health_decs"), class: "dropdown-item" %></li>
               <li><%= link_to "For Reconsideration", process_coverage_path(process_coverage, search: "reconsider"), class: "dropdown-item" %></li>
@@ -39,6 +37,11 @@
               <li><%= link_to "Loan Amount", process_coverage_path(process_coverage, f_sort: "amount"), class: "dropdown-item" %></li>
               <li><%= link_to "Age", process_coverage_path(process_coverage, f_sort: "age"), class: "dropdown-item" %></li>
               <li><%= link_to "Premium", process_coverage_path(process_coverage, f_sort: "premium"), class: "dropdown-item" %></li>
+              <hr>
+              <li><%= link_to "For Review", process_coverage_path(process_coverage, search: "fr"), class: "dropdown-item" %></li>
+              <li><%= link_to "Approved", process_coverage_path(process_coverage, search: "app"), class: "dropdown-item" %></li>
+              <li><%= link_to "Denied", process_coverage_path(process_coverage, search: "denied"), class: "dropdown-item" %></li>
+              <li><%= link_to "Pending", process_coverage_path(process_coverage, search: "pending"), class: "dropdown-item" %></li>
             <% end %>
           </div>
           <div class="col-6">
@@ -46,20 +49,17 @@
               <% if process_coverage.group_remit.batches.where(insurance_status: [:for_review, :pending]).count > 0 %>
                 <div class="text-end">
                   <div class="dropdown d-inline-block">
-                    <button class="btn btn-secondary dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
+                    <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
                       Action(s)
                     </button>
                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
                       <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
                       <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
-                    <%= link_to "Underpayment", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                      <%= link_to "No Bday", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                      <%= link_to "Under Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                      <%= link_to "Over Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                     </ul>
                   </div>
                   <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary d-inline-block" %>
                   <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger d-inline-block" %>
+                  <%= button_tag 'Revert Selected', name: 'revert', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-secondary d-inline-block" %>
                 </div>
               <% end %>
             <% end %>
@@ -93,9 +93,8 @@
                 <tr class="<%= check_md_reco(cov) %>">
                   <% birth_date = cov.coop_member.member.birth_date %>
                   <td>
-                    <% unless cov.insurance_status == "approved" || cov.insurance_status == "denied" %>
+                    <% unless process_coverage.approved? %>
                       <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
-                      <%#= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
                     <% end %>
                   </td>
                   <td>
@@ -147,17 +146,18 @@
                           <%= link_to 'Approve',approve_batch_process_coverage_path(batch: cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true } %>
                           <%= link_to 'Pending',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
                           <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
-                          <%= link_to 'For Review',reconsider_batch_process_coverage_path(batch: cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", title: "Revert", method: :get, class: "dropdown-item"  %>
+                          <%= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
+                          <%= link_to 'For Review',revert_batch_process_coverage_path(batch: cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", title: "Revert", method: :get, class: "dropdown-item"  %>
                           <% if cov.for_md? %>
                             <%= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>
                           <% end %>
                           <%# if cov.coop_member.check_5m_coverages %>
-                          <% if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_request?) %>
-                            <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-info mb-1", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+                          <% if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_requested?) %>
+                            <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
                           <% end %>
-                          <% if cov.batch_health_decs.present? && !cov.md_recom? %>
-                            <%= link_to "For MD", transfer_to_md_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
-                          <% end %>
+                          <%# if cov.batch_health_decs.present? && !cov.md_recom? %>
+                          <%= link_to "For MD", transfer_to_md_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
+                          <%# end %>
                         </ul>
                       </div>
                     <% else %>

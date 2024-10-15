@@ -210,4 +210,9 @@ batch_status: "terminated")
     end
   end
 
+
+  def with_deficiency?
+    batches.where(payment_category: :under_payment).or(batches.where(payment_category: :over_payment)).or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).present?
+  end
+
 end

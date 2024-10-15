@@ -3,7 +3,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include CsvGenerator
 
   before_action :set_agreement, only: %i[index new create show sii_index]
-  before_action :set_group_remit, only: %i[submit show destroy lppi_summary]
+  before_action :set_group_remit, only: %i[submit show destroy lppi_summary revert_selected deny_selected]
 
   def index
     @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q]) unless @agreement.nil?
@@ -162,6 +162,22 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def edit_or
     @group_remit = LoanInsurance::GroupRemit.find(params[:id])
+  end
+
+  def revert_selected
+    @batches = @group_remit.get_filtered_batches(params[:type])
+
+    if @batches.update_all(insurance_status: :for_review)
+      redirect_to @group_remit.process_coverage, notice: "Selected batches were successfully reverted back to For Review"
+    end
+  end
+
+  def deny_selected
+    @batches = @group_remit.get_filtered_batches(params[:type])
+
+    if @batches.update_all(insurance_status: :denied)
+      redirect_to @group_remit.process_coverage, notice: "Selected batches were successfully denied."
+    end
   end
 
   def update

@@ -242,9 +242,9 @@
           <div class="mb-3">
             <span class="text-uppercase">Processed by:</span>
           </div>
-          <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.processor.signed_fullname %></span>
+          <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.processor&.signed_fullname %></span>
           <div>
-            <span class="text-uppercase"><%= @process_coverage.processor.designation %></span>
+            <span class="text-uppercase"><%= @process_coverage&.processor&.designation %></span>
           </div>
         </div>
       </div>
@@ -261,9 +261,9 @@
                 <span class="text-uppercase"><%= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %></span>
               </div>
             <% else %>
-              <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.who_approved.signed_fullname %></span>
+              <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.who_approved&.signed_fullname %></span>
               <div>
-              <span class="text-uppercase"><%= @process_coverage.who_approved.designation %></span>
+              <span class="text-uppercase"><%= @process_coverage&.who_approved&.designation %></span>
               </div>
             <% end %>
           </div>

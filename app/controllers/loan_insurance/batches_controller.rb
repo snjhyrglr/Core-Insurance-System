@@ -1,5 +1,5 @@
 class LoanInsurance::BatchesController < ApplicationController
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider ]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks]
 
   def import
@@ -377,6 +377,18 @@ class LoanInsurance::BatchesController < ApplicationController
 
     @batches.update!(insurance_status: :approved)
     redirect_to @process_coverage, notice: "All batches have been approved!"
+  end
+
+  def reconsider
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    if @batch.update(insurance_status: :reconsidered)
+      @batch.batch_remarks.create!(remark: "Coverage reconsidered", user: current_user, status: :reconsidered)
+      redirect_to @process_coverage, notice: "Batch reconsidered!"
+    else
+      redirect_to @process_coverage, alert: "Batch not reconsidered!"
+    end
+    
   end
 
   def adjustments

@@ -435,8 +435,13 @@ class ProcessCoverage < ApplicationRecord
   def approval(current_user, net_premium=nil)
     if current_user.analyst?
       if net_premium <= current_user.get_und_authority_level
-        self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
-        :within_ua_authority_level
+        if group_remit.with_deficiency?
+          self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
+          :with_deficiency
+        else
+          self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+          :within_ua_authority_level
+        end
       else
         self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
         :for_head_approval
