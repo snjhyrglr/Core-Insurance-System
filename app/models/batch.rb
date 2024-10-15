@@ -26,7 +26,8 @@ class Batch < ApplicationRecord
     for_review: 3,
     md_recom: 4,
     encoded: 5, # default insurance_status upon encoding
-    with_discrepancy: 6
+    with_discrepancy: 6,
+    reconsidered: 7
   }
 
   enum payment_category: {

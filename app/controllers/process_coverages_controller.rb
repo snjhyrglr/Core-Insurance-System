@@ -4,7 +4,7 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch reconsider_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess ]
 
   def search
     @title = params[:title]
@@ -268,27 +268,21 @@ class ProcessCoveragesController < ApplicationController
     if ids.nil?
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
-
+      @batches = @pro_cov.group_remit.batches.where(id: ids)
+      
       if params[:approve]
-        case @pro_cov.get_batch_class_name
-        when "LoanInsurance::Batch"
-          LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :approved)
-        else
-          Batch.where(id: ids).update_all(insurance_status: :approved)
-        end
-
-        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!"
+        @batches.update_all(insurance_status: :approved)
+        @notif = "Selected Coverages Approved."
       elsif params[:deny]
-        case @pro_cov.get_batch_class_name
-        when "LoanInsurance::Batch"
-          LoanInsurance::Batch.where(id: ids).update_all(insurance_status: :denied)
-        else
-          Batch.where(id: ids).update_all(insurance_status: :denied)
-        end
-        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Denied!"
+        @batches.update_all(insurance_status: :denied)
+        @notif = "Selected Coverages Denied."
+      elsif params[:revert]
+        @batches.update_all(insurance_status: :for_review)
+        @notif = "Selected Coverages Reverted."
       end
-
+      
     end
+    redirect_back fallback_location: @pro_cov, notice: @notif
 
     respond_to do |format|
       format.html
@@ -312,6 +306,8 @@ class ProcessCoveragesController < ApplicationController
         when "reinstatement" then @batches_o.where(status: 3)
         when "pending" then @batches_o.where(insurance_status: :pending)
         when "denied" then @batches_o.where(insurance_status: :denied)
+        when "fr" then @batches_o.where(insurance_status: :for_review)
+        when "app" then @batches_o.where(insurance_status: :approved)
         when "overage" then @batches_o.where(age: 66..)
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
         when "substandard" then @batches_o.where(substandard: true)
@@ -499,7 +495,7 @@ class ProcessCoveragesController < ApplicationController
       respond_to do |format|
         if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp
           format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
-        elsif result == :for_head_approval
+        elsif result == :for_head_approval || result == :with_deficiency
           format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
         elsif result == :for_vp_approval
           format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
@@ -635,7 +631,7 @@ class ProcessCoveragesController < ApplicationController
     end
   end
 
-  def reconsider_batch
+  def revert_batch
 
     @page = params[:current_page]
 

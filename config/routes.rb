@@ -308,6 +308,7 @@ Rails.application.routes.draw do
       get :edit_birthdate, on: :member
       patch :update_birthdate, on: :member
       get :cancel_md, on: :member
+      post :reconsider, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking
@@ -330,6 +331,8 @@ Rails.application.routes.draw do
       get :edit_or, on: :member
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
+      post :revert_selected, on: :member
+      post :deny_selected, on: :member
     end
 
     resources :history, only: [:index]
@@ -469,7 +472,7 @@ Rails.application.routes.draw do
     get :approve_dependent, on: :member
     get :deny_batch, on: :member
     get :pending_batch, on: :member
-    get :reconsider_batch, on: :member
+    get :revert_batch, on: :member
     get :adjust_lppi_cov, on: :member
     post :update_batch_cov, on: :member
     get :set_premium_batch, on: :member

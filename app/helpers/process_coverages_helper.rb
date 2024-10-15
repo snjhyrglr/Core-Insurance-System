@@ -252,6 +252,8 @@ module ProcessCoveragesHelper
       "table-danger"
     when "pending"
       "table-secondary"
+    when "reconsidered"
+      "table-info"
     else
       if batch.batch_remarks.where(status: :md_reco).count > 0
         "table-secondary"

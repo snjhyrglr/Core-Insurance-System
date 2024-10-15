@@ -452,11 +452,13 @@ class LoanInsurance::Batch < Batch
     ctr = 0
     where(id: batch_ids).each do |batch|
       if type == "under"
-        batch.batch_remarks.create!(remark: "Please settle underpayment", user: current_user.userable, status: :pending)
+        up_amount = batch.system_premium - batch.premium
+        batch.batch_remarks.create!(remark: "This batch has underpayment of #{up_amount}", user: current_user.userable, status: :pending)
         batch.update!(insurance_status: :pending)
         ctr += 1
       elsif type == "over"
-        batch.batch_remarks.create!(remark: "Overpayment", user: current_user.userable, status: :pending)
+        op_amount = batch.premium - batch.system_premium
+        batch.batch_remarks.create!(remark: "This batch has overpayment of #{op_amount}", user: current_user.userable, status: :pending)
         batch.update!(insurance_status: :pending)
         ctr += 1
       end
