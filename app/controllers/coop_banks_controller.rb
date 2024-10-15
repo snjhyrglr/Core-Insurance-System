@@ -25,9 +25,9 @@ class CoopBanksController < ApplicationController
   # POST /coop_banks
   def create
     @coop_bank = CoopBank.new(coop_bank_params)
-    # raise "errors"
+    # raise 'errors'
     if @coop_bank.save!
-      return redirect_to member_url(@member), notice: "Bank account was successfully created."
+      return redirect_to request.referer, notice: 'Bank account was successfully created.'
     else
       render :new, status: :unprocessable_entity
     end
@@ -36,7 +36,7 @@ class CoopBanksController < ApplicationController
   # PATCH/PUT /coop_banks/1
   def update
     if @coop_bank.update(coop_bank_params)
-      redirect_to @coop_bank, notice: "Coop bank was successfully updated.", status: :see_other
+      redirect_to request.referer, notice: 'Coop bank was successfully updated.', status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -45,17 +45,17 @@ class CoopBanksController < ApplicationController
   # DELETE /coop_banks/1
   def destroy
     @coop_bank.destroy
-    redirect_to coop_banks_url, notice: "Coop bank was successfully destroyed.", status: :see_other
+    redirect_to coop_banks_url, notice: 'Coop bank was successfully destroyed.', status: :see_other
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_coop_bank
-      @coop_bank = CoopBank.find(params[:id])
-    end
+  # Use callbacks to share common setup or constraints between actions.
+  def set_coop_bank
+    @coop_bank = CoopBank.find(params[:id])
+  end
 
-    # Only allow a list of trusted parameters through.
-    def coop_bank_params
-      params.require(:coop_bank).permit(:name, :account_number, :branch, :bank_id, :cooperative_id)
-    end
+  # Only allow a list of trusted parameters through.
+  def coop_bank_params
+    params.require(:coop_bank).permit(:name, :account_number, :branch, :bank_id, :cooperative_id)
+  end
 end
