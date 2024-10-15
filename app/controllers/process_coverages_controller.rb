@@ -44,7 +44,7 @@ class ProcessCoveragesController < ApplicationController
 
     elsif current_user.rank == "head"
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
-      
+
       @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
       @approved_coverages = @overall_coverages.where(status: :approved)
       @denied_coverages = @overall_coverages.where(status: :denied)
@@ -237,7 +237,7 @@ class ProcessCoveragesController < ApplicationController
       end_date = @current_date.end_of_week
     end
 
- 
+
     @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date, params[:encoded_by])
 
     @title = params[:title]
@@ -264,7 +264,7 @@ class ProcessCoveragesController < ApplicationController
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
 
-    
+
     if ids.nil?
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
@@ -277,7 +277,7 @@ class ProcessCoveragesController < ApplicationController
           Batch.where(id: ids).update_all(insurance_status: :approved)
         end
 
-        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!" 
+        redirect_back fallback_location: @pro_cov, notice: "Selected Coverages Approved!"
       elsif params[:deny]
         case @pro_cov.get_batch_class_name
         when "LoanInsurance::Batch"
@@ -495,7 +495,7 @@ class ProcessCoveragesController < ApplicationController
     klass_name = @process_coverage.group_remit.batches.first.class.name
 
     result = @process_coverage.approval(current_user, @total_gross_prem)
-    
+
       respond_to do |format|
         if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp
           format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
@@ -506,7 +506,7 @@ class ProcessCoveragesController < ApplicationController
         end
       end
     @process_coverage.group_remit.set_total_premiums_and_fees
-      
+
   end
 
   def refund_form
@@ -521,7 +521,7 @@ class ProcessCoveragesController < ApplicationController
       amount = params[:process_coverage][:amount].to_f
       payment_type = params[:process_coverage][:payment_type].to_i
       particulars = params[:process_coverage][:particulars]
-      
+
       request = VoucherRequestService.new(@process_coverage, amount, :refund, current_user, payment_type, nil, request_type, particulars)
     else
       request = VoucherRequestService.new(@process_coverage, @process_coverage.group_remit.refund_amount, :refund, current_user)
