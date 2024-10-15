@@ -22,41 +22,53 @@
  
 
 <div id="<%= dom_id cooperative %>">
-  <div class="card mb-3">
-    <div class="card-body">
-      <h4 class="text-primary mb-3">
-        <%= cooperative.name %>
-      </h4>
-      <% if cooperative.get_address == '' %>
-        <small><i class="bi bi-geo-alt text-primary"></i> No address provided </small> <br>
-      <% else %>
-        <small><i class="bi bi-geo-alt text-primary"></i> <%= cooperative.get_address %> </small> <br>
-      <% end %>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h4 class="text-primary mb-3">
+            <%= cooperative.name %>
+          </h4>
+          <% if cooperative.get_address == '' %>
+            <small><i class="bi bi-geo-alt text-primary"></i> No address provided </small> <br>
+          <% else %>
+            <small><i class="bi bi-geo-alt text-primary"></i> <%= cooperative.get_address %> </small> <br>
+          <% end %>
 
-      <% if cooperative.contact_number.present? %>
-        <small><i class="bi bi-telephone text-primary"></i> <%= cooperative.contact_number %></small> <br>
-      <% else %>
-        <small><i class="bi bi-telephone text-primary"></i> No contact number provided</small> <br>
-      <% end %>
+          <% if cooperative.contact_number.present? %>
+            <small><i class="bi bi-telephone text-primary"></i> <%= cooperative.contact_number %></small> <br>
+          <% else %>
+            <small><i class="bi bi-telephone text-primary"></i> No contact number provided</small> <br>
+          <% end %>
 
-      <% if cooperative.email.present? %>
-        <small><i class="bi bi-envelope-at text-primary"></i> <%= cooperative.email %></small> <br>
-      <% else %>
-        <small><i class="bi bi-envelope-at text-primary"></i> No email provided</small> <br>
-      <% end %>
+          <% if cooperative.email.present? %>
+            <small><i class="bi bi-envelope-at text-primary"></i> <%= cooperative.email %></small> <br>
+          <% else %>
+            <small><i class="bi bi-envelope-at text-primary"></i> No email provided</small> <br>
+          <% end %>
 
-      <% if cooperative.contact_person.present? %>
-        <small><%= bootstrap_icon 'person', class: "text-primary" %> <%= cooperative.contact_person.titleize %> - <i><%= cooperative.designation.titleize %></i></small>
-      <% end %>
+          <% if cooperative.contact_person.present? %>
+            <small><%= bootstrap_icon 'person', class: "text-primary" %> <%= cooperative.contact_person.titleize %> - <i><%= cooperative.designation.titleize %></i></small>
+          <% end %>
 
-      <% if cooperative.registration_number.present? %>
-        <div class="mt-3"><small><span class="text-primary">Registration No.:</span> <%= cooperative.registration_number %></small></div>
-      <% else %>
-        <div class="mt-3"><small><span class="text-primary">Registration No.:</span> No registration number provided</small></div>
-      <% end %>
+          <% if cooperative.registration_number.present? %>
+            <div class="mt-3"><small><span class="text-primary">Registration No.:</span> <%= cooperative.registration_number %></small></div>
+          <% else %>
+            <div class="mt-3"><small><span class="text-primary">Registration No.:</span> No registration number provided</small></div>
+          <% end %>
 
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <%= render 'coop_banks/show_coop_banks' %>
+        </div>
+      </div>
     </div>
   </div>
+  
 </div>
 <div class="card mb-3">
   <ul class="nav nav-tabs">

@@ -19,7 +19,7 @@
     </thead>
 
     <tbody>
-      <% @banks.each do |bank| %>
+      <% @banks.order(:name).each do |bank| %>
         <tr>
 
         <th scope="row"><%= bank.id %></th>
