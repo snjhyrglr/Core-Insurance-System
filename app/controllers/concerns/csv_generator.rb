@@ -155,7 +155,8 @@ module CsvGenerator
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
-      if process_coverage.present?
+     
+      if current_user.userable_type == "Employee"
         und_header(csv, process_coverage)
       end
 

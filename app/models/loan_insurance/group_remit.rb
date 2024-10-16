@@ -207,6 +207,8 @@ batch_status: "terminated")
       batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
     when "over_age"
       batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    else
+      batches
     end
   end
 
