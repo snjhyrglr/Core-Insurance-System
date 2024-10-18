@@ -9,23 +9,27 @@
   <% elsif current_user.admin? %>
     <%= render 'admin' %>
   <% elsif current_user.userable_type == "Employee" %>
-    <% case current_user.userable.department_id %>
-      <% when 14 %>
-          <%= render 'actuarial' %>
-      <% when 19 %>
-          <%= render 'claims' unless @claims_user_authority_level.nil? %>
-      <% when 26 %>
-          <%= render 'treasury' %>
-      <% when 15 %>
-          <%= render 'mis' %>
-      <% when 11 %>
-          <%= render 'accounting' %>
-      <% when 13 %>
-        <% if current_user.senior_officer? %>
-          <%= render 'coso' %>
-        <% end %>
-      <% when 28 %>
-        <%= render 'admin_marketing' %>
+    <% if current_user.branch_head? %>
+      <%= render 'branch_head' %>
+    <% else %>
+      <% case current_user.userable.department_id %>
+        <% when 14 %>
+            <%= render 'actuarial' %>
+        <% when 19 %>
+            <%= render 'claims' unless @claims_user_authority_level.nil? %>
+        <% when 26 %>
+            <%= render 'treasury' %>
+        <% when 15 %>
+            <%= render 'mis' %>
+        <% when 11 %>
+            <%= render 'accounting' %>
+        <% when 13 %>
+          <% if current_user.senior_officer? %>
+            <%= render 'coso' %>
+          <% end %>
+        <% when 28 %>
+          <%= render 'admin_marketing' %>
+      <% end %>
     <% end %>
   <% end %>
 </div>

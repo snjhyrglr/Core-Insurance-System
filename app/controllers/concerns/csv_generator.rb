@@ -78,21 +78,25 @@ module CsvGenerator
 
   def und_data(data)
     csv_data = CSV.generate(headers: true) do |csv|
-      csv << ["Code", "Cooperative", "Plan", "Marketing", "Member Count", "Gross Premium", "Coop Service Fee", "Agent Commission", "Net Premium", "Region", "Date", "Processor", "Status"]
+      csv << ["Code", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing", "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium", "Region", "Date", "Processor", "Status"]
 
       data.each do |record|
+
+        agreement = record.group_remit&.agreement
+
         csv << [
           record.id,
+          record.group_remit&.official_receipt,
+          view_context.month_day_year(record.group_remit&.or_date),
           record.group_remit&.cooperative,
-          record.group_remit&.agreement&.plan,
-          record&.agent,
+          agreement&.plan,
+          agreement&.agent,
           record.group_remit&.count_batches,
-          record.group_remit&.gross_premium,
-          record.group_remit&.coop_commission,
-          record.group_remit&.agent_commission,
-          record.group_remit&.read_attribute(:net_premium),
-          record.group_remit&.agreement&.cooperative&.geo_region,
-          record.created_at,
+          record.group_remit&.get_gross_prem,
+          record.group_remit&.get_coop_comm,
+          record.group_remit&.get_net_prem,
+          agreement&.cooperative&.geo_region,
+          view_context.month_day_year(record.created_at),
           record&.processor,
           record.status
         ]

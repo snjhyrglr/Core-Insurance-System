@@ -16,6 +16,8 @@ class ApplicationController < ActionController::Base
 
         if current_user.medical_director?
           redirect_to med_directors_home_path
+        elsif current_user.branch_head?
+          redirect_to branch_head_dashboards_path
         else
           case current_user.userable.department_id
             # when 26 then redirect_to treasury_dashboard_path
