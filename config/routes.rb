@@ -144,6 +144,7 @@ Rails.application.routes.draw do
     get :coso, on: :collection
     get :admin, on: :collection
     get :admin_marketing, on: :collection
+    get :branch_head, on: :collection
   end
 
   resources :analytics do

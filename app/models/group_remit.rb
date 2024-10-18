@@ -279,6 +279,38 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def dependent_coop_comm
+    batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.sum(&:coop_sf_amount) }
+  end
+
+
+  def get_gross_prem
+    case agreement.plan.acronym
+    when "LPPI"
+      total_premium_due("all")
+    else
+      initial_gross_premium
+    end
+  end
+  
+  def get_net_prem
+    case agreement.plan.acronym
+    when "LPPI"
+      total_net_premium("all")
+    else
+      initial_gross_premium - (batches.sum(&:coop_sf_amount) + dependent_coop_comm)
+    end
+  end
+
+  def get_coop_comm
+    case agreement.plan.acronym
+    when "LPPI"
+      total_coop_comm("all")
+    else
+      (batches.sum(&:coop_sf_amount) + dependent_coop_comm)
+    end
+  end
+
   def total_principal_premium
     if self.instance_of?(LoanInsurance::GroupRemit)
       batches.sum(:premium_due)

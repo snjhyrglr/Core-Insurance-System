@@ -65,6 +65,11 @@ class Employee < ApplicationRecord
   #   end
   # end
 
+  def get_team_members
+    ids = teams.first.employee_teams.where.not(head: true).pluck(:employee_id)
+    Employee.where(id: ids)
+  end
+
   def emp_email
     "#{get_fullname} - #{user&.email}"
   end

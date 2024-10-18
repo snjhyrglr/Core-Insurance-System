@@ -65,8 +65,8 @@
                 <% if @agreements.count > 0 %>
                   <% @filtered_agreements.where(active: true).each do |ea| %>
                     <tr>
-                      <td><%= ea.agreement.cooperative %></td>
-                      <td><%= ea.agreement.plan %></td>
+                      <td><%= ea&.agreement&.cooperative %></td>
+                      <td><%= ea&.agreement&.plan %></td>
                     </tr>
                   <% end %>
                 <% else %>

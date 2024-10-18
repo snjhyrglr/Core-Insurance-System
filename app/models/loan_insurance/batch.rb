@@ -466,6 +466,10 @@ class LoanInsurance::Batch < Batch
     return ctr
   end
 
+  def net_premium
+    premium - coop_sf_amount
+  end
+
   private
 
   def skip_validation
@@ -552,4 +556,5 @@ class LoanInsurance::Batch < Batch
       end
     end
   end
+
 end
