@@ -23,7 +23,6 @@ class BatchHealthDecsController < InheritedResources::Base
       redirect_to health_dec_group_remit_batch_path(@group_remit, @batch, batch_type: @batch.class.name), notice: "Health declaration saved!"
     elsif result.is_a?(String)
       flash[:error] = result
-
       respond_to do |format|
         format.html { redirect_to new_group_remit_batch_health_declaration_path(@group_remit, @batch) }
         format.turbo_stream { render turbo_stream: turbo_stream.update("error_notif", partial: "layouts/notification") }
