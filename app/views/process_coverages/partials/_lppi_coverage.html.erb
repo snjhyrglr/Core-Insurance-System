@@ -90,6 +90,7 @@
             <% if @filtered_batches.count > 0 %>
 
               <% @filtered_batches.each do |cov| %>
+                <% batch_presenter = BatchPresenter.new(cov,process_coverage.group_remit.agreement) %>
                 <tr class="<%= check_md_reco(cov) %>">
                   <% birth_date = cov.coop_member.member.birth_date %>
                   <td>
@@ -105,7 +106,8 @@
                   <td>
                     <small>
                       <%= batch_status(cov.status) %> <br>
-                      <%= member_transferred(cov.coop_member.transferred) %>
+                      <%= member_transferred(cov.coop_member.transferred) %> <br>
+                      <%= batch_presenter.require_health_dec? %>
                     </small>
                   </td>
                   <td>
@@ -148,6 +150,9 @@
                           <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
                           <%= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
                           <%= link_to 'For Review',revert_batch_process_coverage_path(batch: cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", title: "Revert", method: :get, class: "dropdown-item"  %>
+                          <% if batch_presenter.require_health_dec? and !cov.health_declaration.present? and !cov.approved? %>
+                            <%= link_to "Health Dec", new_group_remit_batch_health_declaration_path(process_coverage.group_remit, cov, batch_type: cov.class.name), class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
+                          <% end %>
                           <% if cov.for_md? %>
                             <%= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>
                           <% end %>
