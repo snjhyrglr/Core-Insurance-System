@@ -5,6 +5,7 @@ class LoanInsurance::GroupRemit < GroupRemit
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
   # has_many :payments, as: :payable, dependent: :destroy, class_name: "Payment"
 
+
   def terminate_unused_batches(current_user)
     unused_ids = batches.pluck(:unused_loan_id).compact
     unused_batches = LoanInsurance::Batch.where(id: unused_ids).includes(coop_member: :member)
@@ -94,7 +95,7 @@ batch_status: "terminated")
   def total_under_payment
     batches.where(payment_category: :under_payment).sum(:premium)
   end
-  
+
   def total_up_sf
     batches.where(payment_category: :under_payment).sum(:coop_sf_amount)
   end
@@ -216,5 +217,4 @@ batch_status: "terminated")
   def with_deficiency?
     batches.where(payment_category: :under_payment).or(batches.where(payment_category: :over_payment)).or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).present?
   end
-
 end

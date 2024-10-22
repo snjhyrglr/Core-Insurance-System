@@ -2,9 +2,9 @@ class GroupRemit < ApplicationRecord
   include SubstringExtractor
 
   before_destroy :delete_associated_batches
-
   validates_presence_of :name # , :effectivity_date, :expiry_date, :terms
   # validates_uniqueness_of :official_receipt, allow_blank: true
+  before_validation :check_if_unique_name
 
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
@@ -25,10 +25,10 @@ class GroupRemit < ApplicationRecord
   has_many :payments, as: :payable, dependent: :destroy
   has_many :loan_batches, dependent: :destroy, class_name: "LoanInsurance::Batch"
   # has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry", dependent: :destroy
-  
+
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
-  
+
   has_one :process_coverage, dependent: :destroy
   has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   # has_one :group_import_tracker, dependent: :destroy
@@ -523,5 +523,13 @@ class GroupRemit < ApplicationRecord
 
   def batch_remit
     BatchRemit.find(self.batch_remit_id)
+  end
+
+  def check_if_unique_name
+    if self.type == "LoanInsurance::GroupRemit" and LoanInsurance::GroupRemit.exists?(name: name, agreement: agreement)
+      splitted_name = name.split("-")
+      self.name = "#{agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{splitted_name.last.to_i.next.to_s}"
+      save!
+    end
   end
 end

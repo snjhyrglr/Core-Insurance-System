@@ -3,7 +3,8 @@ class LoanInsurance::Rate < ApplicationRecord
 
   belongs_to :agreement
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "loan_insurance_rate_id"
-  has_many :details, class_name: "LoanInsurance::Detail"
+  has_many :details, class_name: "LoanInsurance::Detail", dependent: :destroy
+  has_many :riders, class_name: "LoanInsurance::Rider", dependent: :destroy
 
 
   # def self.get_rate(id)

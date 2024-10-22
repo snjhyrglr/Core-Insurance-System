@@ -14,26 +14,32 @@
             <thead>
                 <tr>
                     <th scope="col">Eligibility</th>
-                    <th scope="col">Rate</th>
-                    <th scope="col">Service Fee</th>
-                    <th scope="col">Agent Comm</th>
+                    <th class="text-center" scope="col">Riders</th>
+                    <th class="text-center" scope="col">Rate</th>
+                    <th class="text-center" scope="col">Coop SF (%)</th>
+                    <th class="text-center" scope="col">Agent Comm (%)</th>
                     <th scope="col">NEL</th>
                     <th scope="col">NML</th>
+                    <th scope="col">Min Amount</th>
                     <th scope="col">Max Amount</th>
-                    <th scope="col">Contestability</th>
+                    <th class="text-center" scope="col">Contestability</th>
                 </tr>
             </thead>
             <tbody>
                 <% @agreement.loan_rates.each do |rate| %>
                 <tr>
                     <td><%= rate.min_age %> to <%= rate.max_age %> years old</td>
-                    <td><%= to_curr(rate.annual_rate) %></td>
-                    <td><%= rate.coop_sf %></td>
-                    <td><%= rate.agent_sf %></td>
+                    <td class="text-center" id="<%= "rider_btn_#{rate.id}" %>">
+                        <%= link_to rate.riders.present? ? 'Show' : 'None' , loan_insurance_rate_riders_path(rate), class: small_btn("outline-#{rate.riders.present? ? 'success' : 'danger'}"), data: {turbo_frame: 'remote_modal'} %>
+                    </td>
+                    <td class="text-center"><%= to_curr(rate.annual_rate) %></td>
+                    <td class="text-center"><%= rate.coop_sf %></td>
+                    <td class="text-center"><%= rate.agent_sf %></td>
                     <td><%= to_curr(rate.nel) %></td>
                     <td><%= to_curr(rate.nml) %></td>
+                    <td><%= to_curr(rate.min_amount) %></td>
                     <td><%= to_curr(rate.max_amount) %></td>
-                    <td><%= rate.contestability %></td>
+                    <td class="text-center"><%= rate.contestability %></td>
                     <% if can? :manage, @agreement %>
                         <% unless rate.batches.present? %>
                             <td>

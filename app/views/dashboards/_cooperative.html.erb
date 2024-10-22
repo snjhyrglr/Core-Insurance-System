@@ -5,8 +5,13 @@
             <div class="card-body">
                 <dl class="row">
                 <dt class="col-sm-4">Cooperative:</dt>
+
                 <%# coop_mem = @process_claim.claimable %>
                 <dd class="col-sm-8"><%= content_tag :h6, @cooperative %></dd>
+                <dt class="col-sm-4">Branch:</dt>
+                
+                <%# coop_mem = @process_claim.claimable %>
+                <dd class="col-sm-8"><%= content_tag :h6, current_user.userable.coop_branch %></dd>
                 <dt class="col-sm-4">Address:</dt>
                 <dd class="col-sm-8"><%= content_tag :span, @cooperative.get_address == '' ? 'No address' : @cooperative.get_address %></dd>
                 <dt class="col-sm-4">Contact:</dt>
@@ -20,7 +25,7 @@
         <div class="card text-dark bg-warning mb-3 h-100">
             <div class="card-body">    
                 <h5 class="card-title">Members</h5>
-                <h2 class="text-center mt-3"><%= link_to @cooperative.coop_members.count, coop_members_path, class: "text-dark" %></h2>
+                <h2 class="text-center mt-3"><%= link_to @coop_members.count, coop_members_path, class: "text-dark" %></h2>
              
             </div>
             <div class="card-footer">
