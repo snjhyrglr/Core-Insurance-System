@@ -3,6 +3,7 @@ class DashboardsController < ApplicationController
 
     def admin
       @users = User.all
+      @emp_users = User.where(userable_type: "Employee")
       @schedules = DemoSchedule.all
       @agreement_request = AgreementRequest.all
       start_date = params[:start_date]

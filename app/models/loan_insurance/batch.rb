@@ -210,7 +210,7 @@ class LoanInsurance::Batch < Batch
 
   def adjustment(type, current_user, adjusted)
     case type
-    when "prem"
+    when "accept"
       self.adjusted_prem = adjusted.adjusted_premium
       if unused_loan_id
         previous_batch = LoanInsurance::Batch.find(unused_loan_id)
@@ -232,7 +232,7 @@ class LoanInsurance::Batch < Batch
       end
 
       batch_remarks.build(remark: "Adjusted premium accepted. : #{self.adjusted_prem}", status: :prem_adjust, user: current_user.userable)
-    when "cov"
+    when "asis"
       self.adjusted_cov = adjusted.adjusted_coverage
       batch_remarks.build(remark: "Adjusted coverage accepted. : #{self.adjusted_cov}", status: :cov_adjust, user: current_user.userable)
     end

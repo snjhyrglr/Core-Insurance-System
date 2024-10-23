@@ -435,15 +435,16 @@ class ProcessCoveragesController < ApplicationController
   def update_batch_prem
     # raise 'errors'
     @group_remit = @process_coverage.group_remit
+    batch_id = params.dig(:process_coverage, :batch) || params[:batch]
+    rate = params.dig(:process_coverage, :premium) || params[:premium]
 
     case @process_coverage.get_batch_class_name
     when "LoanInsurance::Batch"
-      @batch = LoanInsurance::Batch.find_by(id: params[:process_coverage][:batch])
-      rate = params[:process_coverage][:premium].to_d
-      @batch.add_adjustment(rate)
+      @batch = LoanInsurance::Batch.find_by(id: batch_id)
+      @batch.add_adjustment(rate.to_d)
     else
-      @batch = Batch.find_by(id: params[:process_coverage][:batch])
-      @premium = params[:process_coverage][:premium].to_d
+      @batch = Batch.find_by(id: batch_id)
+      @premium = rate.to_d
       @batch.set_premium_and_sf_for_reconsider(@group_remit, @premium)
     end
 
