@@ -12,7 +12,9 @@ class UserController < ApplicationController
 		end 
 
 		def emp_users
-			@users = User.where(userable_type: "Employee", rank: nil)
+			@q = User.where(userable_type: "Employee", rank: nil).ransack(params[:q])
+			# @users = User.where(userable_type: "Employee", rank: nil)
+			@users = @q.result(distinct: true).includes(userable: :department)
 
 			@pagy_users, @filtered_users = pagy(@users, items: 10, link_extra: 'data-turbo-frame="p_users"')
 		end

@@ -94,7 +94,7 @@ class Employee < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["user"]
+    ["user", "department"]
   end
 
   def self.create_emp(params)
