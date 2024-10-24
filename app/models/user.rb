@@ -32,6 +32,8 @@ class User < ApplicationRecord
   attribute :admin, :boolean, default: false
   attribute :approved, :boolean, default: false
 
+  RANKS = [["Analyst", 1], ["Head", 2], ["Senior Officer", 3], ["Medical Director", 4], ["Branch Head", 5]]
+
   def unread_messages
     case userable_type
     when "Employee"

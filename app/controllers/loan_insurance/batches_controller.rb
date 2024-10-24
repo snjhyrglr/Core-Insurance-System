@@ -154,8 +154,8 @@ class LoanInsurance::BatchesController < ApplicationController
 
     respond_to do |format|
       if @batch.save
-        msg = params[:type] == "prem" ? "Premium adjustment accepted" : "Coverage adjustment accepted"
-        format.html { redirect_to @batch.group_remit, notice: msg }
+        # msg = params[:type] == "prem" ? "Premium adjustment accepted" : "Coverage adjustment accepted"
+        format.html { redirect_to @batch.group_remit, notice: "Coverage adjusted." }
       else
         format.html { redirect_to @batch.group_remit, alert: "Coverage not adjusted." }
       end

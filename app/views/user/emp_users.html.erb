@@ -1,0 +1,31 @@
+<div class="container">
+  <%= turbo_frame_tag "p_users" do %>
+    <table class="table">
+      <thead>
+        <th>Fullname</th>
+        <th>Department & Branch</th>
+        <th>Action</th>
+      </thead>
+      <tbody>
+        <% @filtered_users.each do |user| %>
+          <tr>
+            <td>
+              <%= content_tag :span, user.userable, class: "lead fw-bold" %> <br>
+              <%= content_tag :small, user  .userable.designation %>
+            </td>
+            <td>
+              <%= content_tag :span, user.userable.department, class: "lead" %> <br>
+              <%= content_tag :small, "(#{user.userable.branch.name})" %>
+            </td>
+            <% unless user.rank.present? %>
+              <td><%= link_to "Set Role", set_role_user_path(user), data: { turbo_frame: "modal-xl" }, class: "btn btn-sm btn-success" %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <div class="mb-2">
+      <%= render PaginationComponent.new(results: @pagy_users) %>
+    </div>
+  <% end %>
+</div>
