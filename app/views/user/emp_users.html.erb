@@ -1,5 +1,18 @@
 <div class="container">
   <%= turbo_frame_tag "p_users" do %>
+    <%= search_form_for @q, url: emp_users_user_index_path, method: :get do |f| %>
+      <div class="col-5">
+        <div class="input-group mb-3 mt-2">
+          <%= f.text_field :userable_of_Employee_type_last_name_or_userable_of_Employee_type_first_name_or_userable_of_Employee_type_department_name_cont, class: 'form-control', placeholder: 'Search full name' %>
+          <%= button_tag(type: 'submit', class: "btn btn-outline-success", style: "width: 40px") do %>
+            <i class='bi bi-search'></i>
+          <% end %>
+          <%= link_to emp_users_user_index_path, class: "btn btn-outline-secondary" do %>
+            <%= bootstrap_icon "arrow-counterclockwise" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
     <table class="table">
       <thead>
         <th>Fullname</th>
