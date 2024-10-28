@@ -299,4 +299,17 @@ module ApplicationHelper
     end
   end
 
+
+  def user_rank(rank)
+    case rank
+      when "branch_head" then content_tag(:span, "BRANCH HEAD", class: "fw-bold")
+      when "rank_and_file" then content_tag(:span, "RANK & FILE", class: "fw-bold")
+      when "analyst" then content_tag(:span, "ANALYST", class: "fw-bold")
+      when "head" then content_tag(:span, "HEAD", class: "fw-bold")
+      when "senior_officer" then content_tag(:span, "SENIOR OFFICER", class: "fw-bold")
+      when "medical_director" then content_tag(:span, "MEDICAL DIRECTOR", class: "fw-bold")
+    end
+    
+  end
+  
 end

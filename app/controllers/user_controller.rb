@@ -19,6 +19,10 @@ class UserController < ApplicationController
 			@pagy_users, @filtered_users = pagy(@users, items: 10, link_extra: 'data-turbo-frame="p_users"')
 		end
 
+		def show
+			@teams = @user.userable.teams
+		end
+
 		def set_role
 		end
 

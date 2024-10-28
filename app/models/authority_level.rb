@@ -8,6 +8,7 @@ class AuthorityLevel < ApplicationRecord
   def to_s 
     name
   end
+  
   enum entry_type: {
     claim: 0,
     underwriting: 1,

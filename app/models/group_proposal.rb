@@ -109,11 +109,10 @@ class GroupProposal < ApplicationRecord
         )
         prem = self.plan_unit.total_prem
         u_benefits = case principal[0]
-        when "Regular" then plan_unit.unit_benefits
-        when "Overage" then plan_unit.unit_benefits.where()
-
+          when "Regular" then plan_unit.unit_benefits
+          when "Overage" then plan_unit.unit_benefits.where(benefit_id: [1])
         end
-        self.plan_unit.unit_benefits.each do |ub|
+        u_benefits.each do |ub|
           pb = agreement_benefits.product_benefits.build(
             coverage_amount: ub.coverage_amount,
             benefit: ub.benefit,

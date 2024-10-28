@@ -1,8 +1,18 @@
 class ApplicationController < ActionController::Base
+  # binding.pry
   include Pagy::Backend
 
   add_flash_types :warning
   before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!, :set_agreement_team
+
+  # authorize_resource unless: :devise_controller?
+
+  # rescue_from CanCan::AccessDenied do |exception|
+  #   respond_to do |format|
+  #     format.json { head :forbidden }
+  #     format.html { redirect_back(fallback_location: current_user, alert: "Sorry, you are not authorized to access that action or page.") }
+  #   end
+  # end  
 
   def root
     if current_user.admin?

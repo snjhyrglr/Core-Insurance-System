@@ -113,7 +113,15 @@ class User < ApplicationRecord
   end
 
   def get_und_authority_level
-    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true).authority_level.maxAmount
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true)&.authority_level&.maxAmount
+  end
+
+  def get_claims_authority_level
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :claims }, active: true)&.authority_level&.maxAmount
+  end
+
+  def name_email_placeholder
+    "#{userable} - #{email}"
   end
 
   private
