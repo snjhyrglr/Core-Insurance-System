@@ -156,6 +156,7 @@ Rails.application.routes.draw do
     get :admin_dashboard, on: :collection
     get :set_role, on: :member
     get :emp_users, on: :collection
+    get :show, on: :member
   end
 
   resources :agreement_benefits do

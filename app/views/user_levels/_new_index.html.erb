@@ -6,6 +6,7 @@
             <thead>
                 <tr>
                     <th scope="col">Name</th>
+                    <th scope="col">Email</th>
                     <th scope="col">Authority Level</th>
                     <th scope="col"></th>
                 </tr>
@@ -15,6 +16,7 @@
                     <tr>
                         <td><%= user_level&.user&.get_fullname %> 
                         <small class="text-muted"><%= user_level.user&.userable&.designation %></small>
+                        <td><%= user_level.user.email %></td>
                         </td>
                         <td><%= user_level.authority_level %></td>
                         <td>

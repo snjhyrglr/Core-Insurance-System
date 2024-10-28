@@ -1,0 +1,48 @@
+<%= turbo_frame_tag "modal-xl" do %>
+  <div class="modal-header">
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    <%= content_tag :h3, @user.userable %>
+    <%= content_tag :small, @user.userable.designation %>
+
+    <table class="table">
+      <thead>
+        <th></th>
+        <th></th>
+        <th></th>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Role</td>
+          <td>:</td>
+          <td><%= user_rank(@user.rank) %></td>
+        </tr>
+        <tr>
+          <td>Underwriting Authority Level</td>
+          <td>:</td>
+          <td><b><%= to_currency(@user&.get_und_authority_level) %></b></td>
+        </tr>
+        <tr>
+          <td>Claims Authority Level</td>
+          <td>:</td>
+          <td><b><%= to_currency(@user&.get_claims_authority_level) %></b></td>
+        </tr>
+        <tr>
+          <td>Email</td>
+          <td>:</td>
+          <td><b><%= @user.email %></b></td>
+        </tr>
+        <tr>
+          <td>Team(s)</td>
+          <td>:</td>
+          <td>
+            <% @teams.each do |team| %>
+              <%= team %> <br>
+            <% end %>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+<% end %>

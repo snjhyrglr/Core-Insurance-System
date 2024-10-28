@@ -24,14 +24,14 @@
           <tr>
             <td>
               <%= content_tag :span, user.userable, class: "lead fw-bold" %> <br>
-              <%= content_tag :small, user  .userable.designation %>
+              <%= content_tag :small, user.userable.designation %>
             </td>
             <td>
               <%= content_tag :span, user.userable.department, class: "lead" %> <br>
               <%= content_tag :small, "(#{user.userable.branch.name})" %>
             </td>
             <% unless user.rank.present? %>
-              <td><%= link_to "Set Role", set_role_user_path(user), data: { turbo_frame: "modal-xl" }, class: "btn btn-sm btn-success" %></td>
+              <td><%= link_to "Set Role", set_role_user_path(user), onclick: "return confirm('do you want to set role for #{user.userable}?')", data: { turbo_frame: "modal-xl" }, class: "btn btn-sm btn-success" %></td>
             <% end %>
           </tr>
         <% end %>
@@ -42,3 +42,4 @@
     </div>
   <% end %>
 </div>
+<%= console %>
