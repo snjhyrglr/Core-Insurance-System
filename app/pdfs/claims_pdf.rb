@@ -330,8 +330,8 @@ class ClaimsPdf < Prawn::Document
     bounding_box([0, y_position], width: 100, height: 10) do
       text title, size: 9
     end
-    bounding_box([100, y_position], width: 180) do
-      text value, size: 9
+    bounding_box([100, y_position], width: 350) do
+      text value, size: 8
     end
   end
 

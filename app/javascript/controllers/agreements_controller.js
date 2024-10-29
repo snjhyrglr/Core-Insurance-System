@@ -10,6 +10,8 @@ export default class extends Controller {
     let agreement_id  = event.target.selectedOptions[0].value
     let target = this.agreementSelectTarget.id
 
+    this.agreementSelectTarget.hidden = false
+
     get(`/agreements/${agreement_id}/selected?target=${target}`, {
         responseKind: "turbo-stream" 
     })
