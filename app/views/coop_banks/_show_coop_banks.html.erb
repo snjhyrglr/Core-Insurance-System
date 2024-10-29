@@ -15,6 +15,8 @@
                 <td> 
                     <%= link_to 'Add', new_claims_claim_distribution_path(v: @process_claim, cb: cb), class: 'btn btn-outline-primary btn-sm', data: { turbo_frame: "remote_modal" } unless @process_claim.nil? %>
                     <%= link_to 'Edit', edit_coop_bank_path(cb), class: 'btn btn-outline-warning btn-sm', data: { turbo_frame: "remote_modal"} %>
+                    <%= link_to '<i class="bi bi-trash3"></i>'.html_safe, cb, method: :delete, data: { turbo_method: :delete, turbo_confirm: 'Do you want to delete?' }, class: 'btn btn-danger btn-sm' if current_user.admin? %>
+
                 </td>
             </tr>
         <% end %>

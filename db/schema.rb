@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
+ActiveRecord::Schema[7.0].define(version: 2024_10_29_031750) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -233,9 +233,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
     t.boolean "with_dependent", default: false
     t.integer "batches_count"
     t.integer "principal_id"
+    t.bigint "relationship_id"
     t.index ["agreement_id"], name: "index_agreement_benefits_on_agreement_id"
     t.index ["option_id"], name: "index_agreement_benefits_on_option_id"
     t.index ["plan_id"], name: "index_agreement_benefits_on_plan_id"
+    t.index ["relationship_id"], name: "index_agreement_benefits_on_relationship_id"
   end
 
   create_table "agreement_proposals", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1317,6 +1319,30 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
     t.index ["geo_region_id"], name: "index_members_on_geo_region_id"
   end
 
+  create_table "noticed_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "type"
+    t.string "record_type"
+    t.bigint "record_id"
+    t.json "params"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "notifications_count"
+    t.index ["record_type", "record_id"], name: "index_noticed_events_on_record"
+  end
+
+  create_table "noticed_notifications", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "type"
+    t.bigint "event_id", null: false
+    t.string "recipient_type", null: false
+    t.bigint "recipient_id", null: false
+    t.datetime "read_at", precision: nil
+    t.datetime "seen_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_noticed_notifications_on_event_id"
+    t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
+  end
+
   create_table "notifications", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.text "message"
     t.string "notifiable_type", null: false
@@ -1429,7 +1455,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
     t.integer "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "und_route"
     t.bigint "processor_id"
     t.bigint "approver_id"
     t.boolean "reprocess"
@@ -1438,12 +1463,13 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
     t.bigint "who_processed_id"
     t.bigint "who_approved_id"
     t.bigint "team_id"
+    t.date "reprocess_date"
+    t.integer "reprocess_status"
     t.index ["agent_id"], name: "index_process_coverages_on_agent_id"
     t.index ["approver_id"], name: "index_process_coverages_on_approver_id"
     t.index ["group_remit_id"], name: "index_process_coverages_on_group_remit_id"
     t.index ["processor_id"], name: "index_process_coverages_on_processor_id"
     t.index ["team_id"], name: "index_process_coverages_on_team_id"
-    t.index ["und_route"], name: "index_process_coverages_on_und_route"
     t.index ["who_approved_id"], name: "index_process_coverages_on_who_approved_id"
     t.index ["who_processed_id"], name: "index_process_coverages_on_who_processed_id"
   end
@@ -1484,6 +1510,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_09_26_025511) do
     t.integer "residency_ceiling"
     t.string "benefit_type"
     t.boolean "main"
+    t.integer "max_confinement", default: 10
+    t.integer "begin_confinement", default: 0
     t.index ["agreement_benefit_id"], name: "index_product_benefits_on_agreement_benefit_id"
     t.index ["benefit_id"], name: "index_product_benefits_on_benefit_id"
   end
