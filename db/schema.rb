@@ -233,9 +233,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_11_060554) do
     t.boolean "with_dependent", default: false
     t.integer "batches_count"
     t.integer "principal_id"
+    t.bigint "relationship_id"
     t.index ["agreement_id"], name: "index_agreement_benefits_on_agreement_id"
     t.index ["option_id"], name: "index_agreement_benefits_on_option_id"
     t.index ["plan_id"], name: "index_agreement_benefits_on_plan_id"
+    t.index ["relationship_id"], name: "index_agreement_benefits_on_relationship_id"
   end
 
   create_table "agreement_proposals", charset: "utf8mb4", force: :cascade do |t|
@@ -1318,6 +1320,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_11_060554) do
     t.index ["geo_region_id"], name: "index_members_on_geo_region_id"
   end
 
+
   create_table "noticed_events", charset: "utf8mb4", force: :cascade do |t|
     t.string "type"
     t.string "record_type"
@@ -1327,7 +1330,6 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_11_060554) do
     t.datetime "updated_at", null: false
     t.integer "notifications_count"
     t.index ["record_type", "record_id"], name: "index_noticed_events_on_record"
-    t.check_constraint "json_valid(`params`)", name: "params"
   end
 
   create_table "noticed_notifications", charset: "utf8mb4", force: :cascade do |t|
@@ -1342,6 +1344,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_11_060554) do
     t.index ["event_id"], name: "index_noticed_notifications_on_event_id"
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
   end
+
 
   create_table "notifications", charset: "utf8mb4", force: :cascade do |t|
     t.text "message"
@@ -1510,6 +1513,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_11_060554) do
     t.integer "residency_ceiling"
     t.string "benefit_type"
     t.boolean "main"
+    t.integer "max_confinement", default: 10
+    t.integer "begin_confinement", default: 0
     t.index ["agreement_benefit_id"], name: "index_product_benefits_on_agreement_benefit_id"
     t.index ["benefit_id"], name: "index_product_benefits_on_benefit_id"
   end

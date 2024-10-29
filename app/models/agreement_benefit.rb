@@ -16,6 +16,7 @@ class AgreementBenefit < ApplicationRecord
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
   belongs_to :proposal, optional: true
+  belongs_to :relationship, optional: :true
 
   accepts_nested_attributes_for :product_benefits, reject_if: :all_blank, allow_destroy: true
 
@@ -45,5 +46,9 @@ class AgreementBenefit < ApplicationRecord
 
   def get_hib_confinement_days
     product_benefits.find_by(hib: true)
+  end
+
+  def verify_hib_content
+    self.product_benfits.join(benefit)
   end
 end
