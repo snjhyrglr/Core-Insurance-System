@@ -1,12 +1,12 @@
 class AgreementBenefit < ApplicationRecord
   # before_save :upcase_name
-  
+
   validates_presence_of :name, :min_age, :max_age, :exit_age, :insured_type # :with_dependent
 
-  scope :with_name_like, -> (name) { where("name LIKE ?", "%#{name}%") }
+  scope :with_name_like, -> (name) { where('name LIKE ?', "%#{name}%") }
 
-  has_many :dependents, class_name: "AgreementBenefit", foreign_key: "principal_id"
-  belongs_to :principal, class_name: "AgreementBenefit", optional: true
+  has_many :dependents, class_name: 'AgreementBenefit', foreign_key: 'principal_id'
+  belongs_to :principal, class_name: 'AgreementBenefit', optional: true
   has_many :batches
   has_many :batch_dependents
   has_many :product_benefits, dependent: :destroy
@@ -41,5 +41,9 @@ class AgreementBenefit < ApplicationRecord
 
   def get_product_benefits
     self.product_benefits
+  end
+
+  def get_hib_confinement_days
+    product_benefits.find_by(hib: true)
   end
 end
