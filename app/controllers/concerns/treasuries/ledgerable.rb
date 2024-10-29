@@ -20,8 +20,9 @@ module Treasuries::Ledgerable
 
     def compute_balance
       # sum of all debits and credits before the first ledger entry
-      initial_debit = @ledgers.debits.where("id < ?", @view_ledger.first&.id).sum(:amount)
-      initial_credit = @ledgers.credits.where("id < ?", @view_ledger.first&.id).sum(:amount)
+      begin_balance = @account.class == Treasury::Account ? @account.beginning_balances.find_by(year: Date.today.year) : nil
+      initial_debit = @ledgers.debits.where("id < ?", @view_ledger.first&.id).sum(:amount) + (begin_balance&.debit || 0)
+      initial_credit = @ledgers.credits.where("id < ?", @view_ledger.first&.id).sum(:amount) + (begin_balance&.credit || 0)
 
       # @prev_day_balance = @treasury_account.general_ledgers.where(transaction_date: DateTime.new(Date.today.year, 1, 1)..params[:date_from]&.to_date&.prev_day).sum(:amount)
       @initial_balance = initial_debit - initial_credit

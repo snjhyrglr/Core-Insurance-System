@@ -58,10 +58,18 @@ class Ability
     if user.is_coop_user?
       can :manage, Cooperative
       can :manage, Member
+      can :manage, GroupRemit
+      can :read, Claims::ClaimRemark
+      can :read, Claims::ProcessClaim
     end
 
     if user.is_und?
-      can :read, Agreement
+      can :manage, ProcessCoverage
+      can [:read, :show_details], Agreement
+      cannot :manage, User
+      can :manage, ProcessRemark
+      can :lppi_summary, GroupRemit
+      can :manage, Transmittal
     end
 
     # if user.is_actuarial? 

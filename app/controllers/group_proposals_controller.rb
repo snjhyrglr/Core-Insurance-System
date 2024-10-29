@@ -77,7 +77,6 @@ class GroupProposalsController < ApplicationController
       else
 
         @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'))
-  
         if @group_proposal.save
           UnitAvail.create!(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan, plan_unit: @group_proposal.plan_unit)
 

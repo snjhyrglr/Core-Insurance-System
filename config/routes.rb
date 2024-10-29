@@ -144,6 +144,7 @@ Rails.application.routes.draw do
     get :coso, on: :collection
     get :admin, on: :collection
     get :admin_marketing, on: :collection
+    get :branch_head, on: :collection
   end
 
   resources :analytics do
@@ -153,6 +154,9 @@ Rails.application.routes.draw do
   resources :user do
     get :approved, on: :member
     get :admin_dashboard, on: :collection
+    get :set_role, on: :member
+    get :emp_users, on: :collection
+    get :show, on: :member
   end
 
   resources :agreement_benefits do
@@ -308,9 +312,12 @@ Rails.application.routes.draw do
       get :edit_birthdate, on: :member
       patch :update_birthdate, on: :member
       get :cancel_md, on: :member
+      post :reconsider, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking
+        get :filtered_batches
+        post :add_remarks
       end
 
       member do
@@ -328,6 +335,8 @@ Rails.application.routes.draw do
       get :edit_or, on: :member
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
+      post :revert_selected, on: :member
+      post :deny_selected, on: :member
     end
 
     resources :history, only: [:index]
@@ -467,7 +476,7 @@ Rails.application.routes.draw do
     get :approve_dependent, on: :member
     get :deny_batch, on: :member
     get :pending_batch, on: :member
-    get :reconsider_batch, on: :member
+    get :revert_batch, on: :member
     get :adjust_lppi_cov, on: :member
     post :update_batch_cov, on: :member
     get :set_premium_batch, on: :member
@@ -489,10 +498,10 @@ Rails.application.routes.draw do
     get :search, on: :collection
   end
 
-  get 'product_csv', to: 'process_coverages#product_csv'
-  get 'ri_csv', to: 'reinsurances#ri_csv'
-  get 'download', to: 'process_coverages#download'
-  get 'process_coverages/pdf/:id', to: 'process_coverages#pdf', as: 'pc_pdf'
+  get "product_csv", to: "process_coverages#product_csv"
+  get "ri_csv", to: "reinsurances#ri_csv"
+  get "download", to: "process_coverages#download"
+
 
   # * MIS module routes
   namespace :mis do

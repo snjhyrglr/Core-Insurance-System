@@ -13,7 +13,6 @@ class User < ApplicationRecord
   has_many :transmittals
   has_many :remarks, dependent: :destroy
   has_one :progress_tracker, as: :trackable, dependent: :destroy
-
   has_many :claim_remarks
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark
@@ -26,17 +25,26 @@ class User < ApplicationRecord
     analyst: 1,
     head: 2,
     senior_officer: 3,
-    medical_director: 4
+    medical_director: 4,
+    branch_head: 5
   }
 
   attribute :admin, :boolean, default: false
   attribute :approved, :boolean, default: false
 
+  RANKS = [["Analyst", 1], ["Head", 2], ["Senior Officer", 3], ["Medical Director", 4], ["Branch Head", 5]]
+
   def unread_messages
-    Claims::ClaimRemark.left_outer_joins(:read_messages)
+    case userable_type
+    when "Employee"
+      Claims::ClaimRemark.left_outer_joins(:read_messages)
            .where(coop: 1, read_messages: { id: nil })
           #  .or(Claims::ClaimRemark.left_outer_joins(:read_messages)
           #             .where.not(read_messages: { user_id: id }))
+    when "CoopUser"
+      Claims::ClaimRemark.left_outer_joins(:read_messages)
+           .where(coop: 1, read_messages: { id: self.id })
+    end
   end
 
   def self.ransackable_attributes(auth_object = nil)
@@ -105,7 +113,15 @@ class User < ApplicationRecord
   end
 
   def get_und_authority_level
-    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true).authority_level.maxAmount
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true)&.authority_level&.maxAmount
+  end
+
+  def get_claims_authority_level
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :claims }, active: true)&.authority_level&.maxAmount
+  end
+
+  def name_email_placeholder
+    "#{userable} - #{email}"
   end
 
   private

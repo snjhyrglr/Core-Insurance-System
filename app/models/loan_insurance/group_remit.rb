@@ -149,9 +149,9 @@ batch_status: "terminated")
     when "pending"
       batches.where(insurance_status: :pending).sum(:loan_amount)
     when "over"
-      batches.where(payment_category: :pending).sum(:loan_amount)
+      batches.where(payment_category: :over_payment).sum(:loan_amount)
     when "under"
-      batches.where(payment_category: :under).sum(:loan_amount)
+      batches.where(payment_category: :under_payment).sum(:loan_amount)
     end
   end
 
@@ -166,26 +166,60 @@ batch_status: "terminated")
     when "pending"
       batches.where(insurance_status: :pending).sum(:premium)
     when "over"
-      batches.where(payment_category: :pending).sum(:premium)
+      batches.where(payment_category: :over_payment).sum(:premium)
     when "under"
-      batches.where(payment_category: :under).sum(:premium)
+      batches.where(payment_category: :under_payment).sum(:premium)
     end
   end
 
   def total_premium_due(type)
     case type
     when "all"
-      batches.sum(:system_premium)
+      batches.sum(:premium_due)
     when "approved"
-      batches.where(insurance_status: :approved).sum(:system_premium)
+      batches.where(insurance_status: :approved).sum(:premium_due)
     when "denied"
-      batches.where(insurance_status: :denied).sum(:system_premium)
+      batches.where(insurance_status: :denied).sum(:premium_due)
     when "pending"
-      batches.where(insurance_status: :pending).sum(:system_premium)
+      batches.where(insurance_status: :pending).sum(:premium_due)
     when "over"
-      batches.where(payment_category: :pending).sum(:system_premium)
+      batches.where(payment_category: :pending).sum(:premium_due)
     when "under"
-      batches.where(payment_category: :under).sum(:system_premium)
+      batches.where(payment_category: :under).sum(:premium_due)
+    end
+  end
+
+  def total_coop_comm(type)
+    case type
+    when "all"
+      batches.sum(:coop_sf_amount)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:coop_sf_amount)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:coop_sf_amount)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:coop_sf_amount)
+    when "over"
+      batches.where(payment_category: :pending).sum(:coop_sf_amount)
+    when "under"
+      batches.where(payment_category: :under).sum(:coop_sf_amount)
+    end
+  end
+
+  def total_net_premium(type)
+    case type
+    when "all"
+      batches.map(&:net_premium).sum
+    when "approved"
+      batches.where(insurance_status: :approved).map(&:net_premium).sum
+    when "denied"
+      batches.where(insurance_status: :denied).map(&:net_premium).sum
+    when "pending"
+      batches.where(insurance_status: :pending).map(&:net_premium).sum
+    when "over"
+      batches.where(payment_category: :pending).map(&:net_premium).sum
+    when "under"
+      batches.where(payment_category: :under).map(&:net_premium).sum
     end
   end
 
@@ -193,6 +227,28 @@ batch_status: "terminated")
     batches.joins(:coop_member).select do |batch|
       batch.coop_member.check_5m_coverages
     end.map(&:id)
+  end
+
+  def get_filtered_batches(type=nil)
+    case type
+    when "under"
+      batches.where(payment_category: :under_payment)
+    when "over"
+      batches.where(payment_category: :over_payment)
+    when "no_bday"
+      batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "under_age"
+      batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "over_age"
+      batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    else
+      batches
+    end
+  end
+
+
+  def with_deficiency?
+    batches.where(payment_category: :under_payment).or(batches.where(payment_category: :over_payment)).or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).present?
   end
 
 end

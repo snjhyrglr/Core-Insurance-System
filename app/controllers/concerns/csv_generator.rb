@@ -21,8 +21,12 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
-  def lppi_summary_csv(data, filename, unusable = false)
-    csv_data = lppi_report(data, unusable)
+  def lppi_summary_csv(data, filename, unusable = false, process_coverage=nil)
+    if process_coverage.present?
+      csv_data = lppi_report(data, unusable, process_coverage)
+    else
+      csv_data = lppi_report(data, unusable)
+    end
 
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
@@ -33,8 +37,8 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
-  def under_payment_csv(data, filename)
-    csv_data = under_payment_report(data)
+  def deficiency_csv(data, filename, type)
+    csv_data = deficiency_report(data, type)
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
@@ -74,21 +78,25 @@ module CsvGenerator
 
   def und_data(data)
     csv_data = CSV.generate(headers: true) do |csv|
-      csv << ["Code", "Cooperative", "Plan", "Marketing", "Member Count", "Gross Premium", "Coop Service Fee", "Agent Commission", "Net Premium", "Region", "Date", "Processor", "Status"]
+      csv << ["Code", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing", "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium", "Region", "Date", "Processor", "Status"]
 
       data.each do |record|
+
+        agreement = record.group_remit&.agreement
+
         csv << [
           record.id,
+          record.group_remit&.official_receipt,
+          view_context.month_day_year(record.group_remit&.or_date),
           record.group_remit&.cooperative,
-          record.group_remit&.agreement&.plan,
-          record&.agent,
+          agreement&.plan,
+          agreement&.agent,
           record.group_remit&.count_batches,
-          record.group_remit&.gross_premium,
-          record.group_remit&.coop_commission,
-          record.group_remit&.agent_commission,
-          record.group_remit&.read_attribute(:net_premium),
-          record.group_remit&.agreement&.cooperative&.geo_region,
-          record.created_at,
+          record.group_remit&.get_gross_prem,
+          record.group_remit&.get_coop_comm,
+          record.group_remit&.get_net_prem,
+          agreement&.cooperative&.geo_region,
+          view_context.month_day_year(record.created_at),
           record&.processor,
           record.status
         ]
@@ -147,10 +155,15 @@ module CsvGenerator
     csv_data
   end
 
-  def lppi_report(data, unusable = false)
+  def lppi_report(data, unusable = false, process_coverage=nil)
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
+     
+      if current_user.userable_type == "Employee"
+        und_header(csv, process_coverage)
+      end
+
       header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
@@ -238,37 +251,74 @@ module CsvGenerator
     csv_data
   end
 
-  def under_payment_report(data)
+  def deficiency_report(data, type)
     csv_data = CSV.generate(headers: true) do |csv|
-      header_row = ["No.", "Last Name", "First Name", "Middle Name", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid", "Correct Premium", "Underpayment"]
+      if type == "no_bday"
+        header_row = ["No.", "Last Name", "First Name", "Middle Name", "Birthday", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid"]
+      else
+        header_row = ["No.", "Last Name", "First Name", "Middle Name", "Birthday", "Age", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Premium Paid", "Correct Premium", "Underpayment"]
+      end
       csv << header_row
 
       data.each_with_index do |record, index|
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+        bday = view_context.month_day_year(record.birthdate)
 
         premium_paid = record.premium
         correct_premium = record.system_premium
         under_payment = correct_premium - premium_paid
 
-        csv << [
-          index + 1,
-          last_name,
-          first_name,
-          middle_name,
-          view_context.to_currency(record.loan_amount),
-          record&.loan&.name,
-          view_context.month_day_year(record.effectivity_date),
-          view_context.month_day_year(record.expiry_date),
-          record.terms,
-          premium_paid,
-          correct_premium,
-          under_payment
-        ]
+        if type == "no_bday"
+          csv << [
+            index + 1,
+            last_name,
+            first_name,
+            middle_name,
+            bday,
+            record.loan_amount,
+            record&.loan&.name,
+            view_context.month_day_year(record.effectivity_date),
+            view_context.month_day_year(record.expiry_date),
+            record.terms,
+            premium_paid
+          ]
+        else
+          csv << [
+            index + 1,
+            last_name,
+            first_name,
+            middle_name,
+            bday,
+            record.age,
+            record.loan_amount,
+            record&.loan&.name,
+            view_context.month_day_year(record.effectivity_date),
+            view_context.month_day_year(record.expiry_date),
+            record.terms,
+            premium_paid,
+            correct_premium,
+            under_payment
+          ]
+        end
       end
       csv_data
     end
+  end
+
+  def und_header(csv, process_coverage)
+    coop = process_coverage.group_remit.cooperative
+    csv << ["COOPERATIVE: ", coop]
+    address = coop.get_fulladdress
+    csv << ["ADDRESS: ", address]
+    marketing = process_coverage.group_remit.agreement.agent
+    csv << ["MARKETING: ", marketing]
+    plan = process_coverage.group_remit.agreement.plan.acronym 
+    csv << ["PLAN: ", plan]
+    date_processed = view_context.month_day_year(process_coverage.process_date) 
+    csv << ["DATE PROCESSED: ", date_processed]
+    csv << []
   end
 
   # def product_monitor(data)

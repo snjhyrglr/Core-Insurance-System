@@ -86,34 +86,41 @@ class GroupProposal < ApplicationRecord
         min_amount: 1,
         max_amount: 300000,
         coop_sf: 10, #change value
-        agent_sf: 0 #change value
+        agent_sf: 0, #change value
+        nel: 25000, #default nel
+        nml: 2000000, #default nml
+        contestability: 12
       )
       agreement.cooperative.loans.build(name: "SII", description: "For SII Plan", for_sii: true)
 
     else
       #GBLISS
-      agreement_benefits = agreement.agreement_benefits.build(
-        name: "Principal",
-        plan: self.plan,
-        min_age: agreement.entry_age_from,
-        max_age: agreement.entry_age_to,
-        insured_type: 1,
-        exit_age: agreement.exit_age
-      )
-      # agreement_benefits.save!
-  
-      # prem = self.plan_unit.total_prem / self.plan_unit.unit_benefits.count
-      prem = self.plan_unit.total_prem 
-        self.plan_unit.unit_benefits.each do |ub|
+      [
+        ["Regular", 18, 65], 
+        ["Overage", 66, 69]
+      ].each do |principal|
+        agreement_benefits = agreement.agreement_benefits.build(
+          name: principal[0],
+          plan: self.plan,
+          min_age: principal[1],
+          max_age: principal[2],
+          insured_type: 1,
+          exit_age: principal[2]
+        )
+        prem = self.plan_unit.total_prem
+        u_benefits = case principal[0]
+          when "Regular" then plan_unit.unit_benefits
+          when "Overage" then plan_unit.unit_benefits.where(benefit_id: [1])
+        end
+        u_benefits.each do |ub|
           pb = agreement_benefits.product_benefits.build(
             coverage_amount: ub.coverage_amount,
             benefit: ub.benefit,
             premium: ub.benefit_id == 1 ? prem : 0
           )
-          # pb.save!
         end
+      end
     end
-
   end
 
 end

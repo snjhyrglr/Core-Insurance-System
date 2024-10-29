@@ -210,7 +210,7 @@ class LoanInsurance::Batch < Batch
 
   def adjustment(type, current_user, adjusted)
     case type
-    when "prem"
+    when "accept"
       self.adjusted_prem = adjusted.adjusted_premium
       if unused_loan_id
         previous_batch = LoanInsurance::Batch.find(unused_loan_id)
@@ -232,7 +232,7 @@ class LoanInsurance::Batch < Batch
       end
 
       batch_remarks.build(remark: "Adjusted premium accepted. : #{self.adjusted_prem}", status: :prem_adjust, user: current_user.userable)
-    when "cov"
+    when "asis"
       self.adjusted_cov = adjusted.adjusted_coverage
       batch_remarks.build(remark: "Adjusted coverage accepted. : #{self.adjusted_cov}", status: :cov_adjust, user: current_user.userable)
     end
@@ -387,9 +387,9 @@ class LoanInsurance::Batch < Batch
     unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
 
     if system_unused
-      self.system_unused = (previous_batch.loan_amount / 1000 ) * (rate.monthly_rate * unused_term)
+      self.system_unused = (previous_batch.loan_amount / 1000 ) * (previous_batch.rate.monthly_rate * unused_term)
     else
-      self.unused = (previous_batch.loan_amount / 1000 ) * (rate.monthly_rate * unused_term)
+      self.unused = (previous_batch.loan_amount / 1000 ) * (previous_batch.rate.monthly_rate * unused_term)
     end
   end
 
@@ -423,8 +423,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def remove_unused_loan
-    unused_Loan = LoanInsurance::Batch.find(self.unused_loan_id)
-    unused_Loan.update!(status: :recent, terminate_date: nil)
+    unused_loan = LoanInsurance::Batch.find(self.unused_loan_id)
+    unused_loan.update!(status: :recent, terminate_date: nil)
   end
 
   def self.corrected_batches
@@ -446,6 +446,28 @@ class LoanInsurance::Batch < Batch
 
   def get_under_over_payment
     system_premium - premium
+  end
+
+  def self.add_remarks(batch_ids, type, current_user)
+    ctr = 0
+    where(id: batch_ids).each do |batch|
+      if type == "under"
+        up_amount = batch.system_premium - batch.premium
+        batch.batch_remarks.create!(remark: "This batch has underpayment of #{up_amount}", user: current_user.userable, status: :pending)
+        batch.update!(insurance_status: :pending)
+        ctr += 1
+      elsif type == "over"
+        op_amount = batch.premium - batch.system_premium
+        batch.batch_remarks.create!(remark: "This batch has overpayment of #{op_amount}", user: current_user.userable, status: :pending)
+        batch.update!(insurance_status: :pending)
+        ctr += 1
+      end
+    end
+    return ctr
+  end
+
+  def net_premium
+    premium - coop_sf_amount
   end
 
   private
@@ -490,7 +512,13 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-
+  def self.batches_with_md_remarks(current_user, md)
+    includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).count > 0
+  end
+  
+  def self.batches_for_md_review(current_user)
+    includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true)
+  end
 
 
 
@@ -528,4 +556,5 @@ class LoanInsurance::Batch < Batch
       end
     end
   end
+
 end

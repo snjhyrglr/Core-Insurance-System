@@ -47,7 +47,10 @@
                   <%= link_to "Agreements", agreements_path, class: "dropdown-item" %>
                   <%= link_to "Process", process_coverages_path, class: "dropdown-item" %>
                   <%= link_to "Transmittals", transmittals_path, class: "dropdown-item" %>
-                  <%#= link_to "Generate CSV", gen_csv_process_coverages_path, class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <% if current_user.head? %>
+                    <%= link_to "Generate Report", gen_csv_process_coverages_path, class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <%= link_to "Inventory", "#", class: "dropdown-item", data: { bs_toggle: "modal", bs_target: "#inventoryModal" } %>
+                  <% end %>
                   <% if current_user.medical_director? %>
                     <%= link_to "Medical Director", med_directors_home_path, class: "dropdown-item" %>
                   <% end %>
@@ -118,7 +121,7 @@
           <% end %>
         <% end %>
         <%= render 'layouts/partials/nav_dropdown', title: "<i class=\"bi bi-person-circle\"></i> <small> Hi, #{current_user.userable.first_name}</small>".html_safe do %>
-          <li class="nav-item"> <a class="nav-link" href="#"><%= current_user.email %></a> </li>
+          <li class="nav-item"> <%= link_to current_user.email, current_user, data: { turbo_frame: "modal-xl" }, class: "nav-link" %> </li>
           <li class="nav-item"> <%= link_to "Change Password", edit_user_registration_path, class: "nav-link" %></li>
           <% if current_user.userable_type == "Employee" and !current_user.is_mis? and !current_user.is_accountant? %>
             <%= content_tag :li, class:"nav-item"  do %>

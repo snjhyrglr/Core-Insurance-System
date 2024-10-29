@@ -3,7 +3,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include CsvGenerator
 
   before_action :set_agreement, only: %i[index new create show sii_index]
-  before_action :set_group_remit, only: %i[submit show destroy lppi_summary]
+  before_action :set_group_remit, only: %i[submit show destroy lppi_summary revert_selected deny_selected]
 
   def index
     @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q]) unless @agreement.nil?
@@ -20,19 +20,31 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def lppi_summary
 
-    @batches = case params[:type]
-    when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
-    else
-      @group_remit.batches
-    end
+    # @batches = case params[:type]
+    # when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
+    # when "no_bday" then @group_remit.batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    # else
+    #   @group_remit.batches
+    # end
+    @batches = @group_remit.get_filtered_batches(params[:type])
 
     if @batches.empty?
       redirect_to @group_remit.process_coverage, alert: "No listings to be download."
     else
       if params[:type].present?
-        under_payment_csv(@batches, "Underpayment List for O.R. #{@group_remit&.official_receipt}")
+        @title = case params[:type]
+          when "under_payment", "under" then "Underpayment List for O.R." 
+          when "no_bday" then  "No Bday List for O.R."
+          when "under_age" then  "Under Age List for O.R."
+          when "over_age" then "Over Age List for O.R."
+        end
+        deficiency_csv(@batches, "#{@title} #{@group_remit&.official_receipt}", params[:type])
       else
-        lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+        if @group_remit.process_coverage.present?
+          lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable, @group_remit.process_coverage)
+        else
+          lppi_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}", @group_remit.agreement.unusable)
+        end
       end
     end
     # generate_csv(data, filename, balance = nil)
@@ -41,7 +53,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def submit
     if @group_remit.batches.empty?
-      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit empty group remit!"
+      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No enrolled members."
     elsif @group_remit.mis_entry? && @group_remit.official_receipt.blank?
       return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Please enter the official receipt number!"
     end
@@ -150,6 +162,22 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def edit_or
     @group_remit = LoanInsurance::GroupRemit.find(params[:id])
+  end
+
+  def revert_selected
+    @batches = @group_remit.get_filtered_batches(params[:type])
+
+    if @batches.update_all(insurance_status: :for_review)
+      redirect_to @group_remit.process_coverage, notice: "Selected batches were successfully reverted back to For Review"
+    end
+  end
+
+  def deny_selected
+    @batches = @group_remit.get_filtered_batches(params[:type])
+
+    if @batches.update_all(insurance_status: :denied)
+      redirect_to @group_remit.process_coverage, notice: "Selected batches were successfully denied."
+    end
   end
 
   def update
