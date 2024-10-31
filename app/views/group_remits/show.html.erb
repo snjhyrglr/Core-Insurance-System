@@ -185,7 +185,9 @@
 </div>
 
 <div class="<%= flex_justify_align('between') %>">
-  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+  <div class="">
+    <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+  </div>
 
   <% unless @group_remit.is_batch_remit? %>
     <div class="<%= flex_justify_align('between') %> gap-1">

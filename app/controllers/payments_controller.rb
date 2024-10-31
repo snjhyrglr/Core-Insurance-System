@@ -23,7 +23,7 @@ class PaymentsController < ApplicationController
       return no_file_redirect(@group_remit)
     end
 
-    @payment.amount = @group_remit.coop_net_premium
+    @payment.amount = @group_remit.compute_net_premium
 
     respond_to do |format|
       if @payment.save

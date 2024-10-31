@@ -66,7 +66,7 @@ class Treasury::CashierEntriesController < ApplicationController
 
     if params[:gr_id].present?
       @group_remit = GroupRemit.find(params[:gr_id])
-      @entry.amount = @group_remit.coop_net_premium
+      @entry.amount = @group_remit.compute_net_premium
       @entry.payment = Treasury::CashierEntry.payments[@group_remit.agreement.plan.acronym.downcase]
     end
   end

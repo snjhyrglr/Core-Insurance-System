@@ -57,8 +57,13 @@ batch_status: "terminated")
       # self.status = :for_payment
       # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
     end
+
     self.save!
   end
+
+  # def compute_net_premium
+  #   compute_gross_premium - compute_coop_commission
+  # end
 
   def approved_agent_commissions
     batches.approved.sum(:agent_sf_amount)
@@ -72,17 +77,17 @@ batch_status: "terminated")
     batches.approved.sum(:premium_due)
   end
 
-  def coop_net_premium
-    approved_premium_due - approved_coop_commissions
-  end
+  # def coop_net_premium
+  #   approved_premium_due - approved_coop_commissions
+  # end
 
-  def total_unused_premium
+  def get_unused_premiums
     batches.sum(:unused)
   end
 
-  def total_gross_premium
-    batches.sum(:premium)
-  end
+  # def total_gross_premium
+  #   batches.sum(:premium)
+  # end
 
   def total_excess_premium
     batches.sum(:excess)
@@ -214,7 +219,13 @@ batch_status: "terminated")
   end
 
 
-  def with_deficiency?
-    batches.where(payment_category: :under_payment).or(batches.where(payment_category: :over_payment)).or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).present?
-  end
+  #  moved to parent class group_remit.rb
+  # def with_deficiency?
+  #   batches.where(payment_category: :under_payment)
+  #     .or(batches.where(payment_category: :over_payment))
+  #     .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
+  #     .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
+  #     .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
+  #     .present?
+  # end
 end

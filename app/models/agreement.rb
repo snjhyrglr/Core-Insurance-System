@@ -125,10 +125,12 @@ class Agreement < ApplicationRecord
   end
 
   def get_rate_min_age
-    loan_rates.minimum(:min_age) - 1
+    loan_rates.minimum(:min_age)&.then { |min_age| min_age - 1 }
+    # loan_rates.minimum(:min_age) - 1
   end
 
   def get_rate_max_age
-    loan_rates.maximum(:max_age) + 1
+    loan_rates.maximum(:max_age)&.then { |max_age| max_age + 1 }
+    # loan_rates.maximum(:max_age) + 1
   end
 end

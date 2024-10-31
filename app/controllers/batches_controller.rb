@@ -195,7 +195,7 @@ class BatchesController < ApplicationController
         if @batch.save!
           @group_remit.batches << @batch
 
-          premiums_and_commissions
+          # premiums_and_commissions
           containers # controller/concerns/container.rb
           counters  # controller/concerns/counter.rb
 
@@ -252,7 +252,7 @@ class BatchesController < ApplicationController
           @group_remit.process_coverage.update(status: :reconsiderations_processed)
         end
 
-        premiums_and_commissions
+        # premiums_and_commissions
         containers # controller/concerns/container.rb
         counters  # controller/concerns/counter.rb
         # delete_associated_batches
@@ -305,12 +305,12 @@ class BatchesController < ApplicationController
     @batch = @group_remit.batches.find_by(id: params[:id])
   end
 
-  def premiums_and_commissions
-    @gross_premium = @group_remit.gross_premium
-    @total_coop_commission = @group_remit.total_coop_commissions
-    @total_agent_commission = @group_remit.total_agent_commissions
-    @net_premium = @group_remit.net_premium
-  end
+  # def premiums_and_commissions
+  #   # @gross_premium = @group_remit.gross_premium
+  #   # @total_coop_commission = @group_remit.total_coop_commissions
+  #   # @total_agent_commission = @group_remit.total_agent_commissions
+  #   # @net_premium = @group_remit.net_premium
+  # end
 
   def check_userable_type
     unless current_user.userable_type == "CoopUser" || current_user.userable_type == "Employee"

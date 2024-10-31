@@ -52,4 +52,8 @@ class Payment < ApplicationRecord
   def agent
     payable.agreement.agent
   end
+
+  def other_fees
+    payable.gross_premium - payable.net_premium - payable.coop_commission
+  end
 end
