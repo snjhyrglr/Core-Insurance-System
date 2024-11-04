@@ -1,0 +1,9 @@
+
+<%= render @loan_insurance_rider %>
+
+<div>
+  <%= link_to "Edit", edit_loan_insurance_rider_path(@loan_insurance_rider), class: 'btn btn-primary' %> |
+  <%= link_to "Back", loan_insurance_riders_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @loan_insurance_rider, method: :delete, class: 'btn btn-danger' %>
+</div>

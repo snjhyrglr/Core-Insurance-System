@@ -12,16 +12,33 @@
       <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-3" }, label: "Commission Type" %>
       <%= f.input :team_id, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" }, label: "Territory", input_html: { data: { controller: "ts--select" } } %>
     </div>
-    <div class="card">
+    <div class="card" data-controller="switch">
         <h5 class="card-header text-primary">Transferred Business</h5>
       <div class="card-body">
         <div class="row">
           <div class="form-check form-switch mt-3">
-            <%= f.input :transferred, label: "This agreement was transferred from different provider?" %>
+            <%= f.input :transferred, label: "This agreement was transferred from different provider?", input_html: {data: {action: "switch#toggle"}} %>
           </div>
-          <%= f.input :transferred_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-5' } %>
-          <%= f.input :previous_provider, wrapper_html: { class: "col-md-5" } %>
+          <%#= f.input :transferred_date, wrapper_html: { class: "col-md-3" } %>
+          <%#= f.input :transferred_date, as: :string, wrapper_html: { class: "col-3" }, input_html: { data: { controller: "flatpickr",
           
+              flatpickr_next_arrow: "Next",
+              flatpickr_prev_arrow: "Prev" } }, label: "Date Transferred" %>
+        </div>
+        <div class="hidden" data-switch-target="container">
+          <div class="row">
+            <%= f.input :previous_provider, wrapper_html: { class: "col-md-6" } %>
+            <%= f.input :transferred_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-2' } %>
+          </div>
+          <div class="row">
+            <div class="col-6">
+              <%= f.simple_fields_for :special_arrangements do |a| %>
+                <div class="form-inputs mb-3">
+                  <%= a.input :arrangement, as: :text,  input_html: { rows: 5 }, label: "Special Arrangement" %>
+                </div>
+              <% end %>
+            </div>
+          </div>
         </div>
       </div>
     </div>

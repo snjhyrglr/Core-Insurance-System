@@ -1,0 +1,13 @@
+<%= turbo_stream.remove @rider %>
+
+<% unless @rate.riders.present? %>
+  <%= turbo_stream.append 'riders' do %>
+    <div id="empty_rider" class="alert alert-info" role="alert">
+      No riders added yet.
+    </div>
+  <% end %>
+  
+  <%= turbo_stream.update "rider_btn_#{@rate.id}" do %>
+    <%= link_to 'None', loan_insurance_rate_riders_path(@rate), class: small_btn("outline-danger"), data: {turbo_frame: 'remote_modal'} %>
+  <% end %>
+<% end %>

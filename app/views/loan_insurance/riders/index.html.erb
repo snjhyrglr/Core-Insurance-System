@@ -1,0 +1,28 @@
+<%= turbo_frame_tag "remote_modal" do %>
+  <div class="modal fade" id="shareRecipeModal" tabindex="-1" aria-labelledby="newItemRemoteModalLabel" aria-hidden="true" data-controller="remote-modal" data-action="turbo:before-render@document->remote-modal#hideBeforeRender">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+      <div class="modal-content" id="modal_content">
+        <div class="modal-header">
+          <div class="d-flex gap-2">
+            <h4 class="modal-title" id="newItemRemoteModalLabel">Riders</h4>
+            <%= link_to 'Add <i class="bi bi-plus-lg"></i>'.html_safe, new_loan_insurance_rate_rider_path(@rate), class: small_btn('success d-flex gap-1 align-items-center'), data: {turbo_frame: dom_id(LoanInsurance::Rider.new)} %>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body remote_modal_body" id="remote_modal_body">
+          <%= turbo_frame_tag LoanInsurance::Rider.new %>
+          <%= turbo_frame_tag "riders" do %>
+            <% if @riders.present? %>
+              <%= render @riders %>
+            <% else %>
+              <div id="empty_rider" class="alert alert-info" role="alert">
+                No riders added yet.
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

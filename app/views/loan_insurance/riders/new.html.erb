@@ -1,0 +1,3 @@
+<%= turbo_frame_tag @rider do %>
+  <%= render "form", rider: @rider, url: loan_insurance_rate_riders_path(@rate, @rider), method: :post %>
+<% end %>

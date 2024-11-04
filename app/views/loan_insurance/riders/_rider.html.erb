@@ -1,0 +1,18 @@
+<%= turbo_frame_tag rider do %>
+  <div class="card mb-3">
+    <div class="card-header <%= flex_justify_align('between') %>">
+      <%= rider.benefit.name %>
+      <div class="">
+        <%= link_to '<i class="bi bi-pencil-square"></i>'.html_safe, edit_loan_insurance_rate_rider_path(@rate, rider), class: small_btn('primary') %>
+        <%= link_to '<i class="bi bi-trash"></i>'.html_safe, loan_insurance_rate_rider_path(@rate, rider), class: small_btn('danger'), data: {turbo_method: :delete} %>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Coverage Amount:</strong> <%= to_curr(rider.coverage_amount) %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

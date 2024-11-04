@@ -1,0 +1,9 @@
+<%= turbo_stream.prepend 'riders' do %>
+  <%= render @rider %>
+<% end %>
+
+<%= turbo_stream.update LoanInsurance::Rider.new, "" %>
+<%= turbo_stream.remove "empty_rider" %>
+<%= turbo_stream.update "rider_btn_#{@rate.id}" do %>
+  <%= link_to 'Show', loan_insurance_rate_riders_path(@rate), class: small_btn("outline-success"), data: {turbo_frame: 'remote_modal'} %>
+<% end %>

@@ -8,7 +8,8 @@ class BatchDependent < ApplicationRecord
     denied: 1,
     pending: 2,
     for_review: 3,
-    for_reconsideration: 4
+    for_reconsideration: 4,
+    encoded: 5
   }
 
   belongs_to :batch
