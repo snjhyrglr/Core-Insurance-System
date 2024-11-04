@@ -1,5 +1,5 @@
 class UserController < ApplicationController
-	before_action :set_user, only: %i[ show edit update destroy ]
+	before_action :set_user, only: %i[ show edit update destroy set_role ]
     def index 
 			# @users = User.all
 			@q = User.ransack(params[:q])
@@ -10,6 +10,21 @@ class UserController < ApplicationController
 			# use pagy
 			@pagy, @users = pagy(@users, items: 10)
 		end 
+
+		def emp_users
+			@q = User.where(userable_type: "Employee", rank: nil).ransack(params[:q])
+			# @users = User.where(userable_type: "Employee", rank: nil)
+			@users = @q.result(distinct: true).includes(userable: :department)
+
+			@pagy_users, @filtered_users = pagy(@users, items: 10, link_extra: 'data-turbo-frame="p_users"')
+		end
+
+		def show
+			@teams = @user.userable.teams
+		end
+
+		def set_role
+		end
 
     def admin_dashboard
 			@for_approved_users = User.where(approved: false)
@@ -35,6 +50,14 @@ class UserController < ApplicationController
 			end
 		end
 
+		def update
+			if @user.update(user_params)
+				redirect_to emp_users_user_index_path, notice: "User updated.", status: :see_other
+			else
+				render :edit, status: :unprocessable_entity
+			end
+		end
+
 		def destroy
 			# if @user.userable_type == "CoopUser"
 			# 	@coop_user = Coop
@@ -47,5 +70,11 @@ class UserController < ApplicationController
 
 			def set_user 
 				@user = User.find(params[:id])
+			end
+
+			def user_params
+				params.require(:user).permit(:rank).tap do |user_params|
+					user_params[:rank] = user_params[:rank].to_i
+				end
 			end
 end

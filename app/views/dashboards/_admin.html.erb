@@ -30,6 +30,16 @@
 
         <div class="card text-dark bg-light mb-3">
             <div class="card-body">    
+                <h5 class="card-title">Employee Users</h5>
+                <h2 class="text-center text-dark mt-3"><%= @emp_users.count %></h2>
+            </div>
+            <div class="card-footer">
+                <%= link_to 'Set Roles <i class="bi bi-box-arrow-right"></i>'.html_safe, emp_users_user_index_path, class: "text-dark" %>     
+            </div>
+        </div>
+
+        <div class="card text-dark bg-light mb-3">
+            <div class="card-body">    
                 <% if @schedules.count == 0 %>
                     <h5 class="card-title">Great news,</h5>
                     <small class="text-muted">You currently have no schedule demo appointment.</small>

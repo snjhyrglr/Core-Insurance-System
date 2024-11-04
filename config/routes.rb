@@ -143,6 +143,7 @@ Rails.application.routes.draw do
     get :coso, on: :collection
     get :admin, on: :collection
     get :admin_marketing, on: :collection
+    get :branch_head, on: :collection
   end
 
   resources :analytics do
@@ -152,6 +153,9 @@ Rails.application.routes.draw do
   resources :user do
     get :approved, on: :member
     get :admin_dashboard, on: :collection
+    get :set_role, on: :member
+    get :emp_users, on: :collection
+    get :show, on: :member
   end
 
   resources :agreement_benefits do

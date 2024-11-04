@@ -67,6 +67,7 @@ class AgreementsController < ApplicationController
 
   def create_ab
     # @agreement.add_units(params[:])
+    
   end
 
   # GET /agreements/new

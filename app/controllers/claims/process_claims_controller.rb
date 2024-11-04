@@ -227,7 +227,7 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
   end
 
   def update_ca
-
+    process_claim_params['agreement_benefit_id'] = '' if @process_claim.agreement.plan.rated?
     if @process_claim.update(process_claim_params)
       redirect_to claim_process_claims_process_claim_path(@process_claim), notice: 'Process claim was successfully updated.'
     else

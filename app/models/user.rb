@@ -25,11 +25,14 @@ class User < ApplicationRecord
     analyst: 1,
     head: 2,
     senior_officer: 3,
-    medical_director: 4
+    medical_director: 4,
+    branch_head: 5
   }
 
   attribute :admin, :boolean, default: false
   attribute :approved, :boolean, default: false
+
+  RANKS = [["Analyst", 1], ["Head", 2], ["Senior Officer", 3], ["Medical Director", 4], ["Branch Head", 5]]
 
   def unread_messages
     case userable_type
@@ -110,7 +113,15 @@ class User < ApplicationRecord
   end
 
   def get_und_authority_level
-    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true).authority_level.maxAmount
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :underwriting }, active: true)&.authority_level&.maxAmount
+  end
+
+  def get_claims_authority_level
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :claims }, active: true)&.authority_level&.maxAmount
+  end
+
+  def name_email_placeholder
+    "#{userable} - #{email}"
   end
 
   private

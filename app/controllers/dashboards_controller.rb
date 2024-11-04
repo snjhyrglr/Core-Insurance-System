@@ -3,6 +3,7 @@ class DashboardsController < ApplicationController
 
     def admin
       @users = User.all
+      @emp_users = User.where(userable_type: "Employee")
       @schedules = DemoSchedule.all
       @agreement_request = AgreementRequest.all
       start_date = params[:start_date]
@@ -188,6 +189,45 @@ class DashboardsController < ApplicationController
 
     @corrected = LoanInsurance::Batch.corrected_batches
     @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
+
+    render :index
+  end
+
+  def branch_head
+    @user_levels = current_user.user_levels.where(active: 1) if current_user
+
+    #UNDERWRITING
+    teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+
+    @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
+    @approved_coverages = @overall_coverages.where(status: :approved)
+    @denied_coverages = @overall_coverages.where(status: :denied)
+    @on_process_coverages = @overall_coverages.where(status: :for_process)
+
+    @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
+    @for_process_coverages = @process_coverages_x.where(status: :for_process)
+    @approved_process_coverages = @process_coverages_x.where(status: :approved)
+    @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
+    @reassess_coverages = @process_coverages_x.where(status: :reassess)
+    @denied_process_coverages = @process_coverages_x.where(status: :denied)
+    @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
+
+    @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+
+    #CLAIMS
+    case @claims_user_authority_level.name
+    when "Claims Evaluator"
+      current_teams = current_user.userable.teams
+      @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
+    end
+
+    @coop_messages = Claims::ClaimRemark.where(coop: 1)
+    @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
+
+    @claim_reinsurances = Claims::ClaimReinsurance.all
+    @claims_fund = Claims::CfAccount.all
+    @cf_availments = Claims::CfAvailment.all
+    @cf_replenishes = Claims::CfReplenish.all
 
     render :index
   end

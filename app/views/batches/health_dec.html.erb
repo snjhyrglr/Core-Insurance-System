@@ -1,12 +1,18 @@
 <%= turbo_frame_tag "reg_form_modal_xl" do %>
   <div class="modal-header">
-    <%= content_tag :h5, "Health Declaration - #{@member.last_name}, #{@member.first_name} #{@member.middle_name}", class: "modal-title", id: "staticBackdropLabel" %>
-    <% unless @for_und.present? %>
-      <%= link_to @group_remit.link_to_show, data: {turbo: false} do %>
+    <%= content_tag :h5, "Health Declaration1 - #{@member.last_name}, #{@member.first_name} #{@member.middle_name}", class: "modal-title", id: "staticBackdropLabel" %>
+    <% if @batch.group_remit.process_coverage.present? %>
+      <%= link_to @group_remit.process_coverage, data: {turbo: false} do %>
         <button type="button" class="btn-close" aria-label="Close"></button>
       <% end %>
     <% else %>
-      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <% unless @for_und.present? %>
+        <%= link_to @group_remit.link_to_show, data: {turbo: false} do %>
+          <button type="button" class="btn-close" aria-label="Close"></button>
+        <% end %>
+      <% else %>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <% end %>
     <% end %>
   </div>
   <div class="modal-body">
