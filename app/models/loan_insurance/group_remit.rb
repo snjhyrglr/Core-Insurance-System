@@ -21,45 +21,38 @@ batch_status: "terminated")
     end
   end
 
-  def set_total_premiums_and_fees
-    # self.gross_premium = approved_premium_due
-    # self.coop_commission = approved_coop_commissions
-    # self.agent_commission = approved_agent_commissions
-    # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
+  # def set_total_premiums_and_fees
+  #   # self.gross_premium = approved_premium_due
+  #   # self.coop_commission = approved_coop_commissions
+  #   # self.agent_commission = approved_agent_commissions
+  #   # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
 
-    self.gross_premium = commisionable_premium
-    self.coop_commission = total_coop_commissions
-    self.agent_commission = total_agent_commissions
-    self.net_premium = computed_net_premium
+  #     if self.process_coverage.status == "approved"
+  #       if self.mis_entry?
+  #         self.status = :paid
+  #         # self.update_batch_remit
+  #         self.update_batch_coverages
 
-    unless self.type == "BatchRemit"
+  #         # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
+  #         if denied_premiums > 0
+  #           self.refund_amount = denied_premiums
+  #           # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
+  #         end
 
-      if self.process_coverage.status == "approved"
-        if self.mis_entry?
-          self.status = :paid
-          # self.update_batch_remit
-          self.update_batch_coverages
+  #       else
+  #         self.status = :for_payment
+  #         # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
+  #         Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
+  #       end
+  #     else
+  #       self.status.nil? ? "under_review" : self.status
+  #     end
+  #     # self.status = :for_payment
+  #     # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
+  #   end
 
-          # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
-          if denied_premiums > 0
-            self.refund_amount = denied_premiums
-            # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
-          end
-
-        else
-          self.status = :for_payment
-          # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-          Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
-        end
-      else
-        self.status.nil? ? "under_review" : self.status
-      end
-      # self.status = :for_payment
-      # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-    end
-
-    self.save!
-  end
+  #   self.save!
+  # end
 
   # def compute_net_premium
   #   compute_gross_premium - compute_coop_commission

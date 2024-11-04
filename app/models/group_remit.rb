@@ -251,7 +251,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def compute_coop_commission
-    if agreement.coop_sf
+    if agreement.coop_sf || agreement.loan_rates.with_coop_service_fee.present?
       get_coop_commissions + get_dependent_coop_commissions
     else
       0

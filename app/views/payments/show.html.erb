@@ -63,18 +63,18 @@
         <span class="small"><%= to_curr(@payment.payable.gross_premium) %></span>
       </div>
       <hr>
-      <% if @payment.payable.compute_denied_premium.present? %>
-        <span class="small">Other: </span>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Denied Premium</span>
-            <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
-          </div>
-        <hr>
-      <% end %>
       <div class="<%= flex_justify_align('between') %>">
         <span class="small">Coop Service Fee</span>
         <span class="small">(<%= to_curr(@payment.payable.coop_commission) %>)</span>
       </div>
+      <hr>
+      <% if @payment.payable.compute_denied_premium.present? %>
+        <span class="small">Other: </span>
+          <div class="<%= flex_justify_align('between') %>">
+            <span class="small ps-3">Denied Premium</span>
+            <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
+          </div>
+      <% end %>
       <hr style="opacity: 1; border-color: black !important">
       <div class="<%= flex_justify_align('between') %>">
         <span class="small">Net Premium</span>
