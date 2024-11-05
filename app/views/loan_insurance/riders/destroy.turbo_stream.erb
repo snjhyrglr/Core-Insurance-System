@@ -1,5 +1,3 @@
-<%= turbo_stream.remove @rider %>
-
 <% unless @rate.riders.present? %>
   <%= turbo_stream.append 'riders' do %>
     <div id="empty_rider" class="alert alert-info" role="alert">
