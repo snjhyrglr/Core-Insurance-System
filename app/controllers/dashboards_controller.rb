@@ -3,11 +3,12 @@ class DashboardsController < ApplicationController
 
     def admin
       @users = User.all
+      @emp_users = User.where(userable_type: "Employee")
       @schedules = DemoSchedule.all
       @agreement_request = AgreementRequest.all
       start_date = params[:start_date]
       end_date = params[:end_date]
-      
+
       @process_coverages = ProcessCoverage.where(process_date: nil)
     if start_date.present? && end_date.present?
       @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
@@ -16,13 +17,13 @@ class DashboardsController < ApplicationController
       @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @finish_process = ProcessCoverage.where.not(process_date: nil)
                                         .where(process_date: start_date..end_date)
-    else  
+    else
       @process_claims = Claims::ProcessClaim.all
       @agreements = Agreement.all
       @loan_batches = LoanInsurance::Batch.all
       @group_remits = GroupRemit.all
       @finish_process = ProcessCoverage.where.not(process_date: nil)
-    end 
+    end
       # raise "errors"
       render :index
     end
@@ -35,16 +36,16 @@ class DashboardsController < ApplicationController
     def claims
         @user_levels = current_user.user_levels.where(active: 1) if current_user
 
-        # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil? 
-        @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) 
+        # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
+        @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators)
         case @claims_user_authority_level.name
         when "Claims Evaluator"
           current_teams = current_user.userable.teams
           @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
         else
-          @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3) 
+          @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3)
         end
-        
+
         @coop_messages = Claims::ClaimRemark.where(coop: 1)
         @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
         # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
@@ -59,7 +60,7 @@ class DashboardsController < ApplicationController
     def coop
         @cooperative = current_user.userable.cooperative
         @notifications = @cooperative.notifications
-        @coop_messages = Claims::ClaimRemark.where(coop: 1)
+        @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
         @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
 
         @coop_group_remits = @cooperative.group_remits
@@ -170,7 +171,7 @@ class DashboardsController < ApplicationController
   # end
 
   def mis
-    
+
 
     @encoded = GroupRemit.where(mis_entry: true, mis_user: current_user.id)
     @all_transmittals = Transmittal.all
@@ -182,6 +183,45 @@ class DashboardsController < ApplicationController
 
     @corrected = LoanInsurance::Batch.corrected_batches
     @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
+
+    render :index
+  end
+
+  def branch_head
+    @user_levels = current_user.user_levels.where(active: 1) if current_user
+
+    #UNDERWRITING
+    teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+
+    @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
+    @approved_coverages = @overall_coverages.where(status: :approved)
+    @denied_coverages = @overall_coverages.where(status: :denied)
+    @on_process_coverages = @overall_coverages.where(status: :for_process)
+
+    @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
+    @for_process_coverages = @process_coverages_x.where(status: :for_process)
+    @approved_process_coverages = @process_coverages_x.where(status: :approved)
+    @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
+    @reassess_coverages = @process_coverages_x.where(status: :reassess)
+    @denied_process_coverages = @process_coverages_x.where(status: :denied)
+    @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
+
+    @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+
+    #CLAIMS
+    case @claims_user_authority_level.name
+    when "Claims Evaluator"
+      current_teams = current_user.userable.teams
+      @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
+    end
+
+    @coop_messages = Claims::ClaimRemark.where(coop: 1)
+    @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
+
+    @claim_reinsurances = Claims::ClaimReinsurance.all
+    @claims_fund = Claims::CfAccount.all
+    @cf_availments = Claims::CfAvailment.all
+    @cf_replenishes = Claims::CfReplenish.all
 
     render :index
   end

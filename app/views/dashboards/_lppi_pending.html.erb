@@ -25,7 +25,7 @@
                   <td><%= lppi.terms %></td>
                   <td><%= to_currency(lppi.premium) %></td>
                   <td>
-                    <% if lppi.batch_remarks.present? %>
+                    <% if lppi.batch_remarks.present? and !current_user.is_coop_user? %>
                       <%= link_to "View Remarks", modal_remarks_process_coverage_path(lppi.group_remit.process_coverage, batch: lppi, batch_type: lppi.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
                     <% end %>
                   </td>

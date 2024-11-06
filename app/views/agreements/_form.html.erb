@@ -4,14 +4,13 @@
   <div class="form-inputs" data-controller="plan-agree">
     <%= f.association :cooperative, collection: Cooperative.order(:name).map { |coop| [ "#{coop.name} - #{coop.get_address}", coop.id ] }, input_html: { data: { action: "change->plan-agree#search_plans", controller: "ts--select" } }  %>
     <div class="row">
-      <%#= f.association :plan, wrapper_html: { class: "col-md-4" }, input_html: { id: "plan_id", data: { action: "change->plan-agree#toggleTargets", plan_agree_target: "planSelect" } } %>
       <%= f.association :plan, wrapper_html: { class: "col-md-3" }, input_html: { id: "plan_id", data: { action: "change->plan-agree#toggleTargets", plan_agree_target: "planSelect" } } %>
       <% unless current_user.userable_type == "Agent" %>
         <%= f.association :agent, wrapper_html: {class: "col-md-3" },input_html: { data: { controller: "ts--select" } }  %>
       <% end %>
       <%#= f.input :moa_no, label: "MOA No.", wrapper_html: {class: "col-md-3" } %>
       <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-3" }, label: "Commission Type" %>
-      <%= f.input :team_id, collection: Team.all, wrapper_html: { class: "col-md-3" }, label: "Team", input_html: { data: { controller: "ts--select" } } %>
+      <%= f.input :team_id, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" }, label: "Territory", input_html: { data: { controller: "ts--select" } } %>
     </div>
     <div class="card">
         <h5 class="card-header text-primary">Transferred Business</h5>
@@ -20,32 +19,12 @@
           <div class="form-check form-switch mt-3">
             <%= f.input :transferred, label: "This agreement was transferred from different provider?" %>
           </div>
-          <%#= f.input :transferred_date, wrapper_html: { class: "col-md-3" } %>
-          <%#= f.input :transferred_date, as: :string, wrapper_html: { class: "col-3" }, input_html: { data: { controller: "flatpickr",
-          
-              flatpickr_next_arrow: "Next",
-              flatpickr_prev_arrow: "Prev" } }, label: "Date Transferred" %>
           <%= f.input :transferred_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-5' } %>
           <%= f.input :previous_provider, wrapper_html: { class: "col-md-5" } %>
           
         </div>
       </div>
     </div>
-    <div class="row">
-      <%#= f.input :claims_fund, wrapper_html: { class: "col-md-2 mt-4" }, label: "with Claims fund?" %>
-      <%#= f.input :claims_fund_amount, wrapper_html: { class: "col-md-3" } %>
-    </div>
-    <div class="row">
-      <%# <div class="form-check form-switch mt-3">  %>
-        <%#= f.input :reconsiderable, wrapper_html: { class: "col-md-3 mt-4" }, label: 'with Claims Reconsiderable?' %>
-
-      <%# </div> %>
-    </div>
-    <!--div class="row">
-      <%= f.input :entry_age_from, wrapper_html: { class: "col-md-4" }, label: 'Entry Age from' %>
-      <%= f.input :entry_age_to, wrapper_html: { class: "col-md-4" }, label: 'Entry Age to' %>
-      <%= f.input :exit_age, wrapper_html: { class: "col-md-4" }, label: 'Exit age' %>
-    </div-->
     
     <div class="row">
       <div data-plan-agree-target="gyrt" hidden>

@@ -80,10 +80,14 @@ module ProcessCoveragesHelper
       when "analyst", "senior_officer"
         "d-none"
       when "head"
-        if session[:max_amount] < net_premium
-          "d-inline"
-        else
+        if process_coverage.approved? or process_coverage.denied?
           "d-none"
+        else
+          if session[:max_amount] < net_premium
+            "d-inline"
+          else
+            "d-none"
+          end
         end
       end
       
@@ -252,6 +256,8 @@ module ProcessCoveragesHelper
       "table-danger"
     when "pending"
       "table-secondary"
+    when "reconsidered"
+      "table-info"
     else
       if batch.batch_remarks.where(status: :md_reco).count > 0
         "table-secondary"
@@ -319,4 +325,11 @@ module ProcessCoveragesHelper
     end
   end
 
+  def reprocess_status(val)
+    case val
+      when "reprocess_requested" then content_tag(:span, "REQUESTED", class: "text-secondary")
+      when "reprocess_approved" then content_tag(:span, "APPROVED", class: "text-success")
+      when "reprocess_denied" then content_tag(:span, "DENIED", class: "text-danger")
+    end
+  end
 end

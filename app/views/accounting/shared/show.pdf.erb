@@ -30,7 +30,7 @@
       <div class="row">
         <div class="col-2"><%= entry_number %></div>
         <div class="col-2 text-center pe-3"><%= date_as_month_day_year(entry.class.name == "Treasury::CashierEntry" ? entry.or_date : entry.post_date) %></div>
-        <div class="col-4"><%= entry.class.name == "Treasury::CashierEntry" ? entry.entriable : entry.payable %></div>
+        <div class="col-4"><%= entry.class.name == "Treasury::CashierEntry" ? entry.entriable : entry&.payable %></div>
       </div>
       <div class="row mb-3">
         <div class="col-2"></div>

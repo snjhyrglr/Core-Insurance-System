@@ -26,7 +26,8 @@ class Batch < ApplicationRecord
     for_review: 3,
     md_recom: 4,
     encoded: 5, # default insurance_status upon encoding
-    with_discrepancy: 6
+    with_discrepancy: 6,
+    reconsidered: 7
   }
 
   enum payment_category: {
@@ -34,6 +35,8 @@ class Batch < ApplicationRecord
     under_payment: 1,
     over_payment: 2
   }
+
+  DEFAULT_DATE_NO_BDAY = "0001-01-01"
 
   scope :filter_by_member_name, ->(name) {
     joins(coop_member: :member)

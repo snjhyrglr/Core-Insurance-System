@@ -17,6 +17,10 @@
       New Agreement
     <% end %>
 
+    <%= link_to new_group_proposal_path, class: 'btn btn-sm btn-primary' do %>
+      Other Plans
+    <% end %>
+
     <%= content_tag :button, '<i class="bi bi-upload"></i>&nbsp;Upload Multiple Agreements'.html_safe, 
       class: small_btn('success'),
       data: {bs_toggle: "modal",

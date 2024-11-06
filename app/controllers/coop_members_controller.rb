@@ -12,7 +12,14 @@ class CoopMembersController < InheritedResources::Base
     # f_members = Member.coop_member_details(coop_members)
     #   .filter_by_name(params[:last_name_filter], params[:first_name_filter])
 
-    @q = Member.coop_member_details(coop_members).ransack(params[:q])
+    @q = if !current_user.head? && current_user.is_coop_user?
+            Member.coop_member_details(coop_members)
+              .where(coop_members: {coop_branch: current_user.userable.coop_branch})
+              .ransack(params[:q])
+         else
+            Member.coop_member_details(coop_members).ransack(params[:q])
+         end
+
     f_members = @q.result(distinct: true).includes(:coop_members)
 
     @pagy_members, @filtered_members = pagy(f_members, items: 10)
@@ -21,7 +28,6 @@ class CoopMembersController < InheritedResources::Base
   def new_ca
     @cooperative = Cooperative.find(params[:s])
     @member = Member.new
-
   end
 
   def new

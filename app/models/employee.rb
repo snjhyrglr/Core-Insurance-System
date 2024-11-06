@@ -51,7 +51,7 @@ class Employee < ApplicationRecord
 
   def initials_name
     if first_name.present?
-      "#{first_name[0]}#{middle_name[0].upcase} #{last_name.titleize}"
+      "#{first_name[0]}#{middle_name[0]&.upcase} #{last_name.titleize}"
     else
       "#{last_name.titleize}"
     end
@@ -64,6 +64,11 @@ class Employee < ApplicationRecord
   #     "#{last_name}".titleize
   #   end
   # end
+
+  def get_team_members
+    ids = teams.first.employee_teams.where.not(head: true).pluck(:employee_id)
+    Employee.where(id: ids)
+  end
 
   def emp_email
     "#{get_fullname} - #{user&.email}"
@@ -89,7 +94,7 @@ class Employee < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["user"]
+    ["user", "department"]
   end
 
   def self.create_emp(params)

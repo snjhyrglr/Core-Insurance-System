@@ -19,6 +19,7 @@ class Reports::TrialBalancePdfJob
           date_to: date_to&.to_date.end_of_day,
           assets: @assets,
           liabilities: @liabilities,
+          equity: @equity,
           income: @income,
           expense: @expense,
           reserve: @reserve,
@@ -47,6 +48,7 @@ class Reports::TrialBalancePdfJob
   def initialize_variables
     @assets = Treasury::Account.where(account_type: 1)
     @liabilities = Treasury::Account.where(account_type: 2)
+    @equity = Treasury::Account.where(account_type: 3)
     @income = Treasury::Account.where(account_type: 4)
     @expense = Treasury::Account.where(account_type: 5)
     @reserve = Treasury::Account.where(account_type: 6)

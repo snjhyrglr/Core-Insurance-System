@@ -22,7 +22,7 @@
       <% if @vouchers.present? %> 
         <% @vouchers.each do |voucher| %>
           <tr>
-            <td class="text-center align-middle" style="min-width: 100px">
+            <td class="align-middle" style="min-width: 100px">
               <% if voucher.type == "Accounting::Check" %>
                 <%= link_to accounting_check_path(voucher), title: 'Show' do %>
                   <%= voucher.voucher %>
@@ -34,9 +34,9 @@
               <% end %>
             </td>
             <td class="text-center align-middle" style="min-width: 100px"><%= month_day_year voucher.created_at %></td>
-            <td class="text-center align-middle"><%= voucher.payable %></td>
-            <td class="text-center align-middle" style="min-width: 100px"><%= voucher.payment_type %></td>
-            <td class="text-center align-middle" style="min-width: 150px"><%= voucher.employee&.signed_fullname %></td>
+            <td class="align-middle"><%= voucher&.payable %></td>
+            <td class="align-middle" style="min-width: 100px"><%= voucher.payment_type %></td>
+            <td class="align-middle" style="min-width: 150px"><%= voucher.employee&.signed_fullname %></td>
             <td class="text-end align-middle"><%= to_curr voucher.amount %></td>
             <td class="text-center align-middle">
               <span class="<%= voucher.decorate.audit_badge %>">

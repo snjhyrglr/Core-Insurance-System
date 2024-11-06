@@ -1,32 +1,54 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1">
-  <%= link_to :back, class: small_btn("outline-secondary"), title: 'Back' do %>
-    <i class="bi bi-chevron-left"></i>
+  <%= link_to :back, class: "#{small_btn("secondary")} me-3", title: 'Back' do %>
+    <i class="bi bi-chevron-left"></i> Back
   <% end %>
 
   <% if group_remit_by_mis?(@group_remit) or group_remit_by_coop?(@group_remit) %>
-      <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
+    <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
 
-        <% if @group_remit.is_pending_or_renewal? %>
-          <%= link_to "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} OR", edit_or_loan_insurance_group_remit_path, class: small_btn("outline-success"), data: {turbo_frame: 'modal'} if current_user.is_mis? %>
-          <div class="d-flex gap-1">
-            <%= content_tag :button, "Batch Import", class: "btn btn-sm btn-outline-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} %> 
-            <%= render_lppi_submit_btn(@group_remit) %>
-            <%= render_denied_members_btn(@group_remit) %>
-          </div>
-          <%= render_lppi_delete_btn(@group_remit) %>
+      <% if @group_remit.is_pending_or_renewal? %>
+        <%= render_lppi_submit_btn(@group_remit) %>
+
+        <% if current_user.is_mis? and @group_remit.or_number.blank? %>
+          <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
+            <i class="bi bi-pencil-square"></i> <%= "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} Invoice" %>
+          <% end %>
         <% end %>
 
-        <%= link_to "Add Member to Coop Database", new_member_path(cooperative_id: @group_remit.agreement.cooperative.id, group_remit_id: @group_remit.id), 
-          class: small_btn('primary'), 
-          data: {
-            turbo_frame: "modal-xl"
-        } if @group_remit.is_pending? %>
-      </div>
-    <% end %>
+        <div class="d-flex gap-1">
+          <%= content_tag :button, class: "btn btn-sm btn-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} do %> 
+            <i class="bi bi-upload"></i> Import
+          <% end %>
+          <%= render_lppi_delete_btn(@group_remit) %>
+          <%= render_denied_members_btn(@group_remit) %>
+        </div>
+      <% end %>
 
-    <% if @group_remit.under_review? || @group_remit.for_payment? %>
-      <%= link_to "Download Summary Report", lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') %>
-    <% end %>
 
+      <!--
+      <%= link_to "Add Member to Coop Database", new_member_path(cooperative_id: @group_remit.agreement.cooperative.id, group_remit_id: @group_remit.id), 
+        class: small_btn('primary'), 
+        data: {
+          turbo_frame: "modal-xl"
+      } if @group_remit.is_pending? %>
+      -->
+    </div>
+
+  <% end %>
+
+  <% if !@group_remit.mis_entry and @group_remit.under_review? and current_user.is_mis? %>
+    <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
+      <i class="bi bi-pencil-square"></i> <%= "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} Invoice" %>
+    <% end %>
+  <% end %>
+
+  <% if @group_remit.under_review? || @group_remit.for_payment? %>
+    <%= link_to lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') do %>
+      <i class="bi bi-download"></i> Summary Report
+    <% end %>
+  <% end %>
+
+    <!-- 
     <%= link_to "Remarks", group_remit_remarks_path(@group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} if current_user.is_mis? %>
+    -->
 </div>
