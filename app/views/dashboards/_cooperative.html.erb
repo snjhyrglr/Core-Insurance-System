@@ -5,8 +5,13 @@
             <div class="card-body">
                 <dl class="row">
                 <dt class="col-sm-4">Cooperative:</dt>
+
                 <%# coop_mem = @process_claim.claimable %>
                 <dd class="col-sm-8"><%= content_tag :h6, @cooperative %></dd>
+                <dt class="col-sm-4">Branch:</dt>
+                
+                <%# coop_mem = @process_claim.claimable %>
+                <dd class="col-sm-8"><%= content_tag :h6, current_user.userable.coop_branch %></dd>
                 <dt class="col-sm-4">Address:</dt>
                 <dd class="col-sm-8"><%= content_tag :span, @cooperative.get_address == '' ? 'No address' : @cooperative.get_address %></dd>
                 <dt class="col-sm-4">Contact:</dt>
@@ -20,7 +25,7 @@
         <div class="card text-dark bg-warning mb-3 h-100">
             <div class="card-body">    
                 <h5 class="card-title">Members</h5>
-                <h2 class="text-center mt-3"><%= link_to @cooperative.coop_members.count, coop_members_path, class: "text-dark" %></h2>
+                <h2 class="text-center mt-3"><%= link_to @coop_members.count, coop_members_path, class: "text-dark" %></h2>
              
             </div>
             <div class="card-footer">
@@ -73,40 +78,42 @@
     </div>
     <div class="col-md-6">
       <div class="card-group mb-3">
-        <div class="card bg-warning">
-          <div class="card-body">
-              <span class="text-dark card-title">PENDING MEMBERS</span><br>
-              <small class="text-dark">(LPPI)</small>
-              <h2 class="text-dark"><%= @pending_lppi.count %></h2>
+        <% unless current_user.is_coop_user? %>
+          <div class="card bg-warning">
+            <div class="card-body">
+                <span class="text-dark card-title">PENDING MEMBERS</span><br>
+                <small class="text-dark">(LPPI)</small>
+                <h2 class="text-dark"><%= @pending_lppi.count %></h2>
+            </div>
+            <div class="card-footer">
+              <small class="text-dark">                
+                <%= content_tag :a, "See Details",  
+                  data: {bs_toggle: "modal",
+                    bs_target: "#lppiModal"
+                  }
+                %>
+              </small>
+            </div>
           </div>
-					<div class="card-footer">
-            <small class="text-dark">                
-							<%= content_tag :a, "See Details",  
-								data: {bs_toggle: "modal",
-									bs_target: "#lppiModal"
-								}
-              %>
-            </small>
-          </div>
-        </div>
-				<% if ["GYRT","GYRTF","GYRTBR","GYRTFR"].include?(@cooperative.agreements.includes(:plan).pluck(:acronym)) %>
-					<div class="card bg-warning">
-						<div class="card-body">
-								<span class="text-dark card-title">PENDING MEMBERS</span><br>
-								<small class="text-dark">(GYRT)</small>
-								<h2 class="text-dark"><%= @pending_gyrt.count %></h2>
-						</div>
-						<div class="card-footer">
-							<small class="text-dark">                
-								<%= content_tag :a, "See Details",  
-									data: {bs_toggle: "modal",
-										bs_target: "#gyrtModal"
-									}
-								%>
-							</small>
-						</div>
-					</div>
-				<% end %>
+          <% if ["GYRT","GYRTF","GYRTBR","GYRTFR"].include?(@cooperative.agreements.includes(:plan).pluck(:acronym)) %>
+            <div class="card bg-warning">
+              <div class="card-body">
+                  <span class="text-dark card-title">PENDING MEMBERS</span><br>
+                  <small class="text-dark">(GYRT)</small>
+                  <h2 class="text-dark"><%= @pending_gyrt.count %></h2>
+              </div>
+              <div class="card-footer">
+                <small class="text-dark">                
+                  <%= content_tag :a, "See Details",  
+                    data: {bs_toggle: "modal",
+                      bs_target: "#gyrtModal"
+                    }
+                  %>
+                </small>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
         <div class="card bg-warning">
           <div class="card-body">
               <span class="text-dark card-title">TO SUBMIT LISTINGS</span><br><br>
@@ -136,5 +143,7 @@
 
 
 <%= render "dashboards/to_submit_listings" %>
-<%= render "dashboards/lppi_pending" %>
-<%= render "dashboards/gyrt_pending" %>
+<!--  For Refactor due to lot of entries to be loaded causing the server to slow down 
+<%#= render "dashboards/lppi_pending" %>
+<%#= render "dashboards/gyrt_pending" %>
+-->

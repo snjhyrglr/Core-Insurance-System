@@ -45,13 +45,14 @@ class CoopBanksController < ApplicationController
   # DELETE /coop_banks/1
   def destroy
     @coop_bank.destroy
-    redirect_to coop_banks_url, notice: 'Coop bank was successfully destroyed.', status: :see_other
+    redirect_to @cooperative, notice: 'Coop bank was successfully destroyed.', status: :see_other
   end
 
   private
   # Use callbacks to share common setup or constraints between actions.
   def set_coop_bank
     @coop_bank = CoopBank.find(params[:id])
+    @cooperative = @coop_bank.cooperative
   end
 
   # Only allow a list of trusted parameters through.

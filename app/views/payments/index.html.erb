@@ -33,7 +33,7 @@
           <td class="text-center align-middle"><%= month_day_year(payment.created_at) %></td>
           <td class="align-middle"><%= group_remit.agreement.cooperative %></td>
           <td class="text-center align-middle"><%= group_remit.agreement.plan.acronym %></td>
-          <td class="text-end align-middle"><%= to_curr(group_remit.coop_net_premium) %></td>
+          <td class="text-end align-middle"><%= to_curr(group_remit.compute_net_premium) %></td>
           <td class="text-center align-middle">
             <span class="<%= payment.status_badge %>"><%= payment.status.titleize %></span>
           </td>

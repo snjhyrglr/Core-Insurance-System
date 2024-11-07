@@ -1,0 +1,16 @@
+<%= simple_form_for(rider, url: url, method: method) do |f| %>
+  <div class="card">
+    <div class="card-header">
+      <%= 'Add Rider?' %>
+    </div>
+
+    <div class="card-body">
+      <div class="<%= flex_justify_align('around', 'end') %> form-inputs gap-2">
+          <%= f.association :benefit, collection: @benefits, wrapper_html: {class: ''}, error: '' %>
+          <%= f.input :coverage_amount, label: 'Coverage Amount', placeholder: "Coverage Amount (₱)", error: '' %>
+          <%= f.button :submit, 'Add', class: 'btn-success mb-3'%>
+      </div>
+    </div>
+  </div>
+<% end %>
+

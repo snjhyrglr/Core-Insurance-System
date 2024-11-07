@@ -22,18 +22,8 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def submit
-    if @group_remit.batches.empty?
-      return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit an empty lisy!"
-    elsif @group_remit.mis_entry? && @group_remit.official_receipt.blank?
-      return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!"
-    end
-
-    # if @group_remit.batches_all_renewal?
-    #   @group_remit.approve_insurance_status_of_batches
-    #   @group_remit.set_for_payment_status
-    # else
-    #   @group_remit.set_under_review_status
-    # end
+    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit an empty list!" if @group_remit.batches.empty?
+    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank?
 
     begin
       ActiveRecord::Base.transaction do
@@ -42,10 +32,8 @@ class GroupRemitsController < InheritedResources::Base
         @group_remit.date_submitted = Date.today
         @group_remit.coop_branch = current_user.userable.coop_branch if current_user.is_coop_user?
         @group_remit.save!
-
         create_process_coverage(@group_remit)
-
-        @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
+        @group_remit.update_encoded_batches_to_for_review if @process_coverage.save!
 
         respond_to do |format|
           format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), notice: "Enrollment list submitted" }

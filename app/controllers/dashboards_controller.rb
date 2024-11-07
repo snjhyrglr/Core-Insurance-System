@@ -59,6 +59,12 @@ class DashboardsController < ApplicationController
 
     def coop
         @cooperative = current_user.userable.cooperative
+        @coop_members = if !current_user.head?
+                          @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
+                        else
+                          @cooperative.coop_members
+                        end
+                        
         @notifications = @cooperative.notifications
         @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
         @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)

@@ -33,7 +33,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     else
       if params[:type].present?
         @title = case params[:type]
-          when "under_payment", "under" then "Underpayment List for O.R." 
+          when "under_payment", "under" then "Underpayment List for O.R."
           when "no_bday" then  "No Bday List for O.R."
           when "under_age" then  "Under Age List for O.R."
           when "over_age" then "Over Age List for O.R."
@@ -110,7 +110,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def new
-    name = @agreement.plan.acronym == "LPPI" ? "#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}" : "#{@agreement.plan.acronym.upcase}-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}"
+    name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}"
     # @group_remit = @agreement.group_remits.new(type: "LoanInsurance::GroupRemit", name: "#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}")
     @group_remit = @agreement.group_remits.new(type: "LoanInsurance::GroupRemit", name: name)
     @p = params[:p]
@@ -137,7 +137,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     end
 
     @group_remit.type = "LoanInsurance::GroupRemit"
-    @group_remit.name = @agreement.plan.acronym == "LPPI" ? "LPPI-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}" : "#{@agreement.plan.acronym.upcase}-#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}"
+    gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_day).count
+    @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{gr_count+1}"
 
     if current_user.is_mis?
       @group_remit.mis_entry = true

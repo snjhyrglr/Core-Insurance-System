@@ -1,16 +1,18 @@
 <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
   <% if @group_remit.is_batch_remit? %>
-    <% unless @group_remit.expired? || @group_remit.for_renewal? %>
-      <%= button_to group_remits_path, method: :post, class: small_btn('success'), data: { turbo: false },  
-        params: { 
-          agreement_id: @group_remit.agreement.id, 
-          anniversary_id: @group_remit.anniversary&.id, 
-          anniv_type: @group_remit.agreement.anniversary_type,
-          type: 'Remittance',
-          batch_remit_id: @group_remit.id
-        } do
-      %>
-        <i class="bi bi-person-fill-add"></i> Enroll
+    <% if (@agreement.anniversary_type == '12 Months' or @agreement.anniversary_type.nil?) and @group_remit.effectivity_date.strftime('%B') == Date.today.strftime('%B') %>
+      <% unless @group_remit.expired? || @group_remit.for_renewal?   %>
+        <%= button_to group_remits_path, method: :post, class: small_btn('success'), data: { turbo: false },  
+          params: { 
+            agreement_id: @group_remit.agreement.id, 
+            anniversary_id: @group_remit.anniversary&.id, 
+            anniv_type: @group_remit.agreement.anniversary_type,
+            type: 'Remittance',
+            batch_remit_id: @group_remit.id
+          } do
+        %>
+          <i class="bi bi-person-fill-add"></i> Enroll
+        <% end %>
       <% end %>
     <% end %>
     

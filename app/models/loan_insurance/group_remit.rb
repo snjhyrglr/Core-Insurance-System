@@ -5,6 +5,7 @@ class LoanInsurance::GroupRemit < GroupRemit
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
   # has_many :payments, as: :payable, dependent: :destroy, class_name: "Payment"
 
+
   def terminate_unused_batches(current_user)
     unused_ids = batches.pluck(:unused_loan_id).compact
     unused_batches = LoanInsurance::Batch.where(id: unused_ids).includes(coop_member: :member)
@@ -20,44 +21,42 @@ batch_status: "terminated")
     end
   end
 
-  def set_total_premiums_and_fees
-    # self.gross_premium = approved_premium_due
-    # self.coop_commission = approved_coop_commissions
-    # self.agent_commission = approved_agent_commissions
-    # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
+  # def set_total_premiums_and_fees
+  #   # self.gross_premium = approved_premium_due
+  #   # self.coop_commission = approved_coop_commissions
+  #   # self.agent_commission = approved_agent_commissions
+  #   # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
 
-    self.gross_premium = commisionable_premium
-    self.coop_commission = total_coop_commissions
-    self.agent_commission = total_agent_commissions
-    self.net_premium = computed_net_premium
+  #     if self.process_coverage.status == "approved"
+  #       if self.mis_entry?
+  #         self.status = :paid
+  #         # self.update_batch_remit
+  #         self.update_batch_coverages
 
-    unless self.type == "BatchRemit"
+  #         # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
+  #         if denied_premiums > 0
+  #           self.refund_amount = denied_premiums
+  #           # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
+  #         end
 
-      if self.process_coverage.status == "approved"
-        if self.mis_entry?
-          self.status = :paid
-          # self.update_batch_remit
-          self.update_batch_coverages
+  #       else
+  #         self.status = :for_payment
+  #         # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
+  #         Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
+  #       end
+  #     else
+  #       self.status.nil? ? "under_review" : self.status
+  #     end
+  #     # self.status = :for_payment
+  #     # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
+  #   end
 
-          # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
-          if denied_premiums > 0
-            self.refund_amount = denied_premiums
-            # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
-          end
+  #   self.save!
+  # end
 
-        else
-          self.status = :for_payment
-          # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-          Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
-        end
-      else
-        self.status.nil? ? "under_review" : self.status
-      end
-      # self.status = :for_payment
-      # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-    end
-    self.save!
-  end
+  # def compute_net_premium
+  #   compute_gross_premium - compute_coop_commission
+  # end
 
   def approved_agent_commissions
     batches.approved.sum(:agent_sf_amount)
@@ -71,17 +70,17 @@ batch_status: "terminated")
     batches.approved.sum(:premium_due)
   end
 
-  def coop_net_premium
-    approved_premium_due - approved_coop_commissions
-  end
+  # def coop_net_premium
+  #   approved_premium_due - approved_coop_commissions
+  # end
 
-  def total_unused_premium
+  def get_unused_premiums
     batches.sum(:unused)
   end
 
-  def total_gross_premium
-    batches.sum(:premium)
-  end
+  # def total_gross_premium
+  #   batches.sum(:premium)
+  # end
 
   def total_excess_premium
     batches.sum(:excess)
@@ -94,7 +93,7 @@ batch_status: "terminated")
   def total_under_payment
     batches.where(payment_category: :under_payment).sum(:premium)
   end
-  
+
   def total_up_sf
     batches.where(payment_category: :under_payment).sum(:coop_sf_amount)
   end

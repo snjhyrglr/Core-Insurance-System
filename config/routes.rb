@@ -5,7 +5,6 @@ Rails.application.routes.draw do
   get 'pdf_generator/generate_pdf'
   resources :relationships
   resources :agreement_requests
-
   resources :team_districts
   resources :banks
   resources :branches
@@ -297,7 +296,6 @@ Rails.application.routes.draw do
 
   namespace :loan_insurance do
     resources :retentions
-    resources :rates
     resources :loans
     resources :details
     resources :batches do
@@ -337,6 +335,10 @@ Rails.application.routes.draw do
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
       post :deny_selected, on: :member
+    end
+
+    resources :rates do
+      resources :riders
     end
 
     resources :history, only: [:index]

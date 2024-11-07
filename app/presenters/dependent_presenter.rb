@@ -5,12 +5,12 @@ class DependentPresenter
 
   def status_badge
     case @dependent.insurance_status
-    when "for_review", "pending"
-      "badge bg-warning text-dark"
-    when "approved"
-      "badge bg-primary"
-    when "denied"
-      "badge bg-danger"
+      when "for_review", "pending", "encoded"
+        "badge bg-warning text-dark"
+      when "approved"
+        "badge bg-primary"
+      when "denied"
+        "badge bg-danger"
     end
   end
 end

@@ -40,14 +40,16 @@ class Agreement < ApplicationRecord
   has_many :special_arrangements, dependent: :destroy
   has_one :agreement_proposal, dependent: :destroy
   has_one :group_proposal, through: :agreement_proposal
+
   accepts_nested_attributes_for :agreement_benefits, reject_if: :all_blank, allow_destroy: true
   accepts_nested_attributes_for :loan_rates, reject_if: :all_blank, allow_destroy: true
+  accepts_nested_attributes_for :special_arrangements, reject_if: :all_blank, allow_destroy: true
 
-
-    delegate :acronym, to: :plan, prefix: true
-    def to_s
-      plan
-    end
+  delegate :acronym, to: :plan, prefix: true
+  
+  def to_s
+    plan
+  end
 
   def coop_name
     "#{cooperative&.name} - #{plan&.acronym}"
@@ -125,10 +127,12 @@ class Agreement < ApplicationRecord
   end
 
   def get_rate_min_age
-    loan_rates.minimum(:min_age) - 1
+    loan_rates.minimum(:min_age)&.then { |min_age| min_age - 1 }
+    # loan_rates.minimum(:min_age) - 1
   end
 
   def get_rate_max_age
-    loan_rates.maximum(:max_age) + 1
+    loan_rates.maximum(:max_age)&.then { |max_age| max_age + 1 }
+    # loan_rates.maximum(:max_age) + 1
   end
 end
