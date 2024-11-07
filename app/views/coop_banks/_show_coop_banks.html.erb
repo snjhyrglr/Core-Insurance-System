@@ -3,7 +3,7 @@
     <thead>
         <tr>
             <th scope="col">Account</th>
-            <th scope="col" class="text-mid"><%= link_to 'New Account', new_coop_bank_path(p: @cooperative), class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } if current_user.admin? %>
+            <th scope="col" class="text-mid"><%= link_to 'New Account', new_coop_bank_path(p: @cooperative), class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
             </th>
         </tr>
     </thead>
