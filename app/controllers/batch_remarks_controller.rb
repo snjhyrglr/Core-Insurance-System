@@ -115,7 +115,7 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
-              format.html { redirect_to process_coverage_path(@pc), notice: "Batch Denied" }
+              format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Batch Denied" }
               format.turbo_stream
             end
             #   format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage.id, batch: @batch, batch_type: params[:batch_remark][:batch_type])}
