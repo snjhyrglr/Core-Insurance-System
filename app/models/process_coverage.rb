@@ -230,8 +230,8 @@ class ProcessCoverage < ApplicationRecord
     self.group_remit.batches.first.class.name
   end
 
-  def get_batches
-    self.group_remit.batches
+  def get_batches_not_denied
+    self.group_remit.batches.where.not(insurance_status: :denied)
   end
 
   def get_or_number

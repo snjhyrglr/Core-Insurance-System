@@ -74,6 +74,7 @@
         <table class="table table-bordered table-hover align-middle">
           <thead>
             <th>Group Remit</th>
+            <th>OR Details</th>
             <th>Cooperative</th>
             <th>Terms</th>
             <th>Loan</th>
@@ -86,6 +87,10 @@
             <% @lppi_batches.each do |lppi| %>
               <tr>
                 <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>
+                <td>
+                  <%= "#{lppi.group_remit.get_invoice}" %> <br>
+                  <%= "#{month_day_year(lppi.group_remit.get_invoice_date)}" %>
+                </td>
                 <td>
                   <%= lppi.coop_member.cooperative %>
                 </td>

@@ -86,9 +86,9 @@ batch_status: "terminated")
     batches.sum(:excess)
   end
 
-  def total_coop_comm
-    batches.sum(:coop_sf_amount)
-  end
+  # def total_coop_comm
+  #   batches.sum(:coop_sf_amount)
+  # end
 
   def total_under_payment
     batches.where(payment_category: :under_payment).sum(:premium)
@@ -172,20 +172,7 @@ batch_status: "terminated")
   end
 
   def total_premium_due(type)
-    case type
-    when "all"
-      batches.sum(:premium_due)
-    when "approved"
-      batches.where(insurance_status: :approved).sum(:premium_due)
-    when "denied"
-      batches.where(insurance_status: :denied).sum(:premium_due)
-    when "pending"
-      batches.where(insurance_status: :pending).sum(:premium_due)
-    when "over"
-      batches.where(payment_category: :pending).sum(:premium_due)
-    when "under"
-      batches.where(payment_category: :under).sum(:premium_due)
-    end
+    total_premium_paid(type) - total_coop_comm(type)
   end
 
   def total_coop_comm(type)
@@ -246,13 +233,26 @@ batch_status: "terminated")
   end
 
 
-  #  moved to parent class group_remit.rb
-  # def with_deficiency?
-  #   batches.where(payment_category: :under_payment)
-  #     .or(batches.where(payment_category: :over_payment))
-  #     .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .present?
-  # end
+  def with_deficiency?
+    batches.where(payment_category: :under_payment).or(batches.where(payment_category: :over_payment)).or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).present?
+  end
+
+
+  def get_invoice
+    if mis_entry?
+      official_receipt
+    else
+      approved_payments = payments.approved
+      approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_no
+    end
+  end
+
+  def get_invoice_date
+    if mis_entry?
+      or_date
+    else
+      approved_payments = payments.approved
+      approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_date
+    end
+  end
 end

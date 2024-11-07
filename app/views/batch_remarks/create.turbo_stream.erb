@@ -2,6 +2,13 @@
     <%= insurance_status(@batch.insurance_status) %>
 <% end %>
 
+<%= turbo_stream.update "dropdownMenuButton1" do %>
+  <%= @batch.insurance_status.humanize %>
+<% end %>
+
+<%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage } %>
+
+
 <%= turbo_stream.update 'reg_form_modal' do %>
   <div class="modal-header">
     <%= content_tag :h5, 'Remarks', class: "modal-title", id: "staticBackdropLabel" %>
