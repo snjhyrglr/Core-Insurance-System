@@ -143,6 +143,9 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     if current_user.is_mis?
       @group_remit.mis_entry = true
       @group_remit.mis_user = current_user.id
+      @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
+    else
+      @group_remit.coop_branch = current_user.userable.coop_branch
     end
 
     begin

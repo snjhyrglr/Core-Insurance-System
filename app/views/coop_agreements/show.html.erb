@@ -1,57 +1,10 @@
-<% plan_acronym = @agreement.plan.acronym %>
+<%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: small_btn('secondary mb-3'), title: 'Back' if current_user.is_mis? %>
 
-<% if current_user.is_mis? %>
-  <div class="mb-3">
-    <%= link_to cooperative_path(@cooperative), class: small_btn('secondary'), title: 'Back' do %>
-      <i class="bi bi-chevron-left"></i> Back
-    <% end %>
-  </div>
-<% end %>
-
-<div class="mb-3 d-flex text-primary gap-3">
-  <%= content_tag :h4, @agreement.plan.acronym.include?("GYRT") ? "GROUP YEARLY RENEWABLE TERM" : @agreement.plan.name %>
-  <%# if @agreement.anniversary_type.downcase == '12 months' or @agreement.anniversary_type.nil? %>
-  <% if @agreement.anniversary_type.nil? or @agreement.anniversary_type.downcase == '12 months' %>
-    <% current_batch_remit = @agreement.group_remits.find_by(type: 'BatchRemit', effectivity_date: Date.today.beginning_of_month) %>
-      
-      <% unless current_batch_remit.present? %>
-        <%= button_to "New Batch", group_remits_path, 
-          method: :post, 
-          params: { 
-            agreement_id: @agreement.id, 
-            anniversary_id: nil,
-            anniv_type: 'none',
-            type: 'BatchRemit'
-          }, 
-          class: small_btn('outline-primary'), 
-          data: { turbo: false } 
-        %>
-      <% end %>
-
-  <% elsif @agreement.anniversary_type.downcase == 'single' %>
-    <% current_batch_remit = @agreement.group_remits.find_by(type: 'BatchRemit')%>
-
-    <% unless current_batch_remit.present? %>
-      <%= button_to "Enroll Members", group_remits_path, 
-        method: :post, 
-        params: { 
-          agreement_id: @agreement.id, 
-          anniversary_id: @agreement.anniversaries[0].id,
-          anniv_type: 'single',
-          type: 'BatchRemit'
-        }, 
-        class: small_btn('outline-primary'), 
-        data: { turbo: false } 
-      %>
-    <% end %>
-  <% end %>
+<div class="mb-3 <%= flex_justify_align('', 'center') %> gap-3" data-controller="gr-branch-setter">
+  <%= content_tag :h4, @agreement.plan.acronym.include?("GYRT") ? "GROUP YEARLY RENEWABLE TERM" : @agreement.plan.name, class: 'mb-0' %>
+  <%= render_new_batch_form(@agreement, current_user) %>
 </div>
-
-
-
 
 <div class="<%= flex_justify_align('', 'center') %>">
   <%= render 'coop_agreements/agreement', agreement: @agreement %>
 </div>
-  
-  

@@ -1,13 +1,19 @@
 <div class="mb-2">
   <% if current_user.is_mis? %>
-    <%= link_to cooperative_path(@cooperative), class: "#{small_btn('outline-secondary')}", title: 'Back' do %>
-      <i class="bi bi-chevron-left"></i>
-    <% end %>
+    <%= render 'branch_modal', url: loan_insurance_group_remits_path %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('outline-secondary')}" %>
+    <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
+      class: small_btn('success'), 
+      data: {bs_toggle: "modal",
+        bs_target: "#selectBranch"
+      }
+    %>
   <% else %>
-    <%= link_to 'Dashboard', authenticated_root_path, class: "#{small_btn('secondary')}" %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, authenticated_root_path, class: "#{small_btn('outline-secondary')}" %>
+    <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe, loan_insurance_group_remits_path, class: small_btn('success ms-3'), data: { turbo_method: :post } %>
   <% end %>
-  <%= link_to 'New Batch', loan_insurance_group_remits_path, class: small_btn('primary'), data: { turbo_method: :post } %>
-  <%= link_to 'Loan Types', loan_insurance_loans_path, class: small_btn('primary') %>
+
+  <%= link_to "<i class='bi bi-list-task'></i> Loan Types".html_safe, loan_insurance_loans_path, class: small_btn('primary') %>
 </div>
 
 <div class="<%= flex_justify_align('between', 'center') %>">
@@ -51,15 +57,13 @@
     <thead>
       <tr class="table-dark">
         <th class="text-start" scope="col">Name</th>
-        <th class="text-center" scope="col">OR #</th>
+        <th class="text-start" scope="col">OR #</th>
         <th class="text-start" scope="col">Date Submitted</th>
         <th class="text-start" scope="col">Branch</th>
         <th class="text-end" scope="col">Premiums</th>
         <th class="text-end" scope="col">Unused Premiums</th>
         <th class="text-end" scope="col">Premium Dues</th>
-        <th class="text-center" scope="col">Status</th>
-        <th class="text-center" scope="col">Actions</th>
-
+        <th class="text-start ps-3" scope="col">Status</th>
       </tr>
     </thead>
 

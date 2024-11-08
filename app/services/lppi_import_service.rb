@@ -40,15 +40,6 @@ class LppiImportService
       end
 
       coop_member = @cooperative.coop_members.find_by(member_id: member.id)
-      # duplicate_member = find_duplicate_member(coop_member.id)
-
-      # if duplicate_member
-      #   # add_duplicate_member(member)
-      #   create_denied_member(member, "Member already exist in the batch.")
-      # else
-      #   create_batch(member, batch_hash)
-      # end
-
       create_batch(member, batch_hash)
       progress_counter += 1
       update_progress(total_members, progress_counter)

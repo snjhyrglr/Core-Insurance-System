@@ -5,13 +5,12 @@
   <% agreement_presenter = AgreementPresenter.new(agreement) %>
 
   <div class="<%= flex_justify_align('', 'center') %> gap-3 flex-wrap">
-    <% agreement.group_remits.where(type: 'BatchRemit').decorate.each do |batch_remit| %>
-      <%= link_to coop_agreement_group_remit_path(@agreement, batch_remit), 
+    <% @batch_remits.decorate.each do |batch_remit| %>
+      <%= link_to coop_agreement_group_remit_path(agreement, batch_remit), 
         data: { turbo: false } do 
       %>
         <div class="card mb-0" style="min-height: 220px;">
           <div class="card-body d-flex flex-column" style="width: 400px">
-
             <div class="mb-1 <%= flex_justify_align('between', 'center') %>">
               <%= content_tag :span, "#{batch_remit.name}", class: 'mb-1 text-primary' %>
               <div class="<%= flex_justify_align('','center') %> gap-1">
@@ -26,19 +25,8 @@
                   <% end %>
                 </span>
               </div>
-              <!--
-              <div class="">
-                <%= link_to coop_agreement_group_remit_path(@agreement, batch_remit), 
-                  class: small_btn('primary'), 
-                  data: { turbo: false } 
-                %>
-                <%= link_to 'Remittances', '#',
-                  class: small_btn('outline-warning'),
-                  data: { action: "click->toggler#toggle click->parent#toggleChildren", id: "history-#{batch_remit.id}" }
-                %>
-              </div>
-              -->
             </div>
+
             <%= render 'submitted_field', group_remit: batch_remit %>
 
             <% if batch_remit.remaining_days <= 90 && batch_remit.remaining_days > 0 %>
@@ -48,6 +36,7 @@
                 </span>
               </div>
             <% end %>
+
           </div>
         </div>
       <% end %>
@@ -79,8 +68,7 @@
           </div>
         </div>
       <% end %>
-      
+  
     <% end %>
-
   </div>
 </div>

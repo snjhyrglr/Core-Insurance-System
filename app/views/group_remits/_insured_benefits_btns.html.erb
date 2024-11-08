@@ -1,0 +1,16 @@
+<div class="">
+  <%= content_tag :button, class: small_btn('outline-primary'), 
+    data: {bs_toggle: "modal",
+      bs_target: "#benefitsModal"
+    } do
+  %>
+    <i class="bi bi-list-columns"></i> Benefit & Coverages
+  <% end %>
+  <%= content_tag :button, class: small_btn('outline-primary'), 
+    data: {bs_toggle: "modal",
+      bs_target: "#insuredType"
+    } do
+  %>
+    <i class="bi bi-list-ol"></i> Insured Count
+  <% end %>
+</div>

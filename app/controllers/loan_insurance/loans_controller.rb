@@ -35,7 +35,7 @@ class LoanInsurance::LoansController < ApplicationController
 
     if @loan.save
       # redirect_to @loan, notice: "Loan was successfully created."
-      redirect_to loan_insurance_loans_path, notice: "Loan was successfully created."
+      redirect_to loan_insurance_loans_path, notice: "Loan type added"
     else
       render :new, status: :unprocessable_entity
     end
@@ -44,7 +44,7 @@ class LoanInsurance::LoansController < ApplicationController
   # PATCH/PUT /loan_insurance/loans/1
   def update
     if @loan.update(loan_params)
-      redirect_to @loan, notice: "Loan was successfully updated."
+      redirect_to loan_insurance_loans_path, notice: "Loan type updated"
     else
       render :edit, status: :unprocessable_entity
     end
@@ -53,7 +53,7 @@ class LoanInsurance::LoansController < ApplicationController
   # DELETE /loan_insurance/loans/1
   def destroy
     @loan.destroy
-    redirect_to loans_url, notice: "Loan was successfully destroyed.", status: :see_other
+    redirect_to loan_insurance_loans_path, notice: "Loan type removed", status: :see_other
   end
 
   private

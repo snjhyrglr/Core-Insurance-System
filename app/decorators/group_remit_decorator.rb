@@ -10,10 +10,6 @@ class GroupRemitDecorator < Draper::Decorator
     object.pending? || object.for_renewal?
    end
 
-  def is_for_renewal?
-    object.for_renewal?
-  end
-
   def is_none_anniversary?
     object.agreement.anniversary_type.downcase == "12 months" || object.agreement.anniversary_type.nil?
   end
@@ -32,10 +28,6 @@ class GroupRemitDecorator < Draper::Decorator
 
   def is_pending?
     object.pending?
-  end
-
-  def is_expired?
-    object.expired?
   end
 
   def is_for_payment?
