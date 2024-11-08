@@ -154,8 +154,8 @@ class LoanInsurance::BatchesController < ApplicationController
 
     respond_to do |format|
       if @batch.save
-        msg = params[:type] == "prem" ? "Premium adjustment accepted" : "Coverage adjustment accepted"
-        format.html { redirect_to @batch.group_remit, notice: msg }
+        # msg = params[:type] == "prem" ? "Premium adjustment accepted" : "Coverage adjustment accepted"
+        format.html { redirect_to @batch.group_remit, notice: "Coverage adjusted." }
       else
         format.html { redirect_to @batch.group_remit, alert: "Coverage not adjusted." }
       end
@@ -373,7 +373,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def approve_all_without_checking
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.get_batches
+    @batches = @process_coverage.get_batches_not_denied
 
     @batches.update!(insurance_status: :approved)
     redirect_to @process_coverage, notice: "All batches have been approved!"

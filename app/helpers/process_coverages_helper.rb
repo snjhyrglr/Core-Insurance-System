@@ -80,10 +80,14 @@ module ProcessCoveragesHelper
       when "analyst", "senior_officer"
         "d-none"
       when "head"
-        if session[:max_amount] < net_premium
-          "d-inline"
-        else
+        if process_coverage.approved? or process_coverage.denied?
           "d-none"
+        else
+          if session[:max_amount] < net_premium
+            "d-inline"
+          else
+            "d-none"
+          end
         end
       end
       

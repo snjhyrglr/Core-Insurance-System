@@ -4,4 +4,9 @@ class Department < ApplicationRecord
   def to_s
     name
   end
+
+  def self.ransackable_attributes(auth_object = nil)
+    ["name", "description"]
+  end
+
 end

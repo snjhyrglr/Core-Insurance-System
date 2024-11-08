@@ -40,28 +40,29 @@
             <%= bootstrap_icon "box-arrow-down" %> Summary Report
           <% end %>
         </div>
-        <div class="col-auto">
-          <div class="dropdown">
-            <a class="btn btn-secondary btn-sm dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-              Deficiency
-            </a>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-              <% if process_coverage.group_remit.get_filtered_batches("under").present? %>
-                <%= link_to "Underpayment", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-              <% end %>
-              <% if process_coverage.group_remit.get_filtered_batches("no_bday").present? %>
-                <%= link_to "No Bday", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-              <% end %>
-              <% if process_coverage.group_remit.get_filtered_batches("under_age").present? %>
-                <%= link_to "Under Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-              <% end %>
-              <% if process_coverage.group_remit.get_filtered_batches("over_age").present? %>
-                <%= link_to "Over Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-              <% end %>
-            </ul>
+        <% if process_coverage.group_remit.with_deficiency? %>
+          <div class="col-auto">
+            <div class="dropdown">
+              <a class="btn btn-secondary btn-sm dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                Deficiency
+              </a>
+              <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <% if process_coverage.group_remit.get_filtered_batches("under").present? %>
+                  <%= link_to "Underpayment", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                <% end %>
+                <% if process_coverage.group_remit.get_filtered_batches("no_bday").present? %>
+                  <%= link_to "No Bday", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                <% end %>
+                <% if process_coverage.group_remit.get_filtered_batches("under_age").present? %>
+                  <%= link_to "Under Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                <% end %>
+                <% if process_coverage.group_remit.get_filtered_batches("over_age").present? %>
+                  <%= link_to "Over Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                <% end %>
+              </ul>
+            </div>
           </div>
-        </div>
-
+        <% end %>
       </div>
     </div>
   </div>

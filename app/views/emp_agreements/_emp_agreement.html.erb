@@ -35,7 +35,7 @@
           <%= content_tag :p, "Approver:", class: "lead" %> 
         </div>
         <div class="col-4">
-          <%= content_tag :p, emp_agreement.employee.emp_approver.approver.signed_fullname, class: "fw-bold" %>
+          <%= content_tag :p, emp_agreement.employee&.emp_approver&.approver&.signed_fullname, class: "fw-bold" %>
         </div>
       </div>
 

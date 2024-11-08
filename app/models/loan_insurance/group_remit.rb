@@ -86,9 +86,9 @@ batch_status: "terminated")
     batches.sum(:excess)
   end
 
-  def total_coop_comm
-    batches.sum(:coop_sf_amount)
-  end
+  # def total_coop_comm
+  #   batches.sum(:coop_sf_amount)
+  # end
 
   def total_under_payment
     batches.where(payment_category: :under_payment).sum(:premium)
@@ -172,19 +172,40 @@ batch_status: "terminated")
   end
 
   def total_premium_due(type)
+    total_premium_paid(type) - total_coop_comm(type)
+  end
+
+  def total_coop_comm(type)
     case type
     when "all"
-      batches.sum(:premium_due)
+      batches.sum(:coop_sf_amount)
     when "approved"
-      batches.where(insurance_status: :approved).sum(:premium_due)
+      batches.where(insurance_status: :approved).sum(:coop_sf_amount)
     when "denied"
-      batches.where(insurance_status: :denied).sum(:premium_due)
+      batches.where(insurance_status: :denied).sum(:coop_sf_amount)
     when "pending"
-      batches.where(insurance_status: :pending).sum(:premium_due)
+      batches.where(insurance_status: :pending).sum(:coop_sf_amount)
     when "over"
-      batches.where(payment_category: :pending).sum(:premium_due)
+      batches.where(payment_category: :pending).sum(:coop_sf_amount)
     when "under"
-      batches.where(payment_category: :under).sum(:premium_due)
+      batches.where(payment_category: :under).sum(:coop_sf_amount)
+    end
+  end
+
+  def total_net_premium(type)
+    case type
+    when "all"
+      batches.map(&:net_premium).sum
+    when "approved"
+      batches.where(insurance_status: :approved).map(&:net_premium).sum
+    when "denied"
+      batches.where(insurance_status: :denied).map(&:net_premium).sum
+    when "pending"
+      batches.where(insurance_status: :pending).map(&:net_premium).sum
+    when "over"
+      batches.where(payment_category: :pending).map(&:net_premium).sum
+    when "under"
+      batches.where(payment_category: :under).map(&:net_premium).sum
     end
   end
 
@@ -212,13 +233,26 @@ batch_status: "terminated")
   end
 
 
-  #  moved to parent class group_remit.rb
-  # def with_deficiency?
-  #   batches.where(payment_category: :under_payment)
-  #     .or(batches.where(payment_category: :over_payment))
-  #     .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .present?
-  # end
+  def with_deficiency?
+    batches.where(payment_category: :under_payment).or(batches.where(payment_category: :over_payment)).or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)).present?
+  end
+
+
+  def get_invoice
+    if mis_entry?
+      official_receipt
+    else
+      approved_payments = payments.approved
+      approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_no
+    end
+  end
+
+  def get_invoice_date
+    if mis_entry?
+      or_date
+    else
+      approved_payments = payments.approved
+      approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_date
+    end
+  end
 end

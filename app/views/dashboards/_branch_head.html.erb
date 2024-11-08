@@ -1,0 +1,170 @@
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <div class="card text-dark bg-light mb-3">
+      <div class="card-body">
+        <small class="text-muted">We’d like to remind you of your current authority level. Here are the details:</small><br>
+        <dl class="row">
+          <% @user_levels.each do |ul| %>
+            <dt class="col-sm-5"><small><%= ul.authority_level.name %>:</small></dt>
+            <dd class="col-sm-4"><%= to_curr(ul.authority_level.maxAmount) %></dd>
+            <dd class="col-sm-3"><small><small><%= ul.authority_level.entry_type %></small></small></dd>
+          <% end %>
+        </dl>
+      </div>
+      <div class="card-footer"><small>
+        <%= link_to "Cooperative", cooperatives_path, class: "link-primary" %> |
+        <%= link_to "Claim Type", claims_claim_types_path, class: "link-primary" %> |
+        <%= link_to "Authority Level", authority_levels_path, class: "link-primary" %> 
+      </small></div>
+    </div>
+  </div>
+  <div class="col-md-8 mb-3">
+    <div class="card">
+      <div class="card-header lead">UNDERWRITING</div>
+      <div class="card-body">
+
+        <div class="card-group h-100">
+          <div class="card bg-info">
+            <div class="card-body">
+              <p class="text-dark card-title">OVERALL</p>
+              <h2 class="text-dark"><%= @overall_coverages.count %></h2>
+              <small class="text-dark"><%= to_currency(@total_gross_premium) %></small>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to cov_list_process_coverages_path(cov_type: "Overall", current_date: @current_date, date_type: "yearly", title: "OVERALL"), class: "text-dark", data: {turbo_frame: "remote_modal"} do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+          <div class="card bg-success">
+            <div class="card-body">
+              <p class="text-light card-title">APPROVED</p>
+              <h2 class="text-light"><%= @approved_coverages.count %></h2>
+              <small class="text-light"><%= to_currency(@total_approved_gross_premium) %></small>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to cov_list_process_coverages_path(cov_type: "Approved", current_date: @current_date, date_type: "yearly", title: "APPROVED"), class: "text-light", data: {turbo_frame: "remote_modal"} do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+          <div class="card bg-danger">
+            <div class="card-body">
+              <p class="text-light card-title">DENIED</p>
+              <h2 class="text-light"><%= @denied_coverages.count %></h2>
+              <small class="text-light"><%= to_currency(@total_denied_gross_premium) %></small>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to cov_list_process_coverages_path(cov_type: "Denied", current_date: @current_date, date_type: "yearly", title: "DENIED"), class: "text-light", data: {turbo_frame: "remote_modal"} do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+          <div class="card bg-warning">
+            <div class="card-body">
+              <p class="card-title">PENDING</p>
+              <h2><%= @on_process_coverages.count %></h2>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to cov_list_process_coverages_path(cov_type: "Pending", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-dark", data: {turbo_frame: "remote_modal"} do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <div class="card-group">
+      <div class="card text-light bg-secondary h-100">
+        <div class="card-body">
+          <h5 class="card-title">For Approval</h5>
+          <small class="text-light">
+            While you were away, the following remittance have been assigned to you for evaluation:
+          </small>
+          <br>
+          <h2 class="text-center mt-3"><%= link_to @for_approval_pcs.count, cov_list_process_coverages_path(cov_type: "head approval", title: "For Head Approval PCs"), class: "text-white", data: {turbo_frame: "remote_modal"} %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8 mb-3">
+    <div class="card">
+      <div class="card-header lead">CLAIMS</div>
+      <div class="card-body">
+
+        <div class="card-group h-100">
+          <div class="card bg-info">
+            <div class="card-body">
+              <p class="text-dark card-title">OVERALL</p>
+              <h2 class="text-dark"><%= number_with_delimiter(@process_claims.count) %></h2>
+              <small class="text-dark"><%= to_currency(@process_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to claims_process_claims_path, class: "text-dark" do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+          <div class="card bg-success">
+            <div class="card-body">
+              <p class="text-light card-title">APPROVED</p>
+              <% approved_claims = @process_claims.where(status: 0) %>
+              <h2 class="text-light"><%= approved_claims.count %></h2>
+              <small class="text-light"><%= to_currency(approved_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to index_show_claims_process_claims_path(s: 0), class: "text-light" do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+          <div class="card bg-danger">
+            <div class="card-body">
+              <p class="text-light card-title">DENIED</p>
+              <% denied_claims = @process_claims.where(status: 1) %>
+              <h2 class="text-light"><%= denied_claims.count %></h2>
+              <small class="text-light"><%= to_currency(denied_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to index_show_claims_process_claims_path(s: 1), class: "text-light" do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+          <div class="card bg-warning">
+            <div class="card-body">
+              <p class="card-title">PENDING</p>
+              <h2><%= @process_claims.where(claim_route: :pending_claim).count %></h2>
+            </div>
+            <div class="card-footer">
+              <small>
+                <%= link_to index_show_claims_process_claims_path(p: 25), class: "text-dark" do %>
+                  See Details <%= bootstrap_icon "box-arrow-right" %>
+                <% end %>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

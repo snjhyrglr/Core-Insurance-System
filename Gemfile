@@ -61,6 +61,7 @@ gem "roo", "~> 2.10.0"
 gem "csv"
 gem "requestjs-rails"
 gem "pagy"
+# gem 'pagy', '~> 6.0'
 gem "ransack"
 gem "jquery-rails"
 gem "cocoon"

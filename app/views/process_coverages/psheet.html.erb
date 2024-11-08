@@ -182,7 +182,7 @@
           <div class="col-4">
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_gross_premium) %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_unused_premium) %></div>
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("all")) %></div>
           </div>
         </div>
         <div class="row">

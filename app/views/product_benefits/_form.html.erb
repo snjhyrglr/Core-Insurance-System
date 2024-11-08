@@ -19,8 +19,10 @@
           <%#= f.input :premium, wrapper_html: { class: "col-md-4" } %>
           <%= render "agreement_benefits/premium", f: f %>
         </div>
-        <%#= f.input :duration, placeholder: "In months, ex: 0,3,6,9", wrapper_html: { class: "col-md-4" } %>
-        <%#= f.input :residency_floor, wrapper_html: { class: "col-md-4" } %>
+      </div>
+      <div class="row">
+        <%= f.input :max_confinement, placeholder: "Max Confinement", wrapper_html: { class: "col-md-6" } %>
+        <%= f.input :begin_confinement, wrapper_html: { class: "col-md-6" } %>
         <%#= f.input :residency_ceiling, wrapper_html: { class: "col-md-4" } %>
       </div>
     </div>

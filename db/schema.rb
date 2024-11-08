@@ -233,9 +233,11 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_08_074152) do
     t.boolean "with_dependent", default: false
     t.integer "batches_count"
     t.integer "principal_id"
+    t.bigint "relationship_id"
     t.index ["agreement_id"], name: "index_agreement_benefits_on_agreement_id"
     t.index ["option_id"], name: "index_agreement_benefits_on_option_id"
     t.index ["plan_id"], name: "index_agreement_benefits_on_plan_id"
+    t.index ["relationship_id"], name: "index_agreement_benefits_on_relationship_id"
   end
 
   create_table "agreement_proposals", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1520,6 +1522,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_08_074152) do
     t.integer "residency_ceiling"
     t.string "benefit_type"
     t.boolean "main"
+    t.integer "max_confinement", default: 10
+    t.integer "begin_confinement", default: 0
     t.index ["agreement_benefit_id"], name: "index_product_benefits_on_agreement_benefit_id"
     t.index ["benefit_id"], name: "index_product_benefits_on_benefit_id"
   end
