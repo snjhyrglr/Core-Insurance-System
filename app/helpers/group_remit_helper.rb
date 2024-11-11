@@ -1,20 +1,4 @@
 module GroupRemitHelper
-  def group_remit_by_mis?(group_remit)
-    (current_user.is_mis? and group_remit.mis_entry?)
-  end
-
-  def group_remit_by_coop?(group_remit)
-    (current_user.is_coop_user? and !group_remit.mis_entry?)
-  end
-
-  def group_remit_is_payable?(group_remit)
-    ((group_remit.is_for_payment? or group_remit.reupload_payment?) && (group_remit.process_coverage.approved?)) and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
-  end
-
-  def group_remit_is_enrollable?(group_remit)
-    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
-  end
-
   def render_denied_members_btn(group_remit)
     if group_remit.denied_members.present?
       link_to group_remit_denied_members_path(group_remit), class: "ms-3 #{small_btn('outline-danger')} position-relative" do
@@ -69,5 +53,38 @@ module GroupRemitHelper
     else
       render "loan_insurance/batches/sii_form", batch: batch, coop_members: coop_members, group_remit_id: group_remit.id
     end
+  end
+
+  #** CONDITIONS **#
+  def group_remit_by_mis?(group_remit)
+    (current_user.is_mis? and group_remit.mis_entry?)
+  end
+
+  def group_remit_by_coop?(group_remit)
+    (current_user.is_coop_user? and !group_remit.mis_entry?)
+  end
+
+  def group_remit_is_payable?(group_remit)
+    ((group_remit.is_for_payment? or group_remit.reupload_payment?) && (group_remit.process_coverage.approved?)) and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
+  end
+
+  def group_remit_is_enrollable?(group_remit)
+    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
+  end
+  
+  def expired_batch_remit?(group_remit)
+    group_remit.expired? && group_remit.is_batch_remit?
+  end
+
+  def under_review_or_paid_remittance?(group_remit)
+    (group_remit.under_review? || group_remit.paid?) && group_remit.is_remittance?
+  end
+
+  def pending_or_renewal_remittance?(group_remit)
+    group_remit.is_pending_or_renewal? && group_remit.is_remittance?
+  end
+
+  def gr_is_not_created_by_user?(group_remit, current_user)
+    (group_remit.mis_entry? and !current_user.is_mis?) or (!group_remit.mis_entry? and current_user.is_mis?)
   end
 end

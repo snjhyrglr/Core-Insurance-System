@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_10_31_032904) do
+ActiveRecord::Schema[7.0].define(version: 2024_11_08_074152) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -419,7 +419,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_10_31_032904) do
     t.string "civil_status"
     t.date "birthdate"
     t.integer "terms"
-    t.decimal "system_premium", precision: 10, scale: 2
+    t.decimal "system_premium", precision: 10, scale: 2, default: "0.0"
     t.integer "payment_category", default: 0
     t.index ["agreement_benefit_id"], name: "index_batches_on_agreement_benefit_id"
     t.index ["coop_member_id"], name: "index_batches_on_coop_member_id"

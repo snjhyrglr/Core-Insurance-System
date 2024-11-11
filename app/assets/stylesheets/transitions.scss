@@ -1,0 +1,11 @@
+.slide-container {
+  max-height: 120px;
+  overflow: hidden;
+  transition: max-height 0.25s ease-out;
+}
+
+/* When visible (class removed) */
+.slide-container.visible {
+  max-height: 400px; /* Adjust to the approximate height of your content */
+  transition: max-height 0.25s ease-in;
+}

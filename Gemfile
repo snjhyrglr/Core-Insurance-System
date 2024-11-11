@@ -98,6 +98,7 @@ group :development do
   gem "rubocop"
   # rubocop extension that optimize the linting for rails
   gem "rubocop-rails"
+  gem "reek"
 end
 
 group :test do

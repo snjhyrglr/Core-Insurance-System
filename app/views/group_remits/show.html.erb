@@ -3,9 +3,7 @@
 <% plan_acronym = @agreement.plan.acronym %>
 
 <!-- Benefits & Coverages Modal -->
-<% if ['GYRT'].include?(agreement_presenter.plan_acronym) %>
-  <%= render "coverages_modal" %>
-<% end %>
+<%= render "coverages_modal" if ['GYRT'].include?(agreement_presenter.plan_acronym) %>
 
 <!-- Batch Import Modal -->
 <%= render "batch_import_modal" %>
@@ -16,19 +14,10 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-1">
 
   <% if @group_remit.is_batch_remit? %>
-    <%= link_to coop_agreement_path(@agreement), class: "#{small_btn('secondary')} me-3", title: 'Back' do %>
-      <i class="bi bi-chevron-left"></i> Back
-    <% end %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, coop_agreement_path(@agreement), class: "#{small_btn('secondary')} me-3" %>
   <% else %>
     <div class="d-flex gap-1">
-      <%= link_to coop_agreement_group_remit_remittances_path(@agreement, @group_remit.batch_remit_id), class: "#{small_btn('secondary')} me-3", title: 'Back' do %>
-        <i class="bi bi-chevron-left"></i> Back
-      <% end %>
-      <!--
-      <% if current_user.is_mis? and !@group_remit.is_batch_remit? %>
-        <%= link_to "Remarks", group_remit_remarks_path(@group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
-      <% end %>
-      -->
+      <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, coop_agreement_group_remit_remittances_path(@agreement, @group_remit.batch_remit_id), class: small_btn('secondary me-3')%>
     </div>
   <% end %>
 
@@ -57,7 +46,7 @@
               <%= turbo_frame_tag "batch_import_form" do %>
                 <%= turbo_frame_tag "batch_form" do %>   
                     <div class="d-flex gap-3 mb-2">
-                      <%= render 'group_remits/add_member' %>
+                      <%= render 'group_remits/add_member' unless gr_is_not_created_by_user?(@group_remit, current_user) %>
                     </div>
                 <% end %>
               <% end %>
