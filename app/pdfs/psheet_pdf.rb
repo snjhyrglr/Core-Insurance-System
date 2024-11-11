@@ -112,14 +112,14 @@ class PsheetPdf < Prawn::Document
     bounding_box([0, @y2], width: (@w/2)-10, height: 120) do
       # bounding_box([(@w/2)+5, @y2], width: (@w/2)-5, height: 120) do
         # transparent(0.5) { stroke_bounds }
-  
+
         # text "INSURANCE COVERAGE", style: :bold, align: :center
-  
+
         y_position = cursor
         x_position = bounds.right * 0.4
         table table_data
-  
-       
+
+
     end
 
     # bounding_box([0, 400], width: 300) do
@@ -153,15 +153,15 @@ class PsheetPdf < Prawn::Document
       end
       # text "Color", leading: 2
       bounding_box([x_position, y_position], width: (bounds.right - x_position)) do
-        text "#{@view.to_currency(@pro_cov.group_remit.total_gross_premium)} ", leading: 2
+        text "#{@view.to_currency(@pro_cov.group_remit.compute_gross_premium)} ", leading: 2
         if @pro_cov.get_plan_acronym == "LPPI"
-          text "#{@view.to_currency(@pro_cov.group_remit.total_unused_premium)} ", leading: 2
+          text "#{@view.to_currency(@pro_cov.group_remit.get_unused_premiums)} ", leading: 2
         end
         text "#{@view.to_currency(@pro_cov.group_remit.approved_coop_commissions)} ", leading: 2
         pad(5) {stroke_horizontal_rule}
         text "<b>#{@view.to_currency(@pro_cov.group_remit.total_premium_due)}</b> ", leading: 2, inline_format: true
         pad(5) {stroke_horizontal_rule}
-  
+
       end
     end
   end
@@ -171,20 +171,20 @@ class PsheetPdf < Prawn::Document
     unless @pro_cov.check_approver == true
 
       font_size(10) { text "Processed by:", inline_format: true}
-  
+
       move_down 10
-  
+
       # font_size(10) { text "<b>#{@pro_cov.processor.signed_fullname}</b>", inline_format: true}
       if @pro_cov.who_approved.nil?
         font_size(10) { text "<b>#{@pro_cov.who_processed.signed_fullname}</b> (#{@view.to_shortdate(@pro_cov.process_date)})", inline_format: true}
         move_down 5
-        
+
         # font_size(8) { text "<i>#{@pro_cov.processor.designation}</i>", inline_format: true }
         font_size(8) { text "<i>#{@pro_cov.who_processed.designation}</i>", inline_format: true }
       end
-  
+
       move_down 30
-      
+
     end
     font_size(10) { text "Approved by:", inline_format: true}
 
@@ -193,7 +193,7 @@ class PsheetPdf < Prawn::Document
     # font_size(10) { text "<b>#{@pro_cov.processor.emp_approver.approver.signed_fullname}</b>", inline_format: true}
     font_size(10) { text "<b>#{@pro_cov.who_approved.signed_fullname}</b> (#{@view.to_shortdate(@pro_cov.evaluate_date)})", inline_format: true}
     move_down 5
-    
+
     # font_size(8) { text "<i>#{@pro_cov.processor.emp_approver.approver.designation}</i>", inline_format: true }
     font_size(8) { text "<i>#{@pro_cov.who_approved.designation}</i>", inline_format: true }
   end

@@ -9,17 +9,19 @@ class GroupRemit < ApplicationRecord
   scope :remittances, -> { where(:type => "Remittance")}
   scope :for_renewal_or_pending_remittances, -> (current_user) {
     if current_user.is_coop_user?
-      where(coop_branch: current_user.userable.coop_branch, status: [:pending, :for_renewal], type: 'Remittance')
+      where(coop_branch: current_user.userable.coop_branch, status: [:pending, :for_renewal], type: 'Remittance', mis_entry: false)
     elsif current_user.is_mis?
-      where(status: [:pending, :for_renewal], type: 'Remittance', mis_user: current_user.id)
+      where(status: [:pending, :for_renewal], type: 'Remittance', mis_user: current_user.id, mis_entry: true)
     else
       where(status: [:pending, :for_renewal], type: 'Remittance')
     end
   }
 
+  validates :coop_branch, presence: true, if: :new_record?
+
   belongs_to :agreement, optional: true
   belongs_to :anniversary, optional: true
-  belongs_to :coop_branch
+  belongs_to :coop_branch, optional: true
 
   has_many :remarks, as: :remarkable, dependent: :destroy
   has_many :batch_group_remits
