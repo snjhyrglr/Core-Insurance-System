@@ -46,7 +46,19 @@ class Agreement < ApplicationRecord
   accepts_nested_attributes_for :special_arrangements, reject_if: :all_blank, allow_destroy: true
 
   delegate :acronym, to: :plan, prefix: true
-  
+
+  def self.check_agreement(cooperative, plan)
+    find_by(cooperative: cooperative, plan: plan)
+  end
+
+  def self.get_team_agreements(current_user)
+    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
+  end
+
+  def self.filtered(params)
+    joins(:cooperative, :plan).where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
+  end
+
   def to_s
     plan
   end
@@ -54,10 +66,16 @@ class Agreement < ApplicationRecord
   def coop_name
     "#{cooperative&.name} - #{plan&.acronym}"
   end
-  # filters anniversaries based on a given set of expiry dates
-  def get_filtered_anniversaries(expiry_dates)
+  # filters anniversaries based on a given set of expiry dates and coop_branch
+  def get_filtered_anniversaries(coop_branch_id = nil)
     anniversaries.reject do |anniv|
-      expiry_dates.include?(anniv.anniversary_date.strftime("%m-%d"))
+      aniv_date = anniv.anniversary_date.strftime("%m-%d")
+
+      if coop_branch_id.present?
+        group_remits.where(coop_branch_id: coop_branch_id).expiry_dates.include?(aniv_date)
+      else
+        group_remits.expiry_dates.include?(aniv_date)
+      end
     end
   end
 
@@ -73,20 +91,8 @@ class Agreement < ApplicationRecord
     group_remits.where(status: :renewed)
   end
 
-  def self.filtered(params)
-    joins(:cooperative, :plan).where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
-  end
-
-  def self.check_agreement(cooperative, plan)
-    find_by(cooperative: cooperative, plan: plan)
-  end
-
   def get_team
     emp_agreements.find_by(active: true).team
-  end
-
-  def self.get_team_agreements(current_user)
-    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
   end
 
   def add_units(plan_unit)

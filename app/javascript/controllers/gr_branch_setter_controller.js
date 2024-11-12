@@ -7,4 +7,11 @@ export default class extends Controller {
 
     branch_input.value = branch_id
   }
+
+  setAnniversary(event) {
+    let anniv_id = event.target.selectedOptions[0].value
+    let anniv_input = document.getElementById("anniversary_id")
+
+    anniv_input.value = anniv_id
+  }
 }
