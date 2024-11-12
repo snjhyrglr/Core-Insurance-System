@@ -19,14 +19,22 @@ module BatchRemitHelper
     elsif anniv_type == 'single' and current_batch_remit.empty?
       batch_btn = new_batch_btn(current_batch_remit, agreement.id, anniv_type, agreement.anniversaries.first&.id, "Enroll Members")
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
-    elsif anniv_type == 'multiple'
-      batch_btn = new_batch_btn(current_batch_remit, agreement.id, anniv_type, agreement.anniversaries.first&.id, "Enroll Members")
+    elsif anniv_type == 'multiple' and current_user.is_mis?
+      batch_btn = new_batch_btn(current_batch_remit, agreement.id, anniv_type, nil, "Enroll Members")
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
     end
   end
 
+  def render_modal_or_batch_btn(agreement, current_user, batch_btn)
+    if current_user.is_mis?
+      render_modal_and_button(agreement, current_user, batch_btn)
+    else
+      batch_btn
+    end
+  end
+
   def new_batch_btn(current_batch_remit, agreement_id, anniv_type, anniv_id, form_name)
-    return if current_batch_remit.exists?
+    return if current_batch_remit.exists? and anniv_type != 'multiple'
 
     form_with url: group_remits_path, method: :post, data: { turbo: false } do
       hidden_field_tag(:agreement_id, agreement_id) +
@@ -52,18 +60,10 @@ module BatchRemitHelper
     end
   end
 
-  def render_modal_or_batch_btn(agreement, current_user, batch_btn)
-    if current_user.is_mis?
-      render_modal_and_button(agreement, current_user, batch_btn)
-    else
-      batch_btn
-    end
-  end
-
-  def render_modal_and_button(agreement, current_user, return_batch_form)
+  def render_modal_and_button(agreement, current_user, batch_btn)
     ApplicationController.renderer.render(
       partial: 'group_remits/branch_modal',
-      locals: { agreement: agreement, current_user: current_user, passed_batch_form: return_batch_form }
+      locals: { agreement: agreement, current_user: current_user, passed_batch_form: batch_btn }
     ) +
     content_tag(:button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
       class: 'btn btn-sm btn-success',

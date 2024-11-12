@@ -1,0 +1,31 @@
+<%= link_to coop_agreement_group_remit_path(agreement, batch_remit), data: { turbo: false } do %>
+  <div class="card mb-0" style="min-height: 220px;">
+    <div class="card-body d-flex flex-column" style="width: 400px">
+      <div class="mb-1 <%= flex_justify_align('between', 'center') %>">
+        <%= content_tag :span, "#{batch_remit.name}", class: 'mb-1 text-primary' %>
+        <div class="<%= flex_justify_align('','center') %> gap-1">
+          <span class="<%= batch_remit.status_badge %>">
+            <% case batch_remit.status %>
+              <% when "paid" %>
+                Active
+              <% when "pending" %>
+                Inactive
+              <% else %>
+                <%= batch_remit.status_text %>
+            <% end %>
+          </span>
+        </div>
+      </div>
+
+      <%= render 'submitted_field', group_remit: batch_remit %>
+
+      <% if batch_remit.remaining_days <= 90 && batch_remit.remaining_days > 0 %>
+        <div class="mt-3">
+          <span class="<%= badge("#{batch_remit.countdown_color}") %>">
+              <%= "Expiring in  #{batch_remit.remaining_days} day#{batch_remit.remaining_days == 1 ? '' : 's'}" %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

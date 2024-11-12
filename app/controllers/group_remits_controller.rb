@@ -66,28 +66,28 @@ class GroupRemitsController < InheritedResources::Base
     @group_remit = @agreement.group_remits.build(type: "Remittance")
     @group_remit.coop_branch = current_user.is_mis? ? @cooperative.coop_branches.find_by(id: params[:coop_branch_id]) : current_user.userable.coop_branch
     pending_remittances = @agreement.group_remits.for_renewal_or_pending_remittances(current_user)
+    anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
     last_pending_remittance = if params[:anniversary_id].present?
                                 pending_remittances.where(anniversary_id: params[:anniversary_id]).last
                               else
                                 pending_remittances.last
                               end
 
-    return redirect_to coop_agreement_group_remit_path(@agreement, last_pending_remittance),
-      alert: "Please complete the pending list first." if last_pending_remittance.present?
-
-    anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
-
-    return redirect_to coop_agreement_path(@agreement), alert: "No anniversary date. Please contact the administrator" if anniversary_date.nil?
+    return redirect_to coop_agreement_group_remit_path(@agreement, last_pending_remittance), alert: "Please complete the pending list first." if last_pending_remittance.present?
+    return redirect_to coop_agreement_path(@agreement), alert: "Anniversary date can't be blank" if anniversary_date.nil?
 
     GroupRemit.process_group_remit(@group_remit, anniversary_date, params[:anniversary_id])
 
     respond_to do |format|
       if @group_remit.save
         if params[:type] == "BatchRemit"
-          batch_remit = @agreement.group_remits.build(type: "BatchRemit")
-          batch_remit.coop_branch = @group_remit.coop_branch
-          GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
-          batch_remit.set_name
+          batch_remit = @agreement.group_remits.find_or_initialize_by(type: "BatchRemit", coop_branch: @group_remit.coop_branch, anniversary: @group_remit.anniversary)
+
+          if batch_remit.new_record?
+            GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
+            batch_remit.set_name
+          end
+
           @group_remit.update!(batch_remit_id: batch_remit.id)
         else
           @group_remit.update!(batch_remit_id: params[:batch_remit_id])
@@ -103,7 +103,6 @@ class GroupRemitsController < InheritedResources::Base
         end
 
         @group_remit.set_name
-
         format.html { redirect_to coop_agreement_group_remit_path(@agreement, @group_remit), notice: "Group remit was successfully created." }
       else
         format.html { redirect_to coop_agreement_path(@agreement), alert: @group_remit.errors.full_messages.join(", ") }

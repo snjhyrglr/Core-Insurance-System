@@ -9,7 +9,7 @@ class CoopAgreementsController < ApplicationController
   def show
     @group_remits_eager = @agreement.group_remits.joins(:anniversary).decorate
     @coop_sf = @agreement.coop_sf
-    @filtered_anniversaries = @agreement.get_filtered_anniversaries(@agreement.group_remits.expiry_dates)
+    @filtered_anniversaries = @agreement.get_filtered_anniversaries(current_user.userable.try(:coop_branch_id))
     @batch_remits = if current_user.is_mis?
                       @agreement.group_remits.where(type: 'BatchRemit')
                     elsif current_user.is_coop_user?

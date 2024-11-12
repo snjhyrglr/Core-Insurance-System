@@ -1,6 +1,5 @@
 <%= turbo_stream_from @cooperative, "batches" %>
 <% agreement_presenter = AgreementPresenter.new(@agreement) %>
-<% plan_acronym = @agreement.plan.acronym %>
 
 <!-- Benefits & Coverages Modal -->
 <%= render "coverages_modal" if ['GYRT'].include?(agreement_presenter.plan_acronym) %>
@@ -12,7 +11,6 @@
 <%= render "member_count_modal" %>
 
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-1">
-
   <% if @group_remit.is_batch_remit? %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, coop_agreement_path(@agreement), class: "#{small_btn('secondary')} me-3" %>
   <% else %>
@@ -27,77 +25,11 @@
 <% if @group_remit.is_batch_remit? %>
   <%= content_tag :h3, "#{@group_remit.name}", class: 'mb-0 text-primary mb-1' %>
 <% else %>
-  <div class="card">
-    <div class="card-body <%= flex_justify_align('between', 'center') %>">
-      <div class="<%=  flex_justify_align('', 'center') %> gap-2  ">
-        <div class="<%= flex_justify_align('between', '', true) %> mt-2">
-          <div class="<%=  flex_justify_align('', 'center') %> gap-2 ">
-            <%= content_tag :span, @group_remit.status.titleize, class: @group_remit.status_badge %>
-            <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
-          </div>
-
-          <div style="width: 100%">
-
-            <% if(@group_remit.is_for_payment? || @group_remit.is_for_reupload?) && (@group_remit.process_coverage&.approved?) %>
-              <%= render 'payment', group_remit: @group_remit %>
-            <% end %>
-
-            <% if @group_remit.is_pending_or_renewal? && @group_remit.is_remittance? %>
-              <%= turbo_frame_tag "batch_import_form" do %>
-                <%= turbo_frame_tag "batch_form" do %>   
-                    <div class="d-flex gap-3 mb-2">
-                      <%= render 'group_remits/add_member' unless gr_is_not_created_by_user?(@group_remit, current_user) %>
-                    </div>
-                <% end %>
-              <% end %>
-            <% end%>
-
-          </div>
-        </div>
-      </div>
-
-      <div class="<%= flex_justify_align('start', 'start', true) %>">
-        <% if @group_remit.or_number.present? %>
-          <div class="small"><span class="text-primary">Official Receipt No.: </span><%= content_tag :span, "#{@group_remit.or_number}", class: "text-dark" %></div>
-        <% end %>
-        
-        <% if @group_remit.mis_entry? %>
-          <div class="small"><span class="text-primary">Encoded By: </span><%= content_tag :span, "#{User.find(@group_remit.mis_user).userable.get_fullname}", class: "text-dark" %></div>
-        <% end %>
-      </div>
-    </div>
-  </div>
+  <%= render 'remittance_header' %>
 <% end %>
 
-
-
 <div class="<%= flex_justify_align('between', 'center') %> gap-1">
-  <% if @group_remit.instance_of?(Remittance)%>
-    <div class="<%= flex_justify_align('start', 'center') %> gap-2">
-      <% @group_remit.status_mappings.each do |status, attributes| %>
-        <% batches = @group_remit.batches.send(status) %>
-        <%= link_to group_remit_path(@group_remit, insurance_status: status), class: "btn btn-sm btn-outline-#{status == :denied ? 'danger' : 'primary'} position-relative" do %>
-          <%= attributes[:label] %>
-
-          <% unless batches.size.zero? %>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
-              <%= batches.size >= 100 ? '99+' :  batches.size %>
-            </span>
-          <% end %>
-
-        <% end %>
-      <% end %>
-
-      <% if @batch_with_incorrect_prem.present? %>
-        <%= link_to group_remit_path(@group_remit, incorrect_premiums: true), class: "btn btn-sm btn-outline-danger position-relative" do %>
-            <%= 'Incorrect Premiums' %>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning text-dark">
-              <%= @batch_with_incorrect_prem.size >= 100 ? '99+' :  @batch_with_incorrect_prem.size %>
-            </span>
-        <% end %>
-      <% end %>
-    </div>
-  <% end %>
+  <%= render 'remittance_filter' if @group_remit.instance_of?(Remittance) %>
   
   <div class="<%= flex_justify_align('center', 'center') %> gap-1">
     <%= form_with url: group_remit_path(@group_remit), method: :get do %>
@@ -113,6 +45,7 @@
         <% end %>
       </div>
     <% end %>
+
     <%= link_to group_remit_path(@group_remit), class: "btn btn-secondary mb-1", title: "Reload" do %>
       <i class="bi bi-arrow-clockwise"></i>
     <% end %>
@@ -124,7 +57,6 @@
   <table class="table table-sm table-hover">
     <thead>
       <tr class="table-dark">
-
         <th class="ps-5 <%= "text-center" unless @group_remit.is_batch_remit? %>" scope="col">Members</th>
 
         <% if @group_remit.is_batch_remit? %>
@@ -146,12 +78,10 @@
         <% end %>
 
         <th class="text-center" scope="col">Actions</th>
-
       </tr>
     </thead>
 
     <tbody id="batches_body">
-
       <% if @group_remit.batches.exists? %>
         <% if @group_remit.is_batch_remit? %>
           <%= render @batches.order(:last_name).includes([coop_member: :member], :batch_beneficiaries), group_remit: @group_remit, agreement: @agreement %>
@@ -167,10 +97,8 @@
           <td colspan="6" class="text-center">No members added</td>
         </tr>
       <% end %>
-
     </tbody>
   </table>
-
 </div>
 
 <div class="<%= flex_justify_align('between') %>">
@@ -178,23 +106,6 @@
     <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
   </div>
 
-  <% unless @group_remit.is_batch_remit? %>
-    <div class="<%= flex_justify_align('between') %> gap-1">
-      <% if @batches.present? %>
-        <div class="card pt-4" style="height: 100px; width: 500px; margin-left: auto">
-          <div class="card-body">
-            <div class="text-secondary d-flex justify-content-between">
-              <%= content_tag :span, "Total members:", style: "font-size: .8rem" %>
-              <%= content_tag :span, "#{@group_remit.batches.count}", style: "color: var(--bs-blue); font-size: .8rem"%>
-            </div>
-          </div>
-        </div>
-      <% end %>
-      <%= turbo_frame_tag "computation" do %>
-        <%= render "group_remits/computation", group_remit: @group_remit, agreement: @agreement %>
-      <% end %>  
-    </div>
-  <% end %>
+  <%= render 'remittance_footer' unless @group_remit.is_batch_remit? %>
 </div>
-
 <% end %>
