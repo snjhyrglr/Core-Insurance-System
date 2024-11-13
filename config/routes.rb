@@ -498,6 +498,7 @@ Rails.application.routes.draw do
     get :gen_csv, on: :collection
     post :set_processor, on: :member
     get :search, on: :collection
+    get :prod_report, on: :collection
   end
 
   get "product_csv", to: "process_coverages#product_csv"

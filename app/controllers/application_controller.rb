@@ -134,6 +134,12 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def check_admin
+    unless current_user.admin?
+      render file: "#{Rails.root}/public/404.html", status: :not_found
+    end
+  end
+
   def initialize_or_select
     session[:or_selected] ||= []
   end

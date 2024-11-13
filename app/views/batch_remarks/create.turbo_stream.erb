@@ -1,13 +1,14 @@
 <%= turbo_stream.update "batch_#{@batch.id}" do %>
-    <%= insurance_status(@batch.insurance_status) %>
-<% end %>
-
-<%= turbo_stream.update "dropdownMenuButton1" do %>
-  <%= @batch.insurance_status.humanize %>
+  <%= insurance_status(@batch.insurance_status) %>
 <% end %>
 
 <%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage } %>
 
+<%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @batch.group_remit.process_coverage } %>
+
+<%= turbo_stream.update "flash" do %>
+  <%= render "layouts/partials/notification" %>
+<% end %>
 
 <%= turbo_stream.update 'reg_form_modal' do %>
   <div class="modal-header">
@@ -16,7 +17,7 @@
   </div>
   
   <div class="modal-body">
-    <%= render 'process_coverages/batch_remarks', batch: @batch, process_coverage: @process_coverage %>
+    <%= render 'process_coverages/batch_remarks', batch_remarks: @filtered_br, process_coverage: @process_coverage %>
     <%#= render 'batch_remarks', batch_remarks: @batch_remarks, process_coverage: @process_coverage %>
   </div>
 <% end %>

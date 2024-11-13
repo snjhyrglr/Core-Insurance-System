@@ -11,6 +11,7 @@ class ProductBenefitsController < InheritedResources::Base
   end
 
   def create
+    binding.pry
     # @product_benefit = ProcessRoute.new(product_benefit_params)
     @agreement_benefit = AgreementBenefit.find(params[:v])
     @agreement = @agreement_benefit.agreement
@@ -58,7 +59,7 @@ class ProductBenefitsController < InheritedResources::Base
     @agreement_benefit = AgreementBenefit.find(@product_benefit.agreement_benefit.id)
   end
   def product_benefit_params
-    params.require(:product_benefit).permit(:coverage_amount, :premium, :agreement_benefit_id, :benefit_id, :duration, :residency_floor, :residency_ceiling, :main)
+    params.require(:product_benefit).permit(:coverage_amount, :premium, :agreement_benefit_id, :benefit_id, :duration, :residency_floor, :residency_ceiling, :main, :max_confinement, :begin_confinement)
   end
   # private
 

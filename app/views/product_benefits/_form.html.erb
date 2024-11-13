@@ -5,7 +5,7 @@
     <div class="form-inputs mb-3" data-controller="benefit">
       <%= f.association :benefit, collection: Benefit.order(:name), input_html: { id: "ben_id", data: { action: "change->benefit#toggleTargets2", benefit_target: "benSelect" } } %>
       <div class="form-check form-switch mt-3">
-      <%= f.input :main %>
+      <%= f.input :main, input_html: { data: { action: "change->benefit#toggleCheck", benefit_target: "mainCheck" } } %>
       </div>
       <%#= f.association :agreement_benefit %>
       <div class="row">
