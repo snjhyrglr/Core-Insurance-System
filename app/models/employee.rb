@@ -89,6 +89,17 @@ class Employee < ApplicationRecord
     processor_pcs.where(status: :approved).count
   end
 
+  def get_process_coverages(type, date_from, date_to)
+    case type
+    when 0 # ALL status
+      processor_pcs.where(created_at: date_from..date_to).order(:created_at)
+    when 1 # UNPROCESSED
+      processor_pcs.where(status: :for_process, created_at: date_from..date_to).order(:created_at)
+    when 2 # PROCESSED
+      processor_pcs.where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
+    end
+  end
+
   def self.ransackable_attributes(auth_object = nil)
     ["first_name", "last_name"]
   end
