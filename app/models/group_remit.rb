@@ -4,12 +4,20 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   before_validation :check_if_unique_name
 
-  validates_presence_of :name # , :effectivity_date, :expiry_date, :terms
-  # validates_uniqueness_of :official_receipt, allow_blank: true
-
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
   scope :remittances, -> { where(:type => "Remittance")}
+  scope :for_renewal_or_pending_remittances, -> (current_user) {
+    if current_user.is_coop_user?
+      where(coop_branch: current_user.userable.coop_branch, status: [:pending, :for_renewal], type: 'Remittance', mis_entry: false)
+    elsif current_user.is_mis?
+      where(status: [:pending, :for_renewal], type: 'Remittance', mis_user: current_user.id, mis_entry: true)
+    else
+      where(status: [:pending, :for_renewal], type: 'Remittance')
+    end
+  }
+
+  validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
   belongs_to :anniversary, optional: true
@@ -138,21 +146,21 @@ class GroupRemit < ApplicationRecord
     if anniv_type.downcase == "multiple" || anniv_type.downcase == "single"
       group_remit.anniversary_id = anniv_id
     end
-
-    set_group_remit_names_and_terms(group_remit)
   end
 
-  def self.set_group_remit_names_and_terms(group_remit)
-    agreement = group_remit.agreement
+  def set_name
+    agreement = self.agreement
     anniv_type = agreement.anniversary_type
 
-    if (anniv_type.downcase == "12 months" or anniv_type.nil?) && group_remit.instance_of?(BatchRemit)
-      group_remit.name = "#{group_remit.effectivity_date.strftime('%B').upcase} GYRT MASTERLIST"
-    elsif group_remit.instance_of?(BatchRemit)
-      group_remit.name = "MASTERLIST"
+    if (anniv_type.downcase == "12 months" or anniv_type.nil?) && self.instance_of?(BatchRemit)
+      self.name = "#{self.effectivity_date.strftime('%B').upcase} MASTERLIST - #{self.coop_branch.name.upcase}"
+    elsif self.instance_of?(BatchRemit)
+      self.name = "MASTERLIST - #{self.coop_branch.name.upcase}"
     else
-      group_remit.name = "#{Date.today.strftime('%B')} - Batch #{agreement.group_remits.where(type: 'Remittance').size + 1}"
+      self.name = "#{self.coop_branch.name} - Batch #{agreement.group_remits.where(batch_remit_id: self.batch_remit_id).size}"
     end
+
+    save!
   end
 
   def create_notification
@@ -204,7 +212,7 @@ class GroupRemit < ApplicationRecord
         if self.mis_entry?
           self.status = :paid
           initialize_premium_and_fees
-          self.update_batch_remit
+          self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
           self.update_batch_coverages
 
           if self.gross_premium > compute_approved_premium

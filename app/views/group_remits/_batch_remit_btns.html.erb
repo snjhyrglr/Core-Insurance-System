@@ -1,0 +1,9 @@
+<% unless @group_remit.expired? || @group_remit.for_renewal? %>
+  <% if terms_12_months_and_within_effectivity?(@agreement, @group_remit) or with_anniversary?(@group_remit) %>
+    <%= remittance_form(@group_remit) %>
+  <% end %>
+<% end %>
+
+<%= link_to coop_agreement_group_remit_remittances_path(@agreement, @group_remit), class: small_btn('primary') do %>
+  <i class="bi bi-list-check"></i> Remittances
+<% end %>

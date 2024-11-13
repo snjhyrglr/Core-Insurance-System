@@ -1,0 +1,30 @@
+<div class="modal fade" id="selectBranch" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center text-primary" id="staticBackdropLabel">Select Branch</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <% if agreement.anniversary_type&.downcase == 'multiple' %>
+          <%= select_tag "select_anniversary_id", 
+            options_from_collection_for_select(agreement.anniversaries, :id, :name), 
+            prompt: "Select anniversary date", 
+            class: 'form-select mb-3',
+            data: { action: 'change->gr-branch-setter#setAnniversary' }
+          %>
+        <% end %>
+
+        <%= select_tag "select_coop_branch_id", 
+          options_from_collection_for_select(agreement.cooperative.coop_branches, :id, :name), 
+          prompt: "Select a branch", 
+          class: 'form-select mb-3',
+          data: { action: 'change->gr-branch-setter#setBranch' }
+        %>
+        <div class="text-center">
+          <%= passed_batch_form %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

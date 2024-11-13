@@ -1,11 +1,7 @@
-<div class="">
+<div class="text-start">
   <% if gr.agreement.plan.acronym == "LPPI" %>
-    <%= link_to loan_insurance_group_remit_path(gr), class: small_btn('outline-primary'), title: 'Show' do %>
-      <i class="bi bi-eye"></i>
-    <% end %>
+    <%= link_to gr.name, loan_insurance_group_remit_path(gr), class: small_btn('outline-primary') %>
   <% else %>
-    <%= link_to loan_insurance_group_remit_path(gr,p: "sii"), class: small_btn('outline-primary'), title: 'Show' do %>
-      <i class="bi bi-eye"></i>
-    <% end %>
+    <%= link_to gr.name, loan_insurance_group_remit_path(gr,p: "sii"), class: small_btn('outline-primary') %>
   <% end %>
 </div>
