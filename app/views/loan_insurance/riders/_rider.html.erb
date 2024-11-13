@@ -10,7 +10,7 @@
     <div class="card-body">
       <div class="row">
         <div class="col-md-6">
-          <p><strong>Coverage Amount:</strong> <%= to_curr(rider.coverage_amount) %></p>
+          <p><strong>Coverage Amount:</strong> <%= rider.principal_amount? ? 'PRINCIPAL AMOUNT' : to_curr(rider.coverage_amount) %></p>
         </div>
       </div>
     </div>
