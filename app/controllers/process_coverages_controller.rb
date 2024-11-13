@@ -14,6 +14,23 @@ class ProcessCoveragesController < ApplicationController
     @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
   end
 
+  def prod_report
+    if params[:emp_id].present?
+      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+      case params[:emp_id]
+      when "0" then
+        @emp = "PROCESS COVERAGES"
+        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
+      else
+        @emp = Employee.find(params[:emp_id])
+        @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
+      end
+    else
+      @process_coverages = ProcessCoverage.all
+    end
+  end
+
   # GET /process_coverages
   def index
     @arel_pcs = ProcessCoverage.arel_table
@@ -181,22 +198,25 @@ class ProcessCoveragesController < ApplicationController
 
   def product_csv
 
-    date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
-    date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+    # date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+    # date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
 
-    case params[:emp_id]
-    when "0" then
-      emp = "PROCESS COVERAGES"
-      @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, date_from, date_to)
-    else
-      emp = Employee.find(params[:emp_id])
-      @process_coverages = ProcessCoverage.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to).order(:created_at)
-    end
+    # case params[:emp_id]
+    # when "0" then
+    #   emp = "PROCESS COVERAGES"
+    #   @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, date_from, date_to)
+    # else
+    #   emp = Employee.find(params[:emp_id])
+    #   @process_coverages = ProcessCoverage.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to).order(:created_at)
+    # end
+    @process_coverages = ProcessCoverage.where(id: params[:process_coverages])
 
     if @process_coverages.nil? || @process_coverages.empty?
       redirect_back fallback_location: process_coverages_path, alert: "No record(s) found."
     else
-      generate_csv(@process_coverages, "#{emp} - #{date_from} to #{date_to}")
+      @title = params[:emp].present? ?  "#{params[:emp]} - #{params[:date_from]} to #{params[:date_to]}" : "Underwriting Report as of #{Date.today}"
+      generate_csv(@process_coverages, @title)
+      # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
     end
   end
 
@@ -282,10 +302,9 @@ class ProcessCoveragesController < ApplicationController
       end
       
     end
-    redirect_back fallback_location: @pro_cov, notice: @notif
+    redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
-      format.html
       format.turbo_stream
     end
 
@@ -663,7 +682,7 @@ class ProcessCoveragesController < ApplicationController
              end
 
     @batch_remarks = @batch.batch_remarks# .where(remarkable_type: @batch.class.name)
-    @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks)
+    @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')
     @process_coverage = ProcessCoverage.find(params[:id])
   end
 

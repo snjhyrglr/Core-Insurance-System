@@ -42,7 +42,7 @@ class ProcessCoverage < ApplicationRecord
   }
   FILTERED_STATUSES = statuses.select { |key, value| [0, 2, 3, 10].include?(value) }.keys
 
-  STATUSES = [["All", 0], ["FOR PROCESS", 1], ["PROCESSED", 3]]
+  STATUSES = [["All", 0], ["FOR PROCESS", 1], ["PROCESSED", 2]]
 
   PCS = ProcessCoverage.where(status: :approved)
 

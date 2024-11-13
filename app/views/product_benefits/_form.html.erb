@@ -5,7 +5,7 @@
     <div class="form-inputs mb-3" data-controller="benefit">
       <%= f.association :benefit, collection: Benefit.order(:name), input_html: { id: "ben_id", data: { action: "change->benefit#toggleTargets2", benefit_target: "benSelect" } } %>
       <div class="form-check form-switch mt-3">
-      <%= f.input :main %>
+      <%= f.input :main, input_html: { data: { action: "change->benefit#toggleCheck", benefit_target: "mainCheck" } } %>
       </div>
       <%#= f.association :agreement_benefit %>
       <div class="row">
@@ -20,11 +20,13 @@
           <%= render "agreement_benefits/premium", f: f %>
         </div>
       </div>
-      <div class="row">
-        <%= f.input :max_confinement, placeholder: "Max Confinement", wrapper_html: { class: "col-md-6" } %>
-        <%= f.input :begin_confinement, wrapper_html: { class: "col-md-6" } %>
-        <%#= f.input :residency_ceiling, wrapper_html: { class: "col-md-4" } %>
-      </div>
+      <% if @product_benefit.benefit.hib? %>
+        <div class="row">
+          <%= f.input :max_confinement, placeholder: "Max Confinement", wrapper_html: { class: "col-md-6" } %>
+          <%= f.input :begin_confinement, wrapper_html: { class: "col-md-6" } %>
+          <%#= f.input :residency_ceiling, wrapper_html: { class: "col-md-4" } %>
+        </div>
+      <% end %>
     </div>
     <div class="form-actions text-end">
       <%= link_to "Back", :back, class: 'btn btn-secondary' %>
