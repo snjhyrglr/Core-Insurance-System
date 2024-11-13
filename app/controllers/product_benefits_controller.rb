@@ -11,7 +11,6 @@ class ProductBenefitsController < InheritedResources::Base
   end
 
   def create
-    binding.pry
     # @product_benefit = ProcessRoute.new(product_benefit_params)
     @agreement_benefit = AgreementBenefit.find(params[:v])
     @agreement = @agreement_benefit.agreement
