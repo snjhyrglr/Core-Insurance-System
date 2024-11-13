@@ -22,8 +22,8 @@ class ProductBenefitsController < InheritedResources::Base
         format.json { render :show, status: :created, location: @product_benefit }
       else
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @product_benefit.errors, status: :unprocessable_entity }
-        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+        # format.json { render json: @product_benefit.errors, status: :unprocessable_entity }
+        # format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end
