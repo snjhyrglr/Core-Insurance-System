@@ -379,7 +379,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def batches_with_incorrect_prem
-    batches.where("premium != system_premium")
+    batches.where("premium != system_premium").where("system_premium > 0")
   end
 
   def all_batches_have_beneficiaries?

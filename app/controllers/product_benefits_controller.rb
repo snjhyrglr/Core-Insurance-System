@@ -21,8 +21,8 @@ class ProductBenefitsController < InheritedResources::Base
         format.json { render :show, status: :created, location: @product_benefit }
       else
         format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @product_benefit.errors, status: :unprocessable_entity }
-        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+        # format.json { render json: @product_benefit.errors, status: :unprocessable_entity }
+        # format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end
@@ -58,7 +58,7 @@ class ProductBenefitsController < InheritedResources::Base
     @agreement_benefit = AgreementBenefit.find(@product_benefit.agreement_benefit.id)
   end
   def product_benefit_params
-    params.require(:product_benefit).permit(:coverage_amount, :premium, :agreement_benefit_id, :benefit_id, :duration, :residency_floor, :residency_ceiling, :main)
+    params.require(:product_benefit).permit(:coverage_amount, :premium, :agreement_benefit_id, :benefit_id, :duration, :residency_floor, :residency_ceiling, :main, :max_confinement, :begin_confinement)
   end
   # private
 
