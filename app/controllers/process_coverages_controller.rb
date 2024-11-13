@@ -15,7 +15,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def prod_report
-    binding.pry
     if params[:emp_id].present?
       @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
       @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
