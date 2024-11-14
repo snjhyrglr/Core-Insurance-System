@@ -15,6 +15,12 @@ module CsvGenerator
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
   end
 
+  def or_csv(data, filename)
+    csv_data = or_data(data)
+
+    send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
+  end
+
   def ri_generate_csv(data, filename, ri_start, ri_end)
     csv_data = ri_data(data, ri_start, ri_end)
 
@@ -40,6 +46,30 @@ module CsvGenerator
   def deficiency_csv(data, filename, type)
     csv_data = deficiency_report(data, type)
     send_data csv_data, filename: "#{filename}.csv", type: "text/csv"
+  end
+
+  def or_data(data)
+    csv_data = CSV.generate(headers: true) do |csv|
+      csv << ["O.R. No.", "O.R. Date", "Cooperative", "Marketing", "Plan", "Premium Due", "Service Fee", "Premium Paid"]
+
+      data.each do |d|
+
+        plan = d&.plan.present? ? d&.plan : d&.particulars
+
+        csv << [
+          d&.or_no,
+          view_context.month_day_year(d&.or_date),
+          d&.entriable,
+          d&.agent,
+          plan,
+          d&.amount,
+          d&.service_fee,
+          d&.deposit
+        ]
+      end
+    end
+
+    csv_data
   end
 
   def generic_data(data)

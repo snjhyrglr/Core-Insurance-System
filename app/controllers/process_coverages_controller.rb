@@ -14,22 +14,6 @@ class ProcessCoveragesController < ApplicationController
     @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
   end
 
-  def prod_report
-    if params[:emp_id].present?
-      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
-      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
-      case params[:emp_id]
-      when "0" then
-        @emp = "PROCESS COVERAGES"
-        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
-      else
-        @emp = Employee.find(params[:emp_id])
-        @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
-      end
-    else
-      @process_coverages = ProcessCoverage.all
-    end
-  end
 
   # GET /process_coverages
   def index

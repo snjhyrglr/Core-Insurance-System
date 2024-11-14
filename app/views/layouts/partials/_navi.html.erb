@@ -49,7 +49,8 @@
                   <%= link_to "Transmittals", transmittals_path, class: "dropdown-item" %>
                   <% if current_user.head? %>
                     <%#= link_to "Generate Report", gen_csv_process_coverages_path, class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                    <%= link_to "Production Report", prod_report_process_coverages_path, class: "dropdown-item" %>
+                    <%= link_to "Processed Report", prod_report_dashboards_path, class: "dropdown-item" %>
+                    <%= link_to "Production Report", or_report_dashboards_path, class: "dropdown-item" %>
                     <%= link_to "Inventory", "#", class: "dropdown-item", data: { bs_toggle: "modal", bs_target: "#inventoryModal" } %>
                   <% end %>
                   <% if current_user.medical_director? %>
