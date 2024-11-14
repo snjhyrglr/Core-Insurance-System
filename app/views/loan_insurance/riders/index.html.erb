@@ -1,5 +1,6 @@
 <%= turbo_frame_tag "remote_modal" do %>
-<%= turbo_stream_from "loan_insurance_riders" %>
+  <%= turbo_stream_from "loan_insurance_riders" %>
+  
   <div class="modal fade" id="shareRecipeModal" tabindex="-1" aria-labelledby="newItemRemoteModalLabel" aria-hidden="true" data-controller="remote-modal" data-action="turbo:before-render@document->remote-modal#hideBeforeRender">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
       <div class="modal-content" id="modal_content">

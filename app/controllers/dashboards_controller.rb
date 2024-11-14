@@ -2,187 +2,121 @@ class DashboardsController < ApplicationController
   include ProcessClaimHelper
   include CsvGenerator
 
-    def admin
-      @users = User.all
-      @emp_users = User.where(userable_type: "Employee")
-      @schedules = DemoSchedule.all
-      @agreement_request = AgreementRequest.all
-      start_date = params[:start_date]
-      end_date = params[:end_date]
+  def admin
+    @users = User.all
+    @emp_users = User.where(userable_type: "Employee")
+    @schedules = DemoSchedule.all
+    @agreement_request = AgreementRequest.all
+    start_date = params[:start_date]
+    end_date = params[:end_date]
 
-      @process_coverages = ProcessCoverage.where(process_date: nil)
-    if start_date.present? && end_date.present?
-      @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-      @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-      @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-      @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-      @finish_process = ProcessCoverage.where.not(process_date: nil)
-                                        .where(process_date: start_date..end_date)
+    @process_coverages = ProcessCoverage.where(process_date: nil)
+  if start_date.present? && end_date.present?
+    @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+    @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+    @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+    @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+    @finish_process = ProcessCoverage.where.not(process_date: nil)
+                                      .where(process_date: start_date..end_date)
+  else
+    @process_claims = Claims::ProcessClaim.all
+    @agreements = Agreement.all
+    @loan_batches = LoanInsurance::Batch.all
+    @group_remits = GroupRemit.all
+    @finish_process = ProcessCoverage.where.not(process_date: nil)
+  end
+    # raise "errors"
+    render :index
+  end
+
+  def actuarial
+      @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
+      render :index
+  end
+
+  def claims
+    @user_levels = current_user.user_levels.where(active: 1) if current_user
+
+    # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
+    @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators)
+    case @claims_user_authority_level.name
+    when "Claims Evaluator"
+      current_teams = current_user.userable.teams
+      @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
     else
-      @process_claims = Claims::ProcessClaim.all
-      @agreements = Agreement.all
-      @loan_batches = LoanInsurance::Batch.all
-      @group_remits = GroupRemit.all
-      @finish_process = ProcessCoverage.where.not(process_date: nil)
-    end
-      # raise "errors"
-      render :index
+      @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3)
     end
 
-    def actuarial
-        @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
-        render :index
-    end
+    @coop_messages = Claims::ClaimRemark.where(coop: 1)
+    @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
+    # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
 
-    def claims
-        @user_levels = current_user.user_levels.where(active: 1) if current_user
+    @claim_reinsurances = Claims::ClaimReinsurance.all
+    @claims_fund = Claims::CfAccount.all
+    @cf_availments = Claims::CfAvailment.all
+    @cf_replenishes = Claims::CfReplenish.all
+    render :index
+  end
 
-        # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
-        @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators)
-        case @claims_user_authority_level.name
-        when "Claims Evaluator"
-          current_teams = current_user.userable.teams
-          @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
-        else
-          @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3)
-        end
+  def coop
+    @cooperative = current_user.userable.cooperative
+    @coop_members = if !current_user.head?
+                      @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
+                    else
+                      @cooperative.coop_members
+                    end
 
-        @coop_messages = Claims::ClaimRemark.where(coop: 1)
-        @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
-        # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
+    @notifications = @cooperative.notifications
+    @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
+    @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
 
-        @claim_reinsurances = Claims::ClaimReinsurance.all
-        @claims_fund = Claims::CfAccount.all
-        @cf_availments = Claims::CfAvailment.all
-        @cf_replenishes = Claims::CfReplenish.all
-        render :index
-    end
+    @coop_group_remits = @cooperative.group_remits
+    @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
+    @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)
 
-    def coop
-        @cooperative = current_user.userable.cooperative
-        @coop_members = if !current_user.head?
-                          @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
-                        else
-                          @cooperative.coop_members
-                        end
-                        
-        @notifications = @cooperative.notifications
-        @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
-        @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
-
-        @coop_group_remits = @cooperative.group_remits
-        @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
-        @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)
-
-        @group_remits_pending = @cooperative.group_remits.where(status: :pending)
+    @group_remits_pending = @cooperative.group_remits.where(status: :pending)
 
 
-        #for graphs
-        @age_bracket = [
-          ["18-65", @cooperative.get_age_demo("regular")],
-          ["66-70", @cooperative.get_age_demo("66")],
-          ["71-75", @cooperative.get_age_demo("71")],
-          ["76-80", @cooperative.get_age_demo("76")],
-          ["81-85", @cooperative.get_age_demo("81")]
-        ]
+    #for graphs
+    @age_bracket = [
+      ["18-65", @cooperative.get_age_demo("regular")],
+      ["66-70", @cooperative.get_age_demo("66")],
+      ["71-75", @cooperative.get_age_demo("71")],
+      ["76-80", @cooperative.get_age_demo("76")],
+      ["81-85", @cooperative.get_age_demo("81")]
+    ]
 
-        @gender_counts = [
-          ["Male", @cooperative.coop_members.includes(:member).where(member: { gender: ['Male', "MALE", "M"] }).count],
-          ["Female", @cooperative.coop_members.includes(:member).where(member: { gender: ['Female', "FEMALE", "F"] }).count],
-          ["Other", @cooperative.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
-        ]
-        render :index
-    end
+    @gender_counts = [
+      ["Male", @cooperative.coop_members.includes(:member).where(member: { gender: ['Male', "MALE", "M"] }).count],
+      ["Female", @cooperative.coop_members.includes(:member).where(member: { gender: ['Female', "FEMALE", "F"] }).count],
+      ["Other", @cooperative.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
+    ]
+    render :index
+  end
 
-    def treasury
-      @encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
-      @posted_ors = Treasury::CashierEntry.posted.where(employee: current_user.userable)
-      @cancelled_ors = Treasury::CashierEntry.cancelled.where(employee: current_user.userable)
-      # @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
-      @pending_ors = Treasury::CashierEntry.pending.where(employee: current_user.userable)
-      @checks = Treasury::BusinessCheck.where(employee: current_user.userable)
-      @sent_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :sent)
-      @issued_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :issued)
-      @cancelled_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :cancelled)
+  def treasury
+    @encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
+    @posted_ors = Treasury::CashierEntry.posted.where(employee: current_user.userable)
+    @cancelled_ors = Treasury::CashierEntry.cancelled.where(employee: current_user.userable)
+    # @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
+    @pending_ors = Treasury::CashierEntry.pending.where(employee: current_user.userable)
+    @checks = Treasury::BusinessCheck.where(employee: current_user.userable)
+    @sent_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :sent)
+    @issued_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :issued)
+    @cancelled_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :cancelled)
 
-      # @need_approval = Treasury::CashierEntry.for_approval
-      @payments = Payment.for_review
-      @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
-      @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
+    # @need_approval = Treasury::CashierEntry.for_approval
+    @payments = Payment.for_review
+    @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
+    @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
 
-      render :index
-    end
-
-  # def actuarial
-  #     @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
-  #     render :index
-  # end
-
-  # def claims
-  #     @user_levels = current_user.user_levels.where(active: 1) if current_user
-  #     @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee" unless @claims_user_authority_level.nil?
-  #     # unless @claims_user_authority_level == "Claims Evaluator" ||  @claims_user_authority_level == "COSO (Approver)" || @claims_user_authority_level == "President (Approver)"
-  #     #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 3)
-  #     # end
-  #     @coop_messages = Claims::ClaimRemark.where(coop: 1)
-  #     @process_claims = Claims::ProcessClaim.all
-  #     @claim_reinsurances = Claims::ClaimReinsurance.all
-  #     @claims_fund = Claims::CfAccount.all
-  #     @cf_availments = Claims::CfAvailment.all
-  #     @cf_replenishes = Claims::CfReplenish.all
-  #     render :index
-  # end
-
-  # def coop
-  #     @cooperative = current_user.userable.cooperative
-  #     @notifications = @cooperative.notifications
-  #     @coop_messages = Claims::ClaimRemark.where(coop: 1)
-  #     @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
-
-  #     @coop_group_remits = @cooperative.group_remits
-  #     @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
-  #     @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)
-
-  #     @group_remits_pending = @cooperative.group_remits.where(status: :pending)
-
-
-  #     #for graphs
-  #     @age_bracket = [
-  #       ["18-65", @cooperative.get_age_demo("regular")],
-  #       ["66-70", @cooperative.get_age_demo("66")],
-  #       ["71-75", @cooperative.get_age_demo("71")],
-  #       ["76-80", @cooperative.get_age_demo("76")],
-  #       ["81-85", @cooperative.get_age_demo("81")]
-  #     ]
-
-  #     @gender_counts = [
-  #       ["Male", @cooperative.coop_members.includes(:member).where(member: { gender: ['Male', "MALE", "M"] }).count],
-  #       ["Female", @cooperative.coop_members.includes(:member).where(member: { gender: ['Female', "FEMALE", "F"] }).count],
-  #       ["Other", @cooperative.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
-  #     ]
-  #     render :index
-  # end
-
-  # def treasury
-  #   @encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
-  #   @posted_ors = Treasury::CashierEntry.posted.where(employee: current_user.userable)
-  #   @cancelled_ors = Treasury::CashierEntry.cancelled.where(employee: current_user.userable)
-  #   @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
-  #   @pending_ors = Treasury::CashierEntry.pending.where(employee: current_user.userable)
-  #   @need_approval = Treasury::CashierEntry.for_approval
-  #   @payments = Payment.for_review
-  #   @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
-  #   @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
-
-  #   render :index
-  # end
+    render :index
+  end
 
   def mis
-
-
     @encoded = GroupRemit.where(mis_entry: true, mis_user: current_user.id)
     @all_transmittals = Transmittal.all
-    @not_encoded = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+    @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = current_user.transmittals
     @with_ors = GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true, mis_user: current_user.id)
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)

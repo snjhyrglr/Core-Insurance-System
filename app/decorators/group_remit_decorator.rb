@@ -100,6 +100,7 @@ class GroupRemitDecorator < Draper::Decorator
 
   def status_mappings
     status_mappings = {
+      encoded: { label: "Encoded", class: "btn-outline-secondary" },
       for_review: { label: "For Review", class: "btn-outline-secondary" },
       approved: { label: "Approved", class: "btn-success" },
       pending: { label: "Pending", class: "btn-secondary" },
