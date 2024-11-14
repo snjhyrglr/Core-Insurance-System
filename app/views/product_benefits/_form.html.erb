@@ -20,7 +20,7 @@
           <%= render "agreement_benefits/premium", f: f %>
         </div>
       </div>
-      <% if @product_benefit.benefit.hib? %>
+      <% if @product_benefit.benefit&.hib? %>
         <div class="row">
           <%= f.input :max_confinement, placeholder: "Max Confinement", wrapper_html: { class: "col-md-6" } %>
           <%= f.input :begin_confinement, wrapper_html: { class: "col-md-6" } %>
