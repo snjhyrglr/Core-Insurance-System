@@ -25,6 +25,12 @@ class Treasury::CashierEntry < ApplicationRecord
 
   ORS = Treasury::CashierEntry.all.to_a
 
+  scope :for_mis_encoding, -> {
+    posted.includes(:agreement)
+    .where.not(or_no: GroupRemit.pluck(:official_receipt))
+    .where.not(plan_id: nil)
+   }
+
   def to_s
     self.or_no
   end

@@ -4,13 +4,16 @@
       <%= 'Add Rider?' %>
     </div>
 
-    <div class="card-body">
-      <div class="<%= flex_justify_align('around', 'end') %> form-inputs gap-2">
+    <div class="card-body" data-controller='disabler'>
+      <div class="<%= flex_justify_align('around', '', true) %> form-inputs gap-2">
           <%= f.association :benefit, collection: @benefits, wrapper_html: {class: ''}, error: '' %>
-          <%= f.input :coverage_amount, label: 'Coverage Amount', placeholder: "Coverage Amount (₱)", error: '' %>
+          <div class="<%= flex_justify_align('', 'center',) %> gap-3">
+            <%= f.input :coverage_amount, label: false, placeholder: "Coverage Amount (₱)", error: '', input_html: {data: {disabler_target: 'mark'}} %>
+            <p class="text-secondary">or</p>
+            <%= f.input :principal_amount, label: 'PRINCIPAL AMOUNT', error: '', input_html: {class: 'mb-0', data: {action: 'change->disabler#runDisabler', disabler_target: 'disabler'}} %>
+          </div>
           <%= f.button :submit, 'Add', class: 'btn-success mb-3'%>
       </div>
     </div>
   </div>
 <% end %>
-

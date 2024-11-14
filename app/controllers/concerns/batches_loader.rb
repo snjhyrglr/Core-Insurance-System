@@ -20,18 +20,7 @@ module BatchesLoader
       elsif params[:rank_filter].present?
         @f_batches = @group_remit.batches.joins(:agreement_benefit).where(agreement_benefits: params[:rank_filter])
       elsif params[:insurance_status].present?
-        case params[:insurance_status]
-        when "approved"
-          @f_batches = batches_eager_loaded.where(insurance_status: :approved)
-        when "pending"
-          @f_batches = batches_eager_loaded.where(insurance_status: :pending)
-        when "denied"
-          @f_batches = batches_eager_loaded.where(insurance_status: :denied)
-        when "for_review"
-          @f_batches = batches_eager_loaded.where(insurance_status: :for_review)
-        when "for_reconsideration"
-          @f_batches = batches_eager_loaded.where(status: :for_reconsideration)
-        end
+        @f_batches = batches_eager_loaded.where(insurance_status: params[:insurance_status].to_sym)
       else
         @f_batches = batches_eager_loaded
       end

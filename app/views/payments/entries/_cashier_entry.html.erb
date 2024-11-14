@@ -140,22 +140,29 @@
         <% end %>
 
         <% if entry.unuse and entry.unuse > 0 %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Others:</span>
-          </div>            
-
-          <% if (entry.unuse - @payment.payable.compute_denied_premium) > 0 %>
+          <% if @payment.present? %>
             <div class="<%= flex_justify_align('between') %>">
-              <span class="small ps-3">Unuse</span>
-              <span class="small">(<%= to_curr(entry.unuse - @payment.payable.compute_denied_premium) %>)</span>
-            </div> 
-          <% end %>
+              <span class="small">Others:</span>
+            </div>            
 
-          <% if @payment.payable.compute_denied_premium.present? %>
+            <% if (entry.unuse - @payment.payable.compute_denied_premium) > 0 %>
               <div class="<%= flex_justify_align('between') %>">
-                <span class="small ps-3">Denied Premium</span>
-                <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
-              </div>
+                <span class="small ps-3">Unuse</span>
+                <span class="small">(<%= to_curr(entry.unuse - @payment.payable.compute_denied_premium) %>)</span>
+              </div> 
+            <% end %>
+
+            <% if @payment.payable.compute_denied_premium.present? %>
+                <div class="<%= flex_justify_align('between') %>">
+                  <span class="small ps-3">Denied Premium</span>
+                  <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
+                </div>
+            <% end %>
+          <% else %>         
+            <div class="<%= flex_justify_align('between') %>">
+              <span class="small">Others</span>
+              <span class="small">(<%= to_curr(entry.unuse) %>)</span>
+            </div>
           <% end %>
         <% end %>
 

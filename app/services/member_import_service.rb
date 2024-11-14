@@ -38,11 +38,11 @@ class MemberImportService
         # middle_name: row["Middle Name"] == nil ? nil : row["Middle Name"].strip,
         # birth_date: row["Birthdate"],
         # gender: row["Gender"] == nil ? nil : row["Gender"].strip
-        last_name: row["LAST_NAME"] == nil ? nil : row["LAST_NAME"].strip,
-        first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].strip,
-        middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].strip,
+        last_name: row["LAST_NAME"] == nil ? nil : row["LAST_NAME"].to_s.strip,
+        first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].to_s.strip,
+        middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].to_s.strip,
         birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
-        gender: row["GENDER"] == nil ? nil : row["GENDER"].strip,
+        gender: row["GENDER"] == nil ? nil : row["GENDER"].to_s.strip,
         civil_status: row["CIVIL_STATUS"]
         # suffix: row["Suffix"] == nil ? nil : row["Suffix"].strip,
         # birth_place: row["Birth Place"],
@@ -68,7 +68,7 @@ class MemberImportService
       begin
         coop_member_hash = {
           cooperative_id: @cooperative.id,
-          coop_branch_id: @cooperative.coop_branches.find_by(name: row["BRANCH"].strip).id,
+          coop_branch_id: @cooperative.coop_branches.find_by(name: row["BRANCH"].to_s.strip).id,
           membership_date: row["MEMBERSHIP_DATE"] == nil ? Date.today : row["MEMBERSHIP_DATE"]
           # coop_branch_id: @cooperative.coop_branches.find_by(name: row["Branch"].strip).id,
           # membership_date: row["Membership Date"] == nil ? Date.today : row["Membership Date"]
