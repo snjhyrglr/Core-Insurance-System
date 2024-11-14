@@ -1,5 +1,6 @@
 class DashboardsController < ApplicationController
   include ProcessClaimHelper
+  include CsvGenerator
 
   def admin
     @users = User.all
@@ -229,6 +230,51 @@ class DashboardsController < ApplicationController
     @agreement_request = AgreementRequest.all
 
     render :index
+  end
+
+  def prod_report
+    if params[:emp_id].present?
+      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+      case params[:emp_id]
+      when "0" then
+        @emp = "PROCESS COVERAGES"
+        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
+      else
+        @emp = Employee.find(params[:emp_id])
+        @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
+      end
+    else
+      @process_coverages = ProcessCoverage.all
+    end
+  end
+
+  def or_report
+    if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
+
+      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+      @branch = Branch.find(params[:branch])
+
+      @cashier_entries = Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+    else
+      @cashier_entries = Treasury::CashierEntry.for_production
+    end
+
+    @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, link_extra: 'data-turbo-frame="pagination"')
+  end
+
+  def download_csv
+    @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
+    @branch = Branch.find(params[:branch])
+
+    if @cashier_entries.nil? || @cashier_entries.empty?
+      redirect_back fallback_location: or_report_dashboards_path, alert: "No record(s) found."
+    else
+      @title = "#{@branch.name} - #{params[:date_from]} to #{params[:date_to]} Production Report"
+      or_csv(@cashier_entries, @title)
+      # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
+    end
   end
 
 end

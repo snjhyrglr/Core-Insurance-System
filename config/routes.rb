@@ -144,6 +144,8 @@ Rails.application.routes.draw do
     get :admin, on: :collection
     get :admin_marketing, on: :collection
     get :branch_head, on: :collection
+    get :prod_report, on: :collection
+    get :or_report, on: :collection
   end
 
   resources :analytics do
@@ -498,10 +500,10 @@ Rails.application.routes.draw do
     get :gen_csv, on: :collection
     post :set_processor, on: :member
     get :search, on: :collection
-    get :prod_report, on: :collection
   end
 
   get "product_csv", to: "process_coverages#product_csv"
+  get "download_csv", to: "dashboards#download_csv"
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
 

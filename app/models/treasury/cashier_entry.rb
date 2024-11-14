@@ -23,6 +23,10 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
 
+  scope :for_production, ->{ includes(:agent, :plan).where.not(plan: nil).or(Treasury::CashierEntry.where(insurance: true)) }
+  scope :for_branch_filtered, ->(branch, date_from, date_to) { includes(:agent, :plan).where(or_date: date_from..date_to, branch: branch).where("plan_id IS NOT NULL OR insurance = ?", true) }
+
+
   ORS = Treasury::CashierEntry.all.to_a
 
   scope :for_mis_encoding, -> {
