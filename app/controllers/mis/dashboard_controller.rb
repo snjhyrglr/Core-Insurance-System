@@ -1,7 +1,7 @@
 class Mis::DashboardController < ApplicationController
   def index
     @encoded = GroupRemit.where(mis_entry: true)
-    @not_encoded = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+    @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = TransmittalOr.joins(:transmittal).where(transmittal: { transmittal_type: :mis })
     @with_ors = GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true)
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
@@ -17,9 +17,10 @@ class Mis::DashboardController < ApplicationController
               GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true).where(mis_user: params[:e].present? ? current_user.id : nil)
             when 'ne'
               if params[:e].present?
-                ors = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt)).where(employee: current_user.userable)
+                ors = Treasury::CashierEntry.for_mis_encoding
+                  .where(employee: current_user.userable)
               else
-                ors = Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+                ors = Treasury::CashierEntry.for_mis_encoding
               end
 
               if params[:date_from].present? && params[:date_to].present?
@@ -65,7 +66,7 @@ class Mis::DashboardController < ApplicationController
             when 'nt'
               GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true)
             when 'ne'
-              Treasury::CashierEntry.posted.includes(:agreement).where.not(or_no: GroupRemit.pluck(:official_receipt))
+              Treasury::CashierEntry.for_mis_encoding
            end
 
     if params[:search].present?
