@@ -1,8 +1,8 @@
 
 <%= simple_form_for(entry) do |f| %>
-
   <div class="form-inputs mb-3" data-controller="hider cashier-entry">
     <div class="row">
+      <%= f.hidden_field :employee_id, value: current_user.userable.id %>
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
       <div class="col-6 <%= flex_justify_align('around', 'center', true) %>">
@@ -23,60 +23,45 @@
         </div>
       </div>
     </div>
-    <div class="">
-      <% if @group_remit.present? %>
-        <%= f.hidden_field :global_entriable, value: @group_remit.to_global_id  %>
-        <%= f.input :dummy_payee, label: 'Payee', input_html: {value: @group_remit.agreement.cooperative}, disabled: true  %>
-      <% else %>
-        <%= f.input :global_entriable, 
-          collection: @entriables, 
-          label_method: :to_s, 
-          value_method: :to_global_id, 
-          label: 'Payor', 
-          error: '*Required',
-          input_html: { data: { controller: "ts--select", action: 'change->cashier-entry#setCoopBranches'} }
-        %>
-      <% end %>
+    <hr>
+
+    <% if @group_remit.present? %>
+      <%= f.hidden_field :global_entriable, value: @group_remit.to_global_id  %>
+      <%= f.input :dummy_payee, label: 'Payee', input_html: {value: @group_remit.agreement.cooperative}, disabled: true  %>
+    <% else %>
+      <%= f.input :global_entriable, collection: @entriables, label_method: :to_s, value_method: :to_global_id, label: 'Payor', error: '*Required',
+        input_html: {data: { controller: "ts--select", action: 'change->cashier-entry#setSelectOptions'}} %>
+    <% end %>
+
+    <div class="row">
+      <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+      <%= f.association :plan, collection: @plans, label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
     </div>
     <div class="row">
       <%= f.association :treasury_account, collection: Treasury::Account.bank_accounts, label: 'Deposited To', error: '*Required', input_html: { data: { controller: "ts--select" } }, wrapper_html: {class: "col-9"}  %>
-      <%= f.input :deposit, error: '*Required', label: 'Amount Deposited', wrapper_html: {class: 'col-3'} %>
+      <%= f.input :deposit, error: '*check', label: 'Amount Deposited', wrapper_html: {class: 'col-3'} %>
     </div>
-    <div>
-      <div class="hidden" data-hider-target="vatContainer">
-        <div class="row">
-          <%= f.input :vatable_amount, label: 'VATable Sales', error: '*Required', wrapper_html: {class: 'col-3'} %>
-          <%= f.input :vat_exempt, label: 'VAT-Exempt Sales', error: '*Required', wrapper_html: {class: 'col-3'} %>
-          <%= f.input :zero_rated, label: 'Zero Rated Sales', error: '*Required', wrapper_html: {class: 'col-3'} %>
-          <%= f.input :vat, label: 'Value Added Tax', error: '*Required', wrapper_html: {class: 'col-3'} %>
-        </div>
-      </div>
-      <div class="">
-        <div class="row">
-          <%= f.input :amount, error: '*Required', label: 'Total Sales', wrapper_html: {class: 'col-3'} %>
-          <%= f.input :service_fee, error: '*Required', wrapper_html: {class: 'col-3'} %>
-          <%= f.input :unuse, label: 'Unused Premium', label: 'Others', error: '*Required', wrapper_html: {class: 'col-3'} %>
-        </div>
-      </div>
-      <div>
-        <div class="row">
-          <%= f.input :discount, label: 'Discount', error: '*Required', wrapper_html: {class: 'col-3'} %>
-          <%= f.input :withholding_tax, label: 'Withholding Tax', error: '*Required', wrapper_html: {class: 'col-3'} %>
-        </div>
-        <div class="row">
-          <% console %>
-          <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
-          <%= f.association :plan, collection: @plans, label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
-        </div>
-      </div>
-      <div>
-      </div>
-      <div class="">
-        <%= f.input :particulars %>
+    <hr>
+    <div class="hidden" data-hider-target="vatContainer">
+      <div class="row">
+        <%= f.input :vatable_amount, label: 'VATable Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
+        <%= f.input :vat_exempt, label: 'VAT-Exempt Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
+        <%= f.input :zero_rated, label: 'Zero Rated Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
+        <%= f.input :vat, label: 'Value Added Tax', error: '*check', wrapper_html: {class: 'col-3'} %>
       </div>
     </div>
+    <div class="row">
+      <%= f.input :amount, error: '*check', label: 'Total Sales', wrapper_html: {class: 'col-3'} %>
+      <%= f.input :service_fee, error: '*check', wrapper_html: {class: 'col-3'} %>
+      <%= f.input :unuse, label: 'Unused Premium', label: 'Others', error: '*check', wrapper_html: {class: 'col-3'} %>
+    </div>
+    <div class="row">
+      <%= f.input :discount, label: 'Discount', error: '*check', wrapper_html: {class: 'col-3'} %>
+      <%= f.input :withholding_tax, label: 'Withholding Tax', error: '*check', wrapper_html: {class: 'col-3'} %>
+    </div>
+    <hr>
+    <%= f.input :particulars %>
   </div>
-
   <div class="form-actions text-center">
     <% if @group_remit.present? %> 
       <%= f.button :submit, 'Add Entry', class: 'btn-primary', data: {turbo_confirm: 'Approve payment and generate official receipt?', turbo_method: :get} %>

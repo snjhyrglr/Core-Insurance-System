@@ -4,7 +4,7 @@ import { post } from "@rails/request.js"
 export default class extends Controller {
 	static targets = ['coopBranchSelect', 'planSelect']
 
-	setCoopBranches(event) {
+	setSelectOptions(event) {
 		let global_id = event.target.value
 
     // Fetch the branches for the selected cooperative
@@ -18,55 +18,51 @@ export default class extends Controller {
 		})
 		.then(response => response.json)
 		.then(data => {
-			if (data.branches.length > 0) {
-				// Enable the branch select and update options
-				this.coopBranchSelectTarget.disabled = false
-				this.coopBranchSelectTarget.innerHTML = ""  // Clear previous options
-
-				// Add a default option
-				const defaultOption = document.createElement('option')
-				defaultOption.value = ""
-				defaultOption.textContent = "Select Coop Branch"
-				this.coopBranchSelectTarget.appendChild(defaultOption)
-
-				// Populate the dropdown with the fetched branches
-				data.branches.forEach(branch => {
-					const option = document.createElement('option')
-					option.value = branch.id
-					option.textContent = branch.name
-					this.coopBranchSelectTarget.appendChild(option)
-				})
-			} else {
-				// Disable the branch select and clear options
-				this.coopBranchSelectTarget.disabled = true
-				this.coopBranchSelectTarget.innerHTML = ""
-			}
-
-			if (data.plans.length > 0) {
-				// Enable the branch select and update options
-				this.planSelectTarget.disabled = false
-				this.planSelectTarget.innerHTML = ""  // Clear previous options
-
-				// Add a default option
-				const defaultOption = document.createElement('option')
-				defaultOption.value = ""
-				defaultOption.textContent = "Select Plan"
-				this.planSelectTarget.appendChild(defaultOption)
-
-				// Populate the dropdown with the fetched branches
-				data.plans.forEach(plan => {
-					const option = document.createElement('option')
-					option.value = plan.id
-					option.textContent = plan.name
-					this.planSelectTarget.appendChild(option)
-				})
-			} else {
-				// Disable the select and clear options
-				this.planSelectTarget.disabled = true
-				this.planSelectTarget.innerHTML = ""
-			}
+			this.updateSelectOptions(data.branches, this.coopBranchSelectTarget)
+			this.updateSelectOptions(data.plans, this.planSelectTarget)
 		})
-		.catch(error => console.error('Error:', error));
+		.catch(error => console.error('Error:', error))
+	}
+
+	updateSelectOptions(data, selectElement) {
+		if (data.length > 0) {
+			// Enable the select and update options
+			selectElement.disabled = false
+			selectElement.innerHTML = ""  // Clear previous options
+
+			this.addDefaultOption(selectElement)
+			// Populate the dropdown with the fetched branches
+			this.populateOptions(data, selectElement)
+		} else {
+			// Disable the branch select and clear options
+			selectElement.disabled = true
+			selectElement.innerHTML = ""
+		}
+	}
+
+	addDefaultOption(selectElement) {
+		const targetName = selectElement.getAttribute('data-cashier-entry-target')
+		const defaultOption = document.createElement('option')
+		defaultOption.value = ""
+		defaultOption.textContent = `Select ${this.formatTargetName(targetName)}`
+		selectElement.appendChild(defaultOption)
+	}
+
+	populateOptions(data, selectElement) {
+		data.forEach(datum => {
+			const option = document.createElement('option')
+			option.value = datum.id
+			option.textContent = datum.name
+			selectElement.appendChild(option)
+		})
+	}
+
+	formatTargetName(targetName) {
+		return targetName
+			.replace('Select', '')           // Remove the word "Select"
+			.replace(/([A-Z])/g, ' $1')      // Add space before each uppercase letter
+			.trim()                           // Remove leading and trailing whitespace
+			.replace(/^\w/, c => c.toUpperCase()) // Capitalize the first letter
 	}
 }
 
