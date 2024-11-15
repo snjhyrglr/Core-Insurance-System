@@ -72,6 +72,10 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def edit
+    if @entry.entriable_type == 'Cooperative'
+      @coop_branches = @entry.entriable.coop_branches.order(:name)
+      @plans = @entry.entriable.agreements.map(&:plan)
+    end
   end
 
   def create
@@ -85,12 +89,14 @@ class Treasury::CashierEntriesController < ApplicationController
 
     if @entry.save
       @entry.check_agreement
-      # if @entry.entriable_type == "Remittance"
-      #   approve_payment(@group_remit.payments.last.id)
-      # end
 
       redirect_to @entry, notice: "Entry added"
     else
+      if @entry.entriable_type == 'Cooperative'
+        @coop_branches = @entry.entriable.coop_branches.order(:name)
+        @plans = @entry.entriable.agreements.map(&:plan)
+      end
+
       render :new, status: :unprocessable_entity
     end
 
@@ -99,7 +105,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def update
     if @entry.update(entry_params)
       @entry.set_net_amount
-      @entry.check_agreement # check if the entry has a plan or agreement
+      @entry.check_agreement
 
       redirect_to @entry, notice: "Entry updated"
     else
@@ -113,6 +119,26 @@ class Treasury::CashierEntriesController < ApplicationController
     end
   end
 
+  def get_coop_branch_and_plan
+    coop = GlobalID::Locator.locate(params[:gid])
+
+    # Check if the cooperative is valid
+    if coop.instance_of?(Cooperative)
+      # Fetch the branches for the cooperative
+      branches = coop.coop_branches.order(:name)
+      plans = coop.agreements.map(&:plan)
+
+      # Return the branches as JSON
+      render json: {
+        branches: branches.as_json(only: [:id, :name]),
+        plans: plans.as_json(only: [:id, :name])
+      }
+    else
+      # If the cooperative isn't valid, return an error
+      render json: { error: "Invalid cooperative ID" }, status: :not_found
+    end
+  end
+
   private
   # Use callbacks to share common setup or constraints between actions.
   def set_entry
@@ -120,12 +146,12 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def set_entriables
-    @entriables = Cooperative.all.order(:name).select(:name, :id) + Payee.all.order(:name).select(:name, :id)
+    @entriables = Cooperative.all.order(:name).select(:name, :id) + Payee.without_coop.order(:name).select(:name, :id)
   end
 
   # Only allow a list of trusted parameters through.
   def entry_params
-    params.require(:treasury_cashier_entry).permit(:deposit, :service_fee, :or_no, :or_date, :global_entriable, :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax, :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check)
+    params.require(:treasury_cashier_entry).permit(:deposit, :service_fee, :or_no, :or_date, :global_entriable, :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax, :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check, :coop_branch_id)
   end
 
   def amount_to_words(amount)

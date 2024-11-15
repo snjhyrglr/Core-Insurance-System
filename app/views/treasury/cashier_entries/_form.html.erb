@@ -1,23 +1,10 @@
 
 <%= simple_form_for(entry) do |f| %>
 
-  <div class="form-inputs mb-3" data-controller="hider">
+  <div class="form-inputs mb-3" data-controller="hider cashier-entry">
     <div class="row">
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
-        <%#= f.input :or_date, as: :string, input_html: {data: {
-          controller: "flatpickr",
-          flatpickr_max_date: Date.today,
-          flatpickr_next_arrow: "Next",
-          flatpickr_prev_arrow: "Prev" }
-          }, label: 'Invoice Date',
-          error: '*Required'
-        %>
-      <!--
-        <div class="col-2 <%= flex_justify_align('','end') %>">
-          <%= f.input :discounted, as: :boolean, label: "Discounted", input_html: {data: { action: "input->hider#toggleDiscount", hider_target: "discount" }} %>
-        </div>
-      -->
       <div class="col-6 <%= flex_justify_align('around', 'center', true) %>">
         <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-5">
           <input type="hidden" name="treasury_cashier_entry[vatable]" value="" autocomplete="off">
@@ -47,7 +34,7 @@
           value_method: :to_global_id, 
           label: 'Payor', 
           error: '*Required',
-          input_html: { data: { controller: "ts--select"} }
+          input_html: { data: { controller: "ts--select", action: 'change->cashier-entry#setCoopBranches'} }
         %>
       <% end %>
     </div>
@@ -75,7 +62,11 @@
         <div class="row">
           <%= f.input :discount, label: 'Discount', error: '*Required', wrapper_html: {class: 'col-3'} %>
           <%= f.input :withholding_tax, label: 'Withholding Tax', error: '*Required', wrapper_html: {class: 'col-3'} %>
-          <%= f.association :plan, collection: Plan.order(:name), label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}%>
+        </div>
+        <div class="row">
+          <% console %>
+          <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+          <%= f.association :plan, collection: @plans, label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
         </div>
       </div>
       <div>

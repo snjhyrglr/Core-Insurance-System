@@ -49,28 +49,29 @@
       </div>
     </div>
     <div class="card-body">
-
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payee: </span>
         <span class="small col-10"><%= entry.coop %></span>
       </div>
 
+      <% if entry.coop_branch.present? %>
+        <div class="row mb-3">
+          <span class="small fw-bold col-2">Branch: </span>
+          <span class="small col-10"><%= entry.coop_branch %></span>
+        </div>
+      <% end %>
+
       <div class="row mb-3">
         <span class="small fw-bold col-2">Address: </span>
         <span class="small col-10"><%= entry.coop.get_address %></span>
       </div>
-
-      <div class="row mb-3">
-        <span class="small fw-bold col-2">Particulars: </span>
-        <span class="small col-10"><%= entry.particulars %></span>
-      </div>
-
       <div class="row mb-3">
         <span class="small fw-bold col-2">Bank: </span>
         <span class="small col-10"><%= entry.treasury_account %></span>
       </div>
 
       <% if entry.plan.present? %>
+        <hr>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Plan: </span>
           <span class="small col-10"><%= entry.plan %></span>
@@ -81,6 +82,11 @@
         </div>
       <% end %>
 
+      <hr>
+      <div class="row mb-3">
+        <span class="small fw-bold col-2">Particulars: </span>
+        <span class="small col-10"><%= entry.particulars %></span>
+      </div>
     </div>
   </div>
     
@@ -169,7 +175,7 @@
         <hr style="opacity: 1; border-color: black !important">
         <div class="<%= flex_justify_align('between') %>">
           <span class="small">Amount Due</span>
-          <span class="small"><%= to_curr(entry.net_amount <= 0 || entry.net_amount.nil? ? entry.amount : entry.net_amount) %></span>
+          <span class="small"><%= to_curr(entry.deposit) %></span>
         </div>
       </div>
     </div>

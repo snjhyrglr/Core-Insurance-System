@@ -1,6 +1,7 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
-  before_save :add_deposit, :check_fields, :format_or_no
+
+  before_save :add_deposit, :check_fields, :format_or_no, :check_coop_branch
   before_validation :unique_or_no, :cash_or_check_is_present?
 
   validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars#, :global_entriable, :employee_id,
@@ -17,6 +18,7 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
   belongs_to :group_remit, optional: true
+  belongs_to :coop_branch, optional: true
 
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
@@ -29,7 +31,7 @@ class Treasury::CashierEntry < ApplicationRecord
     posted.includes(:agreement)
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
-   }
+  }
 
   def to_s
     self.or_no
@@ -81,8 +83,8 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def show_agent
-    if self.agreement.present?
-      self.agreement.agent or entriable.payable.agreement.agent
+    if agreement.present?
+      agreement.agent || entriable.try(:payable).try(:agreement).try(:agent) || 'None'
     end
   end
 
@@ -164,6 +166,13 @@ class Treasury::CashierEntry < ApplicationRecord
       self.vat = 0
     end
   end
+
+  def check_coop_branch
+    if coop_branch.present? and coop_branch.cooperative != entriable
+      self.coop_branch = nil
+    end
+  end
+
 
   # def set_agent_commission
   #   if self.agent.present?

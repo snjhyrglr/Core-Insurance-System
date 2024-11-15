@@ -94,17 +94,17 @@ class DashboardsController < ApplicationController
   end
 
   def treasury
-    @encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
-    @posted_ors = Treasury::CashierEntry.posted.where(employee: current_user.userable)
-    @cancelled_ors = Treasury::CashierEntry.cancelled.where(employee: current_user.userable)
-    # @for_approval_ors = Treasury::CashierEntry.for_approval.where(employee: current_user.userable)
-    @pending_ors = Treasury::CashierEntry.pending.where(employee: current_user.userable)
-    @checks = Treasury::BusinessCheck.where(employee: current_user.userable)
-    @sent_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :sent)
-    @issued_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :issued)
-    @cancelled_checks = Treasury::BusinessCheck.where(employee: current_user.userable, status: :cancelled)
+    encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
+    encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
-    # @need_approval = Treasury::CashierEntry.for_approval
+    @encoded_ors = encoded_ors
+    @posted_ors = encoded_ors.posted
+    @cancelled_ors = encoded_ors.cancelled
+    @pending_ors = encoded_ors.pending
+    @checks = encoded_checks
+    @pending_checks = encoded_checks.pending
+    @issued_checks = encoded_checks.issued
+    @cancelled_checks = encoded_checks.cancelled
     @payments = Payment.for_review
     @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
