@@ -91,7 +91,6 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_net_amount
-    binding.pry
     self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
   end
 

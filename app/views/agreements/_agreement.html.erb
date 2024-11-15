@@ -25,6 +25,8 @@
             <dt class="col-sm-7">Commission Type</dt>
             <dd class="col-sm-5"><%= agreement.comm_type %></dd>
             <% if agreement.plan.acronym == "LPPI" %>
+              <dt class="col-sm-7">Benefit Provision</dt>
+              <dd class="col-sm-5"><%= agreement.benefit_provision %></dd>
               <dt class="col-sm-7">With Unused?</dt>
               <dd class="col-sm-5"><%= agreement.unusable %></dd>
               <dt class="col-sm-7">With Mark-Up?</dt>
