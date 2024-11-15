@@ -1,9 +1,11 @@
 <div class="card">
-    <h5 class="card-header text-primary">LPPI Setup</h5>
-    <div class="card-body">
-        <div class="form-check form-switch"> 
-            <%= f.input :unusable, label: 'The agreement contains unused premium provisions' %>
-            <%= f.input :with_markup, label: 'with Mark-Up?' %>
-        </div>
-    </div>
+	<h5 class="card-header text-primary">LPPI Setup</h5>
+	<div class="card-body">
+		<div class="form-check form-switch"> 
+			<%= f.input :benefit_provision, collection: [['OUTSTANDING', 'OUTSTANDING'], ['PRINCIPAL', 'PRINCIPAL'], ['SUPPOSED', 'SUPPOSED']], 
+				prompt: 'Select Provision', input_html: {style: 'max-width: 200px;'}, label: 'BENEFIT PROVISION:', wrapper_html: {class: "d-flex align-items-end gap-3", style: 'margin-left: -15px;'} %>
+			<%= f.input :unusable, label: 'The agreement contains unused premium provisions' %>
+			<%= f.input :with_markup, label: 'with Mark-Up?' %>
+		</div>
+	</div>
 </div>

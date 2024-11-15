@@ -67,7 +67,7 @@ class AgreementsController < ApplicationController
 
   def create_ab
     # @agreement.add_units(params[:])
-    
+
   end
 
   # GET /agreements/new
@@ -98,6 +98,7 @@ class AgreementsController < ApplicationController
 
   # GET /agreements/1/edit
   def edit
+    @teams = Team.with_underwriting
   end
 
   # POST /agreements
@@ -113,7 +114,7 @@ class AgreementsController < ApplicationController
       )
     end
 
-    if @agreement.save!
+    if @agreement.save
       redirect_to @agreement, notice: "Agreement was successfully created."
     else
       render :new, status: :unprocessable_entity
@@ -183,7 +184,7 @@ class AgreementsController < ApplicationController
   # Only allow a list of trusted parameters through.
   def agreement_params
     # params.require(:agreement).permit(:plan_id, :cooperative_id, :proposal_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :entry_age_from, :entry_age_to, :exit_age)
-    params.require(:agreement).permit(:team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup,
+    params.require(:agreement).permit(:team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision,
       agreement_benefits_attributes: [:id, :name, :plan_id, :description, :min_age, :max_age, :exit_age, :insured_type, :with_dependent, :_destroy],
       anniversaries_attributes: [:id, :name, :anniversary_date, :_destroy],
       loan_rates_attributes: [:id, :min_age, :max_age, :monthly_rate, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :_destroy],
