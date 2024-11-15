@@ -416,6 +416,7 @@ Rails.application.routes.draw do
       get :download, on: :member
       get :cancel, on: :member
       get :for_approval_index, on: :collection
+      post :get_coop_branch_and_plan, on: :collection
       # get :autofill, on: :member
     end
 

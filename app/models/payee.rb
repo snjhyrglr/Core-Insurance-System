@@ -1,9 +1,11 @@
 class Payee < ApplicationRecord
   validates_presence_of :payee_type
-  # validates_presence_of :cooperative_id, if: :cooperative?
-  # validates :name, presence: true, uniqueness: true
+  validates_presence_of :cooperative_id, if: :cooperative?
+  validates :name, presence: true, uniqueness: true
 
   belongs_to :cooperative, optional: true
+
+  scope :without_coop, -> { where(cooperative_id: nil) }
 
   enum payee_type: { cooperative: 0, individual: 1, others: 2}
 

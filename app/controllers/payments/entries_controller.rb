@@ -23,8 +23,6 @@ class Payments::EntriesController < ApplicationController
     @entry.set_net_amount
 
     if @entry.save
-      @entry.check_agreement
-
       redirect_to payment_entry_path(@payment, @entry), notice: "OR added"
     else
       render :new, status: :unprocessable_entity
@@ -41,7 +39,6 @@ class Payments::EntriesController < ApplicationController
 
     if @entry.update(entry_params)
       @entry.set_net_amount
-      @entry.check_agreement # check if the entry has a plan or agreement
 
       redirect_to payment_entry_path(@payment, @entry), notice: "OR updated"
     else

@@ -1,0 +1,31 @@
+<div class="mb-1">
+  <%= link_to '<i class="bi bi-chevron-left"></i>'.html_safe, treasury_cashier_entries_path, class: small_btn("secondary") %>
+
+  <% if @entry.posted? %>
+    <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe, print_treasury_cashier_entry_path(@entry, format: :pdf), class: small_btn('outline-primary'), 
+      target: '_blank', title: 'Print' %>
+    <%= link_to '<i class="bi bi-filetype-pdf"></i>'.html_safe, download_treasury_cashier_entry_path(@entry, format: :pdf), class: small_btn('outline-primary'), 
+      target: '_blank', title: 'Download PDF' %>
+  <% end %>
+</div>
+
+<%= render 'payments/entries/cashier_entry', entry: @entry, coop: @coop, payment: @payment %>
+
+<div class="card">
+  <ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Ledger</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Billing Statements</button>
+    </li>
+  </ul>
+  <div class="tab-content" id="myTabContent">
+    <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+      <%= render 'payments/entries/ledger', ledgers: @ledgers, entry: @entry %>
+    </div>
+    <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+      <%= render 'payments/entries/billing_statement', bills: @bills, entry: @entry %>
+    </div>
+  </div>
+</div>
