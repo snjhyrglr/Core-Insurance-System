@@ -255,7 +255,7 @@ class ClaimsPdf < Prawn::Document
   def benefit_distribution
     text 'IV. Benefit Distribution', size: 10, style: :bold
     move_down 10
-    data = [['Pariculars', 'Amount']]
+    data = [['Particulars', 'Amount']]
     @pc.claim_distributions.each do |cd|
       data += [["#{cd.name} (#{cd.relationship})","#{num_format(cd.amount)}"]]
     end

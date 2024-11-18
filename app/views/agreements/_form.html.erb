@@ -1,10 +1,8 @@
 <%= simple_form_for(@agreement) do |f| %>
-  <%= f.error_notification %>
-  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
   <div class="form-inputs" data-controller="plan-agree">
     <%= f.association :cooperative, collection: Cooperative.order(:name).map { |coop| [ "#{coop.name} - #{coop.get_address}", coop.id ] }, input_html: { data: { action: "change->plan-agree#search_plans", controller: "ts--select" } }  %>
     <div class="row">
-      <%= f.association :plan, wrapper_html: { class: "col-md-3" }, input_html: { id: "plan_id", data: { action: "change->plan-agree#toggleTargets", plan_agree_target: "planSelect" } } %>
+      <%= f.association :plan, collection: Plan.order(:name), wrapper_html: { class: "col-md-3" }, input_html: { id: "plan_id", data: { action: "change->plan-agree#toggleTargets", plan_agree_target: "planSelect" } } %>
       <% unless current_user.userable_type == "Agent" %>
         <%= f.association :agent, wrapper_html: {class: "col-md-3" },input_html: { data: { controller: "ts--select" } }  %>
       <% end %>
@@ -19,11 +17,6 @@
           <div class="form-check form-switch mt-3">
             <%= f.input :transferred, label: "This agreement was transferred from different provider?", input_html: {data: {action: "switch#toggle"}} %>
           </div>
-          <%#= f.input :transferred_date, wrapper_html: { class: "col-md-3" } %>
-          <%#= f.input :transferred_date, as: :string, wrapper_html: { class: "col-3" }, input_html: { data: { controller: "flatpickr",
-          
-              flatpickr_next_arrow: "Next",
-              flatpickr_prev_arrow: "Prev" } }, label: "Date Transferred" %>
         </div>
         <div class="" data-switch-target="container">
           <div class="row">
@@ -51,9 +44,7 @@
         <%= render "lppi_fields", f: f %>
       </div>
     </div>
-    <%#= f.association :proposal, input_html: { data: { controller: "ts--select" } }  %>
     <hr>
-    
   </div>
   <br>
   <div class="form-actions text-end">

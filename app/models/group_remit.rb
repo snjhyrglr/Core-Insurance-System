@@ -66,6 +66,10 @@ class GroupRemit < ApplicationRecord
     name
   end
 
+  def plan_acronym
+    agreement.plan.acronym
+  end
+
   # * group remit renewal
   def renew(current_user)
     new_group_remit = self.dup
@@ -281,7 +285,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_dependent_premiums
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.includes(:batch_dependents)
         .sum {|batch| batch.batch_dependents.sum(:premium) }
     else
@@ -290,7 +294,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_dependent_premiums
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.includes(:batch_dependents)
         .sum {|batch| batch.batch_dependents.approved.sum(:premium) }
     else
@@ -341,7 +345,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_dependent_agent_commissions
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.approved.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.sum(&:agent_sf_amount) }
     else
       0
@@ -357,7 +361,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_denied_dependent_premiums
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.includes(:batch_dependents).sum {|batch|
         batch.batch_dependents.denied.sum(&:premium)
       }
@@ -371,7 +375,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def batches_without_health_dec
-    if self.agreement.plan.acronym.include?("LPPI")
+    if plan_acronym.include?("LPPI")
       batches.recent.where.missing(:batch_health_decs).where.not(loan_amount: 0..agreement.nel)
     else
       batches.recent.where.missing(:batch_health_decs)
@@ -459,7 +463,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_approved_batches_net_prem
-    case agreement.plan.acronym
+    case plan_acronym
     when "LPPI"
       if agreement.unusable?
         sum_approved_batches_premium - (sum_approved_batches_unused + sum_approved_batches_sf)
@@ -603,7 +607,7 @@ class GroupRemit < ApplicationRecord
   def check_if_unique_name
     if self.type == "LoanInsurance::GroupRemit" and LoanInsurance::GroupRemit.exists?(name: name, agreement: agreement)
       splitted_name = name.split("-")
-      self.name = "#{agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{splitted_name.last.to_i.next.to_s}"
+      self.name = "#{plan_acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{splitted_name.last.to_i.next.to_s}"
       save!
     end
   end
