@@ -220,7 +220,8 @@ class GroupRemit < ApplicationRecord
           self.update_batch_coverages
 
           if self.gross_premium > compute_approved_premium
-            self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (agreement.coop_sf / 100))
+            sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
+            self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
           end
 
         else

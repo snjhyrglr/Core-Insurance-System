@@ -42,4 +42,25 @@ class Team < ApplicationRecord
   def get_approver
     employee_teams.find_by(head: true)&.employee
   end
+
+  def p_sheet_approver(type)
+    case type
+    when "name"
+      case id
+        when 1 then "Glady Jean De Vera"
+        when 2 then "Joanna Mae Cruz"
+        when 3 then "Kristine Torres"
+        when 4 then "Analou Villaries"
+        when 5 then "Erlwin Mijares"
+        end
+      when "designation"
+        case id
+        when 1 then "Underwriting Head"
+        when 2 then "Underwriting Supervisor"
+        when 3 then "Branch Head"
+        when 4 then "Branch Head"
+        when 5 then "Underwriting & Claims Supervisor (Life)"
+      end
+    end
+  end
 end
