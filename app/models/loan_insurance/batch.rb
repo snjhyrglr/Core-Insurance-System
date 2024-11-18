@@ -319,7 +319,7 @@ class LoanInsurance::Batch < Batch
     # self.agent_sf_amount = calculate_service_fee(agreement.agent_sf, premium_due)
     # self.coop_sf_amount = calculate_service_fee(agreement.coop_sf, premium_due)
     if agreement.with_markup == true
-      self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf), premium_due)
+      self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
     else
       if loan_rate == 0
         self.coop_sf_amount = 0
@@ -344,7 +344,7 @@ class LoanInsurance::Batch < Batch
     if encoded_premium.present? && encoded_premium != 0
       self.premium = encoded_premium
       if agreement.with_markup?
-        rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+        rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
         self.system_premium = (loan_amount / 1000 ) * (rate_with_markup * terms)
       else
         if self.rate.nil?
