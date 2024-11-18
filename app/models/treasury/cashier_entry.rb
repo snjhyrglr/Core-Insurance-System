@@ -1,7 +1,7 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
   before_save :add_deposit, :check_fields, :format_or_no
-  before_validation :unique_or_no, :cash_or_check_is_present?
+  # before_validation :unique_or_no, :cash_or_check_is_present?
 
   validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars#, :global_entriable, :employee_id,
 

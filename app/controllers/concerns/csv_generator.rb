@@ -64,7 +64,8 @@ module CsvGenerator
           plan,
           d&.amount,
           d&.service_fee,
-          d&.deposit
+          d&.deposit,
+          d&.branch&.name
         ]
       end
     end

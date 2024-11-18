@@ -34,6 +34,7 @@
       <th>Premium Due</th>
       <th>Service Fee</th>
       <th>Premium Paid</th>
+      <th>Branch</th>
     </thead>
     <tbody>
       <% if @cashier_entries.present? %>
@@ -49,6 +50,7 @@
             <td><%= to_currency(entry.amount) %></td>
             <td><%= to_currency(entry.service_fee) %></td>
             <td><%= to_currency(entry.deposit) %></td>
+            <td><%= entry&.branch&.name %></td>
           </tr>
         <% end %>
       <% else %>
