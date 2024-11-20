@@ -1,9 +1,10 @@
 <table class="<%= table_sm_hoverable %> mt-3">
   <thead>
-    <th class="text-center">OR No.</th>
-    <th class="text-center" style="min-width: 100px">OR Date</th>
-    <th class="text-center">Cooperative</th>
+    <th class="text-center">Invoice No.</th>
+    <th class="text-center" style="min-width: 100px">Invoice Date</th>
     <th class="text-center">Branch</th>
+    <th class="text-center">Cooperative</th>
+    <th class="text-center">Coop Branch</th>
     <th class="text-center">Plan</th>
     <th></th>
   </thead>
@@ -15,13 +16,10 @@
         <tr>
           <td class="<%= centered_cell %>" ><%= payment.or_no %></td>
           <td class="<%= centered_cell %>" ><%= payment.or_date %></td>
-          <td class="<%= centered_cell %>">
-            <%= payment.entriable %> 
-            <br>
-            <%= coop_with_moa(payment.agreement.present?) %>
-          </td>
-          <td class="<%= centered_cell %>" ><%= payment.branch.name %></td>
-          <td class="<%= centered_cell %>"><%= payment&.plan %></td>
+          <td class="text-start align-middle" ><%= payment.branch.name %></td>
+          <td class="text-start align-middle"><%= payment.entriable %></td>
+          <td class="text-start align-middle" ><%= payment.coop_branch&.name %></td>
+          <td class="<%= centered_cell %>"><%= payment&.plan.acronym %></td>
           <td class="<%= centered_cell %>">
             <% unless payment&.check_if_mis_encoded.nil? %>
               <p>O.R. already encoded.</p>

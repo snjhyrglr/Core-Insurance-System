@@ -263,11 +263,11 @@ module ApplicationHelper
   def view_ors_title(val, mis_user_id)
     case val
     when "enc"
-      "#{mis_user_id ? 'My ' : '' }Encoded ORs"
+      "#{mis_user_id ? 'My ' : '' }Encoded Invoices"
     when "nt"
-      "Unranmistted ORs"
+      "Untransmitted Invoices"
     when "ne"
-      "ORs for Encoding"
+      "Invoices for Encoding"
     end
   end
 

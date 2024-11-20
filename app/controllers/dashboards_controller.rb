@@ -118,7 +118,7 @@ class DashboardsController < ApplicationController
     @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = current_user.transmittals
-    @with_ors = GroupRemit.where.not(id: TransmittalOr.with_ors_already).where(mis_entry: true, mis_user: current_user.id)
+    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untrasmitted
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
 

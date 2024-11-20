@@ -2,11 +2,12 @@
   <div class="form-group d-flex justify-content-end gap-1">
     <%= text_field_tag 'search', nil, placeholder: 'O.R. Number', class: "form-control", style: "width: auto" %>
     <%= hidden_field_tag :t, @type %>
+    <%= hidden_field_tag :e, current_user.id %>
 
     <%= button_tag(type: 'submit', class: small_btn('warning'), style: "width: 40px") do %>
       <i class='bi bi-search'></i>
     <% end %>
 
-    <%= link_to "<i class='bi bi-arrow-clockwise'></i>".html_safe, mis_view_ors_path(t: @type), class: "btn btn-secondary", title: "Reload" %>
+    <%= link_to "<i class='bi bi-arrow-clockwise'></i>".html_safe, mis_view_ors_path(t: @type, e: current_user.id), class: "btn btn-secondary", title: "Reload" %>
   </div>
 <% end %>
