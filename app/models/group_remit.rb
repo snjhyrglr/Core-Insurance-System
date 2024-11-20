@@ -546,17 +546,17 @@ class GroupRemit < ApplicationRecord
   def total_premium_paid(type)
     case type
     when "all"
-      batches.sum(:premium)
+      batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "approved"
-      batches.where(insurance_status: :approved).sum(:premium)
+      batches.where(insurance_status: :approved).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "denied"
-      batches.where(insurance_status: :denied).sum(:premium)
+      batches.where(insurance_status: :denied).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "pending"
-      batches.where(insurance_status: :pending).sum(:premium)
+      batches.where(insurance_status: :pending).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "over"
-      batches.where(payment_category: :over_payment).sum(:premium)
+      batches.where(payment_category: :over_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "under"
-      batches.where(payment_category: :under_payment).sum(:premium)
+      batches.where(payment_category: :under_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
     end
   end
 

@@ -635,26 +635,6 @@ class ProcessCoveragesController < ApplicationController
     end
   end
 
-  def revert_batch
-
-    @page = params[:current_page]
-
-    @batch = case params[:batch_type]
-    when "LoanInsurance::Batch"
-      LoanInsurance::Batch.find(params[:batch])
-    else
-      Batch.find(params[:batch])
-    end
-
-    respond_to do |format|
-      if @batch.update_attribute(:insurance_status, 3)
-      flash.now[:success] = "Batch updated to For Review!"
-      format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page) }
-      format.turbo_stream { render turbo_stream: turbo_stream.replace("flash-messages", partial: "layouts/notificaion") }
-      # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch updated to For Review!" }
-      end
-    end
-  end
 
   def modal_remarks
 

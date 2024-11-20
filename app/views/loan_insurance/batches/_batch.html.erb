@@ -26,6 +26,9 @@
 				<div class="d-flex flex-column mb-1">
 					<%= content_tag :span, "Effectivity: #{month_day_year(batch.effectivity_date)}", class: "text-secondary sm-green-text" %>
 					<%= content_tag :span, "Expiry: #{month_day_year(batch.expiry_date)}", class: "text-secondary sm-green-text" %>
+					<% if agreement.grace_period? %>
+						<%= content_tag :span, "Grace Period: #{month_day_year(batch.expiry_date + 15.days)}", class: "text-secondary sm-green-text" %>
+					<% end %>
 					<%= content_tag :span, "Terms: #{batch.terms}", class: "text-secondary sm-green-text" %>
 				</div>
 			</div>
@@ -36,6 +39,9 @@
 			<div class="<%= flex_justify_align('','center',true) %> ps-6">
 				<div class="<%= flex_justify_align('center', 'center', true) %> mb-1">
 					<%= content_tag :span, "#{to_curr(batch.premium)}", class: "text-secondary sm-green-text" %>
+					<% if agreement.grace_period? %>
+						<%= content_tag :span, "#{to_curr(batch.grace_period_prem)}", class: "text-secondary sm-green-text" %>
+					<% end %>
 					<%= content_tag :span, "#{to_curr(batch.adjusted_prem)}", class: "text-primary sm-green-text" if batch.adjusted_prem > 0 %>
 					<%= render_correct_prem(batch) %>
 				</div>

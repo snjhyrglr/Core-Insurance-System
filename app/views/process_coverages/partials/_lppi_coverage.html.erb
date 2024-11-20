@@ -46,22 +46,24 @@
           </div>
           <div class="col-6">
             <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
-              <% if process_coverage.group_remit.batches.where(insurance_status: [:for_review, :pending]).count > 0 %>
-                <div class="text-end">
-                  <div class="dropdown d-inline-block">
-                    <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
-                      Action(s)
-                    </button>
-                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
+              <div class="text-end">
+                <div class="dropdown d-inline-block">
+                  <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
+                    Action(s)
+                  </button>
+                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
+                    <% if process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).count > 0 %>
                       <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
                       <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
-                    </ul>
-                  </div>
-                  <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary d-inline-block" %>
-                  <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger d-inline-block" %>
-                  <%= button_tag 'Revert Selected', name: 'revert', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-secondary d-inline-block" %>
+                    <% end %>
+                  </ul>
                 </div>
-              <% end %>
+                <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary d-inline-block" %>
+                <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger d-inline-block" %>
+                <% if process_coverage.group_remit.batches.where(insurance_status: [:denied, :approved]).count > 0 %>
+                  <%= button_tag 'Revert Selected', name: 'revert', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-secondary d-inline-block" %>
+                <% end %>
+              </div>
             <% end %>
           </div>
         </div>
@@ -76,6 +78,9 @@
               <th scope="col">Terms</th>
               <th scope="col" class="text-end">Sum Insured</th>
               <th scope="col" class="text-end">Due</th>
+              <% if process_coverage.group_remit.agreement.grace_period? %>
+                <th scopre="col" class="text-end">G.P.</th>
+              <% end %>
               <th scope="col" class="text-end">Paid</th>
               <% if process_coverage.group_remit.agreement.unusable? %>
                   <th scope="col" class="text-end">Unuse</th>
