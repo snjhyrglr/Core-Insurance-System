@@ -6,6 +6,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id
+
+  validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt,
                             :zero_rated, greater_than_or_equal_to: 0
@@ -90,10 +92,6 @@ class Treasury::CashierEntry < ApplicationRecord
     'ce'
   end
 
-  def remittance?
-    self.entriable_type == 'Payment'
-  end
-
   def set_net_amount
     self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
   end
@@ -161,6 +159,20 @@ class Treasury::CashierEntry < ApplicationRecord
     decimal_part = (deposit.modulo(1) * 100).to_i
     # Format the result
     "#{integer_part_words.titleize} Pesos and #{decimal_part}/100 only"
+  end
+
+  #* Conditional Methods *#
+
+  def is_for_lppi?
+    agreement&.plan&.acronym == "LPPI"
+  end
+
+  def is_for_gyrt?
+    ["GYRT", "GYRTFR", "GYRTBR"].include?(agreement&.plan&.acronym)
+  end
+
+  def remittance?
+    self.entriable_type == 'Payment'
   end
 
   private

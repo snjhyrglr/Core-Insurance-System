@@ -10,17 +10,19 @@ module BatchRemitHelper
 
     if agreement.anniversary_type.nil? or anniv_type == '12 months'
       current_batch_remit = current_batch_remit.where(effectivity_date: Date.today.beginning_of_month)
-      batch_btn = new_batch_btn(current_batch_remit, agreement.id, anniv_type, nil, "New Batch")
+      batch_btn = new_batch_btn(current_batch_remit, agreement, "New Batch", anniv_id: nil)
 
       unless current_batch_remit.exists?
         render_modal_or_batch_btn(agreement, current_user, batch_btn)
       end
 
     elsif anniv_type == 'single' and current_batch_remit.empty?
-      batch_btn = new_batch_btn(current_batch_remit, agreement.id, anniv_type, agreement.anniversaries.first&.id, "Enroll Members")
+      batch_btn = new_batch_btn(current_batch_remit, agreement, "Enroll Members", anniv_id: agreement.anniversaries.first&.id)
+
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
     elsif anniv_type == 'multiple' and current_user.is_mis?
-      batch_btn = new_batch_btn(current_batch_remit, agreement.id, anniv_type, nil, "Enroll Members")
+      batch_btn = new_batch_btn(current_batch_remit, "Enroll Members", agreement, anniv_id: nil)
+
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
     end
   end
@@ -33,16 +35,18 @@ module BatchRemitHelper
     end
   end
 
-  def new_batch_btn(current_batch_remit, agreement_id, anniv_type, anniv_id, form_name)
+  def new_batch_btn(current_batch_remit, agreement, form_name, anniv_id: nil)
+    anniv_type = agreement.anniversary_type&.downcase
+
     return if current_batch_remit.exists? and anniv_type != 'multiple'
 
     form_with url: group_remits_path, method: :post, data: { turbo: false } do
-      hidden_field_tag(:agreement_id, agreement_id) +
+      hidden_field_tag(:agreement_id, agreement.id) +
       hidden_field_tag(:anniversary_id, anniv_id) +
       hidden_field_tag(:anniv_type, anniv_type) +
       hidden_field_tag(:type, 'BatchRemit') +
       hidden_field_tag(:coop_branch_id, nil) +
-      submit_tag("New Batch", class: 'btn btn-sm btn-success')
+      submit_tag(form_name, class: 'btn btn-sm btn-success')
     end
   end
 

@@ -1,0 +1,42 @@
+<%= form_tag new_transmittal_path(b_ids: []), method: :get, data: { turbo_frame: "modal" } do %>
+  <%= submit_tag 'Transmit selected', name: 'transmit', class: "btn btn-primary mt-3" if @type == "nt" %>
+  <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">
+    <thead>
+      <%= content_tag :th if @type == "nt" %>
+      <th class="text-center">OR #</th>
+      <th class="text-center">OR Date</th>
+      <th class="text-center">Cooperative</th>
+      <th class="text-center">Total</th>
+      <th class="text-center">Plan</th>
+      <th class="text-center">Remarks</th>
+    </thead>
+
+    <tbody>
+    
+      <% if @filtered_ors.count <= 0 %>
+        <tr>
+          <% if @type == "nt" %>
+            <td colspan=8 class="lead text-center">NO RECORD(S).</td>
+          <% else %>
+            <td colspan=7 class="lead text-center">NO RECORD(S).</td>
+          <% end %>
+        </tr>
+      <% else %>
+        <% @filtered_ors.order(created_at: :desc).each do |group_remit| %>
+          <tr class="text-center">
+            <% if @type == "nt" %>
+              <td><%= check_box_tag "b_ids[]", group_remit.id, false, id: "b_ids[#{group_remit.id}]", data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %></td>
+            <% end %>
+            <td class="text-center"><%= group_remit.official_receipt %></td>
+            <td class="text-center"><%= group_remit.get_or_date %></td>
+            <td class="text-center"><%= group_remit.agreement.cooperative %></td>
+            <td class="text-center"><%= group_remit.count_batches %></td>
+            <td class="text-center"><%= group_remit.agreement.plan.acronym %></td>
+            <td class="text-center"></td>
+          </tr>
+        <% end %>
+      <% end %>
+
+    </tbody>
+  </table>
+<% end %>
