@@ -3,7 +3,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include CsvGenerator
 
   before_action :set_agreement, only: %i[index new create show sii_index]
-  before_action :set_group_remit, only: %i[submit show destroy lppi_summary revert_selected deny_selected]
+  before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
   def index
     loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
@@ -200,6 +200,12 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       else
         redirect_to loan_insurance_group_remits_path, alert: "Remittance deleted"
       end
+    end
+  end
+
+  def destroy_batches
+    if @group_remit.batches.destroy_all
+      redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Members cleared"
     end
   end
 

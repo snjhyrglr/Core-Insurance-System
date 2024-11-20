@@ -54,9 +54,9 @@ class ClaimsPdf < Prawn::Document
         bounding_box([0, y_position], width: 200, height: 20) do
           text 'Cooperative:', size: 9
         end
-        bounding_box([100, y_position], width: 190, height: 60) do
-          text @pc.cooperative.name, size: 9, style: :bold
-          text @pc.cooperative.get_address, size: 9
+        bounding_box([100, y_position], width: 190, height: 70) do
+          text @pc.cooperative.name, size: 8, style: :bold
+          text @pc.cooperative.get_address, size: 8
           # text @pc.cooperative.geo_region.name, size: 9
           # transparent(0.5) { stroke_bounds }
         end

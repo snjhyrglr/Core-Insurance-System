@@ -4,6 +4,8 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   before_validation :check_if_unique_name
 
+
+  scope :untrasmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
   scope :remittances, -> { where(:type => "Remittance")}
@@ -16,6 +18,13 @@ class GroupRemit < ApplicationRecord
       where(status: [:pending, :for_renewal], type: 'Remittance')
     end
   }
+  scope :mis_entries,  -> (user_id = nil) {
+    user_id.present? ? where(mis_entry: true, mis_user: user_id) : where(mis_entry: true) # return all mis entries if user_id is nil
+  }
+  scope :invoice_within_date_range, ->(date_from, date_to) {
+    joins(:cashier_entry).where(cashier_entry: { or_date: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day } )
+  }
+
 
   validates :coop_branch, presence: true, if: :new_record?
 

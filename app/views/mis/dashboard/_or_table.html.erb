@@ -1,0 +1,34 @@
+<table class="<%= table_sm_hoverable %> mt-3">
+  <thead>
+    <th class="text-center">Invoice No.</th>
+    <th class="text-center" style="min-width: 100px">Invoice Date</th>
+    <th class="text-center">Branch</th>
+    <th class="text-center">Cooperative</th>
+    <th class="text-center">Coop Branch</th>
+    <th class="text-center">Plan</th>
+    <th></th>
+  </thead>
+  <tbody>      
+    <% if @filtered_ors.count <= 0 %>
+      <tr><td colspan=6 class="lead text-center">NO RECORD(S).</td></tr>
+    <% else %>
+      <% @filtered_ors.order(created_at: :desc).each do |payment| %>
+        <tr>
+          <td class="<%= centered_cell %>" ><%= payment.or_no %></td>
+          <td class="<%= centered_cell %>" ><%= payment.or_date %></td>
+          <td class="text-start align-middle" ><%= payment.branch.name %></td>
+          <td class="text-start align-middle"><%= payment.entriable %></td>
+          <td class="text-start align-middle" ><%= payment.coop_branch&.name %></td>
+          <td class="<%= centered_cell %>"><%= payment&.plan.acronym %></td>
+          <td class="<%= centered_cell %>">
+            <% unless payment&.check_if_mis_encoded.nil? %>
+              <p>O.R. already encoded.</p>
+            <% else %>
+              <%= render 'encode_btns', payment: payment %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    <% end %>
+  </tbody>
+</table>
