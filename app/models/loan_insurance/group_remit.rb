@@ -1,10 +1,9 @@
 class LoanInsurance::GroupRemit < GroupRemit
   before_destroy :remove_unused_batches
+  
   validates :type, inclusion: { in: ["LoanInsurance::GroupRemit"], message: "is not valid" }
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
-  # has_many :payments, as: :payable, dependent: :destroy, class_name: "Payment"
-
 
   def terminate_unused_batches(current_user)
     unused_ids = batches.pluck(:unused_loan_id).compact
@@ -21,42 +20,7 @@ batch_status: "terminated")
     end
   end
 
-  # def set_total_premiums_and_fees
-  #   # self.gross_premium = approved_premium_due
-  #   # self.coop_commission = approved_coop_commissions
-  #   # self.agent_commission = approved_agent_commissions
-  #   # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
 
-  #     if self.process_coverage.status == "approved"
-  #       if self.mis_entry?
-  #         self.status = :paid
-  #         # self.update_batch_remit
-  #         self.update_batch_coverages
-
-  #         # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
-  #         if denied_premiums > 0
-  #           self.refund_amount = denied_premiums
-  #           # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
-  #         end
-
-  #       else
-  #         self.status = :for_payment
-  #         # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-  #         Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
-  #       end
-  #     else
-  #       self.status.nil? ? "under_review" : self.status
-  #     end
-  #     # self.status = :for_payment
-  #     # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-  #   end
-
-  #   self.save!
-  # end
-
-  # def compute_net_premium
-  #   compute_gross_premium - compute_coop_commission
-  # end
 
   def approved_agent_commissions
     batches.approved.sum(:agent_sf_amount)
@@ -126,7 +90,7 @@ batch_status: "terminated")
   end
 
   def batches_with_incorrect_prem
-    batches.where("premium != system_premium OR unused != system_unused")
+    batches.where("premium != system_premium OR unused != system_unused").where("system_premium > 0")
   end
 
   def remove_unused_batches
