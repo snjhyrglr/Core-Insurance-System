@@ -313,6 +313,8 @@ Rails.application.routes.draw do
       patch :update_birthdate, on: :member
       get :cancel_md, on: :member
       post :reconsider, on: :member
+      post :approve, on: :member
+      post :revert, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking

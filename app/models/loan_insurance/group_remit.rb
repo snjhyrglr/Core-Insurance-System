@@ -126,7 +126,7 @@ batch_status: "terminated")
   end
 
   def batches_with_incorrect_prem
-    batches.where("premium != system_premium OR unused != system_unused")
+    batches.where("premium + grace_period_prem != system_premium OR unused != system_unused")
   end
 
   def remove_unused_batches

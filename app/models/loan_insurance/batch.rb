@@ -309,7 +309,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    self.premium_due = premium - unused
+    self.premium_due = (premium + grace_period_prem) - unused
 
     if self.premium_due < 0
       self.excess = self.premium_due.abs
@@ -350,16 +350,25 @@ class LoanInsurance::Batch < Batch
         if self.rate.nil?
           self.system_premium = 0
         else
-          self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
+          if agreement.grace_period?
+            self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+          else
+            self.system_premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms)
+          end
         end
       end
 
+      # if agreement.grace_period?
+      #   self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+      #   self.system_premium += self.grace_period_prem
+      # end
+
       if self.group_remit.mis_entry?
         if self.system_premium.present?
-          if self.system_premium > self.premium
+          if self.system_premium > (self.premium + self.grace_period_prem) 
             self.payment_category = :under_payment
             self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
-          elsif self.system_premium < self.premium
+          elsif self.system_premium < (self.premium + self.grace_period_prem)
             self.payment_category = :over_payment
             self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
           end
@@ -379,6 +388,8 @@ class LoanInsurance::Batch < Batch
         self.premium = 0
       end
     end
+
+    
   end
 
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)
@@ -467,7 +478,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def net_premium
-    premium - coop_sf_amount
+    (premium + grace_period_prem) - coop_sf_amount
   end
 
   private
