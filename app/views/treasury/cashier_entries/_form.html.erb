@@ -34,7 +34,7 @@
     <% end %>
 
     <div class="row">
-      <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+      <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', error: '*Required', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
       <%= f.association :plan, collection: @plans, label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
     </div>
     <div class="row">

@@ -1,7 +1,7 @@
 <div class="mb-2">
   <% if current_user.is_mis? %>
     <%= render 'branch_modal', url: loan_insurance_group_remits_path %>
-    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('outline-secondary')}" %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('secondary me-3')}" %>
     <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
       class: small_btn('success'), 
       data: {bs_toggle: "modal",
@@ -15,22 +15,7 @@
 
   <%= link_to "<i class='bi bi-list-task'></i> Loan Types".html_safe, loan_insurance_loans_path, class: small_btn('primary') %>
 </div>
-
-<div class="<%= flex_justify_align('between', 'center') %>">
-   <h3 class="card-title mb-1 text-primary">LOAN PAYMENT PROTECTION INSURANCE</h3>
-  <div class="card mb-3">
-    <div class="card-body <%= flex_justify_align('between', 'center') %>">
-      <div class="">
-        <div class="small text-muted d-flex gap-1">
-          <%= content_tag :span, "Current Insured Loans: " %>
-          <%= content_tag :span, @agreement.active_batches_count, class: 'text-primary' %>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-
+<h3 class="card-title mb-1 text-primary">LOAN PAYMENT PROTECTION INSURANCE</h3>
 <div class="<%= flex_justify_align('between') %> mb-1">
   <div class="d-flex gap-1">
     <%= search_form_for @q, url: loan_insurance_group_remits_path do |f| %>

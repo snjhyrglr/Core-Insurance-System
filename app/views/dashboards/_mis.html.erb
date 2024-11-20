@@ -9,15 +9,15 @@
   </div>
   <div class="card">
     <div class="card-body">
-    <p class="text-primary card-title">ORS FOR ENCODING</p>
+    <p class="text-primary card-title">INVOICES FOR ENCODING</p>
     <h2 class="text-muted"><%= @not_encoded.count %></h2>
     </div>
     <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, mis_view_ors_path(t: "ne"), class: "text-muted" %></small></div>
   </div>
   <div class="card">
     <div class="card-body">
-    <p class="text-primary card-title">UNTRANSMITTED ORS</p>
-    <h2 class="text-muted"><%= @with_ors.count %></h2>
+    <p class="text-primary card-title">UNTRANSMITTED INVOICES</p>
+    <h2 class="text-muted"><%= @untransmitted_invoices.count %></h2>
 
     </div>
     <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, mis_view_ors_path(t: "nt", e: current_user.id), class: "text-muted" %></small></div>

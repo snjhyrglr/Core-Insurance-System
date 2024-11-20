@@ -124,7 +124,7 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def index_entries
-    current_user.head? ? Treasury::CashierEntry.all : Treasury::CashierEntry.branch_ors(current_user.userable.branch)
+    current_user.head? ? Treasury::CashierEntry.all : Treasury::CashierEntry.by_branch(current_user.userable.branch)
   end
 
   def set_printout_variables(receipt)
