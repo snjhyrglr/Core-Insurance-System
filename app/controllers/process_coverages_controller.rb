@@ -669,7 +669,7 @@ class ProcessCoveragesController < ApplicationController
     @batches_x = @process_coverage.group_remit.batches
     @total_life_cov = case @process_coverage.get_plan_acronym
     when "LPPI"
-      @process_coverage.group_remit.total_loan_amount("all")
+      @process_coverage.group_remit.total_loan_amount("psheet")
     else
       ProductBenefit.joins(agreement_benefit: :batches).where("batches.id IN (?)", @batches_x.pluck(:id)).where(batches: { insurance_status: :approved }).where("product_benefits.benefit_id = ?", 1).sum(:coverage_amount)
     end
