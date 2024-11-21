@@ -486,7 +486,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_refund_amount
-    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf / 100))
+    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
   end
 
   def get_or_date
