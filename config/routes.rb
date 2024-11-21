@@ -339,6 +339,7 @@ Rails.application.routes.draw do
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
       post :deny_selected, on: :member
+      get :destroy_batches, on: :member
     end
 
     resources :rates do
@@ -348,9 +349,7 @@ Rails.application.routes.draw do
     resources :history, only: [:index]
   end
 
-  # get 'loan_insurance', to: 'loan_insurance#index'
   get 'insurance/accept', as: 'accept_insurance'
-  # get 'insurance/reject', as: 'reject_insurance'
   get 'insurance/terminate', as: 'terminate_insurance'
 
   # * Finance Module Routes

@@ -4,6 +4,8 @@ class TransmittalOr < ApplicationRecord
   belongs_to :transmittal
   belongs_to :transmittable, polymorphic: true
 
+  scope :with_mis_transmittals, -> { joins(:transmittal).where(transmittal: { transmittal_type: :mis }) }
+
   def global_transmittable
     self.transmittable.to_global_id if self.transmittable.present?
   end

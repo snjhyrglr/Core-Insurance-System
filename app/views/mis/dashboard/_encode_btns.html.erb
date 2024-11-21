@@ -1,0 +1,12 @@
+<% agreement = payment.agreement%>
+
+<% if payment.is_for_lppi? %>
+  <%= link_to "Encode", 
+    loan_insurance_group_remits_path(pid: payment.id, agreement_id: agreement.id, coop_branch_id: payment.coop_branch&.id, c_id: payment.entriable.id), 
+    data: { turbo_method: :post }, 
+    class: "btn btn-sm btn-outline-primary", 
+    onclick: "return confirm('Encode #{agreement.plan.name} for #{payment.entriable}?')" 
+  %>
+<% elsif payment.is_for_gyrt? %>
+  <%= mis_gyrt_button(payment) %>
+<% end %>

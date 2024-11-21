@@ -22,7 +22,7 @@
           <td><%= cause.description %></td>
           <td>
             <%= link_to 'View', claims_cause_path(cause), class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_claims_cause_path(cause), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_claims_cause_path(cause), class: 'btn btn-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
             <%= link_to "Delete", claims_cause_path(cause), class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
           </td>
         </tr>

@@ -6,6 +6,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id
+
+  validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt,
                             :zero_rated, greater_than_or_equal_to: 0
@@ -27,30 +29,38 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
 
-  scope :for_production, ->{ includes(:agent, :plan).where.not(plan: nil).or(Treasury::CashierEntry.where(insurance: true)) }
-  scope :for_branch_filtered, ->(branch, date_from, date_to) { includes(:agent, :plan).where(or_date: date_from..date_to, branch: branch).where("plan_id IS NOT NULL OR insurance = ?", true) }
+
 
 
   ORS = Treasury::CashierEntry.all.to_a
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
-  scope :within_date_range, ->(date_from, date_to) {
-    where(created_at: date_from.to_date.beginning_of_day..date_to.to_date.end_of_day) if date_from.present? && date_to.present?
+  scope :for_production, ->{
+    includes(:agent, :plan)
+    .where.not(plan: nil)
+    .or(Treasury::CashierEntry
+    .where(insurance: true))
   }
-  scope :for_mis_encoding, -> {
+  scope :for_branch_filtered, ->(branch, date_from, date_to) {
+    includes(:agent, :plan)
+    .where(or_date: date_from..date_to, branch: branch)
+    .where("plan_id IS NOT NULL OR insurance = ?", true)
+  }
+  scope :within_date_range, ->(date_from, date_to) {
+    where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
+  }
+  scope :for_mis_encoding, ->(employee_id = nil) {
     posted.includes(:agreement)
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
   }
-  scope :branch_ors, -> (branch) {
-    where(branch: branch)
-  }
+  scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
 
   #* Class Methods *#
 
   def self.last_or_series(branch)
-    receipts = branch_ors(branch)
+    receipts = by_branch(branch)
 
     if receipts.present?
       receipts.last.or_no.to_i + 1
@@ -88,10 +98,6 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def entry_type
     'ce'
-  end
-
-  def remittance?
-    self.entriable_type == 'Payment'
   end
 
   def set_net_amount
@@ -161,6 +167,20 @@ class Treasury::CashierEntry < ApplicationRecord
     decimal_part = (deposit.modulo(1) * 100).to_i
     # Format the result
     "#{integer_part_words.titleize} Pesos and #{decimal_part}/100 only"
+  end
+
+  #* Conditional Methods *#
+
+  def is_for_lppi?
+    agreement&.plan&.acronym == "LPPI"
+  end
+
+  def is_for_gyrt?
+    ["GYRT", "GYRTFR", "GYRTBR"].include?(agreement&.plan&.acronym)
+  end
+
+  def remittance?
+    self.entriable_type == 'Payment'
   end
 
   private

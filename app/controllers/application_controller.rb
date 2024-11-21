@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   #     format.json { head :forbidden }
   #     format.html { redirect_back(fallback_location: current_user, alert: "Sorry, you are not authorized to access that action or page.") }
   #   end
-  # end  
+  # end
 
   def root
     if current_user.admin?
