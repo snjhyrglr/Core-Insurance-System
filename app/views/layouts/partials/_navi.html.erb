@@ -87,8 +87,10 @@
               <% if current_user.senior_officer? %>
                 <%= render 'layouts/partials/nav_dropdown', title: "Dashboard" do %>
                   <%#= link_to "Cooperative", pages_coop_path, class: "dropdown-item", data: { turbo: false } %>
-                  <%= link_to "C.O.S.O.", pages_coso_path, class: "dropdown-item", data: { turbo: false } %>
-                  <%= link_to "President", pages_president_path, class: "dropdown-item", data: { turbo: false } %>
+                  <%#= link_to "C.O.S.O.", pages_coso_path, class: "dropdown-item", data: { turbo: false } %>
+                  <%#= link_to "President", pages_president_path, class: "dropdown-item", data: { turbo: false } %>
+                  <%= link_to "Processed Report", prod_report_dashboards_path, class: "dropdown-item" %>
+                  <%= link_to "Production Report", or_report_dashboards_path, class: "dropdown-item" %>
                 <% end %>
               <% end %>
             <% end %>
