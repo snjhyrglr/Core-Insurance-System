@@ -1,9 +1,5 @@
-
-<%= render @agent %>
-
-<div>
-  <%= link_to "Edit", edit_agent_path(@agent), class: 'btn btn-primary' %> |
-  <%= link_to "Back", agents_path, class: 'btn btn-primary' %>
-
-  <%= button_to "Delete", @agent, method: :delete, class: 'btn btn-danger' %>
+<div class="container">
+  <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, agents_path, class: small_btn('secondary mb-3') %>
+  <%= render @agent %>
 </div>
+

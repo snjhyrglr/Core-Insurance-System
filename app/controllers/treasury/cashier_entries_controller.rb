@@ -54,6 +54,8 @@ class Treasury::CashierEntriesController < ApplicationController
 
       redirect_to @entry, notice: "Entry updated"
     else
+      set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
+
       render :edit, status: :unprocessable_entity
     end
   end
