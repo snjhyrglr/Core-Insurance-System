@@ -146,6 +146,7 @@ Rails.application.routes.draw do
     get :branch_head, on: :collection
     get :prod_report, on: :collection
     get :or_report, on: :collection
+    get :prod_summary, on: :collection
   end
 
   resources :analytics do

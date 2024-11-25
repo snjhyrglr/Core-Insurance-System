@@ -249,32 +249,29 @@
         </div>
       </div>
       <%# end %>
-      <% if not @process_coverage.who_approved == current_user.userable %>
-        <div class="row mb-5">
-          <div class="col-6 ps-5">
-            <div class="mb-3">
-              <span class="text-uppercase">Approved by:</span>
-            </div>
-            <% if @process_coverage.approved? && @process_coverage.group_remit.batches.where.not(insurance_status: :approved).count > 0 %>
-              <span class="text-uppercase fw-bold fst-italic">
-                <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
-                <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
-              </span>
-              <div>
-                <span class="text-uppercase">
-                  <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %>
-                  <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
-                </span>
-              </div>
-            <% else %>
-              <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.who_approved&.signed_fullname %></span>
-              <div>
-              <span class="text-uppercase"><%= @process_coverage&.who_approved&.designation %></span>
-              </div>
-            <% end %>
+      <%# if not @process_coverage.who_approved == current_user.userable %>
+      <%# end %>
+      <div class="row mb-5">
+        <div class="col-6 ps-5">
+          <div class="mb-3">
+            <span class="text-uppercase">Approved by:</span>
           </div>
-        </div>  
-      <% end %>
+          <span class="text-uppercase fw-bold">
+            <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
+            <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
+          </span>
+          <div>
+            <span class="text-uppercase fst-italic">
+              <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %>
+              <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").titleize %>
+            </span>
+          </div>
+          <%# if @process_coverage.approved? && @process_coverage.group_remit.batches.where.not(insurance_status: :approved).count > 0 %>
+          <%# else %>
+          <%# end %>
+        </div>
+      </div>  
+      
     </div>
 
   </div>

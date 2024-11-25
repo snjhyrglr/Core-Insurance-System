@@ -682,6 +682,11 @@ class ProcessCoveragesController < ApplicationController
         page_size: "A4",
         layouts: "pdf",
         viewport_size: '1280x1024'
+        # pdf = DeniedPdf.new(@process_coverage, view_context)
+        # send_data pdf.render,
+        # filename: "PC-#{@process_coverage.id}.pdf",
+        # type: "application/pdf",
+        # disposition: "inline"
       end
     end
 
