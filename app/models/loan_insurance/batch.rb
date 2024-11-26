@@ -326,7 +326,6 @@ class LoanInsurance::Batch < Batch
     end
 
     if agreement.with_markup == true
-      binding.pry
       self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
     else
       if loan_rate == 0

@@ -28,15 +28,13 @@ class GroupProposalsController < ApplicationController
   # POST /group_proposals
   def create
     # if current_user.userable_type == "Agent"
-    @agent = Agent.find(params[:group_proposal][:creator_id])
-
-    @group_proposal = @agent.group_proposals.build(group_proposal_params)
+      @agent = params[:group_proposal][:creator_id].present? ? Agent.find(params[:group_proposal][:creator_id]) : current_user.userable
+      @group_proposal = @agent.group_proposals.build(group_proposal_params)
     # else
       # @group_proposal = GroupProposal.new(group_proposal_params)
     # end
 
     count = Agreement.joins(:plan).where(plan: {acronym: @group_proposal.plan.acronym}).count
-    
     ctr = count == 0 ? count + 1 : count
     respond_to do |format|
         
@@ -76,7 +74,7 @@ class GroupProposalsController < ApplicationController
         format.html { redirect_to new_group_proposal_path, alert: "Cooperative and Plan selected already exists." }
       else
 
-        @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'))
+        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team])
         if @group_proposal.save
           UnitAvail.create!(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan, plan_unit: @group_proposal.plan_unit)
 
@@ -119,7 +117,7 @@ class GroupProposalsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def group_proposal_params
-    params.require(:group_proposal).permit(:cooperative_id, :plan_id, :plan_unit_id, :agent_id, :anniversary_type)
+    params.require(:group_proposal).permit(:cooperative_id, :plan_id, :plan_unit_id, :creator_id, :anniversary_type)
   end
 
 end
