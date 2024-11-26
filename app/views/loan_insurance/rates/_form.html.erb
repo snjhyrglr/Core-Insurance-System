@@ -24,7 +24,7 @@
     </div>
     <% if @rate.agreement.with_markup == true %>
       <div class="row">
-        <%= f.input :markup_rate, wrapper_html: { class: "col-md-6" }, label: "Mark-up Rate", placeholder: "Monthly Rate" %>
+        <%= f.input :markup_rate, wrapper_html: { class: "col-md-6" }, label: "Mark-up Rate (additional monthly)", placeholder: "Monthly Rate" %>
         <%= f.input :markup_sf, wrapper_html: { class: "col-md-6" }, label: "Mark-up S.F.", placeholder: "%" %>
       </div>
     <% end %>

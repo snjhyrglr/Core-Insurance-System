@@ -10,8 +10,10 @@ class GroupProposal < ApplicationRecord
 
   validates_presence_of :cooperative, :plan, :plan_unit
 
+  attr_accessor :team
 
-  def create_agreement(ctr)
+
+  def create_agreement(ctr, team_id)    
     agreement = self.build_agreement(
       cooperative: self.cooperative,
       plan: self.plan,
@@ -27,9 +29,9 @@ class GroupProposal < ApplicationRecord
       nml: 2000000,   # default value
       coop_sf: 10,   # change this value
       agent_sf: 10,   # change this value
-      anniversary_type: "Single"
+      anniversary_type: "Single",
+      team_id: team_id 
     )
-    # agreement.save!
     if self.plan.acronym == "KOOPamilya" #KOOPamilya
       abs = KoopamilyaAb.all
       abs.each do |ab|
@@ -123,6 +125,7 @@ class GroupProposal < ApplicationRecord
         end
       end
     end
+    return agreement
   end
 
 end
