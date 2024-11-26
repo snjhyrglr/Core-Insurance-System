@@ -21,7 +21,7 @@
     <% if @rate.agreement.with_markup == true %>
       <div class="row">
         <%= f.input :markup_rate, wrapper_html: { class: "col-md-6" }, label: "Mark-up Rate", placeholder: "Monthly Rate", error: '*Required' %>
-        <%= f.input :markup_sf, wrapper_html: { class: "col-md-6" }, label: "Mark-up Rate", placeholder: "%", error: '*Required' %>
+        <%= f.input :markup_sf, wrapper_html: { class: "col-md-6" }, label: "Mark-up S.F.", placeholder: "%", error: '*Required' %>
       </div>
     <% end %>
     <div class="row">

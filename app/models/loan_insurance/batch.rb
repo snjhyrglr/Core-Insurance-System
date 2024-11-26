@@ -326,6 +326,7 @@ class LoanInsurance::Batch < Batch
     end
 
     if agreement.with_markup == true
+      binding.pry
       self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
     else
       if loan_rate == 0
@@ -350,6 +351,7 @@ class LoanInsurance::Batch < Batch
   def compute_premium(encoded_premium, agreement, current_user = nil)
     if encoded_premium.present? && encoded_premium != 0
       self.premium = encoded_premium
+            
       if agreement.with_markup?
         rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
         self.system_premium = (loan_amount / 1000 ) * (rate_with_markup * terms)
@@ -371,11 +373,13 @@ class LoanInsurance::Batch < Batch
       # end
 
       if self.group_remit.mis_entry?
+        prem = group_remit.agreement.with_markup? ? with_mark_up_premium : system_premium
+
         if self.system_premium.present?
-          if self.system_premium > (self.premium + self.grace_period_prem) 
+          if prem > (self.premium + self.grace_period_prem) 
             self.payment_category = :under_payment
             self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
-          elsif self.system_premium < (self.premium + self.grace_period_prem)
+          elsif prem < (self.premium + self.grace_period_prem)
             self.payment_category = :over_payment
             self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
           end
@@ -383,13 +387,14 @@ class LoanInsurance::Batch < Batch
           self.payment_category = :regular
         end
       end
-
-    elsif agreement.with_markup?
-      rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
-      self.premium = (loan_amount / 1000 ) * (rate_with_markup * terms) # use encoded premium by MIS if present
     else
       if rate.present?
-        self.premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        if agreement.with_markup?
+          rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+          self.premium = (loan_amount / 1000 ) * (rate_with_markup * terms) # use encoded premium by MIS if present
+        else
+          self.premium = (loan_amount / 1000 ) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        end
       else # if no birthdate and no premium encoded
         self.system_premium = 0
         self.premium = 0
@@ -414,6 +419,13 @@ class LoanInsurance::Batch < Batch
   def previous_loan
     unless unused_loan_id.nil? or unused_loan_id == 0
       LoanInsurance::Batch.find(unused_loan_id)
+    end
+  end
+
+  def with_mark_up_premium
+    if group_remit.agreement.with_markup?
+      rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+      self.premium = (loan_amount / 1000 ) * (rate_with_markup * terms) # use encoded premium by MIS if present
     end
   end
 

@@ -261,16 +261,24 @@ class DashboardsController < ApplicationController
       @cashier_entries = Treasury::CashierEntry.for_production
     end
 
-    @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, link_extra: 'data-turbo-frame="pagination"')
+    @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
   end
 
   def prod_summary
+    
     @cashier_entries = Treasury::CashierEntry.for_production
 
-    @per_marketing = @cashier_entries.includes(:agent).group_by(&:agent).to_a
-    # @per_plan = @cashier_entries.includes(:plan).group_by(&:plan).to_a
-    # binding.pry
-    @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, link_extra: 'data-turbo-frame="pagy_pm"')
+    if params[:year].present?
+      start_date = Date.new(params[:year].to_i, 1, 1)
+      end_date = start_date.end_of_year
+
+      @cashier_entries = @cashier_entries.where(or_date: start_date..end_date)
+    end
+
+    @per_marketing = @cashier_entries.includes(:agent).order('agents.last_name').group_by(&:agent).to_a
+    @per_plan = @cashier_entries.group_by(&:particulars).to_a
+    @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, page_param: :agents, link_extra: 'data-turbo-frame="pagy_pm"')
+    @pagy_per_plan, @filtered_pp = pagy_array(@per_plan, items: 10, page_param: :plans, link_extra: 'data-turbo-frame="pagy_plan"')
   end
 
   def download_csv

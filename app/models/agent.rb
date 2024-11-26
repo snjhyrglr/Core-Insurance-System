@@ -14,7 +14,7 @@ class Agent < ApplicationRecord
 
   def to_s
     # test = 5
-    full_name.present? ? full_name : "#{last_name}, #{first_name} #{middle_name}"
+    full_name.present? ? full_name.upcase : "#{last_name}, #{first_name}".upcase
   end
 
   def get_fullname

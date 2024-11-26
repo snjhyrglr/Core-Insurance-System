@@ -20,11 +20,16 @@ class DeniedPdf < BasePdf
 
     body
     table_block
+    message_block_2
+
+    signature_block
+    cc_block
   end
 
 
   def body
-    font_size(10) { text "We acknowledge receipt of your remittance and underwriting documents for Loan Payment Protection Insurance. (Ref O.R. No. #{@group_remit.official_receipt} dated #{@view.to_longdate(@group_remit.or_date)}).", align: :left }
+    font_size(10) { text "We acknowledge receipt of your remittance and underwriting documents for Loan Payment Protection Insurance. (Ref O.R. No. #{@group_remit.official_receipt} dated.", align: :left }
+    # font_size(10) { text "We acknowledge receipt of your remittance and underwriting documents for Loan Payment Protection Insurance. (Ref O.R. No. #{@group_remit.official_receipt} dated #{@view.to_longdate(@group_remit&.or_date)}).", align: :left }
     move_down 20
     font_size(10) { text "After due assessment of your documents, please be informed of our underwriting action to your member/s stated below who have been denied due to ineligibility.", align: :left }
     move_down 20
@@ -32,7 +37,7 @@ class DeniedPdf < BasePdf
 
   def table_block
 
-    bounding_box([30, cursor], width: @w-90) do
+    # bounding_box([30, cursor], width: @w-90) do
       text "Denied", style: :bold, size: 12
       move_down 5
 
@@ -58,8 +63,35 @@ class DeniedPdf < BasePdf
          # Align the merged cell to the right
       end
       # transparent(0.5) { stroke_bounds }
-    end
+    # end
   end
+
+  def message_block_2
+    move_down 20
+    text "The Net Premium Refund will be returned to your office within fifteen (15) days. ", leading: 3
+    move_down 5
+    text "For further inquiries, please feel free to call our Financial Advisor, Mr. Rhys Foryasen at 09176392416. ", leading: 3
+    move_down 5
+    text "Thank you for your continued patronage.  ", leading: 3
+    move_down 5
+    text "Cooperatively yours,  ", leading: 3
+  end
+
+  def signature_block
+    # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 75, position: :center
+    # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 85
+    font_size(10) { text "JOANNA MAE CRUZ",  style: :bold }
+    text "Underwriting Supervisor",  style: :italic
+  end
+
+  def cc_block
+    # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 75, position: :center
+    # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 85
+    font_size(10) do
+        text "Cc. MR. RHYS FORYASEN", style: :bold, align: :left
+        text "Financial Advisor", style: :italic, align: :left
+      end
+   end
 
   # def table_block
   #   # Optionally add some content before the table
