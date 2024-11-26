@@ -74,7 +74,8 @@ class GroupProposalsController < ApplicationController
         format.html { redirect_to new_group_proposal_path, alert: "Cooperative and Plan selected already exists." }
       else
 
-        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team])
+        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team], params[:group_proposal][:comm_type])
+
         if @group_proposal.save
           UnitAvail.create!(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan, plan_unit: @group_proposal.plan_unit)
 

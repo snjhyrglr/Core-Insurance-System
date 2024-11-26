@@ -7,13 +7,14 @@ class GroupProposal < ApplicationRecord
   has_one :agreement_proposal, dependent: :destroy
   has_one :agreement, through: :agreement_proposal
   
+  # accepts_nested_attributes_for :agreement
 
   validates_presence_of :cooperative, :plan, :plan_unit
 
-  attr_accessor :team
+  attr_accessor :team, :comm_type
 
 
-  def create_agreement(ctr, team_id)    
+  def create_agreement(ctr, team_id=nil, comm_type=nil)    
     agreement = self.build_agreement(
       cooperative: self.cooperative,
       plan: self.plan,
@@ -30,7 +31,8 @@ class GroupProposal < ApplicationRecord
       coop_sf: 10,   # change this value
       agent_sf: 10,   # change this value
       anniversary_type: "Single",
-      team_id: team_id 
+      team_id: team_id,
+      comm_type: comm_type
     )
     if self.plan.acronym == "KOOPamilya" #KOOPamilya
       abs = KoopamilyaAb.all
