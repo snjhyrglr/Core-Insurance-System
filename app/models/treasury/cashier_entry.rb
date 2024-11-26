@@ -4,10 +4,9 @@ class Treasury::CashierEntry < ApplicationRecord
   before_save :format_or_no, :check_coop_branch, :set_agreement
   before_validation :unique_or_no, :cash_or_check_is_present?, :set_fields, :set_net_amount, :check_computation
 
+  validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id
-
-  validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt,
                             :zero_rated, greater_than_or_equal_to: 0
@@ -23,25 +22,17 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :plan, optional: true
   belongs_to :group_remit, optional: true
   belongs_to :coop_branch, optional: true
-
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
 
-
-
-
   ORS = Treasury::CashierEntry.all.to_a
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
-  scope :for_production, ->{
-    includes(:agent, :plan)
-    .where.not(plan: nil)
-    .or(Treasury::CashierEntry
-    .where(insurance: true))
-  }
+  scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
+  scope :commissionable, ->{ joins(:agreement, :agent) }
   scope :for_branch_filtered, ->(branch, date_from, date_to) {
     includes(:agent, :plan)
     .where(or_date: date_from..date_to, branch: branch)
@@ -55,7 +46,6 @@ class Treasury::CashierEntry < ApplicationRecord
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
   }
-  scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
 
   #* Class Methods *#
 
@@ -129,9 +119,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def show_agent
-    if agreement.present?
-      agreement.agent || entriable.try(:payable).try(:agreement).try(:agent) || 'None'
-    end
+    agreement.try(:agent) || entriable.try(:payable).try(:agreement).try(:agent) || agent || 'None'
   end
 
   def total_amount
@@ -155,9 +143,36 @@ class Treasury::CashierEntry < ApplicationRecord
 
     if plan.present?
       self.agreement = Agreement.find_by(cooperative: coop, plan: plan)
-    else
-      self.agreement = nil
+      self.agent = agreement.agent
+
+      if is_for_lppi?
+        compute_lppi_commission
+      elsif is_for_gyrt?
+        compute_gyrt_commission
+      end
     end
+  end
+
+  def compute_gyrt_commission
+    self.agent_com = if self.agreement.comm_type == 'Net Commission'
+                      (self.net_amount * self.agreement.agent_sf) / 100
+                    else
+                      (self.amount * self.agreement.agent_sf) / 100
+                    end
+  end
+
+  def compute_lppi_commission
+    agent_com_percentage = if self.overage_premium?
+                            self.agreement.loan_rates.find_by(min_age: 66).agent_sf
+                          else
+                            self.agreement.loan_rates.find_by(max_age: 65).agent_sf
+                          end
+
+    self.agent_com = if self.agreement.comm_type == 'Net Commission'
+                      (self.net_amount * agent_com_percentage) / 100
+                    else
+                      ((self.amount - self.unuse) * agent_com_percentage) / 100
+                    end
   end
 
   def amount_to_words
@@ -224,6 +239,11 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_fields
+    self.amount = 0 if self.amount.nil?
+    self.discount = 0 if self.discount.nil?
+    self.withholding_tax = 0 if self.withholding_tax.nil?
+    self.unuse = 0 if self.unuse.nil?
+    self.service_fee = 0 if self.service_fee.nil?
     self.branch = self.employee.branch
 
     unless self.vatable?
