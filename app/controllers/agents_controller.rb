@@ -1,15 +1,15 @@
 class AgentsController < ApplicationController
   before_action :set_agent, only: %i[ show edit update destroy ]
-  before_action :authenticate_user!, only: %i[ index show edit update destroy ]
-
 
   # GET /agents or /agents.json
   def index
-    @agents = Agent.all
+    @agents = Agent.order(:last_name)
   end
 
   # GET /agents/1 or /agents/1.json
   def show
+    @invoices = @agent.cashier_entries.commissionable.order(or_date: :desc)
+    @pagy, @invoices = pagy(@invoices, items: 20)
   end
 
   # GET /agents/new

@@ -2,7 +2,7 @@ class Agreement < ApplicationRecord
   mount_uploader :masterlists, MasterlistUploader
 
   has_paper_trail # track all changes to the model
-  validates_presence_of :cooperative_id, :plan_id, :team_id
+  validates_presence_of :cooperative_id, :plan_id, :team_id, :comm_type
 
   attr_accessor :team_id, :unit
 

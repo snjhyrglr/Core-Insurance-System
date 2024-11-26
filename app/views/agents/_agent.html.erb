@@ -1,32 +1,77 @@
-<div id="<%= dom_id agent %>">
-  <p>
-    <strong>Last name:</strong>
-    <%= agent.last_name %>
-  </p>
+<div class="d-flex gap-3">
+  <div id="<%= dom_id agent %>" class='card' style='width: 50%'>
+    <div class="card-header">
+      <h5 class="text-primary mb-0"><%= agent.get_fullname %></h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <p class='col-6'>
+          <strong>Birthdate:</strong>
+          <%= agent.birthdate %>
+        </p>
 
-  <p>
-    <strong>First name:</strong>
-    <%= agent.first_name %>
-  </p>
+        <p class='col-6'>
+          <strong>Mobile number:</strong>
+          <%= agent.mobile_number %>
+        </p>
+      </div>
+      
 
-  <p>
-    <strong>Middle name:</strong>
-    <%= agent.middle_name %>
-  </p>
+      <p>
+        <strong>Agent group:</strong>
+        <%= agent.agent_group_id %>
+      </p>
+    </div>
+  </div>
+  <div class='card' style='width: 45%'>
+    <div class="card-header">
+      <h5 class="text-primary mb-0">Commission</h5>
+    </div>
+    <div class="card-body">
+      <p class='col-6'>
+        <strong>Total Commission:</strong>
+       
+      </p>
+    </div>
+  </div>
+</div>
 
-  <p>
-    <strong>Birthdate:</strong>
-    <%= agent.birthdate %>
-  </p>
+<div class="">
+  <h5 class="text-primary">Commission Log</h5>
+  <table class="<%= table_sm_hoverable %>">
+    <thead class="table-dark">
+      <tr>
+        <th>Invoice No.</th>
+        <th>Invoice Date</th>
+        <th class="text-start">Plan</th>
+        <th class="text-end">Gross Premium</th>
+        <th class="text-end">Coop Service Fee</th>
+        <th class="text-end">Unused</th>
+        <th class="text-end">Net Premium</th>
+        <th class="text-center">Commission Type</th>
+        <th class="text-end">Commission</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @invoices.each do |i| %>
+        <tr>
+          <td><%= i.or_no %></td>
+          <td><%= i.or_date %></td>
+          <th class="text-start"><%= i.plan.acronym %></th>
+          <td class="text-end"><%= to_curr(i.amount) %></td>
+          <td class="text-end"><%= to_curr(i.service_fee) %></td>
+          <td class="text-end"><%= to_curr(i.unuse) %></td>
+          <td class="text-end"><%= to_curr(i.deposit) %></td>
+          <td class="text-center"><%= i.agreement.comm_type.gsub("Commission", '').upcase %></td>
+          <td class="text-end"><%= to_curr(i.agent_com) %></td>
+          <td><%= i.status.humanize %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
 
-  <p>
-    <strong>Mobile number:</strong>
-    <%= agent.mobile_number %>
-  </p>
-
-  <p>
-    <strong>Agent group:</strong>
-    <%= agent.agent_group_id %>
-  </p>
-
+<div class="mb-3">  
+  <%==  pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
 </div>

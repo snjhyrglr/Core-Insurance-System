@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { post } from "@rails/request.js"
 
 export default class extends Controller {
-	static targets = ['coopBranchSelect', 'planSelect']
+	static targets = ['coopBranchSelect', 'planSelect', 'radioBtns']
 
 	setSelectOptions(event) {
 		let global_id = event.target.value
@@ -20,6 +20,7 @@ export default class extends Controller {
 		.then(data => {
 			this.updateSelectOptions(data.branches, this.coopBranchSelectTarget)
 			this.updateSelectOptions(data.plans, this.planSelectTarget)
+			this.enableRadioBtns(data.plans)
 		})
 		.catch(error => console.error('Error:', error))
 	}
@@ -46,6 +47,20 @@ export default class extends Controller {
 		defaultOption.value = ""
 		defaultOption.textContent = `Select ${this.formatTargetName(targetName)}`
 		selectElement.appendChild(defaultOption)
+	}
+
+	enableRadioBtns(data) {
+		const radioBtns = this.radioBtnsTargets
+
+		radioBtns.forEach(radioBtn => {
+			console.log(data.length)
+			if (data.length > 0) {
+				radioBtn.disabled = false
+			} else {
+				radioBtn.disabled = true
+				radioBtn.checked = false
+			}
+		})
 	}
 
 	populateOptions(data, selectElement) {

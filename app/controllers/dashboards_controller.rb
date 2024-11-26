@@ -114,7 +114,7 @@ class DashboardsController < ApplicationController
   end
 
   def mis
-    @encoded = GroupRemit.where(mis_entry: true, mis_user: current_user.id)
+    @encoded = GroupRemit.mis_entries(current_user.id)
     @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = current_user.transmittals
