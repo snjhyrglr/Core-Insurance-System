@@ -32,7 +32,13 @@
                     <td class="text-center" id="<%= "rider_btn_#{rate.id}" %>">
                         <%= link_to rate.riders.present? ? 'Show' : 'None' , loan_insurance_rate_riders_path(rate), class: small_btn("outline-#{rate.riders.present? ? 'success' : 'danger'}"), data: {turbo_frame: 'remote_modal'} %>
                     </td>
-                    <td class="text-center"><%= to_curr(rate.annual_rate) %></td>
+                    <td class="text-center">
+                      <%= to_curr(rate.annual_rate) %>
+                      <% if @agreement.with_markup? && !rate.markup_rate.nil? %>
+                        <br>
+                        <%= content_tag :small, "Mark-Up Rate (monthly): #{to_curr((rate.annual_rate/12) + rate.markup_rate.to_s.to_d)}" %>
+                      <% end %>
+                    </td>
                     <td class="text-center"><%= rate.coop_sf %></td>
                     <td class="text-center"><%= rate.agent_sf %></td>
                     <td><%= to_curr(rate.nel) %></td>
