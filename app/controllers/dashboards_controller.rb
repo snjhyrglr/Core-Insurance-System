@@ -265,6 +265,15 @@ class DashboardsController < ApplicationController
     @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, link_extra: 'data-turbo-frame="pagination"')
   end
 
+  def prod_summary
+    @cashier_entries = Treasury::CashierEntry.for_production
+
+    @per_marketing = @cashier_entries.includes(:agent).group_by(&:agent).to_a
+    # @per_plan = @cashier_entries.includes(:plan).group_by(&:plan).to_a
+    # binding.pry
+    @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, link_extra: 'data-turbo-frame="pagy_pm"')
+  end
+
   def download_csv
     @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
     @branch = Branch.find(params[:branch])

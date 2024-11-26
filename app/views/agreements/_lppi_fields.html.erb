@@ -5,7 +5,8 @@
 			<%= f.input :benefit_provision, collection: [['OUTSTANDING', 'OUTSTANDING'], ['PRINCIPAL', 'PRINCIPAL'], ['SUPPOSED', 'SUPPOSED']], 
 				prompt: 'Select Provision', input_html: {style: 'max-width: 200px;'}, label: 'BENEFIT PROVISION:', wrapper_html: {class: "d-flex align-items-end gap-3", style: 'margin-left: -15px;'} %>
 			<%= f.input :unusable, label: 'The agreement contains unused premium provisions' %>
-			<%= f.input :with_markup, label: 'with Mark-Up?' %>
+			<%= f.input :with_markup, label: 'Does this Agreement with Mark-Up?' %>
+			<%= f.input :grace_period, label: 'Does this Agreement with Grace Period?' %>
 		</div>
 	</div>
 </div>

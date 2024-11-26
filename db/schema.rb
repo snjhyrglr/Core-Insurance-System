@@ -292,6 +292,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_26_025619) do
     t.boolean "with_markup", default: false
     t.json "masterlists"
     t.string "benefit_provision"
+    t.boolean "grace_period", default: false
     t.index ["agent_id"], name: "index_agreements_on_agent_id"
     t.index ["cooperative_id"], name: "index_agreements_on_cooperative_id"
     t.index ["plan_id"], name: "index_agreements_on_plan_id"
@@ -1188,6 +1189,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_26_025619) do
     t.string "old_cov_code"
     t.string "old_mem_code"
     t.integer "payment_category", default: 0
+    t.boolean "grace_period", default: false
+    t.decimal "grace_period_prem", precision: 16, scale: 2, default: "0.0"
     t.index ["coop_member_id"], name: "index_loan_insurance_batches_on_coop_member_id"
     t.index ["group_remit_id"], name: "index_loan_insurance_batches_on_group_remit_id"
     t.index ["loan_insurance_loan_id"], name: "index_loan_insurance_batches_on_loan_insurance_loan_id"
@@ -1246,6 +1249,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_26_025619) do
     t.integer "contestability"
     t.decimal "markup_rate", precision: 10, scale: 6
     t.decimal "markup_sf", precision: 10, scale: 4
+    t.decimal "grace_period_rate", precision: 10, scale: 2, default: "0.0"
     t.index ["agreement_id"], name: "index_loan_insurance_rates_on_agreement_id"
   end
 

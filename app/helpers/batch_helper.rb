@@ -14,7 +14,7 @@ module BatchHelper
   end
 
   def render_correct_prem(batch)
-    if current_user.is_mis? and batch.system_premium != batch.premium and batch.system_premium != nil and batch.system_premium > 0
+    if current_user.is_mis? and batch.system_premium != (batch.premium + batch.grace_period_prem) and batch.system_premium != nil and batch.system_premium > 0
       content_tag :span, "Correct premium: #{to_curr(batch.system_premium)}", class: "text-danger sm-green-text"
     end
   end
