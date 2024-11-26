@@ -5,7 +5,7 @@ class GroupRemit < ApplicationRecord
   before_validation :check_if_unique_name
 
 
-  scope :untrasmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
+  scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
   scope :remittances, -> { where(:type => "Remittance")}
@@ -76,7 +76,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def receipt
-    self.official_receipt || self.cashier_entry.or_no
+    self.official_receipt || self.cashier_entry&.or_no
   end
 
   def receipt_date

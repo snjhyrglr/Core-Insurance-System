@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
+ActiveRecord::Schema[7.0].define(version: 2024_11_26_025619) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1783,6 +1783,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
     t.boolean "check"
     t.bigint "coop_branch_id"
     t.boolean "overage_premium?", default: false
+    t.decimal "commission_rate", precision: 5, scale: 2, default: "0.0"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"

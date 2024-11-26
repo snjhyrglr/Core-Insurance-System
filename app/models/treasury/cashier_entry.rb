@@ -159,6 +159,8 @@ class Treasury::CashierEntry < ApplicationRecord
                     else
                       (self.amount * self.agreement.agent_sf) / 100
                     end
+
+    self.commission_rate = self.agreement.agent_sf
   end
 
   def compute_lppi_commission
@@ -173,6 +175,8 @@ class Treasury::CashierEntry < ApplicationRecord
                     else
                       ((self.amount - self.unuse) * agent_com_percentage) / 100
                     end
+
+    self.commission_rate = agent_com_percentage
   end
 
   def amount_to_words

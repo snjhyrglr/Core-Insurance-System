@@ -118,7 +118,7 @@ class DashboardsController < ApplicationController
     @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = current_user.transmittals
-    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untrasmitted
+    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untransmitted
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
 
@@ -169,6 +169,7 @@ class DashboardsController < ApplicationController
 
   def accounting
     date_range = params[:date_from]&.to_date&.beginning_of_day..params[:date_to]&.to_date&.end_of_day
+    
     @check_vouchers = Accounting::Check.where(employee: current_user.userable, date_voucher: date_range)
     @debit_advices = Accounting::DebitAdvice.where(employee: current_user.userable, date_voucher: date_range)
     @journal_vouchers = Accounting::Journal.where(employee: current_user.userable, date_voucher: date_range)

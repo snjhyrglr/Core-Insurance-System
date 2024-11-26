@@ -4,23 +4,18 @@
       <h5 class="text-primary mb-0"><%= agent.get_fullname %></h5>
     </div>
     <div class="card-body">
-      <div class="row">
-        <p class='col-6'>
-          <strong>Birthdate:</strong>
-          <%= agent.birthdate %>
-        </p>
-
-        <p class='col-6'>
-          <strong>Mobile number:</strong>
-          <%= agent.mobile_number %>
-        </p>
+      <div class='d-flex'>
+        <p style='width: 100px'><strong>Birthdate:</strong></p>
+        <p><%= agent.birthdate %></p>
       </div>
-      
-
-      <p>
-        <strong>Agent group:</strong>
-        <%= agent.agent_group_id %>
-      </p>
+      <div class='d-flex'>
+        <p style='width: 100px'><strong>Mobile No.:</strong></p>
+        <p><%= agent.mobile_number %></p>
+      </div>
+      <div class='d-flex'>
+        <p style='width: 100px'><strong>Group:</strong></p>
+        <p><%= agent.agent_group %></p>
+      </div>
     </div>
   </div>
   <div class='card' style='width: 45%'>
@@ -28,10 +23,18 @@
       <h5 class="text-primary mb-0">Commission</h5>
     </div>
     <div class="card-body">
-      <p class='col-6'>
-        <strong>Total Commission:</strong>
-       
-      </p>
+      <div class='d-flex'>
+        <p style='width: 70px'><strong>Total:</strong></p>
+        <p><%= to_curr @invoices.sum(:agent_com) %></p>
+      </div>
+      <div class='d-flex'>
+        <p style='width: 70px'><strong>Paid:</strong></p>
+        <p><%= to_curr @invoices.sum(:agent_com) %></p>
+      </div>
+      <div class='d-flex'>
+        <p style='width: 70px'><strong>Unpaid:</strong></p>
+        <p><%= to_curr @invoices.sum(:agent_com) %></p>
+      </div>
     </div>
   </div>
 </div>
@@ -49,6 +52,7 @@
         <th class="text-end">Unused</th>
         <th class="text-end">Net Premium</th>
         <th class="text-center">Commission Type</th>
+        <th class="text-center">Commission Rate</th>
         <th class="text-end">Commission</th>
         <th>Status</th>
       </tr>
@@ -64,6 +68,7 @@
           <td class="text-end"><%= to_curr(i.unuse) %></td>
           <td class="text-end"><%= to_curr(i.deposit) %></td>
           <td class="text-center"><%= i.agreement.comm_type.gsub("Commission", '').upcase %></td>
+          <td class="text-center"><%= number_to_percentage(i.commission_rate, precision: 2) %></td>
           <td class="text-end"><%= to_curr(i.agent_com) %></td>
           <td><%= i.status.humanize %></td>
         </tr>
