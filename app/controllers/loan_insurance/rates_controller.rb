@@ -24,16 +24,11 @@ class LoanInsurance::RatesController < ApplicationController
 
   # POST /loan_insurance/rates
   def create
-    # @rate = LoanInsurance::Rate.new(rate_params)
     @agreement = Agreement.find(params[:agreement])
     @rate = @agreement.loan_rates.build(rate_params)
-    # raise 'errors'
-    # @rate.set_rate
 
     if @rate.save
-      @rate.set_rate
-      redirect_back fallback_location: @agreement, notice: "#{@agreement.plan.acronym} Rate was successfully added."
-      # redirect_to @rate, notice: "Rate was successfully created."
+      redirect_to @agreement, notice: "#{@agreement.plan.acronym} Rate was successfully added."
     else
       render :new, status: :unprocessable_entity
     end
