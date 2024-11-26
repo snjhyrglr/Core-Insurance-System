@@ -1,0 +1,20 @@
+
+<%= turbo_frame_tag "pagy_pm" do %>
+  <table class="table mt-2">
+    <thead>
+      <th>Marketing</th>
+      <th>Count</th>
+    </thead>
+    <tbody>
+      <% @filtered_pm.each do |agent, entries| %>
+        <tr>
+          <td><%= agent %></td>
+          <td><%= entries.count %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <div class="mb-2 ms-2">
+    <%= render PaginationComponent.new(results: @pagy_per_marketing) %>
+  </div>
+<% end %>

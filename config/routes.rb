@@ -146,6 +146,7 @@ Rails.application.routes.draw do
     get :branch_head, on: :collection
     get :prod_report, on: :collection
     get :or_report, on: :collection
+    get :prod_summary, on: :collection
   end
 
   resources :analytics do
@@ -313,6 +314,8 @@ Rails.application.routes.draw do
       patch :update_birthdate, on: :member
       get :cancel_md, on: :member
       post :reconsider, on: :member
+      post :approve, on: :member
+      post :revert, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking

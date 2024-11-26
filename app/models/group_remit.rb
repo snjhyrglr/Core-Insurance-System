@@ -494,7 +494,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_refund_amount
-    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf / 100))
+    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
   end
 
   def get_or_date
@@ -538,6 +538,8 @@ class GroupRemit < ApplicationRecord
     case type
     when "all"
       batches.sum(:loan_amount)
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).sum(:loan_amount)
     when "approved"
       batches.where(insurance_status: :approved).sum(:loan_amount)
     when "denied"
@@ -554,17 +556,19 @@ class GroupRemit < ApplicationRecord
   def total_premium_paid(type)
     case type
     when "all"
-      batches.sum(:premium)
+      batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "approved"
-      batches.where(insurance_status: :approved).sum(:premium)
+      batches.where(insurance_status: :approved).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "denied"
-      batches.where(insurance_status: :denied).sum(:premium)
+      batches.where(insurance_status: :denied).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "pending"
-      batches.where(insurance_status: :pending).sum(:premium)
+      batches.where(insurance_status: :pending).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "over"
-      batches.where(payment_category: :over_payment).sum(:premium)
+      batches.where(payment_category: :over_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "under"
-      batches.where(payment_category: :under_payment).sum(:premium)
+      batches.where(payment_category: :under_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
     end
   end
 
@@ -576,6 +580,8 @@ class GroupRemit < ApplicationRecord
     case type
     when "all"
       batches.sum(:coop_sf_amount)
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).sum(:coop_sf_amount)
     when "approved"
       batches.where(insurance_status: :approved).sum(:coop_sf_amount)
     when "denied"
@@ -593,6 +599,8 @@ class GroupRemit < ApplicationRecord
     case type
     when "all"
       batches.map(&:net_premium).sum
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).map(&:net_premium).sum
     when "approved"
       batches.where(insurance_status: :approved).map(&:net_premium).sum
     when "denied"
