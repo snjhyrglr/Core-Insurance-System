@@ -21,8 +21,8 @@ class GroupRemit < ApplicationRecord
   scope :mis_entries,  -> (user_id = nil) {
     user_id.present? ? where(mis_entry: true, mis_user: user_id) : where(mis_entry: true) # return all mis entries if user_id is nil
   }
-  scope :invoice_within_date_range, ->(date_from, date_to) {
-    joins(:cashier_entry).where(cashier_entry: { or_date: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day } )
+  scope :encoded_within_date_range, ->(date_from, date_to) {
+    where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
 
 
@@ -73,6 +73,14 @@ class GroupRemit < ApplicationRecord
 
   def to_s
     name
+  end
+
+  def receipt
+    self.official_receipt || self.cashier_entry.or_no
+  end
+
+  def receipt_date
+    self.or_date || self.cashier_entry.or_date
   end
 
   def plan_acronym
