@@ -258,7 +258,7 @@ class DashboardsController < ApplicationController
 
       @cashier_entries = Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
     else
-      @cashier_entries = Treasury::CashierEntry.for_production
+      @cashier_entries = Treasury::CashierEntry.commissionable
     end
 
     @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
@@ -266,7 +266,7 @@ class DashboardsController < ApplicationController
 
   def prod_summary
     
-    @cashier_entries = Treasury::CashierEntry.for_production
+    @cashier_entries = Treasury::CashierEntry.commisionable
 
     if params[:year].present?
       start_date = Date.new(params[:year].to_i, 1, 1)
