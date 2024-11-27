@@ -76,11 +76,11 @@ class GroupRemit < ApplicationRecord
   end
 
   def receipt
-    self.official_receipt || self.cashier_entry.or_no
+    self.official_receipt || self.cashier_entry&.or_no
   end
 
   def receipt_date
-    self.or_date || self.cashier_entry.or_date
+    self.or_date || self.cashier_entry&.or_date
   end
 
   def plan_acronym

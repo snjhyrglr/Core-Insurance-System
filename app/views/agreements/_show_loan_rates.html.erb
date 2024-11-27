@@ -36,7 +36,7 @@
                       <%= to_curr(rate.annual_rate) %>
                       <% if @agreement.with_markup? && !rate.markup_rate.nil? %>
                         <br>
-                        <%= content_tag :small, "Mark-Up Rate (monthly): #{to_curr((rate.annual_rate/12) + rate.markup_rate.to_s.to_d)}" %>
+                        <%= content_tag :small, "Mark-Up Rate (Annual): #{to_curr(rate.annual_rate + (rate.markup_rate.to_s.to_d * 12))}" %>
                       <% end %>
                     </td>
                     <td class="text-center"><%= rate.coop_sf %></td>
