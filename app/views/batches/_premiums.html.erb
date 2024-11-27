@@ -15,12 +15,7 @@
 		<% end %>
 	</div>
 	
-	<% if current_user.is_mis? and batch.system_premium != batch.premium and !batch.system_premium.nil? %>
-		<%= content_tag :span, 
-			"Correct premium: #{to_curr(batch.system_premium)}", 
-			class: "text-danger sm-green-text"
-		%>
-	<% end %>
+	<%= render_correct_prem(batch) %>
 </div>
 
 <% if dependents.exists? %>

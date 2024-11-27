@@ -1,86 +1,9 @@
-
-<% anniv = agreement.anniversary_type.downcase %>
-
 <div id="<%= dom_id(agreement) %>" class="row <%= flex_justify_align('between') %>">
-  <% agreement_presenter = AgreementPresenter.new(agreement) %>
-
   <div class="<%= flex_justify_align('', 'center') %> gap-3 flex-wrap">
-    <% agreement.group_remits.where(type: 'BatchRemit').decorate.each do |batch_remit| %>
-      <%= link_to coop_agreement_group_remit_path(@agreement, batch_remit), 
-        data: { turbo: false } do 
-      %>
-        <div class="card mb-0" style="min-height: 220px;">
-          <div class="card-body d-flex flex-column" style="width: 400px">
-
-            <div class="mb-1 <%= flex_justify_align('between', 'center') %>">
-              <%= content_tag :span, "#{batch_remit.name}", class: 'mb-1 text-primary' %>
-              <div class="<%= flex_justify_align('','center') %> gap-1">
-                <span class="<%= batch_remit.status_badge %>">
-                  <% case batch_remit.status %>
-                  <% when "paid" %>
-                    Active
-                  <% when "pending" %>
-                    Inactive
-                  <% else %>
-                    <%= batch_remit.status_text %>
-                  <% end %>
-                </span>
-              </div>
-              <!--
-              <div class="">
-                <%= link_to coop_agreement_group_remit_path(@agreement, batch_remit), 
-                  class: small_btn('primary'), 
-                  data: { turbo: false } 
-                %>
-                <%= link_to 'Remittances', '#',
-                  class: small_btn('outline-warning'),
-                  data: { action: "click->toggler#toggle click->parent#toggleChildren", id: "history-#{batch_remit.id}" }
-                %>
-              </div>
-              -->
-            </div>
-            <%= render 'submitted_field', group_remit: batch_remit %>
-
-            <% if batch_remit.remaining_days <= 90 && batch_remit.remaining_days > 0 %>
-              <div class="mt-3">
-                <span class="<%= badge("#{batch_remit.countdown_color}") %>">
-                    <%= "Expiring in  #{batch_remit.remaining_days} day#{batch_remit.remaining_days == 1 ? '' : 's'}" %>
-                </span>
-              </div>
-            <% end %>
-          </div>
-        </div>
-      <% end %>
+    <% @batch_remits.decorate.each do |batch_remit| %>
+      <%= render 'batch_remit', agreement: agreement, batch_remit: batch_remit %>
     <% end %>
 
-    <% if anniv == 'multiple' %>
-      <% sorted_annivs = @filtered_anniversaries.sort_by(&:anniversary_date) %>
-
-      <% sorted_annivs.each do |anniv| %>
-        <div class="card mb-0">
-          <div class="card-body d-flex flex-column" style="width: 400px">
-            <%= render 'agreement_field', 
-              name: 'Anniversary Date', 
-              value: month_day_year(anniv.anniversary_date), 
-              margin: ''
-            %>            
-            <div class="mt-4 text-center">
-              <%= button_to "Enroll Members", group_remits_path, 
-                method: :post, 
-                params: { 
-                  agreement_id: agreement.id, 
-                  anniversary_id: anniv.id, 
-                  anniv_type: 'multiple',
-                  type: 'BatchRemit'
-                }, 
-                class: small_btn('success'), 
-                data: { turbo: false } %>
-            </div>
-          </div>
-        </div>
-      <% end %>
-      
-    <% end %>
-
+    <%= render 'new_batch_remit_btns', agreement: agreement if agreement.anniversary_type&.downcase == 'multiple' and current_user.is_coop_user? %>
   </div>
 </div>

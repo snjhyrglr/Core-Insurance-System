@@ -5,7 +5,7 @@
 
   <div class="form-inputs mb-3">
     <%= f.input :name %>
-    <%= f.input :description %>
+    <%= f.input :description , as: :text %>
     <% if current_user.userable_type == "CoopUser" %>
       <%= f.association :cooperative, as: :hidden %>
     <% else %>

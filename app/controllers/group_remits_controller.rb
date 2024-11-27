@@ -5,7 +5,6 @@ class GroupRemitsController < InheritedResources::Base
   include BatchesLoader
 
   before_action :authenticate_user!
-  # before_action :check_userable_type
   before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary]
   before_action :set_members, only: %i[new create edit update]
 
@@ -27,7 +26,6 @@ class GroupRemitsController < InheritedResources::Base
 
     begin
       ActiveRecord::Base.transaction do
-        # Your transactional code here
         @group_remit.set_under_review_status
         @group_remit.date_submitted = Date.today
         @group_remit.coop_branch = current_user.userable.coop_branch if current_user.is_coop_user?
@@ -40,14 +38,10 @@ class GroupRemitsController < InheritedResources::Base
         end
       end
     rescue StandardError => e
-      # Handle the exception here
       respond_to do |format|
         format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
       end
     end
-
-
-
   end
 
   def index
@@ -64,44 +58,35 @@ class GroupRemitsController < InheritedResources::Base
 
   def new
     @agreement = Agreement.find_by(id: params[:agreement_id])
-    # @group_remit = @agreement.group_remits.build(
-    #   name: FFaker::Company.name,
-    #   description: FFaker::Lorem.paragraph,
-    #   agreement_id: 1,
-    #   anniversary_id: 1)
     @group_remit = @agreement.group_remits.build
   end
 
   def create
     @agreement = Agreement.find_by(id: params[:agreement_id])
-
-    if params[:anniversary_id].present?
-      pending_remittance = @agreement.group_remits.where(status: [:pending, :for_renewal]).remittances.where(anniversary_id: params[:anniversary_id]).last
-    else
-      pending_remittance = @agreement.group_remits.where(status: [:pending, :for_renewal]).remittances.last
-    end
-
-    if pending_remittance.present?
-      return redirect_to coop_agreement_group_remit_path(@agreement, pending_remittance), alert: "Please complete the pending list first."
-    end
-
     @group_remit = @agreement.group_remits.build(type: "Remittance")
+    @group_remit.coop_branch = current_user.is_mis? ? @cooperative.coop_branches.find_by(id: params[:coop_branch_id]) : current_user.userable.coop_branch
+    pending_remittances = @agreement.group_remits.for_renewal_or_pending_remittances(current_user)
     anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
+    last_pending_remittance = if params[:anniversary_id].present?
+                                pending_remittances.where(anniversary_id: params[:anniversary_id]).last
+                              else
+                                pending_remittances.last
+                              end
+
+    return redirect_to coop_agreement_group_remit_path(@agreement, last_pending_remittance), alert: "Please complete the pending list first." if last_pending_remittance.present?
+    return redirect_to coop_agreement_path(@agreement), alert: "Anniversary date can't be blank" if anniversary_date.nil?
 
     GroupRemit.process_group_remit(@group_remit, anniversary_date, params[:anniversary_id])
 
     respond_to do |format|
-      if @group_remit.save!
-        # if @group_remit.plan.acronym == "LPPI"
-        #   @group_remit.create_notification
-        # end
-
+      if @group_remit.save
         if params[:type] == "BatchRemit"
-          batch_remit = @agreement.group_remits.build(type: "BatchRemit")
+          batch_remit = @agreement.group_remits.find_or_initialize_by(type: "BatchRemit", coop_branch: @group_remit.coop_branch, anniversary: @group_remit.anniversary)
 
-          GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
-
-          batch_remit.save!
+          if batch_remit.new_record?
+            GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
+            batch_remit.set_name
+          end
 
           @group_remit.update!(batch_remit_id: batch_remit.id)
         else
@@ -117,9 +102,10 @@ class GroupRemitsController < InheritedResources::Base
           @group_remit.update!(mis_entry: true, mis_user: current_user.id)
         end
 
+        @group_remit.set_name
         format.html { redirect_to coop_agreement_group_remit_path(@agreement, @group_remit), notice: "Group remit was successfully created." }
       else
-        format.html { render :new, status: :unprocessable_entity }
+        format.html { redirect_to coop_agreement_path(@agreement), alert: @group_remit.errors.full_messages.join(", ") }
       end
     end
   end
@@ -178,7 +164,7 @@ class GroupRemitsController < InheritedResources::Base
   def set_anniversary(anniversary_type, anniv_id)
     if anniversary_type.downcase == "single" || anniversary_type.downcase == "multiple"
       anniv_date = @agreement.anniversaries.find_by(id: anniv_id)
-      anniv_date.anniversary_date
+      anniv_date&.anniversary_date
     elsif (anniversary_type.downcase == "12 months" or anniversary_type.nil?)
       Date.today.prev_month.end_of_month.next_year
     end
@@ -205,8 +191,6 @@ class GroupRemitsController < InheritedResources::Base
     @process_coverage = group_remit.build_process_coverage
     @process_coverage.effectivity = group_remit.effectivity_date
     @process_coverage.expiry = group_remit.expiry_date
-    # @process_coverage.processor_id  = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).employee_id
-    # @process_coverage.approver_id  = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).employee.emp_approver.approver_id
     @process_coverage.team_id = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).team_id
     @process_coverage.set_default_attributes
     group_remit.create_notification

@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
   #     format.json { head :forbidden }
   #     format.html { redirect_back(fallback_location: current_user, alert: "Sorry, you are not authorized to access that action or page.") }
   #   end
-  # end  
+  # end
 
   def root
     if current_user.admin?
@@ -117,7 +117,7 @@ class ApplicationController < ActionController::Base
   end
 
   def check_emp_department
-    unless (current_user.userable_type == 'Employee' && (current_user.userable.department_id == 17 || current_user.userable.department_id == 28)) || current_user.senior_officer? # check if underwriting
+    unless (current_user.userable_type == 'Employee' && (current_user.userable.department_id == 17 || current_user.userable.department_id == 28)) || current_user.senior_officer? || current_user.admin? # check if underwriting
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
@@ -130,6 +130,12 @@ class ApplicationController < ActionController::Base
 
   def check_employee
     unless current_user.userable_type == 'Employee'
+      render file: "#{Rails.root}/public/404.html", status: :not_found
+    end
+  end
+
+  def check_admin
+    unless current_user.admin?
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end

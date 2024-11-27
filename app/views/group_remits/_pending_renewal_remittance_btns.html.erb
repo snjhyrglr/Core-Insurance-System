@@ -1,0 +1,23 @@
+<div class="d-flex gap-1">
+  <% unless gr_is_not_created_by_user?(@group_remit, current_user) %>
+    <%= button_to submit_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit list?' } do %>
+      <i class='bi bi-send-fill'></i> Submit
+    <% end %>
+
+    <% unless @group_remit.for_renewal? %>
+      <%= button_to group_remit_path(@group_remit), method: :delete, data: { turbo_confirm: "Delete #{@group_remit}?"}, class: small_btn('danger') do %>
+        <i class="bi bi-trash-fill"></i> Delete
+      <% end %>
+    <% end %>
+  <% end %>
+  
+  <%  if @group_remit.denied_members.present? %>
+    <%= link_to group_remit_denied_members_path(@group_remit), class: "ms-3 #{small_btn('outline-danger')} position-relative" do %>
+      Rejected
+      <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+        <%= @group_remit.denied_members.size < 100 ? @group_remit.denied_members.size : '99+'%>
+        <span class="visually-hidden">unread messages</span>
+      </span>
+    <% end %>
+  <% end %>
+</div>

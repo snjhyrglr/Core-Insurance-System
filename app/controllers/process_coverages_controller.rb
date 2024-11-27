@@ -14,6 +14,7 @@ class ProcessCoveragesController < ApplicationController
     @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
   end
 
+
   # GET /process_coverages
   def index
     @arel_pcs = ProcessCoverage.arel_table
@@ -181,22 +182,25 @@ class ProcessCoveragesController < ApplicationController
 
   def product_csv
 
-    date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
-    date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+    # date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+    # date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
 
-    case params[:emp_id]
-    when "0" then
-      emp = "PROCESS COVERAGES"
-      @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, date_from, date_to)
-    else
-      emp = Employee.find(params[:emp_id])
-      @process_coverages = ProcessCoverage.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to).order(:created_at)
-    end
+    # case params[:emp_id]
+    # when "0" then
+    #   emp = "PROCESS COVERAGES"
+    #   @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, date_from, date_to)
+    # else
+    #   emp = Employee.find(params[:emp_id])
+    #   @process_coverages = ProcessCoverage.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to).order(:created_at)
+    # end
+    @process_coverages = ProcessCoverage.where(id: params[:process_coverages])
 
     if @process_coverages.nil? || @process_coverages.empty?
       redirect_back fallback_location: process_coverages_path, alert: "No record(s) found."
     else
-      generate_csv(@process_coverages, "#{emp} - #{date_from} to #{date_to}")
+      @title = params[:emp].present? ?  "#{params[:emp]} - #{params[:date_from]} to #{params[:date_to]}" : "Underwriting Report as of #{Date.today}"
+      generate_csv(@process_coverages, @title)
+      # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
     end
   end
 
@@ -282,10 +286,9 @@ class ProcessCoveragesController < ApplicationController
       end
       
     end
-    redirect_back fallback_location: @pro_cov, notice: @notif
+    redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
-      format.html
       format.turbo_stream
     end
 
@@ -632,26 +635,6 @@ class ProcessCoveragesController < ApplicationController
     end
   end
 
-  def revert_batch
-
-    @page = params[:current_page]
-
-    @batch = case params[:batch_type]
-    when "LoanInsurance::Batch"
-      LoanInsurance::Batch.find(params[:batch])
-    else
-      Batch.find(params[:batch])
-    end
-
-    respond_to do |format|
-      if @batch.update_attribute(:insurance_status, 3)
-      flash.now[:success] = "Batch updated to For Review!"
-      format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page) }
-      format.turbo_stream { render turbo_stream: turbo_stream.replace("flash-messages", partial: "layouts/notificaion") }
-      # format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch updated to For Review!" }
-      end
-    end
-  end
 
   def modal_remarks
 
@@ -663,7 +646,7 @@ class ProcessCoveragesController < ApplicationController
              end
 
     @batch_remarks = @batch.batch_remarks# .where(remarkable_type: @batch.class.name)
-    @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks)
+    @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')
     @process_coverage = ProcessCoverage.find(params[:id])
   end
 
@@ -686,7 +669,7 @@ class ProcessCoveragesController < ApplicationController
     @batches_x = @process_coverage.group_remit.batches
     @total_life_cov = case @process_coverage.get_plan_acronym
     when "LPPI"
-      @process_coverage.group_remit.total_loan_amount("all")
+      @process_coverage.group_remit.total_loan_amount("psheet")
     else
       ProductBenefit.joins(agreement_benefit: :batches).where("batches.id IN (?)", @batches_x.pluck(:id)).where(batches: { insurance_status: :approved }).where("product_benefits.benefit_id = ?", 1).sum(:coverage_amount)
     end
@@ -699,6 +682,11 @@ class ProcessCoveragesController < ApplicationController
         page_size: "A4",
         layouts: "pdf",
         viewport_size: '1280x1024'
+        # pdf = DeniedPdf.new(@process_coverage, view_context)
+        # send_data pdf.render,
+        # filename: "PC-#{@process_coverage.id}.pdf",
+        # type: "application/pdf",
+        # disposition: "inline"
       end
     end
 

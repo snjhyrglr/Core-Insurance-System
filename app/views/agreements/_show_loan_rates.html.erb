@@ -1,7 +1,7 @@
 <div class="card">
     <% if can? :create, @agreement %>
         <div class="card-header d-flex gap-1">
-            <div><%= link_to 'Add Rate', new_loan_insurance_rate_path(a_id: @agreement.id), class: "btn btn-primary btn-sm", data: { turbo_frame: "remote_modal" } %></div>
+            <div><%= link_to 'Add Rate', new_loan_insurance_rate_path(a_id: @agreement.id), class: "btn btn-primary btn-sm", data: { turbo_frame: "modal-lg" } %></div>
             <%= content_tag :button, '<i class="bi bi-upload"></i>&nbsp;Upload Rates'.html_safe, 
                 class: small_btn('success'),
                 data: {bs_toggle: "modal",
@@ -32,7 +32,13 @@
                     <td class="text-center" id="<%= "rider_btn_#{rate.id}" %>">
                         <%= link_to rate.riders.present? ? 'Show' : 'None' , loan_insurance_rate_riders_path(rate), class: small_btn("outline-#{rate.riders.present? ? 'success' : 'danger'}"), data: {turbo_frame: 'remote_modal'} %>
                     </td>
-                    <td class="text-center"><%= to_curr(rate.annual_rate) %></td>
+                    <td class="text-center">
+                      <%= to_curr(rate.annual_rate) %>
+                      <% if @agreement.with_markup? && !rate.markup_rate.nil? %>
+                        <br>
+                        <%= content_tag :small, "Mark-Up Rate (Annual): #{to_curr(rate.annual_rate + (rate.markup_rate.to_s.to_d * 12))}" %>
+                      <% end %>
+                    </td>
                     <td class="text-center"><%= rate.coop_sf %></td>
                     <td class="text-center"><%= rate.agent_sf %></td>
                     <td><%= to_curr(rate.nel) %></td>
@@ -41,12 +47,10 @@
                     <td><%= to_curr(rate.max_amount) %></td>
                     <td class="text-center"><%= rate.contestability %></td>
                     <% if can? :manage, @agreement %>
-                        <% unless rate.batches.present? %>
-                            <td>
-                                <%= link_to "#{bootstrap_icon('pencil-square')} Edit".html_safe, edit_loan_insurance_rate_path(rate), class: 'link-primary', data: { turbo_frame: "remote_modal" } %> |
-                                <%= link_to '<i class="bi bi-trash"></i> Delete'.html_safe, rate, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "link-danger" %>
-                            </td>
-                        <% end %>
+                        <td>
+                            <%= link_to "#{bootstrap_icon('pencil-square')}".html_safe, edit_loan_insurance_rate_path(rate), class: small_btn('primary'), data: { turbo_frame: "remote_modal" } %>
+                            <%= link_to '<i class="bi bi-trash"></i>'.html_safe, rate, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: small_btn('danger') %>
+                        </td>
                     <% end %>
                 </tr>
                 <% end %>

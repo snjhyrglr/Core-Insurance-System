@@ -42,7 +42,7 @@ class ProcessCoverage < ApplicationRecord
   }
   FILTERED_STATUSES = statuses.select { |key, value| [0, 2, 3, 10].include?(value) }.keys
 
-  STATUSES = [["All", 0], ["FOR PROCESS", 1], ["PROCESSED", 3]]
+  STATUSES = [["All", 0], ["FOR PROCESS", 1], ["PROCESSED", 2]]
 
   PCS = ProcessCoverage.where(status: :approved)
 
@@ -230,8 +230,8 @@ class ProcessCoverage < ApplicationRecord
     self.group_remit.batches.first.class.name
   end
 
-  def get_batches
-    self.group_remit.batches
+  def get_batches_not_denied
+    self.group_remit.batches.where.not(insurance_status: :denied)
   end
 
   def get_or_number

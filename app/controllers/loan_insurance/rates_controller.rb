@@ -24,16 +24,11 @@ class LoanInsurance::RatesController < ApplicationController
 
   # POST /loan_insurance/rates
   def create
-    # @rate = LoanInsurance::Rate.new(rate_params)
     @agreement = Agreement.find(params[:agreement])
     @rate = @agreement.loan_rates.build(rate_params)
-    # raise 'errors'
-    # @rate.set_rate
 
     if @rate.save
-      @rate.set_rate
-      redirect_back fallback_location: @agreement, notice: "#{@agreement.plan.acronym} Rate was successfully added."
-      # redirect_to @rate, notice: "Rate was successfully created."
+      redirect_to @agreement, notice: "#{@agreement.plan.acronym} Rate was successfully added."
     else
       render :new, status: :unprocessable_entity
     end
@@ -67,6 +62,6 @@ class LoanInsurance::RatesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def rate_params
-    params.require(:loan_insurance_rate).permit(:agreement_id, :min_age, :max_age, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :nel, :nml, :contestability, :markup_rate, :markup_sf)
+    params.require(:loan_insurance_rate).permit(:agreement_id, :min_age, :max_age, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :nel, :nml, :contestability, :markup_rate, :markup_sf, :grace_period_rate)
   end
 end

@@ -144,6 +144,9 @@ Rails.application.routes.draw do
     get :admin, on: :collection
     get :admin_marketing, on: :collection
     get :branch_head, on: :collection
+    get :prod_report, on: :collection
+    get :or_report, on: :collection
+    get :prod_summary, on: :collection
   end
 
   resources :analytics do
@@ -311,6 +314,8 @@ Rails.application.routes.draw do
       patch :update_birthdate, on: :member
       get :cancel_md, on: :member
       post :reconsider, on: :member
+      post :approve, on: :member
+      post :revert, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking
@@ -335,6 +340,7 @@ Rails.application.routes.draw do
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
       post :deny_selected, on: :member
+      get :destroy_batches, on: :member
     end
 
     resources :rates do
@@ -344,9 +350,7 @@ Rails.application.routes.draw do
     resources :history, only: [:index]
   end
 
-  # get 'loan_insurance', to: 'loan_insurance#index'
   get 'insurance/accept', as: 'accept_insurance'
-  # get 'insurance/reject', as: 'reject_insurance'
   get 'insurance/terminate', as: 'terminate_insurance'
 
   # * Finance Module Routes
@@ -414,6 +418,7 @@ Rails.application.routes.draw do
       get :download, on: :member
       get :cancel, on: :member
       get :for_approval_index, on: :collection
+      post :get_coop_branch_and_plan, on: :collection
       # get :autofill, on: :member
     end
 
@@ -501,6 +506,7 @@ Rails.application.routes.draw do
   end
 
   get "product_csv", to: "process_coverages#product_csv"
+  get "download_csv", to: "dashboards#download_csv"
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
 

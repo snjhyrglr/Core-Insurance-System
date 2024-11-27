@@ -1,0 +1,70 @@
+
+<div class="card mb-5">
+  <div class="card-body">
+    <%= turbo_frame_tag "pagy_pm" do %>
+      <table class="table mt-2">
+        <thead>
+          <th>Marketing</th>
+          <th>Count</th>
+          <th>Premium</th>
+        </thead>
+        <tbody>
+          <% if @filtered_pm.present? %>
+            <% @filtered_pm.each do |agent, entries| %>
+              <tr>
+                <td><%= agent %></td>
+                <td><%= content_tag :span, entries.count, class: "lead text-secondary" %></td>
+                <td><%= content_tag :span, to_curr(entries.sum(&:deposit)), class: "lead text-secondary" %></td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <%= content_tag :td, "NO RECORD(S).", colspan: 3, class: "lead text-center" %>
+            </tr>
+          <% end %>
+          
+        </tbody>
+      </table>
+      <div class="mb-2 ms-2">
+        <%= render PaginationComponent.new(results: @pagy_per_marketing) %>
+      </div>
+    <% end %>
+  </div>
+  <div class="card-footer">
+    <%= form_with url: prod_summary_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
+      <div class="input-group">
+        <div class="col-3">
+          <%= f.input :year, as: :select, collection: [2020,2021,2022,2023,2024], input_html: { class: "form-control" } %>
+          <%= button_tag type: 'submit', class: "btn btn-outline-success" do %>
+            <%= bootstrap_icon "search" %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+
+<div class="card">
+  <div class="card-body">
+    <%= turbo_frame_tag "pagy_plan" do %>
+      <table class="table">
+        <thead>
+          <th>Plan/Payment</th>
+          <th>Count</th>
+        </thead>
+        <tbody>
+          <% @filtered_pp.each do |particular, entries| %>
+            <tr>
+              <td><%= particular %></td>
+              <td><%= entries.count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <div class="mb-2 ms-2">
+        <%= render PaginationComponent.new(results: @pagy_per_plan) %>
+      </div>
+    <% end %>
+  </div>
+</div>

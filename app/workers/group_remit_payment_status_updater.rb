@@ -11,8 +11,8 @@ class GroupRemitPaymentStatusUpdater
 
 
     approved_remittances.each do |remit|
-      first_notice = remit.process_coverage.evaluate_date + 15.days 
-      second_notice = remit.process_coverage.evaluate_date + 30.days 
+      first_notice = remit.process_coverage.evaluate_date + 15.days
+      second_notice = remit.process_coverage.evaluate_date + 30.days
       third_notice = remit.process_coverage.evaluate_date + 45.days
 
       if first_notice == Date.today
@@ -31,7 +31,7 @@ class GroupRemitPaymentStatusUpdater
           notifiable: remit.agreement.cooperative
         )
       elsif third_notice < Date.today
-        user = remit.agreement.cooperative.coop_users.first.user
+        user = remit.agreement.cooperative.coop_users.first&.user
         remit.remarks.create(remark: "Coverages denied due to non-uploading proof of payment.", user: user)
         remit.batches.update(insurance_status: :denied)
         remit.process_coverage.update(status: :denied)

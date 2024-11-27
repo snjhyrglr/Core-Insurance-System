@@ -1,6 +1,8 @@
 class Member < ApplicationRecord
   attr_accessor :denied_enrollee_id
 
+  before_save
+
   before_validation :uppercase_fields, :check_birthdate, :validate_phone_format
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
@@ -36,7 +38,8 @@ class Member < ApplicationRecord
   def age(effectivity_date = nil)
     if self.birth_date.present?
       if effectivity_date.nil?
-        Date.today.year - self.birth_date.year - ((Date.today.month > self.birth_date.month || (Date.today.month == self.birth_date.month && Date.today.day >= self.birth_date.day)) ? 0 : 1)
+        Date.today.year - self.birth_date.year - ((Date.today.month > self.birth_date.month ||
+        (Date.today.month == self.birth_date.month && Date.today.day >= self.birth_date.day)) ? 0 : 1)
       else
         ((effectivity_date - self.birth_date) / 365).round
       end

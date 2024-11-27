@@ -42,7 +42,7 @@ class MembersController < InheritedResources::Base
               else
                 Member.new
               end
-  
+
     @coop_member = @member.coop_members.build
     @prov = @muni = @brgy = []
   end
@@ -148,7 +148,7 @@ class MembersController < InheritedResources::Base
   def update
     @member = Member.find(params[:id])
     @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
-
+    @coop_member.set_full_name
     respond_to do |format|
       if @member.update(member_params.except(:denied_enrollee_id))
         format.html {

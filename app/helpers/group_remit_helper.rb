@@ -1,20 +1,4 @@
 module GroupRemitHelper
-  def group_remit_by_mis?(group_remit)
-    (current_user.is_mis? and group_remit.mis_entry?)
-  end
-
-  def group_remit_by_coop?(group_remit)
-    (current_user.is_coop_user? and !group_remit.mis_entry?)
-  end
-
-  def group_remit_is_payable?(group_remit)
-    ((group_remit.is_for_payment? or group_remit.reupload_payment?) && (group_remit.process_coverage.approved?)) and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
-  end
-
-  def group_remit_is_enrollable?(group_remit)
-    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
-  end
-
   def render_denied_members_btn(group_remit)
     if group_remit.denied_members.present?
       link_to group_remit_denied_members_path(group_remit), class: "ms-3 #{small_btn('outline-danger')} position-relative" do
@@ -61,6 +45,12 @@ module GroupRemitHelper
     end
   end
 
+  def remove_lppi_members_btn(group_remit)
+    link_to "<i class='bi bi-arrow-clockwise'></i> Clear Members".html_safe,
+    destroy_batches_loan_insurance_group_remit_path(group_remit),
+      data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
+  end
+
   def render_lppi_form(group_remit, batch, coop_members)
     plan = group_remit.agreement.plan.acronym
 
@@ -68,6 +58,65 @@ module GroupRemitHelper
       render "loan_insurance/batches/form", batch: batch, coop_members: coop_members, group_remit_id: group_remit.id
     else
       render "loan_insurance/batches/sii_form", batch: batch, coop_members: coop_members, group_remit_id: group_remit.id
+    end
+  end
+
+  #** CONDITIONS **#
+  def group_remit_by_mis?(group_remit)
+    (current_user.is_mis? and group_remit.mis_entry?)
+  end
+
+  def group_remit_by_coop?(group_remit)
+    (current_user.is_coop_user? and !group_remit.mis_entry?)
+  end
+
+  def group_remit_is_payable?(group_remit)
+    ((group_remit.is_for_payment? or group_remit.reupload_payment?) && (group_remit.process_coverage.approved?)) and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
+  end
+
+  def group_remit_is_enrollable?(group_remit)
+    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
+  end
+
+  def expired_batch_remit?(group_remit)
+    group_remit.expired? && group_remit.is_batch_remit?
+  end
+
+  def under_review_or_paid_remittance?(group_remit)
+    (group_remit.under_review? || group_remit.paid?) && group_remit.is_remittance?
+  end
+
+  def pending_or_renewal_remittance?(group_remit)
+    group_remit.is_pending_or_renewal? && group_remit.is_remittance?
+  end
+
+  def gr_is_not_created_by_user?(group_remit, current_user)
+    (group_remit.mis_entry? and !current_user.is_mis?) or (!group_remit.mis_entry? and current_user.is_mis?)
+  end
+
+  #* GYRT ENROLLMENT BUTTONS *#
+  def mis_gyrt_button(invoice)
+    agreement = invoice.agreement
+    batch_remit = agreement.get_current_batch_remit
+    anniv_id = agreement.anniversaries[0]&.id unless batch_remit.nil? and agreement.anniversary_type_12_months?
+
+    content_tag(:form,
+      action: group_remits_path,
+      method: :post,
+      class: "inline-form",
+      data: { turbo: false },
+      onsubmit: "return confirm('Encode #{agreement.plan.name} for #{invoice.entriable}?')"
+    ) do
+      hidden_field_tag(:authenticity_token, form_authenticity_token) +
+      hidden_field_tag(:agreement_id, agreement.id) +
+      hidden_field_tag(:anniversary_id, anniv_id) +
+      hidden_field_tag(:anniv_type, agreement.anniversary_type) +
+      hidden_field_tag(:type, batch_remit.present? ? "Remittance" : "BatchRemit") +
+      hidden_field_tag(:or_no, invoice.or_no) +
+      hidden_field_tag(:batch_remit_id, batch_remit&.id) +
+      hidden_field_tag(:c_id, invoice.entriable.id) +
+      hidden_field_tag(:coop_branch_id, invoice.coop_branch.id) +
+      submit_tag("Encode", class: small_btn('outline-primary'))
     end
   end
 end

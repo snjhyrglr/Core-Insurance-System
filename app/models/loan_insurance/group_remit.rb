@@ -1,10 +1,9 @@
 class LoanInsurance::GroupRemit < GroupRemit
   before_destroy :remove_unused_batches
+  
   validates :type, inclusion: { in: ["LoanInsurance::GroupRemit"], message: "is not valid" }
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
-  # has_many :payments, as: :payable, dependent: :destroy, class_name: "Payment"
-
 
   def terminate_unused_batches(current_user)
     unused_ids = batches.pluck(:unused_loan_id).compact
@@ -21,42 +20,7 @@ batch_status: "terminated")
     end
   end
 
-  # def set_total_premiums_and_fees
-  #   # self.gross_premium = approved_premium_due
-  #   # self.coop_commission = approved_coop_commissions
-  #   # self.agent_commission = approved_agent_commissions
-  #   # self.net_premium = approved_premium_due - approved_coop_commissions - approved_agent_commissions
 
-  #     if self.process_coverage.status == "approved"
-  #       if self.mis_entry?
-  #         self.status = :paid
-  #         # self.update_batch_remit
-  #         self.update_batch_coverages
-
-  #         # net_prem = initial_gross_premium - (denied_principal_premiums + denied_dependent_premiums)
-  #         if denied_premiums > 0
-  #           self.refund_amount = denied_premiums
-  #           # self.refund_amount = (self.gross_premium - approved_premiums) - ((self.gross_premium - approved_premiums) * (agreement.coop_sf / 100))
-  #         end
-
-  #       else
-  #         self.status = :for_payment
-  #         # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-  #         Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
-  #       end
-  #     else
-  #       self.status.nil? ? "under_review" : self.status
-  #     end
-  #     # self.status = :for_payment
-  #     # Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.")
-  #   end
-
-  #   self.save!
-  # end
-
-  # def compute_net_premium
-  #   compute_gross_premium - compute_coop_commission
-  # end
 
   def approved_agent_commissions
     batches.approved.sum(:agent_sf_amount)
@@ -86,9 +50,9 @@ batch_status: "terminated")
     batches.sum(:excess)
   end
 
-  def total_coop_comm
-    batches.sum(:coop_sf_amount)
-  end
+  # def total_coop_comm
+  #   batches.sum(:coop_sf_amount)
+  # end
 
   def total_under_payment
     batches.where(payment_category: :under_payment).sum(:premium)
@@ -106,9 +70,9 @@ batch_status: "terminated")
   #   batches.sum(:loan_amount)
   # end
 
-  def total_premium_due
-    batches.sum(:premium_due)
-  end
+  # def total_premium_due
+  #   batches.sum(:premium_due)
+  # end
 
   def payments
     Payment.where(payable_type: "LoanInsurance::GroupRemit", payable_id: self.id)
@@ -126,7 +90,7 @@ batch_status: "terminated")
   end
 
   def batches_with_incorrect_prem
-    batches.where("premium != system_premium OR unused != system_unused")
+    batches.where("premium + grace_period_prem != system_premium OR unused != system_unused")
   end
 
   def remove_unused_batches
@@ -137,90 +101,77 @@ batch_status: "terminated")
     end
   end
 
-  def total_loan_amount(type)
-    case type
-    when "all"
-      batches.sum(:loan_amount)
-    when "approved"
-      batches.where(insurance_status: :approved).sum(:loan_amount)
-    when "denied"
-      batches.where(insurance_status: :denied).sum(:loan_amount)
-    when "pending"
-      batches.where(insurance_status: :pending).sum(:loan_amount)
-    when "over"
-      batches.where(payment_category: :over_payment).sum(:loan_amount)
-    when "under"
-      batches.where(payment_category: :under_payment).sum(:loan_amount)
-    end
-  end
+  # def total_loan_amount(type)
+  #   case type
+  #   when "all"
+  #     batches.sum(:loan_amount)
+  #   when "approved"
+  #     batches.where(insurance_status: :approved).sum(:loan_amount)
+  #   when "denied"
+  #     batches.where(insurance_status: :denied).sum(:loan_amount)
+  #   when "pending"
+  #     batches.where(insurance_status: :pending).sum(:loan_amount)
+  #   when "over"
+  #     batches.where(payment_category: :over_payment).sum(:loan_amount)
+  #   when "under"
+  #     batches.where(payment_category: :under_payment).sum(:loan_amount)
+  #   end
+  # end
 
-  def total_premium_paid(type)
-    case type
-    when "all"
-      batches.sum(:premium)
-    when "approved"
-      batches.where(insurance_status: :approved).sum(:premium)
-    when "denied"
-      batches.where(insurance_status: :denied).sum(:premium)
-    when "pending"
-      batches.where(insurance_status: :pending).sum(:premium)
-    when "over"
-      batches.where(payment_category: :over_payment).sum(:premium)
-    when "under"
-      batches.where(payment_category: :under_payment).sum(:premium)
-    end
-  end
+  # def total_premium_paid(type)
+  #   case type
+  #   when "all"
+  #     batches.sum(:premium)
+  #   when "approved"
+  #     batches.where(insurance_status: :approved).sum(:premium)
+  #   when "denied"
+  #     batches.where(insurance_status: :denied).sum(:premium)
+  #   when "pending"
+  #     batches.where(insurance_status: :pending).sum(:premium)
+  #   when "over"
+  #     batches.where(payment_category: :over_payment).sum(:premium)
+  #   when "under"
+  #     batches.where(payment_category: :under_payment).sum(:premium)
+  #   end
+  # end
 
-  def total_premium_due(type)
-    case type
-    when "all"
-      batches.sum(:premium_due)
-    when "approved"
-      batches.where(insurance_status: :approved).sum(:premium_due)
-    when "denied"
-      batches.where(insurance_status: :denied).sum(:premium_due)
-    when "pending"
-      batches.where(insurance_status: :pending).sum(:premium_due)
-    when "over"
-      batches.where(payment_category: :pending).sum(:premium_due)
-    when "under"
-      batches.where(payment_category: :under).sum(:premium_due)
-    end
-  end
+  # def total_premium_due(type)
+  #   total_premium_paid(type) - total_coop_comm(type)
+  # end
 
-  def total_coop_comm(type)
-    case type
-    when "all"
-      batches.sum(:coop_sf_amount)
-    when "approved"
-      batches.where(insurance_status: :approved).sum(:coop_sf_amount)
-    when "denied"
-      batches.where(insurance_status: :denied).sum(:coop_sf_amount)
-    when "pending"
-      batches.where(insurance_status: :pending).sum(:coop_sf_amount)
-    when "over"
-      batches.where(payment_category: :pending).sum(:coop_sf_amount)
-    when "under"
-      batches.where(payment_category: :under).sum(:coop_sf_amount)
-    end
-  end
+  # def total_coop_comm(type)
+  #   case type
+  #   when "all"
+  #     batches.sum(:coop_sf_amount)
+  #   when "approved"
+  #     batches.where(insurance_status: :approved).sum(:coop_sf_amount)
+  #   when "denied"
+  #     batches.where(insurance_status: :denied).sum(:coop_sf_amount)
+  #   when "pending"
+  #     batches.where(insurance_status: :pending).sum(:coop_sf_amount)
+  #   when "over"
+  #     batches.where(payment_category: :pending).sum(:coop_sf_amount)
+  #   when "under"
+  #     batches.where(payment_category: :under).sum(:coop_sf_amount)
+  #   end
+  # end
 
-  def total_net_premium(type)
-    case type
-    when "all"
-      batches.map(&:net_premium).sum
-    when "approved"
-      batches.where(insurance_status: :approved).map(&:net_premium).sum
-    when "denied"
-      batches.where(insurance_status: :denied).map(&:net_premium).sum
-    when "pending"
-      batches.where(insurance_status: :pending).map(&:net_premium).sum
-    when "over"
-      batches.where(payment_category: :pending).map(&:net_premium).sum
-    when "under"
-      batches.where(payment_category: :under).map(&:net_premium).sum
-    end
-  end
+  # def total_net_premium(type)
+  #   case type
+  #   when "all"
+  #     batches.map(&:net_premium).sum
+  #   when "approved"
+  #     batches.where(insurance_status: :approved).map(&:net_premium).sum
+  #   when "denied"
+  #     batches.where(insurance_status: :denied).map(&:net_premium).sum
+  #   when "pending"
+  #     batches.where(insurance_status: :pending).map(&:net_premium).sum
+  #   when "over"
+  #     batches.where(payment_category: :pending).map(&:net_premium).sum
+  #   when "under"
+  #     batches.where(payment_category: :under).map(&:net_premium).sum
+  #   end
+  # end
 
   def get_for_nmls
     batches.joins(:coop_member).select do |batch|
@@ -245,14 +196,21 @@ batch_status: "terminated")
     end
   end
 
+  def get_invoice
+    if mis_entry?
+      official_receipt
+    else
+      approved_payments = payments.approved
+      approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_no
+    end
+  end
 
-  #  moved to parent class group_remit.rb
-  # def with_deficiency?
-  #   batches.where(payment_category: :under_payment)
-  #     .or(batches.where(payment_category: :over_payment))
-  #     .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-  #     .present?
-  # end
+  def get_invoice_date
+    if mis_entry?
+      or_date
+    else
+      approved_payments = payments.approved
+      approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_date
+    end
+  end
 end

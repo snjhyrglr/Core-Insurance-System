@@ -43,10 +43,10 @@
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Adjustments:", style: "font-size: .6rem" %>
               </div>  
-              <% if group_remit.denied_principal_premiums > 0 %>
+              <% if group_remit.get_denied_principal_premiums > 0 %>
                 <div class="text-secondary d-flex justify-content-between">
                   <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Principal Premiums", style: "font-size: .8rem" %>
-                  <%= content_tag :span, "#{to_curr(group_remit.denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
+                  <%= content_tag :span, "#{to_curr(group_remit.get_denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
                 </div>   
               <% end %>    
               <% if group_remit.agreement.plan.dependable? %>
@@ -59,7 +59,7 @@
               <% end %>
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Less #{group_remit.agreement.coop_sf}% coop service fee", style: "font-size: .8rem" %>
-                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.approved_premiums) * (group_remit.agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
+                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.approved_premium) * (group_remit.agreement.coop_sf.to_s.to_d / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
               </div>  
               <hr>
               <div class="text-secondary d-flex justify-content-between">

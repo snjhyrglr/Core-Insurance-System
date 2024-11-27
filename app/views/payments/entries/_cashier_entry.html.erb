@@ -2,18 +2,17 @@
   <div class="card" style="width: 60%;">
     <div class="card-header <%= flex_justify_align('between', '') %>">
       <div class="">
-        <div class="<%= flex_justify_align('', 'center') %> gap-1">
-          <p class="mb-0 text-muted"><small>Invoice Number</small></p>
+        <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3 mt-1">
           <p class="mb-0 badge bg-primary"><%= entry&.branch&.name&.upcase %></p>
           <p class="mb-0 badge bg-primary"><%= entry.vatable? ? 'VAT' : 'Non-VAT' %></p>
           <p class="mb-0 <%= entry.decorate.status_badge %>"><%= entry.status.humanize.upcase %></p>
           <% if entry.plan.present? and entry.agreement.nil? %>
-            <% console %>
             <p class="mb-0 badge bg-danger">NO MOA</p>
           <% end %>
         </div>
+        <p class="mb-0 text-muted"><small>Invoice Number</small></p>
         <h3 class="text-primary"><%= entry.or_no %></h3>
-        <p><small><strong>Invoice date:</strong> <span><%= month_day_year(entry.or_date) %></span></small></p>
+        <p class='mb-0'><small><strong>Invoice date:</strong> <span class='text-primary'><%= month_day_year(entry.or_date) %></span></small></p>
         <p><small><strong>Created by:</strong> <span><%= entry.employee %></span></small></p>
       </div>
       <div class="<%= flex_justify_align('between','', true) %>">
@@ -49,28 +48,29 @@
       </div>
     </div>
     <div class="card-body">
-
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payee: </span>
         <span class="small col-10"><%= entry.coop %></span>
       </div>
 
+      <% if entry.coop_branch.present? %>
+        <div class="row mb-3">
+          <span class="small fw-bold col-2">Branch: </span>
+          <span class="small col-10"><%= entry.coop_branch %></span>
+        </div>
+      <% end %>
+
       <div class="row mb-3">
         <span class="small fw-bold col-2">Address: </span>
         <span class="small col-10"><%= entry.coop.get_address %></span>
       </div>
-
-      <div class="row mb-3">
-        <span class="small fw-bold col-2">Particulars: </span>
-        <span class="small col-10"><%= entry.particulars %></span>
-      </div>
-
       <div class="row mb-3">
         <span class="small fw-bold col-2">Bank: </span>
         <span class="small col-10"><%= entry.treasury_account %></span>
       </div>
 
-      <% if entry.plan.present? %>
+      <% if entry.plan.present? or entry.agent.present? %>
+        <hr>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Plan: </span>
           <span class="small col-10"><%= entry.plan %></span>
@@ -81,6 +81,11 @@
         </div>
       <% end %>
 
+      <hr>
+      <div class="row mb-3">
+        <span class="small fw-bold col-2">Particulars: </span>
+        <span class="small col-10"><%= entry.particulars %></span>
+      </div>
     </div>
   </div>
     
@@ -140,31 +145,37 @@
         <% end %>
 
         <% if entry.unuse and entry.unuse > 0 %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Others:</span>
-          </div>            
-
-          <% if (entry.unuse - @payment.payable.compute_denied_premium) > 0 %>
+          <% if @payment.present? %>
             <div class="<%= flex_justify_align('between') %>">
-              <span class="small ps-3">Unuse</span>
-              <span class="small">(<%= to_curr(entry.unuse - @payment.payable.compute_denied_premium) %>)</span>
-            </div> 
-          <% end %>
+              <span class="small">Others:</span>
+            </div>            
 
-          <% if @payment.payable.compute_denied_premium.present? %>
+            <% if (entry.unuse - @payment.payable.compute_denied_premium) > 0 %>
               <div class="<%= flex_justify_align('between') %>">
-                <span class="small ps-3">Denied Premium</span>
-                <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
-              </div>
+                <span class="small ps-3">Unuse</span>
+                <span class="small">(<%= to_curr(entry.unuse - @payment.payable.compute_denied_premium) %>)</span>
+              </div> 
+            <% end %>
+
+            <% if @payment.payable.compute_denied_premium.present? %>
+                <div class="<%= flex_justify_align('between') %>">
+                  <span class="small ps-3">Denied Premium</span>
+                  <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
+                </div>
+            <% end %>
+          <% else %>         
+            <div class="<%= flex_justify_align('between') %>">
+              <span class="small">Others</span>
+              <span class="small">(<%= to_curr(entry.unuse) %>)</span>
+            </div>
           <% end %>
         <% end %>
 
         <hr style="opacity: 1; border-color: black !important">
         <div class="<%= flex_justify_align('between') %>">
           <span class="small">Amount Due</span>
-          <span class="small"><%= to_curr(entry.net_amount <= 0 || entry.net_amount.nil? ? entry.amount : entry.net_amount) %></span>
+          <span class="small"><%= to_curr(entry.deposit) %></span>
         </div>
       </div>
     </div>
-
 </div>

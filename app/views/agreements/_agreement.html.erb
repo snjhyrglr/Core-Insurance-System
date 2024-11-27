@@ -24,11 +24,21 @@
             <dd class="col-sm-5"><%= agreement.agent %></dd>
             <dt class="col-sm-7">Commission Type</dt>
             <dd class="col-sm-5"><%= agreement.comm_type %></dd>
+            <dt class="col-sm-7">Territory</dt>
+            <dd class="col-sm-5">
+              <% agreement.teams.each do |team| %>
+                <%= team.name %> <br>
+              <% end %>
+            </dd>
             <% if agreement.plan.acronym == "LPPI" %>
+              <dt class="col-sm-7">Benefit Provision</dt>
+              <dd class="col-sm-5"><%= agreement.benefit_provision %></dd>
               <dt class="col-sm-7">With Unused?</dt>
               <dd class="col-sm-5"><%= agreement.unusable %></dd>
               <dt class="col-sm-7">With Mark-Up?</dt>
               <dd class="col-sm-5"><%= agreement.with_markup %></dd>
+              <dt class="col-sm-7">With Grace Period?</dt>
+              <dd class="col-sm-5"><%= agreement.grace_period %></dd>
             <% end %>
             <% if agreement.transferred %>
               <strong class="text-primary mb-1 mt-3">Transferred</strong>

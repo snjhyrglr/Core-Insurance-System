@@ -20,4 +20,8 @@ class BatchRemark < ApplicationRecord
     reconsidered: 9
   }
 
+  def to_s
+    remark
+  end
+
 end

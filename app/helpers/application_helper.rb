@@ -263,11 +263,11 @@ module ApplicationHelper
   def view_ors_title(val, mis_user_id)
     case val
     when "enc"
-      "#{mis_user_id ? 'My ' : '' }Encoded ORs"
+      "#{mis_user_id ? 'My ' : '' }Encoded Invoices"
     when "nt"
-      "Not Tranmistted ORs"
+      "Untransmitted Invoices"
     when "ne"
-      "ORs for Encoding"
+      "Invoices for Encoding"
     end
   end
 
@@ -290,7 +290,7 @@ module ApplicationHelper
   def small_strong_p(title, data)
     "<p><small><strong>#{title}:</strong> <span>#{data}</span></small></p>".html_safe
   end
-  
+
   def container_check(current_user)
     if current_user&.is_und?
       "container-fluid"
@@ -309,7 +309,7 @@ module ApplicationHelper
       when "senior_officer" then content_tag(:span, "SENIOR OFFICER", class: "fw-bold")
       when "medical_director" then content_tag(:span, "MEDICAL DIRECTOR", class: "fw-bold")
     end
-    
+
   end
-  
+
 end

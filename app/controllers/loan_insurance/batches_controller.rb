@@ -1,5 +1,5 @@
 class LoanInsurance::BatchesController < ApplicationController
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert ]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks]
 
   def import
@@ -337,7 +337,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def approve_all
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.get_batches
+    @batches = @process_coverage.group_remit.batches
     approved_count = 0
     for_approved_count = 0
 
@@ -373,10 +373,34 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def approve_all_without_checking
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.get_batches
+    @batches = @process_coverage.get_batches_not_denied
 
     @batches.update!(insurance_status: :approved)
     redirect_to @process_coverage, notice: "All batches have been approved!"
+  end
+
+  def approve
+    @page = params[:current_page]
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    respond_to do |format|
+      if @batch.update_attribute(:insurance_status, 0)
+        format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
+        format.turbo_stream
+      end
+    end
+  end
+
+  def revert
+    @page = params[:current_page]
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    respond_to do |format|
+      if @batch.update_attribute(:insurance_status, 3)
+        format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch reverted back." }
+        format.turbo_stream
+      end
+    end
   end
 
   def reconsider
@@ -419,7 +443,7 @@ class LoanInsurance::BatchesController < ApplicationController
   private
   # Only allow a list of trusted parameters through.
   def batch_params
-    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused)
+    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem)
   end
 
   # Use callbacks to share common setup or constraints between actions.

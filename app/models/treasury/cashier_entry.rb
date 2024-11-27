@@ -1,23 +1,27 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
-  before_save :add_deposit, :check_fields, :format_or_no
-  before_validation :unique_or_no, :cash_or_check_is_present?
 
-  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id, :particulars#, :global_entriable, :employee_id,
+  before_save :format_or_no, :check_coop_branch, :set_agreement
+  before_validation :unique_or_no, :cash_or_check_is_present?, :set_fields, :set_net_amount, :check_computation
+
+  validates :coop_branch, presence: true, if: -> { plan.present? }
+  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id,
+                        :particulars, :global_entriable, :employee_id
+  validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
+                            :service_fee, :vat, :vatable_amount, :vat_exempt,
+                            :zero_rated, greater_than_or_equal_to: 0
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
 
   belongs_to :treasury_account, class_name: "Treasury::Account"
-  # belongs_to :treasury_payment_type, class_name: "Treasury::PaymentType", optional: true
   belongs_to :branch
   belongs_to :employee, optional: true
   belongs_to :agent, optional: true
-
   belongs_to :entriable, polymorphic: true, optional: true
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
   belongs_to :group_remit, optional: true
-
+  belongs_to :coop_branch, optional: true
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
@@ -25,16 +29,39 @@ class Treasury::CashierEntry < ApplicationRecord
 
   ORS = Treasury::CashierEntry.all.to_a
 
-  def to_s
-    self.or_no
+  scope :by_status, ->(status) { where(status: status) if status.present? }
+  scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
+  scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
+  scope :commissionable, ->{ joins(:agent) }
+  scope :for_branch_filtered, ->(branch, date_from, date_to) {
+    includes(:agent, :plan)
+    .where(or_date: date_from..date_to, branch: branch)
+    .where("plan_id IS NOT NULL OR insurance = ?", true)
+  }
+  scope :within_date_range, ->(date_from, date_to) {
+    where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
+  }
+  scope :for_mis_encoding, ->(employee_id = nil) {
+    posted.includes(:agreement)
+    .where.not(or_no: GroupRemit.pluck(:official_receipt))
+    .where.not(plan_id: nil)
+  }
+
+  #* Class Methods *#
+
+  def self.last_or_series(branch)
+    receipts = by_branch(branch)
+
+    if receipts.present?
+      receipts.last.or_no.to_i + 1
+    else
+      1
+    end
   end
 
-  def set_net_amount
-    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
-  end
-
-  def for_transmittal
-    "#{self.or_no} - #{entriable}"
+  def self.payment_enum_value(key)
+    key = key.to_sym
+    payment_types[key] if payment_types.key?(key)
   end
 
   def self.receipt_book_pdf(employee_id, date_from, date_to, type)
@@ -45,7 +72,17 @@ class Treasury::CashierEntry < ApplicationRecord
     find_by(or_no: or_no, entriable: cooperative)
   end
 
-  def reference
+  def self.check_ors_agreement(agreement)
+    where(entriable: agreement.cooperative, plan: agreement.plan, agreement: nil).count
+  end
+
+  def self.get_ors(agreement)
+    where(entriable: agreement.cooperative, plan: agreement.plan, agreement: nil)
+  end
+
+  #* Insance Methods *#
+
+  def to_s
     self.or_no
   end
 
@@ -53,9 +90,16 @@ class Treasury::CashierEntry < ApplicationRecord
     'ce'
   end
 
-  def self.payment_enum_value(key)
-    key = key.to_sym
-    payment_types[key] if payment_types.key?(key)
+  def set_net_amount
+    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
+  end
+
+  def for_transmittal
+    "#{self.or_no} - #{entriable}"
+  end
+
+  def reference
+    self.or_no
   end
 
   def global_entriable
@@ -75,9 +119,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def show_agent
-    if self.agreement.present?
-      self.agreement.agent or entriable.payable.agreement.agent
-    end
+    agreement.try(:agent) || entriable.try(:payable).try(:agreement).try(:agent) || agent || 'None'
   end
 
   def total_amount
@@ -88,23 +130,11 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
-  def remittance?
-    self.entriable_type == 'Payment'
-  end
-
   def check_if_mis_encoded
     agreement&.group_remits&.find_by(group_remits: { official_receipt: self.or_no})
   end
 
-  def self.check_ors_agreement(agreement)
-    where(entriable: agreement.cooperative, plan: agreement.plan, agreement: nil).count
-  end
-
-  def self.get_ors(agreement)
-    where(entriable: agreement.cooperative, plan: agreement.plan, agreement: nil)
-  end
-
-  def check_agreement
+  def set_agreement
     coop = if entriable.class.name == 'Payment'
               entriable.payable.cooperative
             else
@@ -113,18 +143,81 @@ class Treasury::CashierEntry < ApplicationRecord
 
     if plan.present?
       self.agreement = Agreement.find_by(cooperative: coop, plan: plan)
-    else
-      self.agreement = nil
-    end
+      self.agent = agreement.agent
 
-    save!
+      if is_for_lppi?
+        compute_lppi_commission
+      elsif is_for_gyrt?
+        compute_gyrt_commission
+      end
+    end
   end
 
-  def add_deposit
-    self.deposit = self.amount if self.deposit.nil?
+  def compute_gyrt_commission
+    self.agent_com = if self.agreement.comm_type == 'Net Commission'
+                      (self.net_amount * self.agreement.agent_sf) / 100
+                    else
+                      (self.amount * self.agreement.agent_sf) / 100
+                    end
+  end
+
+  def compute_lppi_commission
+    agent_com_percentage = if self.overage_premium?
+                            self.agreement.loan_rates.find_by(min_age: 66).agent_sf
+                          else
+                            self.agreement.loan_rates.find_by(max_age: 65).agent_sf
+                          end
+
+    self.agent_com = if self.agreement.comm_type == 'Net Commission'
+                      (self.net_amount * agent_com_percentage) / 100
+                    else
+                      ((self.amount - self.unuse) * agent_com_percentage) / 100
+                    end
+  end
+
+  def amount_to_words
+    # Convert the integer part to words
+    integer_part_words = deposit.to_i.to_words
+    # Convert the decimal part to words
+    decimal_part = (deposit.modulo(1) * 100).to_i
+    # Format the result
+    "#{integer_part_words.titleize} Pesos and #{decimal_part}/100 only"
+  end
+
+  #* Conditional Methods *#
+
+  def is_for_lppi?
+    agreement&.plan&.acronym == "LPPI"
+  end
+
+  def is_for_gyrt?
+    ["GYRT", "GYRTFR", "GYRTBR"].include?(agreement&.plan&.acronym)
+  end
+
+  def remittance?
+    self.entriable_type == 'Payment'
   end
 
   private
+
+  def self.ransackable_attributes(auth_object = nil)
+    ["or_no"]
+  end
+
+  def check_computation
+    if deposit != net_amount
+      errors.add(:deposit, "")
+      errors.add(:amount, "")
+      errors.add(:discount, "") unless discount.zero?
+      errors.add(:withholding_tax, "") unless withholding_tax.zero?
+      errors.add(:unuse, "") unless unuse.zero?
+      errors.add(:service_fee, "") unless service_fee.zero?
+      errors.add(:vat, "") unless vat.zero?
+      errors.add(:vatable_amount, "") unless vatable_amount.zero?
+      errors.add(:vat_exempt, "") unless vat_exempt.zero?
+      errors.add(:zero_rated, "") unless zero_rated.zero?
+    end
+  end
 
   def cash_or_check_is_present?
     if self.cash.blank? && self.check.blank?
@@ -145,12 +238,14 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
+  def set_fields
+    self.amount = 0 if self.amount.nil?
+    self.discount = 0 if self.discount.nil?
+    self.withholding_tax = 0 if self.withholding_tax.nil?
+    self.unuse = 0 if self.unuse.nil?
+    self.service_fee = 0 if self.service_fee.nil?
+    self.branch = self.employee.branch
 
-  def self.ransackable_attributes(auth_object = nil)
-    ["or_no"]
-  end
-
-  def check_fields
     unless self.vatable?
       self.vat_exempt = 0
       self.zero_rated = 0
@@ -159,12 +254,9 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
-  # def set_agent_commission
-  #   if self.agent.present?
-  #     if self.entriable_type == "Cooperative"
-
-  #     end
-  #   end
-  # end
-
+  def check_coop_branch
+    if coop_branch.present? and coop_branch.cooperative != entriable
+      self.coop_branch = nil
+    end
+  end
 end

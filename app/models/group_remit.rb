@@ -4,12 +4,29 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   before_validation :check_if_unique_name
 
-  validates_presence_of :name # , :effectivity_date, :expiry_date, :terms
-  # validates_uniqueness_of :official_receipt, allow_blank: true
 
+  scope :untrasmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
   scope :remittances, -> { where(:type => "Remittance")}
+  scope :for_renewal_or_pending_remittances, -> (current_user) {
+    if current_user.is_coop_user?
+      where(coop_branch: current_user.userable.coop_branch, status: [:pending, :for_renewal], type: 'Remittance', mis_entry: false)
+    elsif current_user.is_mis?
+      where(status: [:pending, :for_renewal], type: 'Remittance', mis_user: current_user.id, mis_entry: true)
+    else
+      where(status: [:pending, :for_renewal], type: 'Remittance')
+    end
+  }
+  scope :mis_entries,  -> (user_id = nil) {
+    user_id.present? ? where(mis_entry: true, mis_user: user_id) : where(mis_entry: true) # return all mis entries if user_id is nil
+  }
+  scope :encoded_within_date_range, ->(date_from, date_to) {
+    where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
+  }
+
+
+  validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
   belongs_to :anniversary, optional: true
@@ -56,6 +73,18 @@ class GroupRemit < ApplicationRecord
 
   def to_s
     name
+  end
+
+  def receipt
+    self.official_receipt || self.cashier_entry&.or_no
+  end
+
+  def receipt_date
+    self.or_date || self.cashier_entry&.or_date
+  end
+
+  def plan_acronym
+    agreement.plan.acronym
   end
 
   # * group remit renewal
@@ -138,21 +167,21 @@ class GroupRemit < ApplicationRecord
     if anniv_type.downcase == "multiple" || anniv_type.downcase == "single"
       group_remit.anniversary_id = anniv_id
     end
-
-    set_group_remit_names_and_terms(group_remit)
   end
 
-  def self.set_group_remit_names_and_terms(group_remit)
-    agreement = group_remit.agreement
+  def set_name
+    agreement = self.agreement
     anniv_type = agreement.anniversary_type
 
-    if (anniv_type.downcase == "12 months" or anniv_type.nil?) && group_remit.instance_of?(BatchRemit)
-      group_remit.name = "#{group_remit.effectivity_date.strftime('%B').upcase} GYRT MASTERLIST"
-    elsif group_remit.instance_of?(BatchRemit)
-      group_remit.name = "MASTERLIST"
+    if (anniv_type.downcase == "12 months" or anniv_type.nil?) && self.instance_of?(BatchRemit)
+      self.name = "#{self.effectivity_date.strftime('%B').upcase} MASTERLIST - #{self.coop_branch.name.upcase}"
+    elsif self.instance_of?(BatchRemit)
+      self.name = "MASTERLIST - #{self.coop_branch.name.upcase}"
     else
-      group_remit.name = "#{Date.today.strftime('%B')} - Batch #{agreement.group_remits.where(type: 'Remittance').size + 1}"
+      self.name = "#{self.coop_branch.name} - Batch #{agreement.group_remits.where(batch_remit_id: self.batch_remit_id).size}"
     end
+
+    save!
   end
 
   def create_notification
@@ -204,11 +233,12 @@ class GroupRemit < ApplicationRecord
         if self.mis_entry?
           self.status = :paid
           initialize_premium_and_fees
-          self.update_batch_remit
+          self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
           self.update_batch_coverages
 
           if self.gross_premium > compute_approved_premium
-            self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (agreement.coop_sf / 100))
+            sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
+            self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
           end
 
         else
@@ -273,7 +303,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_dependent_premiums
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.includes(:batch_dependents)
         .sum {|batch| batch.batch_dependents.sum(:premium) }
     else
@@ -282,7 +312,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_dependent_premiums
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.includes(:batch_dependents)
         .sum {|batch| batch.batch_dependents.approved.sum(:premium) }
     else
@@ -333,7 +363,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_dependent_agent_commissions
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.approved.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.sum(&:agent_sf_amount) }
     else
       0
@@ -349,7 +379,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_denied_dependent_premiums
-    if agreement.plan.acronym.include?("GYRT")
+    if plan_acronym.include?("GYRT")
       batches.includes(:batch_dependents).sum {|batch|
         batch.batch_dependents.denied.sum(&:premium)
       }
@@ -363,7 +393,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def batches_without_health_dec
-    if self.agreement.plan.acronym.include?("LPPI")
+    if plan_acronym.include?("LPPI")
       batches.recent.where.missing(:batch_health_decs).where.not(loan_amount: 0..agreement.nel)
     else
       batches.recent.where.missing(:batch_health_decs)
@@ -371,7 +401,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def batches_with_incorrect_prem
-    batches.where("premium != system_premium")
+    batches.where("premium != system_premium").where("system_premium > 0")
   end
 
   def all_batches_have_beneficiaries?
@@ -451,7 +481,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_approved_batches_net_prem
-    case agreement.plan.acronym
+    case plan_acronym
     when "LPPI"
       if agreement.unusable?
         sum_approved_batches_premium - (sum_approved_batches_unused + sum_approved_batches_sf)
@@ -464,7 +494,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_refund_amount
-    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf / 100))
+    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
   end
 
   def get_or_date
@@ -504,6 +534,86 @@ class GroupRemit < ApplicationRecord
       .present?
   end
 
+  def total_loan_amount(type)
+    case type
+    when "all"
+      batches.sum(:loan_amount)
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).sum(:loan_amount)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:loan_amount)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:loan_amount)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:loan_amount)
+    when "over"
+      batches.where(payment_category: :over_payment).sum(:loan_amount)
+    when "under"
+      batches.where(payment_category: :under_payment).sum(:loan_amount)
+    end
+  end
+
+  def total_premium_paid(type)
+    case type
+    when "all"
+      batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "approved"
+      batches.where(insurance_status: :approved).pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "denied"
+      batches.where(insurance_status: :denied).pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "pending"
+      batches.where(insurance_status: :pending).pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "over"
+      batches.where(payment_category: :over_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
+    when "under"
+      batches.where(payment_category: :under_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
+    end
+  end
+
+  def total_premium_due(type)
+    total_premium_paid(type) - total_coop_comm(type)
+  end
+
+  def total_coop_comm(type)
+    case type
+    when "all"
+      batches.sum(:coop_sf_amount)
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).sum(:coop_sf_amount)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:coop_sf_amount)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:coop_sf_amount)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:coop_sf_amount)
+    when "over"
+      batches.where(payment_category: :pending).sum(:coop_sf_amount)
+    when "under"
+      batches.where(payment_category: :under).sum(:coop_sf_amount)
+    end
+  end
+
+  def total_net_premium(type)
+    case type
+    when "all"
+      batches.map(&:net_premium).sum
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending]).map(&:net_premium).sum
+    when "approved"
+      batches.where(insurance_status: :approved).map(&:net_premium).sum
+    when "denied"
+      batches.where(insurance_status: :denied).map(&:net_premium).sum
+    when "pending"
+      batches.where(insurance_status: :pending).map(&:net_premium).sum
+    when "over"
+      batches.where(payment_category: :pending).map(&:net_premium).sum
+    when "under"
+      batches.where(payment_category: :under).map(&:net_premium).sum
+    end
+  end
+
   private
 
   def delete_associated_batches
@@ -523,7 +633,7 @@ class GroupRemit < ApplicationRecord
   def check_if_unique_name
     if self.type == "LoanInsurance::GroupRemit" and LoanInsurance::GroupRemit.exists?(name: name, agreement: agreement)
       splitted_name = name.split("-")
-      self.name = "#{agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{splitted_name.last.to_i.next.to_s}"
+      self.name = "#{plan_acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{splitted_name.last.to_i.next.to_s}"
       save!
     end
   end

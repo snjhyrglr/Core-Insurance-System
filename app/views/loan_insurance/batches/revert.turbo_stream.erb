@@ -1,0 +1,7 @@
+<%= turbo_stream.update "batch_#{@batch.id}" do %>
+  <%= insurance_status(@batch.insurance_status) %>
+<% end %>
+
+<%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage } %>
+
+<%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @batch.group_remit.process_coverage } %>

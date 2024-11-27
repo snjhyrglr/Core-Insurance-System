@@ -3,10 +3,15 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include CsvGenerator
 
   before_action :set_agreement, only: %i[index new create show sii_index]
-  before_action :set_group_remit, only: %i[submit show destroy lppi_summary revert_selected deny_selected]
+  before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
   def index
-    @q = @agreement.group_remits.loan_remits.order(created_at: :desc).ransack(params[:q]) unless @agreement.nil?
+    loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
+    @q = if current_user.is_coop_user? and @agreement.present?
+           loan_remittances.where(coop_branch: current_user.userable.coop_branch).ransack(params[:q])
+         else
+           loan_remittances.ransack(params[:q])
+         end
     @group_remits = @q.result(distinct: true)
     @group_remit_size = @group_remits.size
     @pagy, @group_remits = pagy(@group_remits, items: 10)
@@ -19,13 +24,6 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def lppi_summary
-
-    # @batches = case params[:type]
-    # when "under_payment" then @group_remit.batches.where(payment_category: :under_payment)
-    # when "no_bday" then @group_remit.batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    # else
-    #   @group_remit.batches
-    # end
     @batches = @group_remit.get_filtered_batches(params[:type])
 
     if @batches.empty?
@@ -143,6 +141,9 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     if current_user.is_mis?
       @group_remit.mis_entry = true
       @group_remit.mis_user = current_user.id
+      @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
+    else
+      @group_remit.coop_branch = current_user.userable.coop_branch
     end
 
     begin
@@ -199,6 +200,12 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       else
         redirect_to loan_insurance_group_remits_path, alert: "Remittance deleted"
       end
+    end
+  end
+
+  def destroy_batches
+    if @group_remit.batches.destroy_all
+      redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Members cleared"
     end
   end
 

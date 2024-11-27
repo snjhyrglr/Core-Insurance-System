@@ -2,25 +2,14 @@ class Agreement < ApplicationRecord
   mount_uploader :masterlists, MasterlistUploader
 
   has_paper_trail # track all changes to the model
-  # validates_presence_of :cooperative_id, :plan_id, :agent_id, :moa_no, :contestability, :nel, :nml, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation
-  validates_presence_of :cooperative_id, :plan_id#, :agent_id, :comm_type
+  validates_presence_of :cooperative_id, :plan_id, :team_id, :comm_type
 
   attr_accessor :team_id, :unit
-
-  scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
-  scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
-  scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
-  scope :no_rates, -> {
-    left_joins(:loan_rates, :agreement_benefits)
-    .where(loan_rates: { agreement_id: nil })
-    .where(agreement_benefits: { agreement_id: nil })
-  }
 
   Comm_type = ["Gross Commission", "Net Commission"]
   Anniversary = ["Single", "Multiple", "12 Months"]
 
   belongs_to :plan, optional: true
-  # belongs_to :proposal, optional: true
   belongs_to :agent, optional: true
   belongs_to :cooperative, optional: true
 
@@ -46,47 +35,39 @@ class Agreement < ApplicationRecord
   accepts_nested_attributes_for :special_arrangements, reject_if: :all_blank, allow_destroy: true
 
   delegate :acronym, to: :plan, prefix: true
-  
+
+  scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
+  scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
+  scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
+  scope :no_rates, -> {
+    left_joins(:loan_rates, :agreement_benefits)
+    .where(loan_rates: { agreement_id: nil })
+    .where(agreement_benefits: { agreement_id: nil })
+  }
+
+  #* Class Methods *#
+
+  def self.check_agreement(cooperative, plan)
+    find_by(cooperative: cooperative, plan: plan)
+  end
+
+  def self.get_team_agreements(current_user)
+    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
+  end
+
+  def self.filtered(params)
+    joins(:cooperative, :plan)
+    .where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
+  end
+
+  #* Instance Methods *#
+
   def to_s
     plan
   end
 
   def coop_name
     "#{cooperative&.name} - #{plan&.acronym}"
-  end
-  # filters anniversaries based on a given set of expiry dates
-  def get_filtered_anniversaries(expiry_dates)
-    anniversaries.reject do |anniv|
-      expiry_dates.include?(anniv.anniversary_date.strftime("%m-%d"))
-    end
-  end
-
-  def active_group_remits
-    group_remits.select { |gr| gr.active? }
-  end
-
-  def expired_group_remits
-    group_remits.select { |gr| gr.expired? }
-  end
-
-  def renewed_group_remits
-    group_remits.where(status: :renewed)
-  end
-
-  def self.filtered(params)
-    joins(:cooperative, :plan).where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
-  end
-
-  def self.check_agreement(cooperative, plan)
-    find_by(cooperative: cooperative, plan: plan)
-  end
-
-  def get_team
-    emp_agreements.find_by(active: true).team
-  end
-
-  def self.get_team_agreements(current_user)
-    includes(:emp_agreements).where(emp_agreements: { team: current_user.teams })
   end
 
   def add_units(plan_unit)
@@ -123,8 +104,19 @@ class Agreement < ApplicationRecord
         exit_age: exit_age
       )
     end
-
   end
+
+  #* Conditional Methods *#
+
+  def anniversary_type_12_months?
+    anniversary_type.nil? or anniversary_type.downcase == '12 months'
+  end
+
+  def anniversary_type_single?
+    anniversary_type.downcase == 'single'
+  end
+
+  #* Getter Methods *#
 
   def get_rate_min_age
     loan_rates.minimum(:min_age)&.then { |min_age| min_age - 1 }
@@ -134,5 +126,42 @@ class Agreement < ApplicationRecord
   def get_rate_max_age
     loan_rates.maximum(:max_age)&.then { |max_age| max_age + 1 }
     # loan_rates.maximum(:max_age) + 1
+  end
+
+  def get_team
+    emp_agreements.find_by(active: true).team
+  end
+
+  # filters anniversaries based on a given set of expiry dates and coop_branch
+  def get_filtered_anniversaries(coop_branch_id = nil)
+    anniversaries.reject do |anniv|
+      aniv_date = anniv.anniversary_date.strftime("%m-%d")
+
+      if coop_branch_id.present?
+        group_remits.where(coop_branch_id: coop_branch_id).expiry_dates.include?(aniv_date)
+      else
+        group_remits.expiry_dates.include?(aniv_date)
+      end
+    end
+  end
+
+  def active_group_remits
+    group_remits.select { |gr| gr.active? }
+  end
+
+  def expired_group_remits
+    group_remits.select { |gr| gr.expired? }
+  end
+
+  def renewed_group_remits
+    group_remits.where(status: :renewed)
+  end
+
+  def get_current_batch_remit
+    if anniversary_type_12_months?
+      group_remits.find_by(type: 'BatchRemit', effectivity_date: Date.today.beginning_of_month)
+    elsif anniversary_type_single?
+      group_remits.find_by(type: 'BatchRemit')
+    end
   end
 end

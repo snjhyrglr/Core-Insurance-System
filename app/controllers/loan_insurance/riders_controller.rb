@@ -71,6 +71,6 @@ class LoanInsurance::RidersController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def rider_params
-      params.require(:loan_insurance_rider).permit(:rate_id, :benefit_id, :coverage_amount, :premium)
+      params.require(:loan_insurance_rider).permit(:rate_id, :benefit_id, :coverage_amount, :premium, :principal_amount)
     end
 end

@@ -1,0 +1,66 @@
+<h1>Production Report</h1>
+
+<div class="card col-md-6 mb-2">
+  <div class="card-body">
+    <%= form_with url: or_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
+      <div class="row">
+        <%= f.input :date_from, as: :string, label: "From", input_html: { data: { controller: "flatpickr",
+            flatpickr_max_date: Time.zone.now,
+            flatpickr_next_arrow: "Next",
+            flatpickr_prev_arrow: "Prev",
+            flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-4" } %>
+        <%= f.input :date_to, as: :string, label: "To", input_html: { data: { controller: "flatpickr",
+            flatpickr_max_date: Time.zone.now,
+            flatpickr_next_arrow: "Next",
+            flatpickr_prev_arrow: "Prev",
+            flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-4" } %>
+        <%= f.input :branch, collection: Branch.all, wrapper_html: { class: "col-md-4" } %>
+      </div>
+      <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
+      <%= link_to "View All", or_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
+      <% if @cashier_entries.present? %>
+        <%= link_to "Download", download_csv_path(cashier_entries: @cashier_entries&.pluck(:id), branch: @branch, date_from: @date_from, date_to: @date_to), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<%= turbo_frame_tag "pagination" do %>
+  <table class="table mt-2">
+    <thead>
+      <th>O.R. Details</th>
+      <th>Cooperative</th>
+      <th>Marketing</th>
+      <th>Plan</th>
+      <th>Premium Due</th>
+      <th>Service Fee</th>
+      <th>Premium Paid</th>
+      <th>Branch</th>
+    </thead>
+    <tbody>
+      <% if @cashier_entries.present? %>
+        <% @filtered_ors.each do |entry| %>
+          <tr>
+            <td>
+              O.R. No. : <%= entry.or_no %> <br>
+              O.R. Date : <%= month_day_year(entry.or_date) %>
+            </td>
+            <td><%= entry&.entriable %></td>
+            <td><%= entry&.agent %></td>
+            <td><%= entry&.plan.present? ? entry&.plan : entry&.particulars  %></td>
+            <td><%= to_currency(entry.amount) %></td>
+            <td><%= to_currency(entry.service_fee) %></td>
+            <td><%= to_currency(entry.deposit) %></td>
+            <td><%= entry&.branch&.name %></td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan=8 class="lead text-center"> NO RECORD(S). </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <div class="mb-2 ms-2">
+    <%= render PaginationComponent.new(results: @pagy_ors) %>
+  </div>
+<% end %>

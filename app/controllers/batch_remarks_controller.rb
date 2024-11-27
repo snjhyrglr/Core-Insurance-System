@@ -1,5 +1,6 @@
 class BatchRemarksController < ApplicationController
   before_action :authenticate_user!
+  before_action :check_admin, only: %i[ index ]
   before_action :set_batch_remark, only: %i[ show edit update destroy accept_adjustment ]
 
   # GET /batch_remarks
@@ -85,7 +86,7 @@ class BatchRemarksController < ApplicationController
 
       respond_to do |format|
         if @batch_remark.save
-
+          
           # redirect_to @batch_remark, notice: "Batch remark was successfully created."
           if params[:batch_remark][:batch_status] == "Pending" || @batch_remark.mis_correction?
             # format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
@@ -115,7 +116,7 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
-              format.html { redirect_to process_coverage_path(@pc), notice: "Batch Denied" }
+              format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Batch Denied" }
               format.turbo_stream
             end
             #   format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage.id, batch: @batch, batch_type: params[:batch_remark][:batch_type])}
@@ -177,6 +178,8 @@ class BatchRemarksController < ApplicationController
       end
 
     end
+    @batch_remarks = @batch.batch_remarks
+    @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')
 
   end
 

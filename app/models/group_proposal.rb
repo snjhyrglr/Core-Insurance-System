@@ -7,11 +7,14 @@ class GroupProposal < ApplicationRecord
   has_one :agreement_proposal, dependent: :destroy
   has_one :agreement, through: :agreement_proposal
   
+  # accepts_nested_attributes_for :agreement
 
   validates_presence_of :cooperative, :plan, :plan_unit
 
+  attr_accessor :team, :comm_type
 
-  def create_agreement(ctr)
+
+  def create_agreement(ctr, team_id=nil, comm_type=nil)    
     agreement = self.build_agreement(
       cooperative: self.cooperative,
       plan: self.plan,
@@ -27,9 +30,10 @@ class GroupProposal < ApplicationRecord
       nml: 2000000,   # default value
       coop_sf: 10,   # change this value
       agent_sf: 10,   # change this value
-      anniversary_type: "Single"
+      anniversary_type: "Single",
+      team_id: team_id,
+      comm_type: comm_type
     )
-    # agreement.save!
     if self.plan.acronym == "KOOPamilya" #KOOPamilya
       abs = KoopamilyaAb.all
       abs.each do |ab|
@@ -110,17 +114,20 @@ class GroupProposal < ApplicationRecord
         prem = self.plan_unit.total_prem
         u_benefits = case principal[0]
           when "Regular" then plan_unit.unit_benefits
-          when "Overage" then plan_unit.unit_benefits.where(benefit_id: [1])
+          when "Overage" then plan_unit.unit_benefits.where(benefit_id: [1, 10])
         end
         u_benefits.each do |ub|
           pb = agreement_benefits.product_benefits.build(
             coverage_amount: ub.coverage_amount,
             benefit: ub.benefit,
-            premium: ub.benefit_id == 1 ? prem : 0
+            premium: ub.benefit_id == 1 ? prem : 0,
+            max_confinement: ub.benefit.hib? ? 30 : 0, 
+            begin_confinement: ub.benefit.hib? ? 4 : 0 
           )
         end
       end
     end
+    return agreement
   end
 
 end
