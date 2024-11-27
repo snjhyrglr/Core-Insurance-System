@@ -147,8 +147,6 @@ class ClaimsPdf < Prawn::Document
         end
       end
       move_down 10
-      benefit_distribution
-      move_down 10
       claim_confinement if @pc.claim_confinements.present?
     end
   end
@@ -187,7 +185,7 @@ class ClaimsPdf < Prawn::Document
   def claim_coverage
     # bounding_box([0, cursor], width: 530) do
     # transparent(0.5) { stroke_bounds }
-    text 'V. Policy Coverage', size: 10, style: :bold
+    text 'IV. Policy Coverage', size: 10, style: :bold
     indent(10) do
       data = [['#','ORNO', 'ORdate', 'Effectivity','Expiry','Insured','Benefit','Status','Duration', 'Code']]
       data += [[ {content: 'Current', colspan: 10} ]]
@@ -223,6 +221,8 @@ class ClaimsPdf < Prawn::Document
   def claim_remarks(cur)
     bounding_box([0, cur - 20], width: 300) do
       bounding_box([0, bounds.top], width: 300) do
+        benefit_distribution
+        move_down 10
         # transparent(0.5) { stroke_bounds }
         text 'VI. Recommendations', size: 10, style: :bold
         move_down 10
@@ -247,13 +247,14 @@ class ClaimsPdf < Prawn::Document
           #   self.cell_style = {:size => 8}
           # end
         end
+        
       end
 
     end
   end
 
   def benefit_distribution
-    text 'IV. Benefit Distribution', size: 10, style: :bold
+    text 'V. Benefit Distribution', size: 10, style: :bold
     move_down 10
     data = [['Particulars', 'Amount']]
     @pc.claim_distributions.each do |cd|
@@ -264,7 +265,7 @@ class ClaimsPdf < Prawn::Document
       table data do
         row(0).font_style = :bold
         columns(1).align = :right
-        self.column_widths = [150,60]
+        self.column_widths = [200,60]
         self.cell_style = {:size => 8}
       end
     end

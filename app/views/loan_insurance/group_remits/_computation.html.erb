@@ -2,9 +2,13 @@
   <div class="card-body">
       <div class="d-flex gap-3">
         <div style="width: 100%">
-          <div class="text-secondary d-flex justify-content-between">
-            <%= content_tag :span, "Gross premium", style: "font-size: .8rem" %>
-            <%= content_tag :span, "#{to_curr(group_remit.compute_gross_premium)}", style: "color: var(--bs-blue); font-size: .8rem"%>
+          <div class=" d-flex justify-content-between">
+            <%= content_tag :small, "Members:", style: "font-size: .8rem" %>
+            <%= content_tag :small, "#{@group_remit.batches.count}" %>
+          </div>
+          <div class="d-flex justify-content-between">
+            <%= content_tag :small, "Total loan amount:", style: "font-size: .8rem" %>
+            <%= content_tag :small, "#{to_curr @group_remit.batches.sum(:loan_amount)}" %>
           </div>
           <hr>
         </div>
@@ -12,21 +16,25 @@
       </div>
       <div class="d-flex gap-3">
         <div style="width: 100%">
+          <div class="d-flex justify-content-between">
+            <%= content_tag :h6, "Gross premium" %>
+            <%= content_tag :h6, "#{to_curr(group_remit.compute_gross_premium)}"%>
+          </div>
           <div class="text-secondary d-flex justify-content-between">
           </div>           
           <% if agreement.unusable? %>
-            <div class="text-secondary d-flex justify-content-between">
+            <div class="d-flex justify-content-between">
               <%= content_tag :span, "Unused premium", style: "font-size: .8rem" %>
-              <%= content_tag :span, "(#{to_curr(group_remit.get_unused_premiums)})", style: "font-size: .8rem; color: var(--bs-green)"%>
+              <%= content_tag :small, "(#{to_curr(group_remit.get_unused_premiums)})"%>
             </div>
           <% end %>
           <% if agreement.loan_rates.with_coop_service_fee.present? %>
-            <div class="text-secondary d-flex justify-content-between">
+            <div class="d-flex justify-content-between">
               <%= content_tag :span, "Coop service fee", style: "font-size: .8rem" %>
-              <%= content_tag :span, "(#{to_curr(group_remit.compute_coop_commission)})", style: "font-size: .8rem; color: var(--bs-green)"%>
+              <%= content_tag :small, "(#{to_curr(group_remit.compute_coop_commission)})" %>
             </div>     
           <% end %>
-          <div class="text-secondary d-flex justify-content-between">
+          <div class="d-flex justify-content-between">
             <%= content_tag :span, "#{group_remit.pending? ? "For review" : "Denied"} premium", style: "font-size: .8rem" %>
             <%= content_tag :span, "(#{to_curr(group_remit.get_denied_principal_premiums)})", style: "font-size: .8rem; color: var(--bs-red)"%>
           </div>       
