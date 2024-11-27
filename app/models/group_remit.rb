@@ -80,7 +80,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def receipt_date
-    self.or_date || self.cashier_entry.or_date
+    self.or_date || self.cashier_entry&.or_date
   end
 
   def plan_acronym

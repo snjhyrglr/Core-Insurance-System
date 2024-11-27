@@ -19,6 +19,7 @@ class Payments::EntriesController < ApplicationController
   def create
     @entry = @entries.new(entry_params.merge(employee: current_user.userable, insurance: true))
     @entry.branch = current_user.userable.branch
+    @entry.coop_branch = @payment.payable.coop_branch
     @payment_type = @payment.plan.acronym.downcase.include?("gyrt") ? "GYRT" : @payment.plan.acronym
     @entry.set_net_amount
 

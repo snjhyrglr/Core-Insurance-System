@@ -1,5 +1,5 @@
 class Treasury::CashierEntriesController < ApplicationController
-  before_action :set_entry, only: %i[ show edit update cancel download print]
+  before_action :set_entry, only: %i[ show edit update cancel download print commission_breakdown]
   before_action :set_entriables, only: %i[ new create edit update]
 
   def index
@@ -98,6 +98,9 @@ class Treasury::CashierEntriesController < ApplicationController
     else
       render json: { error: "Invalid cooperative ID" }, status: :not_found
     end
+  end
+
+  def commission_breakdown
   end
 
   private

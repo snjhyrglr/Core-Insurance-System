@@ -1,5 +1,5 @@
-<div class="d-flex gap-3">
-  <div id="<%= dom_id agent %>" class='card' style='width: 50%'>
+<div class="d-flex gap-3 mb-3">
+  <div id="<%= dom_id agent %>" class='card' style='width: 500px'>
     <div class="card-header">
       <h5 class="text-primary mb-0"><%= agent.get_fullname %></h5>
     </div>
@@ -18,22 +18,18 @@
       </div>
     </div>
   </div>
-  <div class='card' style='width: 45%'>
+  <div class='card' style='width: 300px'>
     <div class="card-header">
       <h5 class="text-primary mb-0">Commission</h5>
     </div>
     <div class="card-body">
-      <div class='d-flex'>
-        <p style='width: 70px'><strong>Total:</strong></p>
-        <p><%= to_curr @invoices.sum(:agent_com) %></p>
+      <div class='<%= flex_justify_align('between') %>'>
+        <p><strong>Approved:</strong></p>
+        <p class="text-end"><%= to_curr @invoices.posted.sum(:agent_com) %></p>
       </div>
-      <div class='d-flex'>
-        <p style='width: 70px'><strong>Paid:</strong></p>
-        <p><%= to_curr @invoices.sum(:agent_com) %></p>
-      </div>
-      <div class='d-flex'>
-        <p style='width: 70px'><strong>Unpaid:</strong></p>
-        <p><%= to_curr @invoices.sum(:agent_com) %></p>
+      <div class='<%= flex_justify_align('between') %>'>
+        <p><strong>Pending:</strong></p>
+        <p class="text-end"><%= to_curr @invoices.pending.sum(:agent_com) %></p>
       </div>
     </div>
   </div>
@@ -44,15 +40,16 @@
   <table class="<%= table_sm_hoverable %>">
     <thead class="table-dark">
       <tr>
-        <th>Invoice No.</th>
-        <th>Invoice Date</th>
+        <th>Invoice</th>
+        <th style='min-width: 100px'>Date</th>
+        <th class="text-start">Cooperative</th>
         <th class="text-start">Plan</th>
-        <th class="text-end">Gross Premium</th>
-        <th class="text-end">Coop Service Fee</th>
-        <th class="text-end">Unused</th>
-        <th class="text-end">Net Premium</th>
+        <th class="text-center">Gross</th>
+        <th class="text-center">Coop SF</th>
+        <th class="text-center">Unused</th>
+        <th class="text-center">Net</th>
         <th class="text-center">Commission Type</th>
-        <th class="text-center">Commission Rate</th>
+        <th class="text-center">Rate</th>
         <th class="text-end">Commission</th>
         <th>Status</th>
       </tr>
@@ -62,15 +59,18 @@
         <tr>
           <td><%= i.or_no %></td>
           <td><%= i.or_date %></td>
+          <th class="text-start"><%= i.coop %></th>
           <th class="text-start"><%= i.plan.acronym %></th>
           <td class="text-end"><%= to_curr(i.amount) %></td>
           <td class="text-end"><%= to_curr(i.service_fee) %></td>
           <td class="text-end"><%= to_curr(i.unuse) %></td>
           <td class="text-end"><%= to_curr(i.deposit) %></td>
-          <td class="text-center"><%= i.agreement.comm_type.gsub("Commission", '').upcase %></td>
+          <td class="text-center"><strong><%= i.agreement.comm_type.gsub("Commission", '').upcase %></strong></td>
           <td class="text-center"><%= number_to_percentage(i.commission_rate, precision: 2) %></td>
-          <td class="text-end"><%= to_curr(i.agent_com) %></td>
-          <td><%= i.status.humanize %></td>
+          <td class="text-end">
+            <%= link_to to_curr(i.agent_com), commission_breakdown_treasury_cashier_entry_path(i), data: {turbo_frame: 'modal'}  %>
+          </td>
+          <td><span class="<%= i.decorate.status_badge %>"><%= i.status.humanize %></span></td>
         </tr>
       <% end %>
     </tbody>

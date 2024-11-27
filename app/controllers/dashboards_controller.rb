@@ -169,7 +169,7 @@ class DashboardsController < ApplicationController
 
   def accounting
     date_range = params[:date_from]&.to_date&.beginning_of_day..params[:date_to]&.to_date&.end_of_day
-    
+
     @check_vouchers = Accounting::Check.where(employee: current_user.userable, date_voucher: date_range)
     @debit_advices = Accounting::DebitAdvice.where(employee: current_user.userable, date_voucher: date_range)
     @journal_vouchers = Accounting::Journal.where(employee: current_user.userable, date_voucher: date_range)
@@ -259,14 +259,14 @@ class DashboardsController < ApplicationController
 
       @cashier_entries = Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
     else
-      @cashier_entries = Treasury::CashierEntry.for_production
+      @cashier_entries = Treasury::CashierEntry.commissionable
     end
 
     @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, link_extra: 'data-turbo-frame="pagination"')
   end
 
   def prod_summary
-    @cashier_entries = Treasury::CashierEntry.for_production
+    @cashier_entries = Treasury::CashierEntry.commissionable
 
     @per_marketing = @cashier_entries.includes(:agent).group_by(&:agent).to_a
     # @per_plan = @cashier_entries.includes(:plan).group_by(&:plan).to_a

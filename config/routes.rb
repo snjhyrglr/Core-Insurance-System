@@ -419,6 +419,7 @@ Rails.application.routes.draw do
       get :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
+      get :commission_breakdown, on: :member
       # get :autofill, on: :member
     end
 
