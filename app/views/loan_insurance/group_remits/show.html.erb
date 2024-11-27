@@ -73,19 +73,23 @@
 <div class="table-responsive">
   <%= turbo_frame_tag "batches" do %>
     <table class="table table-hover">
-      <thead>
-        <tr class="table-dark">
+      <thead class="table-light">
+        <tr>
           <th class="text-center" scope="col">Members</th>
-          <th class="text-center" scope="col"><%= @agreement.plan.acronym == "SII" ? 'Savings Amount' : 'Loan Amount' %></th>
+          <th class="text-center" scope="col">Effectivyt-Expiry</th>
           <th class="text-center" scope="col">Terms</th>
-          <th class="text-center" scope="col">Premium</th>
+          <% if @agreement.plan.acronym == "LPPI" and @group_remit.agreement.unusable == true %>
+          <th class="text-center" scope="col">Loan</th>
+          <% end %>
+          <th class="text-end" scope="col"><%= @agreement.plan.acronym == "SII" ? 'Savings Amount' : 'Loan Amount' %></th>
+          <th class="text-end" scope="col">Gross Premium</th>
 
           <% if @agreement.plan.acronym == "LPPI" and @group_remit.agreement.unusable == true %>
-              <th class="text-center" scope="col">Unused Premium</th>
+              <th class="text-end" scope="col">Unused</th>
           <% end %>
           
-          <th class="text-center" scope="col">Premium Due</th>
-          <th class="text-center" scope="col">Actions</th>
+          <th class="text-end" scope="col">Premium Due</th>
+          <th class="text-center" scope="col"></th>
         </tr>
       </thead>
 
@@ -103,24 +107,11 @@
   <div class="mt-1">
     <div class="<%= flex_justify_align('between') %> gap-1">
       <% if @batches.present? %>
-        <div class="card pt-4" style="height: 150px; width: 500px; margin-left: auto">
-          <div class="card-body">
-            <div class="text-secondary d-flex justify-content-between">
-              <%= content_tag :span, "Total members:", style: "font-size: .8rem" %>
-              <%= content_tag :span, "#{@group_remit.batches.count}", style: "color: var(--bs-blue); font-size: .8rem"%>
-            </div>
-            <hr>
-            <div class="text-secondary d-flex justify-content-between">
-              <%= content_tag :span, "Total loan amount:", style: "font-size: .8rem" %>
-              <%= content_tag :span, "#{to_curr @group_remit.batches.sum(:loan_amount)}", style: "color: var(--bs-blue); font-size: .8rem"%>
-            </div>
-          </div>
-        </div>
+        <%= turbo_frame_tag "computation" do %>
+          <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
+        <% end %>
       <% end %>
 
-      <%= turbo_frame_tag "computation" do %>
-        <%= render "computation", group_remit: @group_remit, agreement: @agreement %>
-      <% end %>
     </div>
   </div>
 </div>
