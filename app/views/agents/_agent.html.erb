@@ -25,11 +25,11 @@
     <div class="card-body">
       <div class='<%= flex_justify_align('between') %>'>
         <p><strong>Approved:</strong></p>
-        <p class="text-end"><%= to_curr @invoices.posted.sum(:agent_com) %></p>
+        <p class="text-end"><%= to_curr @current_month_approved %></p>
       </div>
       <div class='<%= flex_justify_align('between') %>'>
         <p><strong>Pending:</strong></p>
-        <p class="text-end"><%= to_curr @invoices.pending.sum(:agent_com) %></p>
+        <p class="text-end"><%= to_curr @current_month_pending %></p>
       </div>
     </div>
   </div>

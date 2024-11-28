@@ -40,6 +40,9 @@ class Treasury::CashierEntry < ApplicationRecord
   scope :within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
+  scope :within_or_date, ->(date_from, date_to) {
+    where(or_date: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
+  }
   scope :for_mis_encoding, ->(employee_id = nil) {
     posted.includes(:agreement)
     .where.not(or_no: GroupRemit.pluck(:official_receipt))

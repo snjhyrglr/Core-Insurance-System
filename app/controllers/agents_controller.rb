@@ -1,5 +1,6 @@
 class AgentsController < ApplicationController
   before_action :set_agent, only: %i[ show edit update destroy ]
+  load_and_authorize_resource
 
   # GET /agents or /agents.json
   def index
@@ -8,8 +9,16 @@ class AgentsController < ApplicationController
 
   # GET /agents/1 or /agents/1.json
   def show
-    @invoices = @agent.cashier_entries.commissionable.order(or_date: :desc)
-    @calendar, @pagy, @invoices = pagy_calendar(@invoices, month: {order: :desc})
+    @cashier_entries = @agent.cashier_entries.commissionable.order(or_date: :desc)
+    @calendar, @pagy, @invoices = pagy_calendar(@cashier_entries, month: {order: :desc})
+
+    # Filter and sum for the current month
+    @current_month_approved = @cashier_entries.posted
+                                              .within_or_date(@calendar[:month].from, @calendar[:month].to)
+                                              .sum(:agent_com)
+    @current_month_pending = @cashier_entries.pending
+                                             .within_or_date(@calendar[:month].from, @calendar[:month].to)
+                                             .sum(:agent_com)
   end
 
   # GET /agents/new
@@ -96,8 +105,9 @@ class AgentsController < ApplicationController
   end
 
   def pagy_calendar_period(collection)
-    starting = collection.minimum(:or_date)
-    ending   = collection.maximum(:or_date)
+    starting = collection.minimum(:or_date) || Date.current.beginning_of_month
+    ending   = collection.maximum(:or_date) || Date.current.end_of_month
+
     [starting.in_time_zone, ending.in_time_zone]
   end
 

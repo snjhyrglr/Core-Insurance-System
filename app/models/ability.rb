@@ -72,6 +72,10 @@ class Ability
       can :manage, Transmittal
     end
 
+    if user.is_accountant?
+      can :manage, Agent
+    end
+
     can :manage, :all if user.admin?
   end
 end
