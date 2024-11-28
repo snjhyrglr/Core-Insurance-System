@@ -9,7 +9,7 @@ class AgentsController < ApplicationController
   # GET /agents/1 or /agents/1.json
   def show
     @invoices = @agent.cashier_entries.commissionable.order(or_date: :desc)
-    @pagy, @invoices = pagy(@invoices, items: 20)
+    @calendar, @pagy, @invoices = pagy_calendar(@invoices, month: {order: :desc})
   end
 
   # GET /agents/new
@@ -86,7 +86,19 @@ class AgentsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def agent_params
-    params.require(:agent).permit(:last_name, :first_name, :middle_name, :birthdate, :mobile_number, :agent_group_id, :full_name,
-user_attributes: [:email, :password, :password_confirmation, :userable_type, :userable_id])
+    params.require(:agent)
+          .permit(:last_name, :first_name, :middle_name, :birthdate, :mobile_number, :agent_group_id, :full_name,
+                  user_attributes: [:email, :password, :password_confirmation, :userable_type, :userable_id])
   end
+
+  def pagy_calendar_filter(collection, from, to)
+    collection.where(or_date: from...to)
+  end
+
+  def pagy_calendar_period(collection)
+    starting = collection.minimum(:or_date)
+    ending   = collection.maximum(:or_date)
+    [starting.in_time_zone, ending.in_time_zone]
+  end
+
 end

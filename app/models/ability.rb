@@ -39,7 +39,6 @@ class Ability
       can :manage, Claims::ClaimTypeDocument
       can :manage, Claims::ClaimTypeNature
       can :manage, Claims::ClaimType
-    
     end
 
     if user.is_auditor?
@@ -61,6 +60,7 @@ class Ability
       can :manage, GroupRemit
       can :read, Claims::ClaimRemark
       can :read, Claims::ProcessClaim
+      can :manage, Claims::ProcessClaim
     end
 
     if user.is_und?
@@ -71,10 +71,6 @@ class Ability
       can :lppi_summary, GroupRemit
       can :manage, Transmittal
     end
-
-    # if user.is_actuarial? 
-
-    # end
 
     can :manage, :all if user.admin?
   end

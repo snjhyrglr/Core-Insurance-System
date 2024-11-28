@@ -1,7 +1,7 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
 
-  before_save :format_or_no, :check_coop_branch, :set_agreement
+  before_save :format_or_no, :set_agreement
   before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields, :cash_or_check_is_present?
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
@@ -31,7 +31,7 @@ class Treasury::CashierEntry < ApplicationRecord
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
-  scope :commissionable, ->{ joins(:agent) }
+  scope :commissionable, -> { joins(:agent).where.not(agent_com: 0) }
   scope :for_branch_filtered, ->(branch, date_from, date_to) {
     includes(:agent, :plan)
     .where(or_date: date_from..date_to, branch: branch)
@@ -83,6 +83,14 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def to_s
     self.or_no
+  end
+
+  def plan_acronym
+    self.plan.try(:acronym) || '-'
+  end
+
+  def comm_type
+    agreement&.comm_type&.gsub(" Commission", '')&.upcase || '-'
   end
 
   def entry_type

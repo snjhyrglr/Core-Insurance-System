@@ -1,5 +1,6 @@
 class UserLevelsController < ApplicationController
   before_action :set_user_level, only: %i[ show edit update destroy ]
+  load_and_authorize_resource
 
   # GET /user_levels
   def index
