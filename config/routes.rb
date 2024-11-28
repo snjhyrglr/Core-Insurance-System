@@ -495,6 +495,7 @@ Rails.application.routes.draw do
     get :reprocess, on: :member
     get :modal_remarks, on: :member
     get :psheet, on: :member
+    get :letters, on: :member
     get :cov_list, on: :collection
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection

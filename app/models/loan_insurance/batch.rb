@@ -4,7 +4,7 @@ class LoanInsurance::Batch < Batch
   attr_accessor :encoded_premium, :encoded_unused
   include CoverageStatus
 
-  before_validation :check_expiry_date
+  # before_validation :check_expiry_date
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date

@@ -21,6 +21,10 @@ class Agent < ApplicationRecord
     "#{last_name}, #{first_name} #{middle_name}"
   end
 
+  def signed_name
+    "#{first_name} #{last_name}".upcase
+  end
+
   private
 
   def uppercase_fields

@@ -1,5 +1,5 @@
 class DeniedPdf < BasePdf
-  def initialize(process_coverage, view)
+  def initialize(process_coverage, batches, view)
     super(
       page_size: 'A4',
       page_layout: :portrait
@@ -9,7 +9,7 @@ class DeniedPdf < BasePdf
     @group_remit = @process_coverage.group_remit
     @agreement = @group_remit.agreement
     @view = view
-    @batches = @group_remit.batches.where(terms: 6)
+    @batches = batches
 
     fonts
     page_measurements
@@ -23,7 +23,10 @@ class DeniedPdf < BasePdf
     message_block_2
 
     signature_block
-    cc_block
+
+    if @agreement.agent.present?
+      cc_block
+    end
   end
 
 
@@ -47,8 +50,9 @@ class DeniedPdf < BasePdf
       ]
 
       @batches.each_with_index do |batch, index|
+        remark = batch.batch_remarks.find_by(status: :denied).remark
         table_data += [
-          [index + 1, "#{batch.full_name}", batch.age, "", batch.premium]
+          [index + 1, "#{batch.full_name}", batch.age, remark, batch.premium]
         ]
       end
       
@@ -68,28 +72,30 @@ class DeniedPdf < BasePdf
 
   def message_block_2
     move_down 20
-    text "The Net Premium Refund will be returned to your office within fifteen (15) days. ", leading: 3
+    font_size(10) { text "The Net Premium Refund will be returned to your office within fifteen (15) days. ", leading: 3 }
     move_down 5
-    text "For further inquiries, please feel free to call our Financial Advisor, Mr. Rhys Foryasen at 09176392416. ", leading: 3
+    font_size(10) { text "For further inquiries, please feel free to call our Financial Advisor, Mr. Rhys Foryasen at 09176392416. ", leading: 3 }
     move_down 5
-    text "Thank you for your continued patronage.  ", leading: 3
+    font_size(10) { text "Thank you for your continued patronage.  ", leading: 3 }
     move_down 5
-    text "Cooperatively yours,  ", leading: 3
+    font_size(10) { text "Cooperatively yours,  ", leading: 3 }
+    move_down 20
   end
 
   def signature_block
     # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 75, position: :center
     # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 85
-    font_size(10) { text "JOANNA MAE CRUZ",  style: :bold }
-    text "Underwriting Supervisor",  style: :italic
+    font_size(10) { text "#{@process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").upcase}",  style: :bold }
+    text "#{@process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").upcase}",  style: :italic
+    move_down 20
   end
 
   def cc_block
     # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 75, position: :center
     # image Rails.root.join("app/assets/images/RSM_Signature.jpg"), width: 85
     font_size(10) do
-        text "Cc. MR. RHYS FORYASEN", style: :bold, align: :left
-        text "Financial Advisor", style: :italic, align: :left
+        text "C.C. #{@agreement.agent.signed_name}", style: :bold, align: :left
+        # text "Financial Advisor", style: :italic, align: :left
       end
    end
 
