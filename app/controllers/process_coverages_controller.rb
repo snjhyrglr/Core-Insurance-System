@@ -4,7 +4,7 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters ]
 
   def search
     @title = params[:title]
@@ -690,6 +690,21 @@ class ProcessCoveragesController < ApplicationController
       end
     end
 
+  end
+
+  def letters
+    @type = params[:type]
+    @batches = @process_coverage.group_remit.get_filtered_batches(@type)
+
+    respond_to do |format|
+      format.pdf do
+        pdf = DeniedPdf.new(@process_coverage, @batches, view_context)
+        send_data pdf.render,
+        filename: "PC-#{@process_coverage.id} DENIED LETTER.pdf",
+        type: "application/pdf",
+        disposition: "inline"
+      end
+    end
   end
 
   # PATCH/PUT /process_coverages/1

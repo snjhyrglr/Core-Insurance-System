@@ -59,6 +59,9 @@
                 <% if process_coverage.group_remit.get_filtered_batches("over_age").present? %>
                   <%= link_to "Over Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                 <% end %>
+                <% if process_coverage.group_remit.get_filtered_batches("denied").present? %>
+                  <%= link_to "Denied", letters_process_coverage_path(process_coverage, type: "denied", format: :pdf), class: "dropdown-item" %>
+                <% end %>
               </ul>
             </div>
           </div>

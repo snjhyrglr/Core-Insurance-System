@@ -14,7 +14,7 @@
             flatpickr_next_arrow: "Next",
             flatpickr_prev_arrow: "Prev",
             flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-4" } %>
-        <%= f.input :branch, collection: Branch.all, wrapper_html: { class: "col-md-4" } %>
+        <%= f.input :branch, collection: Branch.pluck(:name, :id).prepend(["All Branch", "all"]), wrapper_html: { class: "col-md-4" } %>
       </div>
       <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
       <%= link_to "View All", or_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
@@ -37,20 +37,20 @@
       <th>Branch</th>
     </thead>
     <tbody>
-      <% if @cashier_entries.present? %>
+      <% if @group_remits.present? %>
         <% @filtered_ors.each do |entry| %>
           <tr>
             <td>
-              O.R. No. : <%= entry.or_no %> <br>
-              O.R. Date : <%= month_day_year(entry.or_date) %>
+              O.R. No. : <%= entry.official_receipt %> <br>
+              O.R. Date : <%= month_day_year(entry&.or_date) %>
             </td>
-            <td><%= entry&.entriable %></td>
-            <td><%= entry&.agent %></td>
-            <td><%= entry&.plan.present? ? entry&.plan : entry&.particulars  %></td>
-            <td><%= to_currency(entry.amount) %></td>
-            <td><%= to_currency(entry.service_fee) %></td>
-            <td><%= to_currency(entry.deposit) %></td>
-            <td><%= entry&.branch&.name %></td>
+            <td><%= entry&.agreement.cooperative %></td>
+            <td><%= entry&.agreement.agent %></td>
+            <td><%= entry&.agreement.plan %></td>
+            <td><%= to_currency(entry.total_premium_paid("all")) %></td>
+            <td><%= to_currency(entry.total_coop_comm("all")) %></td>
+            <td><%= to_currency(entry.total_premium_due("all")) %></td>
+            <td><%#= entry&.branch&.name %></td>
           </tr>
         <% end %>
       <% else %>

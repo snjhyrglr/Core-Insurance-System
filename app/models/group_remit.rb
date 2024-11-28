@@ -2,7 +2,7 @@ class GroupRemit < ApplicationRecord
   include SubstringExtractor
 
   before_destroy :delete_associated_batches
-  before_validation :check_if_unique_name
+  # before_validation :check_if_unique_name
 
 
   scope :untrasmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
@@ -72,7 +72,7 @@ class GroupRemit < ApplicationRecord
   GR_CLASS = ["LoanInsurance::GroupRemit", "Remittance", "BatchRemit"]
 
   def to_s
-    name
+    name.present? ? name : official_receipt
   end
 
   def receipt
@@ -556,7 +556,8 @@ class GroupRemit < ApplicationRecord
   def total_premium_paid(type)
     case type
     when "all"
-      batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+      # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
     when "psheet"
       batches.where(insurance_status: [:approved, :pending]).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "approved"

@@ -51,7 +51,7 @@ class BasePdf < Prawn::Document
     font_size(14) { text "UNDERWRITING NOTICE", style: :bold, align: :center }
     move_down 8
     font_size(10) do
-      text "#{@view.to_longdate(@process_coverage.process_date)}", align: :left
+      text "#{@view.to_longdate(@process_coverage&.process_date)}", align: :left
     end
     move_down 20
   end

@@ -254,14 +254,17 @@ class DashboardsController < ApplicationController
 
       @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
       @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
-      @branch = Branch.find(params[:branch])
+      @branch = Branch.find(params[:branch]) if not params[:branch] == "all" 
 
       @cashier_entries = Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+      @group_remits = GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
     else
       @cashier_entries = Treasury::CashierEntry.commissionable
+      @group_remits = GroupRemit.includes(agreement: :plan)
+      # @group_remits = GroupRemit.
     end
 
-    @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
+    @pagy_ors, @filtered_ors = pagy(@group_remits, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
   end
 
   def prod_summary
