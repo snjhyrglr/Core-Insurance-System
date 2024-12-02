@@ -19,10 +19,7 @@
           <td><%= agent.last_name.upcase %></td>
           <td><%= agent.first_name.upcase %></td>
           <td><%= agent.middle_name&.upcase %></td>
-          <td class="text-center">
-            <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, agent, class: small_btn('outline-primary'), title: "View" %>
-            <%= link_to '<i class="bi bi-pencil-square"></i>'.html_safe, edit_agent_path(agent), class: small_btn('outline-primary'), title: "Edit" %>
-          </td>
+          <td class="text-center"><%= link_to 'View', agent, class: small_btn('outline-primary') %></td>
         </tr>
       <% end %>
     </tbody>

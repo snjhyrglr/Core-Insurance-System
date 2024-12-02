@@ -1,4 +1,6 @@
 class Accounting::Journal < Accounting::Voucher
+  include Filterable
+
   has_many :debit_advice_journals, class_name: "Accounting::DebitAdviceJournal"
   has_many :debit_advices, through: :debit_advice_journals
 

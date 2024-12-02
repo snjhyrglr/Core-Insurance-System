@@ -1,0 +1,8 @@
+<tr>
+  <td class="ps-3"><%= stat[:label] %></td>
+  <td class="text-center">
+    <% status = stat[:label].parameterize(separator: '_').to_sym unless stat[:label] == "Overall" %>
+    <%= link_to stat[:scope].count, accounting_dashboard_link(voucher_type, status) %>
+  </td>
+  <td class="text-end text-secondary"><%= to_number(stat[:scope].sum(:amount)) %></td>
+</tr>

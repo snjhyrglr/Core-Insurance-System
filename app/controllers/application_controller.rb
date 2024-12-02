@@ -34,7 +34,6 @@ class ApplicationController < ActionController::Base
             when 26 then redirect_to treasury_dashboards_path
             # when 27 then redirect_to audit_dashboard_path
             when 27 then redirect_to audit_for_audits_path
-            # when 11 then redirect_to accounting_dashboard_path
             when 11 then redirect_to accounting_dashboards_path
             when 17, 13
               if current_user.senior_officer?
