@@ -1774,8 +1774,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_26_025619) do
     t.bigint "agent_id"
     t.bigint "branch_id"
     t.decimal "unuse", precision: 15, scale: 2, default: "0.0"
-    t.decimal "vat_exempt", precision: 15, scale: 2
-    t.decimal "zero_rated", precision: 15, scale: 2
+    t.decimal "vat_exempt", precision: 15, scale: 2, default: "0.0"
+    t.decimal "zero_rated", precision: 15, scale: 2, default: "0.0"
     t.decimal "vatable_amount", precision: 15, scale: 2, default: "0.0"
     t.boolean "insurance", default: false
     t.boolean "discounted", default: false

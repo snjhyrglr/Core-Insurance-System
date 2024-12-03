@@ -3,73 +3,6 @@ class GeneralLedgersController < ApplicationController
 
   before_action :set_entry_and_ledgers, only: %i[new create destroy edit update post autofill for_approval]
 
-  def post
-    ActiveRecord::Base.transaction do
-      if @entry.update!(status: :posted)
-        if params[:e_t] == 'ce'
-          if (@ledgers.total_debit != @ledgers.total_credit) || @ledgers.empty?
-            return redirect_to entry_path, alert: "Unable to submit OR, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total not equal.'}"
-          end
-
-          if params[:e_t] != 'jv' and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
-            return redirect_to entry_path, alert: "Unable to submit OR, credit and debit total not equal to total amount"
-          end
-
-          if @entry.remittance?
-            pay_service = PaymentService.new(@entry.entriable, current_user, @entry)
-            pay_service.post_payment
-          end
-
-          result = "Cashier entry posted"
-        else
-          @entry.update!(post_date: Date.current, certified_by: current_user.userable.id)
-
-          if @entry.voucher_request.present?
-            @entry.voucher_request.update!(status: :posted)
-
-            if @entry.voucher_request.requestable.is_a?(Claims::ProcessClaim)
-              claim_track = @entry.voucher_request.requestable.process_tracks.build
-              claim_track.route_id = 14
-              claim_track.user_id = current_user.id
-              claim_track.save
-            elsif @entry.voucher_request.requestable.is_a?(Accounting::DebitAdvice)
-              @entry.voucher_request.requestable.journal_entries.create(journal: @entry)
-            end
-          end
-
-          result = "Voucher posted"
-        end
-
-        @entry.general_ledgers.update_all(transaction_date: Date.current)
-      end
-
-      redirect_to entry_path, notice: result
-    end
-  end
-
-  def for_approval
-    case params[:e_t]
-    when 'ce' then entry = 'OR'
-    when 'cv' then entry = 'check voucher'
-    when 'jv' then entry = 'journal voucher'
-    when 'da' then entry = 'debit advice'
-    end
-
-    unless entry == 'debit advice'
-      if (@ledgers.total_debit != @ledgers.total_credit) || @ledgers.empty?
-        return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total not equal.'}"
-      end
-
-      if params[:e_t] != 'jv' and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
-        return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
-      end
-    end
-
-    if @entry.update(status: :for_approval)
-      redirect_to entry_path, notice: "#{entry} submitted for approval"
-    end
-  end
-
   def index
     @general_ledgers = GeneralLedger.all
   end
@@ -88,12 +21,7 @@ class GeneralLedgersController < ApplicationController
 
   def create
     @ledger = @ledgers.new(general_ledger_params)
-
-    if params[:e_t] == 'ce'
-      @ledger.description = @ledger.ledgerable.particulars
-    else
-      @ledger.description = @ledger.ledgerable.particulars
-    end
+    @ledger.description = @ledger.ledgerable.particulars
 
     if @ledger.save
       redirect_to entry_path, notice: "Entry added."
@@ -101,12 +29,6 @@ class GeneralLedgersController < ApplicationController
       render :new, status: :unprocessable_entity
     end
   end
-
-  # def autofill
-  #   GeneralLedger.autofill(params[:e_t], @entry)
-
-  #   redirect_to entry_path, notice: "Ledger entries autofilled."
-  # end
 
   def update
     @ledger = @ledgers.find(params[:id])
@@ -123,6 +45,44 @@ class GeneralLedgersController < ApplicationController
 
     if @ledger.destroy
       redirect_to entry_path, alert: "Entry deleted.", status: :see_other
+    end
+  end
+
+  def post
+    begin
+      ActiveRecord::Base.transaction do
+        if @entry.update!(status: :posted)
+          result = cashier_entry? ? handle_cashier_entry : handle_voucher_entry
+          @entry.general_ledgers.update_all(transaction_date: Date.current)
+
+          redirect_to entry_path, notice: result
+        end
+      end
+    rescue StandardError => e
+      redirect_to entry_path, alert: "#{e.message}"
+    end
+  end
+
+  def for_approval
+    case params[:e_t]
+    when 'ce' then entry = 'OR'
+    when 'cv' then entry = 'check voucher'
+    when 'jv' then entry = 'journal voucher'
+    when 'da' then entry = 'debit advice'
+    end
+
+    unless entry == 'debit advice'
+      if !ledger_balance? || @ledgers.empty?
+        return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total not equal.'}"
+      end
+
+      if params[:e_t] != 'jv' and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
+        return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
+      end
+    end
+
+    if @entry.update(status: :for_approval)
+      redirect_to entry_path, notice: "#{entry} submitted for approval"
     end
   end
 
@@ -144,6 +104,55 @@ class GeneralLedgersController < ApplicationController
   def general_ledger_params
     params.require(:general_ledger).permit(:description, :account_id, :sub_account_id, :amount, :ledger_type)
   end
+
+  def cashier_entry?
+    params[:e_t] == 'ce'
+  end
+
+  def journal?
+    params[:e_t] == 'jv'
+  end
+
+  def ledger_balance?
+    @ledgers.total_debit == @ledgers.total_credit
+  end
+
+  def invalid_ledger_balance?
+    !ledger_balance? || @ledgers.empty?
+  end
+
+  def handle_cashier_entry
+    raise "Unable to submit OR, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total balanced.'}" if invalid_ledger_balance?
+    raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
+
+    post_remittance_payment if @entry.remittance?
+    "Cashier entry posted"
+  end
+
+  def post_remittance_payment
+    PaymentService.new(@entry.entriable, current_user, @entry).post_payment
+  end
+
+  def handle_voucher_entry
+    @entry.update!(post_date: Date.current, certified_by: current_user.userable.id)
+    post_voucher_request if @entry.voucher_request.present?
+    "Voucher posted"
+  end
+
+  def post_voucher_request
+    @entry.voucher_request.update!(status: :posted)
+
+    case @entry.voucher_request.requestable
+    when Claims::ProcessClaim
+      @entry.voucher_request.requestable.process_tracks.create!(
+        route_id: 14,
+        user_id: current_user.id
+      )
+    when Accounting::DebitAdvice
+      @entry.voucher_request.requestable.journal_entries.create!(journal: @entry)
+    end
+  end
+
 
   # def ledger_validation(entry)
   #   if (@ledgers.total_debit != @ledgers.total_credit) || @ledgers.empty?
