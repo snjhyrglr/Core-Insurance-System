@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :claim_remarks
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark
+  has_many :batch_remarks, as: :user
   # has_many :employee_teams
   # accepts_nested_attributes_for :ff
   delegate :initials_name, to: :userable

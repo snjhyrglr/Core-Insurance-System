@@ -57,9 +57,9 @@ class BasePdf < Prawn::Document
   end
 
   def addressee
-    font_size(10) { text "MR. JAYSON J. REGALARIO", style: :bold, align: :left }
+    font_size(10) { text "#{@agreement.cooperative&.contact_person&.upcase}", style: :bold, align: :left }
     move_down 3
-    font_size(10) { text "Programmer", style: :italic, align: :left }
+    font_size(10) { text "#{@agreement.cooperative&.designation&.upcase}", style: :italic, align: :left }
     move_down 5
     font_size(10) do
       text "#{@agreement.cooperative}", align: :left
@@ -69,7 +69,7 @@ class BasePdf < Prawn::Document
       text "#{@agreement.cooperative.get_address}", style: :italic, align: :left
     end
     move_down 30
-    font_size(10) { text "Dear Mr. Regalario,", align: :left }
+    font_size(10) { text "Dear #{@agreement.cooperative&.contact_person&.titleize},", align: :left }
     move_down 20
   end
 end

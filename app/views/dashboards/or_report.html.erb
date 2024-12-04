@@ -18,9 +18,9 @@
       </div>
       <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
       <%= link_to "View All", or_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
-      <% if @cashier_entries.present? %>
+      <%# if @cashier_entries.present? %>
         <%= link_to "Download", download_csv_path(cashier_entries: @cashier_entries&.pluck(:id), branch: @branch, date_from: @date_from, date_to: @date_to), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
-      <% end %>
+      <%# end %>
     <% end %>
   </div>
 </div>
@@ -33,11 +33,12 @@
       <th>Plan</th>
       <th>Premium Due</th>
       <th>Service Fee</th>
+      <th>Unuse Premium</th>
       <th>Premium Paid</th>
       <th>Branch</th>
     </thead>
     <tbody>
-      <% if @group_remits.present? %>
+      <% if @remittances.present? %>
         <% @filtered_ors.each do |entry| %>
           <tr>
             <td>
@@ -49,6 +50,7 @@
             <td><%= entry&.agreement.plan %></td>
             <td><%= to_currency(entry.total_premium_paid("all")) %></td>
             <td><%= to_currency(entry.total_coop_comm("all")) %></td>
+            <td><%= to_currency(entry.total_unused_prem("all")) %></td>
             <td><%= to_currency(entry.total_premium_due("all")) %></td>
             <td><%#= entry&.branch&.name %></td>
           </tr>

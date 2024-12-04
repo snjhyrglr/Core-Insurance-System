@@ -50,22 +50,23 @@ module CsvGenerator
 
   def or_data(data)
     csv_data = CSV.generate(headers: true) do |csv|
-      csv << ["O.R. No.", "O.R. Date", "Cooperative", "Marketing", "Plan", "Premium Due", "Service Fee", "Premium Paid"]
+      csv << ["O.R. No.", "O.R. Date", "Cooperative", "Marketing", "Plan", "Premium Due", "Service Fee", "Unused Premium", "Premium Paid"]
 
       data.each do |d|
-
-        plan = d&.plan.present? ? d&.plan : d&.particulars
+        d.includes(agreement: :plan)
+        plan = d.agreement&.plan&.present? ? d&.agreement&.plan : d&.particulars
 
         csv << [
-          d&.or_no,
+          d&.official_receipt,
           view_context.month_day_year(d&.or_date),
-          d&.entriable,
-          d&.agent,
+          d&.agreement&.cooperative,
+          d&.agreement&.agent,
           plan,
-          d&.amount,
-          d&.service_fee,
-          d&.deposit,
-          d&.branch&.name
+          d&.total_premium_due("all"),
+          d&.total_coop_comm("all"),
+          d&.total_unused_prem("all"),  
+          d&.total_premium_paid("all")
+          # d&.branch&.name
         ]
       end
     end

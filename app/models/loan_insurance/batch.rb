@@ -219,7 +219,7 @@ class LoanInsurance::Batch < Batch
     self.adjusted_prem = (self.loan_amount / 1000) * (sub_rate * self.terms)
   end
 
-  def add_adjustment(rate)
+  def add_adjustment(rate, current_user)
     total_rate = self.rate.annual_rate * rate
     adjusted_coverage = (self.premium) / (total_rate / 12 * self.terms) * 1000
     adjusted_premium = (self.loan_amount / 1000 ) * ((total_rate / 12) * self.terms)
@@ -233,6 +233,9 @@ class LoanInsurance::Batch < Batch
       underpayment: underpayment,
       status: :pending
     )
+
+    insurance_status = :pending
+    batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user: current_user.userable)
   end
 
   def adjustment(type, current_user, adjusted)

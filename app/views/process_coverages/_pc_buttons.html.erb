@@ -48,19 +48,24 @@
               </a>
               <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                 <% if process_coverage.group_remit.get_filtered_batches("under").present? %>
-                  <%= link_to "Underpayment", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <%= link_to "Underpayment Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <%= link_to "Download U/P Letter", letters_process_coverage_path(process_coverage, letter_type: "under_payment", format: :pdf), class: "dropdown-item" %>
                 <% end %>
                 <% if process_coverage.group_remit.get_filtered_batches("no_bday").present? %>
-                  <%= link_to "No Bday", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <%= link_to "No Bday Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <%= link_to "Download No Bday Letter", letters_process_coverage_path(process_coverage, letter_type: "no_bday", format: :pdf), class: "dropdown-item" %>
                 <% end %>
                 <% if process_coverage.group_remit.get_filtered_batches("under_age").present? %>
-                  <%= link_to "Under Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <%= link_to "Under Age Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                 <% end %>
                 <% if process_coverage.group_remit.get_filtered_batches("over_age").present? %>
-                  <%= link_to "Over Age", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <%= link_to "Over Age Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
                 <% end %>
                 <% if process_coverage.group_remit.get_filtered_batches("denied").present? %>
-                  <%= link_to "Denied", letters_process_coverage_path(process_coverage, type: "denied", format: :pdf), class: "dropdown-item" %>
+                  <%= link_to "Download Denied Letter", letters_process_coverage_path(process_coverage, letter_type: "denied", format: :pdf), class: "dropdown-item" %>
+                <% end %>
+                <% if process_coverage.group_remit.get_filtered_batches("reconsider").present? %>
+                  <%= link_to "Download Reconsidered Letter", letters_process_coverage_path(process_coverage, letter_type: "reconsider", format: :pdf), class: "dropdown-item" %>
                 <% end %>
               </ul>
             </div>
