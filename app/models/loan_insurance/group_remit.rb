@@ -193,6 +193,8 @@ batch_status: "terminated")
       batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
     when "denied"
       batches.where(insurance_status: :denied)
+    when "reconsider"
+      batches.where(insurance_status: :reconsidered)
     else
       batches
     end
@@ -214,5 +216,13 @@ batch_status: "terminated")
       approved_payments = payments.approved
       approved_payments.first.nil? ? "N/A" : approved_payments.first.entries.first&.or_date
     end
+  end
+
+  def denied_coop_sf    
+    batches.denied.sum(:coop_sf_amount)
+  end
+
+  def under_paid_coop_sf
+    batches.under_payment.sum(:coop_sf_amount)
   end
 end

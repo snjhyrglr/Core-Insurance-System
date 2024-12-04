@@ -249,22 +249,25 @@ class DashboardsController < ApplicationController
     end
   end
 
-  def or_report
+  def or_report    
     if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
 
       @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
       @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
       @branch = Branch.find(params[:branch]) if not params[:branch] == "all" 
 
-      @cashier_entries = Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
-      @group_remits = GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
+      @remittances = case true
+        when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+        when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
+      end
     else
-      @cashier_entries = Treasury::CashierEntry.commissionable
-      @group_remits = GroupRemit.includes(agreement: :plan)
-      # @group_remits = GroupRemit.
+      @remittances = case true
+        when current_user.is_treasurer? then Treasury::CashierEntry.commissionable
+        when current_user.is_und? then GroupRemit.includes(agreement: :plan)
+      end
     end
 
-    @pagy_ors, @filtered_ors = pagy(@group_remits, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
+    @pagy_ors, @filtered_ors = pagy(@remittances, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
   end
 
   def prod_summary
@@ -285,14 +288,19 @@ class DashboardsController < ApplicationController
   end
 
   def download_csv
-    @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
-    @branch = Branch.find(params[:branch])
+    # @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
+    @branch = Branch.find(params[:branch]) if params[:branch].present? and params[:branch] != "all"
 
-    if @cashier_entries.nil? || @cashier_entries.empty?
+    @remittances = case true
+    when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+    when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
+    end
+
+    if @remittances.nil? || @remittances.empty?
       redirect_back fallback_location: or_report_dashboards_path, alert: "No record(s) found."
     else
-      @title = "#{@branch.name} - #{params[:date_from]} to #{params[:date_to]} Production Report"
-      or_csv(@cashier_entries, @title)
+      @title = "#{@branch&.name} - #{params[:date_from]} to #{params[:date_to]} Production Report"
+      or_csv(@remittances, @title)
       # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
     end
   end

@@ -299,7 +299,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_principal_premiums
-    batches.approved.sum(:premium)
+    case type
+    when "LoanInsurance::GroupRemit"
+      batches.where(insurance_status: [:approved, :pending, :for_review]).sum(:premium)
+    else
+      batches.approved.sum(:premium)
+    end
   end
 
   def get_dependent_premiums
@@ -494,7 +499,11 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_refund_amount
-    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
+    if plan_acronym == "LPPI"
+      (get_denied_principal_premiums) - (denied_coop_sf)
+    else
+      (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
+    end
   end
 
   def get_or_date
@@ -553,6 +562,29 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def total_unused_prem(type)
+    if agreement.plan.acronym == "LPPI"
+      case type
+      when "all"
+        batches.sum(:unused)
+      when "psheet"
+        batches.where(insurance_status: [:approved, :pending]).sum(:unused)
+      when "approved"
+        batches.where(insurance_status: :approved).sum(:unused)
+      when "denied"
+        batches.where(insurance_status: :denied).sum(:unused)
+      when "pending"
+        batches.where(insurance_status: :pending).sum(:unused)
+      when "over"
+        batches.where(payment_category: :over_payment).sum(:unused)
+      when "under"
+        batches.where(payment_category: :under_payment).sum(:unused)
+      end
+    else
+      0
+    end
+  end
+
   def total_premium_paid(type)
     case type
     when "all"
@@ -574,7 +606,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium_due(type)
-    total_premium_paid(type) - total_coop_comm(type)
+    unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
+    total_premium_paid(type) - (total_coop_comm(type) + unused)
   end
 
   def total_coop_comm(type)

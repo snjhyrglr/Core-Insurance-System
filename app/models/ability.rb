@@ -8,6 +8,7 @@ class Ability
       can :read, Agreement
       can :manage, Cooperative
       can :manage, Member
+      can :or_report, :dashboard
     end
 
     if user.is_claims?
