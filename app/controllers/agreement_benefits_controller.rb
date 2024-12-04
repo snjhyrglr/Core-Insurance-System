@@ -31,12 +31,12 @@ class AgreementBenefitsController < ApplicationController
     @agreement_benefit = @agreement.agreement_benefits.build(agreement_benefit_params)
 
     if @agreement_benefit.save
-      redirect_to @agreement_benefit.agreement, notice: "Agreement benefit was successfully created."
+      redirect_to @agreement_benefit.agreement, notice: "Plan successfully created"
     else
       respond_to do |format|
         # render :new, status: :unprocessable_entity
         format.html { render :new, status: :unprocessable_entity }
-        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+        # format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end
@@ -44,7 +44,7 @@ class AgreementBenefitsController < ApplicationController
   # PATCH/PUT /agreement_benefits/1
   def update
     if @agreement_benefit.update(agreement_benefit_params)
-      redirect_to @agreement_benefit.agreement, notice: "Agreement benefit was successfully updated."
+      redirect_to @agreement_benefit.agreement, notice: "Plan successfully updated"
     else
       respond_to do |format|
         format.html { render :edit, status: :unprocessable_entity }
@@ -67,10 +67,12 @@ class AgreementBenefitsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def agreement_benefit_params
-    # params.require(:agreement_benefit).permit(:agreement_id, :plan_id, :proposal_id, :option_id, :name, :description, :min_age, :max_age, :insured_type)
-    params.require(:agreement_benefit).permit(:agreement_id, :plan_id, :proposal_id, :option_id, :name, :description, :min_age, :max_age, :exit_age, :with_dependent, :insured_type,
-      product_benefits_attributes: [:id, :coverage_amount, :premium, :agreement_benefit_id, :benefit_id, :duration, :residency_floor, :residency_ceiling])
-
+    params.require(:agreement_benefit)
+          .permit(:relationship_id, :principal_id, :agreement_id, :plan_id, :proposal_id, :option_id, :name, :description,
+                  :min_age, :max_age, :exit_age, :with_dependent, :insured_type,
+                  product_benefits_attributes: [:id, :coverage_amount, :premium, :agreement_benefit_id, :benefit_id,
+                    :duration, :residency_floor, :residency_ceiling
+                  ])
   end
 
   def default_value
