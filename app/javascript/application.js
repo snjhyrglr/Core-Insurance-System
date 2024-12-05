@@ -1,7 +1,7 @@
 import "jquery"
 import { Turbo } from "@hotwired/turbo-rails"
 import "@popperjs/core"
-import 'bootstrap';
+import 'bootstrap'
 import "controllers"
 import * as bootstrap from "bootstrap"
 import "@hotwired/turbo-rails"
