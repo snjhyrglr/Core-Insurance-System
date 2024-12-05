@@ -1,24 +1,18 @@
-import "jquery"
 import { Turbo } from "@hotwired/turbo-rails"
+import "controllers"
 import "@popperjs/core"
-import 'bootstrap'
-import "controllers"
-import * as bootstrap from "bootstrap"
-import "@hotwired/turbo-rails"
-import "controllers"
+import "bootstrap"
 import "@nathanvda/cocoon"
 import "chartkick"
 import "Chart.bundle"
 import "./channels"
 import 'datatables.net'
 
-
 Turbo.session.drive = true
-window.bootstrap = bootstrap
 
 document.addEventListener("turbo:load", function () {
 
-  // initialize bs tooltip
+  // Initialize Bootstrap tooltips
   var tooltipTriggerList = [].slice.call(
     document.querySelectorAll('[data-bs-toggle="tooltip"]')
   );
@@ -27,7 +21,7 @@ document.addEventListener("turbo:load", function () {
     return new bootstrap.Tooltip(tooltipTriggerEl);
   });
 
-  // initialize bs toast
+  // Initialize Bootstrap toasts
   var toastEle = document.getElementById('notificationToast')
 
   if (toastEle) {
