@@ -10,7 +10,7 @@
         <tr>
           <td colspan=2><%= content_tag :span, i, class: "lead" %></td>
         </tr>
-       <% bens = i == "Regular" ? plan_unit.unit_benefits : plan_unit.unit_benefits.where(benefit_id: [1]) %>
+       <% bens = i == "Regular" ? plan_unit.unit_benefits : plan_unit.unit_benefits.where(benefit_id: [1, 10]) %>
         <% bens.each do |ub| %>
           <tr>
             <td><%= ub.benefit.name %></td>
