@@ -277,56 +277,56 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
   end
 
   # POST /process_claims
-  def create
-    @process_claim = Claims::ProcessClaim.new(process_claim_params)
-    batch = Batch.find(process_claim_params[:batch_id])
-    coop_member = batch.coop_member
-    agreement = Agreement.find(process_claim_params[:agreement_id])
-    @group_remit = agreement.group_remits.joins(:batches)
-                           .where(batches: { coop_member_id: coop_member.id })
-                           .order('group_remits.created_at DESC')
-                           .limit(1)
-                           .first
+  # def create
+  #   @process_claim = Claims::ProcessClaim.new(process_claim_params)
+  #   batch = Batch.find(process_claim_params[:batch_id])
+  #   coop_member = batch.coop_member
+  #   agreement = Agreement.find(process_claim_params[:agreement_id])
+  #   @group_remit = agreement.group_remits.joins(:batches)
+  #                          .where(batches: { coop_member_id: coop_member.id })
+  #                          .order('group_remits.created_at DESC')
+  #                          .limit(1)
+  #                          .first
 
-    expiry_date = @group_remit.expiry_date
-    incident_date = process_claim_params[:date_incident].to_date
-    difference_in_months = (expiry_date.year * 12 + expiry_date.month) - (incident_date.year * 12 + incident_date.month) if incident_date != nil
+  #   expiry_date = @group_remit.expiry_date
+  #   incident_date = process_claim_params[:date_incident].to_date
+  #   difference_in_months = (expiry_date.year * 12 + expiry_date.month) - (incident_date.year * 12 + incident_date.month) if incident_date != nil
 
-    if process_claim_params[:relationship].nil?
+  #   if process_claim_params[:relationship].nil?
 
-      begin
-        @process_claim.relationship = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.relationship
-        @process_claim.claimant_name = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.full_name.titleize
-      rescue ActiveRecord::RecordNotFound
-        return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The claimant name is not found.'
-      end
+  #     begin
+  #       @process_claim.relationship = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.relationship
+  #       @process_claim.claimant_name = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.full_name.titleize
+  #     rescue ActiveRecord::RecordNotFound
+  #       return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The claimant name is not found.'
+  #     end
 
-    end
+  #   end
 
-    if difference_in_months != nil && difference_in_months > 60
-      return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The incident date has passed the 5-year claim period.'
-    end
+  #   if difference_in_months != nil && difference_in_months > 60
+  #     return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The incident date has passed the 5-year claim period.'
+  #   end
 
-    if params[:process_claim][:coop_member_type] == 'Batch'
-      @process_claim.insurable = Batch.find(params[:process_claim][:coop_member_id])
-    else
-      @process_claim.insurable = BatchDependent.find(params[:process_claim][:coop_member_id])
-    end
+  #   if params[:process_claim][:coop_member_type] == 'Batch'
+  #     @process_claim.insurable = Batch.find(params[:process_claim][:coop_member_id])
+  #   else
+  #     @process_claim.insurable = BatchDependent.find(params[:process_claim][:coop_member_id])
+  #   end
 
-    begin
+  #   begin
 
-      respond_to do |format|
-        if @process_claim.save!
-          pt = Claims::ProcessTrack.create(route_id: 2, user: current_user, trackable: @process_claim)
-          format.html { redirect_to member_agreements_coop_member_path(coop_member), notice: 'Claims submitted' }
-        end
-      end
+  #     respond_to do |format|
+  #       if @process_claim.save!
+  #         pt = Claims::ProcessTrack.create(route_id: 2, user: current_user, trackable: @process_claim)
+  #         format.html { redirect_to member_agreements_coop_member_path(coop_member), notice: 'Claims submitted' }
+  #       end
+  #     end
 
-    rescue ActiveRecord::RecordInvalid => e
-      redirect_to new_process_claim_path, alert: "The claim cannot be processed. Please check: #{e.record.errors.full_messages.join(', ')}"
-    end
+  #   rescue ActiveRecord::RecordInvalid => e
+  #     redirect_to new_process_claim_path, alert: "The claim cannot be processed. Please check: #{e.record.errors.full_messages.join(', ')}"
+  #   end
 
-  end
+  # end
 
   def claim_route
 

@@ -1,0 +1,9 @@
+<%= turbo_stream.update "remote_modal_body" do %>
+  <%= link_to show_all_group_remit_batch_dependents_path(@group_remit, @batch, process_coverage_id: params[:process_coverage_id]) do %>
+        <button type="button" class="btn-close" aria-label="Close"></button>
+      <% end %>
+  <div class="modal-body">
+    <%= render "form", claim_coverage: @claim_coverage %>
+  </div>
+  <%# <%= render "form", url: benefit_claims_path(v: @process_claim), meth: 'post' %>
+<% end %>
