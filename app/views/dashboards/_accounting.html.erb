@@ -1,5 +1,8 @@
-<div class="card-group mb-5">
-  <%= render partial: "dashboards/accounting_partials/request_monitoring", collection: @requests, as: :request %>
+<div class="">
+  <h3 class="mb-3">REQUEST MONITORING</h3>
+  <div class="card-group mb-5">
+    <%= render partial: "dashboards/accounting_partials/request_monitoring", collection: @requests, as: :request %>
+  </div>
 </div>
 <div class="<%= flex_justify_align('between','center') %> mb-2">
   <h3>DISBURSEMENT MONITORING</h3>
