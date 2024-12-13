@@ -78,12 +78,9 @@
       <thead class="table-light">
         <tr>
           <th class="text-center" scope="col">Members</th>
-          <th class="text-center" scope="col">Effectivyt-Expiry</th>
+          <th class="text-center" scope="col">Effectivity-Expiry</th>
           <th class="text-center" scope="col">Terms</th>
-          <% if @agreement.plan.acronym == "LPPI" and @group_remit.agreement.unusable == true %>
-          <th class="text-center" scope="col">Loan</th>
-          <% end %>
-          <th class="text-end" scope="col"><%= @agreement.plan.acronym == "SII" ? 'Savings Amount' : 'Loan Amount' %></th>
+          <th class="text-end" scope="col"><%= @agreement.plan.acronym == "SII" ? 'Savings' : 'Loan' %></th>
           <th class="text-end" scope="col">Gross Premium</th>
 
           <% if @agreement.plan.acronym == "LPPI" and @group_remit.agreement.unusable == true %>

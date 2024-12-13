@@ -1,6 +1,6 @@
 class LoanInsurance::GroupRemit < GroupRemit
   before_destroy :remove_unused_batches
-  
+
   validates :type, inclusion: { in: ["LoanInsurance::GroupRemit"], message: "is not valid" }
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
@@ -90,7 +90,7 @@ batch_status: "terminated")
   end
 
   def batches_with_incorrect_prem
-    batches.where("premium + grace_period_prem != system_premium OR unused != system_unused")
+    batches.where("system_premium > 0 AND (premium + grace_period_prem != system_premium OR unused != system_unused)")
   end
 
   def remove_unused_batches
@@ -218,7 +218,7 @@ batch_status: "terminated")
     end
   end
 
-  def denied_coop_sf    
+  def denied_coop_sf
     batches.denied.sum(:coop_sf_amount)
   end
 

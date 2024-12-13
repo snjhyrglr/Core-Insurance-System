@@ -333,7 +333,7 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
     @claim_track = @process_claim.process_tracks.build
     @claim_track.route_id = params[:p]
     @claim_track.user_id = current_user.id
-
+    
     # CHANGE STATUS SET ROUTE
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i

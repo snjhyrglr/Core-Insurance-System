@@ -33,6 +33,7 @@ class Agreement < ApplicationRecord
   accepts_nested_attributes_for :agreement_benefits, reject_if: :all_blank, allow_destroy: true
   accepts_nested_attributes_for :loan_rates, reject_if: :all_blank, allow_destroy: true
   accepts_nested_attributes_for :special_arrangements, reject_if: :all_blank, allow_destroy: true
+  accepts_nested_attributes_for :emp_agreements, reject_if: :all_blank, allow_destroy: true
 
   delegate :acronym, to: :plan, prefix: true
 

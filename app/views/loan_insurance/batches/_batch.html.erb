@@ -6,14 +6,11 @@
 			<%= render 'batches/batch_status', batch: batch, agreement: agreement %>
 		</div>
   </td>
-	<td class="align-middle">
+	<td class="align-middle text-center">
 		<%= content_tag :small, "#{to_shortdate(batch.effectivity_date)} - #{to_shortdate(batch.expiry_date)}" %>
 	</td>
 	<td class="align-middle text-center">
 		<%= content_tag :small, "#{batch.terms}" %>
-	</td>
-	<td class="align-middle text-center">
-		<%= content_tag :small, "#{batch.loan}" %>
 	</td>
 	<td class="align-middle text-end">
 		<%= content_tag :small, "#{to_curr(batch.loan_amount)}" %> <br>
@@ -43,12 +40,12 @@
 		</td>
 	<% end %>
   <td class="align-middle text-end">
-	<%= content_tag :small, to_curr(batch.premium_due) %> <br>
-	<% if batch.adjusted_premium_due > 0 %>
-		<%= content_tag :small, to_curr(batch.adjusted_premium_due), class: "text-danger" %>
-	<% end %>
+		<%= content_tag :small, to_curr(batch.premium_due) %> <br>
+		<% if batch.adjusted_premium_due > 0 %>
+			<%= content_tag :small, to_curr(batch.adjusted_premium_due), class: "text-danger" %>
+		<% end %>
   </td>
-  <td class="align-middle text-end">
+  <td class="align-middle text-end ps-4">
 		<%= render 'loan_insurance/batches/action_buttons', 
 			group_remit: group_remit,
 			batch: batch,
