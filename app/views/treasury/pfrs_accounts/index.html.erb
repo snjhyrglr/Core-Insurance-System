@@ -1,0 +1,44 @@
+<%= content_tag :h1, "List of Treasury Pfrs Accounts" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_treasury_pfrs_account_path, class: 'btn btn-primary' do %>
+    New Pfrs Account
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Name</th>
+            <th>Account Type</th>
+            <th>Code</th>
+            <th>Parent Code</th>
+            <th>Children</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @treasury_pfrs_accounts.each do |treasury_pfrs_account| %>
+        <tr>
+
+        <th scope="row"><%= treasury_pfrs_account.id %></th>
+        <td><%= treasury_pfrs_account.name %></td>
+        <td><%= treasury_pfrs_account.account_type %></td>
+        <td><%= treasury_pfrs_account.code %></td>
+        <td><%= treasury_pfrs_account.parent_code %></td>
+        <td><%= treasury_pfrs_account.children %></td>
+    
+          <td>
+            <%= link_to 'View', treasury_pfrs_account, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_treasury_pfrs_account_path(treasury_pfrs_account), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", treasury_pfrs_account, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

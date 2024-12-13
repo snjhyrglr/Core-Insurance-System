@@ -249,12 +249,12 @@ class DashboardsController < ApplicationController
     end
   end
 
-  def or_report    
+  def or_report
     if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
 
       @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
       @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
-      @branch = Branch.find(params[:branch]) if not params[:branch] == "all" 
+      @branch = Branch.find(params[:branch]) if not params[:branch] == "all"
 
       @remittances = case true
         when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
@@ -271,7 +271,7 @@ class DashboardsController < ApplicationController
   end
 
   def prod_summary
-    
+
     @cashier_entries = Treasury::CashierEntry.commisionable
 
     if params[:year].present?

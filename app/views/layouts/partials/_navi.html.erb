@@ -126,6 +126,10 @@
         <% end %>
         <%= render 'layouts/partials/nav_dropdown', title: "<i class=\"bi bi-person-circle\"></i> <small> Hi, #{current_user.userable.first_name}</small>".html_safe do %>
           <li class="nav-item"> <%= link_to current_user.email, current_user, data: { turbo_frame: "modal-xl" }, class: "nav-link" %> </li>
+          <% if current_user.is_accountant? %>
+            <li class="nav-item"> <%= link_to "Change to LIFE", current_user, data: { turbo_frame: "modal-xl" }, class: "nav-link" %> </li>
+            <li class="nav-item"> <%= link_to "Change to NON-LIFE", current_user, data: { turbo_frame: "modal-xl" }, class: "nav-link" %> </li>
+          <% end %>
           <li class="nav-item"> <%= link_to "Change Password", edit_user_registration_path, class: "nav-link" %></li>
           <% if current_user.userable_type == "Employee" and !current_user.is_mis? and !current_user.is_accountant? %>
             <%= content_tag :li, class:"nav-item"  do %>

@@ -1,7 +1,9 @@
-
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :treasury do
+    resources :pfrs_accounts
+  end
   get 'pdf_generator/generate_pdf'
   resources :relationships
   resources :agreement_requests
@@ -396,6 +398,7 @@ Rails.application.routes.draw do
     resources :voucher_requests, only: %i[index show]
 
     get 'dashboard', to: 'dashboard#index'
+    get 'home', to: 'dashboard#home'
     get 'for_approval', to: 'dashboard#for_approval'
   end
 
