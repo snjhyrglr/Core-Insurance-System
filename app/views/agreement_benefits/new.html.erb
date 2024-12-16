@@ -1,15 +1,11 @@
 
-
-<%#= render "remote_modal", title: "New Agreement benefit" do %>
-
-  <%#= render "form", agreement_benefit: @agreement_benefit %>
-
-<%# end %>
-
-
-<%= render "remote_modal", title: "New Agreement benefit" do %>
-
-  <%#= render "form", agreement_benefit: @agreement_benefit %>
+<%= turbo_frame_tag "modal-lg" do %>
+  <div class="modal-header">
+    <%= content_tag :h5, "New #{params[:pid].present? ? "Dependent" : "Principal" } Benefit", class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  
+  <div class="modal-body">
   <%= render "form", url: agreement_benefits_path(agreement: @agreement), meth: 'post' %>
+  </div>
 <% end %>
- 

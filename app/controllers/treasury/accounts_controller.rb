@@ -5,7 +5,6 @@ class Treasury::AccountsController < ApplicationController
 
   before_action :set_treasury_account, only: %i[ show edit update destroy ]
 
-
   # GET /treasury/accounts
   def index
     @q = Treasury::Account.ransack(params[:q])

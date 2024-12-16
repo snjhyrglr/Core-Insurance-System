@@ -1,9 +1,18 @@
-
-<%= render @treasury_pfrs_account %>
-
-<div>
-  <%= link_to "Edit", edit_treasury_pfrs_account_path(@treasury_pfrs_account), class: 'btn btn-primary' %> |
-  <%= link_to "Back", treasury_pfrs_accounts_path, class: 'btn btn-primary' %>
-
-  <%= button_to "Delete", @treasury_pfrs_account, method: :delete, class: 'btn btn-danger' %>
+<div class="container">
+  <div class="mb-2">
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, treasury_pfrs_accounts_path, class: small_btn("secondary") %>
+  </div>
+  <%= render "account", account: @account %>
+  <div class="mb-2 <%= flex_justify_align('between', 'end') %>">
+    <div class="<%= flex_justify_align('', 'center') %> gap-1" data-controller="report-checker">
+      <%= render "date_search", account: @account %>
+      <%= render "download_btns", ledgers: @searched_ledgers, account: @account %>
+    </div>
+    <%= render "initial_balance", balance: @initial_balance %>
+  </div>
+  <%= render "ledger_table", ledgers: @view_ledger, searched_ledgers: @searched_ledgers %>
+  <div class="<%= flex_justify_align('between') %> mb-3">
+    <%== pagy_bootstrap_nav(@pagy) %>
+    <%= render "end_balance", balance: @initial_balance %>
+  </div>
 </div>

@@ -1,7 +1,6 @@
 class Treasury::Account < ApplicationRecord
-  validates_presence_of :name, :account_type#, :code
+  validates_presence_of :name, :account_type, :code
   validates :code, uniqueness: true
-  validates :account_number, presence: true, length: { maximum: 18 }, format: { with: /\A\d+\z/ }, if: :bank?
 
   enum account_type: {
     assets: 1,

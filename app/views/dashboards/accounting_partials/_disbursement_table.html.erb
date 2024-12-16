@@ -1,0 +1,23 @@
+<div class="card w-100">
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th class="text-primary"><%= voucher[:type].to_s.titleize %></th>
+          <th class="text-center">Count</th>
+          <th class="text-end">Amount</th>
+        </tr>
+      </thead>
+      <tbody class="small">
+        <% stats = [
+          { label: 'Overall', scope: voucher[:collection] },
+          { label: 'For Approval', scope: voucher[:collection].for_approval },
+          { label: 'Posted', scope: voucher[:collection].posted },
+          { label: 'Cancelled', scope: voucher[:collection].cancelled },
+          { label: 'Pending', scope: voucher[:collection].pending }
+        ] %>
+        <%= render partial: 'dashboards/accounting_partials/voucher_stats_row', collection: stats, as: :stat, locals: { voucher_type: voucher[:type] } %>
+      </tbody>
+    </table>
+  </div>
+</div>

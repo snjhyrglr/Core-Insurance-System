@@ -1,0 +1,12 @@
+<% if ledgers.present? and params[:download].nil? %>
+  <%= link_to "<i class='bi bi-filetype-csv'></i>".html_safe, treasury_account_path(account, download_csv: 'true', date_from: params[:date_from], date_to: params[:date_to]), 
+    class: 'btn-sm btn btn-outline-primary', 
+    method: :get,
+    data: {turbo: false, action: "click->report-checker#clearDownload"}  
+  %>
+  <%= link_to "<i class='bi bi-filetype-pdf'></i>".html_safe, treasury_account_path(account, download_pdf: 'true', date_from: params[:date_from], date_to: params[:date_to] ), 
+    class: 'btn-sm btn btn-outline-primary', 
+    method: :get,
+    data: {turbo: false, action: "click->report-checker#clearDownload"}
+  %>
+<% end %>

@@ -8,19 +8,21 @@ class Accounting::DashboardController < ApplicationController
   end
 
   def home
-    
+
   end
 
   def for_approval
-    for_approvals
+    @for_approvals = initialize_for_approvals
+    @headers = ["Voucher No.", "Date", "Payee", "Amount", "Status"]
   end
 
   private
 
-  def for_approvals
-    check_for_approval = Accounting::Check.where(status: :for_approval)
-    da_for_approval = Accounting::DebitAdvice.where(status: :for_approval)
-    journal_for_approval = Accounting::Journal.where(status: :for_approval)
-    @for_approvals = (check_for_approval + da_for_approval + journal_for_approval).sort_by(&:created_at)
+  def initialize_for_approvals
+    check_for_approval = Accounting::Check.for_approval
+    da_for_approval = Accounting::DebitAdvice.for_approval
+    journal_for_approval = Accounting::Journal.for_approval
+
+    (check_for_approval + da_for_approval + journal_for_approval).sort_by(&:date_voucher)
   end
 end

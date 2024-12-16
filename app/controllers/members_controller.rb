@@ -51,24 +51,10 @@ class MembersController < InheritedResources::Base
     if Rails.env.development?
       @member.birth_place = FFaker::Address.city
       @member.address = FFaker::Address.street_address
-      # sss_no: FFaker::Identification.ssn,
-      # tin_no: FFaker::Identification.ssn,
-      # civil_status: 'Single',
-      # legal_spouse: FFaker::Name.name,
-      # height: '178',
-      # weight: '70',
-      # occupation: 'Programmer',
-      # employer: 'Company',
-      # work_address: FFaker::Address.street_address,
-      # work_phone_number: '09123456789',
       @member.last_name = FFaker::Name.last_name
       @member.first_name = FFaker::Name.first_name
       @member.middle_name = FFaker::Name.last_name
       @member.birth_date = FFaker::Time.date
-      # suffix: 'Jr',
-      # email: FFaker::Internet.email,
-      # mobile_number: '09123456789',
-      # birth_date: FFaker::Time.date
     end
   end
 
@@ -76,15 +62,18 @@ class MembersController < InheritedResources::Base
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
 
     begin
-      @member = Member.find_or_initialize_by(
-        first_name: member_params[:first_name].squish,
-        middle_name: member_params[:middle_name].squish,
-        last_name: member_params[:last_name].squish,
-        birth_date: member_params[:birth_date]
-      )
+      @member = Member.joins(:coop_members)
+                      .where(coop_members: { cooperative: @cooperative })
+                      .find_or_initialize_by(
+                        first_name: member_params[:first_name].squish,
+                        last_name: member_params[:last_name].squish,
+                        birth_date: member_params[:birth_date]
+                      )
     rescue ActiveRecord::StatementInvalid
       return render :new, status: :unprocessable_entity
     end
+
+    @member.middle_name = member_params[:middle_name].squish
 
     if @member.persisted?
       coop_member = @cooperative.coop_members.find_or_initialize_by(member_id: @member.id)

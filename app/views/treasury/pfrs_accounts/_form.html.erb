@@ -1,18 +1,12 @@
 
-<%= simple_form_for(@treasury_pfrs_account) do |f| %>
-  <%= f.error_notification %>
-  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
-
+<%= simple_form_for(account) do |f| %>
   <div class="form-inputs mb-3">
     <%= f.input :name %>
-    <%= f.input :account_type %>
-    <%= f.input :code %>
+    <%= f.input :account_type, as: :select, collection: Treasury::PfrsAccount.account_types.map { |k, v| [k.humanize.capitalize, k.to_s] } %>
     <%= f.input :parent_code %>
-    <%= f.input :children %>
   </div>
 
-  <div class="form-actions text-end">
-    <%= link_to "Back", treasury_pfrs_accounts_path, class: 'btn btn-secondary' %>
-    <%= f.button :submit, class: 'btn-success' %>
+  <div class="form-actions text-center">
+    <%= f.button :submit, "Add", class: 'btn-success' %>
   </div>
 <% end %>

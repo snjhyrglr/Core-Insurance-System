@@ -1,18 +1,33 @@
 class Treasury::PfrsAccountsController < ApplicationController
-  before_action :set_treasury_pfrs_account, only: %i[ show edit update destroy ]
+  include Treasuries::Ledgerable
+
+  before_action :set_account, only: %i[ show edit update destroy ]
 
   # GET /treasury/pfrs_accounts
   def index
-    @treasury_pfrs_accounts = Treasury::PfrsAccount.all
+    @q = Treasury::PfrsAccount.order(:code).ransack(params[:q])
+    @accounts = @q.result(distinct: true)
   end
 
   # GET /treasury/pfrs_accounts/1
   def show
+    # concerns/treasuries/ledgerable.rb
+    set_dates
+    set_ledger_and_pagy
+    compute_balance
+
+    if params[:download_csv] == 'true'
+      @account.general_ledgers.to_csv(current_user.userable.id, @account.id, params[:date_from], params[:date_to])
+      flash.now[:notice] = "CSV will be generated and will be ready for download once done"
+    elsif params[:download_pdf] == 'true'
+      @account.general_ledgers.to_pdf(current_user.userable.id, @account.id, params[:date_from], params[:date_to])
+      flash.now[:notice] = "PDF will be generated and will be ready for download once done"
+    end
   end
 
   # GET /treasury/pfrs_accounts/new
   def new
-    @treasury_pfrs_account = Treasury::PfrsAccount.new
+    @account = Treasury::PfrsAccount.new
   end
 
   # GET /treasury/pfrs_accounts/1/edit
@@ -21,10 +36,10 @@ class Treasury::PfrsAccountsController < ApplicationController
 
   # POST /treasury/pfrs_accounts
   def create
-    @treasury_pfrs_account = Treasury::PfrsAccount.new(treasury_pfrs_account_params)
+    @account = Treasury::PfrsAccount.new(account_params)
 
-    if @treasury_pfrs_account.save
-      redirect_to @treasury_pfrs_account, notice: "Pfrs account was successfully created."
+    if @account.save
+      redirect_to @account, notice: "Pfrs account was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -32,7 +47,7 @@ class Treasury::PfrsAccountsController < ApplicationController
 
   # PATCH/PUT /treasury/pfrs_accounts/1
   def update
-    if @treasury_pfrs_account.update(treasury_pfrs_account_params)
+    if @treasury_pfrs_account.update(account_params)
       redirect_to @treasury_pfrs_account, notice: "Pfrs account was successfully updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
@@ -47,12 +62,13 @@ class Treasury::PfrsAccountsController < ApplicationController
 
   private
     # Use callbacks to share common setup or constraints between actions.
-    def set_treasury_pfrs_account
-      @treasury_pfrs_account = Treasury::PfrsAccount.find(params[:id])
+    def set_account
+      @account = Treasury::PfrsAccount.find(params[:id])
     end
 
     # Only allow a list of trusted parameters through.
-    def treasury_pfrs_account_params
-      params.require(:treasury_pfrs_account).permit(:name, :account_type, :code, :parent_code, :children)
+    def account_params
+      params.require(:treasury_pfrs_account)
+            .permit(:name, :account_type, :code, :parent_code, :children)
     end
 end

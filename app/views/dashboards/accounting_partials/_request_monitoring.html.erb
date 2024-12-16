@@ -1,0 +1,11 @@
+<div class="card">
+  <div class="card-body">
+    <p class="text-primary card-title"><%= "#{request[:type].to_s.titleize.upcase} REQUESTS" %></p>
+    <h2 class="text-muted"><%= request[:collection].count %></h2>
+  </div>
+  <div class="card-footer">
+    <small class="text-muted"> 
+      <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, accounting_voucher_requests_path(pt: request[:type]), class: "text-muted" %>
+    </small>
+  </div>
+</div>

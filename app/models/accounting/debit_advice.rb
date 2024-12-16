@@ -1,4 +1,6 @@
 class Accounting::DebitAdvice < Accounting::Voucher
+  include Filterable
+
   validates_presence_of :treasury_account_id, :amount, :employee_id, :branch_id
 
   belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id

@@ -1,0 +1,17 @@
+<tr>
+  <td>
+    <%= link_to "#{voucher.voucher}", voucher, class: 'text-primary', title: 'View'%>
+  </td>
+  <td class="<%= centered_cell %>">
+    <%= month_day_year(voucher.date_voucher) %>
+  </td>
+  <td>
+    <%= voucher&.payable %>
+  </td>
+  <td class="text-end">
+    <%= to_curr(voucher.amount) %>
+  </td>
+  <td class="<%= centered_cell %>">
+    <span class="<%= voucher.decorate.status_badge %>"><%= voucher.status.titleize %></span>
+  </td>        
+</tr>

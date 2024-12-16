@@ -1,5 +1,5 @@
 class Treasury::CashierEntriesController < ApplicationController
-  before_action :set_entry, only: %i[ show edit update cancel download print]
+  before_action :set_entry, only: %i[ show edit update cancel download print commission_breakdown]
   before_action :set_entriables, only: %i[ new create edit update]
 
   def index
@@ -100,10 +100,13 @@ class Treasury::CashierEntriesController < ApplicationController
     end
   end
 
+  def commission_breakdown
+  end
+
   private
   def entry_params
     params.require(:treasury_cashier_entry).permit(
-      :deposit, :service_fee, :or_no, :or_date, :global_entriable,
+      :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
       :coop_branch_id, :employee_id

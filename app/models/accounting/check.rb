@@ -1,4 +1,6 @@
 class Accounting::Check < Accounting::Voucher
+  include Filterable
+
   validates_presence_of :treasury_account_id, :amount
   before_save :format_cv_no, if: :new_record?
 
