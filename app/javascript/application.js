@@ -1,7 +1,11 @@
+import "jquery"
 import { Turbo } from "@hotwired/turbo-rails"
-import "controllers"
 import "@popperjs/core"
-import "bootstrap"
+import 'bootstrap'
+import "controllers"
+import * as bootstrap from "bootstrap"
+import "@hotwired/turbo-rails"
+import "controllers"
 import "@nathanvda/cocoon"
 import "chartkick"
 import "Chart.bundle"
@@ -9,6 +13,7 @@ import "./channels"
 import 'datatables.net'
 
 Turbo.session.drive = true
+window.bootstrap = bootstrap
 
 document.addEventListener("turbo:load", function () {
 

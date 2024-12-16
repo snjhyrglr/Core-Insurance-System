@@ -1,15 +1,14 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
 
-  before_save :format_or_no, :check_coop_branch, :set_agreement
-  before_validation :unique_or_no, :cash_or_check_is_present?, :set_fields, :set_net_amount, :check_computation
+  before_save :format_or_no, :set_agreement
+  before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields, :cash_or_check_is_present?
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
-                            :service_fee, :vat, :vatable_amount, :vat_exempt,
-                            :zero_rated, greater_than_or_equal_to: 0
+                            :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
 
@@ -32,7 +31,7 @@ class Treasury::CashierEntry < ApplicationRecord
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
-  scope :commissionable, ->{ joins(:agent) }
+  scope :commissionable, ->{ joins(:agent).where.not(agent_com: 0) }
   scope :for_branch_filtered, ->(branch, date_from, date_to) {
     includes(:agent, :plan)
     .where(or_date: date_from..date_to, branch: branch)
@@ -40,6 +39,9 @@ class Treasury::CashierEntry < ApplicationRecord
   }
   scope :within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
+  }
+  scope :within_or_date, ->(date_from, date_to) {
+    where(or_date: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
   scope :for_mis_encoding, ->(employee_id = nil) {
     posted.includes(:agreement)
@@ -84,6 +86,14 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def to_s
     self.or_no
+  end
+
+  def plan_acronym
+    self.plan.try(:acronym) || '-'
+  end
+
+  def comm_type
+    agreement&.comm_type&.gsub(" Commission", '')&.upcase || '-'
   end
 
   def entry_type
@@ -159,6 +169,8 @@ class Treasury::CashierEntry < ApplicationRecord
                     else
                       (self.amount * self.agreement.agent_sf) / 100
                     end
+
+    self.commission_rate = self.agreement.agent_sf
   end
 
   def compute_lppi_commission
@@ -173,6 +185,8 @@ class Treasury::CashierEntry < ApplicationRecord
                     else
                       ((self.amount - self.unuse) * agent_com_percentage) / 100
                     end
+
+    self.commission_rate = agent_com_percentage
   end
 
   def amount_to_words
@@ -255,7 +269,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def check_coop_branch
-    if coop_branch.present? and coop_branch.cooperative != entriable
+    if coop_branch.present? and (coop_branch.cooperative != entriable || entriable.instance_of?(Payment))
       self.coop_branch = nil
     end
   end

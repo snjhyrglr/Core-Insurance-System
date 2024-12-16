@@ -1,0 +1,28 @@
+<table class="table">
+  <thead>
+    <tr>
+      <th scope="col">Min Age</th>
+      <th scope="col">Max Age</th>
+      <th scope="col">Exit Age</th>
+      <% if ab.principal_id.present? %>
+        <th scope="col">Relationship</th>
+      <% else %>
+        <th scope="col">With Dependent</th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><%= ab.min_age %></td>
+      <td><%= ab.max_age %></td>
+      <td><%= ab.exit_age %></td>
+      <% if ab.principal_id.present? %>
+        <td><%= ab.relationship %></td>
+      <% else %>
+        <td><%= ab.with_dependent ? "Yes" : "No" %></td>
+      <% end %>
+    </tr>
+  </tbody>
+</table>
+
+<%= render 'product_benefits/show_product_benefit', ab: ab %>

@@ -1,0 +1,15 @@
+<% if can? :manage, agreement %>
+  <%= link_to bootstrap_icon("pencil-square").html_safe, edit_agreement_benefit_path(ab, pid: pid), 
+    class: small_btn("secondary"), 
+    title: "Edit",
+    data: { turbo_frame: "modal-lg" } 
+  %>
+    
+  <% unless ab.batches.present? || ab.batch_dependents.present? %>
+    <%= link_to "<i class='bi bi-trash'></i>".html_safe, agreement_benefit_path(ab), 
+      class: small_btn("danger"), 
+      title: "Delete",
+      data: { turbo_confirm: "Delete #{ab.name.titleize}", turbo_method: :delete} 
+    %>
+  <% end %>
+<% end %>

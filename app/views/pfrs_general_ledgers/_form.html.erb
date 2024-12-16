@@ -1,0 +1,19 @@
+
+<%= simple_form_for(@pfrs_general_ledger) do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+
+  <div class="form-inputs mb-3">
+    <%= f.association :ledgerable %>
+    <%= f.association :account %>
+    <%= f.input :particulars %>
+    <%= f.input :ledger_type %>
+    <%= f.input :amount %>
+    <%= f.input :transaction_date %>
+  </div>
+
+  <div class="form-actions text-end">
+    <%= link_to "Back", pfrs_general_ledgers_path, class: 'btn btn-secondary' %>
+    <%= f.button :submit, class: 'btn-success' %>
+  </div>
+<% end %>

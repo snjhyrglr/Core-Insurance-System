@@ -29,49 +29,24 @@ class MemberImportService
     denied_enrollees_counter = 0
     total_members = members_spreadsheet.drop(1).count
     progress_counter = 0
-    # Iterate over each row in the CSV file
+
     members_spreadsheet.drop(1).each do |row|
       # Extract member data from CSV row
       member_hash = {
-        # last_name: row["Last Name"] == nil ? nil : row["Last Name"].strip,
-        # first_name: row["First Name"] == nil ? nil : row["First Name"].strip,
-        # middle_name: row["Middle Name"] == nil ? nil : row["Middle Name"].strip,
-        # birth_date: row["Birthdate"],
-        # gender: row["Gender"] == nil ? nil : row["Gender"].strip
         last_name: row["LAST_NAME"] == nil ? nil : row["LAST_NAME"].to_s.strip,
         first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].to_s.strip,
         middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].to_s.strip,
         birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
         gender: row["GENDER"] == nil ? nil : row["GENDER"].to_s.strip,
         civil_status: row["CIVIL_STATUS"]
-        # suffix: row["Suffix"] == nil ? nil : row["Suffix"].strip,
-        # birth_place: row["Birth Place"],
-        # address: row["Address"],
-        # geo_region: row["Region"] == nil ? nil : GeoRegion.find_by(name: row["Region"].strip),
-        # geo_province: row["Province"] == nil ? nil : GeoProvince.find_by(name: row["Province"].strip),
-        # geo_municipality: row["Municipality"] == nil ? nil : GeoMunicipality.find_by(name: row["Municipality"].strip),
-        # geo_barangay: row["Barangay"] == nil ? nil : GeoBarangay.find_by(name: row["Barangay"].strip),
-        # sss_no: row["SSS #"],
-        # tin_no: row["TIN #"],
-        # mobile_number: row["Mobile #"],
-        # email: row["Email"],
-        # height: row["Height (cm)"],
-        # weight: row["Weight (kg)"],
-        # occupation: row["Occupation"],
-        # employer: row["Employer"],
-        # work_address: row["Work Address"],
-        # legal_spouse: row["Spouse"],
-        # work_phone_number: row["Work Phone #"]
       }
 
       # Extract cooperative member data from CSV row
       begin
         coop_member_hash = {
           cooperative_id: @cooperative.id,
-          coop_branch_id: @cooperative.coop_branches.find_by(name: row["BRANCH"].to_s.strip).id,
+          coop_branch_id: @cooperative.coop_branches.find_by(name: row["BRANCH"].to_s.strip)&.id,
           membership_date: row["MEMBERSHIP_DATE"] == nil ? Date.today : row["MEMBERSHIP_DATE"]
-          # coop_branch_id: @cooperative.coop_branches.find_by(name: row["Branch"].strip).id,
-          # membership_date: row["Membership Date"] == nil ? Date.today : row["Membership Date"]
         }
       rescue NoMethodError => e
         # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Coop branch not found: #{row["Branch"]}")

@@ -1,54 +1,61 @@
-<div class="d-flex gap-3">
-  <div id="<%= dom_id agent %>" class='card' style='width: 50%'>
+<div class="d-flex gap-3 mb-3">
+  <div id="<%= dom_id agent %>" class='card' style='width: 500px'>
     <div class="card-header">
-      <h5 class="text-primary mb-0"><%= agent.get_fullname %></h5>
+      <h5 class="text-primary mb-0">Sam Sepiol</h5>
     </div>
     <div class="card-body">
-      <div class="row">
-        <p class='col-6'>
-          <strong>Birthdate:</strong>
-          <%= agent.birthdate %>
-        </p>
-
-        <p class='col-6'>
-          <strong>Mobile number:</strong>
-          <%= agent.mobile_number %>
-        </p>
+      <div class='d-flex'>
+        <p style='width: 100px'><strong>Birthdate:</strong></p>
+        <p>September 3, 1996</p>
       </div>
-      
-
-      <p>
-        <strong>Agent group:</strong>
-        <%= agent.agent_group_id %>
-      </p>
+      <div class='d-flex'>
+        <p style='width: 100px'><strong>Mobile No.:</strong></p>
+        <p>+639468224068</p>
+      </div>
+      <div class='d-flex'>
+        <p style='width: 100px'><strong>Territory:</strong></p>
+        <p>Luzon</p>
+      </div>
     </div>
   </div>
-  <div class='card' style='width: 45%'>
+  <div class='card' style='width: 300px'>
     <div class="card-header">
       <h5 class="text-primary mb-0">Commission</h5>
     </div>
     <div class="card-body">
-      <p class='col-6'>
-        <strong>Total Commission:</strong>
-       
-      </p>
+      <div class='<%= flex_justify_align('between') %>'>
+        <p><strong>Approved:</strong></p>
+        <p class="text-end"><%= to_curr @current_month_approved %></p>
+      </div>
+      <div class='<%= flex_justify_align('between') %>'>
+        <p><strong>Pending:</strong></p>
+        <p class="text-end"><%= to_curr @current_month_pending %></p>
+      </div>
     </div>
   </div>
 </div>
 
 <div class="">
   <h5 class="text-primary">Commission Log</h5>
-  <table class="<%= table_sm_hoverable %>">
+  <div class="mb-2 d-flex justify-content-between">
+    <%== pagy_bootstrap_nav(@calendar[:month]) %>     
+    <div class="d-flex align-items-end gap-1">
+      <%== pagy_info(@pagy) %> for <%== @calendar[:month].label(format: '%B %Y') %>
+    </div>
+  </div>  
+  <table class="<%= table_sm_hoverable %> mb-2">
     <thead class="table-dark">
       <tr>
-        <th>Invoice No.</th>
-        <th>Invoice Date</th>
+        <th>Invoice</th>
+        <th style='min-width: 100px'>Date</th>
+        <th class="text-start">Cooperative</th>
         <th class="text-start">Plan</th>
-        <th class="text-end">Gross Premium</th>
-        <th class="text-end">Coop Service Fee</th>
-        <th class="text-end">Unused</th>
-        <th class="text-end">Net Premium</th>
+        <th class="text-center">Gross</th>
+        <th class="text-center">Coop SF</th>
+        <th class="text-center">Unused</th>
+        <th class="text-center">Commissionable Premium</th>
         <th class="text-center">Commission Type</th>
+        <th class="text-center">Rate</th>
         <th class="text-end">Commission</th>
         <th>Status</th>
       </tr>
@@ -56,22 +63,29 @@
     <tbody>
       <% @invoices.each do |i| %>
         <tr>
-          <td><%= i.or_no %></td>
-          <td><%= i.or_date %></td>
-          <th class="text-start"><%= i.plan.acronym %></th>
-          <td class="text-end"><%= to_curr(i.amount) %></td>
-          <td class="text-end"><%= to_curr(i.service_fee) %></td>
-          <td class="text-end"><%= to_curr(i.unuse) %></td>
-          <td class="text-end"><%= to_curr(i.deposit) %></td>
-          <td class="text-center"><%= i.agreement.comm_type.gsub("Commission", '').upcase %></td>
-          <td class="text-end"><%= to_curr(i.agent_com) %></td>
-          <td><%= i.status.humanize %></td>
+          <td class="align-bottom"><%= i.or_no %></td>
+          <td class="align-bottom"><%= i.or_date %></td>
+          <th class="text-start align-bottom"><%= i.coop %></th>
+          <th class="text-start align-bottom"><%= i.plan_acronym %></th>
+          <td class="text-end align-bottom"><%= to_curr(i.amount) %></td>
+          <td class="text-end align-bottom"><%= to_curr(i.service_fee) %></td>
+          <td class="text-end align-bottom"><%= to_curr(i.unuse) %></td>
+          <td class="text-end align-bottom">
+            <% if i.is_for_lppi? and i.comm_type == 'GROSS' %>
+              <%= to_curr(i.amount - i.unuse) %>
+            <% else %>
+              <%= to_curr(i.deposit)  %>
+            <% end %>
+          </td>
+          <td class="text-center align-bottom"><strong><%= i.comm_type %></strong></td>
+          <td class="text-center align-bottom"><%= show_commission_rate(i) %></td>
+          <td class="text-end align-bottom"><%= show_commission_breakdown(i) %></td>
+          <td class="align-bottom"><span class="<%= i.decorate.status_badge %>"><%= i.status.humanize %></span></td>
         </tr>
       <% end %>
     </tbody>
   </table>
 </div>
-
-<div class="mb-3">  
-  <%==  pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+<div class="mb-3 text-end">
+  <%== pagy_bootstrap_nav(@pagy) %>
 </div>

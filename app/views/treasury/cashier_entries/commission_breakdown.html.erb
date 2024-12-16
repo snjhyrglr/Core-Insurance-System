@@ -1,0 +1,62 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal-header">
+    <%= content_tag :h5, 'Commission breakdown', class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  
+  <div class="modal-body small">
+    <% if @entry.is_for_lppi? %>
+      <div class="<%= flex_justify_align('center') %> gap-1">
+        <p class="text-end w-50"><%= to_curr @entry.amount %></p>
+        <p class="w-50">Gross Premium</p>
+      </div>
+
+      <% if @entry.comm_type == "NET" %>
+        <div class="<%= flex_justify_align('center') %> gap-1">
+          <p class="text-end w-50">(<%= to_curr @entry.service_fee %>)</p>
+          <p class="w-50">Coop Service Fee</p>
+        </div>
+      <% end %>
+
+      <% if @entry.plan_acronym == "LPPI" %>
+        <div class="<%= flex_justify_align('center') %> gap-1">
+          <p class="text-end w-50 mb-0">(<%= to_curr @entry.unuse %>)</p>
+          <p class="w-50 mb-0">Unused Premium</p>
+        </div>
+      <% end %>
+
+      <hr>
+      <div class="<%= flex_justify_align('center') %> gap-1">
+        <% if @entry.comm_type == "NET" %>
+          <p class="text-end w-50 mb-0"><%= to_curr @entry.net_amount %></p>
+          <p class="w-50 mb-0 fw-bold">Net Premium</p>
+        <% else %>
+          <p class="text-end w-50 mb-0"><%= to_curr(@entry.amount - @entry.unuse) %></p>
+          <p class="w-50 mb-0 fw-bold">Commissionable Premium</p>
+        <% end %>
+      </div>
+      <hr>
+    <% end %>
+    <div class="<%= flex_justify_align('center') %> gap-1">
+      <p class="text-end">
+        <% if @entry.comm_type == "NET" %>
+          <%= to_curr @entry.net_amount %>
+          <span class="fw-bold">Net Premium</span>
+        <% else %>
+          <% if @entry.is_for_lppi? %>
+            <%= to_curr(@entry.amount - @entry.unuse) %>
+          <% else %>
+            <%= to_curr @entry.amount %>
+            <span class="fw-bold">Gross Premium</span>
+          <% end %>
+        <% end %>
+        <span>X</span>
+        <%= @entry.commission_rate / 100 %>
+        <span class="fw-bold">Rate</span>
+        <span>=</span>
+        <span class="text-success fw-bold"><%= to_curr @entry.agent_com %></span>
+        <span class="fw-bold">Commission</span>
+      </p>
+    </div>
+  </div>
+<% end %>
