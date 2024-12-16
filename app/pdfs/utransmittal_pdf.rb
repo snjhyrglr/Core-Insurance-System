@@ -33,18 +33,19 @@ class UtransmittalPdf < BasePdf
   end
 
   def result_section
-    report_header = ['O.R. No.', 'Cooperative', 'Plan', 'Count']
+    report_header = ['O.R. No.', 'O.R. Date', 'Cooperative', 'Plan', 'Count']
     report_data = [report_header]
     data_count = @process_coverages.count
 
     @process_coverages.each do |record|
       or_no = record.get_or_number.nil? ? "-" : record.get_or_number
+      or_date = record.get_or_date.nil? ? "-" : record.get_or_date
       coop = record.group_remit&.agreement&.cooperative.name
       plan = record.group_remit&.agreement&.plan&.acronym
       count = record.group_remit&.batches.count
 
       report_data += [[
-        or_no, coop, plan, count
+        or_no, or_date, coop, plan, count
     ]]
     end
 

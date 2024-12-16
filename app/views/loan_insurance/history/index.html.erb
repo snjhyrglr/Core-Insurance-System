@@ -30,8 +30,8 @@
         <td class="centered"><%= loan.terms %></td>
         <td class="centered"><%= short_month_day_year(loan.date_release) %></td>
         <td class="centered"><%= short_month_day_year(loan.date_mature) %></td>
-        <td class="centered"><span class="badge bg-<%= loan.insurance_badge %>"><%= loan.insurance_status.titleize %></span></td>
-        <td class="centered"><span class="badge bg-<%= loan.status_badge %>"><%= loan.status.titleize %></span></td>
+        <td class="centered"><span class="badge bg-<%= loan.insurance_badge %>"><%= loan.insurance_status&.titleize %></span></td>
+        <td class="centered"><span class="badge bg-<%= loan.status_badge %>"><%= loan.status&.titleize %></span></td>
       </tr>
     <% end %>
   </tbody>

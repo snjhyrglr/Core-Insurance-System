@@ -150,6 +150,7 @@ Rails.application.routes.draw do
     get :prod_report, on: :collection
     get :or_report, on: :collection
     get :prod_summary, on: :collection
+    get :migration, on: :collection
   end
 
   resources :analytics do

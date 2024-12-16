@@ -67,8 +67,12 @@ class AgreementsController < ApplicationController
   end
 
   def create_ab
-    # @agreement.add_units(params[:])
+    @plan_unit = PlanUnit.find(params[:agreement][:unit])
+    @agreement.add_units(@plan_unit)
 
+    if @agreement.save
+      redirect_to @agreement, notice: "Unit successfully added"
+    end
   end
 
   # GET /agreements/new

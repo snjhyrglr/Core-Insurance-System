@@ -1,0 +1,24 @@
+<h2>Migration Report (2024 Remittances)</h2>
+
+<table class="table">
+  <thead>
+    <th></th>
+    <th>Count</th>
+    <th>Action</th>
+  </thead>
+  <tbody class="lead">
+    <tr>
+      <td>Coverages</td>
+      <td>
+        <b><%= to_number(@lppi_coverages.count) %></b> of 560,018.0 <br>
+        <%= "#{to_number((@lppi_coverages.count / 560018.0) * 100)}%" %>
+      </td>
+      <td><%= link_to "View", "#" %></td>
+    </tr>
+    <tr>
+      <td>O.Rs</td>
+      <td><%= to_number(@group_remits.count) %></td>
+      <td><%= link_to "View", "#" %></td>
+    </tr>
+  </tbody>
+</table>
