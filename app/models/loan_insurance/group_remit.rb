@@ -125,7 +125,7 @@ batch_status: "terminated")
     end
   end
 
-  def denied_coop_sf    
+  def denied_coop_sf
     batches.denied.sum(:coop_sf_amount)
   end
 

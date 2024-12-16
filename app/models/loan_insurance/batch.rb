@@ -447,7 +447,7 @@ class LoanInsurance::Batch < Batch
 
   def get_or_date
     approved_payments = self.group_remit.payments.approved
-    approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
+    group_remit.or_date.present? ? group_remit.or_date : approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
   end
 
   def remove_unused_loan
