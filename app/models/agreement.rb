@@ -77,7 +77,7 @@ class Agreement < ApplicationRecord
     if plan_unit.plan.acronym == "SIP"
       abs = SipAb.all
       abs.each do |ab|
-        agreement_benefit = agreement.agreement_benefits.build(
+        agreement_benefit = agreement_benefits.build(
           name: ab.name,
           min_age: ab.min_age,
           max_age: ab.max_age,
@@ -89,7 +89,7 @@ class Agreement < ApplicationRecord
         plan_unit.unit_benefits.each do |pb|
           prod_benefit = agreement_benefit.product_benefits.build(
             coverage_amount: pb.coverage_amount,
-            premium: pb.benefit_id == 1 ? self.plan_unit.total_prem : 0,
+            premium: pb.benefit_id == 1 ? plan_unit.total_prem : 0,
             benefit: pb.benefit
           )
         end
