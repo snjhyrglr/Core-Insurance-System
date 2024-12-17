@@ -6,7 +6,7 @@ class Reports::ReinsuranceCsvJob
   def perform(employee_id, date_from, date_to, ri_id)
     employee = Employee.find(employee_id)
     @ri = Reinsurance.find(ri_id)
-    save_path = Rails.root.join("public/uploads/employee/report/#{date_from} to #{date_to}_RI.csv")
+    save_path = Rails.root.join("public/uploads/employee/report/#{date_from} to #{date_to}_RI_a.csv")
 
 
     delete_file_and_create_path(employee, save_path)

@@ -5,7 +5,7 @@ class BatchRemark < ApplicationRecord
 
   # belongs_to :batch
   belongs_to :remarkable, polymorphic: true
-  belongs_to :user, polymorphic: true
+  belongs_to :user, polymorphic: true, optional: true
 
   enum status: {
     pending: 0,
