@@ -12,7 +12,7 @@ class BatchHealthDecsController < InheritedResources::Base
   def new
     @batch_health_dec = @batch.health_declaration.build
     @member = @batch.member_details
-    @questionaire = HealthDec.where(active: true)
+    @questionaire = HealthDec.where(active: true).order(question_sort: :asc)
   end
 
   def create
