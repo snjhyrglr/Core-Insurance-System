@@ -3,7 +3,7 @@ class Mis::DashboardController < ApplicationController
   #   @encoded = GroupRemit.mis_entries
   #   @not_encoded = Treasury::CashierEntry.for_mis_encoding
   #   @transmitted = TransmittalOr.with_mis_transmittals
-  #   @untransmitted_invoices = GroupRemit.mis_entries.untrasmitted
+  #   @untransmitted_invoices = GroupRemit.mis_entries.untransmitted
   #   @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
   #   @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
   # end
@@ -40,7 +40,7 @@ class Mis::DashboardController < ApplicationController
         GroupRemit.mis_entries
       when 'nt'
         GroupRemit.mis_entries(params[:e])
-                  .untrasmitted
+                  .untransmitted
                   .encoded_within_date_range(params[:date_from], params[:date_to])
       when 'ne'
         initial_ors = Treasury::CashierEntry.for_mis_encoding(params[:e])

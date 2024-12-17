@@ -1,7 +1,10 @@
-
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :pfrs_general_ledgers
+  namespace :treasury do
+    resources :pfrs_accounts
+  end
   get 'pdf_generator/generate_pdf'
   resources :relationships
   resources :agreement_requests
@@ -397,6 +400,7 @@ Rails.application.routes.draw do
     resources :voucher_requests, only: %i[index show]
 
     get 'dashboard', to: 'dashboard#index'
+    get 'home', to: 'dashboard#home'
     get 'for_approval', to: 'dashboard#for_approval'
   end
 
@@ -420,6 +424,7 @@ Rails.application.routes.draw do
       get :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
+      get :commission_breakdown, on: :member
       # get :autofill, on: :member
     end
 

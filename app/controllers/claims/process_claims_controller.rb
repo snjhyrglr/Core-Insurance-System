@@ -1,9 +1,12 @@
 
 class Claims::ProcessClaimsController < ApplicationController
-  include ProcessClaimHelper
   require 'csv'
-  before_action :set_process_claim,
-only: %i[ show edit update destroy show_coop show_ca claim_route claims_file claim_process update_status edit_ca update_ca print_sheet edit_coop update_coop approve_claim_debit]
+  include ProcessClaimHelper
+
+  load_and_authorize_resource
+  before_action :set_process_claim, only: %i[ show edit update destroy show_coop show_ca claim_route claims_file
+                                              claim_process update_status edit_ca update_ca print_sheet edit_coop
+                                              update_coop approve_claim_debit ]
 
   def cps_download
     respond_to do |format|

@@ -1,5 +1,5 @@
 class Payments::EntriesController < ApplicationController
-  before_action :set_payment_and_entries, only: %i[new create show edit update cancel post]
+  before_action :set_payment_and_entries, only: %i[new create show edit update cancel]
 
   def index
   end
@@ -19,6 +19,7 @@ class Payments::EntriesController < ApplicationController
   def create
     @entry = @entries.new(entry_params.merge(employee: current_user.userable, insurance: true))
     @entry.branch = current_user.userable.branch
+    @entry.coop_branch = @payment.payable.coop_branch
     @payment_type = @payment.plan.acronym.downcase.include?("gyrt") ? "GYRT" : @payment.plan.acronym
     @entry.set_net_amount
 
@@ -27,7 +28,6 @@ class Payments::EntriesController < ApplicationController
     else
       render :new, status: :unprocessable_entity
     end
-
   end
 
   def edit
@@ -59,7 +59,11 @@ class Payments::EntriesController < ApplicationController
   private
 
   def entry_params
-    params.require(:treasury_cashier_entry).permit(:cash, :check, :view_agent, :view_plan, :plan_id, :vatable, :vatable_amount, :vat_exempt, :zero_rated, :vat, :particulars, :deposit, :service_fee, :branch_id,:unuse, :dummy_payee, :dummy_entry_type, :or_no, :or_date, :treasury_account_id, :amount, general_ledgers_attributes: [:account_id, :amount, :ledger_type, :id, :_destroy])
+    params.require(:treasury_cashier_entry)
+          .permit(:cash, :check, :view_agent, :view_plan, :plan_id, :vatable, :vatable_amount, :vat_exempt, :zero_rated,
+                  :vat, :particulars, :deposit, :service_fee, :branch_id,:unuse, :dummy_payee, :dummy_entry_type, :or_no,
+                  :or_date, :treasury_account_id, :amount,
+                  general_ledgers_attributes: [:account_id, :amount, :ledger_type, :id, :_destroy])
   end
 
   def set_payment_and_entries

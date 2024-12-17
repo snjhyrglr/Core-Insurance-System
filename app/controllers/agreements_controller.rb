@@ -34,7 +34,7 @@ class AgreementsController < ApplicationController
 
   # GET /agreements/1
   def show
-    @agreement_benefits = AgreementBenefit.where(agreement: @agreement)
+    @agreement_benefits = @agreement.agreement_benefits.where(principal_id: nil)
   end
 
   def show_details

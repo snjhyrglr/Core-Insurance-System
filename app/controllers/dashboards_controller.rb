@@ -120,7 +120,7 @@ class DashboardsController < ApplicationController
     @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = current_user.transmittals
-    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untrasmitted
+    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untransmitted
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
 
@@ -170,15 +170,10 @@ class DashboardsController < ApplicationController
   end
 
   def accounting
-    date_range = params[:date_from]&.to_date&.beginning_of_day..params[:date_to]&.to_date&.end_of_day
-    @check_vouchers = Accounting::Check.where(employee: current_user.userable, date_voucher: date_range)
-    @debit_advices = Accounting::DebitAdvice.where(employee: current_user.userable, date_voucher: date_range)
-    @journal_vouchers = Accounting::Journal.where(employee: current_user.userable, date_voucher: date_range)
+    service = AccountingDashboardService.new(params, current_user)
 
-    request = Accounting::VoucherRequest.pending
-    @check_req = request.check_voucher
-    @da_req = request.debit_advice
-    @journal_req = request.journal_voucher
+    @requests = service.requests
+    @vouchers = service.vouchers
 
     render :index
   end
@@ -251,12 +246,12 @@ class DashboardsController < ApplicationController
     end
   end
 
-  def or_report    
+  def or_report
     if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
 
       @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
       @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
-      @branch = Branch.find(params[:branch]) if not params[:branch] == "all" 
+      @branch = Branch.find(params[:branch]) if not params[:branch] == "all"
 
       @remittances = case true
         when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
@@ -273,7 +268,7 @@ class DashboardsController < ApplicationController
   end
 
   def prod_summary
-    
+
     @cashier_entries = Treasury::CashierEntry.commisionable
 
     if params[:year].present?
