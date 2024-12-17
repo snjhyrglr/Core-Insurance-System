@@ -71,7 +71,9 @@ class AgreementsController < ApplicationController
     @agreement.add_units(@plan_unit)
 
     if @agreement.save
-      redirect_to @agreement, notice: "Unit successfully added"
+      respond_to do |format|
+        format.html { redirect_to @agreement, notice: "Unit successfully added" }
+      end
     end
   end
 
