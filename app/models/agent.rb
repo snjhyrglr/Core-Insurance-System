@@ -1,5 +1,5 @@
 class Agent < ApplicationRecord
-  # validates_presence_of :first_name, :middle_name, :last_name
+  validates_presence_of :first_name, :last_name, :birthdate
   before_validation :uppercase_fields
 
   belongs_to :agent_group, optional: true

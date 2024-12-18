@@ -4,8 +4,10 @@
     <p class="lead">We hope you’re having a great day. Here's what’s happening in your account today:</p>
   </div>
 
-  <% if current_user.userable_type == "CoopUser" %>
+  <% if current_user.is_coop_user? %>
     <%= render 'cooperative' %>
+  <% elsif current_user.is_agent? %>
+      <%= render 'agent' %>
   <% elsif current_user.admin? %>
     <%= render 'admin' %>
   <% elsif current_user.userable_type == "Employee" %>

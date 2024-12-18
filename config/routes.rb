@@ -136,20 +136,23 @@ Rails.application.routes.draw do
     get :show_fields, on: :member
   end
 
-  resources :dashboards do
-    get :actuarial, on: :collection
-    get :claims, on: :collection
-    get :mis, on: :collection
-    get :coop, on: :collection
-    get :treasury, on: :collection
-    get :accounting, on: :collection
-    get :coso, on: :collection
-    get :admin, on: :collection
-    get :admin_marketing, on: :collection
-    get :branch_head, on: :collection
-    get :prod_report, on: :collection
-    get :or_report, on: :collection
-    get :prod_summary, on: :collection
+  resources :dashboards, only: [] do
+    collection do
+      get :accounting
+      get :actuarial
+      get :admin
+      get :admin_marketing
+      get :agent
+      get :branch_head
+      get :claims
+      get :coop
+      get :coso
+      get :mis
+      get :or_report
+      get :prod_report
+      get :prod_summary
+      get :treasury
+    end
   end
 
   resources :analytics do

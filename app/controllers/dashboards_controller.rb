@@ -29,6 +29,10 @@ class DashboardsController < ApplicationController
     render :index
   end
 
+  def agent
+    render :index
+  end
+
   def actuarial
       @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
       render :index
