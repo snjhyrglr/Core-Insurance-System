@@ -48,6 +48,10 @@ class LoanInsurance::Batch < Batch
   def self.get_pending_lppi(group_remits)
     where(group_remit: group_remits).where(insurance_status: :pending)
   end
+  
+  def self.get_long_term_loan(group_remits)
+    where(group_remit: group_remits).where.not(date_mature: nil, date_release: nil).select { |batch| batch.call_for_private_meth("terms",nil,nil,nil,batch.date_mature, batch.date_release) >= 60 }
+  end
 
   def self.corrected_batches
     includes(:batch_remarks).where(batch_remarks: { status: :corrected }).pluck(:remarkable_id)
@@ -431,12 +435,14 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def call_for_private_meth(type, agreement, percentage, premium)
+  def call_for_private_meth(type, agreement, percentage, premium, date1=nil, date2=nil)
     case type
     when "rate"
       find_loan_rate(agreement)
     when "sf"
       calculate_service_fee(percentage, premium)
+    when "terms"
+      compute_terms(date1, date2)
     end
   end
 

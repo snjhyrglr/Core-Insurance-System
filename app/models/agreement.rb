@@ -72,12 +72,12 @@ class Agreement < ApplicationRecord
   end
 
   def add_units(plan_unit)
-    plan_unit = PlanUnit.find_by(id: plan_unit)
+    # plan_unit = PlanUnit.find_by(id: plan_unit)
 
     if plan_unit.plan.acronym == "SIP"
       abs = SipAb.all
       abs.each do |ab|
-        agreement_benefit = agreement.agreement_benefits.build(
+        agreement_benefit = agreement_benefits.build(
           name: ab.name,
           min_age: ab.min_age,
           max_age: ab.max_age,
@@ -86,24 +86,42 @@ class Agreement < ApplicationRecord
           with_dependent: ab.principal? ? true : false
         )
         # ab.sip_pbs.where(plan_unit_id: self.plan_unit_id).each do |pb|
-        self.plan_unit.unit_benefits.each do |pb|
+        plan_unit.unit_benefits.each do |pb|
           prod_benefit = agreement_benefit.product_benefits.build(
             coverage_amount: pb.coverage_amount,
-            premium: pb.benefit_id == 1 ? self.plan_unit.total_prem : 0,
+            premium: pb.benefit_id == 1 ? plan_unit.total_prem : 0,
             benefit: pb.benefit
           )
-
         end
       end
     elsif plan_unit.plan.acronym == "GBLISS"
-      agreement_benefits = self.agreement_benefits.build(
-        name: "Principal",
-        plan: self.plan,
-        min_age: entry_age_from,
-        max_age: entry_age_to,
-        insured_type: 1,
-        exit_age: exit_age
-      )
+      [
+        ["Regular", 18, 65], 
+        ["Overage", 66, 69]
+      ].each do |principal|
+        agreement_benefits = self.agreement_benefits.build(
+          name: principal[0],
+          plan: self.plan,
+          min_age: principal[1],
+          max_age: principal[2],
+          insured_type: 1,
+          exit_age: principal[2]
+        )
+        prem = plan_unit.total_prem
+        u_benefits = case principal[0]
+          when "Regular" then plan_unit.unit_benefits
+          when "Overage" then plan_unit.unit_benefits.where(benefit_id: [1, 10])
+        end
+        u_benefits.each do |ub|
+          pb = agreement_benefits.product_benefits.build(
+            coverage_amount: ub.coverage_amount,
+            benefit: ub.benefit,
+            premium: ub.benefit_id == 1 ? prem : 0,
+            max_confinement: ub.benefit.hib? ? 30 : 0, 
+            begin_confinement: ub.benefit.hib? ? 4 : 0 
+          )
+        end
+      end
     end
   end
 

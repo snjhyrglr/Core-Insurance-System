@@ -78,6 +78,8 @@ class DashboardsController < ApplicationController
     @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
     @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)
 
+    @long_term_batches = LoanInsurance::Batch.get_long_term_loan(@coop_group_remits)
+
     @group_remits_pending = @cooperative.group_remits.where(status: :pending)
 
 
@@ -302,6 +304,11 @@ class DashboardsController < ApplicationController
       or_csv(@remittances, @title)
       # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
     end
+  end
+
+  def migration
+    @lppi_coverages = LoanInsurance::Batch.where.not(old_cov_code: nil)
+    @group_remits = GroupRemit.where(id: @lppi_coverages.select(:group_remit_id))
   end
 
 end
