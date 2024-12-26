@@ -540,6 +540,7 @@ class GroupRemit < ApplicationRecord
       .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
+      .or(batches.select { |batch| batch.coop_member.check_5m_coverages })
       .present?
   end
 

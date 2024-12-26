@@ -14,7 +14,7 @@ class Reports::ReinsuranceCsvJob
     
 
     begin
-      report = CSV.generate(headers: true) do |csv|
+      report = CSV.generate(headers: true, encoding: "UTF-8") do |csv|
         header_row = ["Coverage Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms", "O.R. No.", "O.R. Date", "URD Status", "Cov Status", "R.I. Date", "Terminated due to unused", "Fully paid Date"]
         csv << header_row
 

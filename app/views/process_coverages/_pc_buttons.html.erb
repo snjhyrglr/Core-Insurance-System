@@ -65,6 +65,9 @@
                 <% if process_coverage.group_remit.get_filtered_batches("reconsider").present? %>
                   <%= link_to "Download Reconsidered Letter", letters_process_coverage_path(process_coverage, letter_type: "reconsider", format: :pdf), class: "dropdown-item" %>
                 <% end %>
+                <% if process_coverage.group_remit.get_filtered_batches("fme").present? %>
+                  <%= link_to "Download Request for FME Letter", letters_process_coverage_path(process_coverage, letter_type: "fme", format: :pdf), class: "dropdown-item" %>
+                <% end %>
               </ul>
             </div>
           </div>

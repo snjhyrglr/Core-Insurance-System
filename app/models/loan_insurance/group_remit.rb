@@ -102,6 +102,8 @@ batch_status: "terminated")
       batches.where(insurance_status: :denied)
     when "reconsider"
       batches.where(insurance_status: :reconsidered)
+    when "fme"
+      batches.select { |batch| batch.coop_member.check_5m_coverages }
     else
       batches
     end

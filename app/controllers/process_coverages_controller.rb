@@ -700,6 +700,7 @@ class ProcessCoveragesController < ApplicationController
     when "no_bday" then @process_coverage.group_remit.get_filtered_batches("no_bday")
     when "reconsider" then @process_coverage.group_remit.get_filtered_batches("reconsider")
     when "denied" then @process_coverage.group_remit.get_filtered_batches("denied")
+    when "fme" then @process_coverage.group_remit.get_filtered_batches("fme")
     end
 
     respond_to do |format|
@@ -709,6 +710,7 @@ class ProcessCoveragesController < ApplicationController
         when "no_bday" then NobdayPdf.new(@process_coverage, @batches, view_context)
         when "reconsider" then ReconsiderPdf.new(@process_coverage, @batches, view_context)
         when "denied" then DeniedPdf.new(@process_coverage, @batches, view_context)
+        when "fme" then DeniedPdf.new(@process_coverage, @batches, view_context)
         end
 
         send_data pdf.render,
