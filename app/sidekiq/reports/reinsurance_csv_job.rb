@@ -6,7 +6,7 @@ class Reports::ReinsuranceCsvJob
   def perform(employee_id, date_from, date_to, ri_id)
     employee = Employee.find(employee_id)
     @ri = Reinsurance.find(ri_id)
-    save_path = Rails.root.join("public/uploads/employee/report/#{date_from} to #{date_to}_RI.csv")
+    save_path = Rails.root.join("public/uploads/employee/report/#{date_from} to #{date_to}_RI_a.csv")
 
 
     delete_file_and_create_path(employee, save_path)
@@ -14,7 +14,7 @@ class Reports::ReinsuranceCsvJob
     
 
     begin
-      report = CSV.generate(headers: true) do |csv|
+      report = CSV.generate(headers: true, encoding: "UTF-8") do |csv|
         header_row = ["Coverage Code", "Cooperative", "CoopMember Code", "Member Code", "Last Name", "First Name", "MI", "Suffix", "Birthday", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Loan Amount", "Premium", "RI Effect", "RI Expire", "RI Terms", "O.R. No.", "O.R. Date", "URD Status", "Cov Status", "R.I. Date", "Terminated due to unused", "Fully paid Date"]
         csv << header_row
 
