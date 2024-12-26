@@ -233,7 +233,7 @@ class GroupRemit < ApplicationRecord
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
-        if self.mis_entry?
+        if self.mis_entry? && self.is_old_process?
           self.status = :paid
           initialize_premium_and_fees
           self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
