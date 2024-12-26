@@ -108,11 +108,11 @@
           <td><%= cov.batch.id %></td>
           <td><%= cov.batch.cooperative %></td>
           <td><%= cov.batch.coop_member.id %></td>
-          <td><%= cov.batch.last_name %></td>
-          <td><%= cov.batch.first_name %></td>
-          <td><%= cov.batch.middle_name %></td>
+          <td><%= cov.batch.last_name.present? ? cov.batch.last_name : cov.reinsurance_member.mem_details("last")  %></td>
+          <td><%= cov.batch.first_name.present? ? cov.batch.first_name : cov.reinsurance_member.mem_details("first")  %></td>
+          <td><%= cov.batch.middle_name.present? ? cov.batch.middle_name : cov.reinsurance_member.mem_details("middle")  %></td>
           <td><%= cov.batch.coop_member.member.suffix %></td>
-          <td><%= month_day_year(cov.batch.birthdate) %></td>
+          <td><%= month_day_year(cov.batch.birthdate.present? ? cov.batch.birthdate : cov.reinsurance_member.mem_details("bday")) %></td>
           <td><%= cov.batch.age %></td>
           <td><%= cov.batch.coop_member.member&.suffix %></td>
           <td><%= month_day_year(cov.batch.effectivity_date) %></td>

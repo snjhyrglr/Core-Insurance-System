@@ -20,8 +20,11 @@ class ReinsurancesController < ApplicationController
 
   def ri_csv
     @ri_batches = @reinsurance.to_csv(current_user, @reinsurance.date_from, @reinsurance.date_to)
+    # binding.pry
+    respond_to do |format|
+      format.html { redirect_to @reinsurance, notice: "CSV will be generated and will be ready for download once done" }
+    end
     
-    redirect_to @reinsurance, notice: "CSV will be generated and will be ready for download once done"
     # generate_csv(@ri_batches, "#{@reinsurance.date_from} to #{@reinsurance.date_to}-reinsurance")
     # ri_generate_csv(@ri_batches, "#{@reinsurance.date_from} to #{@reinsurance.date_to}-reinsurance", @reinsurance.date_from, @reinsurance.date_to)
   end
