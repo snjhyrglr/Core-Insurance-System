@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
       # redirect_to admin_dashboard_user_index_path
     else
       case current_user.userable_type
-      when 'Agent' then redirect_to agents_path
+      when 'Agent' then redirect_to agent_dashboards_path
       when 'CoopUser' then redirect_to coop_dashboards_path
       when 'Employee'
         if current_user.medical_director?
@@ -105,7 +105,7 @@ class ApplicationController < ActionController::Base
   end
 
   def set_retention_limit
-    @retention_limit = LoanInsurance::Retention.find_by(active: true).amount
+    @retention_limit = LoanInsurance::Retention.find_by(active: true).amount if current_user
   end
 
   def check_agent

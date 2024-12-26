@@ -81,6 +81,10 @@ class User < ApplicationRecord
     userable_type == "Employee"
   end
 
+  def is_agent?
+    userable_type == "Agent"
+  end
+
   def is_admin_marketing?
     userable_type == "Employee" && userable.department_id == 28
   end

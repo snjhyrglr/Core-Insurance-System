@@ -1,6 +1,6 @@
 class AgentsController < ApplicationController
   before_action :set_agent, only: %i[ show edit update destroy ]
-  load_and_authorize_resource
+  before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
   # GET /agents or /agents.json
   def index
@@ -50,7 +50,6 @@ class AgentsController < ApplicationController
     # new employee
     @employee = Employee.new()
     @employee.build_user
-
     respond_to do |format|
       if @agent.save
         format.html {

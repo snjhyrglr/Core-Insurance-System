@@ -4,7 +4,6 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   # before_validation :check_if_unique_name
 
-
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
@@ -70,6 +69,10 @@ class GroupRemit < ApplicationRecord
   }
 
   GR_CLASS = ["LoanInsurance::GroupRemit", "Remittance", "BatchRemit"]
+
+  def self.unselected_member_ids
+    joins(:batches).pluck(:coop_member_id)
+  end
 
   def to_s
     name.present? ? name : official_receipt
@@ -230,7 +233,7 @@ class GroupRemit < ApplicationRecord
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
-        if self.mis_entry?
+        if self.mis_entry? && self.is_old_process?
           self.status = :paid
           initialize_premium_and_fees
           self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)

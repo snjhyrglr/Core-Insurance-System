@@ -48,7 +48,7 @@ class LoanInsurance::Batch < Batch
   def self.get_pending_lppi(group_remits)
     where(group_remit: group_remits).where(insurance_status: :pending)
   end
-  
+
   def self.get_long_term_loan(group_remits)
     where(group_remit: group_remits).where.not(date_mature: nil, date_release: nil).select { |batch| batch.call_for_private_meth("terms",nil,nil,nil,batch.date_mature, batch.date_release) >= 60 }
   end
@@ -355,9 +355,9 @@ class LoanInsurance::Batch < Batch
   end
 
   def compute_premium(encoded_premium, agreement, current_user = nil)
-    if encoded_premium.present? && encoded_premium != 0
+    if encoded_premium.present? && encoded_premium > 0
       self.premium = encoded_premium
-            
+
       if agreement.with_markup?
         rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
         self.system_premium = (loan_amount / 1000 ) * (rate_with_markup * terms)
@@ -379,10 +379,10 @@ class LoanInsurance::Batch < Batch
       # end
 
       if self.group_remit.mis_entry?
-        prem = group_remit.agreement.with_markup? ? with_mark_up_premium : system_premium
+        prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
 
-        if self.system_premium.present?
-          if prem > (self.premium + self.grace_period_prem) 
+        if self.system_premium.present? && self.system_premium != self.premium
+          if prem > (self.premium + self.grace_period_prem)
             self.payment_category = :under_payment
             self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
           elsif prem < (self.premium + self.grace_period_prem)
@@ -407,7 +407,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    
+
   end
 
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)

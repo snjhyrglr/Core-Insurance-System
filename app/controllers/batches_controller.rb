@@ -2,10 +2,8 @@ class BatchesController < ApplicationController
   include Container
   include Counter
 
-  before_action :authenticate_user!
-  before_action :check_userable_type
+  before_action :authenticate_user!, :check_userable_type, :set_group_remit_and_agreement
   before_action :set_batch, only: %i[show edit update destroy health_dec]
-  before_action :set_group_remit_and_agreement
 
   def import
     import_service = CsvImportService.new(
@@ -123,19 +121,9 @@ class BatchesController < ApplicationController
   end
 
   def new
-    @coop_members = @cooperative.unselected_coop_members(@agreement.group_remits.joins(:batches).pluck(:coop_member_id))
-
-    if Rails.env.development?
-      @batch = @group_remit.batches.new(
-        effectivity_date: FFaker::Time.date ,
-        expiry_date: FFaker::Time.date,
-        active: true,
-        status: :recent
-      )
-    else
-      @batch = @group_remit.batches.new
-    end
-
+    @coop_members = @cooperative.unselected_coop_members(@agreement.group_remits.unselected_member_ids)
+    @allowed_members =  @coop_members - CoopMember.with_coverages(@agreement)
+    @batch = @group_remit.batches.new
   end
 
   def create

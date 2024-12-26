@@ -9,6 +9,19 @@ class CoopMember < ApplicationRecord
     .distinct.pluck(:id)
   }
 
+  scope :with_coverages, -> (agreement) {
+    batch_remits = agreement.group_remits.where(type: 'BatchRemit')
+    covered_members = []
+
+    batch_remits.map do |remit|
+      covered_members << CoopMember.joins(:batches)
+                                   .where(batches: { id: remit.batches })
+                                   .distinct
+    end
+
+    covered_members
+  }
+
   delegate :age, to: :member
 
   belongs_to :cooperative
