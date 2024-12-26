@@ -1,7 +1,7 @@
 <div class="d-flex gap-3 mb-3">
   <div id="<%= dom_id agent %>" class='card' style='width: 500px'>
     <div class="card-header">
-      <h5 class="text-primary mb-0">Sam Sepiol</h5>
+      <h5 class="text-primary mb-0"><%= agent.get_fullname %></h5>
     </div>
     <div class="card-body">
       <div class='d-flex'>
@@ -10,11 +10,11 @@
       </div>
       <div class='d-flex'>
         <p style='width: 100px'><strong>Mobile No.:</strong></p>
-        <p>+639468224068</p>
+        <p><%= agent.mobile_number %></p>
       </div>
       <div class='d-flex'>
         <p style='width: 100px'><strong>Territory:</strong></p>
-        <p>Luzon</p>
+        <p><%= agent.agent_group %></p>
       </div>
     </div>
   </div>
