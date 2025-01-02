@@ -1,4 +1,4 @@
-class DeniedPdf < BasePdf
+class FmePdf < BasePdf
   def initialize(process_coverage, batches, view)
     super(
       page_size: 'A4',
