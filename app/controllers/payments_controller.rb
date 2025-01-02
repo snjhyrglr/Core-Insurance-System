@@ -27,7 +27,9 @@ class PaymentsController < ApplicationController
 
     respond_to do |format|
       if @payment.save
-        @group_remit.update(status: :payment_verification)
+        if @group_remit.payments.empty?
+          @group_remit.update(status: :payment_verification)
+        end
 
         route_path(format, :notice, "Proof of payment uploaded")
       else

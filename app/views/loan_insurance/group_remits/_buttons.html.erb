@@ -7,11 +7,11 @@
       <% if @group_remit.is_pending_or_renewal? %>
         <%= render_lppi_submit_btn(@group_remit) %>
 
-        <% if current_user.is_mis? and @group_remit.or_number.blank? %>
-          <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
-            <i class="bi bi-pencil-square"></i> <%= "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} Invoice" %>
-          <% end %>
-        <% end %>
+        <%# if current_user.is_mis? and @group_remit.or_number.blank? %>
+          <%#= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
+            <!-- <i class="bi bi-pencil-square"></i> --> <%#= "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} Invoice" %>
+          <%# end %>
+        <%# end %>
 
         <div class="d-flex gap-1">
           <%= content_tag :button, class: "btn btn-sm btn-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} do %> 
@@ -33,4 +33,15 @@
     <% end %>
   <% end %>
 
+  <% if @group_remit.payment_verification? && current_user.is_treasurer? %>
+    <%= link_to new_payment_entry_path(@group_remit, type: "mis"), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} do %>
+      <i class="bi bi-plus-lg"></i> Generate OR
+    <% end %>   
+  <% end %>
+
+  <% if @group_remit.payments.present? %>
+    <%= content_tag :button, class: "btn btn-sm btn-info", data: {bs_toggle: "modal", bs_target: "#modalPayments"} do %>
+      <i class="bi bi-credit-card"></i> Payments
+    <% end %>
+  <% end %>
 </div>

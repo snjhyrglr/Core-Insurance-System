@@ -2,6 +2,9 @@
 <!-- Batch Import Modal -->
 <%= render "loan_insurance/group_remits/batch_import_modal" %>
 
+<!-- Payments -->
+<%= render "payments" %>
+
 <div class="mb-1 d-flex gap-1">
   <%= render 'buttons' %>
 </div>
@@ -16,7 +19,7 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
-          <% if group_remit_is_payable?(@group_remit) %>
+          <% if group_remit_is_payable?(@group_remit) || (@group_remit.paid? && current_user.is_mis?) %>
             <%= render 'group_remits/payment', group_remit: @group_remit %>  
           <% end %>
         </div>

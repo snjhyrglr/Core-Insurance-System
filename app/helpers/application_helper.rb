@@ -309,7 +309,12 @@ module ApplicationHelper
       when "senior_officer" then content_tag(:span, "SENIOR OFFICER", class: "fw-bold")
       when "medical_director" then content_tag(:span, "MEDICAL DIRECTOR", class: "fw-bold")
     end
-
   end
 
+  def payment_receipt_status(val)
+    case val
+    when "accepted" then content_tag(:small, val.to_s.capitalize, class: "text-success")
+    when "rejected" then content_tag(:small, val.to_s.capitalize, class: "text-danger")
+    end
+  end
 end

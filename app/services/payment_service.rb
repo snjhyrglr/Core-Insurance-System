@@ -9,7 +9,7 @@ class PaymentService
     group_remit = @payment.payable
 
     ActiveRecord::Base.transaction do
-      @payment.approved!
+      @payment.approved! if not @payment.for_initialize?
       group_remit.paid!
       Notification.create!(notifiable: group_remit.agreement.cooperative, message: "#{group_remit.name} payment verified.")
 
@@ -22,7 +22,8 @@ class PaymentService
         group_remit.update_batch_coverages
       end
 
-      group_remit.update!(official_receipt: @entry.or_no)
+      group_remit.update!(official_receipt: @entry.or_no, or_date: @entry.or_date)
+      @entry.update!(group_remit: group_remit)
     end
 
     "Payment posted."

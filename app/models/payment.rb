@@ -7,8 +7,9 @@ class Payment < ApplicationRecord
 
   has_many :remarks, as: :remarkable, dependent: :destroy
   has_many :entries, class_name: "Treasury::CashierEntry", as: :entriable, dependent: :destroy
+  has_one :payment_receipt
 
-  enum status: { for_review: 0, approved: 1, rejected: 2 }
+  enum status: { for_review: 0, approved: 1, rejected: 2, for_initialize: 3 }
 
   def to_s
     coop&.name

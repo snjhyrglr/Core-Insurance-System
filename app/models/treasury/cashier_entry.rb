@@ -175,9 +175,9 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def compute_lppi_commission
     agent_com_percentage = if self.overage_premium?
-                            self.agreement.loan_rates.find_by(min_age: 66).agent_sf
+                            self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
                           else
-                            self.agreement.loan_rates.find_by(max_age: 65).agent_sf
+                            self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
                           end
 
     self.agent_com = if self.agreement.comm_type == 'Net Commission'

@@ -23,6 +23,7 @@ class GroupRemit < ApplicationRecord
   scope :encoded_within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
+  scope :for_ors, -> { where(mis_entry: true, official_receipt: nil)}
 
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -234,7 +235,8 @@ class GroupRemit < ApplicationRecord
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
         if self.mis_entry?
-          self.status = :paid
+          self.status = :payment_verification
+          payments.create!(status: :for_initialize)
           initialize_premium_and_fees
           self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
           self.update_batch_coverages
@@ -243,7 +245,6 @@ class GroupRemit < ApplicationRecord
             sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
             self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
           end
-
         else
           self.status = :for_payment
           initialize_premium_and_fees
@@ -543,7 +544,7 @@ class GroupRemit < ApplicationRecord
       .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-      .or(batches.select { |batch| batch.coop_member.check_5m_coverages })
+      # .or(batches.select { |batch| batch.coop_member.check_5m_coverages })
       .present?
   end
 
