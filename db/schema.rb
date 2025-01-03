@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_03_015815) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1410,17 +1410,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_015815) do
   end
 
   create_table "pfrs_general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "ledgerable_type", null: false
-    t.bigint "ledgerable_id", null: false
     t.bigint "account_id", null: false
-    t.text "particulars"
     t.integer "ledger_type"
-    t.decimal "amount", precision: 15, scale: 2
-    t.date "transaction_date"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "ledger_id"
     t.index ["account_id"], name: "index_pfrs_general_ledgers_on_account_id"
-    t.index ["ledgerable_type", "ledgerable_id"], name: "index_pfrs_general_ledgers_on_ledgerable"
+    t.index ["ledger_id"], name: "index_pfrs_general_ledgers_on_ledger_id"
   end
 
   create_table "plan_units", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2012,6 +2008,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_015815) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
+  add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
   add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
   add_foreign_key "process_claims", "agreement_benefits"
   add_foreign_key "process_claims", "agreements"

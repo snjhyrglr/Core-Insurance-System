@@ -23,10 +23,15 @@ class GeneralLedgersController < ApplicationController
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
 
-    if @ledger.save
-      redirect_to entry_path, notice: "Entry added."
-    else
-      render :new, status: :unprocessable_entity
+    ActiveRecord::Base.transaction do
+      if @ledger.save
+        pfrs17_account = Treasury::PfrsAccount.find_by(name: @ledger.account.name)
+        pfrs17_ledger = PfrsGeneralLedger.create!(account: pfrs17_account, ledger: @ledger)
+
+        redirect_to entry_path, notice: "Entry added."
+      else
+        render :new, status: :unprocessable_entity
+      end
     end
   end
 

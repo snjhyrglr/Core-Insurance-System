@@ -1,6 +1,6 @@
 class Treasury::Account < ApplicationRecord
-  validates_presence_of :name, :account_type, :code
-  validates :code, uniqueness: true
+  validates_presence_of :name, :account_type#, :code
+  # validates :code, uniqueness: true
 
   enum account_type: {
     assets: 1,
@@ -51,20 +51,6 @@ class Treasury::Account < ApplicationRecord
     self.set_code
   end
 
-  private
-
-  def total_credit
-    self.general_ledgers.credits.sum(:amount)
-  end
-
-  def self.ransackable_attributes(auth_object = nil)
-    ["name", "code"]
-  end
-
-  def self.ransackable_associations(auth_object = nil)
-    []
-  end
-
   def set_code
     code_initials = case self.account_type
                       when "assets" then 'A'
@@ -78,5 +64,19 @@ class Treasury::Account < ApplicationRecord
     last_account = Treasury::Account.where(account_type: self.account_type).last
     last_code = last_account.nil? ? 0001 : last_account.code.slice(2..-1).to_i + 1
     self.code = "#{code_initials}-#{sprintf("%04d", last_code)}"
+  end
+
+  private
+
+  def total_credit
+    self.general_ledgers.credits.sum(:amount)
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    ["name", "code"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    []
   end
 end

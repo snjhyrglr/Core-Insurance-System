@@ -1,10 +1,10 @@
 <% if @searched_ledgers.present? and params[:download].nil? %>
-  <%= link_to "<i class='bi bi-filetype-csv'></i>".html_safe, base_url.merge(download_csv: 'true', date_from: params[:date_from], date_to: params[:date_to]), 
+  <%= link_to "<i class='bi bi-filetype-csv'></i>".html_safe, download_csv_path(@account), 
     class: 'btn-sm btn btn-outline-primary', 
     method: :get,
     data: {turbo: false, action: "click->report-checker#clearDownload"}  
   %>
-  <%= link_to "<i class='bi bi-filetype-pdf'></i>".html_safe, base_url.merge(download_pdf: 'true', date_from: params[:date_from], date_to: params[:date_to]), 
+  <%= link_to "<i class='bi bi-filetype-pdf'></i>".html_safe, download_pdf_path(@account), 
     class: 'btn-sm btn btn-outline-primary', 
     method: :get,
     data: {turbo: false, action: "click->report-checker#clearDownload"}
