@@ -23,6 +23,9 @@ class Treasury::Account < ApplicationRecord
   has_many :coop_banks
   has_many :cooperatives, through: :coop_banks
   has_many :beginning_balances, class_name: "Accounting::AccountBeginningBalance"
+  has_many :linked_accounts, class_name: "LinkedPfrsAccount", dependent: :destroy
+  has_many :pfrs_accounts, class_name: "Treasury::PfrsAccount", through: :linked_accounts
+
 
   scope :child_accounts, -> { where.not(code: ['A-1', 'L-1', 'S-1', 'E-1', 'I-1', 'M-1', 'A-1-2', 'A-1-1']).order(:name) }
   scope :bank_accounts, -> { where("name LIKE ?", "Cash in Bank%").where.not(code: 'A-1-2').order(:name) }

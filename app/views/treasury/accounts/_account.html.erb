@@ -1,11 +1,20 @@
 <div class="">
   <div class="card col-6">
-    <div class="card-header <%= flex_justify_align('between', '') %> fw-bolder">
-      <span><%= account.code %></span>
-      <span><%= account.account_type.humanize %></span>
+    <div class="card-header fw-bolder">
+      <h5 class="text-primary mb-0"><%= account.name %></h5>
     </div>
-    <div class="card-body">
-      <h3 class="text-primary"><%= account.name %></h3>
+    <div class="card-body small">
+      <div class="<%= flex_justify_align('between') %>">
+        <p class="text-secondary">Code: <span class="text-dark"><%= account.code %></span></p>
+        <p class="text-secondary">Account Type: <span class="text-dark"><%= account.account_type.humanize %></span></p>
+      </div>
+      <div class="">
+        <p class="text-secondary mb-0">Linked PFRS17 Account(s):</p>
+        <% account.pfrs_accounts.each do |a| %>
+          <%= link_to a.name, a %>
+        <% end %>
+        <%=  content_tag :span, "No linked PFRS17 account(s)" unless account.pfrs_accounts.present?  %>
+      </div>
     </div>
   </div>
 </div>
