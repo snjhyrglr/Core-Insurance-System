@@ -1087,6 +1087,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_12_27_003456) do
     t.bigint "coop_branch_id"
     t.date "or_date"
     t.decimal "approved_premium", precision: 15, scale: 2
+    t.boolean "is_old_process", default: true
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"

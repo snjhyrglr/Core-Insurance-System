@@ -79,6 +79,8 @@ class GroupRemitsController < InheritedResources::Base
                                 pending_remittances.last
                               end
 
+    # binding.pry
+
     return redirect_to coop_agreement_group_remit_path(@agreement, last_pending_remittance), alert: "Please complete the pending list first." if last_pending_remittance.present?
     return redirect_to coop_agreement_path(@agreement), alert: "Anniversary date can't be blank" if anniversary_date.nil?
 
@@ -87,7 +89,7 @@ class GroupRemitsController < InheritedResources::Base
     respond_to do |format|
       if @group_remit.save
         if params[:type] == "BatchRemit"
-          batch_remit = @agreement.group_remits.find_or_initialize_by(type: "BatchRemit", coop_branch: @group_remit.coop_branch, anniversary: @group_remit.anniversary)
+          batch_remit = @agreement.group_remits.find_or_initialize_by(type: "BatchRemit", coop_branch: @group_remit.coop_branch, expiry_date: @group_remit.expiry_date)
 
           if batch_remit.new_record?
             GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
