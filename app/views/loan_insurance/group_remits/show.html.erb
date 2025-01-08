@@ -19,7 +19,7 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
-          <% if group_remit_is_payable?(@group_remit) || (@group_remit.paid? && current_user.is_mis?) %>
+          <% if group_remit_is_payable?(@group_remit) %>
             <%= render 'group_remits/payment', group_remit: @group_remit %>  
           <% end %>
         </div>

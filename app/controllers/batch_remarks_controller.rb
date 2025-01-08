@@ -100,7 +100,7 @@ class BatchRemarksController < ApplicationController
                 for_und: true) }
             else
               format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
-              format.turbo_stream
+              # format.turbo_stream
             end
             # format.html { redirect_to modal_remarks_process_coverage_path(@process_coverage, batch: @batch)}
           elsif params[:batch_remark][:batch_status] == "Deny"

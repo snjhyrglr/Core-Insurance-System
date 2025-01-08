@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_12_27_003456) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_06_072620) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1192,6 +1192,8 @@ ActiveRecord::Schema[7.0].define(version: 2024_12_27_003456) do
     t.integer "payment_category", default: 0
     t.boolean "grace_period", default: false
     t.decimal "grace_period_prem", precision: 16, scale: 2, default: "0.0"
+    t.integer "re_entry"
+    t.integer "re_entry_batch_id"
     t.index ["coop_member_id"], name: "index_loan_insurance_batches_on_coop_member_id"
     t.index ["group_remit_id"], name: "index_loan_insurance_batches_on_group_remit_id"
     t.index ["loan_insurance_loan_id"], name: "index_loan_insurance_batches_on_loan_insurance_loan_id"

@@ -49,6 +49,11 @@
       <%= render 'billing_statement', bills: @bills, entry: @entry %>
     </div>
     <div class="tab-pane fade <%= 'active show' if params[:active_tab] == 'billing_statement' %>" id="payment" role="tabpanel" aria-labelledby="payment-tab">
+      <div class="row">
+        <div class="col-4 ms-2 mt-2">
+          <%= render 'group_remits/payment', group_remit: @payment.payable %>  
+        </div>
+      </div>
       <%= render 'payment', payments: @payments %>
     </div>
   </div>
