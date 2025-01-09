@@ -13,13 +13,16 @@ class Reinsurance < ApplicationRecord
       ri_total_prem: reinsurance_members.sum(:ri_prem),
     )
   end
-
   def get_batches
     self.members
   end
 
   def get_members
     self.reinsurance_members
+  end
+  
+  def to_csv(current_user, date_from, date_to)
+    Reports::ReinsuranceCsvJob.perform_async(current_user.userable_id, date_from.to_s, date_to.to_s, self.id)
   end
 
   def add_members(members, retention)

@@ -17,7 +17,7 @@ module ApplicationHelper
   end
 
   def to_longdate(date)
-    date.strftime("%B %d, %Y")
+    date&.strftime("%B %d, %Y")
   end
 
   def to_shortdate(date)

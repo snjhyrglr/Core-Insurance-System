@@ -76,7 +76,7 @@ class Batch < ApplicationRecord
   end
 
 
-  def self.process_batch(batch, group_remit, rank = nil, premium = nil)
+  def self.process_batch(batch, group_remit, rank = nil, premium = nil)    
     agreement = group_remit.agreement
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
@@ -92,7 +92,7 @@ class Batch < ApplicationRecord
 
     check_plan(agreement, batch, rank, group_remit, premium)
 
-    if previous_coverage.present?
+    if previous_coverage.present? || group_remit.for_renewal?
       month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
 
       if month_difference > 24
@@ -134,7 +134,7 @@ class Batch < ApplicationRecord
   end
 
   def self.expiry_and_today_month_diff(expiry_date)
-    today = Date.today
+    today = Date.today 
 
     month_difference = ((today.year * 12 + today.month) - (expiry_date.year * 12 + expiry_date.month)) + (expiry_date.day > today.day ? 1 : 0)
   end

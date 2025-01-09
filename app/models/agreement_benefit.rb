@@ -1,12 +1,12 @@
 class AgreementBenefit < ApplicationRecord
   # before_save :upcase_name
 
-  validates_presence_of :name, :min_age, :max_age, :exit_age, :insured_type # :with_dependent
+  validates_presence_of :name, :min_age, :max_age, :exit_age #, :insured_type, :with_dependent
 
-  scope :with_name_like, -> (name) { where('name LIKE ?', "%#{name}%") }
 
   has_many :dependents, class_name: 'AgreementBenefit', foreign_key: 'principal_id'
   belongs_to :principal, class_name: 'AgreementBenefit', optional: true
+
   has_many :batches
   has_many :batch_dependents
   has_many :product_benefits, dependent: :destroy
@@ -16,9 +16,16 @@ class AgreementBenefit < ApplicationRecord
   belongs_to :agreement, optional: true
   belongs_to :plan, optional: true
   belongs_to :proposal, optional: true
-  belongs_to :relationship, optional: :true
+  belongs_to :relationship, optional: true
 
   accepts_nested_attributes_for :product_benefits, reject_if: :all_blank, allow_destroy: true
+
+  scope :with_name_like, -> (name) { where('name LIKE ?', "%#{name}%") }
+  scope :for_principals, -> {
+    joins(:product_benefits)
+    .where(principal_id: nil, relationship_id: nil, product_benefits: {main: true})
+    .distinct
+  }
 
   def to_s
     name

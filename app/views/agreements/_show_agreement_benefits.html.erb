@@ -1,0 +1,76 @@
+<div class="mb-2">
+  <%= link_to 'Add Principal Benefit', new_agreement_benefit_path(a_id: @agreement.id), class: "btn btn-primary btn-sm", data: { turbo_frame: "modal-lg" } %>
+  <%= content_tag :button, '<i class="bi bi-upload"></i>&nbsp;Upload Benefits'.html_safe, 
+    class: small_btn('success'),
+    data: {bs_toggle: "modal",
+      bs_target: "#rateImport"}
+  %>
+  <% if ["GBLISS", "SIP"].any? { |acronym| @agreement.plan.acronym.include?(acronym) } %>
+    <%= link_to "Add Unit(s)", add_units_agreement_path, class: "btn btn-primary btn-sm", data: { turbo_frame: "modal" } %>
+  <% end %>
+</div>
+<ul class="nav nav-tabs mb-3" id="benefitsTab" role="tablist">
+  <% @agreement_benefits.each do |ab| %>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="<%= dom_id(ab) %>-tab" data-bs-toggle="tab" data-bs-target="#<%= dom_id(ab) %>" type="button" role="tab"><%= ab.name.upcase %></button>
+    </li>
+  <% end %>
+</ul>
+<div class="tab-content" id="benefitsTabContent">
+  <% @agreement_benefits.each do |ab| %>
+    <div class="tab-pane fade" id="<%= dom_id(ab) %>" role="tabpanel">
+      <div class="<%= flex_justify_align('center') %> gap-3">
+        <div class="card" style="max-width: 700px">
+          <div class="card-header">
+            <strong class="text-primary me-2"><%= ab.name.upcase %></strong>
+            <%= render "agreement_benefits/edit_delete_btn", agreement: @agreement, ab: ab, pid: nil %>
+          </div>
+          <div class="card-body">
+            <div class="mb-2 text-center">
+              <%= render "agreement_benefits/benefits_table", ab: ab %>
+            </div>
+          </div>
+        </div>
+        <% if ab.with_dependent %>
+          <div class="card" style="min-width: 500px">
+            <div class="card-header">
+              <strong class="text-primary me-2">DEPENDENTS</strong>
+              <%= link_to bootstrap_icon("plus-lg").html_safe, new_agreement_benefit_path(a_id: @agreement.id, pid: ab.id), 
+                class: small_btn("outline-primary"), 
+                data: { turbo_frame: "modal-lg" } 
+              %>
+            </div>
+            <div class="card-body">
+              <% if ab.dependents.present? %>
+                <div class="accordion" id="dependentAcc">
+                  <% ab.dependents.each do |dep| %>
+                    <div class="accordion-item">
+                      <h2 class="accordion-header" id="<%= dom_id(dep) %>-header">
+                        <button class="accordion-button d-flex gap-1" type="button" data-bs-toggle="collapse" data-bs-target="#<%= dom_id(dep) %>">
+                          <%= render "agreement_benefits/edit_delete_btn", agreement: @agreement, ab: dep, pid: ab.id  %>
+                          <%= dep.name.upcase %>
+                        </button>
+                      </h2>
+                      <div id="<%= dom_id(dep) %>" class="accordion-collapse collapse" data-bs-parent="#dependentAcc">
+                        <div class="accordion-body">
+                          <div class="mb-2">
+                            <div class="text-center">
+                              <%= render "agreement_benefits/benefits_table", ab: dep %>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              <% else %>
+                <p class="text-secondary small">No dependents yet; please add some.</p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
+

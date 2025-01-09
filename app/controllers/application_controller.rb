@@ -3,7 +3,8 @@ class ApplicationController < ActionController::Base
   include Pagy::Backend
 
   add_flash_types :warning
-  before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!, :set_agreement_team
+  before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!,
+                :set_agreement_team
 
   # authorize_resource unless: :devise_controller?
 
@@ -20,10 +21,9 @@ class ApplicationController < ActionController::Base
       # redirect_to admin_dashboard_user_index_path
     else
       case current_user.userable_type
-      when 'Agent' then redirect_to agents_path
+      when 'Agent' then redirect_to agent_dashboards_path
       when 'CoopUser' then redirect_to coop_dashboards_path
       when 'Employee'
-
         if current_user.medical_director?
           redirect_to med_directors_home_path
         elsif current_user.branch_head?
@@ -34,7 +34,6 @@ class ApplicationController < ActionController::Base
             when 26 then redirect_to treasury_dashboards_path
             # when 27 then redirect_to audit_dashboard_path
             when 27 then redirect_to audit_for_audits_path
-            # when 11 then redirect_to accounting_dashboard_path
             when 11 then redirect_to accounting_dashboards_path
             when 17, 13
               if current_user.senior_officer?
@@ -50,7 +49,6 @@ class ApplicationController < ActionController::Base
             else redirect_to employees_path
           end
         end
-
       else
         super
       end
@@ -107,7 +105,7 @@ class ApplicationController < ActionController::Base
   end
 
   def set_retention_limit
-    @retention_limit = LoanInsurance::Retention.find_by(active: true).amount
+    @retention_limit = LoanInsurance::Retention.find_by(active: true).amount if current_user
   end
 
   def check_agent

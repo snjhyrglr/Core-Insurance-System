@@ -16,6 +16,7 @@ class User < ApplicationRecord
   has_many :claim_remarks
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark
+  has_many :batch_remarks, as: :user
   # has_many :employee_teams
   # accepts_nested_attributes_for :ff
   delegate :initials_name, to: :userable
@@ -80,6 +81,10 @@ class User < ApplicationRecord
     userable_type == "Employee"
   end
 
+  def is_agent?
+    userable_type == "Agent"
+  end
+
   def is_admin_marketing?
     userable_type == "Employee" && userable.department_id == 28
   end
@@ -117,7 +122,11 @@ class User < ApplicationRecord
   end
 
   def get_claims_authority_level
-    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :claims }, active: true)&.authority_level&.maxAmount
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :claim }, active: true)&.authority_level&.maxAmount
+  end
+
+  def get_claims_authority_level_only
+    user_levels.includes(:authority_level).find_by(authority_level: { entry_type: :claim }, active: true)&.authority_level
   end
 
   def name_email_placeholder

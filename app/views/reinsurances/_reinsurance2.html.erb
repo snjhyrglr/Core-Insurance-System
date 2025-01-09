@@ -5,83 +5,124 @@
       Total R.I. Coverage: <b><%= to_currency(reinsurance.ri_total_amount) %></b> <br>
       Total R.I. Premium: <b><%= to_currency(reinsurance.ri_total_prem) %></b>
     </p>
-
     <%= link_to "Back", reinsurances_path, class: 'btn btn-outline-secondary' %>
     <%= link_to ri_csv_path(id: @reinsurance.id), class: "btn btn-outline-primary" do %>
       <%= bootstrap_icon "file-pdf-fill" %> Download
     <% end %>
-    
   </div>
 </div>
-
-
-  <%= turbo_frame_tag "ri_mem_pagination" do %>
-    <div class="float-end mb-2">
-      <%= render PaginationComponent.new(results: @pagy_ri_members) %>
-    </div>
-    <table class="table">
-      <thead>
-        <th>Name</th>
-      </thead>
-      <tbody>
-        <% @filtered_ri_members.each do |ri_member| %>
-          <tr>
-            <td>
-              <%= content_tag :h3, ri_member.member %> <br>
-              
-              <table class="table">
-                <thead>
-                  <th>Cooperative</th>
-                  <th>Loan Amount</th>
-                  <th>Terms</th>
-                  <th>Premium</th>
-                  <th>RI Date</th>
-                </thead>
-                <tbody>
-                  <% ri_member.reinsurance_batches.each do |ri_batch| %>
+<%= turbo_frame_tag "ri_batch_pagination" do %>
+  <div class="float-end mb-2">
+    <%= render PaginationComponent.new(results: @pagy_ri_batches) %>
+  </div>
+  <!-- 
+  <table class="table">
+    <thead>
+      <th>Name</th>
+    </thead>
+    <tbody>
+      <% @filtered_ri_members.each do |ri_member| %>
+        <tr>
+          <td>
+            <%= content_tag :h3, "#{ri_member.id} #{ri_member.member}" %> <br>
+            <table class="table">
+              <thead>
+                <th></th>
+                <th>Cooperative</th>
+                <th>Loan Amount</th>
+                <th>Terms</th>
+                <th>Premium</th>
+                <th>RI Date</th>
+              </thead>
+              <tbody>
+                <% ri_member.reinsurance_batches.each do |ri_batch| %>
                   <tr>
-                      <td><%= ri_batch.batch.coop_member.cooperative %></td>
-                      <td><%= to_currency(ri_batch.batch.loan_amount) %></td>
-                      <td>
-                        <%= process_dates("Eff", month_day_year(ri_batch.batch.effectivity_date)) %> <br>
-                        <%= process_dates("Exp", month_day_year(ri_batch.batch.expiry_date)) %> <br>
-                        <%= process_dates("Terms", ri_batch.batch.terms) %><br>
-                      </td>
-                      <td><%= to_currency(ri_batch.batch.premium_due) %></td>
-                      <td>
-                        <%= process_dates("RI Eff", month_day_year(ri_batch.batch.get_ri_eff_exp(reinsurance.id, "eff"))) %> <br>
-                        <%= process_dates("RI Exp", month_day_year(ri_batch.batch.get_ri_eff_exp(reinsurance.id, "exp"))) %> <br>
-                        <%= process_dates("RI Terms", ri_batch.batch.get_ri_eff_exp(reinsurance.id, "terms")) %>
-                      </td>
-                      <td>
-                        <%# unless ri_batch.batch.reinsurance_batches.joins(:reinsurance_member).find_by(reinsurance_member: {reinsurance: reinsurance}).reinsurer_ri_batch %>
-                          <%#= link_to "Set", new_reinsurer_ri_batch_path(reinsurance_batch: ri_batch.batch.get_ri_batch_id(reinsurance)) %>
-                        <%# else %>
-                          <%#= link_to "View", ri_batch.batch.reinsurance_batches.find_by(reinsurance: reinsurance).reinsurer_ri_batch %>
-                        <%# end %>
-                        
-                      </td>
-                    </tr>
-                  
-                  <% end %>
-                  <tr>
-                    <td></td>
-                    <td> 
-                      Total Loan Amount: <%= to_currency(ri_member.sum_loan_amount) %>
+                    <td><%= ri_member.id %></td>
+                    <td><%= ri_batch.batch.coop_member.cooperative %></td>
+                    <td><%= to_currency(ri_batch.batch.loan_amount) %></td>
+                    <td>
+                      <%= process_dates("Eff", month_day_year(ri_batch.batch.effectivity_date)) %> <br>
+                      <%= process_dates("Exp", month_day_year(ri_batch.batch.expiry_date)) %> <br>
+                      <%= process_dates("Terms", ri_batch.batch.terms) %><br>
                     </td>
-                    <td colspan=2>
-                      Reinsurance Amount: <%= to_currency(ri_member.ri_amount) %>
+                    <td><%= to_currency(ri_batch.batch.premium_due) %></td>
+                    <td>
+                      <%= process_dates("RI Eff", month_day_year(ri_batch.batch.get_ri_eff_exp(reinsurance.id, "eff"))) %> <br>
+                      <%= process_dates("RI Exp", month_day_year(ri_batch.batch.get_ri_eff_exp(reinsurance.id, "exp"))) %> <br>
+                      <%= process_dates("RI Terms", ri_batch.batch.get_ri_eff_exp(reinsurance.id, "terms")) %>
                     </td>
-                    <td colspan=2>
-                      Reinsurance Premium: <%= to_currency(ri_member.ri_prem) %>
+                    <td>
+                      <%# unless ri_batch.batch.reinsurance_batches.joins(:reinsurance_member).find_by(reinsurance_member: {reinsurance: reinsurance}).reinsurer_ri_batch %>
+                      <%#= link_to "Set", new_reinsurer_ri_batch_path(reinsurance_batch: ri_batch.batch.get_ri_batch_id(reinsurance)) %>
+                      <%# else %>
+                      <%#= link_to "View", ri_batch.batch.reinsurance_batches.find_by(reinsurance: reinsurance).reinsurer_ri_batch %>
+                      <%# end %>
                     </td>
                   </tr>
-                </tbody>
-              </table>
-              <hr>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  <% end %>
+                <% end %>
+                <tr>
+                  <td></td>
+                  <td>
+                    Total Loan Amount: <%= to_currency(ri_member.sum_loan_amount) %>
+                  </td>
+                  <td colspan=2>
+                    Reinsurance Amount: <%= to_currency(ri_member.ri_amount) %>
+                  </td>
+                  <td colspan=2>
+                    Reinsurance Premium: <%= to_currency(ri_member.ri_prem) %>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <hr>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  -->
+  <table class="table table-striped">
+    <thead>
+      <th></th>
+      <th>Code</th>
+      <th>Cooperative</th>
+      <th>CoopMember Code</th>
+      <th>Last Name</th>
+      <th>First Name</th>
+      <th>Middle Name</th>
+      <th>Suffix</th>
+      <th>Birthday</th>
+      <th>Age</th>
+      <th>Gender</th>
+      <th>Effectivity</th>
+      <th>Expiry</th>
+      <th>Terms</th>
+      <th>Loan Amount</th>
+      <th>Unused</th>
+      <th>Premium</th>
+    </thead>
+    <tbody>
+      <% @filtered_ri_batches.each_with_index do |cov, index| %>
+        <tr>
+          <td><%= index + 1 %></td>
+          <td><%= cov.batch.id %></td>
+          <td><%= cov.batch.cooperative %></td>
+          <td><%= cov.batch.coop_member.id %></td>
+          <td><%= cov.batch.last_name.present? ? cov.batch.last_name : cov.reinsurance_member.mem_details("last")  %></td>
+          <td><%= cov.batch.first_name.present? ? cov.batch.first_name : cov.reinsurance_member.mem_details("first")  %></td>
+          <td><%= cov.batch.middle_name.present? ? cov.batch.middle_name : cov.reinsurance_member.mem_details("middle")  %></td>
+          <td><%= cov.batch.coop_member.member.suffix %></td>
+          <td><%= month_day_year(cov.batch.birthdate.present? ? cov.batch.birthdate : cov.reinsurance_member.mem_details("bday")) %></td>
+          <td><%= cov.batch.age %></td>
+          <td><%= cov.batch.coop_member.member&.suffix %></td>
+          <td><%= month_day_year(cov.batch.effectivity_date) %></td>
+          <td><%= month_day_year(cov.batch.expiry_date) %></td>
+          <td><%= cov.batch.terms %></td>
+          <td><%= to_curr(cov.batch.loan_amount) %></td>
+          <td><%= to_curr(cov.batch.unused) %></td>
+          <td><%= to_curr(cov.batch.premium) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

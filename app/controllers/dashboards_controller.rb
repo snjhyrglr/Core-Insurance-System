@@ -29,6 +29,10 @@ class DashboardsController < ApplicationController
     render :index
   end
 
+  def agent
+    render :index
+  end
+
   def actuarial
       @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
       render :index
@@ -74,6 +78,8 @@ class DashboardsController < ApplicationController
     @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
     @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)
 
+    @long_term_batches = LoanInsurance::Batch.get_long_term_loan(@coop_group_remits)
+
     @group_remits_pending = @cooperative.group_remits.where(status: :pending)
 
 
@@ -118,7 +124,7 @@ class DashboardsController < ApplicationController
     @all_transmittals = Transmittal.all
     @not_encoded = Treasury::CashierEntry.for_mis_encoding
     @transmitted = current_user.transmittals
-    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untrasmitted
+    @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untransmitted
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
 
@@ -168,15 +174,10 @@ class DashboardsController < ApplicationController
   end
 
   def accounting
-    date_range = params[:date_from]&.to_date&.beginning_of_day..params[:date_to]&.to_date&.end_of_day
-    @check_vouchers = Accounting::Check.where(employee: current_user.userable, date_voucher: date_range)
-    @debit_advices = Accounting::DebitAdvice.where(employee: current_user.userable, date_voucher: date_range)
-    @journal_vouchers = Accounting::Journal.where(employee: current_user.userable, date_voucher: date_range)
+    service = AccountingDashboardService.new(params, current_user)
 
-    request = Accounting::VoucherRequest.pending
-    @check_req = request.check_voucher
-    @da_req = request.debit_advice
-    @journal_req = request.journal_voucher
+    @requests = service.requests
+    @vouchers = service.vouchers
 
     render :index
   end
@@ -254,18 +255,24 @@ class DashboardsController < ApplicationController
 
       @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
       @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
-      @branch = Branch.find(params[:branch])
+      @branch = Branch.find(params[:branch]) if not params[:branch] == "all"
 
-      @cashier_entries = Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+      @remittances = case true
+        when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+        when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
+      end
     else
-      @cashier_entries = Treasury::CashierEntry.commissionable
+      @remittances = case true
+        when current_user.is_treasurer? then Treasury::CashierEntry.commissionable
+        when current_user.is_und? then GroupRemit.includes(agreement: :plan)
+      end
     end
 
-    @pagy_ors, @filtered_ors = pagy(@cashier_entries, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
+    @pagy_ors, @filtered_ors = pagy(@remittances, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
   end
 
   def prod_summary
-    
+
     @cashier_entries = Treasury::CashierEntry.commisionable
 
     if params[:year].present?
@@ -282,16 +289,26 @@ class DashboardsController < ApplicationController
   end
 
   def download_csv
-    @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
-    @branch = Branch.find(params[:branch])
+    # @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
+    @branch = Branch.find(params[:branch]) if params[:branch].present? and params[:branch] != "all"
 
-    if @cashier_entries.nil? || @cashier_entries.empty?
+    @remittances = case true
+    when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
+    when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
+    end
+
+    if @remittances.nil? || @remittances.empty?
       redirect_back fallback_location: or_report_dashboards_path, alert: "No record(s) found."
     else
-      @title = "#{@branch.name} - #{params[:date_from]} to #{params[:date_to]} Production Report"
-      or_csv(@cashier_entries, @title)
+      @title = "#{@branch&.name} - #{params[:date_from]} to #{params[:date_to]} Production Report"
+      or_csv(@remittances, @title)
       # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
     end
+  end
+
+  def migration
+    @lppi_coverages = LoanInsurance::Batch.where.not(old_cov_code: nil)
+    @group_remits = GroupRemit.where(id: @lppi_coverages.select(:group_remit_id))
   end
 
 end

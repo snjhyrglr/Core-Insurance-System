@@ -3,24 +3,19 @@
     <strong>Date from:</strong>
     <%= reinsurance.date_from %>
   </p>
-
   <p>
     <strong>Date to:</strong>
     <%= reinsurance.date_to %>
   </p>
-
   <p>
     <strong>Ri total amount:</strong>
     <%= to_currency(reinsurance.ri_total_amount) %>
   </p>
-
   <p>
     <strong>Ri total prem:</strong>
     <%= to_currency(reinsurance.ri_total_prem) %>
   </p>
-
   <%= content_tag :p, "Batches", class: "lead" %>
-
   <table class="table">
     <thead>
       <th>Name</th>
@@ -54,11 +49,9 @@
             <% else %>
               <%= link_to "View", ri.reinsurance_batches.find_by(reinsurance: reinsurance).reinsurer_ri_batch %>
             <% end %>
-            
           </td>
         </tr>
       <% end %>
     </tbody>
   </table>
-
 </div>

@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2024_12_26_123743) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -1087,6 +1087,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
     t.bigint "coop_branch_id"
     t.date "or_date"
     t.decimal "approved_premium", precision: 15, scale: 2
+    t.boolean "is_old_process", default: true
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"
@@ -1399,6 +1400,20 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
     t.integer "status", default: 0
     t.decimal "amount", precision: 15, scale: 2
     t.index ["payable_type", "payable_id"], name: "index_payments_on_payable"
+  end
+
+  create_table "pfrs_general_ledgers", charset: "utf8mb4", force: :cascade do |t|
+    t.string "ledgerable_type", null: false
+    t.bigint "ledgerable_id", null: false
+    t.bigint "account_id", null: false
+    t.text "particulars"
+    t.integer "ledger_type"
+    t.decimal "amount", precision: 15, scale: 2
+    t.date "transaction_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_pfrs_general_ledgers_on_account_id"
+    t.index ["ledgerable_type", "ledgerable_id"], name: "index_pfrs_general_ledgers_on_ledgerable"
   end
 
   create_table "plan_units", charset: "utf8mb4", force: :cascade do |t|
@@ -1789,6 +1804,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
     t.boolean "check"
     t.bigint "coop_branch_id"
     t.boolean "overage_premium?", default: false
+    t.decimal "commission_rate", precision: 5, scale: 2, default: "0.0"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -1817,6 +1833,16 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_treasury_payments_on_account_id"
     t.index ["cashier_entry_id"], name: "index_treasury_payments_on_cashier_entry_id"
+  end
+
+  create_table "treasury_pfrs_accounts", charset: "utf8mb4", force: :cascade do |t|
+    t.string "name"
+    t.integer "account_type"
+    t.string "code"
+    t.string "parent_code"
+    t.integer "children"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "treasury_sub_accounts", charset: "utf8mb4", force: :cascade do |t|
@@ -1977,6 +2003,7 @@ ActiveRecord::Schema[7.0].define(version: 2024_11_25_074350) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
+  add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
   add_foreign_key "process_claims", "agreement_benefits"
   add_foreign_key "process_claims", "agreements"
   add_foreign_key "process_claims", "cooperatives"

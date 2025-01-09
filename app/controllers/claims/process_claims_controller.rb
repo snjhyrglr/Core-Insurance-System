@@ -1,9 +1,12 @@
 
 class Claims::ProcessClaimsController < ApplicationController
-  include ProcessClaimHelper
   require 'csv'
-  before_action :set_process_claim,
-only: %i[ show edit update destroy show_coop show_ca claim_route claims_file claim_process update_status edit_ca update_ca print_sheet edit_coop update_coop approve_claim_debit]
+  include ProcessClaimHelper
+
+  load_and_authorize_resource
+  before_action :set_process_claim, only: %i[ show edit update destroy show_coop show_ca claim_route claims_file
+                                              claim_process update_status edit_ca update_ca print_sheet edit_coop
+                                              update_coop approve_claim_debit ]
 
   def cps_download
     respond_to do |format|
@@ -371,7 +374,6 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
       if @process_claim.cause.nil? || @process_claim.claim_type_nature.nil?
         # raise "errors"
         return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Must input cause and nature of claim'
-
       end
     end
 
@@ -401,7 +403,7 @@ only: %i[ show edit update destroy show_coop show_ca claim_route claims_file cla
             end
           when 4
             @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
-            @process_claim.get_approvers(current_user, @claims_user_authority_level)
+            # @process_claim.get_approvers(current_user, @claims_user_authority_level)
           when 8
             @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
             ActiveRecord::Base.transaction do

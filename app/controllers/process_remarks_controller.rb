@@ -22,10 +22,10 @@ class ProcessRemarksController < ApplicationController
     else
       "Add Remark"
     end
-    
-    
+
+
     # binding.pry
-    
+
     @process_status = params[:pro_status]
     @total_life_cov = params[:total_life_cov].to_i
     @max_amount = params[:max_amount].to_i
@@ -115,12 +115,10 @@ class ProcessRemarksController < ApplicationController
     @process_remark = ProcessRemark.new(process_remark_params)
     @process_remark.user_type = current_user.userable_type
     @process_remark.user_id = current_user.userable_id
-    
+
     respond_to do |format|
       if @process_remark.save
-        # binding.pry
         if params[:process_remark][:process_status] == "Approve"
-
           if agreement.is_lppi?
             group_remit = @process_coverage.group_remit
             group_remit.batches.where(insurance_status: :denied).each do |batch|
@@ -141,20 +139,8 @@ class ProcessRemarksController < ApplicationController
           format.html { redirect_to process_coverage_url(params[:process_remark][:process_coverage_id]), notice: "Process remark was successfully created." }
           format.json { render :show, status: :created, location: @process_remark }
         end
-        # format.html { redirect_back fallback_location:, notice: "Process remark was successfully created." }
-
-        # agreement = @process_coverage.group_remit.agreement
-
-        # if agreement.anniversary_type == 'none' or agreement.anniversary_type.nil?
-        #   # current_batch_remit = agreement.group_remits.find_by(type: 'BatchRemit', effectivity_date: Date.today.beginning_of_month)
-        #   current_batch_remit = agreement.group_remits.find_by(type: 'BatchRemit')
-        #   approved_batches = @process_coverage.group_remit.batches.where(insurance_status: :approved)
-        #   approved_batches.update_all(batch_remit_id: current_batch_remit.id)
-        # end
       else
-        # format.html { render :new, status: :unprocessable_entity }
         format.html { redirect_to process_coverage_url(params[:process_remark][:process_coverage_id]), alert: "Remarks not added. Remark should be present." }
-        # format.turbo_stream { render :form_update, status: :unprocessable_entity }
         format.json { render json: @process_remark.errors, status: :unprocessable_entity }
       end
     end

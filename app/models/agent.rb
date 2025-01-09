@@ -1,5 +1,5 @@
 class Agent < ApplicationRecord
-  # validates_presence_of :first_name, :middle_name, :last_name
+  validates_presence_of :first_name, :last_name, :birthdate
   before_validation :uppercase_fields
 
   belongs_to :agent_group, optional: true
@@ -19,6 +19,10 @@ class Agent < ApplicationRecord
 
   def get_fullname
     "#{last_name}, #{first_name} #{middle_name}"
+  end
+
+  def signed_name
+    "#{first_name} #{last_name}".upcase
   end
 
   private

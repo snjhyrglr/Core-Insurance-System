@@ -23,6 +23,7 @@
     <tr>
       <th>Code</th>
       <th>Account</th>
+      <th>Type</th>
     </tr>
   </thead>
 
@@ -33,6 +34,7 @@
         <td>          
           <%= link_to account.name, account %>
         </td>
+        <th><%= account.account_type.humanize %></th>
       </tr>
     <% end %>
   </tbody>

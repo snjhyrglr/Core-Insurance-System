@@ -1,0 +1,26 @@
+<%= form_with(url: treasury_account_path(account), method: :get) do |f| %>
+  <div class="<%= flex_justify_align('','center') %> gap-1 small">
+    <%= f.date_field :date_from, as: :string, data: {
+      controller: "flatpickr",
+      flatpickr_min_date: Date.new(Date.today.year, 1, 1),
+      flatpickr_max_date: Date.today,
+      flatpickr_next_arrow: "Next",
+      flatpickr_prev_arrow: "Prev"}, label: 'From Date',
+      class: 'text-center form-control',
+      placeholder: 'Date From',
+      value: params[:date_from]
+    %> 
+    <span>-</span>
+    <%= f.date_field :date_to, as: :string, data: {
+      controller: "flatpickr",
+      flatpickr_min_date: Date.new(Date.today.year, 1, 1),
+      flatpickr_max_date: Date.today,
+      flatpickr_next_arrow: "Next",
+      flatpickr_prev_arrow: "Prev"}, label: 'To Date',
+      class: 'text-center form-control small',
+      placeholder: 'Date To',
+      value: params[:date_to]
+    %> 
+    <%= f.submit "Generate ledger", class: 'btn-sm btn btn-success', data: {turbo: false, action: "click->report-checker#clearDownload"} %>
+  </div>
+<% end %>

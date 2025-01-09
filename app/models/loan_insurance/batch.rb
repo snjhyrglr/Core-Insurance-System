@@ -4,7 +4,7 @@ class LoanInsurance::Batch < Batch
   attr_accessor :encoded_premium, :encoded_unused
   include CoverageStatus
 
-  before_validation :check_expiry_date
+  # before_validation :check_expiry_date
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
@@ -47,6 +47,10 @@ class LoanInsurance::Batch < Batch
 
   def self.get_pending_lppi(group_remits)
     where(group_remit: group_remits).where(insurance_status: :pending)
+  end
+
+  def self.get_long_term_loan(group_remits)
+    where(group_remit: group_remits).where.not(date_mature: nil, date_release: nil).select { |batch| batch.call_for_private_meth("terms",nil,nil,nil,batch.date_mature, batch.date_release) >= 60 }
   end
 
   def self.corrected_batches
@@ -219,7 +223,7 @@ class LoanInsurance::Batch < Batch
     self.adjusted_prem = (self.loan_amount / 1000) * (sub_rate * self.terms)
   end
 
-  def add_adjustment(rate)
+  def add_adjustment(rate, current_user)
     total_rate = self.rate.annual_rate * rate
     adjusted_coverage = (self.premium) / (total_rate / 12 * self.terms) * 1000
     adjusted_premium = (self.loan_amount / 1000 ) * ((total_rate / 12) * self.terms)
@@ -233,6 +237,9 @@ class LoanInsurance::Batch < Batch
       underpayment: underpayment,
       status: :pending
     )
+
+    insurance_status = :pending
+    batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user: current_user.userable)
   end
 
   def adjustment(type, current_user, adjusted)
@@ -348,9 +355,9 @@ class LoanInsurance::Batch < Batch
   end
 
   def compute_premium(encoded_premium, agreement, current_user = nil)
-    if encoded_premium.present? && encoded_premium != 0
+    if encoded_premium.present? && encoded_premium > 0
       self.premium = encoded_premium
-            
+
       if agreement.with_markup?
         rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
         self.system_premium = (loan_amount / 1000 ) * (rate_with_markup * terms)
@@ -372,10 +379,10 @@ class LoanInsurance::Batch < Batch
       # end
 
       if self.group_remit.mis_entry?
-        prem = group_remit.agreement.with_markup? ? with_mark_up_premium : system_premium
+        prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
 
-        if self.system_premium.present?
-          if prem > (self.premium + self.grace_period_prem) 
+        if self.system_premium.present? && self.system_premium != self.premium
+          if prem > (self.premium + self.grace_period_prem)
             self.payment_category = :under_payment
             self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
           elsif prem < (self.premium + self.grace_period_prem)
@@ -400,7 +407,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    
+
   end
 
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)
@@ -428,12 +435,14 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def call_for_private_meth(type, agreement, percentage, premium)
+  def call_for_private_meth(type, agreement, percentage, premium, date1=nil, date2=nil)
     case type
     when "rate"
       find_loan_rate(agreement)
     when "sf"
       calculate_service_fee(percentage, premium)
+    when "terms"
+      compute_terms(date1, date2)
     end
   end
 
@@ -444,7 +453,7 @@ class LoanInsurance::Batch < Batch
 
   def get_or_date
     approved_payments = self.group_remit.payments.approved
-    approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
+    group_remit.or_date.present? ? group_remit.or_date : approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
   end
 
   def remove_unused_loan

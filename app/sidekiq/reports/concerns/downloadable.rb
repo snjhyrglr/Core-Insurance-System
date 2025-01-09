@@ -34,5 +34,9 @@ module Reports::Concerns::Downloadable
         partial: "layouts/partials/download_script",
         locals: { title: employee.report.identifier, link_path: employee.report.url}
     end
+
+    def set_ri_members
+      @ri_members = @ri.reinsurance_members 
+    end
   end
 end

@@ -253,11 +253,18 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
 
   def get_approvers(my_user, authority_level)
     claim_approver = Claims::ClaimApprover.find_by(process_claim: self, authority_level: authority_level)
+
     if claim_approver.nil?
       Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
     else
       claim_approver.update!(user: my_user)
       self.update!(user: my_user) if self.user.nil?
+    end
+
+    # adds head approver if authority level is below the total benefit amount
+    if authority_level.maxAmount < self.claim_benefits.sum(:amount)
+      head_approver = my_user.userable.get_approver.user
+      Claims::ClaimApprover.create!(process_claim: self, authority_level: head_approver.get_claims_authority_level_only, user: head_approver)
     end
   end
 

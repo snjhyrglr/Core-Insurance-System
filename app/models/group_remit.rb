@@ -2,10 +2,9 @@ class GroupRemit < ApplicationRecord
   include SubstringExtractor
 
   before_destroy :delete_associated_batches
-  before_validation :check_if_unique_name
+  # before_validation :check_if_unique_name
 
-
-  scope :untrasmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
+  scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
   scope :remittances, -> { where(:type => "Remittance")}
@@ -71,8 +70,12 @@ class GroupRemit < ApplicationRecord
 
   GR_CLASS = ["LoanInsurance::GroupRemit", "Remittance", "BatchRemit"]
 
+  def self.unselected_member_ids
+    joins(:batches).pluck(:coop_member_id)
+  end
+
   def to_s
-    name
+    name.present? ? name : official_receipt
   end
 
   def receipt
@@ -230,7 +233,7 @@ class GroupRemit < ApplicationRecord
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
-        if self.mis_entry?
+        if self.mis_entry? && self.is_old_process?
           self.status = :paid
           initialize_premium_and_fees
           self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
@@ -299,7 +302,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_principal_premiums
-    batches.approved.sum(:premium)
+    case type
+    when "LoanInsurance::GroupRemit"
+      batches.where(insurance_status: [:approved, :pending, :for_review]).sum(:premium)
+    else
+      batches.approved.sum(:premium)
+    end
   end
 
   def get_dependent_premiums
@@ -494,7 +502,11 @@ class GroupRemit < ApplicationRecord
   end
 
   def sum_refund_amount
-    (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
+    if plan_acronym == "LPPI"
+      (get_denied_principal_premiums) - (denied_coop_sf)
+    else
+      (gross_premium - compute_approved_premium) - ((gross_premium - compute_approved_premium) * (agreement.coop_sf.to_s.to_d / 100))
+    end
   end
 
   def get_or_date
@@ -531,7 +543,7 @@ class GroupRemit < ApplicationRecord
       .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-      .present?
+      .present? || batches.select { |batch| batch.coop_member.check_5m_coverages }.present?
   end
 
   def total_loan_amount(type)
@@ -553,10 +565,34 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def total_unused_prem(type)
+    if agreement.plan.acronym == "LPPI"
+      case type
+      when "all"
+        batches.sum(:unused)
+      when "psheet"
+        batches.where(insurance_status: [:approved, :pending]).sum(:unused)
+      when "approved"
+        batches.where(insurance_status: :approved).sum(:unused)
+      when "denied"
+        batches.where(insurance_status: :denied).sum(:unused)
+      when "pending"
+        batches.where(insurance_status: :pending).sum(:unused)
+      when "over"
+        batches.where(payment_category: :over_payment).sum(:unused)
+      when "under"
+        batches.where(payment_category: :under_payment).sum(:unused)
+      end
+    else
+      0
+    end
+  end
+
   def total_premium_paid(type)
     case type
     when "all"
-      batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+      # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
     when "psheet"
       batches.where(insurance_status: [:approved, :pending]).pluck(:premium, :grace_period_prem).map(&:sum).sum
     when "approved"
@@ -573,7 +609,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium_due(type)
-    total_premium_paid(type) - total_coop_comm(type)
+    unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
+    total_premium_paid(type) - (total_coop_comm(type) + unused)
   end
 
   def total_coop_comm(type)

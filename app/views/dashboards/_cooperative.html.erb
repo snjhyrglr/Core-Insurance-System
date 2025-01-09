@@ -132,6 +132,22 @@
       </div>
     </div>
 </div>
+<div class="row">
+  <div class="col-4">
+    <div class="card">
+      <div class="card-body">
+        <span class="text-primary card-title">FOR RENEWAL</span> <br>
+        <small class="text-primary">(LONG TERM LOANS)</small> <br>
+        <h2 class="text-muted"><%= @long_term_batches.count %></h2>
+      </div>
+      <div class="card-footer">
+        <small class="text-muted"> 
+          <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, "#", class: "text-muted" %>
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="row mb-2">
   <div class="col-6">
     <%= pie_chart @age_bracket, title: "Age Demographic" %>

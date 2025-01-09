@@ -12,14 +12,21 @@ class ReinsurancesController < ApplicationController
   # GET /reinsurances/1
   def show
     @ri_members = @reinsurance.get_members
+    @ri_batches = @reinsurance.reinsurance_batches
+
     @pagy_ri_members, @filtered_ri_members = pagy(@ri_members, items: 5, page_param: :ri_mem, link_extra: 'data-turbo-frame="ri_mem_pagination"')
+    @pagy_ri_batches, @filtered_ri_batches = pagy(@ri_batches, items: 10, page_param: :ri_mem, link_extra: 'data-turbo-frame="ri_batch_pagination"')
   end
 
   def ri_csv
-    @ri_batches = @reinsurance.get_members
-
+    @ri_batches = @reinsurance.to_csv(current_user, @reinsurance.date_from, @reinsurance.date_to)
+    # binding.pry
+    respond_to do |format|
+      format.html { redirect_to @reinsurance, notice: "CSV will be generated and will be ready for download once done" }
+    end
+    
     # generate_csv(@ri_batches, "#{@reinsurance.date_from} to #{@reinsurance.date_to}-reinsurance")
-    ri_generate_csv(@ri_batches, "#{@reinsurance.date_from} to #{@reinsurance.date_to}-reinsurance", @reinsurance.date_from, @reinsurance.date_to)
+    # ri_generate_csv(@ri_batches, "#{@reinsurance.date_from} to #{@reinsurance.date_to}-reinsurance", @reinsurance.date_from, @reinsurance.date_to)
   end
 
   # GET /reinsurances/new

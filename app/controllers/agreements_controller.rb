@@ -34,7 +34,7 @@ class AgreementsController < ApplicationController
 
   # GET /agreements/1
   def show
-    @agreement_benefits = AgreementBenefit.where(agreement: @agreement)
+    @agreement_benefits = @agreement.agreement_benefits.where(principal_id: nil)
   end
 
   def show_details
@@ -67,8 +67,14 @@ class AgreementsController < ApplicationController
   end
 
   def create_ab
-    # @agreement.add_units(params[:])
+    @plan_unit = PlanUnit.find(params[:agreement][:unit])
+    @agreement.add_units(@plan_unit)
 
+    if @agreement.save
+      respond_to do |format|
+        format.html { redirect_to @agreement, notice: "Unit successfully added" }
+      end
+    end
   end
 
   # GET /agreements/new
@@ -124,12 +130,10 @@ class AgreementsController < ApplicationController
 
   # PATCH/PUT /agreements/1
   def update
+    @team = Team.find(params[:agreement][:team_id])
+    @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
+
     if @agreement.update(agreement_params)
-      @team = Team.find(params[:agreement][:team_id])
-      @agreement.emp_agreements.build(
-        employee: current_user.userable,
-        team: @team
-      )
       redirect_to @agreement, notice: "Agreement was successfully updated."
     else
       render :edit, status: :unprocessable_entity
@@ -189,7 +193,8 @@ class AgreementsController < ApplicationController
       agreement_benefits_attributes: [:id, :name, :plan_id, :description, :min_age, :max_age, :exit_age, :insured_type, :with_dependent, :_destroy],
       anniversaries_attributes: [:id, :name, :anniversary_date, :_destroy],
       loan_rates_attributes: [:id, :min_age, :max_age, :monthly_rate, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :_destroy],
-      special_arrangements_attributes: [:id, :arrangement, :_destroy])
+      special_arrangements_attributes: [:id, :arrangement, :_destroy],
+      emp_agreements_attributes: [:id, :team_id])
   end
 
   def set_dummy_value

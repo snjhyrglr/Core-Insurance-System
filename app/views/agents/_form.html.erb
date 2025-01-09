@@ -1,35 +1,25 @@
 
 <%= simple_form_for @agent do |f| %>
   <div class="form-inputs mb-3">
-    <%# fields for User model associated with Agent %>
-    <% unless current_user %>
-      <%= f.fields_for :user do |u| %>
-        <%= u.input :email,
-                  required: true,
-                  autofocus: true,
-                  input_html: { autocomplete: "email" },
-                  error: '*Required' %>
-      <%= u.input :password,
-                  required: true,
-                  hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                  input_html: { autocomplete: "new-password" } %>
-      <%= u.input :password_confirmation,
-                  required: true,
-                  input_html: { autocomplete: "new-password" } %>
-
-        <%= u.hidden_field :userable_type, value: "Agent" %>
-        <%= u.hidden_field :userable_id, value: @agent.id %>
-      <% end %>
-    <% end %>
-
-    <%= f.association :agent_group, error: '*Required' %>
-    <%= f.input :full_name, error: '*Required' %>
-    <%= f.input :birthdate, as: :date, html5: true, error: '*Required'  %>
-    <%= f.input :mobile_number %>
+    <%= render "user/partials/login_form", f: f, userable: @agent %>
+    <div class="row">
+      <%= f.input :first_name, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :middle_name, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :last_name, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :birthdate, as: :string, input_html: {data: {
+        controller: "flatpickr",
+        flatpickr_max_date: Time.zone.now,
+        flatpickr_next_arrow: "Next",
+        flatpickr_prev_arrow: "Prev"}},
+        wrapper_html: { class: "col-md-4" },
+        label: 'Birthdate',
+        error: '*Required' %>
+      <%= f.input :mobile_number, wrapper_html: { class: "col-md-4" } %>
+      <%= f.association :agent_group, error: '*Required', wrapper_html: { class: "col-md-4" }  %>
+    </div>
   </div>
 
   <div class="form-actions text-center">
-    <%= f.button :submit, class: 'btn-success' %>
-    <%= link_to "Back", unauthenticated_root_path, class: 'btn btn-secondary' %>
+    <%= f.button :submit, "Sign Up", class: small_btn('success') %>
   </div>
 <% end %>

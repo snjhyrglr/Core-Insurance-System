@@ -1,6 +1,5 @@
 class BatchDependentsController < InheritedResources::Base
   before_action :authenticate_user!
-  # before_action :check_userable_type
   before_action :set_group_remit_batch, only: %i[new create]
   before_action :set_dependent, only: %i[show edit update destroy health_dec]
 
@@ -77,7 +76,7 @@ class BatchDependentsController < InheritedResources::Base
   end
 
   def edit
-  end
+  end 
 
   def update
     @batch_dependent.manual_premium_and_fees(batch_dependent_params[:premium], @group_remit)

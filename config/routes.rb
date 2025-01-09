@@ -1,7 +1,10 @@
-
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :pfrs_general_ledgers
+  namespace :treasury do
+    resources :pfrs_accounts
+  end
   get 'pdf_generator/generate_pdf'
   resources :relationships
   resources :agreement_requests
@@ -133,20 +136,23 @@ Rails.application.routes.draw do
     get :show_fields, on: :member
   end
 
-  resources :dashboards do
-    get :actuarial, on: :collection
-    get :claims, on: :collection
-    get :mis, on: :collection
-    get :coop, on: :collection
-    get :treasury, on: :collection
-    get :accounting, on: :collection
-    get :coso, on: :collection
-    get :admin, on: :collection
-    get :admin_marketing, on: :collection
-    get :branch_head, on: :collection
-    get :prod_report, on: :collection
-    get :or_report, on: :collection
-    get :prod_summary, on: :collection
+  resources :dashboards, only: [] do
+    collection do
+      get :accounting
+      get :actuarial
+      get :admin
+      get :admin_marketing
+      get :agent
+      get :branch_head
+      get :claims
+      get :coop
+      get :coso
+      get :mis
+      get :or_report
+      get :prod_report
+      get :prod_summary
+      get :treasury
+    end
   end
 
   resources :analytics do
@@ -396,6 +402,7 @@ Rails.application.routes.draw do
     resources :voucher_requests, only: %i[index show]
 
     get 'dashboard', to: 'dashboard#index'
+    get 'home', to: 'dashboard#home'
     get 'for_approval', to: 'dashboard#for_approval'
   end
 
@@ -419,6 +426,7 @@ Rails.application.routes.draw do
       get :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
+      get :commission_breakdown, on: :member
       # get :autofill, on: :member
     end
 
@@ -495,6 +503,7 @@ Rails.application.routes.draw do
     get :reprocess, on: :member
     get :modal_remarks, on: :member
     get :psheet, on: :member
+    get :letters, on: :member
     get :cov_list, on: :collection
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection

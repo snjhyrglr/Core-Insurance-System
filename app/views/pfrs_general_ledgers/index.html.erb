@@ -1,0 +1,46 @@
+<%= content_tag :h1, "List of Pfrs General Ledgers" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_pfrs_general_ledger_path, class: 'btn btn-primary' do %>
+    New Pfrs General Ledger
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Ledgerable</th>
+            <th>Account</th>
+            <th>Particulars</th>
+            <th>Ledger Type</th>
+            <th>Amount</th>
+            <th>Transaction Date</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @pfrs_general_ledgers.each do |pfrs_general_ledger| %>
+        <tr>
+
+        <th scope="row"><%= pfrs_general_ledger.id %></th>
+        <td><%= pfrs_general_ledger.ledgerable %></td>
+        <td><%= pfrs_general_ledger.account %></td>
+        <td><%= pfrs_general_ledger.particulars %></td>
+        <td><%= pfrs_general_ledger.ledger_type %></td>
+        <td><%= pfrs_general_ledger.amount %></td>
+        <td><%= pfrs_general_ledger.transaction_date %></td>
+    
+          <td>
+            <%= link_to 'View', pfrs_general_ledger, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_pfrs_general_ledger_path(pfrs_general_ledger), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", pfrs_general_ledger, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

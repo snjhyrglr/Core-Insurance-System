@@ -4,7 +4,7 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters ]
 
   def search
     @title = params[:title]
@@ -444,7 +444,7 @@ class ProcessCoveragesController < ApplicationController
     case @process_coverage.get_batch_class_name
     when "LoanInsurance::Batch"
       @batch = LoanInsurance::Batch.find_by(id: batch_id)
-      @batch.add_adjustment(rate.to_d)
+      @adjusted_cov = @batch.add_adjustment(rate.to_d, current_user)
     else
       @batch = Batch.find_by(id: batch_id)
       @premium = rate.to_d
@@ -452,8 +452,8 @@ class ProcessCoveragesController < ApplicationController
     end
 
 
-    @batch.insurance_status = :pending
-    @batch.batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user_type: "Employee", user_id: current_user.userable.id)
+    # @batch.insurance_status = :pending
+    # @batch.batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user_type: "Employee", user_id: current_user.userable.id)
 
     respond_to do |format|
       if @batch.save!
@@ -690,6 +690,35 @@ class ProcessCoveragesController < ApplicationController
       end
     end
 
+  end
+
+  def letters
+    @title = params[:letter_type].gsub('_', ' ').upcase
+
+    @batches = case params[:letter_type]
+    when "under_payment" then AdjustedCoverage.where(coverageable: @process_coverage.group_remit.batches)
+    when "no_bday" then @process_coverage.group_remit.get_filtered_batches("no_bday")
+    when "reconsider" then @process_coverage.group_remit.get_filtered_batches("reconsider")
+    when "denied" then @process_coverage.group_remit.get_filtered_batches("denied")
+    when "fme" then @process_coverage.group_remit.get_filtered_batches("fme")
+    end
+
+    respond_to do |format|
+      format.pdf do
+        pdf = case params[:letter_type]
+        when "under_payment" then UnderpaymentPdf.new(@process_coverage, @batches, view_context)
+        when "no_bday" then NobdayPdf.new(@process_coverage, @batches, view_context)
+        when "reconsider" then ReconsiderPdf.new(@process_coverage, @batches, view_context)
+        when "denied" then DeniedPdf.new(@process_coverage, @batches, view_context)
+        when "fme" then DeniedPdf.new(@process_coverage, @batches, view_context)
+        end
+
+        send_data pdf.render,
+        filename: "PC-#{@process_coverage.id}-#{@title}-LETTER.pdf",
+        type: "application/pdf",
+        disposition: "inline"
+      end
+    end
   end
 
   # PATCH/PUT /process_coverages/1

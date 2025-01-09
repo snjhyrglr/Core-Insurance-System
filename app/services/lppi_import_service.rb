@@ -119,13 +119,13 @@ class LppiImportService
     end
 
     # age = member.instance_of?(MemberDependent) ? member.age : member.age(effectivity)
-
+    denied_enrollee = DeniedEnrollee.find_by(first_name: member.first_name, last_name: member.last_name, birthdate: member.birth_date)
     denied_member = DeniedMember.find_or_create_by!(
       name: "#{member.first_name} #{member.middle_name} #{member.last_name}",
       age: member.birth_date.nil? ? 0 : age,
       group_remit: @group_remit
     )
-    denied_member.reason = reason
+    denied_member.reason = denied_enrollee.present? ? denied_enrollee.reason : reason
     denied_member.save!
 
     increment_denied_members_counter

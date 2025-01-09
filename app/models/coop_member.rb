@@ -9,10 +9,23 @@ class CoopMember < ApplicationRecord
     .distinct.pluck(:id)
   }
 
+  scope :with_coverages, -> (agreement) {
+    batch_remits = agreement.group_remits.where(type: 'BatchRemit')
+    covered_members = []
+
+    batch_remits.map do |remit|
+      covered_members << CoopMember.joins(:batches)
+                                   .where(batches: { id: remit.batches })
+                                   .distinct
+    end
+
+    covered_members
+  }
+
   delegate :age, to: :member
 
   belongs_to :cooperative
-  belongs_to :coop_branch, optional: true
+  belongs_to :coop_branch
   belongs_to :member
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "coop_member_id", dependent: :destroy
   has_many :batch_health_decs, through: :loan_batches
@@ -103,6 +116,6 @@ class CoopMember < ApplicationRecord
   end
 
   def get_ri_batches(ri_start, ri_end)
-    loan_batches.where(loan_insurance_batches: { status: [:for_review, :approved] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end)
+    loan_batches.where.not(loan_insurance_batches: { status: [:terminated, :expired] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end)
   end
 end

@@ -1,0 +1,9 @@
+
+<%= render @pfrs_general_ledger %>
+
+<div>
+  <%= link_to "Edit", edit_pfrs_general_ledger_path(@pfrs_general_ledger), class: 'btn btn-primary' %> |
+  <%= link_to "Back", pfrs_general_ledgers_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @pfrs_general_ledger, method: :delete, class: 'btn btn-danger' %>
+</div>
