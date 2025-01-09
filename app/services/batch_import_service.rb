@@ -335,12 +335,12 @@ class BatchImportService
       b_rank,
       mis_user? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) ? batch_hash[:premium] : nil
     )
-    
+
     if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age
 
       new_batch.insurance_status = :denied
 
-      if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age && new_batch.new?
+      if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age && new_batch.new_record?
         new_batch.batch_remarks.build(remark: "Member age is over the maximum age limit of the plan.", status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
       else
         new_batch.batch_remarks.build(remark: "Member age is below the minimum age limit of the plan.", status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)

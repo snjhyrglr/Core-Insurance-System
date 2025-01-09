@@ -336,7 +336,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @claim_track = @process_claim.process_tracks.build
     @claim_track.route_id = params[:p]
     @claim_track.user_id = current_user.id
-    
+
     # CHANGE STATUS SET ROUTE
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i
@@ -374,7 +374,6 @@ class Claims::ProcessClaimsController < ApplicationController
       if @process_claim.cause.nil? || @process_claim.claim_type_nature.nil?
         # raise "errors"
         return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Must input cause and nature of claim'
-
       end
     end
 
@@ -404,7 +403,7 @@ class Claims::ProcessClaimsController < ApplicationController
             end
           when 4
             @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
-            @process_claim.get_approvers(current_user, @claims_user_authority_level)
+            # @process_claim.get_approvers(current_user, @claims_user_authority_level)
           when 8
             @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
             ActiveRecord::Base.transaction do
