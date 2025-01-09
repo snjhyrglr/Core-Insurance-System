@@ -14,7 +14,10 @@
   <td>
     <small>
       <%= batch_status(cov.status) %> <br>
-      <%= member_transferred(cov.coop_member.transferred) %> <br>
+      <% if cov.coop_member.transferred? %>
+        <%= member_transferred(cov.coop_member.transferred) %> <br> 
+      <% end %> 
+      <%= content_tag :small, "Adjusted", class: "text-warning" if cov.adjusted_coverages.present? %>
     </small>
   </td>
   <td>
@@ -31,8 +34,12 @@
   <td>
     <%= cov.get_terms %>
   </td>
-  <td class="text-end"> <%= to_curr(cov.loan_amount) %></td>
-  <td class="text-end"><%= to_curr(cov.system_premium) %></td>
+  <td class="text-end">
+    <%= to_curr(cov.loan_amount) %>
+  </td>
+  <td class="text-end">
+    <%= to_curr(cov.system_premium) %>
+  </td>
   <% if process_coverage.group_remit.agreement.grace_period? %>
     <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
   <% end %>
@@ -80,7 +87,7 @@
             <%= link_to "Adjust U/P", update_batch_prem_process_coverage_path(@process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
           <% end %>
           <%# if cov.batch_health_decs.present? && !cov.md_recom? %>
-          <%= link_to "For MD", transfer_to_md_process_coverage_path(cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
+          <%= link_to "For MD", transfer_to_md_process_coverage_path(@process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
           <%# end %>
         </ul>
       </div>

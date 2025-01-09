@@ -398,6 +398,8 @@ class ProcessCoveragesController < ApplicationController
 
     klass_name = @process_coverage.group_remit.batches.first.class.name
     @total_gross_prem = @process_coverage.sum_batches_gross_prem(klass_name)
+
+    @prs = @process_coverage.group_remit.payments.where.not(status: :for_initialize)
   end
 
   # GET /process_coverages/new

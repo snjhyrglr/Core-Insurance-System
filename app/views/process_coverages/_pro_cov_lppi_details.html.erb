@@ -5,6 +5,11 @@
   <li class="nav-item" role="presentation">
     <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">O.R. Details</button>
   </li>
+  <% if @prs.present? %>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="payment-tab" data-bs-toggle="tab" data-bs-target="#payment" type="button" role="tab" aria-controls="payment" aria-selected="false">P.R. Details</button>
+    </li>
+  <% end %>
 </ul>
 <div class="tab-content" id="myTabContent">
   <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
@@ -67,14 +72,14 @@
           <div class="col-2">:</div>
           <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
         </div>
-        <% if process_coverage.approved? || process_coverage.denied? %>
+        <%# if process_coverage.approved? || process_coverage.denied? %>
           <hr>
           <div class="row">
             <div class="col-3">PROCESSING SHEET</div>
             <div class="col-2">:</div>
             <div class="col-6"><%= link_to "Download", psheet_process_coverage_path(process_coverage, format: :pdf), data: {turbo: false} %></div>
           </div>
-        <% end %>
+        <%# end %>
         <hr>
         <div class="row">
           <% if process_coverage.reprocess_status.nil? && process_coverage.reprocess.nil? %>
@@ -103,6 +108,20 @@
             <% end %>
           <% end %>
         </div>
+        <% if process_coverage.approved? && process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).present? %>
+          <hr>
+          <div class="row">
+            <div class="col-3">PROCESS PENDING COVERAGES?</div>
+            <div class="col-2">:</div>
+            <div class="col-2">
+              <%= form_with url: process_coverage_path, method: :post, data: {turbo: false}, class: "d-inline" do %>
+                <%= hidden_field_tag :group_remit, process_coverage.group_remit %>
+                <%= submit_tag "Process", class: "link-primary" %>
+              <% end %>
+              <%#= button_to "Process", process_coverage_path(group_remit: process_coverage.group_remit), data: { turbo: false}, method: :post, class: "link-primary" %>
+            </div>
+          </div>
+        <% end %>
       </div>
     </div>
   </div>
@@ -168,6 +187,34 @@
             <%= to_currency(@cashier_entry&.amount) %>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="payment" role="tabpanel" aria-labelledby="payment-tab">
+    <div class="card mt-2">
+      <div class="card-body">
+        <table class="table">
+          <thead>
+            <th>ID</th>
+            <th>Date</th>
+            <th></th>
+          </thead>
+          <tbody>
+            <% @prs.each do |pr| %>
+              <% if pr.payment_receipt.present? %>
+                <tr>
+                  <td><%= pr.id %></td>
+                  <td><%= month_day_year(pr&.payment_receipt&.receipt_date) %></td>
+                  <td>
+                    <%= link_to pr.receipt.url, class: 'btn btn-sm btn-outline-primary', target: "_blank" do %>
+                      Show
+                    <% end %>
+                  <td>
+                </tr>
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>

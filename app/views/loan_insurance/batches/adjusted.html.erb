@@ -45,9 +45,11 @@
               </div>
             </div>
             <% unless batch.adjusted_coverages.where(status: :approved).count > 0 %>
-              <div class="card-footer">
-                <%= button_to "Accept", accept_adjustment_loan_insurance_batch_path(@batch, ac: ac, type: "prem"), data: { turbo_method: :post }, class: "btn btn-sm btn-success", onclick: "return confirm('Are you sure?')", title: "Accept Adjusted Premium" %>
-              </div>
+              <% if current_user.admin? %>
+                <div class="card-footer">
+                  <%= button_to "Accept", accept_adjustment_loan_insurance_batch_path(@batch, ac: ac, type: "prem"), data: { turbo_method: :post }, class: "btn btn-sm btn-success", onclick: "return confirm('Are you sure?')", title: "Accept Adjusted Premium" %>
+                </div>
+              <% end %>
             <% end %>
           </div>
         </div>
@@ -70,9 +72,11 @@
               </div>
             </div>
             <% unless batch.adjusted_coverages.where(status: :approved).count > 0 %>
-              <div class="card-footer">
-                <%= button_to "Accept", accept_adjustment_loan_insurance_batch_path(@batch, ac: ac, type: "cov"), data: { turbo_method: :post }, class: "btn btn-sm btn-success", onclick: "return confirm('Are you sure?')", title: "Accept Adjusted Coverage" %>
-              </div>
+              <% if current_user.admin? %>
+                <div class="card-footer">
+                  <%= button_to "Accept", accept_adjustment_loan_insurance_batch_path(@batch, ac: ac, type: "cov"), data: { turbo_method: :post }, class: "btn btn-sm btn-success", onclick: "return confirm('Are you sure?')", title: "Accept Adjusted Coverage" %>
+                </div>
+              <% end %>
             <% end %>
           </div>
         </div>

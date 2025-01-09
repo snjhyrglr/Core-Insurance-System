@@ -33,7 +33,6 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def create
-    binding.pry
     @entry = Treasury::CashierEntry.new(entry_params)
 
     if @entry.save

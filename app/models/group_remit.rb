@@ -305,7 +305,7 @@ class GroupRemit < ApplicationRecord
   def get_approved_principal_premiums
     case type
     when "LoanInsurance::GroupRemit"
-      batches.where(insurance_status: [:approved, :pending, :for_review]).sum(:premium)
+      batches.where(insurance_status: [:approved, :for_review]).sum(:premium)
     else
       batches.approved.sum(:premium)
     end

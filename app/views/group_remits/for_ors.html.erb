@@ -10,6 +10,7 @@
     <tr>
       <th class="text-center" scope="col" style="width: 8%; min-width: 110px">Date</th>
       <th class="text-center" scope="col">Cooperative</th>
+      <th class="text-center" scope="col">Code</th>
       <th class="text-center" scope="col">Payment</th>
       <th class="text-center" scope="col">Net Premium</th>
       <th class="text-center" scope="col"></th>
@@ -23,8 +24,9 @@
         <tr>
           <td class="text-center align-middle"><%= month_day_year(group_remit.created_at) %></td>
           <td class="align-middle"><%= group_remit.agreement.cooperative %></td>
+          <td class="align-middle"><%= group_remit.name %></td>
           <td class="text-center align-middle"><%= group_remit.agreement.plan.acronym %></td>
-          <td class="text-end align-middle"><%= to_curr(group_remit.compute_net_premium) %></td>
+        <td class="text-end align-middle"><%= to_curr(group_remit.compute_approved_premium) %></td>
 
           <td class="text-center align-middle">
             <%= link_to group_remit, class: small_btn("outline-primary"), title: "Show" do %>

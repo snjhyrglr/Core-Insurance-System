@@ -12,6 +12,7 @@ class Payments::EntriesController < ApplicationController
   end
 
   def new
+    @e_type = params[:type] if params[:type].present?
     last_series = Treasury::CashierEntry.all.present? ? Treasury::CashierEntry.last.or_no.to_i + 1 : 1
     @entry = @entries.new(or_no: last_series, or_date: Date.today)
     @payment_type = @payment.plan.acronym.downcase.include?("gyrt") ? "GYRT" : @payment.plan.acronym
