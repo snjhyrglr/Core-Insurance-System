@@ -555,8 +555,8 @@ GEM
       unicode-emoji (~> 4.0, >= 4.0.4)
     unicode-emoji (4.0.4)
     uniform_notifier (1.16.0)
-    view_component (3.20.0)
-      activesupport (>= 5.2.0, < 8.1)
+    view_component (3.8.0)
+      activesupport (>= 5.2.0, < 8.0)
       concurrent-ruby (~> 1.0)
       method_source (~> 1.0)
     warden (1.2.9)
@@ -658,7 +658,7 @@ DEPENDENCIES
   store_base_sti_class
   turbo-rails
   tzinfo-data
-  view_component
+  view_component (~> 3.8.0)
   web-console
   webdrivers
   wicked_pdf
