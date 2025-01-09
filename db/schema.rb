@@ -1201,6 +1201,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
     t.integer "payment_category", default: 0
     t.boolean "grace_period", default: false
     t.decimal "grace_period_prem", precision: 16, scale: 2, default: "0.0"
+    t.integer "re_entry"
+    t.integer "re_entry_batch_id"
     t.index ["coop_member_id"], name: "index_loan_insurance_batches_on_coop_member_id"
     t.index ["group_remit_id"], name: "index_loan_insurance_batches_on_group_remit_id"
     t.index ["loan_insurance_loan_id"], name: "index_loan_insurance_batches_on_loan_insurance_loan_id"
@@ -1394,6 +1396,16 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
     t.string "code"
     t.bigint "cooperative_id"
     t.index ["cooperative_id"], name: "index_payees_on_cooperative_id"
+  end
+
+  create_table "payment_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "payment_id"
+    t.integer "status"
+    t.date "receipt_date"
+    t.decimal "amount", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
 
   create_table "payments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1794,8 +1806,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
     t.bigint "agent_id"
     t.bigint "branch_id"
     t.decimal "unuse", precision: 15, scale: 2, default: "0.0"
-    t.decimal "vat_exempt", precision: 15, scale: 2, default: "0.0"
-    t.decimal "zero_rated", precision: 15, scale: 2, default: "0.0"
+    t.decimal "vat_exempt", precision: 15, scale: 2
+    t.decimal "zero_rated", precision: 15, scale: 2
     t.decimal "vatable_amount", precision: 15, scale: 2, default: "0.0"
     t.boolean "insurance", default: false
     t.boolean "discounted", default: false

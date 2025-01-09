@@ -9,9 +9,14 @@
         <p class="text-secondary">Account Type: <span class="text-dark"><%= account.account_type.humanize %></span></p>
       </div>
       <div class="">
-        <p class="text-secondary mb-0">Linked <%= account.instance_of?(Treasury::Account) ? "PFRS17" : "PFRS4" %> Account(s):</p>
+        <div class="<%= flex_justify_align('', 'center') %> gap-1">
+          <p class="text-secondary mb-1">Linked <%= account.instance_of?(Treasury::Account) ? "PFRS17" : "PFRS4" %> Account(s):</p>
+          <%= link_to "<i class='bi bi-plus-lg'></i>".html_safe, new_linked_pfrs_account_path(aid: account.id, atype: account.class.name), 
+          class: small_btn("outline-success"),
+          data: {turbo_frame: "modal"} %>
+        </div>
         <% linked_accounts.each do |a| %>
-          <%= link_to a.name, a %>
+          <p class="mb-0"><%= link_to a.name, a %></p>
         <% end %>
         <%=  content_tag :span, "No linked PFRS17 account(s)" unless account.pfrs_accounts.present?  %>
       </div>
