@@ -276,6 +276,7 @@ Rails.application.routes.draw do
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
+      get :revert, on: :member
       collection do
         post :import
         get :approve_all

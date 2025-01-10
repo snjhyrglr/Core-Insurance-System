@@ -34,9 +34,11 @@
   <td>
     <%= cov.get_terms %>
   </td>
-  <td class="text-end">
-    <%= to_curr(cov.loan_amount) %>
-  </td>
+  <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
+    <td class="text-end">
+        <%= to_curr(cov.loan_amount) %>
+    </td>
+  <% end %>
   <td class="text-end">
     <%= to_curr(cov.system_premium) %>
   </td>

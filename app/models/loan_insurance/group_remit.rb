@@ -86,28 +86,28 @@ batch_status: "terminated")
     end.map(&:id)
   end
 
-  def get_filtered_batches(type=nil)
-    case type
-    when "under"
-      batches.where(payment_category: :under_payment)
-    when "over"
-      batches.where(payment_category: :over_payment)
-    when "no_bday"
-      batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    when "under_age"
-      batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    when "over_age"
-      batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    when "denied"
-      batches.where(insurance_status: :denied)
-    when "reconsider"
-      batches.where(insurance_status: :reconsidered)
-    when "fme"
-      batches.select { |batch| batch.coop_member.check_5m_coverages }
-    else
-      batches
-    end
-  end
+  # def get_filtered_batches(type=nil)
+  #   case type
+  #   when "under"
+  #     batches.where(payment_category: :under_payment)
+  #   when "over"
+  #     batches.where(payment_category: :over_payment)
+  #   when "no_bday"
+  #     batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+  #   when "under_age"
+  #     batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+  #   when "over_age"
+  #     batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+  #   when "denied"
+  #     batches.where(insurance_status: :denied)
+  #   when "reconsider"
+  #     batches.where(insurance_status: :reconsidered)
+  #   when "fme"
+  #     batches.select { |batch| batch.coop_member.check_5m_coverages }
+  #   else
+  #     batches
+  #   end
+  # end
 
   def get_invoice
     if mis_entry?
