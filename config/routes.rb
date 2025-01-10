@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :payment_receipts
   resources :pfrs_general_ledgers
   namespace :treasury do
     resources :pfrs_accounts
@@ -270,6 +271,7 @@ Rails.application.routes.draw do
     get :submit, on: :member
     get :renewal, on: :member
     get :gyrt_summary, on: :member
+    get :for_ors, on: :collection
 
     resources :batches do
       get :health_dec, on: :member

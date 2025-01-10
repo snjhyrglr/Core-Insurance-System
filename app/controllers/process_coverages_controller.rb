@@ -273,7 +273,7 @@ class ProcessCoveragesController < ApplicationController
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
       @batches = @pro_cov.group_remit.batches.where(id: ids)
-      
+
       if params[:approve]
         @batches.update_all(insurance_status: :approved)
         @notif = "Selected Coverages Approved."
@@ -284,7 +284,7 @@ class ProcessCoveragesController < ApplicationController
         @batches.update_all(insurance_status: :for_review)
         @notif = "Selected Coverages Reverted."
       end
-      
+
     end
     redirect_to @pro_cov, notice: @notif
 
@@ -340,7 +340,7 @@ class ProcessCoveragesController < ApplicationController
 
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
-      @cashier_entry = @group_remit.cashier_entry
+      @cashier_entries = @group_remit.cashier_entries.posted
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
@@ -398,6 +398,8 @@ class ProcessCoveragesController < ApplicationController
 
     klass_name = @process_coverage.group_remit.batches.first.class.name
     @total_gross_prem = @process_coverage.sum_batches_gross_prem(klass_name)
+
+    @prs = @process_coverage.group_remit.payments.where.not(status: :for_initialize)
   end
 
   # GET /process_coverages/new

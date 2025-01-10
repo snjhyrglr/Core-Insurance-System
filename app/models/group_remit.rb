@@ -23,6 +23,19 @@ class GroupRemit < ApplicationRecord
   scope :encoded_within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
+  scope :for_ors, -> {
+    base_query = includes(:process_coverage, :batches, :loan_batches)
+      .where(mis_entry: true, process_coverage: { status: :approved })
+
+    base_query.where(batches: { insurance_status: :approved, invoice_id: nil })
+      .or(
+        base_query.where(loan_batches: { insurance_status: :approved, invoice_id: nil })
+      )
+  }
+
+
+
+
 
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -41,9 +54,10 @@ class GroupRemit < ApplicationRecord
   has_many :loan_batches, dependent: :destroy, class_name: "LoanInsurance::Batch"
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
+  has_many :cashier_entries, class_name: "Treasury::CashierEntry"
 
   has_one :process_coverage, dependent: :destroy
-  has_one :cashier_entry, class_name: "Treasury::CashierEntry"
+  # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   has_one :progress_tracker, as: :trackable, dependent: :destroy
 
   accepts_nested_attributes_for :payments
@@ -79,11 +93,11 @@ class GroupRemit < ApplicationRecord
   end
 
   def receipt
-    self.official_receipt || self.cashier_entry&.or_no
+    self.official_receipt || self.cashier_entries&.or_no
   end
 
   def receipt_date
-    self.or_date || self.cashier_entry&.or_date
+    self.or_date || self.cashier_entries&.or_date
   end
 
   def plan_acronym
@@ -233,8 +247,9 @@ class GroupRemit < ApplicationRecord
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
-        if self.mis_entry? && self.is_old_process?
-          self.status = :paid
+        if self.mis_entry?
+          self.status = :payment_verification
+          payments.create!(status: :for_initialize)
           initialize_premium_and_fees
           self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
           self.update_batch_coverages
@@ -243,7 +258,6 @@ class GroupRemit < ApplicationRecord
             sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
             self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
           end
-
         else
           self.status = :for_payment
           initialize_premium_and_fees
@@ -304,10 +318,14 @@ class GroupRemit < ApplicationRecord
   def get_approved_principal_premiums
     case type
     when "LoanInsurance::GroupRemit"
-      batches.where(insurance_status: [:approved, :pending, :for_review]).sum(:premium)
+      batches.where(insurance_status: [:approved, :for_review]).sum(:premium)
     else
       batches.approved.sum(:premium)
     end
+  end
+
+  def get_approved_premiums_without_ors
+    batches.approved.where(invoice_id: nil).sum(:premium)
   end
 
   def get_dependent_premiums

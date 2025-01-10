@@ -1,0 +1,51 @@
+<div class="<%= flex_justify_align('between', 'center') %> gap-1 mb-3">
+  <%= content_tag :h4, "For ORs", class: 'text-primary mb-0' %>
+  <div class="d-flex gap-1">
+    <%= render 'accounting/shared/date_filter', url: for_ors_group_remits_path, req_type: params[:pt] %>
+  </div>
+</div>
+
+<table class="<%= table_sm_hoverable %>">
+  <thead class="table-dark">
+    <tr>
+      <th class="text-center" scope="col" style="width: 8%; min-width: 110px">Date</th>
+      <th class="text-center" scope="col">Cooperative</th>
+      <th class="text-center" scope="col">Code</th>
+      <th class="text-center" scope="col">Payment</th>
+      <th class="text-center" scope="col">Net Premium</th>
+      <th class="text-center" scope="col"></th>
+    </tr>
+  </thead>
+
+  <tbody id="batches_body">
+    <% if @group_remits.present? %>
+
+      <% @group_remits.each do |group_remit| %>
+        <tr>
+          <td class="text-center align-middle"><%= month_day_year(group_remit.created_at) %></td>
+          <td class="align-middle"><%= group_remit.agreement.cooperative %></td>
+          <td class="align-middle"><%= group_remit.name %></td>
+          <td class="text-center align-middle"><%= group_remit.agreement.plan.acronym %></td>
+        <td class="text-end align-middle"><%= to_curr(group_remit.get_approved_premiums_without_ors) %></td>
+
+          <td class="text-center align-middle">
+            <%= link_to group_remit, class: small_btn("outline-primary"), title: "Show" do %>
+              <i class="bi bi-eye-fill"></i>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+
+    <% else %>
+      <tr>
+        <td colspan="6" class="text-center">No remittance found</td>
+      </tr>
+    <% end %>
+
+  </tbody>
+</table>
+<div class="<%= flex_justify_align('end') %>">
+  <% if @pagy.pages > 1 %>
+    <%== pagy_bootstrap_nav(@pagy) %>
+  <% end %>
+</div>

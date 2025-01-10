@@ -49,6 +49,12 @@ class GroupRemitsController < InheritedResources::Base
     @group_remits = @agreement.group_remits
   end
 
+  def for_ors
+    @group_remits = GroupRemit.for_ors
+
+    @pagy, @group_remits = pagy(@group_remits, items: 10)
+  end
+
   def show
     load_data
     load_batches

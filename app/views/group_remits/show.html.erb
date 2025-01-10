@@ -10,6 +10,8 @@
 <!-- Member's count Modal -->
 <%= render "member_count_modal" %>
 
+
+
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-1">
   <% if @group_remit.is_batch_remit? %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, coop_agreement_path(@agreement), class: "#{small_btn('secondary')} me-3" %>

@@ -45,7 +45,10 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
+
   has_one :cooperative, through: :coop_member
+  has_one :invoice, class_name: "Treasury::CashierEntry"
+
   has_many :claim_coverages
   has_many :batch_group_remits
   has_many :group_remits, through: :batch_group_remits
@@ -76,7 +79,7 @@ class Batch < ApplicationRecord
   end
 
 
-  def self.process_batch(batch, group_remit, rank = nil, premium = nil)    
+  def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
@@ -134,7 +137,7 @@ class Batch < ApplicationRecord
   end
 
   def self.expiry_and_today_month_diff(expiry_date)
-    today = Date.today 
+    today = Date.today
 
     month_difference = ((today.year * 12 + today.month) - (expiry_date.year * 12 + expiry_date.month)) + (expiry_date.day > today.day ? 1 : 0)
   end

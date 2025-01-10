@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_09_125639) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -423,8 +423,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
     t.integer "terms"
     t.decimal "system_premium", precision: 10, scale: 2, default: "0.0"
     t.integer "payment_category", default: 0
+    t.bigint "invoice_id"
     t.index ["agreement_benefit_id"], name: "index_batches_on_agreement_benefit_id"
     t.index ["coop_member_id"], name: "index_batches_on_coop_member_id"
+    t.index ["invoice_id"], name: "index_batches_on_invoice_id"
   end
 
   create_table "benefits", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1203,8 +1205,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
     t.decimal "grace_period_prem", precision: 16, scale: 2, default: "0.0"
     t.integer "re_entry"
     t.integer "re_entry_batch_id"
+    t.bigint "invoice_id"
     t.index ["coop_member_id"], name: "index_loan_insurance_batches_on_coop_member_id"
     t.index ["group_remit_id"], name: "index_loan_insurance_batches_on_group_remit_id"
+    t.index ["invoice_id"], name: "index_loan_insurance_batches_on_invoice_id"
     t.index ["loan_insurance_loan_id"], name: "index_loan_insurance_batches_on_loan_insurance_loan_id"
     t.index ["loan_insurance_rate_id"], name: "index_loan_insurance_batches_on_loan_insurance_rate_id"
     t.index ["process_claim_id"], name: "index_loan_insurance_batches_on_process_claim_id"
@@ -1969,6 +1973,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
   add_foreign_key "batch_group_remits", "group_remits"
   add_foreign_key "batches", "agreement_benefits"
   add_foreign_key "batches", "coop_members"
+  add_foreign_key "batches", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "cf_availments", "cf_accounts"
   add_foreign_key "cf_availments", "process_claims"
   add_foreign_key "cf_availments", "users"
@@ -2009,6 +2014,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_03_064000) do
   add_foreign_key "loan_insurance_batches", "loan_insurance_loans"
   add_foreign_key "loan_insurance_batches", "loan_insurance_rates"
   add_foreign_key "loan_insurance_batches", "process_claims"
+  add_foreign_key "loan_insurance_batches", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "loan_insurance_details", "batches"
   add_foreign_key "loan_insurance_details", "loan_insurance_loans"
   add_foreign_key "loan_insurance_details", "loan_insurance_rates"
