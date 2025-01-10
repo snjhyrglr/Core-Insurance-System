@@ -23,7 +23,7 @@ class GroupRemit < ApplicationRecord
   scope :encoded_within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
-  scope :for_ors, -> { where(mis_entry: true, official_receipt: nil)}
+  scope :for_ors, -> { includes(:process_coverage).where(mis_entry: true, official_receipt: nil).where(process_coverage: { status: :approved} )}
 
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -650,6 +650,29 @@ class GroupRemit < ApplicationRecord
       batches.where(payment_category: :pending).map(&:net_premium).sum
     when "under"
       batches.where(payment_category: :under).map(&:net_premium).sum
+    end
+  end
+
+  def get_filtered_batches(type=nil)
+    case type
+    when "under"
+      batches.where(payment_category: :under_payment)
+    when "over"
+      batches.where(payment_category: :over_payment)
+    when "no_bday"
+      batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "under_age"
+      batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "over_age"
+      batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "denied"
+      batches.where(insurance_status: :denied)
+    when "reconsider"
+      batches.where(insurance_status: :reconsidered)
+    when "fme"
+      batches.select { |batch| batch.coop_member.check_5m_coverages }
+    else
+      batches
     end
   end
 

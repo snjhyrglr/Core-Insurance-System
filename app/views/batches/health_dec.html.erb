@@ -1,7 +1,8 @@
 <%= turbo_frame_tag "reg_form_modal_xl" do %>
   <div class="modal-header">
     <%= content_tag :h5, "Health Declaration1 - #{@member.last_name}, #{@member.first_name} #{@member.middle_name}", class: "modal-title", id: "staticBackdropLabel" %>
-    <% if @batch.group_remit.process_coverage.present? %>
+    <%# if @batch.group_remit.process_coverage.present? %>
+    <% if @batch.get_group_remit.process_coverage.present? %>
       <%= link_to @group_remit.process_coverage, data: {turbo: false} do %>
         <button type="button" class="btn-close" aria-label="Close"></button>
       <% end %>

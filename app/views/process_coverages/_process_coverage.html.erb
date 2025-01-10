@@ -82,10 +82,25 @@
   <% else %>
     <div class="row mb-3">
       <div class="col-6">
-        <%= render 'pro_cov_details', process_coverage: process_coverage %>
+        <%#= render 'pro_cov_details', process_coverage: process_coverage %>
+        <%= render 'pro_cov_lppi_details', process_coverage: process_coverage %>
       </div>
       <div class="col-6">
-        <%= render "process_remarks", process_remarks: @filtered_remarks, process_coverage: process_coverage %>
+        <ul class="nav nav-tabs" id="lppiTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="remark-tab" data-bs-toggle="tab" data-bs-target="#remark" type="button" role="tab" aria-controls="remark" aria-selected="true">Remarks</button>
+          </li>
+        </ul>
+        <div class="tab-content" id="lppiTabContent">
+          <div class="tab-pane fade show active" id="remark" role="tabpanel" aria-labelledby="remark-tab">
+            <div class="mt-2">
+              <%= render "process_remarks", process_remarks: @filtered_remarks, process_coverage: process_coverage %>
+            </div>
+          </div>
+        </div>
+
+        <%= render "pc_buttons", process_coverage: process_coverage %>
+
         <% if process_coverage.group_remit.remarks.present? %>
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
