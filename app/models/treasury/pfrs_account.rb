@@ -1,6 +1,9 @@
 class Treasury::PfrsAccount < Treasury::Account
   self.table_name = "treasury_pfrs_accounts"
 
+  has_many :linked_accounts, class_name: "LinkedPfrsAccount", dependent: :destroy
+  has_many :accounts, class_name: "Treasury::Account", through: :linked_accounts
+
   def set_code
     code_initials = case self.account_type
                       when "assets" then 'A'
