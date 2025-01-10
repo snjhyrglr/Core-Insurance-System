@@ -34,6 +34,14 @@ class BatchesController < ApplicationController
     end
   end
 
+  def approve_all_without_checking
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    @batches = @process_coverage.get_batches_not_denied
+
+    @batches.update!(insurance_status: :approved)
+    redirect_to @process_coverage, notice: "All batches have been approved!"
+  end
+
   def revert
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])

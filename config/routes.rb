@@ -281,6 +281,7 @@ Rails.application.routes.draw do
         post :import
         get :approve_all
         get :all_health_decs
+        get :approve_all_without_checking
       end
       # get :approve_selected, on: :collection
       # get :approve_all, on: :collection
