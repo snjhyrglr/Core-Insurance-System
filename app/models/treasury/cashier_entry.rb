@@ -21,10 +21,13 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :plan, optional: true
   belongs_to :group_remit, optional: true
   belongs_to :coop_branch, optional: true
+
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
+  has_many :batches
+  has_many :loan_batches, class_name: "LoanInsurance::Batch"
 
   ORS = Treasury::CashierEntry.all.to_a
 
@@ -133,7 +136,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def total_amount
-    if remittance?
+    if remittance? && !entriable.payable.mis_entry?
       entriable.payable.gross_premium
     else
       amount

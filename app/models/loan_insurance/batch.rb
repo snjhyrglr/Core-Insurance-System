@@ -12,6 +12,9 @@ class LoanInsurance::Batch < Batch
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
+
+  has_one :invoice, class_name: "Treasury::CashierEntry"
+
   has_many :details, class_name: "LoanInsurance::Detail"
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
   has_many :batch_remarks, as: :remarkable, dependent: :destroy

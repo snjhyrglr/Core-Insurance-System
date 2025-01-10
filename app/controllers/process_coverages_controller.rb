@@ -340,7 +340,7 @@ class ProcessCoveragesController < ApplicationController
 
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
-      @cashier_entries = @group_remit.cashier_entries
+      @cashier_entries = @group_remit.cashier_entries.posted
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium

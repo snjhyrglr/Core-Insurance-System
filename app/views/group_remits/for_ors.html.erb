@@ -26,7 +26,7 @@
           <td class="align-middle"><%= group_remit.agreement.cooperative %></td>
           <td class="align-middle"><%= group_remit.name %></td>
           <td class="text-center align-middle"><%= group_remit.agreement.plan.acronym %></td>
-        <td class="text-end align-middle"><%= to_curr(group_remit.compute_approved_premium) %></td>
+        <td class="text-end align-middle"><%= to_curr(group_remit.get_approved_premiums_without_ors) %></td>
 
           <td class="text-center align-middle">
             <%= link_to group_remit, class: small_btn("outline-primary"), title: "Show" do %>

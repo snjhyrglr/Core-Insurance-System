@@ -23,7 +23,19 @@ class GroupRemit < ApplicationRecord
   scope :encoded_within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
-  scope :for_ors, -> { where(mis_entry: true, official_receipt: nil)}
+  scope :for_ors, -> {
+    base_query = includes(:process_coverage, :batches, :loan_batches)
+      .where(mis_entry: true, process_coverage: { status: :approved })
+
+    base_query.where(batches: { insurance_status: :approved, invoice_id: nil })
+      .or(
+        base_query.where(loan_batches: { insurance_status: :approved, invoice_id: nil })
+      )
+  }
+
+
+
+
 
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -310,6 +322,10 @@ class GroupRemit < ApplicationRecord
     else
       batches.approved.sum(:premium)
     end
+  end
+
+  def get_approved_premiums_without_ors
+    batches.approved.where(invoice_id: nil).sum(:premium)
   end
 
   def get_dependent_premiums

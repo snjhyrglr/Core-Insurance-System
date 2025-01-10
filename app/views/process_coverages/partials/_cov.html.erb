@@ -61,7 +61,7 @@
   <td class="text-end"><%= to_curr(cov.coop_sf_amount) %></td>
   <td class="text-end"><%= to_curr(cov.net_premium) %></td>
   <td>
-    <% if !process_coverage.approved? and process_coverage.processor == current_user.userable %>
+    <% if !process_coverage.approved? and process_coverage.processor == current_user.userable && !cov.invoice_id.present? %>
       <div class="dropdown">
         <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">                             
           <%= cov.insurance_status.humanize %>
