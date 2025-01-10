@@ -11,12 +11,12 @@
     </tr>
   </thead>
   <tbody>
-    <% if ledgers.empty? %>
+    <% if @view_ledger.empty? %>
       <tr>
         <td colspan="7" class="text-center">No records found</td>
       </tr>
     <% else %>
-      <% ledgers.each do |entry| %>
+      <% @view_ledger.each do |entry| %>
         <% debit = entry.debit? ? entry.amount : 0 %>
         <% credit = entry.credit? ? entry.amount : 0 %>
         <tr class="text-center">
@@ -28,7 +28,7 @@
           <td class="text-end"><%= to_curr(credit) %></td>
           <td class="text-end"><%= to_curr(@initial_balance += debit - credit) %></td>
         </tr>
-        <% if entry == searched_ledgers.last %>
+        <% if entry == @searched_ledgers.last %>
           <tr class="text-center">
             <td colspan="4" class="text-end fw-bolder">Total</td>
             <td class="text-end fw-bolder"><%= to_curr(@total_debit) %></td>

@@ -42,7 +42,7 @@
   <tbody>
     <% if @process_coverages.present? %>
       <% @process_coverages.each_with_index do |pc, index| %>
-        <% cashier_entry = pc.group_remit.cashier_entry %>
+        <% cashier_entry = pc.group_remit.cashier_entries %>
         <tr>
           <td><%= index + 1 %></td>
           <td>

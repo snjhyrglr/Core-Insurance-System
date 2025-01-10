@@ -22,11 +22,13 @@ class PaymentService
         group_remit.update_batch_coverages
       end
 
-      group_remit.update!(official_receipt: @entry.or_no, or_date: @entry.or_date)
-      @entry.update!(group_remit: group_remit)
+      approved_batches = group_remit.batches.approved.where(invoice_id: nil)
+      approved_batches.update_all(invoice_id: @entry.id)
+      # group_remit.update!(official_receipt: @entry.or_no, or_date: @entry.or_date)
+      group_remit.cashier_entries << @entry
+      # @entry.update!(group_remit: group_remit)
     end
 
     "Payment posted."
   end
-
 end

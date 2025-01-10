@@ -52,8 +52,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   def submit
     if @group_remit.batches.empty?
       return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No enrolled members."
-    # elsif @group_remit.mis_entry? && @group_remit.official_receipt.blank?
-    #   return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Please enter the official receipt number!"
+    elsif @group_remit.mis_entry? && @group_remit.is_old_process? && @group_remit.official_receipt.blank?
+      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Please enter the official receipt number!"
     end
 
     begin
@@ -131,7 +131,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     if official_receipt.present?
       @group_remit.official_receipt = official_receipt.or_no
-      @group_remit.cashier_entry = official_receipt
+      @group_remit.cashier_entries = official_receipt
     end
 
     @group_remit.type = "LoanInsurance::GroupRemit"
@@ -139,6 +139,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{gr_count+1}"
 
     if current_user.is_mis?
+      return redirect_to loan_insurance_group_remits_path, alert: "Please choose if process is Old or New" if params[:is_old_process].nil?
+      @group_remit.is_old_process = false if params[:is_old_process] == "false"
       @group_remit.mis_entry = true
       @group_remit.mis_user = current_user.id
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])

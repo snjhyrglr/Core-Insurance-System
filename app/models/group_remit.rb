@@ -23,7 +23,19 @@ class GroupRemit < ApplicationRecord
   scope :encoded_within_date_range, ->(date_from, date_to) {
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
-  scope :for_ors, -> { includes(:process_coverage).where(mis_entry: true, official_receipt: nil).where(process_coverage: { status: :approved} )}
+  scope :for_ors, -> {
+    base_query = includes(:process_coverage, :batches, :loan_batches)
+      .where(mis_entry: true, process_coverage: { status: :approved })
+
+    base_query.where(batches: { insurance_status: :approved, invoice_id: nil })
+      .or(
+        base_query.where(loan_batches: { insurance_status: :approved, invoice_id: nil })
+      )
+  }
+
+
+
+
 
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -42,9 +54,10 @@ class GroupRemit < ApplicationRecord
   has_many :loan_batches, dependent: :destroy, class_name: "LoanInsurance::Batch"
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
+  has_many :cashier_entries, class_name: "Treasury::CashierEntry"
 
   has_one :process_coverage, dependent: :destroy
-  has_one :cashier_entry, class_name: "Treasury::CashierEntry"
+  # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   has_one :progress_tracker, as: :trackable, dependent: :destroy
 
   accepts_nested_attributes_for :payments
@@ -80,11 +93,11 @@ class GroupRemit < ApplicationRecord
   end
 
   def receipt
-    self.official_receipt || self.cashier_entry&.or_no
+    self.official_receipt || self.cashier_entries&.or_no
   end
 
   def receipt_date
-    self.or_date || self.cashier_entry&.or_date
+    self.or_date || self.cashier_entries&.or_date
   end
 
   def plan_acronym
@@ -309,6 +322,10 @@ class GroupRemit < ApplicationRecord
     else
       batches.approved.sum(:premium)
     end
+  end
+
+  def get_approved_premiums_without_ors
+    batches.approved.where(invoice_id: nil).sum(:premium)
   end
 
   def get_dependent_premiums
@@ -544,8 +561,7 @@ class GroupRemit < ApplicationRecord
       .or(batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
       .or(batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY))
-      # .or(batches.select { |batch| batch.coop_member.check_5m_coverages })
-      .present?
+      .present? || batches.select { |batch| batch.coop_member.check_5m_coverages }.present?
   end
 
   def total_loan_amount(type)

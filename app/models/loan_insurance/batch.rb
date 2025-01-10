@@ -12,6 +12,9 @@ class LoanInsurance::Batch < Batch
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
+
+  has_one :invoice, class_name: "Treasury::CashierEntry"
+
   has_many :details, class_name: "LoanInsurance::Detail"
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
   has_many :batch_remarks, as: :remarkable, dependent: :destroy
@@ -48,7 +51,7 @@ class LoanInsurance::Batch < Batch
   def self.get_pending_lppi(group_remits)
     where(group_remit: group_remits).where(insurance_status: :pending)
   end
-  
+
   def self.get_long_term_loan(group_remits)
     where(group_remit: group_remits).where.not(date_mature: nil, date_release: nil).select { |batch| batch.call_for_private_meth("terms",nil,nil,nil,batch.date_mature, batch.date_release) >= 60 }
   end
@@ -355,7 +358,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def compute_premium(encoded_premium, agreement, current_user = nil)
-    if encoded_premium.present? && encoded_premium != 0
+    if encoded_premium.present? && encoded_premium > 0
       self.premium = encoded_premium
 
       if agreement.with_markup?
