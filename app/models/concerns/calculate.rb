@@ -21,13 +21,13 @@ module Calculate
           self.system_premium = calculate_premium(total_premium, group_remit.terms)
         end
 
-        if batch.system_premium > batch.premium
-          batch.payment_category = :under_payment
-        elsif batch.system_premium < batch.premium
-          batch.payment_category = :over_payment
-        else
-          batch.payment_category = :regular
-        end
+        # if batch.system_premium > batch.premium
+        #   batch.payment_category = :under_payment
+        # elsif batch.system_premium < batch.premium
+        #   batch.payment_category = :over_payment
+        # else
+        #   batch.payment_category = :regular
+        # end
       end
     end
 
