@@ -33,7 +33,7 @@
             <td class="text-center"><%= month_day_year(group_remit.created_at) %></td>
             <td class="text-center"><%= group_remit.receipt %></td>
             <td class="text-center"><%= month_day_year(group_remit.receipt_date) %></td>
-            <td class="text-start"><%= group_remit.cashier_entry&.branch&.name %></td>
+            <td class="text-start"><%= group_remit.cashier_entries&.branch&.name %></td>
             <td class="text-start"><%= group_remit.agreement.cooperative %></td>
             <td class="text-start"><%= group_remit.coop_branch %></td>
             <td class="text-center"><%= group_remit.count_batches %></td>

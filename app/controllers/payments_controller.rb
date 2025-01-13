@@ -27,9 +27,14 @@ class PaymentsController < ApplicationController
 
     respond_to do |format|
       if @payment.save
-        @group_remit.update(status: :payment_verification)
-
-        route_path(format, :notice, "Proof of payment uploaded")
+        if @group_remit.payments.empty?
+          @group_remit.update(status: :payment_verification)
+        end
+        if current_user.is_treasurer?
+          format.html { redirect_back fallback_location: :back, notice: "Proof of payment uploaded" }
+        else
+          route_path(format, :notice, "Proof of payment uploaded")
+        end
       else
         route_path(format, :alert, "Invalid file. Allowed file types: jpg, jpeg, png and pdf")
       end

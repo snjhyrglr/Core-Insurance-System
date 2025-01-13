@@ -32,6 +32,7 @@
         <% if process_coverage.group_remit.remarks.present? %>
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
+        <!-- temporary removed 
         <% if group_remit.refund_amount && group_remit.mis_entry? %>
           <div class="card">
             <div class="card-header">
@@ -75,6 +76,7 @@
             </div>
           </div>
         <% end %>
+        -->
       </div>
     </div>
     <%#= render "pro_cov_lppi", process_coverage: process_coverage %>
@@ -82,10 +84,25 @@
   <% else %>
     <div class="row mb-3">
       <div class="col-6">
-        <%= render 'pro_cov_details', process_coverage: process_coverage %>
+        <%#= render 'pro_cov_details', process_coverage: process_coverage %>
+        <%= render 'pro_cov_lppi_details', process_coverage: process_coverage %>
       </div>
       <div class="col-6">
-        <%= render "process_remarks", process_remarks: @filtered_remarks, process_coverage: process_coverage %>
+        <ul class="nav nav-tabs" id="lppiTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="remark-tab" data-bs-toggle="tab" data-bs-target="#remark" type="button" role="tab" aria-controls="remark" aria-selected="true">Remarks</button>
+          </li>
+        </ul>
+        <div class="tab-content" id="lppiTabContent">
+          <div class="tab-pane fade show active" id="remark" role="tabpanel" aria-labelledby="remark-tab">
+            <div class="mt-2">
+              <%= render "process_remarks", process_remarks: @filtered_remarks, process_coverage: process_coverage %>
+            </div>
+          </div>
+        </div>
+
+        <%= render "pc_buttons", process_coverage: process_coverage %>
+
         <% if process_coverage.group_remit.remarks.present? %>
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
@@ -182,6 +199,7 @@
                       <% if process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).count > 0 %>
                         <div class="text-end">
                           <%= link_to "Accept All Eligible", approve_all_group_remit_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-success", onclick: "return confirm('Are you sure?')", method: :get %>
+                          <%= link_to "Accept All", approve_all_without_checking_group_remit_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "btn btn-outline-success", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
                           <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary" %>
                           <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger" %>
                         </div>

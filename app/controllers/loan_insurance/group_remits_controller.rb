@@ -131,7 +131,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     if official_receipt.present?
       @group_remit.official_receipt = official_receipt.or_no
-      @group_remit.cashier_entry = official_receipt
+      @group_remit.cashier_entries = official_receipt
     end
 
     @group_remit.type = "LoanInsurance::GroupRemit"

@@ -9,7 +9,7 @@ class AgentsController < ApplicationController
 
   # GET /agents/1 or /agents/1.json
   def show
-    @cashier_entries = @agent.cashier_entries.commissionable.order(or_date: :desc)
+    @cashier_entries = @agent.cashier_entries.order(or_date: :desc)
     @calendar, @pagy, @invoices = pagy_calendar(@cashier_entries, month: {order: :desc})
 
     # Filter and sum for the current month

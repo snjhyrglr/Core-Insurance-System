@@ -2,7 +2,7 @@ class ProcessCoverage < ApplicationRecord
   attr_accessor :premium, :loan_amount, :payment_type, :particulars
 
   belongs_to :group_remit
-  
+
   belongs_to :agent, optional: true
 
   belongs_to :processor, class_name: "Employee", optional: true
@@ -251,8 +251,8 @@ class ProcessCoverage < ApplicationRecord
       approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
     else
       if group_remit.mis_entry?
-        if group_remit.cashier_entry.present?
-          group_remit.cashier_entry&.or_date
+        if group_remit.cashier_entries.present?
+          group_remit.cashier_entries&.or_date
         else
           group_remit&.or_date
         end
@@ -347,15 +347,15 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, [:pending, :for_process], start_date..end_date, team)
       end
-    when "head approval" then ProcessCoverage.for_head_approvals(current_user) 
-    when "vp approval" then ProcessCoverage.for_vp_approvals(current_user) 
+    when "head approval" then ProcessCoverage.for_head_approvals(current_user)
+    when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
 
     end
 
   end
 
 
-  def self.index_cov_list(approver_id, status, date_range, team)    
+  def self.index_cov_list(approver_id, status, date_range, team)
     where(status: status, created_at: date_range, team: team)
   end
 
@@ -466,7 +466,7 @@ class ProcessCoverage < ApplicationRecord
     end
 
   end
-  
+
   def self.get_analyst_approved_pcs(current_user, pc_ids)
     where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
   end

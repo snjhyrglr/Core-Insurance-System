@@ -4,13 +4,15 @@ class Payments::EntriesController < ApplicationController
   def index
   end
 
-  def show
+  def show    
     @entry = @entries.find(params[:id])
     @ledgers = @entry.general_ledgers
     @bills = @entry.bills
+    @payments = @entry.group_remit.payments.where.not(status: [:rejected, :for_initialize])
   end
 
   def new
+    @e_type = params[:type] if params[:type].present?
     last_series = Treasury::CashierEntry.all.present? ? Treasury::CashierEntry.last.or_no.to_i + 1 : 1
     @entry = @entries.new(or_no: last_series, or_date: Date.today)
     @payment_type = @payment.plan.acronym.downcase.include?("gyrt") ? "GYRT" : @payment.plan.acronym
@@ -18,6 +20,7 @@ class Payments::EntriesController < ApplicationController
 
   def create
     @entry = @entries.new(entry_params.merge(employee: current_user.userable, insurance: true))
+    @entry.group_remit = @payment.payable if @payment.payable.is_a?(LoanInsurance::GroupRemit) || @payment.payable.is_a?(GroupRemit)
     @entry.branch = current_user.userable.branch
     @entry.coop_branch = @payment.payable.coop_branch
     @payment_type = @payment.plan.acronym.downcase.include?("gyrt") ? "GYRT" : @payment.plan.acronym
@@ -66,8 +69,13 @@ class Payments::EntriesController < ApplicationController
                   general_ledgers_attributes: [:account_id, :amount, :ledger_type, :id, :_destroy])
   end
 
-  def set_payment_and_entries
-    @payment = Payment.find(params[:payment_id])
+  def set_payment_and_entries    
+    if params[:type].present?
+      @group_remit = GroupRemit.find(params[:payment_id])
+      @payment = @group_remit.payments.find_by(status: :for_initialize)
+    else
+      @payment = Payment.find(params[:payment_id])
+    end
     @entries = @payment.entries
   end
 end

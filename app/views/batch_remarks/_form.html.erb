@@ -7,7 +7,7 @@
       <%= f.input :remark, label: 'Reason' %>
     <% else %>
       <%= f.input :remark %>
-      <% if @batch.group_remit.mis_entry? %>
+      <% if @batch.get_group_remit.mis_entry? %>
         <%= f.input :mis_correction, as: :boolean, label: "For MIS correction" %>
       <% end %>
     <% end %>

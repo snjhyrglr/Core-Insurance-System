@@ -113,6 +113,7 @@ class DashboardsController < ApplicationController
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
     @payments = Payment.for_review
+    @for_ors_mis = GroupRemit.for_ors
     @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
 

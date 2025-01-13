@@ -1,0 +1,17 @@
+
+<%= simple_form_for(@payment_receipt) do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+
+  <div class="form-inputs mb-3">
+    <%= f.association :payment %>
+    <%= f.input :status, as: :select, collection: PaymentReceipt.statuses.keys.map { |key| [key.to_s.gsub(/ed$/, '').capitalize, key] } %>
+    <%= f.input :receipt_date %>
+    <%= f.input :amount %>
+  </div>
+
+  <div class="form-actions text-end">
+    <%= link_to "Back", payment_receipts_path, class: 'btn btn-secondary' %>
+    <%= f.button :submit, class: 'btn-success' %>
+  </div>
+<% end %>

@@ -1,0 +1,9 @@
+
+<%= render @payment_receipt %>
+
+<div>
+  <%= link_to "Edit", edit_payment_receipt_path(@payment_receipt), class: 'btn btn-primary' %> |
+  <%= link_to "Back", payment_receipts_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @payment_receipt, method: :delete, class: 'btn btn-danger' %>
+</div>
