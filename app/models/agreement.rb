@@ -38,6 +38,7 @@ class Agreement < ApplicationRecord
   delegate :acronym, to: :plan, prefix: true
 
   scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
+  scope :gyrt, -> { find {|a| a.plan.acronym.include?("GYRT")} }
   scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
   scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
   scope :no_rates, -> {
@@ -45,6 +46,17 @@ class Agreement < ApplicationRecord
     .where(loan_rates: { agreement_id: nil })
     .where(agreement_benefits: { agreement_id: nil })
   }
+
+  scope :gyrts, -> { joins(:plan).where('plans.acronym LIKE ?', '%GYRT%') }
+  scope :lppis, -> { joins(:plan).where(plan: {acronym: "LPPI"} )}
+
+
+  scope :qc_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Quezon City"}) }
+  scope :nl_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - North Luzon"}) }
+  scope :ilo_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Iloilo"}) }
+  scope :dvo_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Davao"}) }
+  scope :cdo_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Cagayan de Oro"}) }
+
 
   #* Class Methods *#
 
@@ -96,7 +108,7 @@ class Agreement < ApplicationRecord
       end
     elsif plan_unit.plan.acronym == "GBLISS"
       [
-        ["Regular", 18, 65], 
+        ["Regular", 18, 65],
         ["Overage", 66, 69]
       ].each do |principal|
         agreement_benefits = self.agreement_benefits.build(
@@ -117,8 +129,8 @@ class Agreement < ApplicationRecord
             coverage_amount: ub.coverage_amount,
             benefit: ub.benefit,
             premium: ub.benefit_id == 1 ? prem : 0,
-            max_confinement: ub.benefit.hib? ? 30 : 0, 
-            begin_confinement: ub.benefit.hib? ? 4 : 0 
+            max_confinement: ub.benefit.hib? ? 30 : 0,
+            begin_confinement: ub.benefit.hib? ? 4 : 0
           )
         end
       end

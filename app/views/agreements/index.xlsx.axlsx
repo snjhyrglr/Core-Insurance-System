@@ -1,0 +1,42 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+
+wb.add_worksheet(name: "GYRT") do |sheet|
+
+  # Header row
+  sheet.add_row [
+    "COOPERATIVE", "AGENT", "COMMISSION TYPE", "TRANSFERRED BUSINESS?", "TRANSFERRED DATE",
+    "PREVIOUS PROVIDER", "PLAN", "MIN AGE", "MAX AGE", "EXIT AGE", "CONTESTABILITY", "WITH UNUSED?",
+    "WITH MARK-UP?", "COOP SF(%)", "AGENT SF(%)", "ANNIVERSARY DATES", "SPECIAL ARRANGEMENTS"
+  ], style: header_style
+
+  # Data rows
+  @agreement_per_territory.sort_by { |a| a.cooperative&.name.to_s }.each do |a|
+    sheet.add_row [
+      a.cooperative&.name || "N/A",
+      a.agent || "N/A",
+      a.comm_type || "N/A",
+      a.transferred ? "Yes" : "No",
+      a.transferred_date&.strftime("%d-%m-%Y") || "N/A",
+      a.previous_provider || "N/A",
+      a.plan&.acronym || "N/A",
+      a.entry_age_from || "N/A",
+      a.entry_age_to || "N/A",
+      a.exit_age || "N/A",
+      a.contestability || "N/A",
+      a.unusable ? "Yes" : "No",
+      a.with_markup ? "Yes" : "No",
+      a.coop_sf || 0.0,
+      a.agent_sf || 0.0,
+      a.anniversaries&.map(&:anniversary_date)&.join(", ") || "None",
+      a.special_arrangements&.map(&:arrangement).join(", ") || "None"
+    ]
+  end
+end

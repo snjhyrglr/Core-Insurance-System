@@ -30,6 +30,27 @@ class AgreementsController < ApplicationController
     # @agreements = Agreement.all
 
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        # method mappings for security purposes
+        method_mappings = {
+          "1" => :nl_moas,
+          "2" => :qc_moas,
+          "3" => :ilo_moas,
+          "4" => :dvo_moas,
+          "5" => :cdo_moas
+        }.freeze
+
+        if method_name = method_mappings[params[:t]]
+          @agreement_per_territory = Agreement.send(method_name)
+          response.headers['Content-Disposition'] = 'attachment; filename="MOAs.xlsx"'
+        else
+          redirect_to authenticated_root_path, alert: "Invalid territory type"
+        end
+      }
+    end
   end
 
   # GET /agreements/1

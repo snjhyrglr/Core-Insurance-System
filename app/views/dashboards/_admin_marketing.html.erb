@@ -7,9 +7,66 @@
             <p class="text-dark card-title">COOPERATIVE COUNT</p>
             <h2 class="text-dark"><%= num_delimit(@cooperatives.count) %></h2>
           </div>
-          <div class="card-footer"><small>
+          <div class="card-footer">
+            <small>
             <%= link_to "Go to Cooperative List", cooperatives_path, class: "link-primary" %> 
-          </small></div>
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mb-2">
+      <div class="col">
+        <div class="card text-dark bg-light mb-3 h-100">
+          <div class="card-body">
+            <p class="text-dark card-title">AGREEMENTS PER TERRITORY</p>
+            <table class="table table-bordered">
+              <thead>
+                <tr>
+                  <th>Territory</th>
+                  <th class="text-center">Count</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>North Luzon</td>
+                  <td class="text-center"><%=  Agreement.nl_moas.count %></td>
+                  <td class="text-center">
+                    <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "1"), class: small_btn("primary") %>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Quezon City</td>
+                  <td class="text-center"><%=  Agreement.qc_moas.count %></td>
+                  <td class="text-center">
+                    <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "2"), class: small_btn("primary") %>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Iloilo</td>
+                  <td class="text-center"><%=  Agreement.ilo_moas.count %></td>
+                  <td class="text-center">
+                    <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "3"), class: small_btn("primary") %>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Davao</td>
+                  <td class="text-center"><%=  Agreement.dvo_moas.count %></td>
+                  <td class="text-center">
+                    <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "4"), class: small_btn("primary") %>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Cagayan De Oro</td>
+                  <td class="text-center"><%=  Agreement.cdo_moas.count %></td>
+                  <td class="text-center">
+                    <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "5"), class: small_btn("primary") %>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
