@@ -180,6 +180,7 @@ class GroupRemit < ApplicationRecord
     group_remit.set_terms_and_expiry_date(anniversary_date)
     agreement = group_remit.agreement
     anniv_type = agreement.anniversary_type
+    group_remit.is_old_process = false
 
     if anniv_type.downcase == "multiple" || anniv_type.downcase == "single"
       group_remit.anniversary_id = anniv_id
@@ -666,6 +667,29 @@ class GroupRemit < ApplicationRecord
       batches.where(payment_category: :pending).map(&:net_premium).sum
     when "under"
       batches.where(payment_category: :under).map(&:net_premium).sum
+    end
+  end
+
+  def get_filtered_batches(type=nil)
+    case type
+    when "under"
+      batches.where(payment_category: :under_payment)
+    when "over"
+      batches.where(payment_category: :over_payment)
+    when "no_bday"
+      batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "under_age"
+      batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "over_age"
+      batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+    when "denied"
+      batches.where(insurance_status: :denied)
+    when "reconsider"
+      batches.where(insurance_status: :reconsidered)
+    when "fme"
+      batches.select { |batch| batch.coop_member.check_5m_coverages }
+    else
+      batches
     end
   end
 
