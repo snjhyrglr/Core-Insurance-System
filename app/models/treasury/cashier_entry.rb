@@ -221,19 +221,19 @@ class Treasury::CashierEntry < ApplicationRecord
     ["or_no"]
   end
 
-  def check_computation
-    if deposit != net_amount
-      errors.add(:deposit, "")
-      errors.add(:amount, "")
-      errors.add(:discount, "") unless discount.zero?
-      errors.add(:withholding_tax, "") unless withholding_tax.zero?
-      errors.add(:unuse, "") unless unuse.zero?
-      errors.add(:service_fee, "") unless service_fee.zero?
-      errors.add(:vat, "") unless vat.zero?
-      errors.add(:vatable_amount, "") unless vatable_amount.zero?
-      errors.add(:vat_exempt, "") unless vat_exempt.zero?
-      errors.add(:zero_rated, "") unless zero_rated.zero?
-    end
+  def check_computation    
+    # if deposit != net_amount
+    #   errors.add(:deposit, "")
+    #   errors.add(:amount, "")
+    #   errors.add(:discount, "") unless discount.to_s.to_f.zero?
+    #   errors.add(:withholding_tax, "") unless withholding_tax.to_s.to_f.zero?
+    #   errors.add(:unuse, "") unless unuse.to_s.to_f.zero?
+    #   errors.add(:service_fee, "") unless service_fee.to_s.to_f.zero?
+    #   errors.add(:vat, "") unless vat.to_s.to_f.zero?
+    #   errors.add(:vatable_amount, "") unless vatable_amount.to_s.to_f.zero?
+    #   errors.add(:vat_exempt, "") unless vat_exempt.to_s.to_f.zero?
+    #   errors.add(:zero_rated, "") unless zero_rated.to_s.to_f.zero?
+    # end
   end
 
   def cash_or_check_is_present?
