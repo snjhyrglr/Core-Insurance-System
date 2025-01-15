@@ -121,7 +121,6 @@ class AgreementsController < ApplicationController
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
     special_arrangements = @agreement.special_arrangements.build
-    set_dummy_value
   end
 
   # GET /agreements/1/edit
@@ -134,12 +133,12 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
-      @team = Team.find(params[:agreement][:team_id])
+      # @team = Team.find(params[:agreement][:team_id])
       @agreement = Agreement.new(agreement_params)
-      @agreement.emp_agreements.build(
-        employee: current_user.userable,
-        team: @team
-      )
+      # @agreement.emp_agreements.build(
+      #   employee: current_user.userable,
+      #   team: @team
+      # )
     end
 
     if @agreement.save
@@ -151,9 +150,8 @@ class AgreementsController < ApplicationController
 
   # PATCH/PUT /agreements/1
   def update
-    @team = Team.find(params[:agreement][:team_id])
-    @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
-
+    # @team = Team.find(params[:agreement][:team_id])
+    # @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
     if @agreement.update(agreement_params)
       redirect_to @agreement, notice: "Agreement was successfully updated."
     else
@@ -218,9 +216,9 @@ class AgreementsController < ApplicationController
       emp_agreements_attributes: [:id, :team_id])
   end
 
-  def set_dummy_value
-    @agreement.contestability = 12
-    @agreement.nel  = 25000
-    @agreement.nml = 5000000
-  end
+  # def set_dummy_value
+  #   @agreement.contestability = 12
+  #   @agreement.nel  = 25000
+  #   @agreement.nml = 5000000
+  # end
 end

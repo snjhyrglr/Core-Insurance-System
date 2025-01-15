@@ -180,7 +180,6 @@ class GroupRemit < ApplicationRecord
     group_remit.set_terms_and_expiry_date(anniversary_date)
     agreement = group_remit.agreement
     anniv_type = agreement.anniversary_type
-    group_remit.is_old_process = false
 
     if anniv_type.downcase == "multiple" || anniv_type.downcase == "single"
       group_remit.anniversary_id = anniv_id
