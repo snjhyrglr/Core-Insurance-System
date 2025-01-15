@@ -180,7 +180,6 @@ class GroupRemit < ApplicationRecord
     group_remit.set_terms_and_expiry_date(anniversary_date)
     agreement = group_remit.agreement
     anniv_type = agreement.anniversary_type
-    group_remit.is_old_process = false
 
     if anniv_type.downcase == "multiple" || anniv_type.downcase == "single"
       group_remit.anniversary_id = anniv_id
@@ -260,8 +259,8 @@ class GroupRemit < ApplicationRecord
             self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
           end
         else
-          self.status = :payment_verification
-          # self.status = :for_payment
+          # self.status = :payment_verification
+          self.status = :for_payment
           initialize_premium_and_fees
           payments.create!(status: :for_initialize, amount: approved_premium)
           Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)

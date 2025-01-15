@@ -8,7 +8,7 @@
       <% end %>
       <%#= f.input :moa_no, label: "MOA No.", wrapper_html: {class: "col-md-3" } %>
       <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-3" }, label: "Commission Type" %>
-      <%= f.input :team_id, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" }, label: "Territory", input_html: { data: { controller: "ts--select" } } %>
+      <%= f.association :team, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" }, label: "Territory", input_html: { data: { controller: "ts--select" } }, error: "*Required" %>
     </div>
     <div class="card slide-container" data-controller="switch">
         <h5 class="card-header text-primary">Transferred Business</h5>

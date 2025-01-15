@@ -2,9 +2,11 @@ class Agreement < ApplicationRecord
   mount_uploader :masterlists, MasterlistUploader
 
   has_paper_trail # track all changes to the model
-  # validates_presence_of :cooperative_id, :plan_id, :team_id, :comm_type
+  validates_presence_of :cooperative_id, :plan_id, :team_id, :comm_type, :agent_id
+  validates_presence_of :entry_age_from, :entry_age_to, :exit_age, :contestability, :nel, :nml, :anniversary_type,
+                        :coop_sf, :agent_sf, :minimum_participation, if: :group_insurance?
 
-  attr_accessor :team_id, :unit
+  # attr_accessor :team_id, :unit
 
   Comm_type = ["Gross Commission", "Net Commission"]
   Anniversary = ["Single", "Multiple", "12 Months"]
@@ -12,6 +14,7 @@ class Agreement < ApplicationRecord
   belongs_to :plan, optional: true
   belongs_to :agent, optional: true
   belongs_to :cooperative, optional: true
+  belongs_to :team
 
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits
@@ -51,11 +54,11 @@ class Agreement < ApplicationRecord
   scope :lppis, -> { joins(:plan).where(plan: {acronym: "LPPI"} )}
 
 
-  scope :qc_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Quezon City"}) }
-  scope :nl_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - North Luzon"}) }
-  scope :ilo_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Iloilo"}) }
-  scope :dvo_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Davao"}) }
-  scope :cdo_moas, -> { joins(:teams).where(teams: {name: "Underwriting Life - Cagayan de Oro"}) }
+  scope :qc_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Quezon City"}) }
+  scope :nl_moas, -> { joins(:team).where(team: {name: "Underwriting Life - North Luzon"}) }
+  scope :ilo_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Iloilo"}) }
+  scope :dvo_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Davao"}) }
+  scope :cdo_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Cagayan de Oro"}) }
 
 
   #* Class Methods *#
@@ -194,5 +197,9 @@ class Agreement < ApplicationRecord
     elsif anniversary_type_single?
       group_remits.find_by(type: 'BatchRemit')
     end
+  end
+
+  def group_insurance?
+    self.plan.present? && self.plan.acronym.include?("GYRT")
   end
 end
