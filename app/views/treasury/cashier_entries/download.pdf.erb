@@ -51,14 +51,15 @@
             </div>
             <div class="col-6 p-2">
               <p class="text-center mb-5 fw-bolder">Amount</p>
+              <% gross = @receipt.entriable.payable.agreement.remit_type == "NET" ? @receipt.net_amount : @receipt.amount %>
               <% if !@receipt.vatable? %>
-                <p class="text-end fw-bolder small"><%= to_curr @receipt.amount %></p>
+                <p class="text-end fw-bolder small"><%= to_curr(gross) %></p>
                 <p class="text-end fw-bolder small"><%= to_curr @receipt.discount %></p>
-                <p class="text-end fw-bolder small"><%= to_curr(@receipt.amount - @receipt.discount) %></p>
+                <p class="text-end fw-bolder small"><%= to_curr(gross - @receipt.discount) %></p>
                 <p class="text-end fw-bolder small"><%= to_curr @receipt.withholding_tax %></p>
                 <p class="text-end fw-bolder small"><%= to_curr @receipt.net_amount %></p>
               <% else %>
-                <p class="text-end fw-bolder small mb-0"><%= to_curr @receipt.amount %></p>
+                <p class="text-end fw-bolder small"><%= to_curr(gross) %></p>
                 <p class="text-end fw-bolder small mb-0"><%= to_curr @receipt.discount %></p>
                 <p class="text-end fw-bolder small mb-0"><%= to_curr @receipt.withholding_tax %></p>
                 <p class="text-end fw-bolder small mb-3"><%= to_curr @receipt.net_amount %></p>
@@ -74,13 +75,13 @@
           <div class="p-2" style="height: 20%; border-top: 2px solid black">
             <p>Form of payment</p>
             <div class="row">
-              <div class="col-6">Cash</div>
-              <div class="col-6">Check</div>
+              <div class="col-6">Cash <%= "&#10004;".html_safe if @receipt.cash? %></div>
+              <div class="col-6">Check <%= "&#10004;".html_safe if @receipt.check? %></div>
             </div>
           </div>
         </div>
         <div class="col-8 p-2">
-          <p style="line-height: 3;">Received from <span class="inline-block-centered fw-bolder" style="width: 490px;"><%= @entry.name %></span> with TIN <span class="inline-block-centered fw-bolder" style="width: 200px; "><%= @entry.has_attribute?(:tin_no) ? @entry.tin_no : '' %></span> and address at<br><span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @entry.get_address %></span> engaged in the business style of <span  class="inline-block-centered fw-bolder" style="width: 390px; "></span> the sum of <span  class="inline-block-centered fw-bolder" style="width: 510px; "><%= @amount_in_words %></span> pesos (P<span class="inline-block-centered fw-bolder" style="width: 200px; "><%= to_curr @receipt.amount %></span>) in partial/full payment for <span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @payment_type %></span></p>
+          <p style="line-height: 3;">Received from <span class="inline-block-centered fw-bolder" style="width: 490px;"><%= @entry.name %></span> with TIN <span class="inline-block-centered fw-bolder" style="width: 200px; "><%= @entry.has_attribute?(:tin_no) ? @entry.tin_no : '' %></span> and address at<br><span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @entry.get_address %></span> engaged in the business style of <span  class="inline-block-centered fw-bolder" style="width: 390px; "></span> the sum of <span  class="inline-block-centered fw-bolder" style="width: 510px; "><%= @amount_in_words %></span> pesos (P<span class="inline-block-centered fw-bolder" style="width: 200px; "><%= to_curr gross %></span>) in partial/full payment for <span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @payment_type %></span></p>
           <div class="row mb-3">
             <p class="col-8">Sr. Citizen TIN</p>
             <div class="col-4 row" >

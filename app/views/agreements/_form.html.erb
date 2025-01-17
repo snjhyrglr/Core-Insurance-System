@@ -7,9 +7,10 @@
       <% unless current_user.userable_type == "Agent" %>
         <%= f.association :agent, wrapper_html: {class: "col-md-4" },input_html: { data: { controller: "ts--select" } }, error: "*Required"  %>
       <% end %>
-      <%#= f.input :moa_no, label: "MOA No.", wrapper_html: {class: "col-md-3" } %>
-      <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-4" }, label: "Commission Type", error: "*Required" %>
       <%= f.association :team, collection: Team.with_underwriting, wrapper_html: { class: "col-md-4" }, label: "Territory", input_html: { data: { controller: "ts--select" } }, error: "*Required" %>
+      <%#= f.input :moa_no, label: "MOA No.", wrapper_html: {class: "col-md-3" } %>
+      <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-2" }, label: "Commission Type", error: "*Required" %>
+      <%= f.input :remit_type, collection: ["GROSS", "NET"], wrapper_html: { class: "col-md-2" }, label: "Remittance Type", error: "*Required" %>
     </div>
     <div class="card slide-container" data-controller="switch">
         <h5 class="card-header text-primary">Transferred Business</h5>

@@ -26,8 +26,8 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
-  has_many :batches
-  has_many :loan_batches, class_name: "LoanInsurance::Batch"
+  has_many :batches, foreign_key: "invoice_id"
+  has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
 
   ORS = Treasury::CashierEntry.all.to_a
 
@@ -221,7 +221,7 @@ class Treasury::CashierEntry < ApplicationRecord
     ["or_no"]
   end
 
-  def check_computation    
+  def check_computation
     # if deposit != net_amount
     #   errors.add(:deposit, "")
     #   errors.add(:amount, "")

@@ -350,7 +350,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_net_premiums_without_ors
-    batches.approved.where(invoice_id: nil).sum(:premium) - batches.approved.where(invoice_id: nil).sum(:unused)
+    approved_batches = batches.approved.where(invoice_id: nil)
+    approved_batches.sum(:premium) - approved_batches.sum(:unused) - approved_batches.sum(:coop_sf_amount)
   end
 
   def get_dependent_premiums

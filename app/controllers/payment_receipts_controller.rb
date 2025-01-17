@@ -25,6 +25,7 @@ class PaymentReceiptsController < ApplicationController
     @payment_receipt = PaymentReceipt.new(payment_receipt_params)
 
     if @payment_receipt.save
+      @payment_receipt.payment.payable.paid! if @payment_receipt.accepted?
       redirect_to @payment_receipt, notice: "Payment receipt was successfully created."
     else
       render :new, status: :unprocessable_entity

@@ -298,6 +298,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_17_050958) do
     t.bigint "creator_id"
     t.bigint "editor_id"
     t.string "moa_name"
+    t.string "remit_type"
     t.index ["agent_id"], name: "index_agreements_on_agent_id"
     t.index ["cooperative_id"], name: "index_agreements_on_cooperative_id"
     t.index ["creator_id"], name: "index_agreements_on_creator_id"

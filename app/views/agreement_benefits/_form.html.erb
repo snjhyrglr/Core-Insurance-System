@@ -8,7 +8,9 @@
         <%= f.input :min_age, wrapper_html: { class: "col-md-4" } %>
         <%= f.input :max_age, wrapper_html: { class: "col-md-4" } %>
         <%= f.input :exit_age, wrapper_html: { class: "col-md-4" } %>
-        <%= f.input :fixed_premium, label: "Fixed Premium?" if params[:pid].present? %>
+        <div class="form-check form-switch"> 
+          <%= f.input :fixed_premium, label: "This benefit has a fixed premium and will not be pro-rated." if params[:pid].present? %>
+        </div>
       </div>
       <%#= f.input :insured_type, collection: AgreementBenefit::InsuredType %>
       <% if params[:pid].present? %>

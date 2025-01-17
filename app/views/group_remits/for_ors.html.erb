@@ -12,6 +12,7 @@
       <th class="text-center" scope="col">Cooperative</th>
       <th class="text-center" scope="col">Code</th>
       <th class="text-center" scope="col">Payment</th>
+      <th class="text-center" scope="col">Remittance Type</th>
       <th class="text-center" scope="col">Net Premium</th>
       <th class="text-center" scope="col"></th>
     </tr>
@@ -26,6 +27,7 @@
           <td class="align-middle"><%= group_remit.agreement.cooperative %></td>
           <td class="align-middle"><%= group_remit.name %></td>
           <td class="text-center align-middle"><%= group_remit.agreement.plan.acronym %></td>
+          <td class="text-center align-middle"><%= group_remit.agreement.remit_type %></td>
         <td class="text-end align-middle"><%= to_curr(group_remit.invoice_form_net_premium) %></td>
 
           <td class="text-center align-middle">

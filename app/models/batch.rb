@@ -45,9 +45,10 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id"
+
 
   has_one :cooperative, through: :coop_member
-  has_one :invoice, class_name: "Treasury::CashierEntry"
 
   has_many :claim_coverages
   has_many :batch_group_remits
