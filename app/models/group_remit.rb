@@ -33,11 +33,6 @@ class GroupRemit < ApplicationRecord
       )
   }
 
-
-
-
-
-
   validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
@@ -102,6 +97,10 @@ class GroupRemit < ApplicationRecord
 
   def plan_acronym
     agreement.plan.acronym
+  end
+
+  def show_ors
+    cashier_entries.map { |entry| "#{entry.or_no} (#{entry.or_date.strftime('%m-%d-%Y')})" }.join(", ")
   end
 
   # * group remit renewal

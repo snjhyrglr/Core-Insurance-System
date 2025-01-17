@@ -27,7 +27,7 @@ class Mis::DashboardController < ApplicationController
       if type == "ne"
         filtered_ors = invoices.where(or_no: params[:search])
       else
-        filtered_ors = invoices.where(official_receipt: params[:search])
+        filtered_ors = invoices.joins(:cashier_entries).where(cashier_entries: {or_no: params[:search]})
       end
     else
       filtered_ors = invoices
