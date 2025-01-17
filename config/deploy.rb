@@ -13,6 +13,7 @@ set :deploy_to, "/home/deploy/#{fetch :application}"
 # Only keep the last 5 releases to save disk space
 
 set :branch, 'main'
+# set :branch, 'new-manual'
 
 append :linked_files, 'config/master.key', 'config/secrets.yml', 'config/database.yml'
 append :linked_files, 'config/database.yml'
