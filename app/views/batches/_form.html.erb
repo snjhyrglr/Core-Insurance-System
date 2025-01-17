@@ -13,12 +13,21 @@
           }, label: false,
           wrapper_html: { style: "height: 38px; margin-bottom: 0 !important" } %>
       </div>
+      <%= f.input :effectivity_date, as: :string, input_html: {data: {
+          controller: "flatpickr",
+          flatpickr_max_date: Date.today,
+          flatpickr_next_arrow: "Next",
+          flatpickr_prev_arrow: "Prev"}
+          }, label: false,
+          placeholder: "Effectivity Date",
+          error: '*Required'
+        %> 
       <div class="d-flex gap-1 align-items-center" data-controller="number-formatter">
 
         <% if with_options?(@agreement) %>
           <%= f.input :rank, collection: @agreement.agreement_benefits.for_principals.map { |benefit| [benefit.name.upcase, benefit.id] }, 
             input_html: {style: "width: auto !important; font-size: .8rem; height: 38px;", }, 
-            include_blank: @agreement.plan.acronym == "KOOPamilya" ? "Residency" : "Rank", 
+            include_blank: @agreement.plan.acronym == "KOOPamilya" ? "Residency" : "OPTIONS", 
             wrapper_html: {style: 'margin-bottom: 0 !important; '}, 
             label: false 
           %>
