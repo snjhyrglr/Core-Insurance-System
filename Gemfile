@@ -71,6 +71,7 @@ gem 'sidekiq-status'
 gem "bullet", group: "development"
 gem "carrierwave", "~> 3.0"
 gem "humanize"
+gem 'caxlsx_rails'
 
 
 

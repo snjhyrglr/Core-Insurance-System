@@ -30,6 +30,27 @@ class AgreementsController < ApplicationController
     # @agreements = Agreement.all
 
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        # method mappings for security purposes
+        method_mappings = {
+          "1" => :nl_moas,
+          "2" => :qc_moas,
+          "3" => :ilo_moas,
+          "4" => :dvo_moas,
+          "5" => :cdo_moas
+        }.freeze
+
+        if method_name = method_mappings[params[:t]]
+          @agreement_per_territory = Agreement.send(method_name)
+          response.headers['Content-Disposition'] = 'attachment; filename="MOAs.xlsx"'
+        else
+          redirect_to authenticated_root_path, alert: "Invalid territory type"
+        end
+      }
+    end
   end
 
   # GET /agreements/1
@@ -100,7 +121,6 @@ class AgreementsController < ApplicationController
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
     special_arrangements = @agreement.special_arrangements.build
-    set_dummy_value
   end
 
   # GET /agreements/1/edit
@@ -113,12 +133,12 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
-      @team = Team.find(params[:agreement][:team_id])
+      # @team = Team.find(params[:agreement][:team_id])
       @agreement = Agreement.new(agreement_params)
-      @agreement.emp_agreements.build(
-        employee: current_user.userable,
-        team: @team
-      )
+      # @agreement.emp_agreements.build(
+      #   employee: current_user.userable,
+      #   team: @team
+      # )
     end
 
     if @agreement.save
@@ -130,9 +150,8 @@ class AgreementsController < ApplicationController
 
   # PATCH/PUT /agreements/1
   def update
-    @team = Team.find(params[:agreement][:team_id])
-    @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
-
+    # @team = Team.find(params[:agreement][:team_id])
+    # @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
     if @agreement.update(agreement_params)
       redirect_to @agreement, notice: "Agreement was successfully updated."
     else
@@ -197,9 +216,9 @@ class AgreementsController < ApplicationController
       emp_agreements_attributes: [:id, :team_id])
   end
 
-  def set_dummy_value
-    @agreement.contestability = 12
-    @agreement.nel  = 25000
-    @agreement.nml = 5000000
-  end
+  # def set_dummy_value
+  #   @agreement.contestability = 12
+  #   @agreement.nel  = 25000
+  #   @agreement.nml = 5000000
+  # end
 end
