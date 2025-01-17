@@ -33,7 +33,7 @@ batch_status: "terminated")
   end
 
   def get_unused_premiums
-    batches.sum(:unused)
+    batches.approved.sum(:unused)
   end
 
   def total_excess_premium

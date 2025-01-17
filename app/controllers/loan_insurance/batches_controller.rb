@@ -181,7 +181,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
-        
+
         @batch.update!(batch_params)
         @batch.rate = nil
         # result = @batch.process_batch
@@ -266,7 +266,7 @@ class LoanInsurance::BatchesController < ApplicationController
         @batch.batch_remarks.build(status: :corrected, remark: "Birthdate updated: #{updated_birthdate}", user: current_user.userable)
         @batch.save!
         @team.notifications.create!(message: "Birthdate of member: #{@batch.coop_member} updated to #{updated_birthdate}", process_coverage: @process_coverage)
-        
+
 
         redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Birthdate updated"
       end
@@ -357,8 +357,8 @@ class LoanInsurance::BatchesController < ApplicationController
       end
     end
 
-   
-    
+
+
     # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
     if approved_count == for_approved_count
       redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
@@ -412,7 +412,7 @@ class LoanInsurance::BatchesController < ApplicationController
     else
       redirect_to @process_coverage, alert: "Batch not reconsidered!"
     end
-    
+
   end
 
   def adjustments
@@ -430,7 +430,7 @@ class LoanInsurance::BatchesController < ApplicationController
     @batches = @group_remit.get_filtered_batches(params[:type])
 
     @result = LoanInsurance::Batch.add_remarks(@batches.pluck(:id), params[:type], current_user)
-    
+
     respond_to do |format|
       if @result > 0
         format.html { redirect_to @group_remit.process_coverage, notice: "#{@result} batches set to pending." }

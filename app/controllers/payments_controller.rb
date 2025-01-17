@@ -3,7 +3,7 @@ class PaymentsController < ApplicationController
 
   def index
     @payments = Payment.includes(payable: {agreement: [:cooperative, :plan]}).order(updated_at: :desc)
-    @payments = @payments.where(status: [params[:status], :for_initialize]) unless params[:status].nil?
+    @payments = @payments.where(status: params[:status]) unless params[:status].nil?
 
     if params[:date_from].present? && params[:date_to].present?
       @payments = @payments.where(created_at: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
@@ -24,12 +24,9 @@ class PaymentsController < ApplicationController
     end
 
     @payment.amount = @group_remit.compute_net_premium
-
     respond_to do |format|
       if @payment.save
-        if @group_remit.payments.empty?
           @group_remit.update(status: :payment_verification)
-        end
         if current_user.is_treasurer?
           format.html { redirect_back fallback_location: :back, notice: "Proof of payment uploaded" }
         else

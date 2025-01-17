@@ -296,7 +296,15 @@ class GroupRemit < ApplicationRecord
   end
 
   def compute_net_premium
-    compute_gross_premium - compute_coop_commission - compute_denied_premium
+    net = compute_gross_premium - compute_coop_commission - compute_denied_premium
+
+    if self.instance_of?(LoanInsurance::GroupRemit) && (self.paid? || self.for_payment?)
+      net -= approved_unused_premium_total
+    else
+      net -= unused_premium_total
+    end
+
+    net
   end
 
   def compute_coop_commission
@@ -305,6 +313,18 @@ class GroupRemit < ApplicationRecord
     else
       0
     end
+  end
+
+  def unused_premium_total
+    if self.payment_verification? || self.paid?
+      batches.approved.sum(:unused)
+    else
+      batches.sum(:unused)
+    end
+  end
+
+  def approved_unused_premium_total
+    batches.approved.sum(:unused)
   end
 
   def compute_agent_commission
@@ -326,8 +346,20 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def invoice_form_net_premium
+    if self.is_old_process?
+      compute_net_premium
+    else
+      self.instance_of?(LoanInsurance::GroupRemit) ? get_net_premiums_without_ors : get_approved_premiums_without_ors
+    end
+  end
+
   def get_approved_premiums_without_ors
     batches.approved.where(invoice_id: nil).sum(:premium)
+  end
+
+  def get_net_premiums_without_ors
+    batches.approved.where(invoice_id: nil).sum(:premium) - batches.approved.where(invoice_id: nil).sum(:unused)
   end
 
   def get_dependent_premiums
@@ -400,7 +432,7 @@ class GroupRemit < ApplicationRecord
 
   def get_denied_principal_premiums
     if self.instance_of?(LoanInsurance::GroupRemit)
-      batches.denied.sum(:premium_due)
+      batches.denied.sum(:premium)
     else
       batches.denied.sum(:premium)
     end
