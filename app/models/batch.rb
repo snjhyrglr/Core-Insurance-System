@@ -165,6 +165,10 @@ class Batch < ApplicationRecord
     coop_member.member
   end
 
+  def get_benefits
+    agreement_benefit.product_benefits
+  end
+
 
   def dependent_ids
     batch_dependents.pluck(:member_dependent_id)

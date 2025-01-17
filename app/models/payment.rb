@@ -32,6 +32,6 @@ class Payment < ApplicationRecord
   end
 
   def other_fees
-    payable.gross_premium - payable.net_premium - payable.coop_commission
+    payable.gross_premium - payable.net_premium - payable.coop_commission - payable.batches.denied.sum(:premium)
   end
 end

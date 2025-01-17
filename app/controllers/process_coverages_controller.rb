@@ -360,10 +360,20 @@ class ProcessCoveragesController < ApplicationController
         @batches = case params[:search]
         when "regular_new" then @batches_o.where(age: 18..65, status: 0)
         when "regular_ren" then @batches_o.where(age: 18..65, status: 1..2)
+        when "reinstatement" then @batches_o.where(status: 3)
+        when "pending" then @batches_o.where(insurance_status: :pending)
+        when "denied" then @batches_o.where(insurance_status: :denied)
+        when "fr" then @batches_o.where(insurance_status: :for_review)
+        when "app" then @batches_o.where(insurance_status: :approved)
         when "overage" then @batches_o.where(age: 66..)
-        when "dependent" then @batches_o.joins(:batch_dependents).distinct
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
-        when "health_decs" then @batches_o.joins(:batch_health_decs).where(batches: { valid_health_dec: false }).distinct
+        when "substandard" then @batches_o.where(substandard: true)
+        when "for_nml" then @batches_o.where(id: @process_coverage.group_remit.get_for_nmls)
+        when "over" then @batches_o.where(payment_category: :over_payment)
+        when "under" then @batches_o.where(payment_category: :under_payment)
+        when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         end
       else
         @batches = @batches_o
@@ -388,6 +398,10 @@ class ProcessCoveragesController < ApplicationController
 
       # dependent premium
       @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
+
+      @batch_dependents = BatchDependent.where(batch: @batches.pluck(:id))
+
+      @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="dep_pagination"')
 
       @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
     end

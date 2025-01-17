@@ -10,7 +10,7 @@ class PaymentService
 
     ActiveRecord::Base.transaction do
       @payment.approved! if not @payment.for_initialize?
-      group_remit.paid!
+      group_remit.paid! if @payment.approved?
       Notification.create!(notifiable: group_remit.agreement.cooperative, message: "#{group_remit.name} payment verified.")
 
       if group_remit.type == "LoanInsurance::GroupRemit"
