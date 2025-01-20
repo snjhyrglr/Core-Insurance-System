@@ -44,4 +44,10 @@
       <i class="bi bi-credit-card"></i> Payments
     <% end %>
   <% end %>
+
+  <% if @group_remit.cashier_entries.present? %>
+    <%= content_tag :button, class: "btn btn-sm btn-success", data: {bs_toggle: "modal", bs_target: "#modalInvoices"} do %>
+      <i class="bi bi-receipt-cutoff"></i> Invoices
+    <% end %>
+  <% end %>
 </div>

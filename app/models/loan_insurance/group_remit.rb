@@ -20,6 +20,18 @@ batch_status: "terminated")
     end
   end
 
+  def compute_net_premium
+    net = compute_gross_premium - compute_coop_commission - compute_denied_premium
+
+    if self.paid? || self.for_payment?
+      net -= approved_unused_premium_total
+    else
+      net -= unused_premium_total
+    end
+
+    net
+  end
+
   def approved_agent_commissions
     batches.approved.sum(:agent_sf_amount)
   end

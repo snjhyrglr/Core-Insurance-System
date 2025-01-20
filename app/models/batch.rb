@@ -45,9 +45,10 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id"
+
 
   has_one :cooperative, through: :coop_member
-  has_one :invoice, class_name: "Treasury::CashierEntry"
 
   has_many :claim_coverages
   has_many :batch_group_remits
@@ -85,7 +86,6 @@ class Batch < ApplicationRecord
     previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
     batch.terms = group_remit.terms
     batch.expiry_date = group_remit.expiry_date
-    batch.effectivity_date = ["single", "multiple"].include?(agreement.anniversary_type.downcase) ? Date.today : group_remit.effectivity_date
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
     batch.last_name = "#{coop_member.member.last_name}#{coop_member.member.suffix.present? ? " #{coop_member.member.suffix}" : ""}"

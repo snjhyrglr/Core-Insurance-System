@@ -15,12 +15,12 @@
               <% end %>
             </div>
             <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "for_head_review") %>">
-              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
+              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
                 <%= bootstrap_icon "forward-fill" %> For Head Review
               <% end %>
             </div>
             <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "for_vp_review") %>">
-              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
+              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
                 <%= bootstrap_icon "forward-fill" %> For VP Review
               <% end %>
             </div>
