@@ -161,6 +161,15 @@
               </div>
             </div>
             <hr>
+            <div class="row mt-2">
+              <div class="col-6">
+                GROSS PREMIUM:
+              </div>
+              <div class="col-6">
+                <%= to_currency(entry&.amount) %>
+              </div>
+            </div>
+            <hr>
             <div class="row mt-3">
               <div class="col-6">
                 AMOUNT DEPOSITED:
@@ -172,19 +181,19 @@
             <hr>
             <div class="row mt-2">
               <div class="col-6">
-                GROSS PREMIUM:
+                SERVICE FEE:
               </div>
               <div class="col-6">
-                <%= to_currency(entry&.amount) %>
+                (<%= to_currency(entry&.service_fee) %>)
               </div>
             </div>
             <hr>
             <div class="row mt-2">
               <div class="col-6">
-                SERVICE FEE:
+                UNUSED
               </div>
               <div class="col-6">
-                <%= to_currency(entry&.service_fee) %>
+                (<%= to_currency(entry&.unuse) %>)
               </div>
             </div>
             <hr>
@@ -193,7 +202,7 @@
                 NET PREMIUM:
               </div>
               <div class="col-6">
-                <%= to_currency(entry&.amount) %>
+                <%= to_currency(entry&.deposit) %>
               </div>
             </div>
           </div>

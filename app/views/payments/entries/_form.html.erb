@@ -36,7 +36,7 @@
     <%= f.input :dummy_payee, label: 'Payor', input_html: {value: @payment.coop}, readonly: true  %>
     <div class="row">
       <%= f.association :treasury_account, collection: Treasury::Account.bank_accounts, label: 'Deposited To', error: '*Required', input_html: { data: { controller: "ts--select" } }, wrapper_class: {class: 'col-9'} %>
-      <%= f.input :deposit, label: 'Amount Deposited', input_html: {value: @payment.payable.get_approved_premiums_without_ors}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
+      <%= f.input :deposit, label: 'Amount Deposited', input_html: {value: @payment.payable.invoice_form_net_premium}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
     </div>
     <div class="row">
       <%= f.input :amount, label: 'Total Sales', input_html: {value:@payment.payable.get_approved_premiums_without_ors}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
