@@ -23,9 +23,6 @@ class ProcessRemarksController < ApplicationController
       "Add Remark"
     end
 
-
-    # binding.pry
-
     @process_status = params[:pro_status]
     @total_life_cov = params[:total_life_cov].to_i
     @max_amount = params[:max_amount].to_i
@@ -71,6 +68,7 @@ class ProcessRemarksController < ApplicationController
     else
       @process_remark = @process_coverage.process_remarks.build
     end
+
   end
 
   def view_all
@@ -122,8 +120,9 @@ class ProcessRemarksController < ApplicationController
           if agreement.is_lppi?
             group_remit = @process_coverage.group_remit
             group_remit.batches.where(insurance_status: :denied).each do |batch|
-              if batch.unused_loan_id.present?
-                LoanInsurance::Batch.find(batch.unused_loan_id).update(status: :recent)
+              if batch.unused_loan_id.present? && batch.unused_loan_id != 0
+                unused_batch = LoanInsurance::Batch.find(batch.unused_loan_id)
+                unused_batch.update(status: :recent) if unused_batch.present?
               end
             end
           end

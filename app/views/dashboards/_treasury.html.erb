@@ -1,13 +1,18 @@
+<h5>FOR INVOICE</h5>
 <div class="card-group mb-5">
-  <%= render 'treasury_card_1', title: 'FOR OR (coop encoded)', count: @payments.count, url: payments_path(status: :for_review) %>
-  <%= render 'treasury_card_1', title: 'FOR OR (mis encoded)', count: @for_ors_mis.count, url: for_ors_group_remits_path %>
+  <%= render 'treasury_card_1', title: 'Coop Encoded', count: @payments.count, url: payments_path(status: :for_review) %>
+  <%= render 'treasury_card_1', title: 'MIS Encoded', count: @for_ors_mis.count, url: for_ors_group_remits_path %>
+</div>
+
+<h5>DISBURSEMENT MONITORING</h5>
+<div class="card-group mb-5">
   <%= render 'treasury_card_1', title: 'PAYMENT - BUSINESS CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path %>
   <%= render 'treasury_card_1', title: 'PAYMENT - DEBIT ADVICE', count: @for_debit_advice.count, url: treasury_debit_advices_path %>
 </div>
 
 <div class="row">
   <div class="col-6">
-    <h5>Invoice</h5>
+    <h5>INVOICE</h5>
     <div class="card-group mb-3">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @encoded_ors.count, amount: to_currency(@encoded_ors.sum(:amount)), 
         url: treasury_cashier_entries_path(u: current_user.userable.id), header_color: 'primary' 
@@ -24,7 +29,7 @@
     </div>
   </div>
   <div class="col-6">
-    <h5>Business Check</h5>
+    <h5>BUSINESS CHECK</h5>
     <div class="card-group mb-5">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @checks.count, amount: to_currency(@checks.sum(:amount)), 
         url: treasury_checks_path(current: true), header_color: 'primary' %>

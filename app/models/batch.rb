@@ -5,6 +5,7 @@ class Batch < ApplicationRecord
   attr_accessor :rank, :encoded_premium
 
   validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
+  before_validation :check_eff_and_exp_dates
 
   enum status: {
     recent: 0, # change to New
@@ -45,7 +46,7 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
-  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id"
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
 
 
   has_one :cooperative, through: :coop_member
@@ -210,6 +211,13 @@ class Batch < ApplicationRecord
       self.status = :recent
     else
       self.status = :renewal
+    end
+  end
+
+  def check_eff_and_exp_dates
+    if effectivity_date > expiry_date || effectivity_date == expiry_date
+      errors.add(:effectivity_date, "invalid")
+      errors.add(:expiry_date, "invalid")
     end
   end
 end

@@ -12,4 +12,4 @@
             <%= batch.capitalized_insured_type %>
     </span>
 <% end %>
-<span class="badge bg-primary">OR#<%= batch.invoice.or_no %></span>
+<%= content_tag :span, "Invoice #{batch.invoice.or_no}", class: "badge bg-primary" if batch.invoice.present? %>

@@ -47,7 +47,7 @@ class BatchDecorator < Draper::Decorator
   end
 
   def insurance_status_text
-    if batch.group_remit.payment_verification?
+    if batch.group_remit.payment_verification? && batch.approved?
       "For Payment"
     else
       object.insurance_status.titleize
