@@ -200,25 +200,16 @@ class AgreementsController < ApplicationController
   end
 
   private
-  # Use callbacks to share common setup or constraints between actions.
   def set_agreement
     @agreement = Agreement.find(params[:id])
   end
 
-  # Only allow a list of trusted parameters through.
   def agreement_params
-    # params.require(:agreement).permit(:plan_id, :cooperative_id, :proposal_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :entry_age_from, :entry_age_to, :exit_age)
-    params.require(:agreement).permit(:team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision, :grace_period,
+    params.require(:agreement).permit(:remit_type, :moa_name, :team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision, :grace_period,
       agreement_benefits_attributes: [:id, :name, :plan_id, :description, :min_age, :max_age, :exit_age, :insured_type, :with_dependent, :_destroy],
       anniversaries_attributes: [:id, :name, :anniversary_date, :_destroy],
       loan_rates_attributes: [:id, :min_age, :max_age, :monthly_rate, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :_destroy],
       special_arrangements_attributes: [:id, :arrangement, :_destroy],
       emp_agreements_attributes: [:id, :team_id])
   end
-
-  # def set_dummy_value
-  #   @agreement.contestability = 12
-  #   @agreement.nel  = 25000
-  #   @agreement.nml = 5000000
-  # end
 end

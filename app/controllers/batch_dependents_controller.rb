@@ -34,22 +34,20 @@ class BatchDependentsController < InheritedResources::Base
       return redirect_to group_remit_batch_path(@group_remit, @batch), alert: "Please choose a dependent"
     end
 
-    dependent_agreement_benefits = agreement.agreement_benefits
-                                    .with_name_like(@batch.agreement_benefit.name.split(" - ").first)
-                                    .find_by(insured_type: insured_type)
+    dependent = @batch_dependent.member_dependent
+    dependent_agreement_benefits = @batch_dependent.find_agreement_benefit(dependent.relationship.upcase)
 
     unless dependent_agreement_benefits.present?
       dependent_agreement_benefits = agreement.agreement_benefits.find_by(insured_type: insured_type)
     end
 
     if dependent_agreement_benefits.blank?
-      return redirect_to group_remit_batch_path(@group_remit, @batch), alert: "No benefit found for #{@batch_dependent.member_dependent.relationship.downcase} dependents. Please contact your customer service for assistance."
+      return redirect_to group_remit_batch_path(@group_remit, @batch), alert: "No benefit found for #{dependent.relationship.downcase} dependents. Please contact your customer service for assistance."
     end
 
 
     # model/concerns/calculate.rb
     @batch_dependent.set_premium_and_service_fees(dependent_agreement_benefits, group_remit)
-    dependent = @batch_dependent.member_dependent
 
     if dependent.age < @batch_dependent.agreement_benefit.min_age or dependent.age > @batch_dependent.agreement_benefit.max_age
 
@@ -76,7 +74,7 @@ class BatchDependentsController < InheritedResources::Base
   end
 
   def edit
-  end 
+  end
 
   def update
     @batch_dependent.manual_premium_and_fees(batch_dependent_params[:premium], @group_remit)

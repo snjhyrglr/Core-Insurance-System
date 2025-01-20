@@ -134,7 +134,7 @@ class BatchesController < ApplicationController
   def show
     group_remit = @batch.group_remits[0]
     @batch_member = @batch.coop_member
-    @effectivity_date = group_remit.effectivity_date
+    @effectivity_date = @batch.effectivity_date
     @expiry_date = group_remit.expiry_date
     @beneficiaries = @batch.batch_beneficiaries
     @dependents = @batch.batch_dependents
@@ -287,6 +287,7 @@ class BatchesController < ApplicationController
   private
   def batch_params
     params.require(:batch).permit(
+      :effectivity_date,
       :rank,
       :duration,
       :active,

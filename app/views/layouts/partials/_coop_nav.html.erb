@@ -6,12 +6,12 @@
   <% @cooperative.agreements.includes(:plan).each do |a| %>
     <% case a.plan.acronym %>
     <% when 'LPPI' %>
-    <%= link_to "LPPI", loan_insurance_group_remits_path, class: "dropdown-item" %>
+    <%= link_to "#{a.moa_name.upcase}", loan_insurance_group_remits_path, class: "dropdown-item" %>
     <% when "SII" %>
-    <%= link_to "SII", sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
+    <%= link_to "#{a.moa_name.upcase}", sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
   <% else %>
     <%#= link_to "GYRT", coop_agreement_path(a), class: "dropdown-item" %>
-    <%= link_to a.plan.acronym, coop_agreement_path(a), class: "dropdown-item" %>
+    <%= link_to "#{a.moa_name.upcase}", coop_agreement_path(a), class: "dropdown-item" %>
   <% end %>
 <% end %>
 <% end %>

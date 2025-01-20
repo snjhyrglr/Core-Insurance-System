@@ -45,6 +45,12 @@ class BatchDependent < ApplicationRecord
     joins(batch: { batch_group_remits: :group_remit}).where(group_remits: {id: group_remit_id}).where(insurance_status: :approved).sum(:agent_sf_amount)
   end
 
+  def find_agreement_benefit(relationship)
+    batch.agreement_benefit.dependents
+    .joins(:relationship)
+    .find_by(relationship: {name: relationship})
+  end
+
   # def validate_age
   #   age = self.member_dependent.age
 
