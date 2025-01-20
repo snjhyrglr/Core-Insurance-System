@@ -1,5 +1,5 @@
 class ProcessCoverage < ApplicationRecord
-  attr_accessor :premium, :loan_amount, :payment_type, :particulars
+  attr_accessor :premium, :loan_amount, :payment_type, :particulars, :adjust
 
   belongs_to :group_remit
 
@@ -18,7 +18,13 @@ class ProcessCoverage < ApplicationRecord
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
   has_many :batches, through: :group_remit
+  has_many :loan_batches, through: :group_remit, class_name: "LoanInsurance::Batch"
   delegate :cooperative, to: :group_remit
+
+  scope :with_pending_members, -> (current_user) {
+  base_query = includes(:group_remit, :batches, :loan_batches)
+    .where(loan_batches: { insurance_status: :pending }, team: current_user.userable.teams)
+  }
 
 
   # audited
@@ -231,7 +237,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_batches_not_denied
-    self.group_remit.batches.where.not(insurance_status: :denied)
+    self.group_remit.batches.where.not(insurance_status: :denied).where.not(substandard: true)
   end
 
   def get_or_number
@@ -347,6 +353,10 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, [:pending, :for_process], start_date..end_date, team)
       end
+    when "Pending Mem"
+      if current_user.analyst?
+        with_pending_members(current_user)
+      end
     when "head approval" then ProcessCoverage.for_head_approvals(current_user)
     when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
 
@@ -440,7 +450,7 @@ class ProcessCoverage < ApplicationRecord
 
   def approval(current_user, net_premium=nil)
     if current_user.analyst?
-      if net_premium <= current_user.get_und_authority_level
+      if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
         if group_remit.with_deficiency?
           self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
           :with_deficiency
