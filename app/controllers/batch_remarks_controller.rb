@@ -199,7 +199,17 @@ class BatchRemarksController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def batch_remark_params
-    params.require(:batch_remark).permit(:batch_id, :remark, :status, :user_id, :user_type, :batch_status, :process_coverage, :batch_type)
+    params.require(:batch_remark).permit(
+      :mis_correction,
+      :batch_id,
+      :remark,
+      :status,
+      :user_id,
+      :user_type,
+      :batch_status,
+      :process_coverage,
+      :batch_type
+    )
   end
 
   def check_class(class_name, id)
