@@ -8,6 +8,7 @@
     <%= f.input :status, as: :select, collection: PaymentReceipt.statuses.keys.map { |key| [key.to_s.gsub(/ed$/, '').capitalize, key] } %>
     <%= f.input :receipt_date %>
     <%= f.input :amount %>
+    <%= f.hidden_field :invoice_id, value: params[:invoice_id] %>
   </div>
 
   <div class="form-actions text-end">

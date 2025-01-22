@@ -12,6 +12,10 @@ class Treasury::CashierEntriesController < ApplicationController
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 
+    if params[:without_pr] == "true"
+      @entries = @entries.without_payment_receipts
+    end
+
     @pagy, @entries = pagy(@entries, items: 20)
   end
 

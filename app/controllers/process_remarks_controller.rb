@@ -25,9 +25,6 @@ class ProcessRemarksController < ApplicationController
       "Add Remark"
     end
 
-
-    # binding.pry
-
     @process_status = params[:pro_status]
     @total_life_cov = params[:total_life_cov].to_i
     @max_amount = params[:max_amount].to_i
@@ -73,6 +70,7 @@ class ProcessRemarksController < ApplicationController
     else
       @process_remark = @process_coverage.process_remarks.build
     end
+
   end
 
   def view_all
