@@ -6,7 +6,7 @@ class Agreement < ApplicationRecord
   validates_presence_of :entry_age_from, :entry_age_to, :exit_age, :contestability, :nel, :nml, :anniversary_type,
                         :coop_sf, :agent_sf, :minimum_participation, if: :group_insurance?
 
-  # attr_accessor :team_id, :unit
+  attr_accessor :unit
 
   Comm_type = ["Gross Commission", "Net Commission"]
   Anniversary = ["Single", "Multiple", "12 Months"]
@@ -14,7 +14,9 @@ class Agreement < ApplicationRecord
   belongs_to :plan, optional: true
   belongs_to :agent, optional: true
   belongs_to :cooperative, optional: true
-  belongs_to :team
+  belongs_to :team, optional: true
+  belongs_to :creator, class_name: "User", foreign_key: "creator_id"
+  belongs_to :editor, class_name: "User", foreign_key: "editor_id", optional: true
 
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits

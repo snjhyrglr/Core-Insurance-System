@@ -27,7 +27,6 @@ class AgreementsController < ApplicationController
     if ActiveModel::Type::Boolean.new.cast(params[:no_rates])
       @agreements = @agreements.no_rates
     end
-    # @agreements = Agreement.all
 
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
 
@@ -90,10 +89,12 @@ class AgreementsController < ApplicationController
   def create_ab
     @plan_unit = PlanUnit.find(params[:agreement][:unit])
     @agreement.add_units(@plan_unit)
-
-    if @agreement.save
-      respond_to do |format|
+    @agreement.creator = current_user
+    respond_to do |format|
+      if @agreement.save
         format.html { redirect_to @agreement, notice: "Unit successfully added" }
+      else
+        format.html { redirect_to @agreement, alert: @agreement.errors.full_messages.join('<br>').html_safe }
       end
     end
   end
@@ -133,13 +134,15 @@ class AgreementsController < ApplicationController
     if current_user.userable_type == "Agent"
       @agreement = current_user.userable.agreements.build
     else
-      # @team = Team.find(params[:agreement][:team_id])
+      @team = Team.find(params[:agreement][:team_id])
       @agreement = Agreement.new(agreement_params)
-      # @agreement.emp_agreements.build(
-      #   employee: current_user.userable,
-      #   team: @team
-      # )
+      @agreement.emp_agreements.build(
+        employee: current_user.userable,
+        team: @team
+      )
     end
+
+    @agreement.creator = current_user
 
     if @agreement.save
       redirect_to @agreement, notice: "Agreement was successfully created."

@@ -28,6 +28,7 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :transmittals, through: :transmittable_ors
   has_many :batches, foreign_key: "invoice_id"
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
+  has_many :payment_receipts, foreign_key: "invoice_id"
 
   ORS = Treasury::CashierEntry.all.to_a
 
@@ -50,6 +51,15 @@ class Treasury::CashierEntry < ApplicationRecord
     posted.includes(:agreement)
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
+  }
+  scope :without_payment_receipts, -> {
+    base_query = joins(:group_remit)
+                .left_outer_joins(:payment_receipts)
+                .posted
+                .where(group_remit: { is_old_process: false })
+
+    base_query.where(payment_receipts: { id: nil })
+              .or(base_query.where.not(id: PaymentReceipt.all.accepted.select(:invoice_id)))
   }
 
   #* Class Methods *#

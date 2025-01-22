@@ -34,8 +34,8 @@ class DashboardsController < ApplicationController
   end
 
   def actuarial
-      @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
-      render :index
+    @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
+    render :index
   end
 
   def claims
@@ -116,6 +116,7 @@ class DashboardsController < ApplicationController
     @for_ors_mis = GroupRemit.for_ors
     @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
+    @or_without_pr = encoded_ors.without_payment_receipts # Keep only those without payment_receipts
 
     render :index
   end

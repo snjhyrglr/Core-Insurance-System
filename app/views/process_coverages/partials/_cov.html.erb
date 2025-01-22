@@ -2,7 +2,7 @@
 <tr id="covx_<%= cov.id %>" class="<%= check_md_reco(cov) %>">
   <% birth_date = cov.coop_member.member.birth_date %>
   <td>
-    <% unless process_coverage.approved? %>
+    <% unless process_coverage.approved? && cov.invoice.present? %>
       <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
     <% end %>
   </td>
@@ -17,8 +17,14 @@
       <% if cov.coop_member.transferred? %>
         <%= member_transferred(cov.coop_member.transferred) %> <br> 
       <% end %> 
-      <%= content_tag :small, "Adjusted", class: "text-warning" if cov.adjusted_coverages.present? %>
+      <%= content_tag :small, "Adjusted", class: "text-secondary" if cov.adjusted_coverages.present? %> <%= content_tag :small, "- Substandard", class: "text-secondary" if cov.substandard %>
     </small>
+  </td>
+  <td>
+    <% if cov.invoice.present? %>
+      <%= content_tag :small, cov.invoice.or_no %> <br>
+      <%= content_tag :small, month_day_year(cov.invoice.or_date) %>
+    <% end %>
   </td>
   <td>
     <small>
@@ -37,6 +43,10 @@
   <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
     <td class="text-end">
         <%= to_curr(cov.loan_amount) %>
+        <% if cov.adjusted_cov != 0 %>
+          <br>
+          <%= content_tag :small, to_curr(cov.adjusted_cov), class: "text-secondary" %>
+        <% end %>
     </td>
   <% end %>
   <td class="text-end">
@@ -49,6 +59,9 @@
   <% if cov.under_payment? || cov.over_payment? %>
     <small><%= check_payment(cov.payment_category) %></small><br>
     <small>(<%= cov.get_under_over_payment %>)</small>
+  <% end %>
+  <% if cov.adjusted_prem != 0 %>
+    <small class="text-secondary"><%= to_curr(cov.adjusted_prem) %></small>
   <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.unusable? %>
@@ -82,14 +95,14 @@
             <%= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>
           <% end %>
           <%# if cov.coop_member.check_5m_coverages %>
-          <% if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_requested?) %>
+          <%# if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_requested?) %>
             <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
-          <% end %>
+          <%# end %>
           <% if cov.under_payment? %>
             <%= link_to "Adjust U/P", update_batch_prem_process_coverage_path(@process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
           <% end %>
           <%# if cov.batch_health_decs.present? && !cov.md_recom? %>
-          <%= link_to "For MD", transfer_to_md_process_coverage_path(@process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
+          <%#= link_to "For MD", transfer_to_md_process_coverage_path(@process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
           <%# end %>
         </ul>
       </div>

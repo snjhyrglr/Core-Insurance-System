@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_17_050958) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_20_074237) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1418,6 +1418,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_17_050958) do
     t.decimal "amount", precision: 15, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "invoice_id"
+    t.index ["invoice_id"], name: "index_payment_receipts_on_invoice_id"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
 
@@ -2038,6 +2040,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_17_050958) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
+  add_foreign_key "payment_receipts", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
   add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
   add_foreign_key "process_claims", "agreement_benefits"

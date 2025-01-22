@@ -4,7 +4,7 @@ class Payments::EntriesController < ApplicationController
   def index
   end
 
-  def show    
+  def show
     @entry = @entries.find(params[:id])
     @ledgers = @entry.general_ledgers
     @bills = @entry.bills
@@ -69,7 +69,7 @@ class Payments::EntriesController < ApplicationController
                   general_ledgers_attributes: [:account_id, :amount, :ledger_type, :id, :_destroy])
   end
 
-  def set_payment_and_entries    
+  def set_payment_and_entries
     if params[:type].present?
       @group_remit = GroupRemit.find(params[:payment_id])
       @payment = @group_remit.payments.find_by(status: :for_initialize)

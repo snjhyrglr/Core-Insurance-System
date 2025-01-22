@@ -21,7 +21,7 @@
                     <span><%= to_curr entry.net_amount %></span>
                   </div>
                   <p class="text-primary small">Covered Members:</p>
-                  <% entry.loan_batches.each do |batch| %>
+                  <% entry.loan_batches.order(:last_name).each do |batch| %>
                     <p class="mb-0 small text-secondary"><%= batch.full_name %></p>
                   <% end%>
                 </div>

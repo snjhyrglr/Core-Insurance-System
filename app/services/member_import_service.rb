@@ -33,24 +33,29 @@ class MemberImportService
     members_spreadsheet.drop(1).each do |row|
       # Extract member data from CSV row
       member_hash = {
-        last_name: row["LAST_NAME"] == nil ? nil : row["LAST_NAME"].to_s.strip,
-        first_name: row["FIRST_NAME"] == nil ? nil : row["FIRST_NAME"].to_s.strip,
-        middle_name: row["MIDDLE_NAME"] == nil ? nil : row["MIDDLE_NAME"].to_s.strip,
+        last_name: sanitize_cell_data(row["LAST_NAME"]),
+        first_name: sanitize_cell_data(row["FIRST_NAME"]),
+        middle_name: sanitize_cell_data(row["MIDDLE_NAME"]),
         birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
-        gender: row["GENDER"] == nil ? nil : row["GENDER"].to_s.strip,
-        civil_status: row["CIVIL_STATUS"]
+        gender: sanitize_cell_data(row["GENDER"]),
+        civil_status: sanitize_cell_data(row["CIVIL_STATUS"])
       }
 
       # Extract cooperative member data from CSV row
       begin
+        coop_branch = @cooperative.coop_branches.find_by(name: sanitize_cell_data(row["BRANCH"]))
+        raise ActiveRecord::RecordNotFound, "Coop branch not found: #{row["BRANCH"]}" if coop_branch.nil?
+
         coop_member_hash = {
           cooperative_id: @cooperative.id,
-          coop_branch_id: @cooperative.coop_branches.find_by(name: row["BRANCH"].to_s.strip)&.id,
-          membership_date: row["MEMBERSHIP_DATE"] == nil ? Date.today : row["MEMBERSHIP_DATE"]
+          coop_branch_id: coop_branch.id,
+          membership_date: row["MEMBERSHIP_DATE"].presence || Date.today
         }
-      rescue NoMethodError => e
-        # create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], "Coop branch not found: #{row["Branch"]}")
-        create_denied_enrollee(row["FIRST_NAME"], row["MIDLLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"], "Coop branch not found: #{row["BRANCH"]}", :no_branch)
+      rescue ActiveRecord::RecordNotFound => e
+        create_denied_enrollee(
+          row["FIRST_NAME"], row["MIDLLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"],
+          e.message, :no_branch
+        )
         denied_enrollees_counter += 1
         progress_counter += 1
         update_progress(total_members, progress_counter)
@@ -67,7 +72,7 @@ class MemberImportService
 
       if member.persisted?
         # check if member is already a coop member
-        coop_member = member.coop_members.find_or_initialize_by(cooperative_id: @cooperative.id)
+        coop_member = member.coop_members.find_or_initialize_by(cooperative_id: coop_member_hash[:cooperative_id], coop_branch_id: coop_member_hash[:coop_branch_id])
         member.update(member_hash)
 
         if coop_member.persisted?
@@ -104,11 +109,11 @@ class MemberImportService
     }
   end
 
-    private
+  private
 
   def extract_headers(spreadsheet, sheet_name)
     begin
-      spreadsheet.sheet(sheet_name).row(1).map(&:strip)
+      spreadsheet.sheet(sheet_name).row(1).map(&:squish)
     rescue RangeError
       return nil
     end
@@ -138,5 +143,9 @@ class MemberImportService
     denied_enrollee.concern_type = type
     denied_enrollee.cooperative = @cooperative
     denied_enrollee.save!
+  end
+
+  def sanitize_cell_data(row_cell)
+    row_cell == nil ? nil : row_cell.to_s.squish
   end
 end

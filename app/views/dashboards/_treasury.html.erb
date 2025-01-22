@@ -1,13 +1,26 @@
-<h5>FOR INVOICE</h5>
-<div class="card-group mb-5">
-  <%= render 'treasury_card_1', title: 'Coop Encoded', count: @payments.count, url: payments_path(status: :for_review) %>
-  <%= render 'treasury_card_1', title: 'MIS Encoded', count: @for_ors_mis.count, url: for_ors_group_remits_path %>
-</div>
+<div class="row">
+  <div class="col-4">
+    <h5>REMITTANCE FOR INVOICE</h5>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_1', title: 'Coop Encoded', count: @payments.count, url: payments_path(status: :for_review) %>
+      <%= render 'treasury_card_1', title: 'MIS Encoded', count: @for_ors_mis.count, url: for_ors_group_remits_path %>
+    </div>
+  </div>
 
-<h5>DISBURSEMENT MONITORING</h5>
-<div class="card-group mb-5">
-  <%= render 'treasury_card_1', title: 'PAYMENT - BUSINESS CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path %>
-  <%= render 'treasury_card_1', title: 'PAYMENT - DEBIT ADVICE', count: @for_debit_advice.count, url: treasury_debit_advices_path %>
+  <div class="col-2">
+    <h5>INVOICE W/O PR</h5>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_1', title: 'Without Receipt', count: @or_without_pr.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true) %>
+    </div>
+  </div>
+
+  <div class="col-5">
+    <h5>DISBURSEMENT MONITORING</h5>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_1', title: 'BUSINESS CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path %>
+      <%= render 'treasury_card_1', title: 'DEBIT ADVICE', count: @for_debit_advice.count, url: treasury_debit_advices_path %>
+    </div>
+  </div>
 </div>
 
 <div class="row">
@@ -18,7 +31,7 @@
         url: treasury_cashier_entries_path(u: current_user.userable.id), header_color: 'primary' 
       %>
       <%= render 'treasury_card_2', title: 'POSTED', count: @posted_ors.count, amount: to_currency(@posted_ors.sum(:amount)), 
-        url: treasury_cashier_entries_path(status: :posted, u: current_user.userable.id), header_color: 'success'
+        url: treasury_cashier_entries_path(status: :posted, u: current_user.userable.id), header_color: 'primary'
       %>
       <%= render 'treasury_card_2', title: 'PENDING', count: @pending_ors.count, amount: to_currency(@pending_ors.sum(:amount)), 
         url: treasury_cashier_entries_path(status: :pending, u: current_user.userable.id), header_color: 'warning'
@@ -28,13 +41,15 @@
       %>
     </div>
   </div>
+</div>
+<div class="row">
   <div class="col-6">
     <h5>BUSINESS CHECK</h5>
     <div class="card-group mb-5">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @checks.count, amount: to_currency(@checks.sum(:amount)), 
         url: treasury_checks_path(current: true), header_color: 'primary' %>
       <%= render 'treasury_card_2', title: 'ISSUED', count: @issued_checks.count, amount: to_currency(@issued_checks.sum(:amount)),
-        url: treasury_checks_path(current: true, status: :issued), header_color: 'success'
+        url: treasury_checks_path(current: true, status: :issued), header_color: 'primary'
       %>
       <%= render 'treasury_card_2', title: 'PENDING', count: @pending_checks.count, amount: to_currency(@pending_checks.sum(:amount)),
         url: treasury_checks_path(current: true, status: :pending), header_color: 'warning'
