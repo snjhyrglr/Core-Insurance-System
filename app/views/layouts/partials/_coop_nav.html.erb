@@ -4,14 +4,16 @@
   <%= link_to "Insurance Claims", index_coop_claims_process_claims_url, class: "dropdown-item" %>
   <%# <%= link_to "Graph", pages_coop_path, class: "dropdown-item", data: {turbo: false} %>
   <% @cooperative.agreements.includes(:plan).each do |a| %>
-    <% case a.plan.acronym %>
+    <% acronym = a.plan.acronym %>
+    <% agreement_name = a.moa_name.present? ? a.moa_name.upcase : acronym %>
+    <% case acronym %>
     <% when 'LPPI' %>
-    <%= link_to "#{a.moa_name.upcase}", loan_insurance_group_remits_path, class: "dropdown-item" %>
+    <%= link_to agreement_name, loan_insurance_group_remits_path, class: "dropdown-item" %>
     <% when "SII" %>
-    <%= link_to "#{a.moa_name.upcase}", sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
+    <%= link_to agreement_name, sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
   <% else %>
     <%#= link_to "GYRT", coop_agreement_path(a), class: "dropdown-item" %>
-    <%= link_to "#{a.moa_name.upcase}", coop_agreement_path(a), class: "dropdown-item" %>
+    <%= link_to agreement_name, coop_agreement_path(a), class: "dropdown-item" %>
   <% end %>
 <% end %>
 <% end %>
