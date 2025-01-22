@@ -155,6 +155,9 @@ class AgreementsController < ApplicationController
   def update
     # @team = Team.find(params[:agreement][:team_id])
     # @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
+    @agreement.creator = current_user if @agreement.creator.nil?
+    @agreement.editor = current_user
+
     if @agreement.update(agreement_params)
       redirect_to @agreement, notice: "Agreement was successfully updated."
     else
