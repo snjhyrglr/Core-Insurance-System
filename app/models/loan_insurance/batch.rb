@@ -292,7 +292,11 @@ class LoanInsurance::Batch < Batch
   end
 
   def underpayment_amount
-    system_premium - premium
+    if adjusted_premium_due > 0
+      adjusted_premium_due - system_premium
+    else
+      system_premium - premium
+    end
   end
 
   def get_ri_date(ri)
@@ -481,7 +485,11 @@ class LoanInsurance::Batch < Batch
   end
 
   def get_under_over_payment
-    system_premium - premium
+    if adjusted_premium_due > 0
+      adjusted_premium_due - system_premium
+    else
+      system_premium - premium
+    end
   end
 
   def net_premium

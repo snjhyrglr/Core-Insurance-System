@@ -81,8 +81,10 @@ class UnderpaymentPdf < BasePdf
   end
 
   def signature_block
-    font_size(10) { text "#{@process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").upcase}",  style: :bold }
-    text "#{@process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").upcase}",  style: :italic
+    # font_size(10) { text "#{@process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").upcase}",  style: :bold }
+    # text "#{@process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").upcase}",  style: :italic
+    font_size(10) { text "#{@process_coverage.processor.upcase}",  style: :bold }
+    text "#{@process_coverage.processor.designation.upcase}",  style: :italic
     move_down 20
   end
 
