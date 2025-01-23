@@ -6,6 +6,10 @@
     </div>
     <div class="card-body">
       <h3 class="text-primary"><%= account.name %></h3>
+      <h5 class="text-secondary"><%= account.pfrs_ifrs_account  %></h5>
+    </div>
+    <div class="card-footer">
+      <%= link_to 'Edit', edit_treasury_account_path(account), class: "link-secondary" %>
     </div>
   </div>
 </div>

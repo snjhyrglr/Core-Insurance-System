@@ -1,23 +1,23 @@
 
-<div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3">
-  <%= content_tag :h4, "Cashier Entries", class: 'text-primary mb-0' %>
-  <%= link_to new_treasury_cashier_entry_path, class: small_btn('outline-primary'), data: {turbo_frame: 'modal-lg'}, title: 'New' do %>
+<div class="<%= flex_justify_align("", "center") %> gap-1 mb-3">
+  <%= content_tag :h4, "Cashier Entries", class: "text-primary mb-0" %>
+  <%= link_to new_treasury_cashier_entry_path, class: small_btn("outline-primary"), data: { turbo_frame: "modal-lg" }, title: "New" do %>
     <i class="bi bi-plus-lg"></i>
   <% end %>  
 </div>
 
-<div class="<%= flex_justify_align('between','center') %> gap-3 mb-3"> 
+<div class="<%= flex_justify_align("between", "center") %> gap-3 mb-3"> 
   <!--  
     <div class="d-flex gap-1">
-      <%= render 'layouts/partials/search_bar', path: treasury_cashier_entries_path, type: :number, param_name: 'or_number',placeholder: 'OR Number', button_name: 'Search', btn_css: 'btn btn-sm btn-outline-primary' %>
-      <%= link_to 'All', treasury_cashier_entries_path, class: "#{small_btn('outline-primary')} pt-2", style: "width: 50px;" %>
+      <%= render "layouts/partials/search_bar", path: treasury_cashier_entries_path, type: :number, param_name: "or_number", placeholder: "OR Number", button_name: "Search", btn_css: "btn btn-sm btn-outline-primary" %>
+      <%= link_to "All", treasury_cashier_entries_path, class: "#{small_btn("outline-primary")} pt-2", style: "width: 50px;" %>
     </div>
   -->
 
   <%= search_form_for @q do |f| %>
-    <div class="<%= flex_justify_align('','center') %> gap-1">
-      <%= f.search_field :or_no_cont, class: 'form-control', placeholder: 'Search OR' %>
-      <%= button_tag(type: 'submit', class: "btn btn-warning text-dark") do %>
+    <div class="<%= flex_justify_align("", "center") %> gap-1">
+      <%= f.search_field :or_no_cont, class: "form-control", placeholder: "Search OR" %>
+      <%= button_tag(type: "submit", class: "btn btn-warning text-dark") do %>
         <i class="bi bi-search"></i>
       <% end %>
       <%= link_to treasury_cashier_entries_path, class: "btn btn-secondary", title: "Reload" do %>
@@ -26,8 +26,8 @@
     </div>
   <% end %>
   <div class="d-flex gap-1">
-    <%= render 'accounting/shared/date_filter', url: treasury_cashier_entries_path, req_type: params[:pt] %>
-    <%= render 'shared/filter_btn' do %>
+    <%= render "accounting/shared/date_filter", url: treasury_cashier_entries_path, req_type: params[:pt] %>
+    <%= render "shared/filter_btn" do %>
       <li><%= link_to "All", treasury_cashier_entries_path, class: "dropdown-item" %></li>
       <li><%= link_to "Posted", treasury_cashier_entries_path(status: "posted", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
       <li><%= link_to "Pending", treasury_cashier_entries_path(status: "pending", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
@@ -43,6 +43,7 @@
       <th class="text-center">OR #</th>
       <th class="text-center" style="width: 8%; min-width: 110px">Date</th>
       <th>Payee</th>
+      <th>Particulars</th>
       <th class="text-center">Amount</th>
       <th class="text-center">Status</th>
     </tr>
@@ -52,9 +53,10 @@
     <% if @entries.present? %>
       <% @entries.each do |entry| %>
         <tr>
-          <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: 'index'), class: 'text-primary' %></td>
+          <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: "index"), class: "text-primary" %></td>
           <td class="text-center"><%= month_day_year(entry.or_date) %></td>
           <td><%= entry.entriable %></td>
+          <td><%= entry.particulars %></td>
           <td class="text-end"><%= to_curr(entry.amount) %></td>
           <td class="">
             <span class="<%= entry.decorate.status_badge %>"><%= entry.decorate.status.titleize %></span>
@@ -69,7 +71,7 @@
   </tbody>
 </table>
 
-<div class="<%= flex_justify_align('end') %> mb-3">
+<div class="<%= flex_justify_align("end") %> mb-3">
   <% if @pagy.pages > 1 %>
     <%== pagy_bootstrap_nav(@pagy) %>
   <% end %>

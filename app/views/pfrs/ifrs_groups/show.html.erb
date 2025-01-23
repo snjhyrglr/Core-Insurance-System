@@ -1,0 +1,9 @@
+
+<%= render @pfrs_ifrs_group %>
+
+<div>
+  <%= link_to "Edit", edit_pfrs_ifrs_group_path(@pfrs_ifrs_group), class: 'btn btn-primary' %> |
+  <%= link_to "Back", pfrs_ifrs_groups_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @pfrs_ifrs_group, method: :delete, class: 'btn btn-danger' %>
+</div>

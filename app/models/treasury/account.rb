@@ -8,15 +8,16 @@ class Treasury::Account < ApplicationRecord
     equity: 3,
     income: 4,
     expense: 5,
-    statutory_reserve: 6
+    statutory_reserve: 6,
   }
 
   enum account_category: {
     main: 0,
     sub_account: 1,
-    bank: 2
+    bank: 2,
   }
 
+  belongs_to :pfrs_account, class_name: "Pfrs::IfrsAccount", foreign_key: "pfrs_ifrs_account_id"
   has_many :check_vouchers, class_name: "Accounting::CheckVoucher"
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :general_ledgers
@@ -24,9 +25,8 @@ class Treasury::Account < ApplicationRecord
   has_many :cooperatives, through: :coop_banks
   has_many :beginning_balances, class_name: "Accounting::AccountBeginningBalance"
 
-  scope :child_accounts, -> { where.not(code: ['A-1', 'L-1', 'S-1', 'E-1', 'I-1', 'M-1', 'A-1-2', 'A-1-1']).order(:name) }
-  scope :bank_accounts, -> { where("name LIKE ?", "Cash in Bank%").where.not(code: 'A-1-2').order(:name) }
-
+  scope :child_accounts, -> { where.not(code: ["A-1", "L-1", "S-1", "E-1", "I-1", "M-1", "A-1-2", "A-1-1"]).order(:name) }
+  scope :bank_accounts, -> { where("name LIKE ?", "Cash in Bank%").where.not(code: "A-1-2").order(:name) }
 
   def to_s
     name
@@ -64,13 +64,13 @@ class Treasury::Account < ApplicationRecord
 
   def set_code
     code_initials = case self.account_type
-                      when "assets" then 'A'
-                      when "liabilities" then 'L'
-                      when "equity" then 'M'
-                      when "income" then 'I'
-                      when "expense" then 'E'
-                      when "statutory_reserve" then 'S'
-                    end
+      when "assets" then "A"
+      when "liabilities" then "L"
+      when "equity" then "M"
+      when "income" then "I"
+      when "expense" then "E"
+      when "statutory_reserve" then "S"
+      end
 
     last_account = Treasury::Account.where(account_type: self.account_type).last
     last_code = last_account.nil? ? 0001 : last_account.code.slice(2..-1).to_i + 1
