@@ -276,7 +276,9 @@ Rails.application.routes.draw do
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
-      get :revert, on: :member
+      # get :revert, on: :member
+      post :approve, on: :member
+      post :revert, on: :member
       collection do
         post :import
         get :approve_all
@@ -513,6 +515,7 @@ Rails.application.routes.draw do
     get :cov_list, on: :collection
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection
+    patch :set_group_pc, on: :collection
     get :transfer_to_md, on: :member
     get :und, on: :collection
     get :gen_csv, on: :collection

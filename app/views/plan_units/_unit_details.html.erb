@@ -23,9 +23,11 @@
     </div>
   
   <% elsif plan_unit.plan.acronym == "GBLISS" %>
-
     <%= render "gbliss", plan_unit: plan_unit %>
   
+  <% elsif plan_unit.plan.acronym == "YES" %>
+    <%= render "yes", plan_unit: plan_unit %>
+
   <%# elsif plan_unit.plan_id == 7 %> <!-- KOOPAMILYA -->
   <% elsif plan_unit.plan.acronym == "KOOPamilya" %> <!-- KOOPAMILYA -->
     <div class="card-body">

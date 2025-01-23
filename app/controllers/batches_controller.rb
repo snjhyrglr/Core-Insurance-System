@@ -3,7 +3,7 @@ class BatchesController < ApplicationController
   include Counter
 
   before_action :authenticate_user!, :check_userable_type, :set_group_remit_and_agreement
-  before_action :set_batch, only: %i[show edit update destroy health_dec revert]
+  before_action :set_batch, only: %i[show edit update destroy health_dec revert approve]
 
   def import
     import_service = CsvImportService.new(
@@ -45,10 +45,25 @@ class BatchesController < ApplicationController
   def revert
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batch = Batch.find(params[:batch])
+    # @batch = Batch.find(params[:batch])
     respond_to do |format|
       if @batch.update_attribute(:insurance_status, 3)
         format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch reverted back." }
+        format.turbo_stream
+      end
+    end
+  end
+
+  def approve
+    
+    binding.pry
+    
+    @page = params[:current_page]
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    respond_to do |format|
+      if @batch.update_attribute(:insurance_status, 0)
+        format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
         format.turbo_stream
       end
     end
@@ -97,6 +112,10 @@ class BatchesController < ApplicationController
 
   def index
     @pagy, @batches = pagy(@group_remit.batches, items: 10)
+  end
+
+  def approve
+
   end
 
   def approve_all
@@ -308,7 +327,7 @@ class BatchesController < ApplicationController
     @agreement = @group_remit.agreement
   end
 
-  def set_batch
+  def set_batch    
     set_group_remit_and_agreement
     @batch = @group_remit.batches.find_by(id: params[:id])
   end
