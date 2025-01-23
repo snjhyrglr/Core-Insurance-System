@@ -1,0 +1,55 @@
+<div class="p-3">
+  <div class="<%= flex_justify_align('center')%>">
+    <table class="table table-bordered table-hover bg-white" style="width: 800px;">
+      <thead>
+        <tr>
+          <th class="text-center col-6">Payment No.</th>
+          <th class="text-center col-6">Date</th>
+          <th class="text-center col-6">Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if payments.present? %>
+          <% payments.each do |payment| %>
+            <tr>
+              <td class="text-center"><%= payment.id %></td>
+              <td class="text-center"><%= month_day_year payment.created_at %></td>
+              <td class="text-center">
+                <% if not payment.receipt.url.present? %>
+                  <small class="text-warning">No Attachment</small>                    
+                <% else %>
+                  
+                  <% if payment.payment_receipt.present? %>
+                    <%= payment_receipt_status(payment.payment_receipt.status) %>
+                  <% else %>
+                    <small class="text-secondary">Pending</small>
+                  <% end %>
+                  
+                <% end %>
+              </td>
+              <td class="text-center">
+                <div class="d-flex gap-1">
+                  <% if payment.receipt.url.present? %>
+                    <%= link_to payment.receipt.url, class: 'btn btn-sm btn-outline-primary', target: "_blank" do %>
+                      Show
+                    <% end %> 
+                    <% if current_user.is_treasurer? && !payment.payment_receipt.present? %>
+                      <%= link_to "Receive", new_payment_receipt_path(payment: payment.id, invoice_id: entry.id), data: { turbo_frame: "modal-lg" }, class: "btn btn-sm btn-outline-secondary" %>
+                    <% end %>
+                  <% end %>
+                  
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="2" class="text-center">No payments yet.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+

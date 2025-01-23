@@ -20,6 +20,18 @@ batch_status: "terminated")
     end
   end
 
+  def compute_net_premium
+    net = compute_gross_premium - compute_coop_commission - compute_denied_premium
+
+    if self.paid? || self.for_payment?
+      net -= approved_unused_premium_total
+    else
+      net -= unused_premium_total
+    end
+
+    net
+  end
+
   def approved_agent_commissions
     batches.approved.sum(:agent_sf_amount)
   end
@@ -33,7 +45,7 @@ batch_status: "terminated")
   end
 
   def get_unused_premiums
-    batches.sum(:unused)
+    batches.approved.sum(:unused)
   end
 
   def total_excess_premium
@@ -86,28 +98,28 @@ batch_status: "terminated")
     end.map(&:id)
   end
 
-  def get_filtered_batches(type=nil)
-    case type
-    when "under"
-      batches.where(payment_category: :under_payment)
-    when "over"
-      batches.where(payment_category: :over_payment)
-    when "no_bday"
-      batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    when "under_age"
-      batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    when "over_age"
-      batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-    when "denied"
-      batches.where(insurance_status: :denied)
-    when "reconsider"
-      batches.where(insurance_status: :reconsidered)
-    when "fme"
-      batches.select { |batch| batch.coop_member.check_5m_coverages }
-    else
-      batches
-    end
-  end
+  # def get_filtered_batches(type=nil)
+  #   case type
+  #   when "under"
+  #     batches.where(payment_category: :under_payment)
+  #   when "over"
+  #     batches.where(payment_category: :over_payment)
+  #   when "no_bday"
+  #     batches.where(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+  #   when "under_age"
+  #     batches.where(age: ..agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+  #   when "over_age"
+  #     batches.where(age: agreement.get_rate_max_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+  #   when "denied"
+  #     batches.where(insurance_status: :denied)
+  #   when "reconsider"
+  #     batches.where(insurance_status: :reconsidered)
+  #   when "fme"
+  #     batches.select { |batch| batch.coop_member.check_5m_coverages }
+  #   else
+  #     batches
+  #   end
+  # end
 
   def get_invoice
     if mis_entry?

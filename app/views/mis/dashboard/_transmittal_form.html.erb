@@ -4,9 +4,7 @@
     <thead>
       <%= content_tag :th if @type == "nt" %>
       <th class="text-center">Encode Date</th>
-      <th class="text-center">Invoice No.</th>
-      <th class="text-center">Invoice Date</th>
-      <th class="text-center">Branch</th>
+      <th class="text-center">Invoice</th>
       <th class="text-center">Cooperative</th>
       <th class="text-center">Coop Branch</th>
       <th class="text-center">Total</th>
@@ -31,9 +29,14 @@
               <td><%= check_box_tag "b_ids[]", group_remit.id, false, id: "b_ids[#{group_remit.id}]", data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %></td>
             <% end %>
             <td class="text-center"><%= month_day_year(group_remit.created_at) %></td>
-            <td class="text-center"><%= group_remit.receipt %></td>
-            <td class="text-center"><%= month_day_year(group_remit.receipt_date) %></td>
-            <td class="text-start"><%= group_remit.cashier_entry&.branch&.name %></td>
+            <td class="text-center <%= flex_justify_align('','',true) %>">
+              <% group_remit.cashier_entries.each do |entry| %>
+                <div>
+                  <span><%= entry.or_no %></span>
+                  <span>(<%= month_day_year(entry.or_date) %>)</span>
+                </div>
+              <% end %>
+            </td>
             <td class="text-start"><%= group_remit.agreement.cooperative %></td>
             <td class="text-start"><%= group_remit.coop_branch %></td>
             <td class="text-center"><%= group_remit.count_batches %></td>

@@ -68,7 +68,7 @@ class AgreementBenefitsController < ApplicationController
   # Only allow a list of trusted parameters through.
   def agreement_benefit_params
     params.require(:agreement_benefit)
-          .permit(:relationship_id, :principal_id, :agreement_id, :plan_id, :proposal_id, :option_id, :name, :description,
+          .permit(:fixed_premium, :relationship_id, :principal_id, :agreement_id, :plan_id, :proposal_id, :option_id, :name, :description,
                   :min_age, :max_age, :exit_age, :with_dependent, :insured_type,
                   product_benefits_attributes: [:id, :coverage_amount, :premium, :agreement_benefit_id, :benefit_id,
                     :duration, :residency_floor, :residency_ceiling

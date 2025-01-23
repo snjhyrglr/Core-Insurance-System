@@ -5,6 +5,7 @@
         <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3 mt-1">
           <p class="mb-0 badge bg-primary"><%= entry&.branch&.name&.upcase %></p>
           <p class="mb-0 badge bg-primary"><%= entry.vatable? ? 'VAT' : 'Non-VAT' %></p>
+          <p class="mb-0 badge bg-primary"><%= entry&.entriable&.payable&.agreement&.remit_type&.upcase %> REMITTANCE</p>
           <p class="mb-0 <%= entry.decorate.status_badge %>"><%= entry.status.humanize.upcase %></p>
           <% if entry.plan.present? and entry.agreement.nil? %>
             <p class="mb-0 badge bg-danger">NO MOA</p>
@@ -157,7 +158,7 @@
               </div> 
             <% end %>
 
-            <% if @payment.payable.compute_denied_premium.present? %>
+            <% if @payment.payable.compute_denied_premium > 0 %>
                 <div class="<%= flex_justify_align('between') %>">
                   <span class="small ps-3">Denied Premium</span>
                   <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>

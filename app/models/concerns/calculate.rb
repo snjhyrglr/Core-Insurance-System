@@ -5,11 +5,7 @@ module Calculate
     def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil)
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
       # if savings_amount.nil?
-      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(id: insured_type)
-
-      if agreement_benefit.nil?
-        agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
-      end
+      agreement_benefit = set_agreement_benefit(insured_type, group_remit)
 
       self.agreement_benefit_id = agreement_benefit.id
       calculate_premium_and_fees(premium.present? ? premium : total_premium, group_remit)
@@ -21,12 +17,14 @@ module Calculate
           self.system_premium = calculate_premium(total_premium, group_remit.terms)
         end
 
-        if batch.system_premium > batch.premium
-          batch.payment_category = :under_payment
-        elsif batch.system_premium < batch.premium
-          batch.payment_category = :over_payment
-        else
-          batch.payment_category = :regular
+        if group_remit.agreement.plan.acronym == "LPPI"
+          if batch.system_premium > batch.premium
+            batch.payment_category = :under_payment
+          elsif batch.system_premium < batch.premium
+            batch.payment_category = :over_payment
+          else
+            batch.payment_category = :regular
+          end
         end
       end
     end
@@ -80,7 +78,25 @@ module Calculate
     end
 
     def calculate_premium(total_premium, terms)
-      (total_premium / 12.to_d) * terms
+      if self.agreement_benefit.fixed_premium?
+        total_premium
+      else
+        (total_premium / 12.to_d) * terms
+      end
+    end
+
+    def set_agreement_benefit(insured_type, group_remit)
+      if insured_type.instance_of?(AgreementBenefit)
+        agreement_benefit = insured_type
+      else
+        agreement_benefit = group_remit.agreement.agreement_benefits.find_by(id: insured_type)
+      end
+
+      if agreement_benefit.nil?
+        agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
+      end
+
+      agreement_benefit
     end
   end
 end

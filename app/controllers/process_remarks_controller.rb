@@ -19,12 +19,11 @@ class ProcessRemarksController < ApplicationController
     when "Deny" then "Process Denial"
     when "Reassess" then "Process for Reassessment"
     when "Reprocess" then "Request for Reprocess"
+    when "For Head" then "For Head Approval"
+    when "For VP" then "For VP Approval"
     else
       "Add Remark"
     end
-
-
-    # binding.pry
 
     @process_status = params[:pro_status]
     @total_life_cov = params[:total_life_cov].to_i
@@ -71,6 +70,7 @@ class ProcessRemarksController < ApplicationController
     else
       @process_remark = @process_coverage.process_remarks.build
     end
+
   end
 
   def view_all
@@ -122,7 +122,7 @@ class ProcessRemarksController < ApplicationController
           if agreement.is_lppi?
             group_remit = @process_coverage.group_remit
             group_remit.batches.where(insurance_status: :denied).each do |batch|
-              if batch.unused_loan_id.present?
+              if batch.unused_loan_id.present? && batch.unused_loan_id != 0
                 LoanInsurance::Batch.find(batch.unused_loan_id).update(status: :recent)
               end
             end
@@ -135,6 +135,8 @@ class ProcessRemarksController < ApplicationController
           format.html { redirect_to reassess_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reprocess"
           format.html { redirect_to reprocess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
+        elsif params[:process_remark][:process_status] == "For Head" || params[:process_remark][:process_status] == "For VP"
+          format.html { redirect_to process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         else
           format.html { redirect_to process_coverage_url(params[:process_remark][:process_coverage_id]), notice: "Process remark was successfully created." }
           format.json { render :show, status: :created, location: @process_remark }

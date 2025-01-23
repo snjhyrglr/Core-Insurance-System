@@ -21,8 +21,9 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def submit
+        
     return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit an empty list!" if @group_remit.batches.empty?
-    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank?
+    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank? && @group_remit.is_old_process?
 
     begin
       ActiveRecord::Base.transaction do
@@ -47,6 +48,12 @@ class GroupRemitsController < InheritedResources::Base
   def index
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @group_remits = @agreement.group_remits
+  end
+
+  def for_ors
+    @group_remits = GroupRemit.for_ors
+
+    @pagy, @group_remits = pagy(@group_remits, items: 10)
   end
 
   def show

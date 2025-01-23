@@ -1,0 +1,35 @@
+<div class="modal fade" id="modalInvoices" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center text-primary" id="staticBackdropLabel">Invoices</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body <%= flex_justify_align('','', true) %> gap-3">
+        <div class="accordion" id="accordionExample">
+          <% @group_remit.cashier_entries.posted.each do |entry| %>
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#<%= dom_id entry %>" aria-expanded="true" aria-controls="<%= dom_id entry %>">
+                  <%= entry.or_no %>
+                </button>
+              </h2>
+              <div id="<%= dom_id entry %>" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                  <div class="d-flex justify-content-between mb-3 small">
+                    <span>Paid Amount:</span>
+                    <span><%= to_curr entry.net_amount %></span>
+                  </div>
+                  <p class="text-primary small">Covered Members:</p>
+                  <% entry.loan_batches.order(:last_name).each do |batch| %>
+                    <p class="mb-0 small text-secondary"><%= batch.full_name %></p>
+                  <% end%>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

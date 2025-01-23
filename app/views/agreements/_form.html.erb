@@ -1,14 +1,16 @@
 <%= simple_form_for(@agreement) do |f| %>
   <div class="form-inputs" data-controller="plan-agree">
-    <%= f.association :cooperative, collection: Cooperative.order(:name).map { |coop| [ "#{coop.name} - #{coop.get_address}", coop.id ] }, input_html: { data: { action: "change->plan-agree#search_plans", controller: "ts--select" } }  %>
+    <%= f.association :cooperative, collection: Cooperative.order(:name).map { |coop| [ "#{coop.name} - #{coop.get_address}", coop.id ] }, input_html: { data: { action: "change->plan-agree#search_plans", controller: "ts--select" } }, error: "*Required"  %>
     <div class="row">
-      <%= f.association :plan, collection: Plan.order(:name), wrapper_html: { class: "col-md-3" }, input_html: { id: "plan_id", data: { action: "change->plan-agree#toggleTargets", plan_agree_target: "planSelect" } } %>
+      <%= f.input :moa_name, label: "MOA Name", error: "*Required", wrapper_html: { class: "col-md-6" } %>
+      <%= f.association :plan, collection: Plan.order(:name), wrapper_html: { class: "col-md-6" }, input_html: { id: "plan_id", data: { action: "change->plan-agree#toggleTargets", plan_agree_target: "planSelect" } }, error: "*Required" %>
       <% unless current_user.userable_type == "Agent" %>
-        <%= f.association :agent, wrapper_html: {class: "col-md-3" },input_html: { data: { controller: "ts--select" } }  %>
+        <%= f.association :agent, wrapper_html: {class: "col-md-4" },input_html: { data: { controller: "ts--select" } }, error: "*Required"  %>
       <% end %>
+      <%= f.association :team, collection: Team.with_underwriting, wrapper_html: { class: "col-md-4" }, label: "Territory", input_html: { data: { controller: "ts--select" } }, error: "*Required" %>
       <%#= f.input :moa_no, label: "MOA No.", wrapper_html: {class: "col-md-3" } %>
-      <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-3" }, label: "Commission Type" %>
-      <%= f.input :team_id, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" }, label: "Territory", input_html: { data: { controller: "ts--select" } } %>
+      <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-2" }, label: "Commission Type", error: "*Required" %>
+      <%= f.input :remit_type, collection: ["GROSS", "NET"], wrapper_html: { class: "col-md-2" }, label: "Remittance Type", error: "*Required" %>
     </div>
     <div class="card slide-container" data-controller="switch">
         <h5 class="card-header text-primary">Transferred Business</h5>

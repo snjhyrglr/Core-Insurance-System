@@ -15,7 +15,9 @@
 		<% end %>
 	</div>
 	
-	<%= render_correct_prem(batch) %>
+	<% if @group_remit.agreement.plan.acronym == "LPPI" %>
+		<%= render_correct_prem(batch) %>
+	<% end %>
 </div>
 
 <% if dependents.exists? %>

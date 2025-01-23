@@ -1,15 +1,25 @@
 <div class="">
   <div class="card col-6">
-    <div class="card-header <%= flex_justify_align('between', '') %> fw-bolder">
-      <span><%= account.code %></span>
-      <span><%= account.account_type.humanize %></span>
+    <div class="card-header fw-bolder">
+      <h5 class="text-primary mb-0"><%= account.name %></h5>
     </div>
-    <div class="card-body">
-      <h3 class="text-primary"><%= account.name %></h3>
-      <h5 class="text-secondary"><%= account.pfrs_ifrs_account  %></h5>
-    </div>
-    <div class="card-footer">
-      <%= link_to 'Edit', edit_treasury_account_path(account), class: "link-secondary" %>
+    <div class="card-body small">
+      <div class="<%= flex_justify_align('between') %>">
+        <p class="text-secondary">Code: <span class="text-dark"><%= account.code %></span></p>
+        <p class="text-secondary">Account Type: <span class="text-dark"><%= account.account_type.humanize %></span></p>
+      </div>
+      <div class="">
+        <div class="<%= flex_justify_align('', 'center') %> gap-1">
+          <p class="text-secondary mb-1">Linked <%= account.instance_of?(Treasury::Account) ? "PFRS17" : "PFRS4" %> Account(s):</p>
+          <%= link_to "<i class='bi bi-plus-lg'></i>".html_safe, new_linked_pfrs_account_path(aid: account.id, atype: account.class.name), 
+          class: small_btn("outline-success"),
+          data: {turbo_frame: "modal"} %>
+        </div>
+        <% linked_accounts.each do |a| %>
+          <p class="mb-0"><%= link_to a.name, a %></p>
+        <% end %>
+        <%=  content_tag :span, "No linked PFRS17 account(s)" unless account.pfrs_accounts.present?  %>
+      </div>
     </div>
   </div>
 </div>

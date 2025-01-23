@@ -21,7 +21,8 @@ class BatchDecorator < Draper::Decorator
   end
 
   def insurance_badge
-    if object.approved?
+    # if object.approved? && !object.group_remit.payment_verification?
+    if object.approved? && !object.group_remits.find_by(type: "Remittance").payment_verification?
       "primary"
     elsif object.denied?
       "danger"
@@ -44,6 +45,16 @@ class BatchDecorator < Draper::Decorator
     object.agreement_benefit
         .name
         .titleize
+  end
+
+  def insurance_status_text
+    group_remit = batch.instance_of?(LoanInsurance::Batch) ? batch.group_remit : batch.group_remits.find_by(type: "Remittance")
+
+    if group_remit.payment_verification? && batch.approved?
+      "For Payment"
+    else
+      object.insurance_status.titleize
+    end
   end
 
 end

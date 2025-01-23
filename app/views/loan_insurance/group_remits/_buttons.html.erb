@@ -1,5 +1,5 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1">
-  <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, loan_insurance_group_remits_path, class: "#{small_btn("secondary")} me-3"%>
+  <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, current_user.is_treasurer? ? :back : loan_insurance_group_remits_path, class: "#{small_btn("secondary")} me-3"%>
 
   <% if group_remit_by_mis?(@group_remit) or group_remit_by_coop?(@group_remit) %>
     <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
@@ -33,4 +33,21 @@
     <% end %>
   <% end %>
 
+  <% if @group_remit.payment_verification? && current_user.is_treasurer? %>
+    <%= link_to new_payment_entry_path(@group_remit, type: "mis"), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} do %>
+      <i class="bi bi-plus-lg"></i> Generate OR
+    <% end %>   
+  <% end %>
+
+  <% if @group_remit.payments.present? %>
+    <%= content_tag :button, class: "btn btn-sm btn-info", data: {bs_toggle: "modal", bs_target: "#modalPayments"} do %>
+      <i class="bi bi-credit-card"></i> Payments
+    <% end %>
+  <% end %>
+
+  <% if @group_remit.cashier_entries.posted.present? %>
+    <%= content_tag :button, class: "btn btn-sm btn-success", data: {bs_toggle: "modal", bs_target: "#modalInvoices"} do %>
+      <i class="bi bi-receipt-cutoff"></i> Invoices
+    <% end %>
+  <% end %>
 </div>

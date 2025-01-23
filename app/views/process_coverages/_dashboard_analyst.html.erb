@@ -43,6 +43,30 @@
         </div>
       </div>
     </div>
+
+    <div class="row mt-2">
+      <div class="card-group h-100">
+        <div class="card">
+          <div class="card-body">
+            <p class="card-title">PENDING</p>
+            <h2><%= @pending_process_coverages.count %></h2>
+          </div>
+          <div class="card-footer">
+            <small>
+              <%= link_to cov_list_process_coverages_path(cov_type: "Pending Mem", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-dark", data: {turbo_frame: "remote_modal"} do %>
+                See Details <%= bootstrap_icon "box-arrow-right" %>
+              <% end %>
+            </small>
+          </div>
+        </div>
+        <div class="card">
+        </div>
+        <div class="card">
+        </div>
+      </div>
+
+    </div>
+    
     <div class="row mt-2 mb-3">
       <div class="card-group h-100">
         <div class="card text-dark bg-info h-100">

@@ -27,9 +27,29 @@ class AgreementsController < ApplicationController
     if ActiveModel::Type::Boolean.new.cast(params[:no_rates])
       @agreements = @agreements.no_rates
     end
-    # @agreements = Agreement.all
 
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        # method mappings for security purposes
+        method_mappings = {
+          "1" => :nl_moas,
+          "2" => :qc_moas,
+          "3" => :ilo_moas,
+          "4" => :dvo_moas,
+          "5" => :cdo_moas
+        }.freeze
+
+        if method_name = method_mappings[params[:t]]
+          @agreement_per_territory = Agreement.send(method_name)
+          response.headers['Content-Disposition'] = 'attachment; filename="MOAs.xlsx"'
+        else
+          redirect_to authenticated_root_path, alert: "Invalid territory type"
+        end
+      }
+    end
   end
 
   # GET /agreements/1
@@ -69,10 +89,12 @@ class AgreementsController < ApplicationController
   def create_ab
     @plan_unit = PlanUnit.find(params[:agreement][:unit])
     @agreement.add_units(@plan_unit)
-
-    if @agreement.save
-      respond_to do |format|
+    @agreement.creator = current_user
+    respond_to do |format|
+      if @agreement.save
         format.html { redirect_to @agreement, notice: "Unit successfully added" }
+      else
+        format.html { redirect_to @agreement, alert: @agreement.errors.full_messages.join('<br>').html_safe }
       end
     end
   end
@@ -100,7 +122,6 @@ class AgreementsController < ApplicationController
     # @agreement.agreement_benefits.build
     # @agreement.loan_rates.build
     special_arrangements = @agreement.special_arrangements.build
-    set_dummy_value
   end
 
   # GET /agreements/1/edit
@@ -121,6 +142,8 @@ class AgreementsController < ApplicationController
       )
     end
 
+    @agreement.creator = current_user
+
     if @agreement.save
       redirect_to @agreement, notice: "Agreement was successfully created."
     else
@@ -130,8 +153,10 @@ class AgreementsController < ApplicationController
 
   # PATCH/PUT /agreements/1
   def update
-    @team = Team.find(params[:agreement][:team_id])
-    @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
+    # @team = Team.find(params[:agreement][:team_id])
+    # @agreement.emp_agreements.build(employee: current_user.userable, team: @team)
+    @agreement.creator = current_user if @agreement.creator.nil?
+    @agreement.editor = current_user
 
     if @agreement.update(agreement_params)
       redirect_to @agreement, notice: "Agreement was successfully updated."
@@ -181,25 +206,16 @@ class AgreementsController < ApplicationController
   end
 
   private
-  # Use callbacks to share common setup or constraints between actions.
   def set_agreement
     @agreement = Agreement.find(params[:id])
   end
 
-  # Only allow a list of trusted parameters through.
   def agreement_params
-    # params.require(:agreement).permit(:plan_id, :cooperative_id, :proposal_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :entry_age_from, :entry_age_to, :exit_age)
-    params.require(:agreement).permit(:team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision, :grace_period,
+    params.require(:agreement).permit(:remit_type, :moa_name, :team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision, :grace_period,
       agreement_benefits_attributes: [:id, :name, :plan_id, :description, :min_age, :max_age, :exit_age, :insured_type, :with_dependent, :_destroy],
       anniversaries_attributes: [:id, :name, :anniversary_date, :_destroy],
       loan_rates_attributes: [:id, :min_age, :max_age, :monthly_rate, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :_destroy],
       special_arrangements_attributes: [:id, :arrangement, :_destroy],
       emp_agreements_attributes: [:id, :team_id])
-  end
-
-  def set_dummy_value
-    @agreement.contestability = 12
-    @agreement.nel  = 25000
-    @agreement.nml = 5000000
   end
 end

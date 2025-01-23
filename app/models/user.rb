@@ -17,6 +17,8 @@ class User < ApplicationRecord
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark
   has_many :batch_remarks, as: :user
+  has_many :created_agreements, class_name: "Agreement", foreign_key: "creator_id"
+  has_many :edited_agreements, class_name: "Agreement", foreign_key: "editor_id"
   # has_many :employee_teams
   # accepts_nested_attributes_for :ff
   delegate :initials_name, to: :userable
@@ -111,6 +113,10 @@ class User < ApplicationRecord
 
   def is_coop_user?
     userable_type == "CoopUser"
+  end
+
+  def admin_marketing?
+    userable_type == "Employee" && userable.department_id == 28
   end
 
   def self.get_encoder(id)

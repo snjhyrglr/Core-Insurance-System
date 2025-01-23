@@ -5,6 +5,8 @@ class GeneralLedger < ApplicationRecord
   belongs_to :account, class_name: "Treasury::Account", foreign_key: "account_id"
   belongs_to :sub_account, class_name: "Treasury::SubAccount", foreign_key: "sub_account_id", optional: true
 
+  has_one :pfrs_ledger, class_name: "PfrsGeneralLedger", foreign_key: "ledger_id", dependent: :destroy
+
   enum ledger_type: { debit: 0, credit: 1 }
 
   scope :debits , -> { where(ledger_type: 0) }
@@ -112,5 +114,4 @@ class GeneralLedger < ApplicationRecord
       Treasury::Account.find_by(name: 'Premium Income - LPPI')
     end
   end
-
 end

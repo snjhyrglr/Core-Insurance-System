@@ -15,7 +15,7 @@ module ProcessCoveragesHelper
       when "analyst"
         if status == "for_process" || status == "reprocess_approved" || status == "reassess"
           if batches_for_review <= 0 && batches_denied == 0 #total_batches == batches_selected
-            if net_premium <= session[:max_amount]
+            if (net_premium <= session[:max_amount])
               "d-inline"
             else 
               "d-none"

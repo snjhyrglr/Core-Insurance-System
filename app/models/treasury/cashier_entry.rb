@@ -21,10 +21,14 @@ class Treasury::CashierEntry < ApplicationRecord
   belongs_to :plan, optional: true
   belongs_to :group_remit, optional: true
   belongs_to :coop_branch, optional: true
+
   has_many :bills, class_name: "Treasury::BillingStatement", dependent: :destroy
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
+  has_many :batches, foreign_key: "invoice_id"
+  has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
+  has_many :payment_receipts, foreign_key: "invoice_id"
 
   ORS = Treasury::CashierEntry.all.to_a
 
@@ -47,6 +51,15 @@ class Treasury::CashierEntry < ApplicationRecord
     posted.includes(:agreement)
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
+  }
+  scope :without_payment_receipts, -> {
+    base_query = joins(:group_remit)
+                .left_outer_joins(:payment_receipts)
+                .posted
+                .where(group_remit: { is_old_process: false })
+
+    base_query.where(payment_receipts: { id: nil })
+              .or(base_query.where.not(id: PaymentReceipt.all.accepted.select(:invoice_id)))
   }
 
   #* Class Methods *#
@@ -133,7 +146,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def total_amount
-    if remittance?
+    if remittance? && !entriable.payable.mis_entry?
       entriable.payable.gross_premium
     else
       amount
@@ -175,9 +188,9 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def compute_lppi_commission
     agent_com_percentage = if self.overage_premium?
-                            self.agreement.loan_rates.find_by(min_age: 66).agent_sf
+                            self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
                           else
-                            self.agreement.loan_rates.find_by(max_age: 65).agent_sf
+                            self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
                           end
 
     self.agent_com = if self.agreement.comm_type == 'Net Commission'
@@ -219,18 +232,18 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def check_computation
-    if deposit != net_amount
-      errors.add(:deposit, "")
-      errors.add(:amount, "")
-      errors.add(:discount, "") unless discount.zero?
-      errors.add(:withholding_tax, "") unless withholding_tax.zero?
-      errors.add(:unuse, "") unless unuse.zero?
-      errors.add(:service_fee, "") unless service_fee.zero?
-      errors.add(:vat, "") unless vat.zero?
-      errors.add(:vatable_amount, "") unless vatable_amount.zero?
-      errors.add(:vat_exempt, "") unless vat_exempt.zero?
-      errors.add(:zero_rated, "") unless zero_rated.zero?
-    end
+    # if deposit != net_amount
+    #   errors.add(:deposit, "")
+    #   errors.add(:amount, "")
+    #   errors.add(:discount, "") unless discount.to_s.to_f.zero?
+    #   errors.add(:withholding_tax, "") unless withholding_tax.to_s.to_f.zero?
+    #   errors.add(:unuse, "") unless unuse.to_s.to_f.zero?
+    #   errors.add(:service_fee, "") unless service_fee.to_s.to_f.zero?
+    #   errors.add(:vat, "") unless vat.to_s.to_f.zero?
+    #   errors.add(:vatable_amount, "") unless vatable_amount.to_s.to_f.zero?
+    #   errors.add(:vat_exempt, "") unless vat_exempt.to_s.to_f.zero?
+    #   errors.add(:zero_rated, "") unless zero_rated.to_s.to_f.zero?
+    # end
   end
 
   def cash_or_check_is_present?

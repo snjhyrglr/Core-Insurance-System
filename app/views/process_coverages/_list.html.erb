@@ -1,63 +1,78 @@
 <%= turbo_frame_tag "cov_list_pagination" do %>
   <%= render PaginationComponent.new(results: @pagy_pc) %>
-
   <%# if @process_coverages.count > 0 %>
   <%= render "cov_list_search" %>
   <%# end %>
-
-  <table class="table">
-    <thead>
-      <th>ID</th>
-      <th>Details</th>
-      <th></th>
-    </thead>
-    <tbody>
-      <% unless process_coverages.count == 0 %>
-        <% process_coverages.each do |pc| %>
-          <tr>
-            <% term = pc.effectivity.nil? ? 0 : (pc.expiry.year * 12 + pc.expiry.month) - (pc.effectivity.year * 12 + pc.effectivity.month)%>
-            <td><%= pc.id %></td>
-            <td>
-              <strong><%= pc&.group_remit&.cooperative %></strong> <br>
-              <% if pc.group_remit.mis_entry? %>
-                <strong>O.R. No.:<%= pc.group_remit.official_receipt %></strong><br>
+  <%= form_tag(set_group_pc_process_coverages_path, method: :patch) do %>
+    <%= submit_tag "Set Selected", name: 'set', onclick: "return confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" if @title == "RECEIVED"  %>
+    <table class="table">
+      <thead>
+        <% if @title == "RECEIVED" %>
+          <th></th>
+        <% end %>
+        <th>ID</th>
+        <th>Details</th>
+        <th></th>
+      </thead>
+      <tbody>
+        <% unless process_coverages.count == 0 %>
+          <% process_coverages.each do |pc| %>
+            <tr>
+              <% term = pc.effectivity.nil? ? 0 : (pc.expiry.year * 12 + pc.expiry.month) - (pc.effectivity.year * 12 + pc.effectivity.month)%>
+              <% if @title == "RECEIVED" %>
+                <td>
+                  <%= check_box_tag "p_ids[]", pc.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
+                </td>
               <% end %>
-              <small><%= link_to pc.group_remit, pc, data: {turbo: false} %></small> <br>
-              <small><i><%= pc.group_remit.agreement.plan %></i></small> <br>
-              <small><%= pc.agent.nil? ? "-" : pc.agent %></small> <br>
-              <% unless pc.group_remit.agreement.plan.acronym == "LPPI" %>
-                <small>Effectivity: <%= pc.effectivity %> / Expiry: <%= pc.expiry %></small> <br>
-              <% end %>
-              <small>Status: <%= process_status(pc.status) %></small> <br>
-              <small>Underwriting Analyst: <b><%= pc.processor %></b></small><br>
-              <small>Entry Type: <%= entry_type(pc.group_remit.mis_entry) %></small>
-              <% if pc.group_remit.mis_entry? %>
-                <br><small>Encoder: <b><%= User.get_encoder(pc.group_remit.mis_user) %></b></small>
-              <% end %>
-            </td>
-            <td>
-              <% if pc.for_process? && pc.processor.nil? %>
-                <%#= link_to "Process", pc, data: {turbo: false}, class: "btn btn-sm btn-outline-success" %>
-                <%= button_to "Process", set_processor_process_coverage_path(pc), method: :post, data: { turbo: false }, class: "btn btn-sm btn-outline-success", onclick: "return confirm('Are you sure you want to process this?')" %>
-              <% else %>
-                <% if pc.processor == current_user.userable || (current_user.head? || current_user.senior_officer?) %>
-                  <%= link_to "View", pc, data: {turbo: false}, class: "btn btn-sm btn-outline-primary" %>
-                  <% if pc.approved? %>
-                    <%#= link_to lppi_summary_loan_insurance_group_remit_path(pc.group_remit), data: {turbo: false}, class: "btn btn-sm btn-warning", title: "Download Summary" do %>
-                    <%= link_to psheet_process_coverage_path(pc, format: :pdf), data: {turbo: false}, class: "btn btn-sm btn-warning", title: "Download Summary" do %>
-                      <%= bootstrap_icon "filetype-pdf" %>
+              <td><%= pc.id %></td>
+              <td>
+                <strong><%= pc&.group_remit&.cooperative %></strong> <br>
+                <% if pc.group_remit.mis_entry? %>
+                  <strong>O.R. No.:<%= pc.group_remit.official_receipt %></strong><br>
+                <% end %>
+                <small><%= link_to pc.group_remit, pc, data: {turbo: false} %></small> <br>
+                <small><i><%= pc.group_remit.agreement.plan %></i></small> <br>
+                <% unless pc.group_remit.agreement.plan.acronym == "LPPI" %>
+                  <small>Effectivity: <%= pc.effectivity %> / Expiry: <%= pc.expiry %></small> <br>
+                <% end %>
+                <% if pc.group_remit.agreement.agent.present? %>
+                  <small><%= pc.group_remit.agreement.agent %></small> <br>
+                <% end %>
+                <small>Status: <%= process_status(pc.status) %></small> <br>
+                <small>Underwriting Analyst: <b><%= pc.processor %></b></small><br>
+                <small>Entry Type: <%= entry_type(pc.group_remit.mis_entry) %></small>
+                <% if pc.group_remit.mis_entry? %>
+                  <br>
+                  <small>Encoder: <b><%= User.get_encoder(pc.group_remit.mis_user) %></b></small>
+                <% end %>
+              </td>
+              <td>
+                <% if pc.for_process? && pc.processor.nil? %>
+                  <%#= link_to "Process", pc, data: {turbo: false}, class: "btn btn-sm btn-outline-success" %>
+                  <div data-turbo="false">
+                    <%= link_to "Process", set_processor_process_coverage_path(pc), method: :post, data: { turbo: false }, class: "btn btn-sm btn-outline-success", onclick: "return confirm('Are you sure you want to process this?')" %>
+                  </div>
+                  
+                <% else %>
+                  <% if pc.processor == current_user.userable || (current_user.head? || current_user.senior_officer?) %>
+                    <%= link_to "View", pc, data: {turbo: false}, class: "btn btn-sm btn-outline-primary" %>
+                    <% if pc.approved? %>
+                      <%#= link_to lppi_summary_loan_insurance_group_remit_path(pc.group_remit), data: {turbo: false}, class: "btn btn-sm btn-warning", title: "Download Summary" do %>
+                        <%= link_to psheet_process_coverage_path(pc, format: :pdf), data: {turbo: false}, class: "btn btn-sm btn-warning", title: "Download Summary" do %>
+                          <%= bootstrap_icon "filetype-pdf" %>
+                        <% end %>
+                      <% end %>
                     <% end %>
                   <% end %>
-                <% end %>
-              <% end %>
-            </td>
-          </tr>
-        <% end %>
-      <% else %>
-        <tr>
-          <%= content_tag :td, "NO RECORD(S)", colspan: 7, class: "lead text-center" %>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <%= content_tag :td, "NO RECORD(S)", colspan: 7, class: "lead text-center" %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>

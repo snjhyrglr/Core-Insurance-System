@@ -1,6 +1,6 @@
 class ProcessCoveragesController < ApplicationController
   include CsvGenerator
-
+  
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
@@ -64,7 +64,7 @@ class ProcessCoveragesController < ApplicationController
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: :cooperative}).where(
+        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
         "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
       else
         @process_coverages = @process_coverages_x
@@ -87,6 +87,7 @@ class ProcessCoveragesController < ApplicationController
       @reassess_coverages = @process_coverages_team.where(status: :reassess)
       @self_for_approvals_pcs = @self_process_coverages.where(status: [:for_head_approval, :for_vp_approval])
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
+      @pending_process_coverages = ProcessCoverage.with_pending_members(current_user)
 
       @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
 
@@ -114,8 +115,8 @@ class ProcessCoveragesController < ApplicationController
 
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").where(
-        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
+        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
       else
         @process_coverages = @process_coverages_x
       end
@@ -249,7 +250,7 @@ class ProcessCoveragesController < ApplicationController
     @date_type = params[:date_type]
 
     if params[:search].present?
-      @process_coverages = @process_coverages.joins(group_remit: { agreement: [:cooperative, :plan] }).where("group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+      @process_coverages = @process_coverages.joins(group_remit: { agreement: [:cooperative, :plan, :agent] }).where("group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
     else
       @process_coverages
     end
@@ -263,6 +264,18 @@ class ProcessCoveragesController < ApplicationController
 
   end
 
+  def set_group_pc
+    @process_coverages = ProcessCoverage.where(id: params[:p_ids])
+
+    respond_to do |format|
+      if @process_coverages.update(processor: current_user.userable)
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.redirect_to(process_coverages_path), notice: "test"
+        end
+      end
+    end
+  end
+
   def update_batch_selected
     # raise 'errors'
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
@@ -273,7 +286,7 @@ class ProcessCoveragesController < ApplicationController
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
       @batches = @pro_cov.group_remit.batches.where(id: ids)
-      
+
       if params[:approve]
         @batches.update_all(insurance_status: :approved)
         @notif = "Selected Coverages Approved."
@@ -283,8 +296,11 @@ class ProcessCoveragesController < ApplicationController
       elsif params[:revert]
         @batches.update_all(insurance_status: :for_review)
         @notif = "Selected Coverages Reverted."
+      elsif params[:pending]
+        @batches.update_all(insurance_status: :pending)
+        @notif = "Selected Coverages Reverted."
       end
-      
+
     end
     redirect_to @pro_cov, notice: @notif
 
@@ -340,7 +356,7 @@ class ProcessCoveragesController < ApplicationController
 
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
-      @cashier_entry = @group_remit.cashier_entry
+      @cashier_entries = @group_remit.cashier_entries.posted
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
@@ -353,17 +369,27 @@ class ProcessCoveragesController < ApplicationController
       if params[:insured_type].present?
         @batches_o = @process_coverage.group_remit.batches.joins(coop_member: [:member]).where(agreement_benefit_id: params[:insured_type])
       else
-        @batches_o = @process_coverage.group_remit.batches.includes(:coop_member, :member)
+        @batches_o = @process_coverage.group_remit.batches.includes(coop_member: :member)
       end
 
       if params[:search].present?
         @batches = case params[:search]
         when "regular_new" then @batches_o.where(age: 18..65, status: 0)
         when "regular_ren" then @batches_o.where(age: 18..65, status: 1..2)
+        when "reinstatement" then @batches_o.where(status: 3)
+        when "pending" then @batches_o.where(insurance_status: :pending)
+        when "denied" then @batches_o.where(insurance_status: :denied)
+        when "fr" then @batches_o.where(insurance_status: :for_review)
+        when "app" then @batches_o.where(insurance_status: :approved)
         when "overage" then @batches_o.where(age: 66..)
-        when "dependent" then @batches_o.joins(:batch_dependents).distinct
         when "reconsider" then @batches_o.where(status: :for_reconsideration)
-        when "health_decs" then @batches_o.joins(:batch_health_decs).where(batches: { valid_health_dec: false }).distinct
+        when "substandard" then @batches_o.where(substandard: true)
+        when "for_nml" then @batches_o.where(id: @process_coverage.group_remit.get_for_nmls)
+        when "over" then @batches_o.where(payment_category: :over_payment)
+        when "under" then @batches_o.where(payment_category: :under_payment)
+        when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         end
       else
         @batches = @batches_o
@@ -389,6 +415,10 @@ class ProcessCoveragesController < ApplicationController
       # dependent premium
       @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
 
+      @batch_dependents = BatchDependent.where(batch: @batches_o.pluck(:id))
+
+      @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="dep_pagination"')
+
       @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
     end
 
@@ -398,6 +428,8 @@ class ProcessCoveragesController < ApplicationController
 
     klass_name = @process_coverage.group_remit.batches.first.class.name
     @total_gross_prem = @process_coverage.sum_batches_gross_prem(klass_name)
+
+    @prs = @process_coverage.group_remit.payments.where.not(status: :for_initialize)
   end
 
   # GET /process_coverages/new
@@ -441,14 +473,21 @@ class ProcessCoveragesController < ApplicationController
     batch_id = params.dig(:process_coverage, :batch) || params[:batch]
     rate = params.dig(:process_coverage, :premium) || params[:premium]
 
+    type = case params.dig(:process_coverage, :adjust)
+    when "1" then true
+    else
+      false
+    end
+    
+
     case @process_coverage.get_batch_class_name
     when "LoanInsurance::Batch"
       @batch = LoanInsurance::Batch.find_by(id: batch_id)
-      @adjusted_cov = @batch.add_adjustment(rate.to_d, current_user)
+      @adjusted_cov = @batch.add_adjustment(rate.to_d, current_user, type)
     else
       @batch = Batch.find_by(id: batch_id)
       @premium = rate.to_d
-      @batch.set_premium_and_sf_for_reconsider(@group_remit, @premium)
+      @batch.set_premium_and_sf_for_reconsider(@group_remit, @premium, type)
     end
 
 

@@ -5,6 +5,7 @@ Rails.application.routes.draw do
     resources :ifrs_groups
     resources :ifrs_accounts
   end
+  resources :payment_receipts
   resources :pfrs_general_ledgers
   namespace :treasury do
     resources :pfrs_accounts
@@ -274,14 +275,19 @@ Rails.application.routes.draw do
     get :submit, on: :member
     get :renewal, on: :member
     get :gyrt_summary, on: :member
+    get :for_ors, on: :collection
 
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
+      # get :revert, on: :member
+      post :approve, on: :member
+      post :revert, on: :member
       collection do
         post :import
         get :approve_all
         get :all_health_decs
+        get :approve_all_without_checking
       end
       # get :approve_selected, on: :collection
       # get :approve_all, on: :collection
@@ -365,6 +371,8 @@ Rails.application.routes.draw do
 
   # * Finance Module Routes
   # accounting
+  resources :linked_pfrs_accounts
+
   namespace :accounting do
     resources :account_beginning_balances
     resources :debit_advices do
@@ -511,6 +519,7 @@ Rails.application.routes.draw do
     get :cov_list, on: :collection
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection
+    patch :set_group_pc, on: :collection
     get :transfer_to_md, on: :member
     get :und, on: :collection
     get :gen_csv, on: :collection

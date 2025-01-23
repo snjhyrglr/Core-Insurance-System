@@ -3,7 +3,7 @@ class BatchesController < ApplicationController
   include Counter
 
   before_action :authenticate_user!, :check_userable_type, :set_group_remit_and_agreement
-  before_action :set_batch, only: %i[show edit update destroy health_dec]
+  before_action :set_batch, only: %i[show edit update destroy health_dec revert approve]
 
   def import
     import_service = CsvImportService.new(
@@ -31,6 +31,41 @@ class BatchesController < ApplicationController
       redirect_to group_remit_path(@group_remit), notice: notice
     else
       redirect_to group_remit_path(@group_remit), alert: @import_result
+    end
+  end
+
+  def approve_all_without_checking
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    @batches = @process_coverage.get_batches_not_denied
+
+    @batches.update!(insurance_status: :approved)
+    redirect_to @process_coverage, notice: "All batches have been approved!"
+  end
+
+  def revert
+    @page = params[:current_page]
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    # @batch = Batch.find(params[:batch])
+    respond_to do |format|
+      if @batch.update_attribute(:insurance_status, 3)
+        format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch reverted back." }
+        format.turbo_stream
+      end
+    end
+  end
+
+  def approve
+    
+    binding.pry
+    
+    @page = params[:current_page]
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    respond_to do |format|
+      if @batch.update_attribute(:insurance_status, 0)
+        format.html { redirect_to process_coverage_path(@process_coverage, p_batch: @page), notice: "Batch Approved!" }
+        format.turbo_stream
+      end
     end
   end
 
@@ -79,6 +114,10 @@ class BatchesController < ApplicationController
     @pagy, @batches = pagy(@group_remit.batches, items: 10)
   end
 
+  def approve
+
+  end
+
   def approve_all
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
     @batches = @process_coverage.group_remit.batches
@@ -114,7 +153,7 @@ class BatchesController < ApplicationController
   def show
     group_remit = @batch.group_remits[0]
     @batch_member = @batch.coop_member
-    @effectivity_date = group_remit.effectivity_date
+    @effectivity_date = @batch.effectivity_date
     @expiry_date = group_remit.expiry_date
     @beneficiaries = @batch.batch_beneficiaries
     @dependents = @batch.batch_dependents
@@ -127,9 +166,8 @@ class BatchesController < ApplicationController
   end
 
   def create
-    if @agreement.plan.acronym == "GYRTFR" && params[:batch][:rank].empty?
-      return redirect_to group_remit_path(@group_remit), alert: "Rank is required"
-    end
+    return redirect_to group_remit_path(@group_remit), alert: "Please choose an effectivity date." if params[:batch][:effectivity_date].empty?
+    return redirect_to group_remit_path(@group_remit), alert: "Please choose an option." if @agreement.plan.acronym == "GYRTFR" && params[:batch][:rank].empty?
 
     @coop_members = @cooperative.coop_member_details
     @batch = @group_remit.batches.new(batch_params)
@@ -267,6 +305,7 @@ class BatchesController < ApplicationController
   private
   def batch_params
     params.require(:batch).permit(
+      :effectivity_date,
       :rank,
       :duration,
       :active,
@@ -288,7 +327,7 @@ class BatchesController < ApplicationController
     @agreement = @group_remit.agreement
   end
 
-  def set_batch
+  def set_batch    
     set_group_remit_and_agreement
     @batch = @group_remit.batches.find_by(id: params[:id])
   end

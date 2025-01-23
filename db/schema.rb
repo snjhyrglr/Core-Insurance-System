@@ -234,6 +234,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.integer "batches_count"
     t.integer "principal_id"
     t.bigint "relationship_id"
+    t.boolean "fixed_premium"
     t.index ["agreement_id"], name: "index_agreement_benefits_on_agreement_id"
     t.index ["option_id"], name: "index_agreement_benefits_on_option_id"
     t.index ["plan_id"], name: "index_agreement_benefits_on_plan_id"
@@ -296,12 +297,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.bigint "team_id"
     t.bigint "creator_id"
     t.bigint "editor_id"
+    t.string "moa_name"
+    t.string "remit_type"
     t.index ["agent_id"], name: "index_agreements_on_agent_id"
     t.index ["cooperative_id"], name: "index_agreements_on_cooperative_id"
     t.index ["creator_id"], name: "index_agreements_on_creator_id"
     t.index ["editor_id"], name: "index_agreements_on_editor_id"
     t.index ["plan_id"], name: "index_agreements_on_plan_id"
     t.index ["team_id"], name: "index_agreements_on_team_id"
+    t.check_constraint "json_valid(`masterlists`)", name: "masterlists"
   end
 
   create_table "agreements_coop_members", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1151,6 +1155,24 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.index ["koopamilya_ab_id"], name: "index_koopamilya_pbs_on_koopamilya_ab_id"
   end
 
+  create_table "linked_pfrs_accounts", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "pfrs_account_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_linked_pfrs_accounts_on_account_id"
+    t.index ["pfrs_account_id"], name: "index_linked_pfrs_accounts_on_pfrs_account_id"
+  end
+
+  create_table "linked_pfrs_accounts", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "pfrs_account_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_linked_pfrs_accounts_on_account_id"
+    t.index ["pfrs_account_id"], name: "index_linked_pfrs_accounts_on_pfrs_account_id"
+  end
+
   create_table "linked_pfrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "pfrs_account_id", null: false
@@ -1408,6 +1430,30 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.index ["cooperative_id"], name: "index_payees_on_cooperative_id"
   end
 
+  create_table "payment_receipts", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "payment_id"
+    t.integer "status"
+    t.date "receipt_date"
+    t.decimal "amount", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "invoice_id"
+    t.index ["invoice_id"], name: "index_payment_receipts_on_invoice_id"
+    t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
+  end
+
+  create_table "payment_receipts", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "payment_id"
+    t.integer "status"
+    t.date "receipt_date"
+    t.decimal "amount", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "invoice_id"
+    t.index ["invoice_id"], name: "index_payment_receipts_on_invoice_id"
+    t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
+  end
+
   create_table "payment_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "payment_id"
     t.integer "status"
@@ -1467,6 +1513,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.integer "ledger_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "ledger_id"
     t.bigint "ledger_id"
     t.index ["account_id"], name: "index_pfrs_general_ledgers_on_account_id"
     t.index ["ledger_id"], name: "index_pfrs_general_ledgers_on_ledger_id"
@@ -2086,6 +2133,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
   add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
   add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"
   add_foreign_key "pfrs_gen_ledgers", "treasury_accounts"
+  add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
+  add_foreign_key "payment_receipts", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
   add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
   add_foreign_key "process_claims", "agreement_benefits"

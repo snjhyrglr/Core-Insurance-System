@@ -14,6 +14,9 @@ class LoanInsurance::Batch < Batch
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
   # has_one :pfrs_coverage, class_name: "Pfrs::Coverage"
   has_one :pfrs_coverage, as: :batchable, class_name: "Pfrs::Coverage"
+
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", optional: true
+
   has_many :details, class_name: "LoanInsurance::Detail"
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
   has_many :batch_remarks, as: :remarkable, dependent: :destroy
@@ -222,7 +225,8 @@ class LoanInsurance::Batch < Batch
     self.adjusted_prem = (self.loan_amount / 1000) * (sub_rate * self.terms)
   end
 
-  def add_adjustment(rate, current_user)
+  def add_adjustment(rate, current_user, type=nil)
+        
     total_rate = self.rate.annual_rate * rate
     adjusted_coverage = (self.premium) / (total_rate / 12 * self.terms) * 1000
     adjusted_premium = (self.loan_amount / 1000) * ((total_rate / 12) * self.terms)
@@ -237,7 +241,17 @@ class LoanInsurance::Batch < Batch
       status: :pending,
     )
 
-    insurance_status = :pending
+    if type == true
+      self.adjusted_prem = adjusted_premium
+      self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
+      self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
+      self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
+    else
+      self.adjusted_cov = adjusted_coverage
+    end    
+    
+    self.substandard = true
+    self.insurance_status = :pending
     batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user: current_user.userable)
   end
 

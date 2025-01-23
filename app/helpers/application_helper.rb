@@ -274,7 +274,7 @@ module ApplicationHelper
   def environment_header(url)
     case url
     when 'localhost'
-      content_tag(:div, 'DEVELOPMENT', class: 'alert alert-warning text-center')
+      content_tag(:div, 'DEMO VERSION', class: 'alert alert-warning text-center')
     when 'demo.cis.1cisp.coop'
       content_tag(:div, 'YOU ARE CURRENTLY USING DEMO VERSION', class: 'alert alert-warning text-center')
     end
@@ -309,7 +309,12 @@ module ApplicationHelper
       when "senior_officer" then content_tag(:span, "SENIOR OFFICER", class: "fw-bold")
       when "medical_director" then content_tag(:span, "MEDICAL DIRECTOR", class: "fw-bold")
     end
-
   end
 
+  def payment_receipt_status(val)
+    case val
+    when "accepted" then content_tag(:small, val.to_s.capitalize, class: "text-success")
+    when "rejected" then content_tag(:small, val.to_s.capitalize, class: "text-danger")
+    end
+  end
 end

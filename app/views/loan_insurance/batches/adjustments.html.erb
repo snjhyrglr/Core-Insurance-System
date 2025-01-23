@@ -32,17 +32,19 @@
             <td><%= to_currency(ac.adjusted_premium )%></td>
             <td><%= to_currency(ac.underpayment) %></td>
             <td><%= adjustment_status(ac.status) %></td>
-            <td>
-              <div class="dropdown">
-                <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="ddButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                  Action
-                </button>
-                <ul class="dropdown-menu" aria-labelledby="ddButton1">
-                  <%= link_to "Paid U/P", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "accept"), class: "dropdown-item" %>
-                  <%= link_to "As is", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "asis"), class: "dropdown-item" %>
-                </ul>
-              </div>
-            </td>
+            <% unless batch.adjusted_coverages.where(status: :approved).present? %>
+              <td>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="ddButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                    Action
+                  </button>
+                  <ul class="dropdown-menu" aria-labelledby="ddButton1">
+                    <%= button_to "Paid U/P", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "accept"), data: { turbo: false}, method: :post, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <%= button_to "As is", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "asis"), data: { turbo: false}, method: :post , onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                  </ul>
+                </div>
+              </td>
+            <% end %>
           </tr>
         <% end %>
       </tbody>

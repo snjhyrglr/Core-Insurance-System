@@ -71,6 +71,7 @@ gem 'sidekiq-status'
 gem "bullet", group: "development"
 gem "carrierwave", "~> 3.0"
 gem "humanize"
+gem 'caxlsx_rails'
 
 
 
@@ -142,7 +143,7 @@ gem "solargraph", require: false
 gem "draper"
 
 # gem for making reusable components for rails views
-gem "view_component"
+gem 'view_component', '~> 3.8.0'
 
 # gem for charts
 gem "chartkick"

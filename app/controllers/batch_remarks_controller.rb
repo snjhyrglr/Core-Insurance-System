@@ -15,7 +15,6 @@ class BatchRemarksController < ApplicationController
   # GET /batch_remarks/new
   def new
     @batch = check_class(params[:batch_type], params[:ref])
-
     @batch_remark = @batch.batch_remarks.build
     @ref = params[:ref]
     # @batch_remark = BatchRemark.new
@@ -31,14 +30,10 @@ class BatchRemarksController < ApplicationController
     @rem_status = remark_status(@batch_status)
     @process_coverage = ProcessCoverage.find(params[:pro_cov])
     @page_num = params[:current_page]
-
     # @batch_type = params[:batch_type].nil? ? "Batch" : params[:batch_type]
   end
 
   def form_md
-
-    # binding.pry
-
     #  @batch_status = "MD"
 
     #  @rem_status = :md_reco
@@ -56,7 +51,7 @@ class BatchRemarksController < ApplicationController
   # POST /batch_remarks
   def create
     # @batch_remark = BatchRemark.new(batch_remark_params)
-        
+
     unless params[:batch_remark][:status] == "md_reco"
       @batch = check_class(params[:batch_type], params[:batch_id])
     else
@@ -71,7 +66,7 @@ class BatchRemarksController < ApplicationController
     @batch_remark.remarkable = @batch
 
     @batch_status = params[:batch_remark][:batch_status]
-    @batch_remark.status = :mis_correction if params[:batch_remark][:mis_correction].to_i == 1 
+    @batch_remark.status = :mis_correction if params[:batch_remark][:mis_correction].to_i == 1
 
     @rem_status = remark_status(@batch_status)
 
@@ -79,14 +74,14 @@ class BatchRemarksController < ApplicationController
 
     @process_coverage = ProcessCoverage.find_by(id: params[:batch_remark][:process_coverage])&.id
     @pc = ProcessCoverage.find(params[:batch_remark][:process_coverage])
-        
+
     if !params[:batch_type] == "BatchDependent" && params[:batch_remark][:status] == "denied" && (@batch.batch_dependents.for_review.count > 0 || @batch.batch_dependents.pending.count > 0)
       redirect_to process_coverage_path(@process_coverage), alert: "Please check pending and/or for review dependent(s) for that coverage."
     else
 
       respond_to do |format|
         if @batch_remark.save
-          
+
           # redirect_to @batch_remark, notice: "Batch remark was successfully created."
           if params[:batch_remark][:batch_status] == "Pending" || @batch_remark.mis_correction?
             # format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
@@ -100,13 +95,14 @@ class BatchRemarksController < ApplicationController
                 for_und: true) }
             else
               format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
-              format.turbo_stream
+              # format.turbo_stream
             end
-            # format.html { redirect_to modal_remarks_process_coverage_path(@process_coverage, batch: @batch)}
+            format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Member Pending" }
+            format.turbo_stream
           elsif params[:batch_remark][:batch_status] == "Deny"
-                        
+            # commented due to multiple format.html
             # format.html { redirect_to deny_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
-            @batch.update(insurance_status: :denied)
+            @batch.update!(insurance_status: :denied)
             # @pc.update(approved_count: @pc.count_batches("approved"), denied_count: @pc.count_batches("denied"))
             if params[:batch_type] == "BatchDependent"
               format.html { redirect_to dependent_remarks_path(
@@ -116,12 +112,9 @@ class BatchRemarksController < ApplicationController
                 process_coverage_id: @process_coverage,
                 for_und: true) }
             else
-              format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Batch Denied" }
+              format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Member Denied" }
               format.turbo_stream
             end
-            #   format.html { redirect_to pending_batch_process_coverage_path(id: @process_coverage.id, batch: @batch, batch_type: params[:batch_remark][:batch_type])}
-            # elsif params[:batch_remark][:batch_status] == "Deny"
-            #   format.html { redirect_to deny_batch_process_coverage_path(id: @process_coverage.id, batch: @batch, batch_type: params[:batch_remark][:batch_type])}
           elsif params[:batch_remark][:batch_status] == "New"
             if params[:batch_type] == "BatchDependent"
               format.html { redirect_to dependent_remarks_path(
@@ -178,9 +171,9 @@ class BatchRemarksController < ApplicationController
       end
 
     end
+
     @batch_remarks = @batch.batch_remarks
     @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')
-
   end
 
   # PATCH/PUT /batch_remarks/1
@@ -206,7 +199,17 @@ class BatchRemarksController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def batch_remark_params
-    params.require(:batch_remark).permit(:batch_id, :remark, :status, :user_id, :user_type, :batch_status, :process_coverage, :batch_type)
+    params.require(:batch_remark).permit(
+      :mis_correction,
+      :batch_id,
+      :remark,
+      :status,
+      :user_id,
+      :user_type,
+      :batch_status,
+      :process_coverage,
+      :batch_type
+    )
   end
 
   def check_class(class_name, id)

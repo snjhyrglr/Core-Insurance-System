@@ -20,6 +20,7 @@ class GeneralLedgersController < ApplicationController
   end
 
   def create
+
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
 
