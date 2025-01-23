@@ -22,10 +22,10 @@ class ClaimsPdf < Prawn::Document
     move_down 10
     claim_coverage
     cur2 = cursor
+    claim_remarks(cursor)
     insurance_details(cur)
     claim_approver(cur2)
     # processing_steps(cur2)
-    claim_remarks(cur2)
   end
 
   def num_format(num)
@@ -69,7 +69,7 @@ class ClaimsPdf < Prawn::Document
 
   def claim_details
     # bounding_box([0, cursor], width: 300, height: 230) do
-    # transparent(0.5) { stroke_bounds }
+    # transparent(0.5) { stroke_bounds 
     text 'II. Claim Details', size: 10, style: :bold
     move_down 10
     indent(10) do
@@ -219,34 +219,38 @@ class ClaimsPdf < Prawn::Document
   end
 
   def claim_remarks(cur)
+    cursor = cur
+    move_down 10
+    benefit_distribution
+    move_down 10
+    text 'VI. Recommendations', size: 10, style: :bold
+    indent(10) do
+      @pc.claim_remarks.where(coop: 0).order(created_at: :desc).each do |cr|
+        status = ''
+        status += "(#{cr.status.titleize})" unless cr.status.nil?
+
+        text "<b>#{cr.user.userable.get_fullname} </b><b>" + status + '</b>' + "<i> #{cr.created_at} </i>" , size: 8, inline_format: true
+        text cr.remark, size: 8, align: :justify
+        move_down 10
+      end
+      # table data do
+      #   row(0).font_style = :bold
+      #   # columns(4..6).align = :right
+      #   self.column_widths = [120,50,300]
+      #   self.cell_style = {:size => 8}
+      # end
+    end
     bounding_box([0, cur - 20], width: 300) do
       bounding_box([0, bounds.top], width: 300) do
-        benefit_distribution
-        move_down 10
         # transparent(0.5) { stroke_bounds }
-        text 'VI. Recommendations', size: 10, style: :bold
-        move_down 10
+        
+        # move_down 10
         # data = [[ "User", "Status", "Recommendations" ]]
 
         # @pc.claim_remarks.where.not(status: nil).each do |cr|
         #   data += [[ "#{cr.user.userable.get_fullname}", "#{cr.status.titleize}", "#{cr.remark}" ]]
         # end
-        indent(10) do
-          @pc.claim_remarks.where(coop: 0).order(created_at: :desc).each do |cr|
-            status = ''
-            status += "(#{cr.status.titleize})" unless cr.status.nil?
-
-            text "<b>#{cr.user.userable.get_fullname} </b><b>" + status + '</b>' + "<i> #{cr.created_at} </i>" , size: 8, inline_format: true
-            text cr.remark, size: 8, align: :justify
-            move_down 10
-          end
-          # table data do
-          #   row(0).font_style = :bold
-          #   # columns(4..6).align = :right
-          #   self.column_widths = [120,50,300]
-          #   self.cell_style = {:size => 8}
-          # end
-        end
+        
         
       end
 

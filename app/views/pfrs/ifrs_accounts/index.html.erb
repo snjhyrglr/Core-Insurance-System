@@ -1,0 +1,40 @@
+<%= content_tag :h1, "List of Pfrs Ifrs Accounts" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_pfrs_ifrs_account_path, class: 'btn btn-primary' do %>
+    New Ifrs Account
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Name</th>
+            <th>Code</th>
+            <th>Account Type</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @pfrs_ifrs_accounts.each do |pfrs_ifrs_account| %>
+        <tr>
+
+        <th scope="row"><%= pfrs_ifrs_account.id %></th>
+        <td><%= pfrs_ifrs_account.name %></td>
+        <td><%= pfrs_ifrs_account.code %></td>
+        <td><%= pfrs_ifrs_account.account_type %></td>
+    
+          <td>
+            <%= link_to 'View', pfrs_ifrs_account, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_pfrs_ifrs_account_path(pfrs_ifrs_account), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", pfrs_ifrs_account, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
