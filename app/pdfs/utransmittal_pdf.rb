@@ -19,8 +19,6 @@ class UtransmittalPdf < BasePdf
     # titles
 
     signature_block
-
-    
   end
 
   def transmittal_title
@@ -33,20 +31,42 @@ class UtransmittalPdf < BasePdf
   end
 
   def result_section
-    report_header = ['O.R. No.', 'O.R. Date', 'Cooperative', 'Plan', 'Count']
+    if @transmittal.mis?
+      report_header = ['O.R. No.', 'Cooperative', 'Plan', 'Count']
+    else
+      report_header = ['O.R. No.', 'O.R. Date', 'Cooperative', 'Plan', 'Count']
+    end
+
     report_data = [report_header]
     data_count = @process_coverages.count
 
-    @process_coverages.each do |record|
-      or_no = record.get_or_number.nil? ? "-" : record.get_or_number
-      or_date = record.get_or_date.nil? ? "-" : record.get_or_date
-      coop = record.group_remit&.agreement&.cooperative.name
-      plan = record.group_remit&.agreement&.plan&.acronym
-      count = record.group_remit&.batches.count
+    if @transmittal.mis?
+      @transmittal.transmittal_ors.each do |record|
+        remittance = record.transmittable
 
-      report_data += [[
-        or_no, or_date, coop, plan, count
-    ]]
+        or_no = record.receipt_number.nil? ? "-" : record.receipt_number
+        coop = remittance.agreement&.cooperative.name
+        plan = remittance.agreement&.plan&.acronym
+        count = remittance&.batches.count
+
+        report_data += [[
+          or_no, coop, plan, count
+        ]]
+      end
+    else
+      @process_coverages.each do |record|
+        remittance = record.transmittable
+        invoice = remittance.cashier_entries
+        or_no = record.get_or_number.nil? ? "-" : record.get_or_number
+        or_date = record.get_or_date.nil? ? "-" : record.get_or_date
+        coop = record.group_remit&.agreement&.cooperative.name
+        plan = record.group_remit&.agreement&.plan&.acronym
+        count = record.group_remit&.batches.count
+
+        report_data += [[
+          or_no, or_date, coop, plan, count
+        ]]
+      end
     end
 
     # report_data = [
@@ -65,7 +85,7 @@ class UtransmittalPdf < BasePdf
 
 
     table(report_data, report_data_options) do |table|
-    test_status = table.rows(1..-1).column(-1)
+    # test_status = table.rows(1..-1).column(-1)
 
       # table.row(0..1).border_width = 0.5
       table.row(0).column(2).size = 11
@@ -78,7 +98,7 @@ class UtransmittalPdf < BasePdf
       table.row(0).padding = [7, 15]
       table.column(1).width = 200
     end
-    
+
     move_down 20
   end
 

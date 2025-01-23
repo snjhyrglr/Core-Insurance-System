@@ -4,7 +4,7 @@
   </li>
   <% if @cashier_entries.present? %>
     <li class="nav-item" role="presentation">
-      <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">O.R. Details</button>
+      <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Invoice Details</button>
     </li>
   <% end %>
   <% if @prs.present? %>
@@ -141,7 +141,7 @@
               <div class="col-6">
                 <div class="row">
                   <div class="col">
-                    O.R. NO.
+                    INVOICE NO.
                   </div>
                   <div class="col">
                     <%= entry.present? ? entry&.or_no : @group_remit&.official_receipt %>
@@ -151,7 +151,7 @@
               <div class="col-6">
                 <div class="row">
                   <div class="col">
-                    O.R. DATE.
+                    INVOICE DATE.
                   </div>
                   <div class="col">
                     <%#= month_day_year(entry&.or_date) %>

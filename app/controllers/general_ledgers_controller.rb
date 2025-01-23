@@ -20,10 +20,9 @@ class GeneralLedgersController < ApplicationController
   end
 
   def create
-        
+
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
-
     ActiveRecord::Base.transaction do
       if @ledger.save
         # pfrs17_account = Treasury::PfrsAccount.find_by(name: @ledger.account.name)

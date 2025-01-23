@@ -45,7 +45,7 @@
     <% end %>
   <% end %>
 
-  <% if @group_remit.cashier_entries.present? %>
+  <% if @group_remit.cashier_entries.posted.present? %>
     <%= content_tag :button, class: "btn btn-sm btn-success", data: {bs_toggle: "modal", bs_target: "#modalInvoices"} do %>
       <i class="bi bi-receipt-cutoff"></i> Invoices
     <% end %>

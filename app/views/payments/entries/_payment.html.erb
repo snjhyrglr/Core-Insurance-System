@@ -35,7 +35,7 @@
                       Show
                     <% end %> 
                     <% if current_user.is_treasurer? && !payment.payment_receipt.present? %>
-                      <%= link_to "Receive", new_payment_receipt_path(payment: payment.id), data: { turbo_frame: "modal-lg" }, class: "btn btn-sm btn-outline-secondary" %>
+                      <%= link_to "Receive", new_payment_receipt_path(payment: payment.id, invoice_id: entry.id), data: { turbo_frame: "modal-lg" }, class: "btn btn-sm btn-outline-secondary" %>
                     <% end %>
                   <% end %>
                   

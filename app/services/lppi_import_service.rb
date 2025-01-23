@@ -7,12 +7,13 @@ class LppiImportService
     @cooperative = cooperative
     @agreement = @group_remit.agreement
     @current_user = current_user
-    @headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "GENDER", "EFFECTIVITY_DATE", "EXPIRY_DATE", "LOAN_AMOUNT"]
+    @headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "EFFECTIVITY_DATE", "EXPIRY_DATE", "LOAN_AMOUNT"]
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
 
   def import
-    MemberImportService.new(@spreadsheet, @cooperative, @current_user, 'LPPI').import
+    # comment due to risk of multiple duplicate member details specially for typo errors
+    # MemberImportService.new(@spreadsheet, @cooperative, @current_user, 'LPPI').import
 
     initialize_counters_and_arrays
     headers = extract_headers(@spreadsheet, "LPPI")
@@ -87,11 +88,11 @@ class LppiImportService
       last_name: row["LAST_NAME"].to_s.squish.upcase,
       # birth_date: row["BIRTHDATE"],
       birth_date: row["BIRTHDATE"].nil? ? "0001-01-01" : row["BIRTHDATE"],
-      effectivity_date: row["EFFECTIVITY_DATE"],
-      expiry_date: row["EXPIRY_DATE"],
-      release_date: row["RELEASE_DATE"],
-      maturity_date: row["MATURITY_DATE"],
-      loan_amount: row["LOAN_AMOUNT"],
+      effectivity_date: row["EFFECTIVITY_DATE"].presence,
+      expiry_date: row["EXPIRY_DATE"].presence,
+      release_date: row["RELEASE_DATE"].presence,
+      maturity_date: row["MATURITY_DATE"].presence,
+      loan_amount: row["LOAN_AMOUNT"].to_d,
       loan_type: row["LOAN_TYPE"].to_s.squish.upcase,
       premium: @current_user.is_mis? && row["PREMIUM"].present? ? row["PREMIUM"].to_f : nil,
       unused: @current_user.is_mis? && row["UNUSED"].present? ? row["UNUSED"].to_f : nil,
@@ -152,7 +153,7 @@ class LppiImportService
   def create_batch(member, batch_hash)
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
-    active_loans = coop_member.loan_batches.where.not(status: [:terminated, :expired])
+    active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
 
     if batch_hash[:reference_id].present?
       unused = active_loans.find_by(reference_id: batch_hash[:reference_id])
@@ -172,12 +173,12 @@ class LppiImportService
       end
     end
 
-    new_batch = @group_remit.batches.new(
+    new_batch = @group_remit.batches.find_or_initialize_by(
                   coop_member_id: coop_member.id,
-                  effectivity_date: batch_hash[:effectivity_date],
-                  expiry_date: batch_hash[:expiry_date],
-                  date_release: batch_hash[:release_date],
-                  date_mature: batch_hash[:maturity_date],
+                  effectivity_date: batch_hash[:effectivity_date].presence,
+                  expiry_date: batch_hash[:expiry_date].presence,
+                  date_release: batch_hash[:release_date].presence,
+                  date_mature: batch_hash[:maturity_date].presence,
                   loan_amount: batch_hash[:loan_amount],
                   loan: loan_type,
                   unused_loan_id: (unused.present?) ? unused.id : nil

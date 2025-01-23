@@ -25,12 +25,15 @@ class GroupRemit < ApplicationRecord
   }
   scope :for_ors, -> {
     base_query = includes(:process_coverage, :batches, :loan_batches)
-      .where(mis_entry: true, process_coverage: { status: :approved }, anniversary_id: nil)
+      .where(mis_entry: true, process_coverage: { status: :approved })
 
     base_query.where(batches: { insurance_status: :approved, invoice_id: nil })
       .or(
         base_query.where(loan_batches: { insurance_status: :approved, invoice_id: nil })
       )
+
+    base_query
+    .where.missing(:cashier_entries)
   }
 
   validates :coop_branch, presence: true, if: :new_record?

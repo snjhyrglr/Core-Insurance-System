@@ -48,8 +48,9 @@ class BatchDecorator < Draper::Decorator
   end
 
   def insurance_status_text
-    # if batch.group_remit.payment_verification?
-    if batch.group_remits.find_by(type: "Remittance").payment_verification?
+    group_remit = batch.instance_of?(LoanInsurance::Batch) ? batch.group_remit : batch.group_remits.find_by(type: "Remittance")
+
+    if group_remit.payment_verification? && batch.approved?
       "For Payment"
     else
       object.insurance_status.titleize
