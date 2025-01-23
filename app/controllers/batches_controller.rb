@@ -54,10 +54,7 @@ class BatchesController < ApplicationController
     end
   end
 
-  def approve
-    
-    binding.pry
-    
+  def approve    
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
@@ -112,10 +109,6 @@ class BatchesController < ApplicationController
 
   def index
     @pagy, @batches = pagy(@group_remit.batches, items: 10)
-  end
-
-  def approve
-
   end
 
   def approve_all

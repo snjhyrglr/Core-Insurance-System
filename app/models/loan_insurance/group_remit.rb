@@ -53,7 +53,16 @@ batch_status: "terminated")
   end
 
   def total_under_payment
-    batches.where(payment_category: :under_payment).sum(:premium)
+    total_up = 0
+    batches.each do |b|
+      if b.under_payment?
+        total_up += b.system_premium - b.premium
+      else
+        total_up += b.adjusted_coverages.first.underpayment if b.adjusted_coverages.present?
+      end
+    end
+    return total_up
+    # batches.where(payment_category: :under_payment).sum(:system_premium) - batches.where(payment_category: :under_payment).sum(:premium)# + AdjustedCoverage.where(coverageable: batches).sum(:underpayment)
   end
 
   def total_up_sf
