@@ -28,8 +28,10 @@ class GroupProposalsController < ApplicationController
   # POST /group_proposals
   def create
     # if current_user.userable_type == "Agent"
-      @agent = params[:group_proposal][:creator_id].present? ? Agent.find(params[:group_proposal][:creator_id]) : current_user.userable
-      @group_proposal = @agent.group_proposals.build(group_proposal_params)
+    @agent = params[:group_proposal][:creator_id].present? ? Agent.find(params[:group_proposal][:creator_id]) : current_user.userable
+    @group_proposal = @agent.group_proposals.build(group_proposal_params)
+    
+    @remit_type = params[:group_proposal][:remit_type]
     # else
       # @group_proposal = GroupProposal.new(group_proposal_params)
     # end
@@ -74,8 +76,8 @@ class GroupProposalsController < ApplicationController
         format.html { redirect_to new_group_proposal_path, alert: "Cooperative and Plan selected already exists." }
       else
 
-        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team], params[:group_proposal][:comm_type])
-
+        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team], params[:group_proposal][:comm_type], @remit_type)
+                
         if @group_proposal.save
           UnitAvail.create!(cooperative: @group_proposal.cooperative, plan: @group_proposal.plan, plan_unit: @group_proposal.plan_unit)
 

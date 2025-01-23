@@ -45,7 +45,7 @@ class Batch < ApplicationRecord
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
-  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id"
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
 
 
   has_one :cooperative, through: :coop_member

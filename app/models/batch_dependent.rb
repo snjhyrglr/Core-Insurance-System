@@ -51,6 +51,20 @@ class BatchDependent < ApplicationRecord
     .find_by(relationship: {name: relationship})
   end
 
+  def get_benefits
+    agreement_benefit.product_benefits
+  end
+
+  def und_net_prem
+    premium - coop_sf_amount
+  end
+
+  def approval_checking
+    if (agreement_benefit.min_age..agreement_benefit.max_age).include?(age)
+
+    end
+  end
+
   # def validate_age
   #   age = self.member_dependent.age
 

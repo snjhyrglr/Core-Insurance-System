@@ -96,6 +96,38 @@ class BatchDependentsController < InheritedResources::Base
     end
   end
 
+  def accept_all
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    @batches = @process_coverage.group_remit.batches
+    @batch_dependents = BatchDependent.where(batch: @batches.pluck(:id))
+    approved_count = 0
+    for_approved_count = 0
+
+    @batch_dependents.each do |dep|
+      
+      if dep.insurance_status == "for_review" || dep.insurance_status == "pending"
+        for_approved_count += 1
+        # if (18..65).include?(batch.age)
+        # if (batch.agreement_benefit.min_age..batch.agreement_benefit.max_age).include?(batch.age)
+        
+        approved_count += dep.approval_checking
+        if dep.age
+          dep.update_attribute(:insurance_status, "approved") if dep.valid_health_dec
+          approved_count += 1
+          # @process_coverage.increment!(:approved_count)
+        end
+      end
+    end
+    # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
+    if approved_count == for_approved_count
+      redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
+    elsif approved_count < for_approved_count && approved_count > 0
+      redirect_to process_coverage_path(@process_coverage), notice: "#{approved_count} batch(es) have been approved!"
+    else
+      redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
+    end
+  end
+
   def health_dec
     @dependent = @batch_dependent.member_dependent
     @dependent_health_dec = @batch_dependent.health_declaration

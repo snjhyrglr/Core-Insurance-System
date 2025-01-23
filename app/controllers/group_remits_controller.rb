@@ -21,8 +21,9 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def submit
+        
     return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit an empty list!" if @group_remit.batches.empty?
-    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank?
+    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank? && @group_remit.is_old_process?
 
     begin
       ActiveRecord::Base.transaction do

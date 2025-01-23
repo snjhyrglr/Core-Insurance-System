@@ -17,6 +17,7 @@
     <div class="row">
       <%= f.input :team, collection: Team.with_underwriting, wrapper_html: { class: "col-md-3" } %>
       <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-3" } %>
+      <%= f.input :remit_type, collection: ["GROSS", "NET"], wrapper_html: { class: "col-md-3" } %>
     </div>
     
     <%= turbo_frame_tag 'unit details' %>

@@ -103,102 +103,7 @@
 
                   <% @filtered_batches.each do |cov| %>
                     <%#= render "process_coverages/partials/cov", cov: cov, process_coverage: process_coverage %>
-                    <% batch_presenter = BatchPresenter.new(cov,process_coverage.group_remit.agreement) %>
-                    <tr id="covx_<%= cov.id %>" class="<%= check_md_reco(cov) %>">
-                      <% birth_date = cov.coop_member.member.birth_date %>
-                      <td>
-                        <% unless process_coverage.approved? || cov.approved? %>
-                          <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
-                        <% end %>
-                      </td>
-                      <td>
-                        <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
-                        <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>
-                      </td>
-                      <td>
-                        <small>
-                          <%= batch_status(cov.status) %> <br>
-                          <% if cov.coop_member.transferred? %>
-                            <%= member_transferred(cov.coop_member.transferred) %> <br> 
-                          <% end %> 
-                          <%= content_tag :small, "Adjusted", class: "text-warning" if cov.adjusted_coverages.present? %>
-                        </small>
-                      </td>
-                      <td>
-                        <small>
-                          <%= month_day_year(cov.effectivity_date) %> -
-                          <%= month_day_year(cov.expiry_date)  %>
-                        </small> 
-                      </td>
-                      <td>
-                        <%= cov.get_terms %>
-                      </td>
-                      <td>
-                        <% cov.get_benefits.each do |ben| %>
-                          <%= content_tag :small, "#{ben.benefit}: #{to_curr(ben.coverage_amount)}" %>
-                        <% end %>
-                      </td>
-                      <td>
-                        <%= to_curr(cov.premium) %>
-                      </td>
-                      <td>
-                        <%= to_curr(cov.premium) %>
-                      </td>
-                      <td>
-                        <%= to_curr(cov.coop_sf_amount) %>
-                      </td>
-                      <td>
-                        <%= to_curr(cov.premium - cov.coop_sf_amount) %>
-                      </td>
-                      <td>
-                        <% unless process_coverage.approved? %>
-                          <!-- div class="<%#= batch_buttons(current_user.rank, batch.insurance_status, process_coverage.status) %>"-->
-                          <div class="<%= batch_buttons(current_user.rank, "approve", cov.insurance_status, process_coverage.status) %>">
-                            <%= link_to approve_batch_process_coverage_path(batch: cov), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "btn btn-sm btn-success mb-1" do %>
-                              <%= bootstrap_icon "check-lg" %>
-                            <% end %>
-                          </div>
-                          <div class="<%= batch_buttons(current_user.rank, "pending", cov.insurance_status, process_coverage.status) %>">
-                            <%= link_to new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name), title: "Pending", class: "btn btn-sm btn-secondary mb-1", data: { turbo: true, turbo_frame: "reg_form_modal" } do %>
-                              <%= bootstrap_icon "arrow-clockwise" %>
-                            <% end %>
-                          </div>
-                          <div class="<%= batch_buttons(current_user.rank, "deny", cov.insurance_status, process_coverage.status) %>">
-                            <%= link_to new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name), title: "Deny", class: "btn btn-sm btn-danger mb-1", data: { turbo: true, turbo_frame: "reg_form_modal" } do %>
-                              <%= bootstrap_icon "x-lg" %>
-                            <% end %>
-                          </div>
-                          <br>
-                          <div class="<%= reconsider_button(current_user.rank, cov.insurance_status, process_coverage.status) %>">
-                            <%= link_to revert_group_remit_batch_path(cov.get_group_remit, batch: cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-warning mb-1" do %>
-                              <%= bootstrap_icon "arrow-repeat" %>
-                            <% end %>
-                          </div>
-                          <%# if current_user.head? && batch.status == "for_reconsideration" && batch.insurance_status == "denied" %>
-                          <% if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_request?) %>
-                            <%= link_to set_premium_batch_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "btn btn-sm btn-info mb-1", data: { turbo: true, turbo_frame: "reg_form_modal" } do %>
-                              <%= bootstrap_icon "coin" %>
-                            <% end %>
-                          <% end %>
-                        <% end %>
-                        <% if cov.batch_health_decs.present? %>
-                          <%= link_to health_dec_group_remit_batch_path(group_remit, cov, for_und: true), class: "btn btn-sm btn-warning mb-1", data: { turbo: true, turbo_frame: "reg_form_modal_xl" } do %>
-                            <%= bootstrap_icon "file-earmark-medical" %>
-                          <% end %>
-                          
-                          <% if cov.valid_health_dec == false %>
-                            <% unless cov.for_md == true %>
-                              <% unless cov.insurance_status == "approved" || cov.insurance_status == "denied" %>
-                                <%= link_to transfer_to_md_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, title: "for M.D. Review", class: "btn btn-sm btn-warning mb-1" do %>
-                                  <%= bootstrap_icon "arrow-up-right" %>
-                                <% end %>
-                              <% end %>
-                            <% end %>
-                          <% end %>
-                          
-                        <% end %>
-                      </td>
-                    </tr>
+                    <%= render "process_coverages/partials/gyrt_cov", cov: cov, process_coverage: process_coverage %>
                   <% end %>
 
                 <% else %>
@@ -218,12 +123,22 @@
         </div>
       </div>
       <div class="tab-pane fade" id="4" role="tabpanel" aria-labelledby="4-tab">
+        <div class="text-end">
+          <div class="dropdown d-inline-block mt-2">
+            <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
+              Action(s)
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
+                <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
+                <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
+            </ul>
+          </div>
+        </div>
         <table class="table">
           <thead>
             <tr>
               <th></th>
               <th scope="col">Dependent</th>
-              <th scope="col"></th>
               <th scope="col">Effectivity - Expiry</th>
               <th scope="col">Terms</th>
               <th scope="col">Benefits</th>
@@ -237,6 +152,38 @@
           </thead>
           <tbody>
             <% if @batch_dependents.count > 0 %>
+              <% @batch_dependents.each do |dep| %>
+                <tr>
+                  <td></td>
+                  <td>
+                    <%= dep.member_dependent.full_name.upcase %> <br>
+                    <%= content_tag :small, dep.member_dependent.relationship.upcase %>
+                  </td>
+                  <td>
+                    <%= month_day_year(dep.batch.effectivity_date) %> to <%= month_day_year(dep.batch.expiry_date) %>
+                  </td>
+                  <td>
+                    <%= dep.batch.get_terms %>
+                  </td>
+                  <td>
+                    <% dep.get_benefits.each do |ben| %>
+                      <%= content_tag :small, "#{ben.benefit}: #{to_curr(ben.coverage_amount)}" %> <br>
+                    <% end %>
+                  </td>
+                  <td>
+                    <%= to_curr(dep.premium) %>
+                  </td>
+                  <td>
+                    <%= to_curr(dep.premium) %>
+                  </td>
+                  <td>
+                    <%= to_curr(dep.coop_sf_amount) %>
+                  </td>
+                  <td>
+                    <%= to_curr(dep.und_net_prem) %>
+                  </td>
+                </tr>
+              <% end %>
             <% else %>
               <tr>
                 <td colspan=12 class="lead">NO RECORD(S)</td>
