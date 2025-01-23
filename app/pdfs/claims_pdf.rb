@@ -19,11 +19,11 @@ class ClaimsPdf < Prawn::Document
     insured_information
     # claim_details
     # benefit_distribution(cur)
+    insurance_details(cur)
     move_down 10
     claim_coverage
     cur2 = cursor
     claim_remarks(cursor)
-    insurance_details(cur)
     claim_approver(cur2)
     # processing_steps(cur2)
   end
