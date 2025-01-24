@@ -5,7 +5,7 @@
     data: {bs_toggle: "modal",
       bs_target: "#rateImport"}
   %>
-  <% if ["GBLISS", "SIP"].any? { |acronym| @agreement.plan.acronym.include?(acronym) } %>
+  <% if ["GBLISS", "SIP", "YES"].any? { |acronym| @agreement.plan.acronym.include?(acronym) } %>
     <%= link_to "Add Unit(s)", add_units_agreement_path, class: "btn btn-primary btn-sm", data: { turbo_frame: "modal" } %>
   <% end %>
 </div>
