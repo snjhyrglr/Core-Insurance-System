@@ -22,9 +22,13 @@ class ClaimsPdf < Prawn::Document
     insurance_details(cur)
     move_down 10
     claim_coverage
+    move_down 10
     cur2 = cursor
-    claim_remarks(cursor)
+    benefit_distribution
+    cur = cursor
+    cursor = cur
     claim_approver(cur2)
+    claim_remarks(cur)
     # processing_steps(cur2)
   end
 
@@ -220,8 +224,7 @@ class ClaimsPdf < Prawn::Document
 
   def claim_remarks(cur)
     cursor = cur
-    move_down 10
-    benefit_distribution
+    
     move_down 10
     text 'VI. Recommendations', size: 10, style: :bold
     indent(10) do
@@ -276,8 +279,7 @@ class ClaimsPdf < Prawn::Document
   end
 
   def claim_approver(cur)
-    y_position = cur - 20
-    bounding_box([310, y_position], width: 220) do
+    bounding_box([310, cur], width: 220) do
       text 'VII. Claims Approver', size: 10, style: :bold
       data = [[ 'Approver', 'Signature' ]]
       @pc.claim_approvers.each do |ca|
