@@ -283,6 +283,7 @@ Rails.application.routes.draw do
       # get :revert, on: :member
       post :approve, on: :member
       post :revert, on: :member
+      post :reconsider, on: :member
       collection do
         post :import
         get :approve_all
@@ -295,6 +296,8 @@ Rails.application.routes.draw do
       resources :dependent_health_decs, as: 'dep_health_declarations'
       resources :batch_dependents, as: 'dependents' do
         get :health_dec, on: :member
+        post :approve, on: :member
+        post :revert, on: :member
         collection do
           get :show_all
         end

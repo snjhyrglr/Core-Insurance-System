@@ -1,1 +1,3 @@
-<%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @pro_cov } %>
+<% unless @type == "dependent"  %>
+  <%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @pro_cov } %>
+<% end %>
