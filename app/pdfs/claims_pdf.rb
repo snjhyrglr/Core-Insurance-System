@@ -24,11 +24,11 @@ class ClaimsPdf < Prawn::Document
     claim_coverage
     move_down 10
     cur2 = cursor
-    benefit_distribution
+    claim_approver(cur2)
+    benefit_distribution(cur2)
+    claim_remarks(cur)
     cur = cursor
     cursor = cur
-    claim_approver(cur2)
-    claim_remarks(cur)
     # processing_steps(cur2)
   end
 
@@ -260,20 +260,22 @@ class ClaimsPdf < Prawn::Document
     end
   end
 
-  def benefit_distribution
-    text 'V. Benefit Distribution', size: 10, style: :bold
-    move_down 10
-    data = [['Particulars', 'Amount']]
-    @pc.claim_distributions.each do |cd|
-      data += [["#{cd.name} (#{cd.relationship})","#{num_format(cd.amount)}"]]
-    end
-    data += [['Total',"#{num_format(@pc.claim_distributions.sum(:amount))}"]]
-    indent(10) do
-      table data do
-        row(0).font_style = :bold
-        columns(1).align = :right
-        self.column_widths = [200,60]
-        self.cell_style = {:size => 8}
+  def benefit_distribution(cur)
+    bounding_box([0, cur], width: 300) do 
+      text 'V. Benefit Distribution', size: 10, style: :bold
+      move_down 10
+      data = [['Particulars', 'Amount']]
+      @pc.claim_distributions.each do |cd|
+        data += [["#{cd.name} (#{cd.relationship})","#{num_format(cd.amount)}"]]
+      end
+      data += [['Total',"#{num_format(@pc.claim_distributions.sum(:amount))}"]]
+      indent(10) do
+        table data do
+          row(0).font_style = :bold
+          columns(1).align = :right
+          self.column_widths = [200,60]
+          self.cell_style = {:size => 8}
+        end
       end
     end
   end
