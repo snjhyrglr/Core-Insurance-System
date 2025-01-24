@@ -59,6 +59,10 @@ class BatchDependent < ApplicationRecord
     premium - coop_sf_amount
   end
 
+  def get_group_remit
+    batch.group_remits.find_by(type: "Remittance")
+  end
+
   def approval_checking
     if (agreement_benefit.min_age..agreement_benefit.max_age).include?(age)
 

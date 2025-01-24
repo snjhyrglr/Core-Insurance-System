@@ -1,0 +1,71 @@
+<tr id="dep_<%= dep.id %>" class="<%= check_md_reco(dep) %>">
+  <td>
+    <% unless process_coverage.approved? || dep.approved? %>
+      <%= check_box_tag "b_ids[]", dep.id, false, data: { checkbox_select_all_dup_target: "child2", action: "change->checkbox-select-all-dup#toggleParent2" } %>
+    <% end %>
+  </td>
+  <td>
+    <%= dep.member_dependent.full_name.upcase %> <br>
+    <%= content_tag :small, dep.member_dependent.relationship.upcase %>
+  </td>
+  <td>
+    <% if dep.batch.invoice.present? %>
+      <%= content_tag :small, dep.batch.invoice.or_no %>
+    <% end %>
+  </td>
+  <td>
+    <%= month_day_year(dep.batch.effectivity_date) %> to <%= month_day_year(dep.batch.expiry_date) %>
+  </td>
+  <td>
+    <%= dep.batch.get_terms %>
+  </td>
+  <td>
+    <% dep.get_benefits.each do |ben| %>
+      <%= content_tag :small, "#{ben.benefit}: #{to_curr(ben.coverage_amount)}" %> <br>
+    <% end %>
+  </td>
+  <td>
+    <%= to_curr(dep.premium) %>
+  </td>
+  <td>
+    <%= to_curr(dep.premium) %>
+  </td>
+  <td>
+    <%= to_curr(dep.coop_sf_amount) %>
+  </td>
+  <td>
+    <%= to_curr(dep.und_net_prem) %>
+  </td>
+  <td>
+    <div class="dropdown">
+      <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">                             
+        <%= dep.insurance_status.humanize %>
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+        <%= link_to 'Approve', approve_group_remit_batch_dependent_path(process_coverage.group_remit, dep.batch, dep, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_method: :post } %>
+        <%= link_to 'Pending',new_batch_remark_path(ref: dep.id, pro_cov: process_coverage, batch_status: "Pending", batch_type: dep.class.name), onclick: "return confirm('Are you sure?')", method: :get, title: "Pending", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
+        <%= link_to 'Denied',new_batch_remark_path(ref: dep.id, batch_status: "Deny", batch_type: dep.class.name, pro_cov: process_coverage.id), onclick: "return confirm('Are you sure?')", method: :get, title: "Deny", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
+        <%= link_to 'For Review', revert_group_remit_batch_dependent_path(process_coverage.group_remit, dep.batch, dep, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Revert", class: "dropdown-item", data: { turbo: true, turbo_method: :post }  %>
+        <%# if batch_presenter.require_health_dec? and !cov.health_declaration.present? and !cov.approved? %>
+          <%= link_to "Health Dec", new_group_remit_batch_dep_health_declaration_path(process_coverage.group_remit, dep.batch, batch_dependent_id: dep.id), class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
+          <%#= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(process_coverage, batch: dep, batch_type: dep.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+      </ul>
+    </div>
+  </td>
+  <td>
+    <% if process_coverage.processor == current_user.userable %>
+      <% if dep.batch_remarks.count == 0 %>
+        <%= content_tag :small do %>
+          <% if dep.insurance_status == "approved" %>
+            <i class="bi bi-chat-left"></i>
+          <% else %>
+            <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: dep, pro_cov: process_coverage, batch_status: "New", batch_type: dep.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+          <% end %>
+        <% end %>
+      <% else %>
+        <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: dep, batch_type: dep.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
+        <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, batch: batch), data: { turbo_frame: "reg_form_modal" } %>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

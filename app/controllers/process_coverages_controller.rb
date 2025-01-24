@@ -277,15 +277,20 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def update_batch_selected
-    # raise 'errors'
+    
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
+    @type = params[:type]
 
 
     if ids.nil?
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
-      @batches = @pro_cov.group_remit.batches.where(id: ids)
+      if @type.present?
+        @batches = BatchDependent.where(id: ids)
+      else
+        @batches = @pro_cov.group_remit.batches.where(id: ids)
+      end
 
       if params[:approve]
         @batches.update_all(insurance_status: :approved)
@@ -305,6 +310,7 @@ class ProcessCoveragesController < ApplicationController
     redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
+      format.html
       format.turbo_stream
     end
 
@@ -438,7 +444,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def set_premium_batch
-
     case params[:batch_type]
     when "LoanInsurance::Batch"
       @batch = LoanInsurance::Batch.find(params[:batch])
@@ -680,9 +685,11 @@ class ProcessCoveragesController < ApplicationController
     @batch = case params[:batch_type]
     when "LoanInsurance::Batch"
       LoanInsurance::Batch.find(params[:batch])
+    when "BatchDependent"
+      BatchDependent.find(params[:batch])
     else
       Batch.find(params[:batch])
-             end
+    end
 
     @batch_remarks = @batch.batch_remarks# .where(remarkable_type: @batch.class.name)
     @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')

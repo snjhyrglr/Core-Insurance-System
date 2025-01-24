@@ -93,6 +93,7 @@ class BatchRemarksController < ApplicationController
                 batch_id: @batch.batch.id,
                 process_coverage_id: @process_coverage,
                 for_und: true) }
+                format.turbo_stream
             else
               format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
               # format.turbo_stream
@@ -111,6 +112,7 @@ class BatchRemarksController < ApplicationController
                 batch_id: @batch.batch.id,
                 process_coverage_id: @process_coverage,
                 for_und: true) }
+                format.turbo_stream
             else
               format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Member Denied" }
               format.turbo_stream

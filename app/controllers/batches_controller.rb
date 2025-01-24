@@ -3,7 +3,7 @@ class BatchesController < ApplicationController
   include Counter
 
   before_action :authenticate_user!, :check_userable_type, :set_group_remit_and_agreement
-  before_action :set_batch, only: %i[show edit update destroy health_dec revert approve]
+  before_action :set_batch, only: %i[show edit update destroy health_dec revert approve reconsider]
 
   def import
     import_service = CsvImportService.new(
@@ -40,6 +40,10 @@ class BatchesController < ApplicationController
 
     @batches.update!(insurance_status: :approved)
     redirect_to @process_coverage, notice: "All batches have been approved!"
+  end
+
+  def reconsider
+
   end
 
   def revert

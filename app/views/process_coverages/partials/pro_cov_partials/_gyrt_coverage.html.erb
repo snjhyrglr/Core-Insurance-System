@@ -71,11 +71,19 @@
                         </ul>
                       </div>
                     <% end %>
-                    <%= submit_tag 'Accept Selected', name: 'approve', onclick: "return confirm('Are you sure?')", class: "btn btn-primary d-inline-block" %>
-                    <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-danger d-inline-block" %>
-                    <% if process_coverage.group_remit.batches.where(insurance_status: [:denied, :approved]).count > 0 %>
-                      <%= button_tag 'Revert Selected', name: 'revert', type: "submit", onclick: "return confirm('Are you sure?')", class: "btn btn-secondary d-inline-block" %>
-                    <% end %>
+                    <div class="dropdown d-inline-block">
+                      <button class="btn btn-outline-secondary dropdown-toggle" href="#" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-expanded="false">
+                        Selected Action(s)
+                      </button>
+                      <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                        <%= submit_tag "Accept Selected", name: 'approve', onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                        <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                        <%= button_tag 'Pending Selected', name: 'pending', type: "submit", onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                        <% if process_coverage.group_remit.batches.where(insurance_status: [:denied, :approved, :pending]).count > 0 %>
+                          <%= button_tag 'Revert Selected', name: 'revert', type: "submit", onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                        <% end %>
+                      </ul>
+                    </div>
                   </div>
                 <% end %>
               </div>
@@ -87,6 +95,7 @@
                   <th></th>
                   <th scope="col">Member</th>
                   <th scope="col"></th>
+                  <th scop="col">Invoice</th>
                   <th scope="col">Effectivity - Expiry</th>
                   <th scope="col">Terms</th>
                   <th scope="col">Benefits</th>
@@ -122,75 +131,77 @@
           <%= render PaginationComponent.new(results: @pagy_batch) %>
         </div>
       </div>
+
+      <!-- DEPENDENTS -->
       <div class="tab-pane fade" id="4" role="tabpanel" aria-labelledby="4-tab">
-        <div class="text-end">
-          <div class="dropdown d-inline-block mt-2">
-            <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
-              Action(s)
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
-                <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
-                <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
-            </ul>
-          </div>
-        </div>
-        <table class="table">
-          <thead>
-            <tr>
-              <th></th>
-              <th scope="col">Dependent</th>
-              <th scope="col">Effectivity - Expiry</th>
-              <th scope="col">Terms</th>
-              <th scope="col">Benefits</th>
-              <th scope="col">Due</th>
-              <th scope="col">Paid</th>
-              <th scope="col">Coop SF</th>
-              <th scope="col">Net</th>
-              <th scope="col">Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            <% if @batch_dependents.count > 0 %>
-              <% @batch_dependents.each do |dep| %>
-                <tr>
-                  <td></td>
-                  <td>
-                    <%= dep.member_dependent.full_name.upcase %> <br>
-                    <%= content_tag :small, dep.member_dependent.relationship.upcase %>
-                  </td>
-                  <td>
-                    <%= month_day_year(dep.batch.effectivity_date) %> to <%= month_day_year(dep.batch.expiry_date) %>
-                  </td>
-                  <td>
-                    <%= dep.batch.get_terms %>
-                  </td>
-                  <td>
-                    <% dep.get_benefits.each do |ben| %>
-                      <%= content_tag :small, "#{ben.benefit}: #{to_curr(ben.coverage_amount)}" %> <br>
+        <div data-controller="checkbox-select-all-dup">
+          <%= form_tag update_batch_selected_process_coverages_path(p_id: process_coverage, b_ids: [], type: "dependent"), method: :patch do %>
+            <div class="row">
+              <div class="col-6 text-start">
+                <div class="mt-2">
+                  <%= check_box_tag 'btncheck2', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all-dup#toggleChildren2", checkbox_select_all_dup_target: "parent2" } %>
+                  <%= label_tag 'btncheck2', 'Select All', class: 'btn btn-outline-primary' %>
+                </div>
+              </div>
+              <div class="col-6 text-end">
+                <div class="dropdown d-inline-block mt-2">
+                  <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
+                    Action(s)
+                  </button>
+                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
+                      <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
+                      <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
+                  </ul>
+                </div>
+                <div class="dropdown d-inline-block">
+                  <button class="btn btn-outline-secondary dropdown-toggle" href="#" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-expanded="false">
+                    Selected Action(s)
+                  </button>
+                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton3">
+                    <%= submit_tag "Accept Selected", name: 'approve', onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <%= button_tag 'Deny Selected', name: 'deny', type: "submit", onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <%= button_tag 'Pending Selected', name: 'pending', type: "submit", onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <% if process_coverage.group_remit.batches.where(insurance_status: [:denied, :approved, :pending]).count > 0 %>
+                      <%= button_tag 'Revert Selected', name: 'revert', type: "submit", onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
                     <% end %>
-                  </td>
-                  <td>
-                    <%= to_curr(dep.premium) %>
-                  </td>
-                  <td>
-                    <%= to_curr(dep.premium) %>
-                  </td>
-                  <td>
-                    <%= to_curr(dep.coop_sf_amount) %>
-                  </td>
-                  <td>
-                    <%= to_curr(dep.und_net_prem) %>
-                  </td>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th scope="col">Dependent</th>
+                  <th scop="col">Invoice</th>
+                  <th scope="col">Effectivity - Expiry</th>
+                  <th scope="col">Terms</th>
+                  <th scope="col">Benefits</th>
+                  <th scope="col">Due</th>
+                  <th scope="col">Paid</th>
+                  <th scope="col">Coop SF</th>
+                  <th scope="col">Net</th>
+                  <th scope="col">Status</th>
+                  <th></th>
                 </tr>
-              <% end %>
-            <% else %>
-              <tr>
-                <td colspan=12 class="lead">NO RECORD(S)</td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                <% if @filtered_dep_batches.count > 0 %>
+                  <% @filtered_dep_batches.each do |dep| %>
+                    <%= render "process_coverages/partials/dep_cov", dep: dep, process_coverage: process_coverage %>
+                  <% end %>
+                <% else %>
+                  <tr>
+                    <td colspan=12 class="lead">NO RECORD(S)</td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+            <div class="mb-2">
+              <%= render PaginationComponent.new(results: @pagy_dep_batch) %>
+            </div>
+          <% end %>
+        </div>
       </div>
     </div>
   </div>
