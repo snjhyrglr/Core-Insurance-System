@@ -166,7 +166,6 @@ class ProcessCoveragesController < ApplicationController
       @title = "M.D. Reviewed Coverages"
       @batches = @reviewed_batches
     end
-
   end
 
   def download
@@ -178,7 +177,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def gen_csv
-
   end
 
   def product_csv
@@ -222,7 +220,6 @@ class ProcessCoveragesController < ApplicationController
       else
         format.html { redirect_to @process_coverage }
       end
-
     end
   end
 
@@ -341,7 +338,9 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-        when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        when "health_decs" then @batches_o.where(for_md: true)
+
         end
       else
         @batches = @batches_o
@@ -395,7 +394,8 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-        when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        when "health_decs" then @batches_o.where(for_md: true)
         end
       else
         @batches = @batches_o

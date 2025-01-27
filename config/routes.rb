@@ -280,6 +280,7 @@ Rails.application.routes.draw do
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
+      post :mis_health_dec, on: :member
       # get :revert, on: :member
       post :approve, on: :member
       post :revert, on: :member
@@ -321,6 +322,7 @@ Rails.application.routes.draw do
     resources :loans
     resources :details
     resources :batches do
+      get :mis_health_dec, on: :member
       get :remove_unused, on: :member
       get :terminate, on: :member
       get :modal_remarks, on: :member
@@ -526,7 +528,7 @@ Rails.application.routes.draw do
     get :transfer_to_md, on: :member
     get :und, on: :collection
     get :gen_csv, on: :collection
-    post :set_processor, on: :member
+    get :set_processor, on: :member
     get :search, on: :collection
   end
 
