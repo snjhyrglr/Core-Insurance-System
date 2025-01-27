@@ -149,7 +149,14 @@ class Batch < ApplicationRecord
   end
 
   def self.compute_gross_premium
-    sum(:premium)
+    gross_prem = sum(:premium)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      gross_prem += self.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:premium) }
+    end
+
+    gross_prem
   end
 
   def self.get_unused_premiums
@@ -157,7 +164,14 @@ class Batch < ApplicationRecord
   end
 
   def self.compute_coop_commission
-    sum(:coop_sf_amount)
+    service_fee = sum(:coop_sf_amount)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      service_fee += self.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount) }
+    end
+
+    service_fee
   end
 
   def self.get_denied_principal_premiums
@@ -166,7 +180,16 @@ class Batch < ApplicationRecord
 
   def self.compute_net_premium
     approved_batches = self.approved
-    approved_batches.sum(:premium) - approved_batches.sum(:unused) - approved_batches.sum(:coop_sf_amount)
+    net_prem = approved_batches.sum(:premium)
+    net_prem -= approved_batches.sum(:unused) if self.instance_of?(LoanInsurance::Batch)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      net_prem += self.includes(:batch_dependents)
+        .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:premium) }
+    end
+
+    net_prem -= self.compute_coop_commission
+    net_prem
   end
 
   #* Instance Methods *#

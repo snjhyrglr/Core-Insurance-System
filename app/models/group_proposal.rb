@@ -11,10 +11,10 @@ class GroupProposal < ApplicationRecord
 
   validates_presence_of :cooperative, :plan, :plan_unit
 
-  attr_accessor :team, :comm_type
+  attr_accessor :team, :comm_type, :remit_type
 
 
-  def create_agreement(ctr, team_id=nil, comm_type=nil)    
+  def create_agreement(ctr, team_id=nil, comm_type=nil, remit_type=nil)        
     agreement = self.build_agreement(
       cooperative: self.cooperative,
       plan: self.plan,
@@ -32,7 +32,9 @@ class GroupProposal < ApplicationRecord
       agent_sf: 10,   # change this value
       anniversary_type: "Single",
       team_id: team_id,
-      comm_type: comm_type
+      comm_type: comm_type,
+      remit_type: remit_type,
+      moa_name: "#{self.plan.acronym}-#{self.cooperative.acronym}-#{ctr}"
     )
     if self.plan.acronym == "KOOPamilya" #KOOPamilya
       abs = KoopamilyaAb.all
@@ -97,6 +99,37 @@ class GroupProposal < ApplicationRecord
       )
       agreement.cooperative.loans.build(name: "SII", description: "For SII Plan", for_sii: true)
 
+    elsif self.plan.acronym == "YES"
+      #YES
+      [
+        ["Regular", 18, 70], 
+        ["Overage1", 71, 90],
+        ["Overage2", 91, 99],
+      ].each do |principal|
+        agreement_benefits = agreement.agreement_benefits.build(
+          name: principal[0],
+          plan: self.plan,
+          min_age: principal[1],
+          max_age: principal[2],
+          insured_type: 1,
+          exit_age: principal[2]
+        )
+        prem = self.plan_unit.total_prem
+        u_benefits = case principal[0]
+          when "Regular" then plan_unit.unit_benefits
+          when "Overage1" then plan_unit.unit_benefits.where(benefit_id: [1, 18, 19, 16, 10])
+          when "Overage2" then plan_unit.unit_benefits.where(benefit_id: [1, 19, 16, 10])
+        end
+        u_benefits.each do |ub|
+          pb = agreement_benefits.product_benefits.build(
+            coverage_amount: ub.coverage_amount,
+            benefit: ub.benefit,
+            premium: ub.benefit_id == 1 ? prem : 0,
+            max_confinement: ub.benefit.hib? ? 30 : 0, 
+            begin_confinement: ub.benefit.hib? ? 4 : 0 
+          )
+        end
+      end
     else
       #GBLISS
       [

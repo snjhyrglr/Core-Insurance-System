@@ -18,10 +18,10 @@
                 <div id="<%= dom_id entry %>" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
                   <div class="accordion-body">
                     <div class="d-flex justify-content-between mb-3 small">
-                      <span>Paid Amount:</span>
+                      <span>Amount:</span>
                       <span><%= to_curr entry.net_amount %></span>
                     </div>
-                    <p class="text-primary small">Covered Members:</p>
+                    <p class="text-primary small">Members:</p>
                     <% entry.loan_batches.order(:last_name).each do |batch| %>
                       <p class="mb-0 small text-secondary"><%= batch.full_name %></p>
                     <% end%>

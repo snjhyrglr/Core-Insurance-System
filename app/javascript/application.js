@@ -34,3 +34,8 @@ document.addEventListener("turbo:load", function () {
     toast.show()
   }
 });
+
+Turbo.StreamActions.redirect_to = function () {
+  const url = this.getAttribute('url') || '/'
+  Turbo.visit(url)
+}

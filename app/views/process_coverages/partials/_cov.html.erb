@@ -2,7 +2,7 @@
 <tr id="covx_<%= cov.id %>" class="<%= check_md_reco(cov) %>">
   <% birth_date = cov.coop_member.member.birth_date %>
   <td>
-    <% unless process_coverage.approved? && cov.invoice.present? %>
+    <% unless cov.invoice.present? %>
       <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
     <% end %>
   </td>
@@ -50,7 +50,11 @@
     </td>
   <% end %>
   <td class="text-end">
-    <%= to_curr(cov.premium) %>
+    <%= to_curr(cov.system_premium) %>
+    <% if cov.adjusted_prem != 0 %>
+      <br>
+      <small class="text-secondary"><%= to_curr(cov.adjusted_prem) %></small>
+    <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.grace_period? %>
     <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
@@ -59,9 +63,6 @@
   <% if cov.under_payment? || cov.over_payment? %>
     <small><%= check_payment(cov.payment_category) %></small><br>
     <small>(<%= cov.get_under_over_payment %>)</small>
-  <% end %>
-  <% if cov.adjusted_prem != 0 %>
-    <small class="text-secondary"><%= to_curr(cov.adjusted_prem) %></small>
   <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.unusable? %>
@@ -86,21 +87,21 @@
           <%= link_to 'Approve',approve_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_method: :post } %>
           <%= link_to 'Pending',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Pending", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
           <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Deny", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
-          <%= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
+          <%#= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
           <%= link_to 'For Review',revert_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Revert", class: "dropdown-item", data: { turbo: true, turbo_method: :post }  %>
           <% if batch_presenter.require_health_dec? and !cov.health_declaration.present? and !cov.approved? %>
             <%= link_to "Health Dec", new_group_remit_batch_health_declaration_path(process_coverage.group_remit, cov, batch_type: cov.class.name), class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
           <% end %>
-          <% if cov.for_md? %>
-            <%= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>
-          <% end %>
+          <%# if cov.for_md? %>
+            <%#= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>
+          <%# end %>
           <%# if cov.coop_member.check_5m_coverages %>
           <%# if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_requested?) %>
-            <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+            <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
           <%# end %>
-          <% if cov.under_payment? %>
-            <%= link_to "Adjust U/P", update_batch_prem_process_coverage_path(@process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
-          <% end %>
+          <%# if cov.under_payment? %>
+            <%#= link_to "Adjust U/P", update_batch_prem_process_coverage_path(process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+          <%# end %>
           <%# if cov.batch_health_decs.present? && !cov.md_recom? %>
           <%#= link_to "For MD", transfer_to_md_process_coverage_path(@process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item" %>
           <%# end %>
@@ -111,7 +112,7 @@
     <% end %>
     <% if cov.batch_health_decs.present? %>
       <br>
-      <%= link_to health_dec_group_remit_batch_path(@group_remit, cov, for_und: true, batch_type: cov.class.name), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
+      <%= link_to health_dec_group_remit_batch_path(process_coverage.group_remit, cov, for_und: true, batch_type: cov.class.name), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
         <%= bootstrap_icon "file-earmark-medical" %>
       <% end %>
     <% end %>

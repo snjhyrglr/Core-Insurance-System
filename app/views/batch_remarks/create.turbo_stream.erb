@@ -2,9 +2,15 @@
   <%= insurance_status(@batch.insurance_status) %>
 <% end %>
 
-<%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage } %>
+<% if @batch.class.name == "LoanInsurance::Batch" %>
+  <%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage } %>
+  <%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @batch.group_remit.process_coverage, group_remit: @batch.group_remit } %>
+<% elsif @batch.class.name == "BatchDependent" %>
+  <%= turbo_stream.replace "dep_#{@batch.id}", partial: "process_coverages/partials/dep_cov", locals: { dep: @batch, process_coverage: @pc } %>
+<% else %>
+  <%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/gyrt_cov", locals: { cov: @batch, process_coverage: @pc } %>
+<% end %>
 
-<%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @batch.group_remit.process_coverage } %>
 
 <%= turbo_stream.update "flash" do %>
   <%= render "layouts/partials/notification" %>

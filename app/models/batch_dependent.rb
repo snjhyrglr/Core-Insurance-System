@@ -15,10 +15,13 @@ class BatchDependent < ApplicationRecord
   belongs_to :batch
   belongs_to :member_dependent
   belongs_to :agreement_benefit
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
+
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
   alias_attribute :health_declaration, :batch_health_decs
   # has_many :process_claims, as: :claimable, dependent: :destroy
   has_many :batch_remarks, as: :remarkable, dependent: :destroy
+
 
   alias_attribute :remarks, :batch_remarks
 
@@ -49,6 +52,24 @@ class BatchDependent < ApplicationRecord
     batch.agreement_benefit.dependents
     .joins(:relationship)
     .find_by(relationship: {name: relationship})
+  end
+
+  def get_benefits
+    agreement_benefit.product_benefits
+  end
+
+  def und_net_prem
+    premium - coop_sf_amount
+  end
+
+  def get_group_remit
+    batch.group_remits.find_by(type: "Remittance")
+  end
+
+  def approval_checking
+    if (agreement_benefit.min_age..agreement_benefit.max_age).include?(age)
+
+    end
   end
 
   # def validate_age

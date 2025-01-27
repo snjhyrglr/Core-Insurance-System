@@ -8,10 +8,12 @@
   </div>
   
   <div class="modal-body">
+    <!--
     <div class="<%= flex_justify_align('','',true) %> mb-2 small text-muted">
       <%= content_tag :span, "Civil Status: #{@member.civil_status}" %>
       <%= content_tag :span, "Allowed dependents: #{batch_presenter.valid_dependents.join(', ')}" %>
     </div>
+    -->
     <%= render "form", member_dependent: @member_dependent %>
   </div>
 <% end %>

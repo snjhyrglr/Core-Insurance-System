@@ -28,12 +28,7 @@
             <dd class="col-sm-5"><%= agreement.comm_type %></dd>
             <dt class="col-sm-7">Territory</dt>
             <dd class="col-sm-5">
-              <% if agreement.team.present? %>
-                <%= agreement.team.name %> 
-              <% else %>
-                <span class="text-danger">No Assigned Territory</span>
-              <% end %>
-            <br>
+              <%= agreement&.team&.name %> <br>
             </dd>
             <% if agreement.plan.acronym == "LPPI" %>
               <dt class="col-sm-7">Benefit Provision</dt>

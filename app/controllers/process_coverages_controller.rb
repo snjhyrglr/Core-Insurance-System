@@ -1,6 +1,6 @@
 class ProcessCoveragesController < ApplicationController
   include CsvGenerator
-
+  
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
@@ -264,16 +264,33 @@ class ProcessCoveragesController < ApplicationController
 
   end
 
+  def set_group_pc
+    @process_coverages = ProcessCoverage.where(id: params[:p_ids])
+
+    respond_to do |format|
+      if @process_coverages.update(processor: current_user.userable)
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.redirect_to(process_coverages_path), notice: "test"
+        end
+      end
+    end
+  end
+
   def update_batch_selected
-    # raise 'errors'
+    
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
+    @type = params[:type]
 
 
     if ids.nil?
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
-      @batches = @pro_cov.group_remit.batches.where(id: ids)
+      if @type.present?
+        @batches = BatchDependent.where(id: ids)
+      else
+        @batches = @pro_cov.group_remit.batches.where(id: ids)
+      end
 
       if params[:approve]
         @batches.update_all(insurance_status: :approved)
@@ -293,6 +310,7 @@ class ProcessCoveragesController < ApplicationController
     redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
+      format.html
       format.turbo_stream
     end
 
@@ -357,7 +375,7 @@ class ProcessCoveragesController < ApplicationController
       if params[:insured_type].present?
         @batches_o = @process_coverage.group_remit.batches.joins(coop_member: [:member]).where(agreement_benefit_id: params[:insured_type])
       else
-        @batches_o = @process_coverage.group_remit.batches.includes(:coop_member, :member)
+        @batches_o = @process_coverage.group_remit.batches.includes(coop_member: :member)
       end
 
       if params[:search].present?
@@ -403,7 +421,7 @@ class ProcessCoveragesController < ApplicationController
       # dependent premium
       @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
 
-      @batch_dependents = BatchDependent.where(batch: @batches.pluck(:id))
+      @batch_dependents = BatchDependent.where(batch: @batches_o.pluck(:id))
 
       @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="dep_pagination"')
 
@@ -426,7 +444,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def set_premium_batch
-
     case params[:batch_type]
     when "LoanInsurance::Batch"
       @batch = LoanInsurance::Batch.find(params[:batch])
@@ -668,9 +685,11 @@ class ProcessCoveragesController < ApplicationController
     @batch = case params[:batch_type]
     when "LoanInsurance::Batch"
       LoanInsurance::Batch.find(params[:batch])
+    when "BatchDependent"
+      BatchDependent.find(params[:batch])
     else
       Batch.find(params[:batch])
-             end
+    end
 
     @batch_remarks = @batch.batch_remarks# .where(remarkable_type: @batch.class.name)
     @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')

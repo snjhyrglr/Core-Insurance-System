@@ -9,7 +9,6 @@ class Payments::EntriesController < ApplicationController
     @ledgers = @entry.general_ledgers
     @bills = @entry.bills
     @payments = @entry.group_remit.payments.where.not(status: [:rejected, :for_initialize])
-
     @back_url = case params[:origin]
                 when 'index'
                   treasury_cashier_entries_path
@@ -19,7 +18,12 @@ class Payments::EntriesController < ApplicationController
                   if @payment.payable.is_old_process?
                     payment_path(@payment)
                   else
-                    @payment.payable
+                    group_remit = @payment.payable
+                    if group_remit.instance_of?(Remittance)
+                      coop_agreement_group_remit_path(group_remit.agreement, group_remit)
+                    else
+                      group_remit
+                    end
                   end
                 end
   end
@@ -97,6 +101,7 @@ class Payments::EntriesController < ApplicationController
     else
       @payment = Payment.find(params[:payment_id])
     end
+
     @entries = @payment.entries
   end
 end

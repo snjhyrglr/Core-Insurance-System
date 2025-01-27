@@ -139,6 +139,58 @@ class Agreement < ApplicationRecord
           )
         end
       end
+    elsif plan_unit.plan.acronym == "YES"
+      [
+        ["Regular", 18, 70], 
+        ["Overage1", 71, 90],
+        ["Overage2", 91, 99],
+      ].each do |principal|
+        agreement_benefits = self.agreement_benefits.build(
+          name: principal[0],
+          plan: self.plan,
+          min_age: principal[1],
+          max_age: principal[2],
+          insured_type: 1,
+          exit_age: principal[2]
+        )
+        prem = plan_unit.total_prem
+        u_benefits = case principal[0]
+          when "Regular" then plan_unit.unit_benefits
+          when "Overage1" then plan_unit.unit_benefits.where(benefit_id: [1, 18, 19, 16, 10])
+          when "Overage2" then plan_unit.unit_benefits.where(benefit_id: [1, 19, 16, 10])
+        end
+        u_benefits.each do |ub|
+          pb = agreement_benefits.product_benefits.build(
+            coverage_amount: ub.coverage_amount,
+            benefit: ub.benefit,
+            premium: ub.benefit_id == 1 ? prem : 0,
+            max_confinement: ub.benefit.hib? ? 30 : 0, 
+            begin_confinement: ub.benefit.hib? ? 4 : 0 
+          )
+        end
+      end
+    elsif plan_unit.plan.acronym == "KOOPamilya"
+      abs = KoopamilyaAb.all
+      abs.each do |ab|
+        agreement_benefits = self.agreement_benefits.build(
+          name: ab.name,
+          plan: self.plan,
+          min_age: ab.min_age,
+          max_age: ab.max_age,
+          insured_type: ab.insured_type,
+          exit_age: ab.exit_age,
+          with_dependent: ab.principal? ? true : false
+        )
+        prem = 480
+        pbs = ab.koopamilya_pbs.each do |ub|
+        # self.plan_unit.unit_benefits.each do |ub|
+          pb = agreement_benefits.product_benefits.build(
+            coverage_amount: ub.coverage_amount,
+            benefit: ub.benefit,
+            premium: ab.principal? && ub.benefit.id == 1 ? prem : 0
+          )
+        end
+      end
     end
   end
 

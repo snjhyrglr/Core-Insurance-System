@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_24_082530) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -363,8 +363,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_24_082530) do
     t.bigint "agreement_benefit_id", null: false
     t.boolean "valid_health_dec", default: false
     t.integer "insurance_status", default: 5
+    t.bigint "invoice_id"
     t.index ["agreement_benefit_id"], name: "index_batch_dependents_on_agreement_benefit_id"
     t.index ["batch_id"], name: "index_batch_dependents_on_batch_id"
+    t.index ["invoice_id"], name: "index_batch_dependents_on_invoice_id"
     t.index ["member_dependent_id"], name: "index_batch_dependents_on_member_dependent_id"
   end
 
@@ -2003,6 +2005,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_24_082530) do
   add_foreign_key "batch_dependents", "agreement_benefits"
   add_foreign_key "batch_dependents", "batches"
   add_foreign_key "batch_dependents", "member_dependents"
+  add_foreign_key "batch_dependents", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "batch_group_remits", "batches"
   add_foreign_key "batch_group_remits", "group_remits"
   add_foreign_key "batches", "agreement_benefits"

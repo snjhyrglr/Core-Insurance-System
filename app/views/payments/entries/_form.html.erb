@@ -40,7 +40,7 @@
     </div>
     <div class="row">
       <%= f.input :amount, label: 'Total Sales', input_html: {value: entry.persisted? ? entry.amount : @payment.payable.get_approved_premiums_without_ors}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
-      <%= f.input :service_fee, input_html: {value:  entry.persisted? ? entry.service_fee : @payment.payable.coop_commission}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
+      <%= f.input :service_fee, input_html: {value:  entry.persisted? ? entry.service_fee : @payment.payable.coop_commission_without_ors}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
       <%= f.input :unuse,label: 'Others', input_html: {value: entry.persisted? ? entry.unuse : @payment.other_fees}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
     </div>
     <div class="hidden" data-hider-target="vatContainer">

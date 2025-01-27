@@ -57,11 +57,11 @@
         </div>
         <div class="d-flex" style="">
           <%= content_tag :span, 'Invoice Number', style: "width: 200px;" %>
-          <%= content_tag :span, invoice.or_no, class: "fw-bolder" %>
+          <%= content_tag :span, invoice&.or_no, class: "fw-bolder" %>
         </div>
         <div class="d-flex" style="">
           <%= content_tag :span, 'Post Date', style: "width: 200px;" %>
-          <%= content_tag :span, short_month_day_year(invoice.post_date), class: "fw-bolder" %>
+          <%= content_tag :span, short_month_day_year(invoice&.post_date), class: "fw-bolder" %>
         </div>
       </div>
       <div class="col-4">
@@ -69,10 +69,12 @@
           <%= content_tag :span, 'Gross' %>
           <%= content_tag :span, to_curr(approved_coverages.compute_gross_premium) %>
         </div>
-        <div class="<%= flex_justify_align('between') %>">
-          <%= content_tag :span, 'Unused' %>
-          <%= content_tag :span, "(#{to_curr(approved_coverages.get_unused_premiums)})" %>
-        </div>
+        <% if remittance.instance_of?(LoanInsurance::GroupRemit)%>
+          <div class="<%= flex_justify_align('between') %>">
+            <%= content_tag :span, 'Unused' %>
+            <%= content_tag :span, "(#{to_curr(approved_coverages.get_unused_premiums)})" %>
+          </div>
+        <% end %>
         <div class="<%= flex_justify_align('between') %>">
           <%= content_tag :span, 'Service Fee' %>
           <%= content_tag :span, "(#{to_curr(approved_coverages.compute_coop_commission)})" %>

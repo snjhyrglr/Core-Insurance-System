@@ -26,7 +26,7 @@
         <%= f.input :weight, label: "Weight (kg)", wrapper_html: { class: "col-md-2" } %>
       </div>
       <div class="row">
-        <%= f.input :civil_status, collection: [["Single", "SINGLE"], ["Married", "MARRIED"], ["Divorced", "DIVORCED"], ["Separated", "SEPARATED"], ["Widowed", "WIDOWED"]], error: '*Required', class: "form-select", wrapper_html: { class: "col-md-3" } %>
+        <%= f.input :civil_status, collection: [["Single", "SINGLE"], ["Married", "MARRIED"], ["Divorced", "DIVORCED"], ["Separated", "SEPARATED"], ["Widowed", "WIDOWED"]], class: "form-select", wrapper_html: { class: "col-md-3" } %>
         <%= f.input :legal_spouse, wrapper_html: { class: "col-md-3" } %>
         <div class="col-md-6">
           <small class="text-primary"><i class="bi bi-diagram-3"></i> Cooperative</small>

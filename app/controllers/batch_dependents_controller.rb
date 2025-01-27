@@ -1,7 +1,29 @@
 class BatchDependentsController < InheritedResources::Base
   before_action :authenticate_user!
   before_action :set_group_remit_batch, only: %i[new create]
-  before_action :set_dependent, only: %i[show edit update destroy health_dec]
+  before_action :set_dependent, only: %i[show edit update destroy health_dec approve revert]
+
+  def approve
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    respond_to do |format|
+      if @batch_dependent.update_attribute(:insurance_status, 0)
+        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Dependent Approved!" }
+        format.turbo_stream
+      end
+    end
+  end
+
+  def revert
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    # @batch = Batch.find(params[:batch])
+    respond_to do |format|
+      if @batch_dependent.update_attribute(:insurance_status, 3)
+        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch reverted back." }
+        format.turbo_stream
+      end
+    end
+  end
 
   def show
     @dependent = @batch_dependent.member_dependent
@@ -93,6 +115,38 @@ class BatchDependentsController < InheritedResources::Base
   def destroy
     if @batch_dependent.destroy!
       redirect_to group_remit_batch_path(@group_remit, @batch), alert: "Dependent removed"
+    end
+  end
+
+  def accept_all
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    @batches = @process_coverage.group_remit.batches
+    @batch_dependents = BatchDependent.where(batch: @batches.pluck(:id))
+    approved_count = 0
+    for_approved_count = 0
+
+    @batch_dependents.each do |dep|
+      
+      if dep.insurance_status == "for_review" || dep.insurance_status == "pending"
+        for_approved_count += 1
+        # if (18..65).include?(batch.age)
+        # if (batch.agreement_benefit.min_age..batch.agreement_benefit.max_age).include?(batch.age)
+        
+        approved_count += dep.approval_checking
+        if dep.age
+          dep.update_attribute(:insurance_status, "approved") if dep.valid_health_dec
+          approved_count += 1
+          # @process_coverage.increment!(:approved_count)
+        end
+      end
+    end
+    # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
+    if approved_count == for_approved_count
+      redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
+    elsif approved_count < for_approved_count && approved_count > 0
+      redirect_to process_coverage_path(@process_coverage), notice: "#{approved_count} batch(es) have been approved!"
+    else
+      redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
     end
   end
 

@@ -1,0 +1,1 @@
+<%= turbo_stream.replace "dep_#{@batch_dependent.id}", partial: "process_coverages/partials/dep_cov", locals: { dep: @batch_dependent, process_coverage: @process_coverage } %>

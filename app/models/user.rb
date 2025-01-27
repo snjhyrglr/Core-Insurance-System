@@ -115,6 +115,10 @@ class User < ApplicationRecord
     userable_type == "CoopUser"
   end
 
+  def admin_marketing?
+    userable_type == "Employee" && userable.department_id == 28
+  end
+
   def self.get_encoder(id)
     find(id).userable
   end
