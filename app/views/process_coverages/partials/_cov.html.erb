@@ -18,6 +18,9 @@
         <%= member_transferred(cov.coop_member.transferred) %> <br> 
       <% end %> 
       <%= content_tag :small, "Adjusted", class: "text-secondary" if cov.adjusted_coverages.present? %> <%= content_tag :small, "- Substandard", class: "text-secondary" if cov.substandard %>
+      <% if cov.for_md == true %>
+          <span class="badge bg-warning text-dark">With Health Dec</span>
+      <% end %>
     </small>
   </td>
   <td>
