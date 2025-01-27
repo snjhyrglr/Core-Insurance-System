@@ -96,4 +96,18 @@
 		<% end %>
 	<% end %>
 
+	<% if group_remit.pending? %>
+		<% unless batch.for_md == true %>
+			<%= button_to mis_health_dec_loan_insurance_batch_path(batch),
+				title: "Set Health Dec",
+				method: :get,
+				data: { turbo_frame: "_top",
+				turbo_confirm: "Set Health Dec for #{member.last_name}, #{member.first_name} #{member.middle_name}?" },
+				class: small_btn('outline-warning') do %>
+					<i class="bi bi-file-medical"></i>
+			<% end %>
+		<% end %>
+	<% end %>
+		
+
 </div>

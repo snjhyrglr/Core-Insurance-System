@@ -298,6 +298,15 @@ class LoanInsurance::BatchesController < ApplicationController
     end
   end
 
+  def mis_health_dec
+    batch = LoanInsurance::Batch.find(params[:id])
+
+    if batch.update!(for_md: true)
+      redirect_to loan_insurance_group_remit_path(batch.group_remit), alert: "Batch updated with health dec."
+    end
+
+  end
+
   # DELETE /loan_insurance/batches/1
   def destroy
     @batch.transaction do
