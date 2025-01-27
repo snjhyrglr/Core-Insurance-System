@@ -6,63 +6,88 @@
           <th scope="col">Summary</th>
           <th scope="col">Count</th>
           <th scope="col">Coverage</th>
-          <th scope="col">Paid</th>
           <th scope="col">Due</th>
+          <th scope="col">Unuse</th>
+          <th scope="col">Coop SF</th>
+          <th scope="col">Net</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td>Overall</td>
           <td><%= process_coverage.count_batches("all") %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_loan_amount("all")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_paid("all")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_due("all")) %></td>
+          <td><%= to_curr(group_remit.total_loan_amount("all")) %></td>
+          <td><%= to_curr(group_remit.total_premium) %></td>
+          <td><%= to_curr(group_remit.total_unused_prem("all")) %></td>
+          <td><%= to_curr(group_remit.total_coop_comm("all")) %></td>
+          <td><%= to_curr(group_remit.total_net_premium("all")) %></td>
         </tr>
         <tr>
           <td>Approved</td>
           <td><%= process_coverage.count_batches("approved") %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_loan_amount("approved")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_paid("approved")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_due("approved")) %></td>
+          <td><%= to_curr(group_remit.total_loan_amount("approved")) %></td>
+          <td><%= to_curr(group_remit.total_premium("approved")) %></td>
+          <td><%= to_curr(group_remit.total_unused_prem("approved")) %></td>
+          <td><%= to_curr(group_remit.total_coop_comm("approved")) %></td>
+          <td><%= to_curr(group_remit.total_net_premium("approved")) %></td>
         </tr>
         <tr>
           <td>Denied</td>
           <td><%= process_coverage.count_batches("denied") %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_loan_amount("denied")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_paid("denied")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_due("denied")) %></td>
+          <td><%= to_curr(group_remit.total_loan_amount("denied")) %></td>
+          <td><%= to_curr(group_remit.total_premium("denied")) %></td>
+          <td><%= to_curr(group_remit.total_unused_prem("denied")) %></td>
+          <td><%= to_curr(group_remit.total_coop_comm("denied")) %></td>
+          <td><%= to_curr(group_remit.total_net_premium("denied")) %></td>
         </tr>
         <tr>
           <td>Pending</td>
           <td><%= process_coverage.count_batches("pending") %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_loan_amount("pending")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_paid("pending")) %></td>
-          <td><%= to_curr(process_coverage.group_remit.total_premium_due("pending")) %></td>
+          <td><%= to_curr(group_remit.total_loan_amount("pending")) %></td>
+          <td><%= to_curr(group_remit.total_premium("pending")) %></td>
+          <td><%= to_curr(group_remit.total_unused_prem("pending")) %></td>
+          <td><%= to_curr(group_remit.total_coop_comm("pending")) %></td>
+          <td><%= to_curr(group_remit.total_net_premium("pending")) %></td>
         </tr>
-        <% if process_coverage.group_remit.batches.where(payment_category: :over_payment).count > 0 %>
+        
+        <% if group_remit.batches.where(payment_category: :over_payment).count > 0 %>
           <tr>
             <td>Overpaid</td>
             <td><%= process_coverage.count_batches("over") %></td>
-            <td><%= to_curr(process_coverage.group_remit.total_loan_amount("over")) %></td>
-            <td><%= to_curr(process_coverage.group_remit.total_premium_paid("over")) %></td>
-            <td><%= to_curr(process_coverage.group_remit.total_premium_due("over")) %></td>
+            <td><%= to_curr(group_remit.total_loan_amount("over")) %></td>
+            <td><%= to_curr(group_remit.total_premium("overpayment")) %></td>
           </tr>
         <% end %>
 
-        <% if process_coverage.group_remit.batches.where(payment_category: :under_payment).count > 0 %>
+        <% if group_remit.batches.where(payment_category: :under_payment).count > 0 %>
           <tr>
             <td>Underpaid</td>
             <td><%= process_coverage.count_batches("under") %></td>
-            <td><%= to_curr(process_coverage.group_remit.total_loan_amount("under")) %></td>
-            <td><%= to_curr(process_coverage.group_remit.total_premium_paid("under")) %></td>
-            <td><%= to_curr(process_coverage.group_remit.total_premium_due("under")) %></td>
+            <td><%= to_curr(group_remit.total_loan_amount("under")) %></td>
+            <td><%= to_curr(group_remit.total_premium("underpayment")) %></td>
           </tr>
         <% end %>
+      
+      </tbody>
+    </table>
+    <table class="table">
+      <h6 class="fw-bold">TOTAL PAID COVERAGES</h6>
+      <thead>
         <tr>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
+          <th scope="col">Coverage</th>
+          <th scope="col">Due</th>
+          <th scope="col">Unuse</th>
+          <th scope="col">Coop SF</th>
+          <th scope="col">Net</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:loan_amount)) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:premium)) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:unused)) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:coop_sf_amount)) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:premium_due)) %></td>
         </tr>
       </tbody>
     </table>

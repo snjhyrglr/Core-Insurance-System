@@ -1,0 +1,14 @@
+class LifeInvoiceRequest < ApplicationRecord
+  belongs_to :invoicable, polymorphic: true
+  
+  has_many :invoice_trackers, as: :trackable, dependent: :destroy
+
+  scope :for_invoice, -> {requested + invoice_cancelled}
+
+  enum status: {
+    requested: 0,
+    invoice_issued: 1,
+    invoice_posted: 2,
+    invoice_cancelled: 3
+  }
+end

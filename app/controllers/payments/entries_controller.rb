@@ -9,6 +9,19 @@ class Payments::EntriesController < ApplicationController
     @ledgers = @entry.general_ledgers
     @bills = @entry.bills
     @payments = @entry.group_remit.payments.where.not(status: [:rejected, :for_initialize])
+
+    @back_url = case params[:origin]
+                when 'index'
+                  treasury_cashier_entries_path
+                when 'for_approval'
+                  for_approval_index_treasury_cashier_entries_path
+                else
+                  if @payment.payable.is_old_process?
+                    payment_path(@payment)
+                  else
+                    @payment.payable
+                  end
+                end
   end
 
   def new
@@ -27,6 +40,14 @@ class Payments::EntriesController < ApplicationController
     @entry.set_net_amount
 
     if @entry.save
+      if entry_params[:request_id].present?
+        if @entry.group_remit.present?
+          req = LifeInvoiceRequest.find(entry_params[:request_id])
+          req.invoice_issued!
+
+          InvoiceRequestTracker.create(trackable: req, invoice: @entry)
+        end
+      end
       redirect_to payment_entry_path(@payment, @entry), notice: "OR added"
     else
       render :new, status: :unprocessable_entity
@@ -49,12 +70,12 @@ class Payments::EntriesController < ApplicationController
     end
   end
 
-
-
   def cancel
     @entry = @entries.find(params[:id])
     @entry.cancelled!
+    @entry.update(cancelled_date: Date.today)
     @entry.general_ledgers.update_all(transaction_date: nil)
+    @entry.invoice_request_tracker.trackable.invoice_cancelled! if @entry.invoice_request_tracker.present?
 
     redirect_to payment_entry_path(@payment, @entry), notice: "OR cancelled"
   end
@@ -63,7 +84,7 @@ class Payments::EntriesController < ApplicationController
 
   def entry_params
     params.require(:treasury_cashier_entry)
-          .permit(:cash, :check, :view_agent, :view_plan, :plan_id, :vatable, :vatable_amount, :vat_exempt, :zero_rated,
+          .permit(:request_id, :cash, :check, :view_agent, :view_plan, :plan_id, :vatable, :vatable_amount, :vat_exempt, :zero_rated,
                   :vat, :particulars, :deposit, :service_fee, :branch_id,:unuse, :dummy_payee, :dummy_entry_type, :or_no,
                   :or_date, :treasury_account_id, :amount,
                   general_ledgers_attributes: [:account_id, :amount, :ledger_type, :id, :_destroy])

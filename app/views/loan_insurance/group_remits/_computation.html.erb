@@ -1,14 +1,17 @@
+<% batches = current_user.is_treasurer? ? @group_remit.batches.where.missing(:invoice).approved : @group_remit.batches %>
+<% group_batches = current_user.is_treasurer? ? batches : group_remit %>
+
 <div class="card pt-4" style="max-height: 300px; width: 500px; margin-left: auto">
   <div class="card-body">
       <div class="d-flex gap-3">
         <div style="width: 100%">
           <div class=" d-flex justify-content-between">
             <%= content_tag :small, "Members:", style: "font-size: .8rem" %>
-            <%= content_tag :small, "#{@group_remit.batches.count}" %>
+            <%= content_tag :small, "#{batches.count}" %>
           </div>
           <div class="d-flex justify-content-between">
             <%= content_tag :small, "Total loan amount:", style: "font-size: .8rem" %>
-            <%= content_tag :small, "#{to_curr @group_remit.batches.sum(:loan_amount)}" %>
+            <%= content_tag :small, "#{to_curr batches.sum(:loan_amount)}" %>
           </div>
           <hr>
         </div>
@@ -18,32 +21,34 @@
         <div style="width: 100%">
           <div class="d-flex justify-content-between">
             <%= content_tag :h6, "Gross premium" %>
-            <%= content_tag :h6, "#{to_curr(group_remit.compute_gross_premium)}"%>
+            <%= content_tag :h6, "#{to_curr(group_batches.compute_gross_premium)}"%>
           </div>
           <div class="text-secondary d-flex justify-content-between">
           </div>           
           <% if agreement.unusable? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Unused premium", style: "font-size: .8rem" %>
-              <%= content_tag :small, "(#{to_curr(group_remit.get_unused_premiums)})"%>
+              <%= content_tag :small, "(#{to_curr(group_batches.get_unused_premiums)})"%>
             </div>
           <% end %>
           <% if agreement.loan_rates.with_coop_service_fee.present? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Coop service fee", style: "font-size: .8rem" %>
-              <%= content_tag :small, "(#{to_curr(group_remit.compute_coop_commission)})" %>
+              <%= content_tag :small, "(#{to_curr(group_batches.compute_coop_commission)})" %>
             </div>     
           <% end %>
-          <div class="d-flex justify-content-between">
-            <%= content_tag :span, "#{group_remit.pending? ? "For review" : "Denied"} premium", style: "font-size: .8rem" %>
-            <%= content_tag :span, "(#{to_curr(group_remit.get_denied_principal_premiums)})", style: "font-size: .8rem; color: var(--bs-red)"%>
-          </div>       
+          <% unless current_user.is_treasurer? %>
+            <div class="d-flex justify-content-between">
+              <%= content_tag :span, "#{group_remit.pending? ? "For review" : "Denied"} premium", style: "font-size: .8rem" %>
+              <%= content_tag :span, "(#{to_curr(group_batches.get_denied_principal_premiums)})", style: "font-size: .8rem; color: var(--bs-red)"%>
+            </div>       
+          <% end %>
         </div>
       </div>
       <hr>
       <div class="<%= flex_justify_align('between') %>">
         <%= content_tag :h6, "Net Premium", style: "width: 200px;", class: 'text-primary' %>
-        <%= content_tag :h6, "#{number_to_currency(group_remit.compute_net_premium, unit: "₱", precision: 2)}", style: "color: var(--bs-blue);"%>
+        <%= content_tag :h6, "#{number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)}", style: "color: var(--bs-blue);"%>
       </div>
 
       <% if group_remit.total_excess_premium > 0 %>

@@ -1,5 +1,5 @@
 <%= simple_form_for(entry, url: entry.persisted? ? payment_entry_path(payment, entry) : payment_entries_path(payment)) do |f| %>
-
+  <%= f.hidden_field :request_id, value: params[:req_id] if params[:req_id].present? %>
   <div class="form-inputs mb-3" data-controller="hider">
     <div class="row">
       <div class="col-3">

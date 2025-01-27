@@ -42,6 +42,7 @@ class Batch < ApplicationRecord
       .where("members.first_name LIKE :name OR members.last_name LIKE :name", name: "%#{name}%")
   }
   scope :coop_member, -> { joins(:member).where("members.coop_member = ?", true) }
+  scope :paid_coverages, -> { approved.where.not(invoice_id: nil)}
 
   belongs_to :coop_member
   belongs_to :member, optional: true
@@ -145,6 +146,27 @@ class Batch < ApplicationRecord
 
   def self.get_pending_gyrt(group_remits)
     joins(group_remits: :batch_group_remits).where(batch_group_remits: { group_remit:  group_remits}).where(insurance_status: :pending)
+  end
+
+  def self.compute_gross_premium
+    sum(:premium)
+  end
+
+  def self.get_unused_premiums
+    sum(:unused)
+  end
+
+  def self.compute_coop_commission
+    sum(:coop_sf_amount)
+  end
+
+  def self.get_denied_principal_premiums
+    self.denied.sum(:premium)
+  end
+
+  def self.compute_net_premium
+    approved_batches = self.approved
+    approved_batches.sum(:premium) - approved_batches.sum(:unused) - approved_batches.sum(:coop_sf_amount)
   end
 
   #* Instance Methods *#

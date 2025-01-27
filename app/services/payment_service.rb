@@ -24,9 +24,10 @@ class PaymentService
 
       approved_batches = group_remit.batches.approved.where(invoice_id: nil)
       approved_batches.update_all(invoice_id: @entry.id)
-      # group_remit.update!(official_receipt: @entry.or_no, or_date: @entry.or_date)
       group_remit.cashier_entries << @entry
-      # @entry.update!(group_remit: group_remit)
+      group_remit.process_coverage.update(for_invoice: false)
+      @entry.invoice_request_tracker.trackable.invoice_posted!
+      @entry.update(post_date: Date.today)
     end
 
     "Payment posted."

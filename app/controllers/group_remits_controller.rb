@@ -50,9 +50,9 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def for_ors
-    @group_remits = GroupRemit.for_ors
+    @requests = LifeInvoiceRequest.all.includes(:invoicable)
 
-    @pagy, @group_remits = pagy(@group_remits, items: 10)
+    @pagy, @requests = pagy(@requests, items: 10)
   end
 
   def show

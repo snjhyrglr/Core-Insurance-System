@@ -24,16 +24,8 @@ class GroupRemit < ApplicationRecord
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
   scope :for_ors, -> {
-    base_query = includes(:process_coverage, :batches, :loan_batches)
-      .where(mis_entry: true, process_coverage: { status: :approved })
-
-    base_query.where(batches: { insurance_status: :approved, invoice_id: nil })
-      .or(
-        base_query.where(loan_batches: { insurance_status: :approved, invoice_id: nil })
-      )
-
-    base_query
-    .where.missing(:cashier_entries)
+      joins(:process_coverage)
+      .where(mis_entry: true, process_coverage: { status: :approved, for_invoice: true })
   }
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -660,6 +652,12 @@ class GroupRemit < ApplicationRecord
     total_premium_paid(type) - (total_coop_comm(type) + unused)
   end
 
+  def total_premium(status = nil)
+    scope = batches
+    scope = scope.send(status) if status.present?
+    scope.sum(:premium)
+  end
+
   def total_coop_comm(type)
     case type
     when "all"
@@ -682,19 +680,19 @@ class GroupRemit < ApplicationRecord
   def total_net_premium(type)
     case type
     when "all"
-      batches.map(&:net_premium).sum
+      batches.sum(:premium_due)
     when "psheet"
-      batches.where(insurance_status: [:approved, :pending]).map(&:net_premium).sum
+      batches.where(insurance_status: [:approved, :pending]).sum(:premium_due)
     when "approved"
-      batches.where(insurance_status: :approved).map(&:net_premium).sum
+      batches.where(insurance_status: :approved).sum(:premium_due)
     when "denied"
-      batches.where(insurance_status: :denied).map(&:net_premium).sum
+      batches.where(insurance_status: :denied).sum(:premium_due)
     when "pending"
-      batches.where(insurance_status: :pending).map(&:net_premium).sum
+      batches.where(insurance_status: :pending).sum(:premium_due)
     when "over"
-      batches.where(payment_category: :pending).map(&:net_premium).sum
+      batches.where(payment_category: :pending).sum(:premium_due)
     when "under"
-      batches.where(payment_category: :under).map(&:net_premium).sum
+      batches.where(payment_category: :under).sum(:premium_due)
     end
   end
 
