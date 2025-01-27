@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -363,8 +363,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.bigint "agreement_benefit_id", null: false
     t.boolean "valid_health_dec", default: false
     t.integer "insurance_status", default: 5
+    t.bigint "invoice_id"
     t.index ["agreement_benefit_id"], name: "index_batch_dependents_on_agreement_benefit_id"
     t.index ["batch_id"], name: "index_batch_dependents_on_batch_id"
+    t.index ["invoice_id"], name: "index_batch_dependents_on_invoice_id"
     t.index ["member_dependent_id"], name: "index_batch_dependents_on_member_dependent_id"
   end
 
@@ -1121,6 +1123,16 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "invoice_request_trackers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "trackable_type", null: false
+    t.bigint "trackable_id", null: false
+    t.bigint "invoice_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_invoice_request_trackers_on_invoice_id"
+    t.index ["trackable_type", "trackable_id"], name: "index_invoice_request_trackers_on_trackable"
+  end
+  
   create_table "journal_voucher_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "requestable_type", null: false
     t.bigint "requestable_id", null: false
@@ -1154,6 +1166,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.index ["koopamilya_ab_id"], name: "index_koopamilya_pbs_on_koopamilya_ab_id"
   end
 
+  create_table "life_invoice_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "invoicable_type", null: false
+    t.bigint "invoicable_id", null: false
+    t.integer "status", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoicable_type", "invoicable_id"], name: "index_life_invoice_requests_on_invoicable"
+  end
+  
   create_table "linked_pfrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "pfrs_account_id", null: false
@@ -1418,8 +1439,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.decimal "amount", precision: 15, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "invoice_id"
-    t.index ["invoice_id"], name: "index_payment_receipts_on_invoice_id"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
 
@@ -1429,12 +1448,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.datetime "updated_at", null: false
     t.string "payable_type", null: false
     t.bigint "payable_id", null: false
-    t.integer "or_number"
-    t.date "or_date"
     t.integer "status", default: 0
     t.decimal "amount", precision: 15, scale: 2
+    t.bigint "cashier_entry_id"
+    t.index ["cashier_entry_id"], name: "index_payments_on_cashier_entry_id"
     t.index ["payable_type", "payable_id"], name: "index_payments_on_payable"
   end
+
 
   create_table "pfrs_coverages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "batchable_type", null: false
@@ -1476,6 +1496,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.index ["account_id"], name: "index_pfrs_general_ledgers_on_account_id"
     t.index ["ledger_id"], name: "index_pfrs_general_ledgers_on_ledger_id"
   end
+
 
   create_table "pfrs_ifrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
@@ -1576,6 +1597,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.bigint "team_id"
     t.date "reprocess_date"
     t.integer "reprocess_status"
+    t.boolean "for_invoice", default: false
     t.index ["agent_id"], name: "index_process_coverages_on_agent_id"
     t.index ["approver_id"], name: "index_process_coverages_on_approver_id"
     t.index ["group_remit_id"], name: "index_process_coverages_on_group_remit_id"
@@ -1883,6 +1905,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
     t.bigint "coop_branch_id"
     t.boolean "overage_premium?", default: false
     t.decimal "commission_rate", precision: 5, scale: 2, default: "0.0"
+    t.date "post_date"
+    t.date "cancelled_date"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -2031,6 +2055,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
   add_foreign_key "batch_dependents", "agreement_benefits"
   add_foreign_key "batch_dependents", "batches"
   add_foreign_key "batch_dependents", "member_dependents"
+  add_foreign_key "batch_dependents", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "batch_group_remits", "batches"
   add_foreign_key "batch_group_remits", "group_remits"
   add_foreign_key "batches", "agreement_benefits"
@@ -2069,6 +2094,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
   add_foreign_key "group_remits", "agreements"
   add_foreign_key "group_remits", "coop_branches"
   add_foreign_key "health_dec_subquestions", "health_decs"
+  add_foreign_key "invoice_request_trackers", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "linked_pfrs_accounts", "treasury_accounts", column: "account_id"
   add_foreign_key "linked_pfrs_accounts", "treasury_pfrs_accounts", column: "pfrs_account_id"
   add_foreign_key "loan_insurance_batches", "coop_members"
@@ -2088,6 +2114,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_22_084555) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
+  add_foreign_key "payments", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "payment_receipts", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
   add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"

@@ -1,5 +1,5 @@
 class Treasury::CashierEntry < ApplicationRecord
-  attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan
+  attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan, :request_id
 
   before_save :format_or_no, :set_agreement
   before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields, :cash_or_check_is_present?
@@ -29,6 +29,10 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :batches, foreign_key: "invoice_id"
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
   has_many :payment_receipts, foreign_key: "invoice_id"
+  has_many :payments, foreign_key: "invoice_id"
+
+  has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
+
 
   ORS = Treasury::CashierEntry.all.to_a
 
@@ -52,15 +56,23 @@ class Treasury::CashierEntry < ApplicationRecord
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
   }
-  scope :without_payment_receipts, -> {
-    base_query = joins(:group_remit)
-                .left_outer_joins(:payment_receipts)
-                .posted
-                .where(group_remit: { is_old_process: false })
+  # scope :without_payment_receipts, -> {
+  #   base_query = joins(:group_remit)
+  #               .posted
+  #               .where(group_remit: { is_old_process: false })
 
-    base_query.where(payment_receipts: { id: nil })
-              .or(base_query.where.not(id: PaymentReceipt.all.accepted.select(:invoice_id)))
-  }
+  #   base_query.where.missing(:payments)
+  #             .or(
+  #               base_query.joins(:payments)
+  #               .left_outer_joins(payments: :payment_receipt)
+  #               .where(payment_receipts: { id: nil })  # Invoices with payments but without payment_receipts
+  #             ).or(
+  #               base_query.joins(payments: :payment_receipt)
+  #                         .where.not(id: base_query.joins(payments: :payment_receipt)
+  #                                           .where(payment_receipts: { status: :accepted })
+  #                                           .select(:id)) # Invoices with payments and payment_receipts, but none accepted
+  #             )
+  # }
 
   #* Class Methods *#
 

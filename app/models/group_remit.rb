@@ -24,16 +24,8 @@ class GroupRemit < ApplicationRecord
     where(created_at: date_from&.to_date&.beginning_of_day..date_to&.to_date&.end_of_day)
   }
   scope :for_ors, -> {
-    base_query = includes(:process_coverage, :batches, :loan_batches)
-      .where(mis_entry: true, process_coverage: { status: :approved })
-
-    base_query.where(batches: { insurance_status: :approved, invoice_id: nil })
-      .or(
-        base_query.where(loan_batches: { insurance_status: :approved, invoice_id: nil })
-      )
-
-    base_query
-    .where.missing(:cashier_entries)
+      joins(:process_coverage)
+      .where(mis_entry: true, process_coverage: { status: :approved, for_invoice: true })
   }
 
   validates :coop_branch, presence: true, if: :new_record?
@@ -249,23 +241,33 @@ class GroupRemit < ApplicationRecord
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
-        if self.mis_entry?
-          self.status = :payment_verification
-          payments.create!(status: :for_initialize)
-          initialize_premium_and_fees
-          self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
-          self.update_batch_coverages
+        # if self.mis_entry?
+        #   self.status = :payment_verification
+        #   payments.create!(status: :for_initialize)
+        #   initialize_premium_and_fees
+        #   self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
+        #   self.update_batch_coverages
 
-          if self.gross_premium > compute_approved_premium
-            sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
-            self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
-          end
-        else
-          # self.status = :payment_verification
-          self.status = :for_payment
-          initialize_premium_and_fees
-          payments.create!(status: :for_initialize, amount: approved_premium)
-          Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
+        #   if self.gross_premium > compute_approved_premium
+        #     sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
+        #     self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
+        #   end
+        # else
+        #   # self.status = :payment_verification
+        #   self.status = :for_payment
+        #   initialize_premium_and_fees
+        #   payments.create!(status: :for_initialize, amount: approved_premium)
+        #   Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
+        # end
+        self.status = :payment_verification
+        payments.create!(status: :for_initialize)
+        initialize_premium_and_fees
+        self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
+        self.update_batch_coverages
+
+        if self.gross_premium > compute_approved_premium
+          sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
+          self.refund_amount = (self.gross_premium - compute_approved_premium) - ((self.gross_premium - compute_approved_premium) * (sf_coop))
         end
       else
         self.status.nil? ? "under_review" : self.status
@@ -344,23 +346,52 @@ class GroupRemit < ApplicationRecord
     if self.is_old_process?
       compute_net_premium
     else
-      self.instance_of?(LoanInsurance::GroupRemit) ? get_net_premiums_without_ors : get_approved_premiums_without_ors
+      get_net_premiums_without_ors
     end
   end
 
   def get_approved_premiums_without_ors
-    batches.approved.where(invoice_id: nil).sum(:premium)
+    prem = batches.approved.where(invoice_id: nil).sum(:premium)
+
+    if self.instance_of?(Remittance)
+      prem += batches.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+    end
+
+    prem
+  end
+
+  def coop_commission_without_ors
+    coop_prem = batches.approved.where(invoice_id: nil).sum(:coop_sf_amount)
+
+    if self.instance_of?(Remittance)
+      coop_prem += batches.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
+    end
+
+    coop_prem
   end
 
   def get_net_premiums_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
-    approved_batches.sum(:premium) - approved_batches.sum(:unused) - approved_batches.sum(:coop_sf_amount)
+    net_prem = get_approved_premiums_without_ors
+    net_prem -= coop_commission_without_ors
+
+    if self.instance_of?(LoanInsurance::GroupRemit)
+      net_prem -= batches.approved.where(invoice_id: nil).sum(:unused)
+    end
+
+    net_prem
   end
 
-  def get_dependent_premiums
+  def get_dependent_premiums(treasurer = nil)
     if plan_acronym.include?("GYRT")
-      batches.includes(:batch_dependents)
-        .sum {|batch| batch.batch_dependents.sum(:premium) }
+      if treasurer
+        batches.includes(:batch_dependents)
+          .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+      else
+        batches.includes(:batch_dependents)
+          .sum {|batch| batch.batch_dependents.sum(:premium) }
+      end
     else
       0
     end
@@ -660,6 +691,12 @@ class GroupRemit < ApplicationRecord
     total_premium_paid(type) - (total_coop_comm(type) + unused)
   end
 
+  def total_premium(status = nil)
+    scope = batches
+    scope = scope.send(status) if status.present?
+    scope.sum(:premium)
+  end
+
   def total_coop_comm(type)
     case type
     when "all"
@@ -682,19 +719,19 @@ class GroupRemit < ApplicationRecord
   def total_net_premium(type)
     case type
     when "all"
-      batches.map(&:net_premium).sum
+      batches.sum(:premium_due)
     when "psheet"
-      batches.where(insurance_status: [:approved, :pending]).map(&:net_premium).sum
+      batches.where(insurance_status: [:approved, :pending]).sum(:premium_due)
     when "approved"
-      batches.where(insurance_status: :approved).map(&:net_premium).sum
+      batches.where(insurance_status: :approved).sum(:premium_due)
     when "denied"
-      batches.where(insurance_status: :denied).map(&:net_premium).sum
+      batches.where(insurance_status: :denied).sum(:premium_due)
     when "pending"
-      batches.where(insurance_status: :pending).map(&:net_premium).sum
+      batches.where(insurance_status: :pending).sum(:premium_due)
     when "over"
-      batches.where(payment_category: :pending).map(&:net_premium).sum
+      batches.where(payment_category: :pending).sum(:premium_due)
     when "under"
-      batches.where(payment_category: :under).map(&:net_premium).sum
+      batches.where(payment_category: :under).sum(:premium_due)
     end
   end
 

@@ -22,6 +22,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def show
     @coop = @entry.entriable
     @ledgers = @entry.general_ledgers
+    @payments = @entry.group_remit.payments
     @bills = @entry.bills
   end
 

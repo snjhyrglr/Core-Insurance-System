@@ -20,7 +20,7 @@
       <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Billing Statements</button>
     </li>
     <li class="nav-item" role="presentation">
-      <button class="nav-link" id="pfrs-tab" data-bs-toggle="tab" data-bs-target="#pfrs" type="button" role="tab" aria-controls="pfrs" aria-selected="false">PFRS Ledger</button>
+      <button class="nav-link <%= 'active' if params[:active_tab] == 'billing_statement' %>" id="payment-tab" data-bs-toggle="tab" data-bs-target="#payment" type="button" role="tab" aria-controls="payment" aria-selected="false">Proof of Payments</button>
     </li>
   </ul>
   <div class="tab-content" id="myTabContent">
@@ -32,6 +32,14 @@
     </div>
     <div class="tab-pane fade" id="pfrs" role="tabpanel" aria-labelledby="pfrs-tab">
       <%= render "pfrs/ifrs_accounts/show_pfrs_ledgers", ledger: @ledgers %>
+    </div>
+    <div class="tab-pane fade <%= 'active show' if params[:active_tab] == 'billing_statement' %>" id="payment" role="tabpanel" aria-labelledby="payment-tab">
+      <div class="row">
+        <div class="col-4 ms-2 mt-2">
+          <%= render 'group_remits/payment', group_remit: @entry.group_remit %>  
+        </div>
+      </div>
+      <%= render 'payments/entries/payment', payments: @payments, entry: @entry %>
     </div>
   </div>
 </div>

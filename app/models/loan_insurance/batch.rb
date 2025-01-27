@@ -226,7 +226,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def add_adjustment(rate, current_user, type=nil)
-        
+
     total_rate = self.rate.annual_rate * rate
     adjusted_coverage = (self.premium) / (total_rate / 12 * self.terms) * 1000
     adjusted_premium = (self.loan_amount / 1000) * ((total_rate / 12) * self.terms)
@@ -248,8 +248,8 @@ class LoanInsurance::Batch < Batch
       self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
     else
       self.adjusted_cov = adjusted_coverage
-    end    
-    
+    end
+
     self.substandard = true
     self.insurance_status = :pending
     batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user: current_user.userable)

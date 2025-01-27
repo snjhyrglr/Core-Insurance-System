@@ -18,7 +18,7 @@
               placeholder: 'Birthdate'}, label: false, error: "*Required" %>
       </div>
       <div class="col-md-5">
-          <%= f.input :relationship, collection: batch_presenter.valid_dependents, include_blank: 'Relationship', label: false, error: "*Required" %>
+          <%= f.input :relationship, collection: ["Child", "Parent", "Sibling", "Spouse"], include_blank: 'Relationship', label: false, error: "*Required" %>
       </div>
     </div>
   </div>

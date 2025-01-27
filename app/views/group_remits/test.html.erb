@@ -1,0 +1,45 @@
+<table class="<%= table_sm_hoverable %>">
+  <thead class="table-dark">
+    <tr>
+      <th class="text-center" scope="col" style="width: 8%; min-width: 110px">Date</th>
+      <th class="text-center" scope="col">Cooperative</th>
+      <th class="text-center" scope="col">Origin</th>
+      <th class="text-center" scope="col">Code</th>
+      <th class="text-center" scope="col">Payment</th>
+      <th class="text-center" scope="col">Remittance Type</th>
+      <th class="text-center" scope="col">Net Premium</th>
+      <th class="text-center" scope="col"></th>
+    </tr>
+  </thead>
+
+  <tbody id="batches_body">
+    <% if @requests.present? %>
+
+      <% @requests.each do |req| %>
+        <% remittance = req.invoicable %>
+        <tr>
+          <td class="text-center align-middle"><%= month_day_year(req.created_at) %></td>
+          <td class="align-middle"><%= remittance.agreement.cooperative %></td>
+          <td class="text-center align-middle"><%= remittance.mis_entry? ? "MIS" : "COOP" %></td>
+          <td class="text-center align-middle"><%= remittance.name %></td>
+          <td class="text-center align-middle"><%= remittance.agreement.plan.acronym %></td>
+          <td class="text-center align-middle"><%= remittance.agreement.remit_type %></td>
+        <td class="text-end align-middle"><%= to_curr(remittance.invoice_form_net_premium) %></td>
+
+          <td class="text-center align-middle">
+            
+            <%= link_to remittance, class: small_btn("outline-primary"), title: "Show" do %>
+              <i class="bi bi-eye-fill"></i>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+
+    <% else %>
+      <tr>
+        <td colspan="6" class="text-center">No remittance found</td>
+      </tr>
+    <% end %>
+
+  </tbody>
+</table>

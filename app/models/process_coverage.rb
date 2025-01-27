@@ -15,6 +15,7 @@ class ProcessCoverage < ApplicationRecord
   has_many :notifications
   has_one :voucher_request, as: :requestable, dependent: :destroy, class_name: "Accounting::VoucherRequest"
 
+  has_many :invoice_requests, as: :invoicable, dependent: :destroy, class_name: "LifeInvoiceRequest"
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
   has_many :batches, through: :group_remit

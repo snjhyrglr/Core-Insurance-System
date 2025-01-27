@@ -1,31 +1,31 @@
+<% batches = current_user.is_treasurer? ? @group_remit.batches.where.missing(:invoice).approved : @group_remit.batches %>
+<% group_batches = current_user.is_treasurer? ? batches : group_remit %>
+
 <div class="card" style="height: auto; max-width: 100%; margin-left: auto; min-width: 400px;">
   <div class="card-body">
       <div class="d-flex gap-3">
         <div style="width: 100%">
             <% if agreement.is_gyrt? %>
               <div class="text-secondary d-flex justify-content-between">
-                <%= content_tag :span, "Principal Premium", style: "font-size: .8rem" %>
-                <%= content_tag :span, "#{to_curr(group_remit.get_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-blue);" %>
+                <%= content_tag :span, "Gross Premium", style: "font-size: .8rem" %>
+                <%= content_tag :span, "#{to_curr(group_batches.compute_gross_premium)}", style: "font-size: .8rem; color: var(--bs-blue);" %>
               </div>
-              <% if !(@dependent_count == 0) && agreement.is_gyrt? %>
-                <div class="text-secondary d-flex justify-content-between">
-                  <%= content_tag :span, "Dependent Premiums", style: "font-size: .8rem" %>
-                  <%= content_tag :span, "#{to_curr(group_remit.get_dependent_premiums)}", style: "font-size: .8rem; color: var(--bs-blue);" %>
-                </div>
-              <% end %>
             <hr>
             <% end %>
+          <!--
           <div class="text-secondary d-flex justify-content-between">
             <%= content_tag :span, "Gross Premium", style: "font-size: .8rem" %>
             <%= content_tag :span, "#{to_curr(group_remit.compute_gross_premium)}", style: "color: var(--bs-blue); font-size: .8rem"%>
           </div>
           <hr>
+          -->
+
         </div>
         
       </div>
       <div class="d-flex gap-3">
         <div style="width: 100%">
-          <% unless @group_remit.is_batch_remit? %> 
+          <% unless @group_remit.is_batch_remit? || current_user.is_treasurer? %> 
             <div class="text-secondary d-flex justify-content-between">
               <%= content_tag :span, "Denied Principal Premiums", style: "font-size: .8rem" %>
               <%= content_tag :span, "(#{to_curr(group_remit.get_denied_principal_premiums)})", style: "font-size: .8rem; color: var(--bs-red)"%>
@@ -41,7 +41,7 @@
           <% if agreement.coop_sf %>
             <div class="text-secondary d-flex justify-content-between">
               <%= content_tag :span, "#{agreement.coop_sf}% Coop service fee", style: "font-size: .8rem" %>
-              <%= content_tag :span, "(#{to_curr(group_remit.compute_coop_commission)})", style: "font-size: .8rem; color: var(--bs-green)"%>
+              <%= content_tag :span, "(#{to_curr(group_batches.compute_coop_commission)})", style: "font-size: .8rem; color: var(--bs-green)"%>
             </div>  
           <% end %>
         </div>
@@ -51,7 +51,7 @@
       
       <div class="<%= flex_justify_align('between') %> gap-3">
         <%= content_tag :h6, "Net Premium", style: "width: 200px;", class: 'text-primary' %>
-        <%= content_tag :h6, "#{number_to_currency(group_remit.compute_net_premium, unit: "₱", precision: 2)}", style: "color: var(--bs-blue);"%>
+        <%= content_tag :h6, "#{number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)}", style: "color: var(--bs-blue);"%>
       </div>
 
       <% if group_remit.mis_entry && group_remit.paid? && (group_remit.denied_principal_premiums > 0 || group_remit.denied_dependent_premiums > 0) %>
@@ -75,7 +75,7 @@
         <% end %>
         <div class="text-secondary d-flex justify-content-between">
           <%= content_tag :span, "Less #{agreement.coop_sf}% coop service fee", style: "font-size: .8rem" %>
-          <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.approved_premiums) * (agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-green)"%>
+          <%= content_tag :span, "(#{to_curr(group_batches.compute_coop_commission)})", style: "font-size: .8rem; color: var(--bs-green)"%>
         </div>  
         <hr>
         <div class="text-secondary d-flex justify-content-between">
