@@ -1132,7 +1132,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.index ["invoice_id"], name: "index_invoice_request_trackers_on_invoice_id"
     t.index ["trackable_type", "trackable_id"], name: "index_invoice_request_trackers_on_trackable"
   end
-
+  
   create_table "journal_voucher_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "requestable_type", null: false
     t.bigint "requestable_id", null: false
@@ -1174,7 +1174,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.datetime "updated_at", null: false
     t.index ["invoicable_type", "invoicable_id"], name: "index_life_invoice_requests_on_invoicable"
   end
-
+  
   create_table "linked_pfrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "pfrs_account_id", null: false
@@ -1455,6 +1455,38 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.index ["payable_type", "payable_id"], name: "index_payments_on_payable"
   end
 
+
+  create_table "pfrs_coverages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "batchable_type", null: false
+    t.bigint "batchable_id", null: false
+    t.bigint "pfrs_ifrs_group_id", null: false
+    t.date "start_date"
+    t.date "end_date"
+    t.decimal "premium", precision: 10, scale: 2
+    t.decimal "monthly_rate", precision: 10, scale: 2
+    t.integer "pfrs_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["batchable_type", "batchable_id"], name: "index_pfrs_coverages_on_batchable"
+    t.index ["pfrs_ifrs_group_id"], name: "index_pfrs_coverages_on_pfrs_ifrs_group_id"
+  end
+
+  create_table "pfrs_gen_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "ledgerable_type", null: false
+    t.bigint "ledgerable_id", null: false
+    t.date "transaction_date"
+    t.bigint "pfrs_ifrs_account_id", null: false
+    t.bigint "treasury_account_id", null: false
+    t.integer "entry_type"
+    t.decimal "amount", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ledgerable_type", "ledgerable_id"], name: "index_pfrs_gen_ledgers_on_ledgerable"
+    t.index ["pfrs_ifrs_account_id"], name: "index_pfrs_gen_ledgers_on_pfrs_ifrs_account_id"
+    t.index ["treasury_account_id"], name: "index_pfrs_gen_ledgers_on_treasury_account_id"
+  end
+
   create_table "pfrs_general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "ledger_type"
@@ -1463,6 +1495,22 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.bigint "ledger_id"
     t.index ["account_id"], name: "index_pfrs_general_ledgers_on_account_id"
     t.index ["ledger_id"], name: "index_pfrs_general_ledgers_on_ledger_id"
+  end
+
+
+  create_table "pfrs_ifrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name"
+    t.string "code"
+    t.integer "account_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "pfrs_ifrs_groups", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "group_type"
+    t.date "end_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "plan_units", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1790,6 +1838,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.string "old_code"
     t.string "parent_code"
     t.integer "children", default: 0
+    t.bigint "pfrs_ifrs_account_id"
+    t.index ["pfrs_ifrs_account_id"], name: "index_treasury_accounts_on_pfrs_ifrs_account_id"
   end
 
   create_table "treasury_billing_statements", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2065,6 +2115,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
   add_foreign_key "payments", "treasury_cashier_entries", column: "cashier_entry_id"
+  add_foreign_key "payment_receipts", "treasury_cashier_entries", column: "invoice_id"
+  add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
+  add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"
+  add_foreign_key "pfrs_gen_ledgers", "treasury_accounts"
   add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
   add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
   add_foreign_key "process_claims", "agreement_benefits"

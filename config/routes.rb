@@ -1,6 +1,10 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :pfrs do
+    resources :ifrs_groups
+    resources :ifrs_accounts
+  end
   resources :payment_receipts
   resources :pfrs_general_ledgers
   namespace :treasury do

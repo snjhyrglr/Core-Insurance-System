@@ -1,0 +1,30 @@
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th scope="col"></th>
+            <th scope="col">Account</th>
+            <th scope="col" class="text-center">Debit</th>
+            <th scope="col" class="text-center">Credit</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <% ledger.each do |gl| %>
+            <tr>
+                <td></td>
+                <td class="<%= "ps-5" if gl.credit? %>"><%= gl.account.pfrs_account || gl.account %></td>
+                <td class="text-end"><%= content_tag :p, to_curr(gl.amount) if gl.debit? %></td>
+                <td class="text-end"><%= content_tag :p, to_curr(gl.amount) if gl.credit? %></td>
+                <td></td>
+            </tr>
+        <% end %>
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="2"></td>
+            <td class="text-end"><strong><%= to_curr(ledger.where(ledger_type: :debit).sum(:amount)) %></td></strong>
+            <td class="text-end"><strong><%= to_curr(ledger.credit.sum(:amount)) %></td></strong>
+    
+        </tr>
+    </tfoot>
+</table>
