@@ -358,10 +358,11 @@ class ProcessCoveragesController < ApplicationController
         when "premium" then @batches_o.order(premium: :desc)
         end
       end
+      
+      @group_remit = @process_coverage.group_remit
 
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
-      @group_remit = @process_coverage.group_remit
-      @cashier_entries = @group_remit.cashier_entries.posted
+      
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
@@ -410,10 +411,10 @@ class ProcessCoveragesController < ApplicationController
 
       @process_cov = ProcessCoverage.includes(group_remit: { batches: [:batch_remarks, coop_member: :member ] }).find(params[:id])
 
-      @group_remit = @process_coverage.group_remit
-
       @batches_x = @process_coverage.group_remit.batches
       @total_life_cov = ProductBenefit.total_cov_amt(@batches_x)
+
+      @group_remit = @process_coverage.group_remit
 
       # principal premium
       @principal_net_prem = @process_coverage.get_principal_prem
@@ -427,6 +428,8 @@ class ProcessCoveragesController < ApplicationController
 
       @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
     end
+
+    @cashier_entries = @group_remit.cashier_entries.posted
 
     @process_remarks = @process_coverage.process_remarks
 
