@@ -6,7 +6,11 @@
   </td>
   <td>
     <%= dep.member_dependent.full_name.upcase %> <br>
+    <small><%= month_day_year(dep.member_dependent.birth_date) %> | <%= dep.member_dependent.age %></small> <br>
     <%= content_tag :small, dep.member_dependent.relationship.upcase %>
+  </td>
+  <td>
+    <%= dep.batch.coop_member.member %>
   </td>
   <td>
     <% if dep.batch.invoice.present? %>

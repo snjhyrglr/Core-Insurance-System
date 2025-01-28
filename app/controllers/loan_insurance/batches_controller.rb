@@ -299,7 +299,7 @@ class LoanInsurance::BatchesController < ApplicationController
     batch = LoanInsurance::Batch.find(params[:id])
 
     if batch.update!(for_md: true)
-      redirect_to loan_insurance_group_remit_path(batch.group_remit), alert: "Batch updated with health dec."
+      redirect_to process_coverage_path(batch.group_remit.process_coverage), alert: "Batch updated with health dec."
     end
 
   end
