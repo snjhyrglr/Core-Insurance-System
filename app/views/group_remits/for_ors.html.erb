@@ -1,54 +1,95 @@
 <div class="<%= flex_justify_align('between', 'center') %> gap-1 mb-3">
-  <%= content_tag :h4, "For ORs", class: 'text-primary mb-0' %>
+  <%= content_tag :h3, "Life Invoice Requests", class: 'text-primary mb-0' %>
   <div class="d-flex gap-1">
     <%= render 'accounting/shared/date_filter', url: for_ors_group_remits_path, req_type: params[:pt] %>
   </div>
 </div>
-
-<table class="<%= table_sm_hoverable %>">
-  <thead class="table-dark">
-    <tr>
-      <th class="text-center" scope="col" style="width: 8%; min-width: 110px">Date</th>
-      <th class="text-center" scope="col">Cooperative</th>
-      <th class="text-center" scope="col">Code</th>
-      <th class="text-center" scope="col">Payment</th>
-      <th class="text-center" scope="col">Remittance Type</th>
-      <th class="text-center" scope="col">Net Premium</th>
-      <th class="text-center" scope="col"></th>
-    </tr>
-  </thead>
-
-  <tbody id="batches_body">
-    <% if @group_remits.present? %>
-
-      <% @group_remits.each do |group_remit| %>
-        <tr>
-          <td class="text-center align-middle"><%= month_day_year(group_remit.created_at) %></td>
-          <td class="align-middle"><%= group_remit.agreement.cooperative %></td>
-          <td class="align-middle"><%= group_remit.name %></td>
-          <td class="text-center align-middle"><%= group_remit.agreement.plan.acronym %></td>
-          <td class="text-center align-middle"><%= group_remit.agreement.remit_type %></td>
-        <td class="text-end align-middle"><%= to_curr(group_remit.invoice_form_net_premium) %></td>
-
-          <td class="text-center align-middle">
-            
-            <%= link_to group_remit, class: small_btn("outline-primary"), title: "Show" do %>
-              <i class="bi bi-eye-fill"></i>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-
-    <% else %>
-      <tr>
-        <td colspan="6" class="text-center">No remittance found</td>
-      </tr>
-    <% end %>
-
-  </tbody>
-</table>
 <div class="<%= flex_justify_align('end') %>">
-  <% if @pagy.pages > 1 %>
-    <%== pagy_bootstrap_nav(@pagy) %>
-  <% end %>
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
 </div>
+
+<% @requests.each do |req| %>
+  <% pc = req.invoicable  %>
+  <% remittance = req.invoicable.group_remit %>
+  <% approved_coverages = req.invoice_posted? ? remittance.batches.approved.where(invoice_id: Treasury::CashierEntry.posted.where(group_remit: remittance) ) : remittance.batches.where.missing(:invoice).approved %>
+  <% invoice = Treasury::CashierEntry.joins(:invoice_request_tracker).posted.find_by(invoice_request_tracker: {trackable: req}) %>
+  <% url_path = if req.invoice_posted? %>
+                <% invoice %>
+              <% elsif remittance.instance_of?(LoanInsurance::GroupRemit) %>
+                <% loan_insurance_group_remit_path(remittance, req_id: req.id) %>
+              <% else %>
+                <% group_remit_path(remittance, req_id: req.id) %>
+              <% end %>
+
+  <div class="card <%= border_color(req) %>">
+    <div class="card-header <%= "#{flex_justify_align('between')} #{bg_color(req)}" %> ">
+      <div class="<%= flex_justify_align('','', true) %>">
+        <span class="text-light small">Request Date </span>
+        <%= content_tag :span, short_month_day_year(req.created_at) %>
+      </div>
+      <div class="<%= flex_justify_align('','center') %>">
+        <%= content_tag :h5, remittance.agreement.cooperative, class: "mb-0" %>
+      </div>
+      <div class="<%= flex_justify_align('','end', true) %>">
+        <%= content_tag :h5, pc.processor.branch.branch_code, class: "mb-0" %>
+        <%= content_tag :span, "By: #{pc.processor.initials_name}", class: "text-light small" %>
+      </div>
+    </div>
+    <div class="card-body row">
+      <div class="col-4 <%= flex_justify_align("start", "start", true) %> gap-3">
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Plan', style: "width: 200px;" %>
+          <%= content_tag :span, remittance.agreement.plan.acronym, class: "fw-bolder" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Remittance Code', style: "width: 200px;" %>
+          <%= content_tag :span, remittance.name, class: "fw-bolder" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Members Count', style: "width: 200px;" %>
+          <%= content_tag :span, approved_coverages.count, class: "fw-bolder" %>
+        </div>
+      </div>
+      <div class="col-4 <%= flex_justify_align("start", "start", true) %> gap-3">
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Invoice Status', style: "width: 200px;" %>
+          <%= content_tag :span, req.status.titleize, class: "fw-bolder #{text_color(req)}" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Invoice Number', style: "width: 200px;" %>
+          <%= content_tag :span, invoice&.or_no, class: "fw-bolder" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Post Date', style: "width: 200px;" %>
+          <%= content_tag :span, short_month_day_year(invoice&.post_date), class: "fw-bolder" %>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="<%= flex_justify_align('between') %>">
+          <%= content_tag :span, 'Gross' %>
+          <%= content_tag :span, to_curr(approved_coverages.compute_gross_premium) %>
+        </div>
+        <% if remittance.instance_of?(LoanInsurance::GroupRemit)%>
+          <div class="<%= flex_justify_align('between') %>">
+            <%= content_tag :span, 'Unused' %>
+            <%= content_tag :span, "(#{to_curr(approved_coverages.get_unused_premiums)})" %>
+          </div>
+        <% end %>
+        <div class="<%= flex_justify_align('between') %>">
+          <%= content_tag :span, 'Service Fee' %>
+          <%= content_tag :span, "(#{to_curr(approved_coverages.compute_coop_commission)})" %>
+        </div>
+        <hr>
+        <div class="<%= flex_justify_align('between') %> fw-bolder">
+          <%= content_tag :span, 'Net' %>
+          <%= content_tag :span, to_curr(approved_coverages.compute_net_premium) %>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer text-end">
+      <%= link_to "View", url_path, class: small_btn("success") %>
+    </div>
+  </div>
+<% end %>
+
+

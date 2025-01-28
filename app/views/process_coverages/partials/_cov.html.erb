@@ -2,7 +2,7 @@
 <tr id="covx_<%= cov.id %>" class="<%= check_md_reco(cov) %>">
   <% birth_date = cov.coop_member.member.birth_date %>
   <td>
-    <% unless process_coverage.approved? && cov.invoice.present? %>
+    <% unless cov.invoice.present? %>
       <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
     <% end %>
   </td>

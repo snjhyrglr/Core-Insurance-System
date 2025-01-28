@@ -51,7 +51,6 @@ class BatchRemarksController < ApplicationController
   # POST /batch_remarks
   def create
     # @batch_remark = BatchRemark.new(batch_remark_params)
-
     unless params[:batch_remark][:status] == "md_reco"
       @batch = check_class(params[:batch_type], params[:batch_id])
     else
@@ -97,7 +96,7 @@ class BatchRemarksController < ApplicationController
                 format.turbo_stream
             else
               format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
-              # format.turbo_stream
+              format.turbo_stream
             end
             format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Member Pending" }
             format.turbo_stream

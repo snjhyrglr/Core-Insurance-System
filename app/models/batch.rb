@@ -42,6 +42,7 @@ class Batch < ApplicationRecord
       .where("members.first_name LIKE :name OR members.last_name LIKE :name", name: "%#{name}%")
   }
   scope :coop_member, -> { joins(:member).where("members.coop_member = ?", true) }
+  scope :paid_coverages, -> { approved.where.not(invoice_id: nil)}
 
   belongs_to :coop_member
   belongs_to :member, optional: true
@@ -145,6 +146,50 @@ class Batch < ApplicationRecord
 
   def self.get_pending_gyrt(group_remits)
     joins(group_remits: :batch_group_remits).where(batch_group_remits: { group_remit:  group_remits}).where(insurance_status: :pending)
+  end
+
+  def self.compute_gross_premium
+    gross_prem = sum(:premium)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      gross_prem += self.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:premium) }
+    end
+
+    gross_prem
+  end
+
+  def self.get_unused_premiums
+    sum(:unused)
+  end
+
+  def self.compute_coop_commission
+    service_fee = sum(:coop_sf_amount)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      service_fee += self.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount) }
+    end
+
+    service_fee
+  end
+
+  def self.get_denied_principal_premiums
+    self.denied.sum(:premium)
+  end
+
+  def self.compute_net_premium
+    approved_batches = self.approved
+    net_prem = approved_batches.sum(:premium)
+    net_prem -= approved_batches.sum(:unused) if self.instance_of?(LoanInsurance::Batch)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      net_prem += self.includes(:batch_dependents)
+        .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:premium) }
+    end
+
+    net_prem -= self.compute_coop_commission
+    net_prem
   end
 
   #* Instance Methods *#

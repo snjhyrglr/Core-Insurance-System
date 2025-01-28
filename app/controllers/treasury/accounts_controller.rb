@@ -89,6 +89,6 @@ class Treasury::AccountsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def treasury_account_params
-    params.require(:treasury_account).permit(:name, :account_type, :is_check_account, :contact_number, :address)
+    params.require(:treasury_account).permit(:name, :account_type, :is_check_account, :contact_number, :address, :pfrs_ifrs_account_id)
   end
 end

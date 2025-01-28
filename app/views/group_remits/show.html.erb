@@ -21,6 +21,10 @@
     </div>
   <% end %>
 
+  <!-- Payments -->
+  <%= render "loan_insurance/group_remits/payments" %>
+  <%= render "loan_insurance/group_remits/invoices" if @group_remit.cashier_entries.present? %>
+
   <%= render 'buttons' %>
 </div>
 
@@ -31,7 +35,7 @@
 <% end %>
 
 <div class="<%= flex_justify_align('between', 'center') %> gap-1">
-  <%= render 'remittance_filter' if @group_remit.instance_of?(Remittance) %>
+  <%= render 'remittance_filter' if @group_remit.instance_of?(Remittance) && !current_user.is_treasurer? %>
   
   <div class="<%= flex_justify_align('center', 'center') %> gap-1">
     <%= form_with url: group_remit_path(@group_remit), method: :get do %>

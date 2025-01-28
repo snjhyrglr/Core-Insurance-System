@@ -1,5 +1,5 @@
 <%= simple_form_for(entry, url: entry.persisted? ? payment_entry_path(payment, entry) : payment_entries_path(payment)) do |f| %>
-
+  <%= f.hidden_field :request_id, value: params[:req_id] if params[:req_id].present? %>
   <div class="form-inputs mb-3" data-controller="hider">
     <div class="row">
       <div class="col-3">
@@ -40,7 +40,7 @@
     </div>
     <div class="row">
       <%= f.input :amount, label: 'Total Sales', input_html: {value: entry.persisted? ? entry.amount : @payment.payable.get_approved_premiums_without_ors}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
-      <%= f.input :service_fee, input_html: {value:  entry.persisted? ? entry.service_fee : @payment.payable.coop_commission}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
+      <%= f.input :service_fee, input_html: {value:  entry.persisted? ? entry.service_fee : @payment.payable.coop_commission_without_ors}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
       <%= f.input :unuse,label: 'Others', input_html: {value: entry.persisted? ? entry.unuse : @payment.other_fees}, error: '*Required', wrapper_html: {class: 'col-3'}, readonly: true %>
     </div>
     <div class="hidden" data-hider-target="vatContainer">

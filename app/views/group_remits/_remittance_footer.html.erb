@@ -1,4 +1,5 @@
 <div class="<%= flex_justify_align('between') %> gap-1">
+  <!--
   <% if @batches.present? %>
     <div class="card pt-4" style="height: 100px; width: 500px; margin-left: auto">
       <div class="card-body">
@@ -9,6 +10,7 @@
       </div>
     </div>
   <% end %>
+  -->
   
   <%= turbo_frame_tag "computation" do %>
     <%= render "group_remits/computation", group_remit: @group_remit, agreement: @agreement %>

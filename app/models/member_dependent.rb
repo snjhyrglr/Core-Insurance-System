@@ -4,7 +4,7 @@ class MemberDependent < ApplicationRecord
   before_validation :name_to_upcase
 
   validates_presence_of :first_name, :last_name, :birth_date, :relationship
-  validate :validate_relationship
+  # validate :validate_relationship
 
   belongs_to :member
   has_many :batch_dependents, dependent: :destroy

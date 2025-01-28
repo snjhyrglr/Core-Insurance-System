@@ -15,10 +15,13 @@ class BatchDependent < ApplicationRecord
   belongs_to :batch
   belongs_to :member_dependent
   belongs_to :agreement_benefit
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
+
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
   alias_attribute :health_declaration, :batch_health_decs
   # has_many :process_claims, as: :claimable, dependent: :destroy
   has_many :batch_remarks, as: :remarkable, dependent: :destroy
+
 
   alias_attribute :remarks, :batch_remarks
 

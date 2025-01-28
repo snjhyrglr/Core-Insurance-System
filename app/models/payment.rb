@@ -2,6 +2,7 @@ class Payment < ApplicationRecord
   mount_uploader :receipt, ReceiptUploader
 
   belongs_to :payable, polymorphic: true
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", optional: true
 
   has_many :remarks, as: :remarkable, dependent: :destroy
   has_many :entries, class_name: "Treasury::CashierEntry", as: :entriable, dependent: :destroy
