@@ -37,15 +37,19 @@
   </div>
   <hr>
   <div class="row justify-content-center">
-    <div class="col-6">
+    <div class="col-4">
       <%= content_tag :span, "with Claims fund?", class: "lead text-primary" %> <br>
       <%= moa.claims_fund? ? "YES" : "NO" %>
     </div>
     <% if moa.claims_fund? %>
-      <div class="col-6">
+      <div class="col-4">
         <%= content_tag :span, "Claims Fund Amount", class: "lead text-primary" %> <br>
         <%= to_currency(moa.claims_fund_amount) %>
       </div>
     <% end %>
+    <div class="col-4">
+      <%= content_tag :span, "Annualize Term?", class: "lead text-primary" %> <br>
+      <%= moa.annualize? ? "YES" : "NO" %>
+    </div>
   </div>
 </div>

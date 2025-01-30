@@ -36,6 +36,35 @@ class BatchDependent < ApplicationRecord
     }[relationship]
   end
 
+  def self.count_dependents(batch_ids, type)
+    case type
+    when "approved" then where(batch_id: batch_ids, insurance_status: :approved).count
+    when "denied" then where(batch_id: batch_ids, insurance_status: :denied).count
+    when "pending" then where(batch_id: batch_ids, insurance_status: :pending).count
+    when "all" then where(batch_id: batch_ids).count
+    end
+  end
+
+  def self.total_premium_due(batch_ids, type)
+    filtered_dependents = case type
+    when "approved" then where(batch_id: batch_ids, insurance_status: :approved)
+    when "denied" then where(batch_id: batch_ids, insurance_status: :denied)
+    when "pending" then where(batch_id: batch_ids, insurance_status: :pending)
+    when "all" then where(batch_id: batch_ids)
+    end
+    filtered_dependents.sum(&:premium)
+  end
+
+  def self.total_coop_sf(batch_ids, type)
+    filtered_dependents = case type
+    when "approved" then where(batch_id: batch_ids, insurance_status: :approved)
+    when "denied" then where(batch_id: batch_ids, insurance_status: :denied)
+    when "pending" then where(batch_id: batch_ids, insurance_status: :pending)
+    when "all" then where(batch_id: batch_ids)
+    end
+    filtered_dependents.sum(&:coop_sf_amount)
+  end
+
   def self.gross_prem(group_remit_id)
     joins(batch: { batch_group_remits: :group_remit}).where(group_remits: {id: group_remit_id}).where(insurance_status: :approved).sum(:premium)
   end

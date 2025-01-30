@@ -187,10 +187,16 @@ class LoanInsurance::BatchesController < ApplicationController
         @batch.update!(batch_params)
         @batch.rate = nil
         # result = @batch.process_batch
+        birthdate = params.dig(:loan_insurance_batch, :birthdate)
+
+        if birthdate.present?
+          @batch.coop_member.member.update!(birth_date: birthdate)
+        end
+
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
         result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
-
+        
         case result
         when :no_rate_for_amount
           raise ActiveRecord::RangeError

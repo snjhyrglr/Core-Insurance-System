@@ -20,6 +20,11 @@
   
   <div class="<%= flex_justify_align('start', 'start') %> gap-2" style="height: auto;">
     <div class="form-inputs mb-3  "  >
+      <% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
+        <div class="row">
+          <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, label: "Birth date (mm/dd/yyyy)" %>
+        </div>
+      <% end %>
       <div class="row">
         <%#= render 'layouts/partials/flatpickr',
           form: f, 
@@ -30,8 +35,10 @@
         %>
         <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today }, wrapper_html: { class: 'col-md-6' } %>
         <%= f.input :expiry_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
-        <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
-        <%= f.input :date_mature, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+        <% if @group_remit.agreement.annualize? %>
+          <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+          <%= f.input :date_mature, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+        <% end %>
         <%#= render 'layouts/partials/flatpickr', 
           form: f, 
           attribute: :expiry_date, 

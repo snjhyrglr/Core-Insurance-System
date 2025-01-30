@@ -108,21 +108,6 @@
 			</div>
 		</td>
 		
-		<td class="align-middle">
-			<div class="<%= flex_justify_align('center') %>">
-				<div class="d-flex flex-column ps-6">
-					<div class="d-flex flex-column mb-1">
-						<% batch.batch_beneficiaries.each do |b| %>
-							<%= content_tag :span, "#{b.full_name.upcase}", 
-								class: "text-secondary", 
-								style: "font-size: .7rem;" 
-							%>
-						<% end %>
-					</div>
-				</div>
-			</div>
-		</td>
-
 		<% if group_remit.agreement.plan.dependable? %>
 			<td class="align-middle">
 				<div class="<%= flex_justify_align('center') %>">
@@ -147,6 +132,21 @@
 				</div>
 			</td>
 		<% end %>
+
+		<td class="align-middle">
+			<div class="<%= flex_justify_align('center') %>">
+				<div class="d-flex flex-column ps-6">
+					<div class="d-flex flex-column mb-1">
+						<% batch.batch_beneficiaries.each do |b| %>
+							<%= content_tag :span, "#{b.full_name.upcase}", 
+								class: "text-secondary", 
+								style: "font-size: .7rem;" 
+							%>
+						<% end %>
+					</div>
+				</div>
+			</div>
+		</td>
 
 		<td class="align-middle">
 			<%= render 'batches/action_buttons', 
