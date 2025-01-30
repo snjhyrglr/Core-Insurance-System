@@ -667,28 +667,32 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium_paid(type)
-    case type
+    unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
+    total_premium_due(type) - (total_coop_comm(type) + unused)
+  end
+  
+  def total_premium_due(type)
+    filtered_batches = case type
     when "all"
       # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
-      batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+      # batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+      batches
     when "psheet"
-      batches.where(insurance_status: [:approved, :pending]).pluck(:premium, :grace_period_prem).map(&:sum).sum
+      # batches.where(insurance_status: [:approved, :pending]).pluck(:premium, &:grace_period_prem).map(&:sum).sum
+      batches.where(insurance_status: [:approved, :pending])
     when "approved"
-      batches.where(insurance_status: :approved).pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.where(insurance_status: [:approved, :reconsidered])
     when "denied"
-      batches.where(insurance_status: :denied).pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.where(insurance_status: :denied)
     when "pending"
-      batches.where(insurance_status: :pending).pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.where(insurance_status: :pending)
     when "over"
-      batches.where(payment_category: :over_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.where(payment_category: :over_payment)
     when "under"
-      batches.where(payment_category: :under_payment).pluck(:premium, :grace_period_prem).map(&:sum).sum
+      batches.where(payment_category: :under_payment)
     end
-  end
 
-  def total_premium_due(type)
-    unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
-    total_premium_paid(type) - (total_coop_comm(type) + unused)
+    filtered_batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
   end
 
   def total_premium(status = nil)

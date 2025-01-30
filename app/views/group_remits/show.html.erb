@@ -77,11 +77,12 @@
             <th class="text-center" scope="col">Terms</th>
           <% end %>
         <% end %>
-        <th scope="col">Beneficiaries</th>
 
         <% if @agreement.plan.dependable? %>
-          <th scope="col">Dependents</th>
+          <th class="text-center" scope="col">Dependents</th>
         <% end %>
+
+        <th scope="col">Beneficiaries</th>
 
         <th class="text-center" scope="col">Actions</th>
       </tr>

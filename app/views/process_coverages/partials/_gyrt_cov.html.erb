@@ -42,7 +42,7 @@
       <%= to_curr(cov.premium) %>
     </td>
     <td>
-      <%= to_curr(cov.premium) %>
+      <%= to_curr(cov.invoice.present? ? cov.premium : 0) %>
     </td>
     <td>
       <%= to_curr(cov.coop_sf_amount) %>

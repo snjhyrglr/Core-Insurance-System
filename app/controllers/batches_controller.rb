@@ -186,7 +186,6 @@ class BatchesController < ApplicationController
     #   )
     # else
     encoded_prem = params.dig(:batch, :encoded_premium).presence&.to_f # convert and return the string to float and return nil if it is empty
-
     Batch.process_batch(
       @batch,
       @group_remit,

@@ -22,7 +22,6 @@ class Claims::ClaimCoverage < ApplicationRecord
 'Retrieval', 'Processor', 'CA Team', 'created_at', 'Code']
       all.each do |reg|
         pc = reg.process_claim
-        binding.pry
         csv << [pc.id, pc.date_file, pc.cooperative.name, pc.agreement.agent, pc.cooperative.geo_region, pc.insurable.get_fullname, pc.insurable.member.gender, pc.age, pc.agreement.plan, pc.date_incident, reg.effectivity, reg.expiry, reg.orno, reg.or_date,reg.amount,
 reg.amount_cover, pc.claim_type, pc.cause, pc.claim_type_nature, pc.claim_cause.cause_of_incident, pc.claim_cause.icd, pc.claim_cause.acd, pc.claim_cause.ucd, pc.claim_cause.osccd, pc.claim_cause.postmortem, pc.status.humanize, pc.claim_route.humanize, pc.claim_retrieval, pc.user, 'CA Team', pc.created_at, reg.ifrs_code]
       end

@@ -250,7 +250,20 @@ class Batch < ApplicationRecord
   end
 
   def get_terms
-    (self.expiry_date - self.effectivity_date).to_i / 30
+    if terms.present?
+      terms
+    else
+      (self.expiry_date - self.effectivity_date).to_i / 30
+    end
+  end
+
+  def denied_dependents(user)
+    batch_dependents.each do |dep|
+      unless dep.denied?
+        dep.batch_remarks.build(remark: "Denied due to principal is denied.", remarkable: dep, user: user)
+        dep.update!(insurance_status: :denied)
+      end
+    end
   end
 
   private

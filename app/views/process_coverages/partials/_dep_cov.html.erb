@@ -6,7 +6,11 @@
   </td>
   <td>
     <%= dep.member_dependent.full_name.upcase %> <br>
+    <small><%= month_day_year(dep.member_dependent.birth_date) %> | <%= dep.member_dependent.age %></small> <br>
     <%= content_tag :small, dep.member_dependent.relationship.upcase %>
+  </td>
+  <td>
+    <%= dep.batch.coop_member.member %>
   </td>
   <td>
     <% if dep.batch.invoice.present? %>
@@ -28,7 +32,7 @@
     <%= to_curr(dep.premium) %>
   </td>
   <td>
-    <%= to_curr(dep.premium) %>
+    <%= to_curr(dep.approved? ? dep.premium : 0) %>
   </td>
   <td>
     <%= to_curr(dep.coop_sf_amount) %>

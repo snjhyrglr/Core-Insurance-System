@@ -359,9 +359,10 @@ class ProcessCoveragesController < ApplicationController
         end
       end
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
-      @cashier_entries = @group_remit.cashier_entries.posted
+
+      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
+      
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
@@ -410,23 +411,42 @@ class ProcessCoveragesController < ApplicationController
 
       @process_cov = ProcessCoverage.includes(group_remit: { batches: [:batch_remarks, coop_member: :member ] }).find(params[:id])
 
-      @group_remit = @process_coverage.group_remit
-
       @batches_x = @process_coverage.group_remit.batches
       @total_life_cov = ProductBenefit.total_cov_amt(@batches_x)
+
+      @group_remit = @process_coverage.group_remit
 
       # principal premium
       @principal_net_prem = @process_coverage.get_principal_prem
 
-      # dependent premium
-      @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
+      # # dependent premium
+      # @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
+
+      #DEPENDENT PREMIUM
+      @approved_dep_prem = BatchDependent.total_premium_due(@batches_o, "approved")
+      @approved_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "approved")
+      @approved_dep_count = BatchDependent.count_dependents(@batches_o, "approved")
+      
+      @denied_dep_prem = BatchDependent.total_premium_due(@batches_o, "denied")
+      @denied_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "denied")
+      @denied_dep_count = BatchDependent.count_dependents(@batches_o, "denied")
+      
+      @pending_dep_prem = BatchDependent.total_premium_due(@batches_o, "pending")
+      @pending_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "pending")
+      @pending_dep_count = BatchDependent.count_dependents(@batches_o, "pending")
+      
+      @all_dep_prem = BatchDependent.total_premium_due(@batches_o, "all")
+      @all_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "all")
+      @all_dep_count = BatchDependent.count_dependents(@batches_o, "all")
 
       @batch_dependents = BatchDependent.where(batch: @batches_o.pluck(:id))
 
       @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="dep_pagination"')
 
-      @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
+      # @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
     end
+
+    @cashier_entries = @group_remit.cashier_entries.posted
 
     @process_remarks = @process_coverage.process_remarks
 
