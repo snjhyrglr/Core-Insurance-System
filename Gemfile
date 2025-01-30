@@ -166,3 +166,4 @@ gem 'cancancan' # for authorization
 gem 'paper_trail' # for versioning and audit trail
 gem "brakeman" # for security scanning
 gem "noticed", "~> 2.4"
+gem "dotenv-rails"

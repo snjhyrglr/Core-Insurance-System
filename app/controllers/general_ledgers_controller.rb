@@ -23,15 +23,16 @@ class GeneralLedgersController < ApplicationController
 
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
-    ActiveRecord::Base.transaction do
-      if @ledger.save
-        # pfrs17_account = Treasury::PfrsAccount.find_by(name: @ledger.account.name)
-        # pfrs17_ledger = PfrsGeneralLedger.create!(account: pfrs17_account, ledger: @ledger)
 
-        redirect_to entry_path, notice: "Entry added."
-      else
-        render :new, status: :unprocessable_entity
+    if @ledger.save
+      unless @ledger.account.pfrs_account.nil?
+        # if @ledger.ledgerable_type == 'Treasury::CashierEntry'
+        Pfrs::GenLedger.create!(ledgerable_type: @ledger.ledgerable_type, ledgerable_id: @ledger.ledgerable_id, transaction_date: @ledger.transaction_date, pfrs_ifrs_account_id: @ledger.account.pfrs_account.id, treasury_account_id: @ledger.account.id, entry_type: @ledger.ledger_type, amount: @ledger.amount)
+        # end
       end
+      redirect_to entry_path, notice: "Entry added."
+    else
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -70,18 +71,18 @@ class GeneralLedgersController < ApplicationController
 
   def for_approval
     case params[:e_t]
-    when 'ce' then entry = 'OR'
-    when 'cv' then entry = 'check voucher'
-    when 'jv' then entry = 'journal voucher'
-    when 'da' then entry = 'debit advice'
+    when "ce" then entry = "OR"
+    when "cv" then entry = "check voucher"
+    when "jv" then entry = "journal voucher"
+    when "da" then entry = "debit advice"
     end
 
-    unless entry == 'debit advice'
+    unless entry == "debit advice"
       if !ledger_balance? || @ledgers.empty?
-        return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total not equal.'}"
+        return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? "no entry." : "credit and debit total not equal."}"
       end
 
-      if params[:e_t] != 'jv' and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
+      if params[:e_t] != "jv" and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
         return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
       end
     end
@@ -92,13 +93,14 @@ class GeneralLedgersController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
+
+  # Use callbacks to share common setup or constraints between actions.
   def set_entry_and_ledgers
     case params[:e_t]
-    when 'da' then klass = Accounting::DebitAdvice
-    when 'ce' then klass = Treasury::CashierEntry
-    when 'cv' then klass = Accounting::Check
-    when 'jv' then klass = Accounting::Journal
+    when "da" then klass = Accounting::DebitAdvice
+    when "ce" then klass = Treasury::CashierEntry
+    when "cv" then klass = Accounting::Check
+    when "jv" then klass = Accounting::Journal
     end
 
     @entry = klass.find(params[:entry_id])
@@ -111,11 +113,11 @@ class GeneralLedgersController < ApplicationController
   end
 
   def cashier_entry?
-    params[:e_t] == 'ce'
+    params[:e_t] == "ce"
   end
 
   def journal?
-    params[:e_t] == 'jv'
+    params[:e_t] == "jv"
   end
 
   def ledger_balance?
@@ -127,9 +129,9 @@ class GeneralLedgersController < ApplicationController
   end
 
   def handle_cashier_entry
-    raise "Unable to submit OR, #{@ledgers.empty? ? 'no entry.' : 'credit and debit total balanced.'}" if invalid_ledger_balance?
+    raise "Unable to submit OR, #{@ledgers.empty? ? "no entry." : "credit and debit total balanced."}" if invalid_ledger_balance?
     raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
-
+    @entry.update(post_date: Date.today)
     post_remittance_payment if @entry.remittance?
     "Cashier entry posted"
   end
@@ -151,13 +153,12 @@ class GeneralLedgersController < ApplicationController
     when Claims::ProcessClaim
       @entry.voucher_request.requestable.process_tracks.create!(
         route_id: 14,
-        user_id: current_user.id
+        user_id: current_user.id,
       )
     when Accounting::DebitAdvice
       @entry.voucher_request.requestable.journal_entries.create!(journal: @entry)
     end
   end
-
 
   # def ledger_validation(entry)
   #   if (@ledgers.total_debit != @ledgers.total_credit) || @ledgers.empty?

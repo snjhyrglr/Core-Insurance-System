@@ -22,7 +22,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def show
     @coop = @entry.entriable
     @ledgers = @entry.general_ledgers
-    @payments = @entry.group_remit.payments
+    @payments = @entry.group_remit.payments unless @entry.for_nonlife?
     @bills = @entry.bills
   end
 
@@ -35,22 +35,34 @@ class Treasury::CashierEntriesController < ApplicationController
       @entry.amount = @group_remit.compute_net_premium
       @entry.payment = Treasury::CashierEntry.payments[@group_remit.plan_acronym.downcase]
     end
+
+    if params[:nl].present?
+      @nl_request = Nonlife::InvoiceRequest.find(params[:nl])
+      @entry.vatable = true if @nl_request.vat > 0
+    end
   end
 
   def create
     @entry = Treasury::CashierEntry.new(entry_params)
 
+    if entry_params[:nl_id].present?
+      @nl_request = Nonlife::InvoiceRequest.find(entry_params[:nl_id])
+    end
+
     if @entry.save
       redirect_to @entry, notice: "Entry added"
     else
       set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
-
       render :new, status: :unprocessable_entity
     end
   end
 
   def edit
     set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
+
+    if @entry.for_nonlife?
+      @nl_request = @entry.entriable
+    end
   end
 
   def update
@@ -66,6 +78,7 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def cancel
+    @entry.update(cancelled_date: Date.today)
     redirect_to treasury_cashier_entry_path(@entry), notice: "OR cancelled" if @entry.cancelled!
   end
 
@@ -114,7 +127,7 @@ class Treasury::CashierEntriesController < ApplicationController
       :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id
+      :coop_branch_id, :employee_id, :nl_id
     )
   end
 

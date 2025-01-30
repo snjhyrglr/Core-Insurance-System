@@ -85,7 +85,8 @@ class Batch < ApplicationRecord
   def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
     coop_member = batch.coop_member
-    previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
+    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
+    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
     batch.terms = group_remit.terms
     batch.expiry_date = group_remit.expiry_date
     batch.first_name = coop_member.member.first_name
@@ -94,6 +95,10 @@ class Batch < ApplicationRecord
     batch.birthdate = coop_member.member.birth_date
     batch.civil_status = coop_member.member.civil_status
     batch.age = batch.member_details.age(batch.effectivity_date)
+
+    if batch.effectivity_date.nil?
+      batch.effectivity_date = ["single", "multiple"].include?(agreement.anniversary_type.downcase) ? Date.today : group_remit.effectivity_date
+    end
 
     check_plan(agreement, batch, rank, group_remit, premium)
 
@@ -107,7 +112,8 @@ class Batch < ApplicationRecord
       else
         batch.status = :recent
       end
-
+    elsif transferred_member.present?
+      batch.status = :transferred
     else
       batch.status = :recent
     end
@@ -260,9 +266,11 @@ class Batch < ApplicationRecord
   end
 
   def check_eff_and_exp_dates
-    if effectivity_date > expiry_date || effectivity_date == expiry_date
-      errors.add(:effectivity_date, "invalid")
-      errors.add(:expiry_date, "invalid")
+    if effectivity_date.present? && expiry_date.present?
+      if effectivity_date > expiry_date || effectivity_date == expiry_date
+        errors.add(:effectivity_date, "invalid")
+        errors.add(:expiry_date, "invalid")
+      end
     end
   end
 end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
+ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -917,9 +917,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.string "name"
     t.integer "age"
     t.string "reason"
-    t.bigint "group_remit_id", null: false
+    t.bigint "group_remit_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "agreement_id"
+    t.index ["agreement_id"], name: "index_denied_members_on_agreement_id"
     t.index ["group_remit_id"], name: "index_denied_members_on_group_remit_id"
   end
 
@@ -1383,6 +1385,23 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.index ["geo_region_id"], name: "index_members_on_geo_region_id"
   end
 
+  create_table "nonlife_invoice_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "policy_id"
+    t.string "policyholder_name"
+    t.text "policyholder_address"
+    t.decimal "net_amount", precision: 15, scale: 2
+    t.decimal "amount", precision: 15, scale: 2
+    t.decimal "vat", precision: 15, scale: 2
+    t.string "agent"
+    t.string "plan"
+    t.string "branch_code"
+    t.string "requestor_name"
+    t.string "policy_number"
+    t.integer "status", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "noticed_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "type"
     t.string "record_type"
@@ -1455,6 +1474,37 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.index ["payable_type", "payable_id"], name: "index_payments_on_payable"
   end
 
+  create_table "pfrs_coverages", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "batchable_type", null: false
+    t.bigint "batchable_id", null: false
+    t.bigint "pfrs_ifrs_group_id", null: false
+    t.date "start_date"
+    t.date "end_date"
+    t.decimal "premium", precision: 10, scale: 2
+    t.decimal "monthly_rate", precision: 10, scale: 2
+    t.integer "pfrs_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["batchable_type", "batchable_id"], name: "index_pfrs_coverages_on_batchable"
+    t.index ["pfrs_ifrs_group_id"], name: "index_pfrs_coverages_on_pfrs_ifrs_group_id"
+  end
+
+  create_table "pfrs_gen_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "ledgerable_type", null: false
+    t.bigint "ledgerable_id", null: false
+    t.date "transaction_date"
+    t.bigint "pfrs_ifrs_account_id", null: false
+    t.bigint "treasury_account_id", null: false
+    t.integer "entry_type"
+    t.decimal "amount", precision: 10, scale: 2
+    t.integer "status", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ledgerable_type", "ledgerable_id"], name: "index_pfrs_gen_ledgers_on_ledgerable"
+    t.index ["pfrs_ifrs_account_id"], name: "index_pfrs_gen_ledgers_on_pfrs_ifrs_account_id"
+    t.index ["treasury_account_id"], name: "index_pfrs_gen_ledgers_on_treasury_account_id"
+  end
+
   create_table "pfrs_general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "ledger_type"
@@ -1463,6 +1513,21 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.bigint "ledger_id"
     t.index ["account_id"], name: "index_pfrs_general_ledgers_on_account_id"
     t.index ["ledger_id"], name: "index_pfrs_general_ledgers_on_ledger_id"
+  end
+
+  create_table "pfrs_ifrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name"
+    t.string "code"
+    t.integer "account_type"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "pfrs_ifrs_groups", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "group_type"
+    t.date "end_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "plan_units", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1755,6 +1820,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.index ["branch_id"], name: "index_teams_on_branch_id"
   end
 
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -1790,6 +1864,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.string "old_code"
     t.string "parent_code"
     t.integer "children", default: 0
+    t.bigint "pfrs_ifrs_account_id"
+    t.index ["pfrs_ifrs_account_id"], name: "index_treasury_accounts_on_pfrs_ifrs_account_id"
   end
 
   create_table "treasury_billing_statements", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1822,7 +1898,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.date "or_date"
     t.string "entriable_type"
     t.bigint "entriable_id"
-    t.bigint "treasury_account_id", null: false
+    t.bigint "treasury_account_id"
     t.decimal "amount", precision: 15, scale: 2, default: "0.0"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1841,8 +1917,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
     t.bigint "agent_id"
     t.bigint "branch_id"
     t.decimal "unuse", precision: 15, scale: 2, default: "0.0"
-    t.decimal "vat_exempt", precision: 15, scale: 2
-    t.decimal "zero_rated", precision: 15, scale: 2
+    t.decimal "vat_exempt", precision: 15, scale: 2, default: "0.0"
+    t.decimal "zero_rated", precision: 15, scale: 2, default: "0.0"
     t.decimal "vatable_amount", precision: 15, scale: 2, default: "0.0"
     t.boolean "insurance", default: false
     t.boolean "discounted", default: false
@@ -2033,6 +2109,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
   add_foreign_key "denied_dependents", "batches"
   add_foreign_key "denied_dependents", "group_remits"
   add_foreign_key "denied_enrollees", "cooperatives"
+  add_foreign_key "denied_members", "agreements"
   add_foreign_key "denied_members", "group_remits"
   add_foreign_key "dependent_health_decs", "batch_dependents"
   add_foreign_key "dependent_remarks", "batch_dependents"
@@ -2065,6 +2142,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
   add_foreign_key "payments", "treasury_cashier_entries", column: "cashier_entry_id"
+  add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
+  add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"
+  add_foreign_key "pfrs_gen_ledgers", "treasury_accounts"
   add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
   add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
   add_foreign_key "process_claims", "agreement_benefits"
@@ -2085,6 +2165,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_27_015140) do
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"

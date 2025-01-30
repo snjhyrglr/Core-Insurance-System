@@ -20,13 +20,14 @@ class CsvImportService
 
     import_service = case @type
                       when :member then MemberImportService.new(spreadsheet, @cooperative, @current_user)
+                      when :masterlist then MasterlistImportService.new(spreadsheet, @agreement, @current_user)
                       when :batch then BatchImportService.new(spreadsheet, @group_remit, @cooperative, @current_user)
                       when :lppi then LppiImportService.new(spreadsheet, @group_remit, @cooperative, @current_user)
                       when :sii then SiiImportService.new(spreadsheet, @group_remit, @cooperative, @current_user)
                       when :agreement then AgreementImportService.new(spreadsheet, @current_user)
                       when :rates then RateImportService.new(spreadsheet, @agreement, @current_user)
                      end
-                     
+
     import_result = import_service.import
     import_result
   end

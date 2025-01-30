@@ -2,13 +2,13 @@
   <div class="col-4">
     <h5>REMITTANCE FOR INVOICE</h5>
     <div class="card-group mb-3">
-      <%= render 'treasury_card_1', title: 'NON-LIFE', count: @payments.count, url: payments_path(status: :for_review) %>
+      <%= render 'treasury_card_1', title: 'NON-LIFE', count: @nonlife_requests.count, url: nonlife_invoice_requests_path %>
       <%= render 'treasury_card_1', title: 'LIFE', count: @for_ors_mis.count, url: for_ors_group_remits_path %>
     </div>
   </div>
 
   <div class="col-2">
-    <h5>INVOICE W/O PR</h5>
+    <h5>INVOICE FOR PR</h5>
     <div class="card-group mb-3">
       <%# <%= render 'treasury_card_1', title: 'Without Receipt', count: @or_without_pr.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true) %> 
     </div>

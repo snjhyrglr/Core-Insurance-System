@@ -14,7 +14,7 @@ class BatchImportService
     @gyrt_family_plans = ["GYRTF", "GYRTFR"]
 
     @principal_headers = ["First Name", "Last Name", "Birthdate", "Effectivity Date"]
-    @dependent_headers = ["Member First Name", "Member Last Name", "Member Birthdate", "Dependent First Name", "Dependent Last Name", "Relationship",
+    @dependent_headers = ["Principal Last Name", "Principal Middle Name", "Principal Birthdate", "Dependent First Name", "Dependent Last Name", "Relationship",
 "Beneficiary?"]
 
     @principal_headers << "Rank" if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
@@ -113,15 +113,15 @@ class BatchImportService
     end
 
     dependent_spreadsheet.drop(1).each do |row|
-      if [row["Member First Name"], row["Member Middle Name"], row["Member Last Name"], row["Member Birthdate"]].any?(&:nil?)
+      if [row["Principal Last Name"], row["Principal Middle Name"], row["Principal Middle Name"], row["Principal Birthdate"]].any?(&:nil?)
         next
       end
 
       member_name = {
-        first_name: row["Member First Name"].to_s.squish.upcase,
-        middle_name: row["Member Middle Name"].to_s.squish.upcase,
-        last_name: row["Member Last Name"].to_s.squish.upcase,
-        birth_date: row["Member Birthdate"]
+        first_name: row["Principal Last Name"].to_s.squish.upcase,
+        middle_name: row["Principal Middle Name"].to_s.squish.upcase,
+        last_name: row["Principal Middle Name"].to_s.squish.upcase,
+        birth_date: row["Principal Birthdate"]
       }
 
       member = find_or_initialize_member(member_name)

@@ -2,7 +2,7 @@ class AgreementsController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
   before_action :check_employee
-  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab ]
+  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab masterlist denied_members destroy_denied_members]
 
   # GET /agreements
   def index
@@ -55,6 +55,7 @@ class AgreementsController < ApplicationController
   # GET /agreements/1
   def show
     @agreement_benefits = @agreement.agreement_benefits.where(principal_id: nil)
+    @masterlist = @agreement.agreements_coop_members.where(status: "transferred")
   end
 
   def show_details
@@ -194,14 +195,33 @@ class AgreementsController < ApplicationController
   end
 
   def upload_masterlist
-    return redirect_to @agreement, alert: "No file uploaded!" if params[:file].nil?
+    import_service = CsvImportService.new(:masterlist, params[:file], nil, nil, current_user, agreement: @agreement)
+    import_message = import_service.import
 
-    @agreement.masterlists = params[:file]
+    redirect_to @agreement, notice: "#{import_message[:success]} saved, #{import_message[:failed]} failed."
+  end
 
-    if @agreement.save
-      redirect_to @agreement, notice: "Masterlist uploaded!"
-    else
-      redirect_to @agreement, alert: "Unable to upload masterlist!"
+  def masterlist
+    @q = @agreement
+         .agreements_coop_members
+         .includes(coop_member: :member)
+         .where(status: "transferred")
+         .ransack(params[:q])
+
+    @masterlist = @q.result.order("coop_members.full_name") # Apply ordering after .result
+
+    @pagy, @masterlist = pagy(@masterlist, items: 50)
+  end
+
+  def denied_members
+    @denied_members = @agreement.denied_members
+  end
+
+  def destroy_denied_members
+    @denied_members = @agreement.denied_members
+
+    if @denied_members.destroy_all
+      redirect_to @agreement, alert: "Rejected list deleted."
     end
   end
 

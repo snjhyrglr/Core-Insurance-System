@@ -5,7 +5,9 @@
         <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3 mt-1">
           <p class="mb-0 badge bg-primary"><%= entry&.branch&.name&.upcase %></p>
           <p class="mb-0 badge bg-primary"><%= entry.vatable? ? 'VAT' : 'Non-VAT' %></p>
-          <p class="mb-0 badge bg-primary"><%= entry&.entriable&.payable&.agreement&.remit_type&.upcase %> REMITTANCE</p>
+          <% if @payment.present? %>
+            <p class="mb-0 badge bg-primary"><%= entry&.entriable&.payable&.agreement&.remit_type&.upcase %> REMITTANCE</p>
+          <% end %>
           <p class="mb-0 <%= entry.decorate.status_badge %>"><%= entry.status.humanize.upcase %></p>
           <% if entry.plan.present? and entry.agreement.nil? %>
             <p class="mb-0 badge bg-danger">NO MOA</p>
@@ -51,7 +53,7 @@
     <div class="card-body">
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payee: </span>
-        <span class="small col-10"><%= entry.coop %></span>
+        <span class="small col-10"><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></span>
       </div>
 
       <% if entry.coop_branch.present? %>
@@ -63,7 +65,11 @@
 
       <div class="row mb-3">
         <span class="small fw-bold col-2">Address: </span>
-        <span class="small col-10"><%= entry.coop.get_address %></span>
+        <% if entry.for_nonlife? %>
+          <span class="small col-10"><%= entry.entriable.policyholder_address.gsub("<br>", '') %></span>
+        <% else %>
+          <span class="small col-10"><%= entry.coop.get_address %></span>
+        <% end %>
       </div>
       <div class="row mb-3">
         <span class="small fw-bold col-2">Bank: </span>

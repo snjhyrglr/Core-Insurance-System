@@ -88,7 +88,7 @@ class Payments::EntriesController < ApplicationController
 
   def entry_params
     params.require(:treasury_cashier_entry)
-          .permit(:request_id, :cash, :check, :view_agent, :view_plan, :plan_id, :vatable, :vatable_amount, :vat_exempt, :zero_rated,
+          .permit(:withholding_tax, :request_id, :cash, :check, :view_agent, :view_plan, :plan_id, :vatable, :vatable_amount, :vat_exempt, :zero_rated,
                   :vat, :particulars, :deposit, :service_fee, :branch_id,:unuse, :dummy_payee, :dummy_entry_type, :or_no,
                   :or_date, :treasury_account_id, :amount,
                   general_ledgers_attributes: [:account_id, :amount, :ledger_type, :id, :_destroy])

@@ -1,6 +1,22 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  #* API routes *#
+  post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
+  get 'api/nonlife/invoice_requests', action: :index, controller: 'api/nonlife/invoice_requests'
+  get 'api/nonlife/invoices', action: :index, controller: 'api/nonlife/invoices'
+
+  #* Non-Life routes *#
+  namespace :nonlife do
+    resources :invoice_requests
+  end
+
+  #* Life Routes *#
+
+  namespace :pfrs do
+    resources :ifrs_groups
+    resources :ifrs_accounts
+  end
   resources :payment_receipts
   resources :pfrs_general_ledgers
   namespace :treasury do
@@ -182,6 +198,9 @@ Rails.application.routes.draw do
     post :upload_masterlist, on: :member
     get :add_units, on: :member
     post :create_ab, on: :member
+    get :masterlist, on: :member
+    get :denied_members, on: :member
+    delete :destroy_denied_members, on: :member
   end
 
   # resources :agreement_benefits

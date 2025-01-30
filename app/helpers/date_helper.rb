@@ -6,7 +6,7 @@ module DateHelper
 
   # "January 01, 2020"
   def date_as_month_day_year(date)
-    date.present? ? date.strftime("%B %d, %Y") : "Tentative"
+    date.present? ? date.strftime("%B %d, %Y") : "N/A"
   end
 
   # "Jan 01, 2020"

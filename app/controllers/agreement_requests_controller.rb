@@ -25,7 +25,7 @@ class AgreementRequestsController < ApplicationController
   def create
     @agreement_request = AgreementRequest.new(agreement_request_params)
     @agreement_request.user = current_user
-    @agreement_request.status = :pending 
+    @agreement_request.status = :pending
 
     if @agreement_request.save
       redirect_to request.referer, notice: "Agreement request was successfully created."
