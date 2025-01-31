@@ -1,24 +1,25 @@
 
 # Ignore uploaded files (if using Active Storage).
-/storage/*
-/log/*
-log/development.log
-.DS_Store
 **/.DS_Store
+.vscode/*
+.DS_Store
+.byebug_history
+.env
+
+log/development.log
 tmp/*
 dump.rdb
-.byebug_history
+config/database.yml
+config/secrets.yml
+
+/storage/*
+/log/*
 /config/master.key
 /db/uploads/*
 /db/seeds/*
 /db/sql_files/*
 /db/seeds.rb
 /public/uploads/*
-log/development.log
 /config/database.yml
 /config/.DS_Store
-.vscode/*
-config/database.yml
-config/secrets.yml
-.env
 ```
