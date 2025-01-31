@@ -13,7 +13,7 @@ class PaymentReceiptsController < ApplicationController
   # GET /payment_receipts/new
   def new
     @payment = Payment.find(params[:payment])
-    @payment_receipt = @payment.build_payment_receipt(receipt_date: Date.today, amount: @payment.amount)
+    @payment_receipt = @payment.build_payment_receipt(receipt_date: Date.today)
   end
 
   # GET /payment_receipts/1/edit

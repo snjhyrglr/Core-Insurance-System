@@ -87,27 +87,20 @@
 	<% end %>
 
 	<% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
-		<%= link_to edit_birthdate_loan_insurance_batch_path(batch, group_remit_id: group_remit.id),
+		<%#= link_to edit_birthdate_loan_insurance_batch_path(batch, group_remit_id: group_remit.id),
 			data: {turbo_frame: "modal"}, 
 			class: small_btn('outline-primary'), 
 			title: 'Edit' do
 			%>
-				<i class="bi bi-pencil-square"></i>
-		<% end %>
-	<% end %>
-
-	<% if group_remit.pending? %>
-		<% unless batch.for_md == true %>
-			<%= button_to mis_health_dec_loan_insurance_batch_path(batch),
-				title: "Set Health Dec",
-				method: :get,
-				data: { turbo_frame: "_top",
-				turbo_confirm: "Set Health Dec for #{member.last_name}, #{member.first_name} #{member.middle_name}?" },
-				class: small_btn('outline-warning') do %>
-					<i class="bi bi-file-medical"></i>
-			<% end %>
+				<!--i class="bi bi-pencil-square"></i-->
+		<%# end %>
+		<%= link_to edit_loan_insurance_batch_path(batch, group_remit_id: group_remit.id, edit: true),
+			data: {turbo_frame: "modal"}, 
+			class: small_btn('outline-primary'), 
+			title: 'Edit' do
+		%>
+			<i class="bi bi-pencil-square"></i>
 		<% end %>
 	<% end %>
 		
-
 </div>

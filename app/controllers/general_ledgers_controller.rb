@@ -131,7 +131,7 @@ class GeneralLedgersController < ApplicationController
   def handle_cashier_entry
     raise "Unable to submit OR, #{@ledgers.empty? ? "no entry." : "credit and debit total balanced."}" if invalid_ledger_balance?
     raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
-
+    @entry.update(post_date: Date.today)
     post_remittance_payment if @entry.remittance?
     "Cashier entry posted"
   end

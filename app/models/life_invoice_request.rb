@@ -1,6 +1,6 @@
 class LifeInvoiceRequest < ApplicationRecord
-  belongs_to :invoicable, polymorphic: true
-  
+  belongs_to :invoicable, polymorphic: true, optional: true
+
   has_many :invoice_trackers, as: :trackable, dependent: :destroy
 
   scope :for_invoice, -> {requested + invoice_cancelled}

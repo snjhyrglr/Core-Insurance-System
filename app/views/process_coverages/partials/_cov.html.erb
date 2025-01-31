@@ -43,17 +43,24 @@
   <td>
     <%= cov.get_terms %>
   </td>
-  <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
-    <td class="text-end">
-        <%= to_curr(cov.loan_amount) %>
-        <% if cov.adjusted_cov != 0 %>
-          <br>
-          <%= content_tag :small, to_curr(cov.adjusted_cov), class: "text-secondary" %>
-        <% end %>
-    </td>
-  <% end %>
+  <td class="text-end">
+      <%= to_curr(cov.loan_amount) %>
+      <% if cov.adjusted_cov != 0 %>
+        <br>
+        <%= content_tag :small, to_curr(cov.adjusted_cov), class: "text-secondary" %>
+      <% end %>
+      <% if cov.rate&.riders.present? %>
+        <br>
+        <ul>
+          <% cov.rate&.riders.each do |rider| %>
+              <li><%= rider.benefit.name %> : <%= to_curr(rider.coverage_amount) %> </li>
+          <% end %>
+        </ul>
+      <% end %>
+  </td>
   <td class="text-end">
     <%= to_curr(cov.system_premium) %>
+    <%#= to_curr([:approved, :reconsidered].include?(cov.insurance_status) ? cov.system_premium : 0) %>
     <% if cov.adjusted_prem != 0 %>
       <br>
       <small class="text-secondary"><%= to_curr(cov.adjusted_prem) %></small>
@@ -90,7 +97,9 @@
           <%= link_to 'Approve',approve_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_method: :post } %>
           <%= link_to 'Pending',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Pending", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
           <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Deny", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
-          <%#= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
+          <% if cov.denied? %>
+            <%= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
+          <% end %>
           <%= link_to 'For Review',revert_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Revert", class: "dropdown-item", data: { turbo: true, turbo_method: :post }  %>
           <% if batch_presenter.require_health_dec? and !cov.health_declaration.present? and !cov.approved? %>
             <%= link_to "Health Dec", new_group_remit_batch_health_declaration_path(process_coverage.group_remit, cov, batch_type: cov.class.name), class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
@@ -98,6 +107,11 @@
           <% unless cov.for_md == true %>
             <%= link_to "Set Health Dec", mis_health_dec_loan_insurance_batch_path(cov), method: :get, data: { turbo_frame: "_top",
               turbo_confirm: "Set Health Dec for #{cov.coop_member.member.last_name}, #{cov.coop_member.member.first_name} #{cov.coop_member.member.middle_name}?" }, class: "dropdown-item"  %>
+          <% end %>
+          <% if process_coverage.group_remit.agreement.unusable? %>
+            <% if cov.unused > 0 %>
+              <%= link_to "Upload Unuse Doc", "#", class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
+            <% end %>
           <% end %>
           <%# if cov.for_md? %>
             <%#= link_to "Cancel M.D.", cancel_md_loan_insurance_batch_path(cov), onclick: "return confirm('Are you sure?')", data: { turbo: true }, class: "dropdown-item" %>

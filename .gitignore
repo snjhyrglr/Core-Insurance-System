@@ -20,4 +20,5 @@ log/development.log
 .vscode/*
 config/database.yml
 config/secrets.yml
+.env
 ```

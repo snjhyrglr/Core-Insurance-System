@@ -53,39 +53,5 @@
         <%= content_tag :h6, "Net Premium", style: "width: 200px;", class: 'text-primary' %>
         <%= content_tag :h6, "#{number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)}", style: "color: var(--bs-blue);"%>
       </div>
-
-      <% if group_remit.mis_entry && group_remit.paid? && (group_remit.denied_principal_premiums > 0 || group_remit.denied_dependent_premiums > 0) %>
-        <hr>
-        <div class="text-secondary d-flex justify-content-between">
-          <%= content_tag :span, "Adjustments:", style: "font-size: .6rem" %>
-        </div>  
-        <% if group_remit.denied_principal_premiums > 0 %>
-          <div class="text-secondary d-flex justify-content-between">
-            <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Principal Premiums", style: "font-size: .8rem" %>
-            <%= content_tag :span, "#{to_curr(group_remit.denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-green)"%>
-          </div>   
-        <% end %>    
-        <% if agreement.plan.dependable? %>
-          <% if group_remit.denied_dependent_premiums > 0 %>
-            <div class="text-secondary d-flex justify-content-between">
-              <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Dependent Premiums", style: "font-size: .8rem" %>
-              <%= content_tag :span, "#{to_curr(group_remit.denied_dependent_premiums)}", style: "font-size: .8rem; color: var(--bs-green)"%>
-            </div>   
-          <% end %>
-        <% end %>
-        <div class="text-secondary d-flex justify-content-between">
-          <%= content_tag :span, "Less #{agreement.coop_sf}% coop service fee", style: "font-size: .8rem" %>
-          <%= content_tag :span, "(#{to_curr(group_batches.compute_coop_commission)})", style: "font-size: .8rem; color: var(--bs-green)"%>
-        </div>  
-        <hr>
-        <div class="text-secondary d-flex justify-content-between">
-          <div class="">
-            <%= content_tag :span, "#{group_remit.refund_text}", class: "badge #{group_remit.refund_badge}" %>
-            <%= content_tag :span, "Refund amount", style: "font-size: .8rem" %>
-          </div>
-          <%= content_tag :span, "#{to_curr((group_remit.gross_premium - group_remit.approved_premiums) - ((group_remit.gross_premium - group_remit.approved_premiums) * (agreement.coop_sf / 100)))}", style: "font-size: .8rem; color: var(--bs-green)"%>
-        </div>  
-      <% end %>
-
   </div>
 </div>
