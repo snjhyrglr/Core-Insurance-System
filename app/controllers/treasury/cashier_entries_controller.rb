@@ -22,7 +22,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def show
     @coop = @entry.entriable
     @ledgers = @entry.general_ledgers
-    @payments = @entry.group_remit.payments unless @entry.for_nonlife?
+    @payments = @entry.group_remit.payments if @entry.group_remit.present?
     @bills = @entry.bills
   end
 
@@ -39,6 +39,7 @@ class Treasury::CashierEntriesController < ApplicationController
     if params[:nl].present?
       @nl_request = Nonlife::InvoiceRequest.find(params[:nl])
       @entry.vatable = true if @nl_request.vat > 0
+      @entry.product_category = :nonlife_insurance
     end
   end
 
@@ -124,7 +125,7 @@ class Treasury::CashierEntriesController < ApplicationController
   private
   def entry_params
     params.require(:treasury_cashier_entry).permit(
-      :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
+      :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
       :coop_branch_id, :employee_id, :nl_id

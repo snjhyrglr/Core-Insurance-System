@@ -4,6 +4,7 @@
       <div class="">
         <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3 mt-1">
           <p class="mb-0 badge bg-primary"><%= entry&.branch&.name&.upcase %></p>
+          <p class="mb-0 badge bg-primary"><%= entry&.product_category&.titleize&.upcase %></p>
           <p class="mb-0 badge bg-primary"><%= entry.vatable? ? 'VAT' : 'Non-VAT' %></p>
           <% if @payment.present? %>
             <p class="mb-0 badge bg-primary"><%= entry&.entriable&.payable&.agreement&.remit_type&.upcase %> REMITTANCE</p>

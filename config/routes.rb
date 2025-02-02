@@ -8,6 +8,9 @@ Rails.application.routes.draw do
 
   #* Non-Life routes *#
   namespace :nonlife do
+    namespace :treasury do
+      resources :accounts
+    end
     resources :invoice_requests
   end
 

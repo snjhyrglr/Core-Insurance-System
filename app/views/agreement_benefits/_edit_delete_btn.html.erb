@@ -9,7 +9,7 @@
     <%= link_to "<i class='bi bi-trash'></i>".html_safe, agreement_benefit_path(ab), 
       class: small_btn("danger"), 
       title: "Delete",
-      data: { turbo_confirm: "Delete #{ab.name.titleize}", turbo_method: :delete} 
+      data: { turbo_confirm: "Delete #{ab.name&.titleize}", turbo_method: :delete} 
     %>
   <% end %>
 <% end %>

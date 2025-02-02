@@ -7,11 +7,13 @@ class Treasury::CashierEntry < ApplicationRecord
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
-                        :particulars, :global_entriable, :employee_id
+                        :particulars, :global_entriable, :employee_id, :product_category, :deposit, :amount, :discount,
+                        :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
+  enum product_category: { life_insurance: 0, nonlife_insurance: 1, others: 2}
 
   belongs_to :treasury_account, class_name: "Treasury::Account", optional: true
   belongs_to :branch
@@ -128,7 +130,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_net_amount
-    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
+    self.net_amount = amount.to_f - discount.to_f - withholding_tax.to_f - unuse.to_f - service_fee.to_f
   end
 
   def for_transmittal
