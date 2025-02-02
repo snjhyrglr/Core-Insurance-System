@@ -1,18 +1,22 @@
 
 <%= simple_form_for(@payment_receipt) do |f| %>
-  <%= f.error_notification %>
-  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
-
   <div class="form-inputs mb-3">
-    <%= f.association :payment %>
-    <%= f.input :status, as: :select, collection: PaymentReceipt.statuses.keys.map { |key| [key.to_s.gsub(/ed$/, '').capitalize, key] } %>
-    <%= f.input :receipt_date %>
-    <%= f.input :amount %>
-    <%= f.hidden_field :invoice_id, value: params[:invoice_id] %>
+    <%= f.hidden_field :invoice_id, value: (params[:invoice_id].presence || @invoice.id) if params[:invoice_id].present? || @invoice.present? %>
+    <%# <%= f.association :payment %>
+    <%# <%= f.input :status, as: :select, collection: PaymentReceipt.statuses.keys.map { |key| [key.to_s.gsub(/ed$/, '').capitalize, key] } %> 
+    <div class="row">
+      <%= f.input :receipt_no, wrapper_html: {class: "col-3"}, error: "*Required" %>
+      <%= f.input :receipt_date, as: :string, input_html: { type: 'date' }, label: 'Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
+      <div class="col-3"></div>
+      <%= f.input :amount, wrapper_html: {class: "col-3"}, error: "*Required" %>
+    </div>
+    <%= f.association :account, collection: Treasury::Account.bank_accounts, label: "Deposited To", 
+      input_html: { data: { controller: "ts--select" }}, error: "*Required"
+    %>
+    <%= f.input :particulars, error: "*Required" %>
   </div>
 
-  <div class="form-actions text-end">
-    <%= link_to "Back", payment_receipts_path, class: 'btn btn-secondary' %>
-    <%= f.button :submit, class: 'btn-success' %>
+  <div class="form-actions text-center">
+    <%= f.button :submit, "Create Collection Receipt", class: 'btn-success' %>
   </div>
 <% end %>

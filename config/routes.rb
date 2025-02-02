@@ -20,7 +20,12 @@ Rails.application.routes.draw do
     resources :ifrs_groups
     resources :ifrs_accounts
   end
-  resources :payment_receipts
+
+  resources :payment_receipts do
+    post :upload_payment, on: :member
+    get :render_payment_uploader, on: :member
+  end
+
   resources :pfrs_general_ledgers
   namespace :treasury do
     resources :pfrs_accounts

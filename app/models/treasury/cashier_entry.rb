@@ -33,6 +33,8 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
   belongs_to :payment_receipt, optional: true
   has_many :payments, foreign_key: "invoice_id"
+  has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt", foreign_key: "invoice_id"
+  has_many :payment_receipts, through: :invoice_receipts
 
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
 
