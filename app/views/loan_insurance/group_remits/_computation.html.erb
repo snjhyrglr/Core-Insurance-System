@@ -28,7 +28,7 @@
           <% if agreement.unusable? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Unused premium", style: "font-size: .8rem" %>
-              <%= content_tag :small, "(#{to_curr(group_batches.get_unused_premiums)})"%>
+              <%= content_tag :small, "(#{to_curr(group_batches.get_unused_premiums(current_user))})"%>
             </div>
           <% end %>
           <% if agreement.loan_rates.with_coop_service_fee.present? %>

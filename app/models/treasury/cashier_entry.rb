@@ -239,7 +239,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Remittance'
+    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit'
   end
 
   private

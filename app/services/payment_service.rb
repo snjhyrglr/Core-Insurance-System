@@ -1,6 +1,6 @@
 class PaymentService
-  def initialize(group_remit, current_user, entry)
-    @group_remit = group_remit
+  def initialize(entry, current_user)
+    @group_remit = entry.entriable
     @current_user = current_user
     @entry = entry
   end
@@ -9,7 +9,7 @@ class PaymentService
     ActiveRecord::Base.transaction do
       # @payment.approved! if not @payment.for_initialize?
       @group_remit.paid!
-      Notification.create!(notifiable: @group_remit.agreement.cooperative, message: "#{@group_remit.name} payment verified.")
+      Notification.create!(notifiable: @group_remit.agreement.cooperative, message: "#{@group_remit.name} collection receipt issued.")
 
       if @group_remit.type == "LoanInsurance::GroupRemit"
         @group_remit.update_members_total_loan
@@ -27,6 +27,6 @@ class PaymentService
       @entry.invoice_request_tracker.trackable.invoice_posted!
     end
 
-    "Payment posted."
+    "Collection receipt created!"
   end
 end
