@@ -10,7 +10,6 @@ class InvoiceSerializer
       invoice_date: @invoice.or_date,
       policy_id: @invoice.entriable.policy_id,
       request_id: @invoice.entriable_id,
-      account_id: @invoice.treasury_account_id,
       total_prem: @invoice.amount,
       basic_prem: @invoice.deposit,
       vat: @invoice.vat,
@@ -21,9 +20,7 @@ class InvoiceSerializer
       branch: @invoice.branch.branch_code,
       particulars: @invoice.particulars,
       post_date: @invoice.post_date,
-      cancelled_date: @invoice.cancelled_date,
-      check: @invoice.check,
-      cash: @invoice.cash
+      cancelled_date: @invoice.cancelled_date
     }
   end
 end
