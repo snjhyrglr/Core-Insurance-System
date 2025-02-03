@@ -96,6 +96,9 @@ class PaymentReceiptsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def payment_receipt_params
-      params.require(:payment_receipt).permit(:payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :invoice_id, :cash, :check)
+      params.require(:payment_receipt).permit(
+        :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :invoice_id, :cash,
+        :check, :deposit_date
+      )
     end
 end

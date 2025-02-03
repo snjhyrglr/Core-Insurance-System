@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_03_064921) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1484,6 +1484,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
     t.boolean "check"
     t.string "accountable_type"
     t.bigint "accountable_id"
+    t.date "deposit_date"
     t.index ["accountable_type", "accountable_id"], name: "index_payment_receipts_on_accountable"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end

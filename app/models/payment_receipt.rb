@@ -2,7 +2,7 @@ class PaymentReceipt < ApplicationRecord
   attr_accessor :invoice_id
 
   validates_numericality_of :amount, greater_than_or_equal_to: 0
-  validates_presence_of :receipt_no, :receipt_date, :amount, :particulars
+  validates_presence_of :receipt_no, :receipt_date, :amount, :particulars, :deposit_date
 
   before_validation :cash_or_check_is_present?
 
