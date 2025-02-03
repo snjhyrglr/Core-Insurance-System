@@ -352,22 +352,22 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_premiums_without_ors
-    prem = batches.approved.where(invoice_id: nil).sum(:premium)
+    approved_batches = batches.approved.where(invoice_id: nil)
+    prem = approved_batches.sum(:premium)
 
     if self.instance_of?(Remittance)
-      prem += batches.includes(:batch_dependents)
-      .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+      prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
     end
 
     prem
   end
 
   def coop_commission_without_ors
-    coop_prem = batches.approved.where(invoice_id: nil).sum(:coop_sf_amount)
+    approved_batches = batches.approved.where(invoice_id: nil)
+    coop_prem = approved_batches.sum(:coop_sf_amount)
 
     if self.instance_of?(Remittance)
-      coop_prem += batches.includes(:batch_dependents)
-      .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
+      coop_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
     end
 
     coop_prem
@@ -540,12 +540,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def update_batch_remit
-    approved_batches = batches.approved
+    approved_batches = self.batches.approved.where(invoice_id: nil)
     BatchRemit.process_batch_remit(batch_remit, approved_batches)
   end
 
   def update_batch_coverages
-    batches.where(insurance_status: :approved).includes(:coop_member).each do |batch|
+    self.batches.approved.where(invoice_id: nil).includes(:coop_member).each do |batch|
       coop_member = batch.coop_member
       existing_coverage = agreement.agreements_coop_members.find_or_initialize_by(coop_member_id: coop_member.id)
       existing_coverage.status = batch.status

@@ -7,17 +7,17 @@ module ProcessCoveragesHelper
     batches_denied = process_coverage.group_remit.batches.where(insurance_status: :denied).count
     batches_pending = process_coverage.group_remit.batches.where(insurance_status: :pending).count
     status = process_coverage.status
-        
+
     case btn_type
     when "approve", "deny"
-      batches_selected = btn_type == "approve" ? batches_approved : batches_denied      
+      batches_selected = btn_type == "approve" ? batches_approved : batches_denied
       case rank
       when "analyst"
         if status == "for_process" || status == "reprocess_approved" || status == "reassess"
           if batches_for_review <= 0 && batches_denied == 0 #total_batches == batches_selected
-            if (net_premium <= session[:max_amount])
+            if (net_premium.to_f <= session[:max_amount])
               "d-inline"
-            else 
+            else
               "d-none"
             end
           else
@@ -34,13 +34,13 @@ module ProcessCoveragesHelper
             "d-none"
           else
             if (btn_type == "approve" ? true : total_batches == batches_selected )
-              
-              if net_premium <= session[:max_amount]
+
+              if net_premium.to_f <= session[:max_amount]
                 "d-inline"
               else
                 "d-none"
               end
-            else 
+            else
               "d-none"
             end
           end
@@ -57,7 +57,7 @@ module ProcessCoveragesHelper
       case rank
       when "analyst"
         if status == "for_process"
-          if batches_denied > 0 || net_premium > session[:max_amount]
+          if batches_denied > 0 || net_premium.to_f > session[:max_amount]
             "d-inline"
           else
             "d-none"
@@ -83,14 +83,14 @@ module ProcessCoveragesHelper
         if process_coverage.approved? or process_coverage.denied?
           "d-none"
         else
-          if session[:max_amount] < net_premium
+          if session[:max_amount] < net_premium.to_f
             "d-inline"
           else
             "d-none"
           end
         end
       end
-      
+
     when "reassessment"
       case rank
       when "analyst"
@@ -118,7 +118,7 @@ module ProcessCoveragesHelper
       end
     end
   end
-  
+
   def batch_buttons(rank, type, b_status=nil, p_status=nil)
     case type
     when "approve", "deny", "pending"
@@ -160,7 +160,7 @@ module ProcessCoveragesHelper
       when "for_process", "reprocess_approved"
         "d-inline"
       when "denied", "approved", "for_head_review", "for_vp_review", "reprocess_request"
-        "d-none" 
+        "d-none"
       end
     end
   end
@@ -284,7 +284,7 @@ module ProcessCoveragesHelper
       content_tag(:span, "Denied", class: "badge rounded-pill bg-danger")
     end
   end
-  
+
   def entry_type(val)
     case val
     when true

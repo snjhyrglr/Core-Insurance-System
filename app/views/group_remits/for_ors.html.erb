@@ -78,7 +78,7 @@
         <% if remittance.instance_of?(LoanInsurance::GroupRemit)%>
           <div class="<%= flex_justify_align('between') %>">
             <%= content_tag :span, 'Unused' %>
-            <%= content_tag :span, "(#{to_curr(approved_coverages.get_unused_premiums)})" %>
+            <%= content_tag :span, "(#{to_curr(approved_coverages.get_unused_premiums(current_user))})" %>
           </div>
         <% end %>
         <div class="<%= flex_justify_align('between') %>">

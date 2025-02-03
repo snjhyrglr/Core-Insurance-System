@@ -1,6 +1,6 @@
 class ProcessCoveragesController < ApplicationController
   include CsvGenerator
-  
+
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
@@ -274,7 +274,7 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def update_batch_selected
-    
+
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
     @type = params[:type]
@@ -362,7 +362,7 @@ class ProcessCoveragesController < ApplicationController
       @group_remit = @process_coverage.group_remit
 
       @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
-      
+
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
@@ -426,15 +426,15 @@ class ProcessCoveragesController < ApplicationController
       @approved_dep_prem = BatchDependent.total_premium_due(@batches_o, "approved")
       @approved_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "approved")
       @approved_dep_count = BatchDependent.count_dependents(@batches_o, "approved")
-      
+
       @denied_dep_prem = BatchDependent.total_premium_due(@batches_o, "denied")
       @denied_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "denied")
       @denied_dep_count = BatchDependent.count_dependents(@batches_o, "denied")
-      
+
       @pending_dep_prem = BatchDependent.total_premium_due(@batches_o, "pending")
       @pending_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "pending")
       @pending_dep_count = BatchDependent.count_dependents(@batches_o, "pending")
-      
+
       @all_dep_prem = BatchDependent.total_premium_due(@batches_o, "all")
       @all_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "all")
       @all_dep_count = BatchDependent.count_dependents(@batches_o, "all")
@@ -503,7 +503,7 @@ class ProcessCoveragesController < ApplicationController
     else
       false
     end
-    
+
 
     case @process_coverage.get_batch_class_name
     when "LoanInsurance::Batch"
@@ -569,8 +569,8 @@ class ProcessCoveragesController < ApplicationController
           format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
         end
       end
+      
     @process_coverage.group_remit.set_total_premiums_and_fees
-
   end
 
   def refund_form
