@@ -9,6 +9,7 @@
 	  <i class="bi bi-eye-fill"></i>
 	<% end %>
 
+	<!--
 	<% if batch.pending? %>
 		<%= link_to 'Accept', accept_insurance_path(group_remit: group_remit, batch: batch),
 			data: {
@@ -30,6 +31,7 @@
 					Reject                 
 				<% end %>
 	<% end %>
+	-->
 
 	<% if batch.batch_remarks.exists? %>
 		<%= link_to modal_remarks_group_remit_batch_path(group_remit, batch), 

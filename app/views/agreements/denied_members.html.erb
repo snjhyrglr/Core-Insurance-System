@@ -1,0 +1,33 @@
+<div class="mb-3">
+	<%= link_to :back, class: small_btn('outline-secondary') do %>
+		<i class="bi bi-arrow-left-square"></i>
+		<span>Back</span>
+	<% end %>
+	<%= link_to 'Clear All', destroy_denied_members_agreement_path(@agreement), class: small_btn('danger'), data: {turbo_confirm: 'Delete all rejected list?', turbo_method: :delete}  %>
+</div>
+<div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3">
+  <%= content_tag :h6, "#{@agreement.moa_no} Rejected List", class: 'mb-0' %>
+</div>
+		<table class="table table-hover">
+		<thead>
+			<tr class="table-dark">
+				<th class="text-center" scope="col">Name</th>
+				<th class="text-center" scope="col">Reason</th>
+			</tr>
+		</thead>
+
+		<tbody id="batches_body">
+			<% @denied_members.order(name: :desc).each do |member| %>
+				<tr class="text-muted">
+					<td class="<%= flex_justify_align('center') %>">
+						<div class="" style="width: 250px; font-size: .7rem;">
+							<%= member.name %>
+						</div>
+					</td>
+					<td class="" style="font-size: .7rem;">
+						<%= member.reason %>
+					</td>
+				</tr>
+			<% end %>
+		</tbody>
+	</table>

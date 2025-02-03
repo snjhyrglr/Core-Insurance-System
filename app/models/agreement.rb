@@ -32,8 +32,10 @@ class Agreement < ApplicationRecord
   has_many :coop_members, through: :agreements_coop_members
   has_many :loan_rates, class_name: "LoanInsurance::Rate", dependent: :destroy
   has_many :special_arrangements, dependent: :destroy
+  has_many :denied_members
   has_one :agreement_proposal, dependent: :destroy
   has_one :group_proposal, through: :agreement_proposal
+
 
   accepts_nested_attributes_for :agreement_benefits, reject_if: :all_blank, allow_destroy: true
   accepts_nested_attributes_for :loan_rates, reject_if: :all_blank, allow_destroy: true
@@ -141,7 +143,7 @@ class Agreement < ApplicationRecord
       end
     elsif plan_unit.plan.acronym == "YES"
       [
-        ["Regular", 18, 70], 
+        ["Regular", 18, 70],
         ["Overage1", 71, 90],
         ["Overage2", 91, 99],
       ].each do |principal|
@@ -164,8 +166,8 @@ class Agreement < ApplicationRecord
             coverage_amount: ub.coverage_amount,
             benefit: ub.benefit,
             premium: ub.benefit_id == 1 ? prem : 0,
-            max_confinement: ub.benefit.hib? ? 30 : 0, 
-            begin_confinement: ub.benefit.hib? ? 4 : 0 
+            max_confinement: ub.benefit.hib? ? 30 : 0,
+            begin_confinement: ub.benefit.hib? ? 4 : 0
           )
         end
       end

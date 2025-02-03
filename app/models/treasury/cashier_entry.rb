@@ -1,18 +1,19 @@
 class Treasury::CashierEntry < ApplicationRecord
-  attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan, :request_id
+  attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan,
+                :request_id, :nl_id
 
   before_save :format_or_no, :set_agreement
   before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields, :cash_or_check_is_present?
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
-  validates_presence_of :or_no, :or_date, :treasury_account_id, :amount, :branch_id,
+  validates_presence_of :or_no, :or_date, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
 
-  belongs_to :treasury_account, class_name: "Treasury::Account"
+  belongs_to :treasury_account, class_name: "Treasury::Account", optional: true
   belongs_to :branch
   belongs_to :employee, optional: true
   belongs_to :agent, optional: true
@@ -28,7 +29,7 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :transmittals, through: :transmittable_ors
   has_many :batches, foreign_key: "invoice_id"
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
-  has_many :payment_receipts, foreign_key: "invoice_id"
+  belongs_to :payment_receipt, optional: true
   has_many :payments, foreign_key: "invoice_id"
 
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
@@ -36,6 +37,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   ORS = Treasury::CashierEntry.all.to_a
 
+  scope :nonlife, -> { where(entriable_type: "Nonlife::InvoiceRequest") }
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
@@ -158,11 +160,16 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def total_amount
-    if remittance? && !entriable.payable.mis_entry?
-      entriable.payable.gross_premium
-    else
-      amount
-    end
+    # if remittance? && !entriable.payable.mis_entry?
+    #   entriable.payable.gross_premium
+    # else
+    #   amount
+    # end
+    amount
+  end
+
+  def for_nonlife?
+    entriable_type == "Nonlife::InvoiceRequest"
   end
 
   def check_if_mis_encoded

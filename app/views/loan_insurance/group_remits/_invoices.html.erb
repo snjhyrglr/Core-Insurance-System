@@ -22,7 +22,8 @@
                       <span><%= to_curr entry.net_amount %></span>
                     </div>
                     <p class="text-primary small">Members:</p>
-                    <% entry.loan_batches.order(:last_name).each do |batch| %>
+                    <% batches = entry.group_remit.instance_of?(LoanInsurance::GroupRemit) ? entry.loan_batches : entry.batches %>
+                    <% batches.order(:last_name).each do |batch| %>
                       <p class="mb-0 small text-secondary"><%= batch.full_name %></p>
                     <% end%>
                   </div>
