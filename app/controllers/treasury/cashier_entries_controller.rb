@@ -69,7 +69,6 @@ class Treasury::CashierEntriesController < ApplicationController
       @service_fee = @group_remit.coop_commission_without_ors
       @other_fees = @group_remit.unused_premium_without_ors
       @deposit = @group_remit.invoice_form_net_premium
-
     end
 
     if @entry.save

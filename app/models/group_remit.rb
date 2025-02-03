@@ -352,22 +352,22 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_premiums_without_ors
-    prem = batches.approved.where(invoice_id: nil).sum(:premium)
+    approved_batches = batches.approved.where(invoice_id: nil)
+    prem = approved_batches.sum(:premium)
 
     if self.instance_of?(Remittance)
-      prem += batches.includes(:batch_dependents)
-      .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+      prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
     end
 
     prem
   end
 
   def coop_commission_without_ors
-    coop_prem = batches.approved.where(invoice_id: nil).sum(:coop_sf_amount)
+    approved_batches = batches.approved.where(invoice_id: nil)
+    coop_prem = approved_batches.sum(:coop_sf_amount)
 
     if self.instance_of?(Remittance)
-      coop_prem += batches.includes(:batch_dependents)
-      .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
+      coop_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
     end
 
     coop_prem
