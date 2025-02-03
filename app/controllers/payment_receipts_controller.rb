@@ -41,7 +41,10 @@ class PaymentReceiptsController < ApplicationController
       if @invoice.present?
         ActiveRecord::Base.transaction do
           Treasury::InvoiceReceipt.create!(invoice: @invoice, payment_receipt: @payment_receipt)
-          PaymentService.new(@invoice, current_user).post_payment
+
+          if @invoice.invoice_request_tracker.present? && @invoice.invoice_request_tracker.trackable_type == "LifeInvoiceRequest"
+            PaymentService.new(@invoice, current_user).post_payment
+          end
         end
       end
 
