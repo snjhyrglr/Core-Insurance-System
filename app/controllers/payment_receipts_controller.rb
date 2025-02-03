@@ -14,6 +14,12 @@ class PaymentReceiptsController < ApplicationController
   def new
     # @payment = Payment.find(params[:payment])
     @payment_receipt = PaymentReceipt.new
+
+    if params[:invoice_id].present?
+      @invoice = Treasury::CashierEntry.find(params[:invoice_id])
+      @request = @invoice.invoice_request_tracker.trackable if @invoice.invoice_request_tracker.present?
+      @bank_accounts = @invoice.nonlife_insurance? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+    end
   end
 
   # GET /payment_receipts/1/edit
@@ -24,20 +30,20 @@ class PaymentReceiptsController < ApplicationController
   def create
     @payment_receipt = PaymentReceipt.new(payment_receipt_params)
     @invoice = Treasury::CashierEntry.find(payment_receipt_params[:invoice_id]) if payment_receipt_params[:invoice_id].present?
+    @request = @invoice.invoice_request_tracker.trackable if @invoice.invoice_request_tracker.present?
+    @payment_receipt.accountable_type = @invoice.nonlife_insurance? ? "Nonlife::Treasury::Account" : "Treasury::Account"
 
     if @payment_receipt.save
       if @invoice.present?
         ActiveRecord::Base.transaction do
           Treasury::InvoiceReceipt.create!(invoice: @invoice, payment_receipt: @payment_receipt)
-
-          if @invoice.invoice_request_tracker.present? && @invoice.invoice_request_tracker.trackable_type == "LifeInvoiceRequest"
-            PaymentService.new(@invoice, current_user).post_payment
-          end
+          PaymentService.new(@invoice, current_user).post_payment if @request.instance_of?(LifeInvoiceRequest)
         end
       end
 
       redirect_to @invoice, notice: "Collection Receipt created."
     else
+      @bank_accounts = @invoice.nonlife_insurance? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
       render :new, status: :unprocessable_entity
     end
   end
@@ -90,6 +96,6 @@ class PaymentReceiptsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def payment_receipt_params
-      params.require(:payment_receipt).permit(:payment_id, :status, :receipt_date, :amount, :receipt_no, :account_id, :particulars, :invoice_id, :cash, :check)
+      params.require(:payment_receipt).permit(:payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :invoice_id, :cash, :check)
     end
 end

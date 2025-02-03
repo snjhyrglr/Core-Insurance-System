@@ -13,7 +13,7 @@
       </div>
     </div>
     <div class="row">
-      <%= f.association :account, collection: Treasury::Account.bank_accounts, label: "Deposited To", 
+      <%= f.association :accountable, collection: @bank_accounts, label: "Deposited To", 
         input_html: { data: { controller: "ts--select" }}, wrapper_html: {class: "col-9"}, error: "*Required"
       %>
       <%= f.input :amount, wrapper_html: {class: "col-3"}, error: "*Required" %>

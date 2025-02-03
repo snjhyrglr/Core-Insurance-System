@@ -7,7 +7,7 @@ class PaymentReceipt < ApplicationRecord
   before_validation :cash_or_check_is_present?
 
   belongs_to :payment, optional: true
-  belongs_to :account, class_name: "Treasury::Account"
+  belongs_to :accountable, polymorphic: true
 
   # has_many :invoices, class_name: "Treasury::CashierEntries", foreign_key: "invoice_id"
   has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt"
