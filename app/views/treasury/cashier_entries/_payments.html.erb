@@ -8,6 +8,7 @@
           <th style="min-width: 115px" class="text-center">Date</th>
           <th>Deposited To</th>
           <th>Particulars</th>
+          <th>Payment</th>
           <th>Amount</th>
           <th>Proof</th>
         </tr>
@@ -19,6 +20,7 @@
             <td class="text-center"><%= month_day_year receipt.receipt_date %></td>
             <td><%= receipt.account.name %></td>
             <td><%= receipt.particulars %></td>
+            <td><%= "#{"Cash" if receipt.cash?} #{"/" if receipt.cash? && receipt.check?} #{"Check" if receipt.check?}" %></td>
             <td><%= to_curr receipt.amount %></td>
             <td>
               <% if receipt.payment.present? %>

@@ -36,8 +36,10 @@
               <small>Premium <%= to_curr(sum_prem) %></small> <br>
               <small>Net <%= to_curr(sum_prem - pc.group_remit.batches.sum(:coop_sf_amount)) %></small> <br>
               <%#= content_tag :strong, pc.get_or_number %> <!--br-->
+              <!--
               O.R. Number: <%= content_tag :strong, pc.group_remit&.official_receipt %> <br>
-              <%= content_tag :small, month_day_year(pc.get_or_date) %>
+              <%#= content_tag :small, month_day_year(pc.get_or_date) %>
+              -->
             </td>
             <td>
               <%#= pc.group_remit.agreement.emp_agreements.empty? ? "-" : pc.group_remit.agreement.emp_agreements.find_by(active: true).employee %>

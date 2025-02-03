@@ -44,8 +44,12 @@ batch_status: "terminated")
     batches.approved.sum(:premium_due)
   end
 
-  def get_unused_premiums
-    batches.approved.sum(:unused)
+  def get_unused_premiums(current_user)
+    if current_user.is_treasurer?
+      batches.approved.where(invoice_id: nil).sum(:unused)
+    else
+      batches.sum(:unused)
+    end
   end
 
   def total_excess_premium
