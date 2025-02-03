@@ -81,6 +81,7 @@ class LoanInsurance::BatchesController < ApplicationController
   # POST /loan_insurance/batches
   def create
     # raise 'errors'
+
     if params[:loan_insurance_batch][:coop_member_id].empty?
       return redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id]), alert: "Please select a member"
     end
@@ -104,7 +105,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
     respond_to do |format|
       if @batch.save
-        # @batch.pfrs_coverage_save
+        @batch.pfrs_coverage_save
         if agreement.plan.acronym == "SII"
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
         else
