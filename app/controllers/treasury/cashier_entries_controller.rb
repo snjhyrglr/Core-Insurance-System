@@ -109,6 +109,8 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def cancel
     @entry.update(cancelled_date: Date.today)
+    @entry.invoice_request_tracker.trackable.invoice_cancelled! if @entry.invoice_request_tracker.present?
+
     redirect_to treasury_cashier_entry_path(@entry), notice: "OR cancelled" if @entry.cancelled!
   end
 

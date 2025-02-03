@@ -1,9 +1,9 @@
 class LifeInvoiceRequest < ApplicationRecord
   belongs_to :invoicable, polymorphic: true, optional: true
 
-  has_many :invoice_trackers, as: :trackable, dependent: :destroy
+  has_many :invoice_trackers, as: :trackable, dependent: :destroy, class_name: "InvoiceRequestTracker"
 
-  scope :for_invoice, -> {requested + invoice_cancelled}
+  scope :for_invoice, -> { requested.merge(invoice_cancelled) }
 
   enum status: {
     requested: 0,
