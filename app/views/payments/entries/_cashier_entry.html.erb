@@ -69,11 +69,11 @@
           <span class="small fw-bold col-2">Agent: </span>
           <span class="small col-10"><%= entry.show_agent.to_s.upcase %></span>
         </div>
-      <% elsif entry.for_nonlife? && entry.invoice_request.present? %>
+      <% elsif entry.for_nonlife? && entry.invoice_request_tracker.present? %>
         <hr>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Plan: </span>
-          <span class="small col-10"><%= entry.invoice_request.plan %></span>
+          <span class="small col-10"><%= entry.invoice_request_tracker.trackable.plan %></span>
         </div>
       <% end %>
 
