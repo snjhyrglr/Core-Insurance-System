@@ -20,7 +20,9 @@ class Treasury::Account < ApplicationRecord
   belongs_to :pfrs_account, class_name: "Pfrs::IfrsAccount", foreign_key: "pfrs_ifrs_account_id"
   has_many :check_vouchers, class_name: "Accounting::CheckVoucher"
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
-  has_many :general_ledgers
+  # has_many :general_ledgers
+  has_many :general_ledgers, as: :accountable, dependent: :destroy
+
   has_many :coop_banks
   has_many :cooperatives, through: :coop_banks
   has_many :beginning_balances, class_name: "Accounting::AccountBeginningBalance"

@@ -44,7 +44,8 @@ class GroupRemit < ApplicationRecord
   has_many :loan_batches, dependent: :destroy, class_name: "LoanInsurance::Batch"
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
-  has_many :cashier_entries, class_name: "Treasury::CashierEntry"
+  # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
+  has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
 
   has_one :process_coverage, dependent: :destroy
   # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
@@ -383,6 +384,14 @@ class GroupRemit < ApplicationRecord
     net_prem
   end
 
+  def unused_premium_without_ors
+    if self.instance_of?(LoanInsurance::GroupRemit)
+      batches.approved.where(invoice_id: nil).sum(:unused)
+    else
+      0.0
+    end
+  end
+
   def get_dependent_premiums(treasurer = nil)
     if plan_acronym.include?("GYRT")
       if treasurer
@@ -472,6 +481,10 @@ class GroupRemit < ApplicationRecord
     else
       0
     end
+  end
+
+  def other_fees
+    gross_premium - net_premium - coop_commission - batches.denied.sum(:premium)
   end
 
   def batches_without_beneficiaries
@@ -670,7 +683,7 @@ class GroupRemit < ApplicationRecord
     unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
     total_premium_due(type) - (total_coop_comm(type) + unused)
   end
-  
+
   def total_premium_due(type)
     filtered_batches = case type
     when "all"

@@ -12,7 +12,7 @@
         <% ledger.each do |gl| %>
             <tr>
                 <td></td>
-                <td class="<%= "ps-5" if gl.credit? %>"><%= gl.account.pfrs_account || gl.account %></td>
+                <td class="<%= "ps-5" if gl.credit? %>"><%= gl.accountable.pfrs_account || gl.accountable %></td>
                 <td class="text-end"><%= content_tag :p, to_curr(gl.amount) if gl.debit? %></td>
                 <td class="text-end"><%= content_tag :p, to_curr(gl.amount) if gl.credit? %></td>
                 <td></td>

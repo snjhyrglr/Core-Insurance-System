@@ -1,8 +1,9 @@
 class GeneralLedger < ApplicationRecord
-  validates_presence_of :ledger_type, :account_id, :amount, :description, :ledgerable_id, :ledgerable_type
+  validates_presence_of :ledger_type, :accountable_id, :accountable_type, :amount, :description, :ledgerable_id, :ledgerable_type
 
   belongs_to :ledgerable, polymorphic: true
-  belongs_to :account, class_name: "Treasury::Account", foreign_key: "account_id"
+  # belongs_to :account, class_name: "Treasury::Account", foreign_key: "account_id"
+  belongs_to :accountable, polymorphic: true
   belongs_to :sub_account, class_name: "Treasury::SubAccount", foreign_key: "sub_account_id", optional: true
 
   has_one :pfrs_ledger, class_name: "PfrsGeneralLedger", foreign_key: "ledger_id", dependent: :destroy

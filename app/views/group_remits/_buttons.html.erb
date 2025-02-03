@@ -15,9 +15,8 @@
   <%= render 'insured_benefits_btns' if @group_remit.is_batch_remit? %>
   
   <% if @group_remit.process_coverage&.for_invoice? && current_user.is_treasurer? && !@group_remit.cashier_entries.pending.present? %>
-    <%= link_to new_payment_entry_path(@group_remit, type: "mis", req_id: params[:req_id]), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} do %>
-      <i class="bi bi-plus-lg"></i> Generate Invoice
-    <% end %>   
+    <%#= link_to '<i class="bi bi-plus-lg"></i> Generate Invoice'.html_safe, new_payment_entry_path(@group_remit, type: "mis", req_id: params[:req_id]), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} %>
+    <%= link_to '<i class="bi bi-plus-lg"></i> Generate Invoice'.html_safe, new_treasury_cashier_entry_path(@group_remit, type: "mis", req_id: params[:req_id]), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} %>
   <% end %>
 
   <% if @group_remit.cashier_entries.present? %>

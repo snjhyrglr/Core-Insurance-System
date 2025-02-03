@@ -112,7 +112,7 @@ class DashboardsController < ApplicationController
     @pending_checks = encoded_checks.pending
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
-    @nonlife_requests = Nonlife::InvoiceRequest.all
+    @nonlife_requests = Nonlife::InvoiceRequest.for_invoice
     @for_ors_mis = LifeInvoiceRequest.for_invoice
     @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout

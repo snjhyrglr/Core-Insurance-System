@@ -1,17 +1,19 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan,
-                :request_id, :nl_id
+                :request_id, :nl_id, :req_id
 
   before_save :format_or_no, :set_agreement
-  before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields, :cash_or_check_is_present?
+  before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
-                        :particulars, :global_entriable, :employee_id
+                        :particulars, :global_entriable, :employee_id, :product_category, :deposit, :amount, :discount,
+                        :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
+  enum product_category: { life_insurance: 0, nonlife_insurance: 1, others: 2}
 
   belongs_to :treasury_account, class_name: "Treasury::Account", optional: true
   belongs_to :branch
@@ -31,6 +33,8 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "invoice_id"
   belongs_to :payment_receipt, optional: true
   has_many :payments, foreign_key: "invoice_id"
+  has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt", foreign_key: "invoice_id"
+  has_many :payment_receipts, through: :invoice_receipts
 
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
 
@@ -128,7 +132,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_net_amount
-    self.net_amount = self.amount - self.discount - self.withholding_tax - self.unuse - self.service_fee
+    self.net_amount = amount.to_f - discount.to_f - withholding_tax.to_f - unuse.to_f - service_fee.to_f
   end
 
   def for_transmittal
@@ -149,7 +153,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def coop
     if remittance?
-      entriable.payable.agreement.cooperative
+      agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
     else
       entriable
     end
@@ -177,14 +181,8 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_agreement
-    coop = if entriable.class.name == 'Payment'
-              entriable.payable.cooperative
-            else
-              entriable
-            end
-
-    if plan.present?
-      self.agreement = Agreement.find_by(cooperative: coop, plan: plan)
+    if remittance?
+      self.agreement = entriable.agreement
       self.agent = agreement.agent
 
       if is_for_lppi?
@@ -241,7 +239,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Payment'
+    self.entriable_type == 'Remittance'
   end
 
   private
@@ -263,13 +261,6 @@ class Treasury::CashierEntry < ApplicationRecord
     #   errors.add(:vat_exempt, "") unless vat_exempt.to_s.to_f.zero?
     #   errors.add(:zero_rated, "") unless zero_rated.to_s.to_f.zero?
     # end
-  end
-
-  def cash_or_check_is_present?
-    if self.cash.blank? && self.check.blank?
-      errors.add(:cash, "")
-      errors.add(:check, "")
-    end
   end
 
   def format_or_no

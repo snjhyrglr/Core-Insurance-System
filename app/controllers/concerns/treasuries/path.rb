@@ -6,11 +6,7 @@ module Treasuries::Path
     def entry_path
       case params[:e_t]
       when 'ce'
-        if @entry.remittance?
-          payment_entry_path(@entry.entriable, @entry)
-        else
-          treasury_cashier_entry_path(@entry)
-        end
+        treasury_cashier_entry_path(@entry)
       when 'cv'
         accounting_check_path(@entry)
       when 'jv'
