@@ -23,3 +23,5 @@ config/secrets.yml
 /config/database.yml
 /config/.DS_Store
 ```
+
+/config/credentials/production.key
