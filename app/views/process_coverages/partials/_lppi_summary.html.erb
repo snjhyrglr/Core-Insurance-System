@@ -55,7 +55,7 @@
             <td>Overpaid</td>
             <td><%= process_coverage.count_batches("over") %></td>
             <td><%= to_curr(group_remit.total_loan_amount("over")) %></td>
-            <td><%= to_curr(group_remit.total_premium("overpayment")) %></td>
+            <td><%= to_curr(group_remit.total_premium("over_payment")) %></td>
           </tr>
         <% end %>
 
@@ -64,7 +64,7 @@
             <td>Underpaid</td>
             <td><%= process_coverage.count_batches("under") %></td>
             <td><%= to_curr(group_remit.total_loan_amount("under")) %></td>
-            <td><%= to_curr(group_remit.total_premium("underpayment")) %></td>
+            <td><%= to_curr(group_remit.total_premium("under_payment")) %></td>
           </tr>
         <% end %>
       

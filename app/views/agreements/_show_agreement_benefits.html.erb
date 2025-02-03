@@ -12,7 +12,7 @@
 <ul class="nav nav-tabs mb-3" id="benefitsTab" role="tablist">
   <% @agreement_benefits.each do |ab| %>
     <li class="nav-item" role="presentation">
-      <button class="nav-link" id="<%= dom_id(ab) %>-tab" data-bs-toggle="tab" data-bs-target="#<%= dom_id(ab) %>" type="button" role="tab"><%= ab.name.upcase %></button>
+      <button class="nav-link" id="<%= dom_id(ab) %>-tab" data-bs-toggle="tab" data-bs-target="#<%= dom_id(ab) %>" type="button" role="tab"><%= ab.name&.upcase %></button>
     </li>
   <% end %>
 </ul>
@@ -22,7 +22,7 @@
       <div class="<%= flex_justify_align('center') %> gap-3">
         <div class="card" style="max-width: 700px">
           <div class="card-header">
-            <strong class="text-primary me-2"><%= ab.name.upcase %></strong>
+            <strong class="text-primary me-2"><%= ab.name&.upcase %></strong>
             <%= render "agreement_benefits/edit_delete_btn", agreement: @agreement, ab: ab, pid: nil %>
           </div>
           <div class="card-body">

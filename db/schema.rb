@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -56,6 +56,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
     t.bigint "employee_id"
     t.string "code"
     t.bigint "branch_id"
+    t.integer "product_category", default: 2
     t.index ["branch_id"], name: "index_accounting_vouchers_on_branch_id"
     t.index ["employee_id"], name: "index_accounting_vouchers_on_employee_id"
     t.index ["payable_type", "payable_id"], name: "index_accounting_vouchers_on_payable"
@@ -1009,7 +1010,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
   create_table "general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "ledgerable_type", null: false
     t.bigint "ledgerable_id", null: false
-    t.bigint "account_id", null: false
     t.text "description"
     t.integer "ledger_type"
     t.decimal "amount", precision: 15, scale: 2, default: "0.0"
@@ -1018,7 +1018,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
     t.date "transaction_date"
     t.bigint "sub_account_id"
     t.string "code"
-    t.index ["account_id"], name: "index_general_ledgers_on_account_id"
+    t.string "accountable_type", null: false
+    t.bigint "accountable_id", null: false
+    t.index ["accountable_type", "accountable_id"], name: "index_general_ledgers_on_accountable"
     t.index ["ledgerable_type", "ledgerable_id"], name: "index_general_ledgers_on_ledgerable"
     t.index ["sub_account_id"], name: "index_general_ledgers_on_sub_account_id"
   end
@@ -1124,6 +1126,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
     t.integer "question_sort"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "invoice_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "invoice_id", null: false
+    t.bigint "payment_receipt_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invoice_id"], name: "index_invoice_receipts_on_invoice_id"
+    t.index ["payment_receipt_id"], name: "index_invoice_receipts_on_payment_receipt_id"
   end
 
   create_table "invoice_request_trackers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1386,6 +1397,14 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
     t.index ["geo_region_id"], name: "index_members_on_geo_region_id"
   end
 
+  create_table "nonlife_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name"
+    t.integer "account_type"
+    t.string "code"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "nonlife_invoice_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "policy_id"
     t.string "policyholder_name"
@@ -1459,6 +1478,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
     t.decimal "amount", precision: 15, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "receipt_no"
+    t.bigint "account_id", null: false
+    t.text "particulars"
+    t.boolean "cash"
+    t.boolean "check"
+    t.index ["account_id"], name: "index_payment_receipts_on_account_id"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
 
@@ -1927,13 +1952,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
     t.bigint "group_remit_id"
     t.bigint "agreement_id"
-    t.boolean "cash"
-    t.boolean "check"
     t.bigint "coop_branch_id"
     t.boolean "overage_premium?", default: false
     t.decimal "commission_rate", precision: 5, scale: 2, default: "0.0"
     t.date "post_date"
     t.date "cancelled_date"
+    t.integer "product_category", default: 2
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -2117,11 +2141,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
   add_foreign_key "emp_approvers", "employees", column: "approver_id"
   add_foreign_key "employees", "branches"
   add_foreign_key "employees", "departments"
-  add_foreign_key "general_ledgers", "treasury_accounts", column: "account_id"
   add_foreign_key "general_ledgers", "treasury_sub_accounts", column: "sub_account_id"
   add_foreign_key "group_remits", "agreements"
   add_foreign_key "group_remits", "coop_branches"
   add_foreign_key "health_dec_subquestions", "health_decs"
+  add_foreign_key "invoice_receipts", "payment_receipts"
+  add_foreign_key "invoice_receipts", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "invoice_request_trackers", "treasury_cashier_entries", column: "invoice_id"
   add_foreign_key "linked_pfrs_accounts", "treasury_accounts", column: "account_id"
   add_foreign_key "linked_pfrs_accounts", "treasury_pfrs_accounts", column: "pfrs_account_id"
@@ -2142,6 +2167,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_01_30_064621) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
+  add_foreign_key "payment_receipts", "treasury_accounts", column: "account_id"
   add_foreign_key "payments", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
   add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"
