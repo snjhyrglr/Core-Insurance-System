@@ -15,7 +15,7 @@ set :deploy_to, "/home/deploy/#{fetch :application}"
 set :branch, 'main'
 # set :branch, 'new-manual'
 
-append :linked_files, 'config/master.key', 'config/secrets.yml', 'config/database.yml'
+append :linked_files, 'config/master.key', 'config/database.yml'
 append :linked_files, 'config/database.yml'
 
 set :linked_files, fetch(:linked_files, []).push('config/master.key')
@@ -29,9 +29,9 @@ namespace :deploy do
         unless test("[ -f #{shared_path}/config/master.key ]")
           upload! 'config/master.key', "#{shared_path}/config/master.key"
         end
-        unless test("[ -f #{shared_path}/config/secrets.yml ]")
-          upload! 'config/secrets.yml', "#{shared_path}/config/secrets.yml"
-        end
+        # unless test("[ -f #{shared_path}/config/secrets.yml ]")
+        #   upload! 'config/secrets.yml', "#{shared_path}/config/secrets.yml"
+        # end
         unless test("[ -f #{shared_path}/config/database.yml ]")
           upload! 'config/database.yml', "#{shared_path}/config/database.yml"
         end
