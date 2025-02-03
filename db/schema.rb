@@ -1479,11 +1479,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "receipt_no"
-    t.bigint "account_id", null: false
     t.text "particulars"
     t.boolean "cash"
     t.boolean "check"
-    t.index ["account_id"], name: "index_payment_receipts_on_account_id"
+    t.string "accountable_type"
+    t.bigint "accountable_id"
+    t.index ["accountable_type", "accountable_id"], name: "index_payment_receipts_on_accountable"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
 
@@ -2167,7 +2168,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
-  add_foreign_key "payment_receipts", "treasury_accounts", column: "account_id"
   add_foreign_key "payments", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
   add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"
