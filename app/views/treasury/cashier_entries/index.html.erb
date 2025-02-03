@@ -55,7 +55,7 @@
           <td><%= entry.product_category.titleize %></td>
           <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: "index"), class: "text-primary" %></td>
           <td class="text-center"><%= month_day_year(entry.or_date) %></td>
-          <td><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.entriable %></td>
+          <td><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></td>
           <td><%= entry.particulars %></td>
           <td class="text-end"><%= to_curr(entry.amount) %></td>
           <td class="">

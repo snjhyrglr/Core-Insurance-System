@@ -23,8 +23,8 @@ class GeneralLedgersController < ApplicationController
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
     @ledger.accountable_type = @entry.for_nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
-    
-    if @ledger.save!
+
+    if @ledger.save
       # commented temporary WIP GeneralLedger accounts was made Polymorphic named accountable to accommodate
       # both life and nonlife ledger entries
       # unless @ledger.account.pfrs_account.nil?
@@ -135,7 +135,7 @@ class GeneralLedgersController < ApplicationController
     raise "Unable to submit OR, #{@ledgers.empty? ? "no entry." : "credit and debit total balanced."}" if invalid_ledger_balance?
     raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
     @entry.update(post_date: Date.today)
-    post_remittance_payment if @entry.remittance?
+    # post_remittance_payment if @entry.remittance?
     "Cashier entry posted"
   end
 

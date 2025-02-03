@@ -1481,6 +1481,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
     t.integer "receipt_no"
     t.bigint "account_id", null: false
     t.text "particulars"
+    t.boolean "cash"
+    t.boolean "check"
     t.index ["account_id"], name: "index_payment_receipts_on_account_id"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
@@ -1950,8 +1952,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_02_131224) do
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
     t.bigint "group_remit_id"
     t.bigint "agreement_id"
-    t.boolean "cash"
-    t.boolean "check"
     t.bigint "coop_branch_id"
     t.boolean "overage_premium?", default: false
     t.decimal "commission_rate", precision: 5, scale: 2, default: "0.0"

@@ -35,16 +35,6 @@
             <% end %>
           <% end %>
         </div>
-
-        <div class="align-self-end mb-3">
-          <% if entry.cash? %>
-            <i class="bi bi-check-circle-fill text-success"></i> Cash
-          <% end %>
-
-          <% if entry.check? %>
-            <i class="bi bi-check-circle-fill text-success"></i> Check
-          <% end %>
-        </div>
       </div>
     </div>
     <div class="card-body">
@@ -68,20 +58,22 @@
           <span class="small col-10"><%= entry.coop.get_address %></span>
         <% end %>
       </div>
-      <div class="row mb-3">
-        <span class="small fw-bold col-2">Bank: </span>
-        <span class="small col-10"><%= entry.treasury_account %></span>
-      </div>
 
       <% if entry.plan.present? or entry.agent.present? %>
         <hr>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Plan: </span>
-          <span class="small col-10"><%= entry.plan %></span>
+          <span class="small col-10"><%= entry.agreement.plan %></span>
         </div>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Agent: </span>
           <span class="small col-10"><%= entry.show_agent.to_s.upcase %></span>
+        </div>
+      <% elsif entry.for_nonlife? && entry.invoice_request.present? %>
+        <hr>
+        <div class="row mb-3">
+          <span class="small fw-bold col-2">Plan: </span>
+          <span class="small col-10"><%= entry.invoice_request.plan %></span>
         </div>
       <% end %>
 

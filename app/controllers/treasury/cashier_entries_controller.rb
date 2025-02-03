@@ -27,19 +27,26 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def new
-    group_remit_id = params[:gr_id]
+    # group_remit_id = params[:gr_id]
     @entry = Treasury::CashierEntry.new(or_no: Treasury::CashierEntry.last_or_series(current_user.userable.branch), or_date: Date.today)
 
-    if group_remit_id.present?
-      @group_remit = GroupRemit.find(group_remit_id)
-      @entry.amount = @group_remit.compute_net_premium
-      @entry.payment = Treasury::CashierEntry.payments[@group_remit.plan_acronym.downcase]
+    if params[:req_id].present?
+      @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])
+      @group_remit = @life_invoice_request.invoicable.group_remit
+      # @entry.amount = @group_remit.compute_net_premium
+      # @entry.payment = Treasury::CashierEntry.payments[@group_remit.plan_acronym.downcase]
+      @amount = @group_remit.get_approved_premiums_without_ors
+      @service_fee = @group_remit.coop_commission_without_ors
+      @other_fees = @group_remit.unused_premium_without_ors
+      @deposit = @group_remit.invoice_form_net_premium
     end
 
     if params[:nl].present?
       @nl_request = Nonlife::InvoiceRequest.find(params[:nl])
       @entry.vatable = true if @nl_request.vat > 0
       @entry.product_category = :nonlife_insurance
+      @amount = @nl_request&.amount
+      @deposit = @nl_request&.amount
     end
   end
 
@@ -48,10 +55,32 @@ class Treasury::CashierEntriesController < ApplicationController
 
     if entry_params[:nl_id].present?
       @nl_request = Nonlife::InvoiceRequest.find(entry_params[:nl_id])
+      @entry.vatable = true if @nl_request.vat > 0
+      @entry.product_category = :nonlife_insurance
+      @amount = @nl_request&.amount
+      @deposit = @nl_request&.amount
+    elsif entry_params[:req_id].present?
+      @life_invoice_request = LifeInvoiceRequest.find(entry_params[:req_id])
+      @group_remit = @life_invoice_request.invoicable.group_remit
+      @entry.coop_branch = @group_remit.coop_branch
+      # @entry.amount = @group_remit.compute_net_premium
+      # @entry.payment = Treasury::CashierEntry.payments[@group_remit.plan_acronym.downcase]
+      @amount = @group_remit.get_approved_premiums_without_ors
+      @service_fee = @group_remit.coop_commission_without_ors
+      @other_fees = @group_remit.unused_premium_without_ors
+      @deposit = @group_remit.invoice_form_net_premium
+
     end
 
     if @entry.save
-      redirect_to @entry, notice: "Entry added"
+      req = @nl_request || @life_invoice_request
+
+      if req.present?
+        req.invoice_issued!
+        InvoiceRequestTracker.create(trackable: req, invoice: @entry)
+      end
+
+      redirect_to @entry, notice: "Invoice created!"
     else
       set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
       render :new, status: :unprocessable_entity
@@ -128,7 +157,7 @@ class Treasury::CashierEntriesController < ApplicationController
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id
+      :coop_branch_id, :employee_id, :nl_id, :req_id
     )
   end
 

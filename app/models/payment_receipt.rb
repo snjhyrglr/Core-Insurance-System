@@ -4,6 +4,8 @@ class PaymentReceipt < ApplicationRecord
   validates_numericality_of :amount, greater_than_or_equal_to: 0
   validates_presence_of :receipt_no, :receipt_date, :amount, :particulars
 
+  before_validation :cash_or_check_is_present?
+
   belongs_to :payment, optional: true
   belongs_to :account, class_name: "Treasury::Account"
 
@@ -13,4 +15,13 @@ class PaymentReceipt < ApplicationRecord
   has_one :payment, as: :payable, dependent: :destroy
 
   enum status: { accepted: 1, rejected: 2 }
+
+  private
+
+  def cash_or_check_is_present?
+    if self.cash.blank? && self.check.blank?
+      errors.add(:cash, "")
+      errors.add(:check, "")
+    end
+  end
 end

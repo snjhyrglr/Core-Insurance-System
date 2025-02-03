@@ -27,8 +27,8 @@ class PaymentReceiptsController < ApplicationController
 
     if @payment_receipt.save
       Treasury::InvoiceReceipt.create!(invoice: @invoice, payment_receipt: @payment_receipt) if @invoice.present?
-      @payment_receipt.payment.payable.paid! if @payment_receipt.accepted?
-      redirect_to @payment_receipt, notice: "Payment receipt was successfully created."
+      #Put PaymentServiceHere
+      redirect_to @invoice, notice: "Collection Receipt created."
     else
       render :new, status: :unprocessable_entity
     end

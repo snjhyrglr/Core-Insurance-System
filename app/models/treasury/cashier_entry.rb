@@ -1,9 +1,9 @@
 class Treasury::CashierEntry < ApplicationRecord
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan,
-                :request_id, :nl_id
+                :request_id, :nl_id, :req_id
 
   before_save :format_or_no, :set_agreement
-  before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields, :cash_or_check_is_present?
+  before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
@@ -153,7 +153,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def coop
     if remittance?
-      entriable.payable.agreement.cooperative
+      agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
     else
       entriable
     end
@@ -181,14 +181,8 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_agreement
-    coop = if entriable.class.name == 'Payment'
-              entriable.payable.cooperative
-            else
-              entriable
-            end
-
-    if plan.present?
-      self.agreement = Agreement.find_by(cooperative: coop, plan: plan)
+    if remittance?
+      self.agreement = entriable.agreement
       self.agent = agreement.agent
 
       if is_for_lppi?
@@ -245,7 +239,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Payment'
+    self.entriable_type == 'Remittance'
   end
 
   private
@@ -267,13 +261,6 @@ class Treasury::CashierEntry < ApplicationRecord
     #   errors.add(:vat_exempt, "") unless vat_exempt.to_s.to_f.zero?
     #   errors.add(:zero_rated, "") unless zero_rated.to_s.to_f.zero?
     # end
-  end
-
-  def cash_or_check_is_present?
-    if self.cash.blank? && self.check.blank?
-      errors.add(:cash, "")
-      errors.add(:check, "")
-    end
   end
 
   def format_or_no

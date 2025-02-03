@@ -7,7 +7,10 @@
     <div class="row">
       <%= f.input :receipt_no, wrapper_html: {class: "col-3"}, error: "*Required" %>
       <%= f.input :receipt_date, as: :string, input_html: { type: 'date' }, label: 'Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
-      <div class="col-3"></div>
+      <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-5 col-3">
+        <%= f.input :cash, errors: '' %>
+        <%= f.input :check, errors: '' %>
+      </div>
       <%= f.input :amount, wrapper_html: {class: "col-3"}, error: "*Required" %>
     </div>
     <%= f.association :account, collection: Treasury::Account.bank_accounts, label: "Deposited To", 
