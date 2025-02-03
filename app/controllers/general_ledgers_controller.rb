@@ -136,12 +136,12 @@ class GeneralLedgersController < ApplicationController
     raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
     @entry.update(post_date: Date.today)
     # post_remittance_payment if @entry.remittance?
-    "Cashier entry posted"
+    "Invoice posted!"
   end
 
-  def post_remittance_payment
-    PaymentService.new(@entry.entriable, current_user, @entry).post_payment
-  end
+  # def post_remittance_payment
+  #   PaymentService.new(@entry.entriable, current_user, @entry).post_payment
+  # end
 
   def handle_voucher_entry
     @entry.update!(post_date: Date.current, certified_by: current_user.userable.id)

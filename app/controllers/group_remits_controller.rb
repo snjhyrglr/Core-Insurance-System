@@ -51,7 +51,7 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def for_ors
-    @requests = LifeInvoiceRequest.all.includes(:invoicable).requested.order(created_at: :desc)
+    @requests = LifeInvoiceRequest.includes(:invoicable).for_invoice.order(created_at: :desc)
 
     @pagy, @requests = pagy(@requests, items: 10)
   end

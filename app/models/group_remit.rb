@@ -540,12 +540,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def update_batch_remit
-    approved_batches = batches.approved
+    approved_batches = self.batches.approved.where(invoice_id: nil)
     BatchRemit.process_batch_remit(batch_remit, approved_batches)
   end
 
   def update_batch_coverages
-    batches.where(insurance_status: :approved).includes(:coop_member).each do |batch|
+    self.batches.approved.where(invoice_id: nil).includes(:coop_member).each do |batch|
       coop_member = batch.coop_member
       existing_coverage = agreement.agreements_coop_members.find_or_initialize_by(coop_member_id: coop_member.id)
       existing_coverage.status = batch.status

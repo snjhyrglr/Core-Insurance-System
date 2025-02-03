@@ -6,7 +6,7 @@ class LoanInsurance::GroupRemit < GroupRemit
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
 
   def terminate_unused_batches(current_user)
-    unused_ids = batches.pluck(:unused_loan_id).compact
+    unused_ids = self.batches.approved.where(invoice_id: nil).pluck(:unused_loan_id).compact
     unused_batches = LoanInsurance::Batch.where(id: unused_ids).includes(coop_member: :member)
     # unused_batches.update_all(insurance_status: :terminated)
     unused_batches.each do |batch|
@@ -44,8 +44,8 @@ batch_status: "terminated")
     batches.approved.sum(:premium_due)
   end
 
-  def get_unused_premiums(current_user)
-    if current_user.is_treasurer?
+  def get_unused_premiums(current_user = nil)
+    if current_user.present? && current_user.is_treasurer?
       batches.approved.where(invoice_id: nil).sum(:unused)
     else
       batches.sum(:unused)
@@ -82,7 +82,7 @@ batch_status: "terminated")
   end
 
   def update_members_total_loan
-    batches = self.batches.approved.includes(coop_member: :member)
+    batches = self.batches.approved.where(invoice_id: nil).includes(coop_member: :member)
 
     batches.each do |batch|
       member = batch.coop_member.member

@@ -6,7 +6,7 @@
     <%# <%= f.input :status, as: :select, collection: PaymentReceipt.statuses.keys.map { |key| [key.to_s.gsub(/ed$/, '').capitalize, key] } %> 
     <div class="row">
       <%= f.input :receipt_no, wrapper_html: {class: "col-3"}, error: "*Required" %>
-      <%= f.input :receipt_date, as: :string, input_html: { type: 'date' }, label: 'Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
+      <%= f.input :receipt_date, as: :string, input_html: { type: 'date', value: Date.today }, label: 'Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
       <div class="<%= flex_justify_align('center', 'end') %> gap-5 col-3">
         <%= f.input :cash, errors: '' %>
         <%= f.input :check, errors: '' %>
