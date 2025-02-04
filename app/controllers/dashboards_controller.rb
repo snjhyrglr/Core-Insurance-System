@@ -116,7 +116,7 @@ class DashboardsController < ApplicationController
     @for_ors_mis = LifeInvoiceRequest.for_invoice
     @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
-    # @or_without_pr = encoded_ors.without_payment_receipts # Keep only those without payment_receipts
+    @or_without_pr = encoded_ors.without_invoice_receipts # Keep only those without payment_receipts
 
     render :index
   end
