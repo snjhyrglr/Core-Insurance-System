@@ -12,9 +12,9 @@ class Treasury::CashierEntriesController < ApplicationController
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 
-    if params[:without_pr] == "true"
-      @entries = @entries.without_payment_receipts
-    end
+
+    @entries = @entries.without_invoice_receipts if params[:without_pr] == "true"
+    @entries = @entries.nonlife_insurance if params[:nl] == "true"
 
     @pagy, @entries = pagy(@entries, items: 20)
   end
@@ -29,6 +29,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def new
     # group_remit_id = params[:gr_id]
     @entry = Treasury::CashierEntry.new(or_no: Treasury::CashierEntry.last_or_series(current_user.userable.branch), or_date: Date.today)
+    @entry.product_category = nil
 
     if params[:req_id].present?
       @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])

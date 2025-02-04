@@ -263,7 +263,7 @@ class GroupRemit < ApplicationRecord
         self.status = :payment_verification
         payments.create!(status: :for_initialize)
         initialize_premium_and_fees
-        self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
+        # self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
         self.update_batch_coverages
 
         if self.gross_premium > compute_approved_premium
