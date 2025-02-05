@@ -298,7 +298,7 @@ class ProcessCoverage < ApplicationRecord
       where(team: team)
     when "For Process"
       if current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, :for_process, start_date..end_date, team)
+        index_cov_list(current_user.userable_id, :for_process, team)
       elsif current_user.senior_officer?
         where(status: :for_process, created_at: start_date..end_date)
       elsif current_user.analyst?
@@ -320,11 +320,11 @@ class ProcessCoverage < ApplicationRecord
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "denied")
       elsif current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, :denied, start_date..end_date, team)
+        index_cov_list(current_user.userable_id, :denied, team)
       end
     when "Approved"
       if current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, :approved, start_date..end_date, team)
+        index_cov_list(current_user.userable_id, :approved, team)
       elsif current_user.senior_officer?
         where(status: :approved, created_at: start_date..end_date)
       elsif current_user.analyst?
@@ -332,19 +332,19 @@ class ProcessCoverage < ApplicationRecord
       end
     when "Reconsider"
       if current_user.head?
-        index_cov_list(current_user.userable_id, :reprocess, start_date..end_date, team)
+        index_cov_list(current_user.userable_id, :reprocess, team)
       elsif current_user.senior_officer?
         where(status: :reprocess, created_at: start_date..end_date)
       end
     when "Reassess"
       if current_user.head?
-        index_cov_list(current_user.userable_id, :reassess, start_date..end_date, team)
+        index_cov_list(current_user.userable_id, :reassess, team)
       elsif current_user.senior_officer?
         where(status: :reassess, created_at: start_date..end_date)
       end
     when "Denied"
       if current_user.head?
-        index_cov_list(current_user.userable_id, :denied, start_date..end_date, team)
+        index_cov_list(current_user.userable_id, :denied, team)
       elsif current_user.senior_officer?
         where(status: :denied, created_at: start_date..end_date)
       end
@@ -352,7 +352,7 @@ class ProcessCoverage < ApplicationRecord
       if current_user.senior_officer?
         where(status: [:pending, :for_vp_approval, :for_head_approval])
       elsif current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, [:pending, :for_process], start_date..end_date, team)
+        index_cov_list(current_user.userable_id, [:pending, :for_process], team)
       end
     when "Pending Mem"
       if current_user.analyst?
@@ -366,8 +366,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
 
-  def self.index_cov_list(approver_id, status, date_range, team)
-    where(status: status, created_at: date_range, team: team)
+  def self.index_cov_list(approver_id, status, team)
+    where(status: status, team: team)
   end
 
   def self.cov_list_analyst(user, status=nil, type=nil, encoded_by=nil)
