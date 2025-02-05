@@ -7,7 +7,7 @@
     </div>
     <div class="card-group mb-3">
       <%= render 'treasury_card_1', title: 'DISBURSEMENT - CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path %>
-      <%= render 'treasury_card_1', title: 'DISBURSEMENT - DA', count: @for_debit_advice.count, url: treasury_debit_advices_path %>
+      <%= render 'treasury_card_1', title: 'DISBURSEMENT - DA', count: @for_debit_advice.count, url: treasury_debit_advices_path(req: true) %>
     </div>
     <h5>INVOICE</h5>
     <div class="card-group mb-3">
