@@ -43,7 +43,7 @@ class AgreementsController < ApplicationController
         }.freeze
 
         if method_name = method_mappings[params[:t]]
-          @agreement_per_territory = Agreement.send(method_name)
+          @agreement_per_territory = Agreement.with_rates.send(method_name)
           response.headers['Content-Disposition'] = 'attachment; filename="MOAs.xlsx"'
         else
           redirect_to authenticated_root_path, alert: "Invalid territory type"
