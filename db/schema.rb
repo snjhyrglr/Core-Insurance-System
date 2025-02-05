@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_03_064921) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -916,13 +916,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_03_064921) do
   end
 
   create_table "denied_members", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "name"
     t.integer "age"
     t.string "reason"
     t.bigint "group_remit_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "agreement_id"
+    t.string "last_name"
+    t.string "first_name"
+    t.string "middle_name"
     t.index ["agreement_id"], name: "index_denied_members_on_agreement_id"
     t.index ["group_remit_id"], name: "index_denied_members_on_group_remit_id"
   end

@@ -12,6 +12,6 @@ class Api::Nonlife::InvoicesController < ApplicationController
   private
 
   def set_invoices
-    @invoices = Treasury::CashierEntry.nonlife.includes(:branch, :employee)
+    @invoices = Treasury::CashierEntry.nonlife_insurance.includes(:branch, :employee)
   end
 end

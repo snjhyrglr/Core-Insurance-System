@@ -82,6 +82,9 @@ class Accounting::DebitAdvicesController < ApplicationController
     redirect_to accounting_debit_advices_url, notice: "Debit advice was successfully destroyed.", status: :see_other
   end
 
+  def new_receipt
+  end
+
   def upload_receipt
     file = params[:file]
 

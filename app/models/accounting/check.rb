@@ -6,6 +6,10 @@ class Accounting::Check < Accounting::Voucher
 
   has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: :voucher_id, dependent: :destroy
 
+  scope :for_business_check, -> {
+    where(status: :posted, claimable: false, audit: :approved)
+  }
+
   def self.disbursement_book_pdf(employee_id, date_from, date_to, type)
     Reports::BooksPdfJob.perform_async(employee_id, date_from, date_to, type)
   end

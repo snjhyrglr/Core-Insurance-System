@@ -83,7 +83,7 @@ class Agreement < ApplicationRecord
   #* Instance Methods *#
 
   def to_s
-    plan
+    "#{plan}#{moa_name.present? ? " - #{moa_name}" : ''}"
   end
 
   def coop_name

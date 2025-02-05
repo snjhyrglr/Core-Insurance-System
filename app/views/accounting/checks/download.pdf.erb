@@ -68,7 +68,7 @@
         <% @ledger_entries.debits.each do |entry| %>
           <div class="row" style="">
             <div class="ps-1 pt-1 col-2 text-center" style="border-right: 1px solid black"><%= entry.id %></div>
-            <div class="ps-1 pt-1 col-6" style="border-right: 1px solid black"><%= entry.account %></div>
+            <div class="ps-1 pt-1 col-6" style="border-right: 1px solid black"><%= entry.accountable %></div>
             <div class="pe-1 pt-1 text-end col-2" style="border-right: 1px solid black"><%= to_curr entry.amount %></div>
             <div class="pe-1 pt-1 text-end col-2">0.00</div>
           </div>
@@ -76,7 +76,7 @@
         <% @ledger_entries.credits.each do |entry| %>
           <div class="row" style="">
             <div class="ps-1 pt-1 col-2 text-center" style="border-right: 1px solid black"><%= entry.id %></div>
-            <div class="ps-5 pt-1 col-6" style="border-right: 1px solid black"><%= entry.account %></div>
+            <div class="ps-5 pt-1 col-6" style="border-right: 1px solid black"><%= entry.accountable %></div>
             <div class="pe-1 pt-1 col-2 text-end" style="border-right: 1px solid black">0.00</div>
             <div class="pe-1 pt-1 col-2 text-end"><%= to_curr entry.amount %></div>
           </div>

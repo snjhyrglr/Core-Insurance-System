@@ -15,6 +15,7 @@ class Treasury::CashierEntriesController < ApplicationController
 
     @entries = @entries.without_invoice_receipts if params[:without_pr] == "true"
     @entries = @entries.nonlife_insurance if params[:nl] == "true"
+    @entries = @entries.where.not(product_category: :nonlife_insurance) if params[:life] == "true"
 
     @pagy, @entries = pagy(@entries, items: 20)
   end
