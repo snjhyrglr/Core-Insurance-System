@@ -121,11 +121,17 @@ class ProcessRemarksController < ApplicationController
       if @process_remark.save!
         if params[:process_remark][:process_status] == "Approve"
           ActiveRecord::Base.transaction do
-            @process_coverage.invoice_requests.create!
-            @process_coverage.update!(for_invoice: true)
+            remittance = @process_coverage.group_remit
+
+            if remittance.is_old_process?
+              PaymentService.new(nil, current_user, group_remit: remittance)
+            else
+              @process_coverage.invoice_requests.create!
+              @process_coverage.update!(for_invoice: true)
+            end
 
             if agreement.is_lppi?
-              @process_coverage.group_remit.batches.where(insurance_status: :denied).each do |batch|
+              remittance.batches.where(insurance_status: :denied).each do |batch|
                 if batch.unused_loan_id.present? && batch.unused_loan_id != 0
                   LoanInsurance::Batch.find(batch.unused_loan_id).update(status: :recent)
                 end

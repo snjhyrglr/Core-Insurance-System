@@ -260,11 +260,18 @@ class GroupRemit < ApplicationRecord
         #   payments.create!(status: :for_initialize, amount: approved_premium)
         #   Notification.create(notifiable: self.agreement.cooperative, message: "#{self.name} is approved and now for payment.", process_coverage: self.process_coverage)
         # end
-        self.status = :payment_verification
-        payments.create!(status: :for_initialize)
+        #
+        #
+        if self.is_old_process?
+          self.paid!
+        else
+          self.status = :payment_verification
+          # payments.create!(status: :for_initialize)
+          # self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
+          # self.update_batch_coverages
+        end
+
         initialize_premium_and_fees
-        # self.update_batch_remit unless self.instance_of?(LoanInsurance::GroupRemit)
-        self.update_batch_coverages
 
         if self.gross_premium > compute_approved_premium
           sf_coop = agreement.coop_sf.nil? ? 0 : agreement.coop_sf / 100
