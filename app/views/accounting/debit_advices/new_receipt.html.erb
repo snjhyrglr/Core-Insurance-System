@@ -5,7 +5,7 @@
   </div>
   
   <div class="modal-body">
-    <%= form_for url: upload_receipt_accounting_debit_advice_path(@debit_advice), method: :post do |f| %>
+    <%= form_with url: upload_receipt_accounting_debit_advice_path(@debit_advice), method: :post do |f| %>
       <%= f.label :file, "Upload debit advice proof of payment", class: "form-text" %>
       <div class="d-flex gap-1  mb-1 align-items-center">
           <%= f.file_field :file, class: "form-control", style: "width: 80%" %>

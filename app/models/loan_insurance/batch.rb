@@ -178,7 +178,7 @@ class LoanInsurance::Batch < Batch
     if self.rate.nil?
       self.valid_health_dec = false
     else
-      if self.loan_amount <= self.rate.nel
+      if self.loan_amount.to_f <= self.rate.nel.to_f
         self.valid_health_dec = true
       else
         cm = coop_member

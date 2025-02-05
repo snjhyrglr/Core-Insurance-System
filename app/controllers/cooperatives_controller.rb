@@ -113,7 +113,7 @@ class CooperativesController < ApplicationController
   def get_plan
     @target = params[:target]
     @coop = Cooperative.find(params[:id])
-    @plans = Plan.where.not(id: @coop.plans.pluck(:id))
+    @plans = Plan.all
 
     respond_to do |format|
       format.turbo_stream

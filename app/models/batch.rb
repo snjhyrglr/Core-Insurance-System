@@ -165,7 +165,7 @@ class Batch < ApplicationRecord
     gross_prem
   end
 
-  def self.get_unused_premiums
+  def self.get_unused_premiums(current_user)
     sum(:unused)
   end
 
@@ -187,7 +187,7 @@ class Batch < ApplicationRecord
   def self.compute_net_premium
     approved_batches = self.approved
     net_prem = approved_batches.sum(:premium)
-    net_prem -= approved_batches.sum(:unused) if self.instance_of?(LoanInsurance::Batch)
+    net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch
 
     unless self.first.instance_of?(LoanInsurance::Batch)
       net_prem += self.includes(:batch_dependents)

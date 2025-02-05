@@ -123,6 +123,7 @@
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
         
+        <!--
         <% if group_remit.refund_amount && group_remit.mis_entry? %>
           <div class="card">
             <div class="card-header">
@@ -134,23 +135,23 @@
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Adjustments:", style: "font-size: .6rem" %>
               </div>  
-              <% if group_remit.denied_principal_premiums > 0 %>
+              <% if group_remit.get_denied_principal_premiums > 0 %>
                 <div class="text-secondary d-flex justify-content-between">
                   <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Principal Premiums", style: "font-size: .8rem" %>
-                  <%= content_tag :span, "#{to_curr(group_remit.denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
+                  <%= content_tag :span, "#{to_curr(group_remit.get_denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
                 </div>   
               <% end %>    
               <% if group_remit.agreement.plan.dependable? %>
-                <% if group_remit.denied_dependent_premiums > 0 %>
+                <% if group_remit.get_denied_principal_premiums > 0 %>
                   <div class="text-secondary d-flex justify-content-between">
                     <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Dependent Premiums", style: "font-size: .8rem" %>
-                    <%= content_tag :span, "#{to_curr(group_remit.denied_dependent_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
+                    <%= content_tag :span, "#{to_curr(group_remit.get_denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
                   </div>   
                 <% end %>
               <% end %>
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Less #{group_remit.agreement.coop_sf}% coop service fee", style: "font-size: .8rem" %>
-                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.approved_premiums) * (group_remit.agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
+                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.get_approved_premiums_without_ors) * (group_remit.agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
               </div>  
               <hr>
               <div class="text-secondary d-flex justify-content-between">
@@ -166,6 +167,7 @@
             </div>
           </div>
         <% end %>
+        -->
       </div>
     </div>
     <% unless @insured_types.any?{ |element| (2..9).include?(element) } %>

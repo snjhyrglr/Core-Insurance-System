@@ -12,9 +12,10 @@ class Treasury::CashierEntriesController < ApplicationController
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 
-    if params[:without_pr] == "true"
-      @entries = @entries.without_payment_receipts
-    end
+
+    @entries = @entries.without_invoice_receipts if params[:without_pr] == "true"
+    @entries = @entries.nonlife_insurance if params[:nl] == "true"
+    @entries = @entries.where.not(product_category: :nonlife_insurance) if params[:life] == "true"
 
     @pagy, @entries = pagy(@entries, items: 20)
   end
@@ -29,6 +30,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def new
     # group_remit_id = params[:gr_id]
     @entry = Treasury::CashierEntry.new(or_no: Treasury::CashierEntry.last_or_series(current_user.userable.branch), or_date: Date.today)
+    @entry.product_category = nil
 
     if params[:req_id].present?
       @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])
@@ -69,7 +71,6 @@ class Treasury::CashierEntriesController < ApplicationController
       @service_fee = @group_remit.coop_commission_without_ors
       @other_fees = @group_remit.unused_premium_without_ors
       @deposit = @group_remit.invoice_form_net_premium
-
     end
 
     if @entry.save

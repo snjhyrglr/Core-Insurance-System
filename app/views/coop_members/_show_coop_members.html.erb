@@ -96,7 +96,7 @@
               <% end %>
             </div>
           </td>
-          <td><%= coop_member&.coop_branc&.name&.titleize %></td>
+          <td><%= coop_member&.coop_branch&.name&.titleize %></td>
           <td>
             <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, coop_member, class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'}, title: 'Show' %>
             <% if can? :edit, Member %>

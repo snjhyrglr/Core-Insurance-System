@@ -31,35 +31,35 @@
               <tbody>
                 <tr>
                   <td>North Luzon</td>
-                  <td class="text-center"><%=  Agreement.nl_moas.count %></td>
+                  <td class="text-center"><%=  Agreement.with_rates.nl_moas.count %></td>
                   <td class="text-center">
                     <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "1"), class: small_btn("primary") %>
                   </td>
                 </tr>
                 <tr>
                   <td>Quezon City</td>
-                  <td class="text-center"><%=  Agreement.qc_moas.count %></td>
+                  <td class="text-center"><%=  Agreement.with_rates.qc_moas.count %></td>
                   <td class="text-center">
                     <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "2"), class: small_btn("primary") %>
                   </td>
                 </tr>
                 <tr>
                   <td>Iloilo</td>
-                  <td class="text-center"><%=  Agreement.ilo_moas.count %></td>
+                  <td class="text-center"><%=  Agreement.with_rates.ilo_moas.count %></td>
                   <td class="text-center">
                     <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "3"), class: small_btn("primary") %>
                   </td>
                 </tr>
                 <tr>
                   <td>Davao</td>
-                  <td class="text-center"><%=  Agreement.dvo_moas.count %></td>
+                  <td class="text-center"><%=  Agreement.with_rates.dvo_moas.count %></td>
                   <td class="text-center">
                     <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "4"), class: small_btn("primary") %>
                   </td>
                 </tr>
                 <tr>
                   <td>Cagayan De Oro</td>
-                  <td class="text-center"><%=  Agreement.cdo_moas.count %></td>
+                  <td class="text-center"><%=  Agreement.with_rates.cdo_moas.count %></td>
                   <td class="text-center">
                     <%= link_to "Download .xlsx", agreements_path(format: :xlsx, t: "5"), class: small_btn("primary") %>
                   </td>

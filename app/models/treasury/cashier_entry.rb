@@ -5,6 +5,7 @@ class Treasury::CashierEntry < ApplicationRecord
   before_save :format_or_no, :set_agreement
   before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields
 
+
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id, :product_category, :deposit, :amount, :discount,
@@ -41,7 +42,6 @@ class Treasury::CashierEntry < ApplicationRecord
 
   ORS = Treasury::CashierEntry.all.to_a
 
-  scope :nonlife, -> { where(entriable_type: "Nonlife::InvoiceRequest") }
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
@@ -62,23 +62,11 @@ class Treasury::CashierEntry < ApplicationRecord
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
   }
-  # scope :without_payment_receipts, -> {
-  #   base_query = joins(:group_remit)
-  #               .posted
-  #               .where(group_remit: { is_old_process: false })
-
-  #   base_query.where.missing(:payments)
-  #             .or(
-  #               base_query.joins(:payments)
-  #               .left_outer_joins(payments: :payment_receipt)
-  #               .where(payment_receipts: { id: nil })  # Invoices with payments but without payment_receipts
-  #             ).or(
-  #               base_query.joins(payments: :payment_receipt)
-  #                         .where.not(id: base_query.joins(payments: :payment_receipt)
-  #                                           .where(payment_receipts: { status: :accepted })
-  #                                           .select(:id)) # Invoices with payments and payment_receipts, but none accepted
-  #             )
-  # }
+  scope :without_invoice_receipts, -> {
+    where.not(status: :cancelled)
+    .left_joins(:invoice_receipts)
+    .where(invoice_receipts: { id: nil })
+  }
 
   #* Class Methods *#
 
@@ -239,7 +227,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Remittance'
+    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit'
   end
 
   private

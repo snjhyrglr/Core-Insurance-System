@@ -26,11 +26,11 @@
   <div class="d-flex gap-1">
     <%= render "accounting/shared/date_filter", url: treasury_cashier_entries_path, req_type: params[:pt] %>
     <%= render "shared/filter_btn" do %>
-      <li><%= link_to "All", treasury_cashier_entries_path, class: "dropdown-item" %></li>
-      <li><%= link_to "Posted", treasury_cashier_entries_path(status: "posted", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "Pending", treasury_cashier_entries_path(status: "pending", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "Cancelled", treasury_cashier_entries_path(status: "cancelled", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "For Approval", treasury_cashier_entries_path(status: "for_approval", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "All", treasury_cashier_entries_path(nl: (true if params[:nl])), class: "dropdown-item" %></li>
+      <li><%= link_to "Posted", treasury_cashier_entries_path(status: "posted", date_from: params[:date_from], date_to: params[:date_to], nl: (true if params[:nl])), class: "dropdown-item" %></li>
+      <li><%= link_to "Pending", treasury_cashier_entries_path(status: "pending", date_from: params[:date_from], date_to: params[:date_to], nl: (true if params[:nl])), class: "dropdown-item" %></li>
+      <li><%= link_to "Cancelled", treasury_cashier_entries_path(status: "cancelled", date_from: params[:date_from], date_to: params[:date_to], nl: (true if params[:nl])), class: "dropdown-item" %></li>
+      <li><%= link_to "For Approval", treasury_cashier_entries_path(status: "for_approval", date_from: params[:date_from], date_to: params[:date_to], nl: (true if params[:nl])), class: "dropdown-item" %></li>
     <% end %>
   </div>
 </div>

@@ -5,7 +5,12 @@ class DeniedMembersController < ApplicationController
   before_action :set_group_remit
 
   def index
-    @denied_members = @group_remit.denied_members.order(created_at: :desc)
+    @denied_members = @group_remit.denied_members.order(last_name: :desc)
+
+    respond_to do |format|
+      format.html
+      format.xlsx { response.headers['Content-Disposition'] = 'attachment; filename="rejected_members.xlsx"' }
+    end
   end
 
   def download_csv

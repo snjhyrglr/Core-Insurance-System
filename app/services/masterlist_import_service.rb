@@ -93,6 +93,6 @@ class MasterlistImportService
   end
 
   def create_denied_member(member, reason)
-    DeniedMember.create!(agreement: @agreement, name: member.full_name, reason: reason)
+    DeniedMember.create!(agreement: @agreement, last_name: member.last_name, first_name: member.first_name, middle_name: member.middle_name, reason: reason)
   end
 end

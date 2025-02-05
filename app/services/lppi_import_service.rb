@@ -122,7 +122,9 @@ class LppiImportService
     # age = member.instance_of?(MemberDependent) ? member.age : member.age(effectivity)
     denied_enrollee = DeniedEnrollee.find_by(first_name: member.first_name, last_name: member.last_name, birthdate: member.birth_date)
     denied_member = DeniedMember.find_or_create_by!(
-      name: "#{member.first_name} #{member.middle_name} #{member.last_name}",
+      last_name: member.last_name,
+      first_name: member.first_name,
+      middle_name: member.middle_name,
       age: member.birth_date.nil? ? 0 : age,
       group_remit: @group_remit
     )
@@ -185,6 +187,7 @@ class LppiImportService
                 )
 
     result = new_batch.process_batch(batch_hash[:premium], @current_user, batch_hash[:unused])
+
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
     elsif result == :no_rate_for_amount

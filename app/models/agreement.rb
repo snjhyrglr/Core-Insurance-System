@@ -54,6 +54,13 @@ class Agreement < ApplicationRecord
     .where(agreement_benefits: { agreement_id: nil })
   }
 
+  scope :with_rates, -> {
+    left_joins(:loan_rates, :agreement_benefits)
+      .where.not(loan_rates: { id: nil })
+      .or(where.not(agreement_benefits: { id: nil }))
+      .distinct
+  }
+
   scope :gyrts, -> { joins(:plan).where('plans.acronym LIKE ?', '%GYRT%') }
   scope :lppis, -> { joins(:plan).where(plan: {acronym: "LPPI"} )}
 
@@ -83,7 +90,7 @@ class Agreement < ApplicationRecord
   #* Instance Methods *#
 
   def to_s
-    plan
+    "#{plan}#{moa_name.present? ? " - #{moa_name}" : ''}"
   end
 
   def coop_name

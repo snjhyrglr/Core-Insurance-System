@@ -2,6 +2,9 @@
 <%= simple_form_for(entry) do |f| %>
   <div class="form-inputs mb-3" data-controller="hider cashier-entry">
     <div class="row">
+      <%= f.hidden_field :employee_id, value: current_user.userable.id %>
+      <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
+      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
       <% if params[:nl].present? || @nl_request.present? %>
         <%= f.hidden_field :nl_id, value: (params[:nl].presence || @nl_request&.id) %>
         <%= f.hidden_field :product_category, value: :nonlife_insurance %>
@@ -9,31 +12,17 @@
         <%= f.hidden_field :req_id, value: (params[:req_id].presence || @life_invoice_request&.id) %>
         <%= f.hidden_field :product_category, value: :life_insurance %>
       <% else %>
-        <div class="<%= flex_justify_align('', 'center') %> w-100 gap-5">
-          <p>Product Category: </p>
-          <input type="hidden" name="treasury_cashier_entry[product_category]" value="" autocomplete="off">
-          
-          <span class="d-flex gap-1 mb-3">
-            <input type="radio" value="life_insurance" name="treasury_cashier_entry[product_category]" id="treasury_cashier_entry_product_category_life">
-            <label class="collection_radio_buttons" for="treasury_cashier_entry_product_category_life">LIFE</label>
-          </span>
-
-          <span class="d-flex gap-1 mb-3">
-            <input type="radio" value="nonlife_insurance" name="treasury_cashier_entry[product_category]" id="treasury_cashier_entry_product_category_nonlife">
-            <label class="collection_radio_buttons" for="treasury_cashier_entry_product_category_nonlife">NONLIFE</label>
-          </span>
-
-          <span class="d-flex gap-1 mb-3">
-            <input type="radio" value="others" name="treasury_cashier_entry[product_category]" id="treasury_cashier_entry_product_category_others" checked>
-            <label class="collection_radio_buttons" for="treasury_cashier_entry_product_category_others" >OTHERS</label>
-          </span>
-        </div>
+        <%= f.input :product_category, 
+            as: :select, 
+            collection: Treasury::CashierEntry.product_categories.keys.map { |k| [k.humanize, k] }, 
+            include_blank: "Select category",
+            label: "Product Category",
+            wrapper_html: {class: "col-3"},
+            error: "*Required"
+        %>
       <% end %>
-      <%= f.hidden_field :employee_id, value: current_user.userable.id %>
-      <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
-      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
-      <div class="col-6 <%= flex_justify_align('around', 'center', true) %>">
-        <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-5">
+      <div class="col-3 <%= flex_justify_align('around', 'center', true) %>">
+        <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-3">
           <input type="hidden" name="treasury_cashier_entry[vatable]" value="" autocomplete="off">
           <span class="d-flex gap-1 mb-3">
             <input type="radio" value="true" name="treasury_cashier_entry[vatable]" id="treasury_cashier_entry_vat_true" data-action="input->hider#toggleVat" data-hider-target="vat" <%= 'checked' if entry.vatable? %>>
@@ -100,7 +89,7 @@
   </div>
   <div class="form-actions text-center">
     <% if @group_remit.present? %> 
-      <%= f.button :submit, 'Add Entry', class: 'btn-primary', data: {turbo_confirm: 'Approve payment and generate official receipt?', turbo_method: :get} %>
+      <%= f.button :submit, 'Add Entry', class: 'btn-primary', data: {turbo_confirm: 'Create invoice?', turbo_method: :get} %>
     <% else %>
       <%= f.button :submit, "#{entry.persisted? ? 'Update' : 'Add'}", class: 'btn-primary' %>
     <% end %>
