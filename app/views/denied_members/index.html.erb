@@ -1,12 +1,10 @@
 <div class="mb-3">
-	<%= link_to :back, class: small_btn('outline-secondary') do %>
-		<i class="bi bi-arrow-left-square"></i>
-		<span>Back</span>
-	<% end %>
-	<%= link_to 'Clear All', group_remit_destroy_all_path(@group_remit), class: small_btn('danger'), data: {turbo_confirm: 'Delete all denied enrollees?', turbo_method: :delete}  %>
+	<%= link_to '<i class="bi bi-chevron-left"></i> Back'.html_safe, :back, class: small_btn('secondary') %>
+	<%= link_to '<i class="bi bi-download"></i> Download'.html_safe, group_remit_denied_members_path(@group_remit, format: :xlsx), class: small_btn('success ms-2') %>
+	<%= link_to '<i class="bi bi-trash-fill"></i> Delete'.html_safe, group_remit_destroy_all_path(@group_remit), class: small_btn('danger'), data: {turbo_confirm: 'Delete rejected members?', turbo_method: :delete}  %>
 </div>
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3">
-  <%= content_tag :h6, "#{@group_remit.agreement.moa_no} Denied members", class: 'mb-0' %>
+  <%= content_tag :h6, "#{@group_remit.agreement.moa_no} REJECTED MEMBERS", class: 'mb-0' %>
 </div>
 		<table class="table table-hover">
 		<thead>
@@ -18,7 +16,7 @@
 		</thead>
 
 		<tbody id="batches_body">
-			<% @denied_members.order(name: :desc).each do |member| %>
+			<% @denied_members.order(last_name: :desc).each do |member| %>
 				<tr class="text-muted">
 					<td class="<%= flex_justify_align('center') %>">
 						<div class="" style="width: 250px; font-size: .7rem;">

@@ -23,6 +23,10 @@ class Accounting::Voucher < ApplicationRecord
     self.voucher
   end
 
+  def for_nonlife?
+    payable_type == "Nonlife::InvoiceRequest"
+  end
+
   def self.pending_for_audit
     where.not(type: 'Accounting::Journal')
     .where.not(post_date: nil)

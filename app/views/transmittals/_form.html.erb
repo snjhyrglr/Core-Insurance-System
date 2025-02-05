@@ -12,8 +12,10 @@
     <%#= f.input :transmittal_type, as: :select, collection: Transmittal.transmittal_types.keys.map { |type| [type.upcase, type] } %>
     <p>Create transmittal for the following ORs?</p>
     <ul>
-      <% @group_remits.each do |gr| %>
-        <li><%= gr.official_receipt %></li>
+      <% @group_remits.includes(:cashier_entries).each do |gr| %>
+        <% gr.cashier_entries.each do |entry| %>
+          <li><%= entry.or_no %></li>
+        <% end %>
       <% end %>
     </ul>
   </div>

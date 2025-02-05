@@ -35,7 +35,8 @@
         %>
         <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today }, wrapper_html: { class: 'col-md-6' } %>
         <%= f.input :expiry_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
-        <% if @group_remit.agreement.annualize? %>
+
+        <% if @group_remit&.agreement&.annualize? %>
           <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
           <%= f.input :date_mature, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
         <% end %>

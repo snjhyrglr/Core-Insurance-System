@@ -243,7 +243,9 @@ class BatchImportService
     age = member.instance_of?(MemberDependent)  ? member.age : member.age(effectivity)
 
     denied_member = DeniedMember.create!(
-      name: "#{member.first_name} #{member.middle_name} #{member.last_name}",
+      last_name: member.last_name,
+      first_name: member.first_name,
+      middle_name: member.middle_name,
       age: member.birth_date.nil? ? 0 : age,
       group_remit: @group_remit
     )
