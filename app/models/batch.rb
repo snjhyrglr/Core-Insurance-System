@@ -15,7 +15,8 @@ class Batch < ApplicationRecord
     for_reconsideration: 4, # reconsider
     reloan: 5,
     terminated: 6, # cancel coverage
-    expired: 7 # remove
+    expired: 7, # remove
+    migrated: 8 #  migrated from old system
   }
 
   enum insurance_status: {

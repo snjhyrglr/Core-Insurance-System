@@ -1,10 +1,20 @@
 <%= turbo_frame_tag "modal" do %>
   <div class="modal-header">
-    <%= content_tag :h5, 'Edit OR Number', class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <%= content_tag :h5, 'Edit Invoice Number', class: "modal-title text-center", id: "staticBackdropLabel" %>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
   
   <div class="modal-body">
-    <%= render "form" %>
+    <%= simple_form_for(@group_remit, url: coop_agreement_group_remit_path(@group_remit.agreement, @group_remit)) do |f| %>
+      <div class="form-inputs <%= flex_justify_align('center', 'end') %> gap-2">
+        <div class="d-flex gap-3 <%= flex_justify_align('center', 'center') %>">
+          <%#= f.input :official_receipt, label: false, placeholder: 'Official Receipt #', wrapper_html: {style: 'margin-bottom: 0!important; min-width: 100px;'} %>
+          <%= f.input :official_receipt, label: "OR Number".html_safe, placeholder: 'Invoice Number', wrapper_html: {style: 'margin-bottom: 0!important; min-width: 100px;'} %>
+          <%= f.input :or_date, label: "OR Date", as: :string, input_html: { type: 'date' }, wrapper_html: {style: 'margin-bottom: 0!important; min-width: 100px;'} %>
+          <%#= f.input :or_date, as: :string, input_html: { type: 'date' }, label: "O.R. Date" %>
+        </div>
+        <%= f.button :submit, 'Confirm', class: "#{small_btn('success')} mb-0", style: 'height: 37px' %>
+      </div>
+    <% end %>
   </div>
 <% end %>

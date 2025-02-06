@@ -1,3 +1,4 @@
+require 'stringio'  # Add this line at the top of the file
 require 'capistrano/setup'
 
 # Include default deployment tasks

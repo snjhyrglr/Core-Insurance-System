@@ -29,7 +29,8 @@
 
     <div class="<%= flex_justify_align('start', 'start', true) %>">
       <% if @group_remit.or_number.present? %>
-        <div class="small"><span class="text-primary">Official Receipt No.: </span><%= content_tag :span, "#{@group_remit.or_number}", class: "text-dark" %></div>
+        <div class="small"><span class="text-primary">Invoice No.: </span><%= content_tag :span, "#{@group_remit.or_number}", class: "text-dark" %></div>
+        <div class="small"><span class="text-primary">Invoice Date.: </span><%= content_tag :span, "#{ to_shortdate @group_remit.or_date}", class: "text-dark" %></div>
       <% end %>
       
       <% if @group_remit.mis_entry? %>
