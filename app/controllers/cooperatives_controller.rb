@@ -1,5 +1,4 @@
 class CooperativesController < ApplicationController
-  # before_action :check_userable_type, except: %i[ selected ]
   # before_action :set_cooperative, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
@@ -7,7 +6,7 @@ class CooperativesController < ApplicationController
   def index
     @q = Cooperative.ransack(params[:q])
     @cooperatives = @q.result(distinct: true).includes(:geo_region, :geo_province, :geo_municipality, :geo_barangay)
-
+    @cooperatives = @cooperatives.with_agreements_per_territory(current_user) if current_user.is_coso?
     # use pagy
     @pagy, @cooperatives = pagy(@cooperatives, items: 10, params: {active_tab: 'cooperatives'})
   end

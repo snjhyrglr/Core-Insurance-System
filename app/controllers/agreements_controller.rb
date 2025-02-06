@@ -28,6 +28,7 @@ class AgreementsController < ApplicationController
       @agreements = @agreements.no_rates
     end
 
+    @agreements = @agreements.per_territory(current_user) if current_user.is_coso?
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
 
     respond_to do |format|

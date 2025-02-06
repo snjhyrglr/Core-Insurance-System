@@ -206,8 +206,9 @@ class DashboardsController < ApplicationController
     @cooperatives = Cooperative.all
 
     @agreements = Agreement.all
-    @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: 'LPPI' })
-    @gyrt_agreements = @agreements.includes(:plan).references(:plans).where('plans.acronym LIKE ?', '%GYRT%')
+    @lppi_agreements = @agreements.lppis.per_territory(current_user)  
+    @gyrt_agreements = @agreements.gyrts.per_territory(current_user)
+    @other_agreements = @agreements.where.not(id: @lppi_agreements.or(@gyrt_agreements)).per_territory(current_user)
 
     @total_gross_premium = @process_coverages.sum(:gross_premium)
     @total_approved_gross_premium = @approved_pcs.sum(:gross_premium)
