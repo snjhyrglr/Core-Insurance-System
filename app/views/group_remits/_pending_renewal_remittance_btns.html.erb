@@ -10,6 +10,10 @@
       <% end %>
     <% end %>
   <% end %>
+
+  <% if @current_user.is_mis? %>
+    <%= link_to "<i class='bi bi-pencil'></i> Add Invoice".html_safe, edit_group_remit_path(@group_remit), class: small_btn('success'), data: {turbo_frame: 'modal'} %>
+  <% end %>
   
   <%  if @group_remit.denied_members.present? %>
     <%= link_to group_remit_denied_members_path(@group_remit), class: "ms-3 #{small_btn('outline-danger')} position-relative" do %>

@@ -14,7 +14,7 @@ class BatchImportService
     @gyrt_family_plans = ["GYRTF", "GYRTFR"]
 
     @principal_headers = ["First Name", "Last Name", "Birthdate", "Effectivity Date"]
-    @dependent_headers = ["Principal Last Name", "Principal Middle Name", "Principal Birthdate", "Dependent First Name", "Dependent Last Name", "Relationship",
+    @dependent_headers = ["Principal Last Name", "Principal First Name", "Principal Birthdate", "Dependent First Name", "Dependent Last Name", "Relationship",
 "Beneficiary?"]
 
     @principal_headers << "Rank" if @gyrt_ranking_plans.include?(@agreement.plan.acronym)

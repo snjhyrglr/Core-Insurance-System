@@ -97,7 +97,7 @@ class LoanInsurance::BatchesController < ApplicationController
     if agreement.plan.acronym == "SII"
       result = @batch.sii_process_batch
     else
-      #result = @batch.process_batch(params[:loan_insurance_batch][:encoded_premium], current_user)
+      # result = @batch.process_batch(params[:loan_insurance_batch][:encoded_premium], current_user)
       encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f # convert and return the string to float and return nil if it is empty
       encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
       result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
@@ -197,7 +197,7 @@ class LoanInsurance::BatchesController < ApplicationController
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
         result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
-        
+
         case result
         when :no_rate_for_amount
           raise ActiveRecord::RangeError
