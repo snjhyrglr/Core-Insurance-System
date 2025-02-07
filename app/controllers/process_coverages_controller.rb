@@ -78,16 +78,16 @@ class ProcessCoveragesController < ApplicationController
 
     elsif current_user.analyst?
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
-      @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
+      @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)#ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
-      @for_process_coverages = @process_coverages_team.where(status: :for_process, processor: nil)
-      @approved_process_coverages = @process_coverages_team.where(status: :approved).where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
-      @denied_process_coverages = @process_coverages_team.where(status: :denied).where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
+      @for_process_coverages = @process_coverages_team
+      @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)#@process_coverages_team.where(status: :approved, processor: current_user.userable)#.where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
+      @denied_process_coverages = ProcessCoverage.denied_process_coverage_analyst(current_user)
       @reprocess_coverages = @process_coverages_team.where(status: :reprocess)
       @reassess_coverages = @process_coverages_team.where(status: :reassess)
       @self_for_approvals_pcs = @self_process_coverages.where(status: [:for_head_approval, :for_vp_approval])
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
-      @pending_process_coverages = ProcessCoverage.with_pending_members(current_user)
+      @pending_process_coverages = ProcessCoverage.with_pending_members_analyst(current_user)
 
       @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
 

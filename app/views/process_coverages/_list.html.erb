@@ -52,7 +52,6 @@
                   <div data-turbo="false">
                     <%= link_to "Process", set_processor_process_coverage_path(pc), method: :get, data: { turbo: false }, class: "btn btn-sm btn-outline-success", onclick: "return confirm('Are you sure you want to process this?')" %>
                   </div>
-                  
                 <% else %>
                   <% if pc.processor == current_user.userable || (current_user.head? || current_user.senior_officer?) %>
                     <%= link_to "View", pc, data: {turbo: false}, class: "btn btn-sm btn-outline-primary" %>
