@@ -9,7 +9,24 @@
       <%= render 'treasury_card_1', title: 'DISBURSEMENT - CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path %>
       <%= render 'treasury_card_1', title: 'DISBURSEMENT - DA', count: @for_debit_advice.count, url: treasury_debit_advices_path(req: true) %>
     </div>
-    <h5>INVOICE</h5>
+
+    <h5>COLLECTION RECEIPTS</h5>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_2', title: 'OVERALL', count: @payment_receipts.count, amount: to_currency(@payment_receipts.sum(:amount)), 
+        url: payment_receipts_path(u: current_user.userable.id, life: true), header_color: 'primary' 
+      %>
+      <%= render 'treasury_card_2', title: 'POSTED', count: @payment_receipts.posted.count, amount: to_currency(@payment_receipts.posted.sum(:amount)), 
+        url: payment_receipts_path(status: :posted, u: current_user.userable.id, life: true), header_color: 'primary'
+      %>
+      <%= render 'treasury_card_2', title: 'PENDING', count: @payment_receipts.pending.count, amount: to_currency(@payment_receipts.pending.sum(:amount)), 
+        url: payment_receipts_path(status: :pending, u: current_user.userable.id, life: true), header_color: 'primary'
+      %>
+      <%= render 'treasury_card_2', title: 'CANCELLED', count: @payment_receipts.cancelled.count, amount: to_currency(@payment_receipts.cancelled.sum(:amount)), 
+        url: payment_receipts_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
+      %>
+    </div>
+
+    <h5>INVOICES</h5>
     <div class="card-group mb-3">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @encoded_ors.count, amount: to_currency(@encoded_ors.sum(:amount)), 
         url: treasury_cashier_entries_path(u: current_user.userable.id, life: true), header_color: 'primary' 
@@ -24,7 +41,7 @@
         url: treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
       %>
     </div>
-    <h5>BUSINESS CHECK</h5>
+    <h5>BUSINESS CHECKS</h5>
     <div class="card-group mb-5">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @checks.count, amount: to_currency(@checks.sum(:amount)), 
         url: treasury_checks_path(current: true), header_color: 'primary' %>
@@ -45,7 +62,7 @@
       <%= render 'treasury_card_1', title: 'FOR RECEIPT', count: @or_without_pr.nonlife_insurance.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true, nl: true) %> 
       <%= render 'treasury_card_1', title: 'FOR INVOICE', count: @nonlife_requests.count, url: nonlife_invoice_requests_path %>
     </div>
-    <h5>INVOICE</h5>
+    <h5>INVOICES</h5>
     <div class="card-group mb-3">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @encoded_ors.nonlife_insurance.count, amount: to_currency(@encoded_ors.sum(:amount)), 
         url: treasury_cashier_entries_path(u: current_user.userable.id, nl: true), header_color: 'primary' 

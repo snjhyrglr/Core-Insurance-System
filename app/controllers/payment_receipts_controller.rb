@@ -3,7 +3,8 @@ class PaymentReceiptsController < ApplicationController
 
   # GET /payment_receipts
   def index
-    @payment_receipts = PaymentReceipt.all
+    @q = PaymentReceipt.ransack(params[:q])
+    @payment_receipts = @q.result
   end
 
   # GET /payment_receipts/1

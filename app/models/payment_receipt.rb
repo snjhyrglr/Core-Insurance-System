@@ -14,7 +14,7 @@ class PaymentReceipt < ApplicationRecord
   has_many :invoices, through: :invoice_receipts
   has_one :payment, as: :payable, dependent: :destroy
 
-  enum status: { accepted: 1, rejected: 2 }
+  enum status: { pending: 1, posted: 2, cancelled: 3 }
 
   private
 
@@ -23,5 +23,9 @@ class PaymentReceipt < ApplicationRecord
       errors.add(:cash, "")
       errors.add(:check, "")
     end
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    ["receipt_no"]
   end
 end

@@ -104,6 +104,7 @@ class DashboardsController < ApplicationController
     encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
     encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
+    @payment_receipts = PaymentReceipt.all
     @encoded_ors = encoded_ors
     @posted_ors = encoded_ors.posted
     @cancelled_ors = encoded_ors.cancelled
@@ -206,7 +207,7 @@ class DashboardsController < ApplicationController
     @cooperatives = Cooperative.all
 
     @agreements = Agreement.all
-    @lppi_agreements = @agreements.lppis.per_territory(current_user)  
+    @lppi_agreements = @agreements.lppis.per_territory(current_user)
     @gyrt_agreements = @agreements.gyrts.per_territory(current_user)
     @other_agreements = @agreements.where.not(id: @lppi_agreements.or(@gyrt_agreements)).per_territory(current_user)
 
