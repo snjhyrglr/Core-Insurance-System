@@ -55,7 +55,7 @@
               <% if @receipt.for_nonlife? %>
                 <% gross = @receipt.amount %>
               <% else %>
-                <% gross = @receipt.entriable.agreement.remit_type == "NET" ? @receipt.net_amount : @receipt.amount %>
+                <% gross = @receipt.entriable_type != "Cooperative" && @receipt.entriable&.agreement&.remit_type == "NET" ? @receipt.net_amount : @receipt.amount %>
               <% end %>
               
               <% if !@receipt.vatable? %>
@@ -80,7 +80,7 @@
           </div>
         </div>
         <div class="col-8 p-2">
-          <p style="line-height: 3;">Received from <span class="inline-block-centered fw-bolder" style="width: 490px;"><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.policyholder_name : @entry.name %></span> with TIN <span class="inline-block-centered fw-bolder" style="width: 200px; "><%= @entry.has_attribute?(:tin_no) ? @entry.tin_no : '' %></span> and address at<br><span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.sanitize_address : @entry.cooperative.get_address %></span> engaged in the business style of <span  class="inline-block-centered fw-bolder" style="width: 390px; "></span> the sum of <span  class="inline-block-centered fw-bolder" style="width: 510px; "><%= @amount_in_words %></span> pesos (P<span class="inline-block-centered fw-bolder" style="width: 200px; "><%= to_curr gross %></span>) in partial/full payment for <span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @payment_type %></span></p>
+          <p style="line-height: 3;">Received from <span class="inline-block-centered fw-bolder" style="width: 490px;"><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.policyholder_name : @entry.name %></span> with TIN <span class="inline-block-centered fw-bolder" style="width: 200px; "><%= @entry.has_attribute?(:tin_no) ? @entry.tin_no : '' %></span> and address at<br><span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.sanitize_address : @entry.get_address || @entry.cooperative.get_address %></span> engaged in the business style of <span  class="inline-block-centered fw-bolder" style="width: 390px; "></span> the sum of <span  class="inline-block-centered fw-bolder" style="width: 510px; "><%= @amount_in_words %></span> pesos (P<span class="inline-block-centered fw-bolder" style="width: 200px; "><%= to_curr gross %></span>) in partial/full payment for <span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @payment_type %></span></p>
           <div class="row mb-3">
             <p class="col-8">Sr. Citizen TIN</p>
             <div class="col-4 row" >

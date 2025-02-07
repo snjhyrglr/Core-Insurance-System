@@ -146,6 +146,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
     else
       @group_remit.coop_branch = current_user.userable.coop_branch
+      @group_remit.is_old_process = false
     end
 
     begin

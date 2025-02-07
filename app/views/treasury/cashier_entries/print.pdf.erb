@@ -30,7 +30,7 @@
         <% if @receipt.for_nonlife? %>
           <% gross = @receipt.amount %>
         <% else %>
-          <% gross = @receipt.entriable.agreement.remit_type == "NET" ? @receipt.net_amount : @receipt.amount %>
+          <% gross = @receipt.entriable_type != "Cooperative" && @receipt.entriable&.agreement&.remit_type == "NET" ? @receipt.net_amount : @receipt.amount %>
         <% end %>
 
         <% if !@receipt.vatable? %>
@@ -54,7 +54,7 @@
       <div class="col-8 pdf-text-cont">
         <div class="text-end mb-4"><%= date_as_month_day_year @receipt.or_date %></div>
         <div class="text-end pdf-text-cont" style="padding-left: 50px; margin-bottom: 60px;"><span class="adjustable-text"><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.policyholder_name : @entry.name %></span></div>
-        <div class="pdf-text-cont" style="padding-left: 50px; margin: 0 0 60px 0"><span class="adjustable-text"><%=  @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.sanitize_address : @entry.cooperative.get_address %></span></div>
+        <div class="pdf-text-cont" style="padding-left: 50px; margin: 0 0 60px 0"><span class="adjustable-text"><%=  @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.sanitize_address : @entry.get_address || @entry.cooperative.get_address %></span></div>
         <div class="mb-3 pdf-text-cont" style="padding-left: 130px; "><span class="adjustable-text"><%=  @amount_in_words %></span></div>
         <div class=" mb-4" style="padding-left: 130px"><%=  to_curr gross %></div>
         <div class="pdf-text-cont" style="padding-left: 50px; margin-bottom: 40px"><span class="adjustable-text"><%=  @payment_type %></span></div>

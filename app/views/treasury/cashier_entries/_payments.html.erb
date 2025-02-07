@@ -12,10 +12,11 @@
           <th style="min-width: 115px" class="text-center">Deposit Date</th>
           <th>Amount</th>
           <th>Proof</th>
+          <th>Print CR</th>
         </tr>
       </thead>
       <tbody>
-        <% @payments.each do |receipt| %>    
+        <% @payments.each do |receipt| %>
           <tr>
             <td class="text-center"><%= receipt.receipt_no %></td>
             <td class="text-center"><%= month_day_year receipt.receipt_date %></td>
@@ -32,6 +33,16 @@
                 </div>
               <% else %>
                 <%= link_to '<i class="bi bi-upload"></i>'.html_safe, render_payment_uploader_payment_receipt_path(receipt, invoice_id: @entry.id), title: "Upload Proof of Payment", class: small_btn('outline-primary'), data: {turbo_frame: 'modal'} %>
+              <% end %>
+            </td>
+            <td>
+              <% if @entry.posted? %>
+                <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe, payment_receipt_path(receipt, format: :pdf),
+                  class: small_btn("outline-primary"), target: "_blank", title: "Print"
+                %>
+                <%= link_to '<i class="bi bi-filetype-pdf"></i>'.html_safe, payment_receipt_path(receipt, format: :pdf),
+                  class: small_btn("outline-primary"), target: "_blank", title: "Download PDF"
+                %>
               <% end %>
             </td>
           </tr>

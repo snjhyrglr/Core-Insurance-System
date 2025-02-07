@@ -17,7 +17,7 @@
       %>
     <div class="row">
       <%= f.input :deposit_date, as: :string, input_html: { type: 'date', value: Date.today }, label: 'Deposit Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
-      <%= f.input :amount, wrapper_html: {class: "col-3"}, error: "*Required" %>
+      <%= f.input :amount, label: "Amount Paid", wrapper_html: {class: "col-3"}, error: "*Required" %>
     </div>
     <%= f.input :particulars, error: "*Required" %>
   </div>

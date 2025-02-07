@@ -24,7 +24,7 @@
           <tr>
             <td class="<%= "ps-5" if ledger.credit? %>">
               <div class="<%= flex_justify_align('', 'center')%> gap-1">
-                <span><%= ledger.accountable.name %></span>
+                <span><%= ledger.accountable&.name %></span>
                 <% if entry.pending? and (current_user.is_accountant? or current_user.is_treasurer?) %>
                   <%= link_to edit_entry_ledger_path(entry, ledger, e_t: entry.entry_type), 
                     class: small_btn('outline-primary'), 

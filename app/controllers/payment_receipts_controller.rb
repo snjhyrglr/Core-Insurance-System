@@ -3,11 +3,24 @@ class PaymentReceiptsController < ApplicationController
 
   # GET /payment_receipts
   def index
-    @payment_receipts = PaymentReceipt.all
+    @q = PaymentReceipt.ransack(params[:q])
+    @payment_receipts = @q.result
   end
 
   # GET /payment_receipts/1
   def show
+    @payment_receipt = PaymentReceipt.find(params[:id])
+
+    respond_to do |format|
+      format.html # Standard HTML response
+      format.pdf do
+        pdf = PaymentReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
+        send_data pdf.render,
+          filename: "payment_receipt_#{@payment_receipt.id}.pdf",
+          type: 'application/pdf',
+          disposition: 'inline'
+      end
+    end
   end
 
   # GET /payment_receipts/new

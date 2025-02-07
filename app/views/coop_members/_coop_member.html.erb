@@ -41,7 +41,7 @@
       Gender
     </div>
     <div class="col-4">
-      <%= @member.gender.titleize %>
+      <%= @member.gender&.titleize %>
     </div>
     <div class="col-2 text-secondary">
       Age
@@ -83,7 +83,7 @@
       Civil status
     </div>
     <div class="col-4">
-      <%= @member.civil_status.titleize %>
+      <%= @member.civil_status&.titleize %>
     </div>
     <div class="col-2 text-secondary">
       Spouse

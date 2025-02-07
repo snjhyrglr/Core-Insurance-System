@@ -85,7 +85,7 @@
     </td>
   <% end %>
   <td class="text-end"><%= to_curr(cov.coop_sf_amount) %></td>
-  <td class="text-end"><%= to_curr(cov.premium_due) %></td>
+  <td class="text-end"><%= to_curr(cov.net_premium) %></td>
   <td>
     <% if !process_coverage.approved? and process_coverage.processor == current_user.userable && !cov.invoice_id.present? %>
       <div class="dropdown">

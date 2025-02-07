@@ -87,7 +87,7 @@
           <td><%= to_curr(group_remit.batches.paid_coverages.sum(:premium)) %></td>
           <td><%= to_curr(group_remit.batches.paid_coverages.sum(:unused)) %></td>
           <td><%= to_curr(group_remit.batches.paid_coverages.sum(:coop_sf_amount)) %></td>
-          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:premium_due)) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0) %></td>
         </tr>
       </tbody>
     </table>
