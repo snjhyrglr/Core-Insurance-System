@@ -34,21 +34,23 @@
         <li class="list-group-item">
           <div class="row p-3">
             <div class="col-6">
-              <h5 class="text-primary mb-1 ps-3 pe-3"><%= pr.invoices.first.branch.branch_code %></h5>
+              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
+                <span class="text-primary"><%= pr.invoices.first.entriable %></span>
+              </div>
               <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
                 <span>Receipt No.</span>
-                <span><%= pr.receipt_no %></span>
+                <span class="text-primary"><%= pr.receipt_no %></span>
               </div>
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
-                <span>Deposited To</span>
-                <span class="text-end"><%= pr.accountable %></span>
-              </div>
-            </div>
-            <div class="col-6">
-              <h5 class="text-primary mb-1" style="height: 24px"></h5>
               <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
                 <span>Receipt Date</span>
                 <span class="text-end"><%= to_shortdate pr.receipt_date %></span>
+              </div>
+            </div>
+            <div class="col-6">
+              <h5 class="text-primary mb-1 ps-3 pe-3"><%= pr.invoices.first.branch.branch_code %></h5>
+              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
+                <span>Deposited To</span>
+                <span class="text-end"><%= pr.accountable %></span>
               </div>
               <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3 mb-3">
                 <span>Deposit Date</span>
