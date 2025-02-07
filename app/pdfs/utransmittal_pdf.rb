@@ -55,7 +55,7 @@ class UtransmittalPdf < BasePdf
       end
     else
       @process_coverages.each do |record|
-        remittance = record.transmittable
+        remittance = record.group_remit
         invoice = remittance.cashier_entries
         or_no = record.get_or_number.nil? ? "-" : record.get_or_number
         or_date = record.get_or_date.nil? ? "-" : record.get_or_date
