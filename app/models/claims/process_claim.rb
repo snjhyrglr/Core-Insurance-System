@@ -252,6 +252,7 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
   end
 
   def get_approvers(my_user, authority_level)
+    
     claim_approver = Claims::ClaimApprover.find_by(process_claim: self, authority_level: authority_level)
 
     if claim_approver.nil?

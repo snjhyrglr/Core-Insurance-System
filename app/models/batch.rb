@@ -4,8 +4,8 @@ class Batch < ApplicationRecord
   include Calculate
   attr_accessor :rank, :encoded_premium
 
-  validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
-  before_validation :check_eff_and_exp_dates
+  # validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
+  # before_validation :check_eff_and_exp_dates
 
   enum status: {
     recent: 0, # change to New

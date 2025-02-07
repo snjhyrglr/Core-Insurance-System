@@ -33,6 +33,12 @@
             <% end %>
           </div>
         <% end %>
+        <%= %>
+        <div class="col-auto">
+          <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+            <%= bootstrap_icon "box-arrow-down" %> Summary Report
+          <% end %>
+        </div>
         <div class="col-auto">
           <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
             <%= bootstrap_icon "box-arrow-down" %> Summary Report
