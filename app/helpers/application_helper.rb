@@ -238,6 +238,9 @@ module ApplicationHelper
       when 11 then "ACCOUNTING"
       when 27 then "AUDIT"
       when 26 then "TREASURY"
+      when 30 then "COSO LUZON"
+      when 31 then "COSO VISAYAS"
+      when 32 then "COSO MINDANAO"
       end
 
     end

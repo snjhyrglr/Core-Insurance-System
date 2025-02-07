@@ -11,21 +11,21 @@ class Cooperative < ApplicationRecord
 
   has_many :coop_members, dependent: :destroy
   has_many :members, through: :coop_members
-  has_many :loan_batches, class_name: "LoanInsurance::Batch", through: :coop_members
+  has_many :loan_batches, class_name: 'LoanInsurance::Batch', through: :coop_members
 
   has_many :agreements, dependent: :destroy
   has_many :plans, through: :agreements, dependent: :destroy
   # has_many :agreements
   has_many :group_remits, through: :agreements
   has_many :batches, through: :group_remits
-  has_many :process_claims, class_name: "Claims::ProcessClaim", dependent: :destroy
+  has_many :process_claims, class_name: 'Claims::ProcessClaim', dependent: :destroy
   has_many :claim_coverages, through: :process_claims
   has_many :denied_enrollees, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
 
-  has_many :check_vouchers, as: :payable, class_name: "Accounting::Check", dependent: :destroy
-  has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry", dependent: :destroy
-  has_many :loans, class_name: "LoanInsurance::Loan"
+  has_many :check_vouchers, as: :payable, class_name: 'Accounting::Check', dependent: :destroy
+  has_many :cashier_entries, as: :entriable, class_name: 'Treasury::CashierEntry', dependent: :destroy
+  has_many :loans, class_name: 'LoanInsurance::Loan'
 
   belongs_to :coop_type, optional: true
   belongs_to :geo_region, optional: true
@@ -33,35 +33,45 @@ class Cooperative < ApplicationRecord
   belongs_to :geo_municipality, optional: true
   belongs_to :geo_barangay, optional: true
 
-  CATEGORIES = ["Primary", "Secondary", "Special", "Tertiary"]
-  ASSETSIZES = ["Large", "Medium", "Micro", "Small"]
-  
+  CATEGORIES = ['Primary', 'Secondary', 'Special', 'Tertiary']
+  ASSETSIZES = ['Large', 'Medium', 'Micro', 'Small']
+
+  scope :with_agreements_per_territory, -> (current_user) {
+    base_query = includes(agreements: :team).references(:agreements, :teams)
+
+    case current_user.userable.department_id
+      when 30 then base_query.where(teams: { name: ['Underwriting Life - Quezon City', 'Underwriting Life - North Luzon'] })
+      when 31 then base_query.where(teams: { name: 'Underwriting Life - Iloilo' })
+      when 32 then base_query.where(teams: { name: ['Underwriting Life - Davao', 'Underwriting Life - Cagayan de Oro'] })
+    end
+  }
+
   def get_claims_per_benefit
     process_claims.includes(claim_benefits: :benefit).where(claim_filed: :true).group(:name).sum(:amount).to_a
   end
 
   def get_age_demo(type)
     case type
-    when "regular"
+    when 'regular'
       eighteen_years_ago = 18.years.ago.to_date - 1.day
       sixty_five_years_ago = 65.years.ago.to_date - 1.day
       members.where(birth_date: ..eighteen_years_ago).where(birth_date: sixty_five_years_ago..).count
-    when "overage"
+    when 'overage'
       overage_ago = 66.years.ago.to_date
       members.where(birth_date: ..overage_ago).count
-    when "66"
+    when '66'
       age1 = 66.years.ago.to_date - 1.day
       age2 = 70.years.ago.to_date - 1.day
       members.where(birth_date: ..age1).where(birth_date: age2..).count
-    when "71"
+    when '71'
       age1 = 71.years.ago.to_date - 1.day
       age2 = 75.years.ago.to_date - 1.day
       members.where(birth_date: ..age1).where(birth_date: age2..).count
-    when "76"
+    when '76'
       age1 = 75.years.ago.to_date - 1.day
       age2 = 80.years.ago.to_date - 1.day
       members.where(birth_date: ..age1).where(birth_date: age2..).count
-    when "81"
+    when '81'
       age1 = 81.years.ago.to_date - 1.day
       age2 = 85.years.ago.to_date - 1.day
       members.where(birth_date: ..age1).where(birth_date: age2..).count
@@ -81,7 +91,7 @@ class Cooperative < ApplicationRecord
     #   "#{street}, #{geo_municipality.name}, #{geo_province.name}, #{geo_region.name}"
     # end
     # street = self.street if !self.street.blank?
-    [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(", ")
+    [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(', ')
   end
 
   def unselected_coop_members(ids)
@@ -93,7 +103,7 @@ class Cooperative < ApplicationRecord
   end
 
   def coop_member_details
-    coop_members.includes(:member).order("members.last_name")
+    coop_members.includes(:member).order('members.last_name')
   end
 
   def filtered_agreements(filter)
@@ -111,6 +121,6 @@ class Cooperative < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["vouchers"]
+    ['vouchers']
   end
 end
