@@ -48,8 +48,7 @@
       <div class="card bg-warning">
         <div class="card-body">
           <p class="text-dark card-title">FOR PROCESS</p>
-          <% for_process = @process_claims.joins(geo_region: :branch)
-                                      .where(user_id: nil, branches: { id: @my_branch.id }) %>
+          <% for_process = @process_claims.where(user_id: nil) %>
           <h2 class="text-dark"><%= number_with_delimiter(for_process.count) %></h2>
           <small class="text-dark"><%= to_currency(for_process.to_a.sum(&:get_benefit_claim_total)) %></small>
         </div>

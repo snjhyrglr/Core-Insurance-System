@@ -59,14 +59,17 @@ class Claims::ProcessClaimsController < ApplicationController
 
     # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
     if params[:s] == "for_process"
-      @q = Claims::ProcessClaim.where(user_id: nil).ransack(params[:q])
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: nil, branches: { id: @my_branch.id }).ransack(params[:q])
     elsif params[:s] == "get_by_user"
-      @q = Claims::ProcessClaim.where(user_id: current_user).ransack(params[:q])
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: current_user, branches: { id: @my_branch.id }).ransack(params[:q])
     else
-      @q = Claims::ProcessClaim.ransack(params[:q])
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(branches: { id: @my_branch.id }).ransack(params[:q])
     end
     @process_claims = @q.result(distinct: true)
-
+    
     # use pagy
     @pagy, @process_claims = pagy(@process_claims, items: 5)
 
