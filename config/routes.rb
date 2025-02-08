@@ -1,6 +1,8 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :fiscal_years
+  resources :territories
   namespace :pfrs do
     resources :ifrs_groups
     resources :ifrs_accounts
@@ -104,6 +106,9 @@ Rails.application.routes.draw do
       get :print_sheet, to: 'process_claims#print_sheet', on: :member
       get :claims_dashboard, to: 'process_claims#claims_dashboard', on: :collection
       get :approve_claim_debit, on: :member
+      get :get_process, on: :member
+      get :add_approver, on: :member
+      get :destroy_approver, on: :collection
       # get :claimable, on: :collection
       resources :remarks
     end

@@ -24,7 +24,7 @@
         <tr>
 
         <th scope="row"><%= geo_region.id %></th>
-        <td><%= geo_region.name %></td>
+        <td><%= content_tag :strong, geo_region.name %> <%= content_tag :small, geo_region.branch, class:"text-muted" %> </td>
     
           <td>
             <%= link_to 'View', geo_region, class: 'btn btn-secondary btn-sm' %>

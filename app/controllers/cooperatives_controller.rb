@@ -56,7 +56,8 @@ class CooperativesController < ApplicationController
   # POST /cooperatives or /cooperatives.json
   def create
     @coop = Cooperative.new(cooperative_params)
-
+    @coop.creator = current_user
+    @coop.branch = @coop.geo_region.branch
     respond_to do |format|
       if @coop.save
         format.html { redirect_to request.referer, notice: 'Cooperative added' }

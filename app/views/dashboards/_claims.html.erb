@@ -1,4 +1,21 @@
 
+<div class="d-flex align-items-center gap-2">
+  <div class="btn-group mb-3" role="group" aria-label="Button group with nested dropdown">
+  
+    <%= link_to 'Overall', claims_dashboards_path, class:"btn btn-outline-secondary" %>
+    <div class="btn-group" role="group">
+      <button id="btnGroupDrop1" type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        Year
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+        <% FiscalYear.all.each do |fy| %>
+          <%= link_to fy.name, claims_dashboards_path(fy: fy), class: "dropdown-item" %>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+  <%= content_tag :strong, "Fiscal Year: #{@fiscal_year}" if @fiscal_year.present? %>
+</div>
 <div class="row">
   <div class="col-md-4 mb-3">
     <div class="card text-dark bg-light mb-3 h-100">
@@ -28,32 +45,38 @@
         </div>
         <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path, class: "text-dark" %></small></div>
       </div>
-      <div class="card bg-success">
-        <div class="card-body">
-          <p class="text-light card-title">APPROVED</p>
-          <% approved_claims = @process_claims.where(status: 0) %>
-          <h2 class="text-light"><%= approved_claims.count %></h2>
-          <small class="text-light"><%= to_currency(approved_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
-        </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 0), class: "text-light" %></small></div>
-      </div>
-      <div class="card bg-danger">
-        <div class="card-body">
-          <p class="text-light card-title">DENIED</p>
-          <% denied_claims = @process_claims.where(status: 1) %>
-          <h2 class="text-light"><%= denied_claims.count %></h2>
-          <small class="text-light"><%= to_currency(denied_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
-
-        </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 1), class: "text-light" %></small></div>
-      </div>
       <div class="card bg-warning">
         <div class="card-body">
-          <p class="card-title">PENDING</p>
-          <h2><%= @process_claims.where(claim_route: :pending_claim).count %></h2>
+          <p class="text-dark card-title">FOR PROCESS</p>
+          <% for_process = @process_claims.joins(geo_region: :branch)
+                                      .where(user_id: nil, branches: { id: @my_branch.id }) %>
+          <h2 class="text-dark"><%= number_with_delimiter(for_process.count) %></h2>
+          <small class="text-dark"><%= to_currency(for_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "for_process"), class: "text-dark" %></small></div>
+      </div>
+      <div class="card bg-primary">
+        <div class="card-body">
+          <p class="text-light card-title">YOUR PROCESS</p>
+          <% your_process = @process_claims.includes(geo_region: :branch)
+                                      .where(user_id: current_user, branches: { id: @my_branch.id }) %>
+
+          <h2 class="text-light"><%= your_process.count %></h2>
+          <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
 
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 25), class: "text-dark" %></small></div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_user"), class: "text-light" %></small></div>
+      </div>
+      <%#<div class="card bg-warning">
+        <div class="card-body">
+          <p class="card-title">PENDING</p>
+          <h2>
+          <%= @process_claims.where(claim_route: :pending_claim).count %>
+          <%#</h2>
+        </div>
+        <%#<div class="card-footer"><small class="text-muted"> 
+          <%#= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 25), class: "text-dark" %>
+         <%#</small></div> %> 
       </div>
     </div>
   </div>

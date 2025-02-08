@@ -88,6 +88,37 @@ class Claims::ProcessClaim < ApplicationRecord
     claims_fund_preparation: 28,
     claims_fund_head_approval: 29
   }
+
+  belongs_to :insurable, polymorphic: true
+  # belongs_to :coop_member
+  belongs_to :user, optional: true
+  belongs_to :cooperative
+  has_one :geo_region, through: :cooperative
+  has_one :branch, through: :geo_region
+  # has_one :territory, through: :branches
+  belongs_to :coop_branch, optional: true
+  belongs_to :agreement
+  belongs_to :agreement_benefit, optional: true
+  belongs_to :cause, optional: true
+  belongs_to :claim_type
+  belongs_to :claim_type_nature, optional: true
+  belongs_to :claim_retrieval, optional: true
+  has_many :process_tracks, as: :trackable, dependent: :destroy
+  has_one :claim_cause, dependent: :destroy
+  has_one :claim_reinsurance, dependent: :destroy, class_name: 'Claims::ClaimReinsurance'
+  has_many :claim_benefits, dependent: :destroy
+  has_many :claim_coverages, dependent: :destroy
+  has_many :claim_remarks, dependent: :destroy
+  has_many :claim_attachments, dependent: :destroy
+  has_many :claim_document_requests, dependent: :destroy
+  has_many :claim_confinements, dependent: :destroy
+  has_many :claim_distributions, dependent: :destroy
+  has_many :remarks, as: :remarkable, dependent: :destroy
+  has_many :cf_availments, dependent: :destroy, class_name: 'Claims::CfAvailment'
+  has_many :claim_approvers, dependent: :destroy
+  has_one :loan_batch, dependent: :destroy, class_name: 'LoanInsurance::Batch'
+  has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: 'Accounting::VoucherRequest'
+
   def self.ransackable_attributes(auth_object = nil)
     ['age', 'agreement_benefit_id', 'agreement_id', 'approval', 'cause_id', 'claim_filed', 'claim_route', 'claim_type_id', 'claim_type_nature_id', 'claimant_contact_no', 'claimant_email',
 'claimant_name', 'coop_member_id', 'cooperative_id', 'created_at', 'date_file', 'date_incident', 'entry_type', 'id', 'payment', 'payout_type', 'processing', 'relationship', 'status', 'updated_at']
@@ -251,22 +282,22 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
     end
   end
 
-  def get_approvers(my_user, authority_level)
-    claim_approver = Claims::ClaimApprover.find_by(process_claim: self, authority_level: authority_level)
+  # def get_approvers(my_user, authority_level)
+  #   claim_approver = Claims::ClaimApprover.find_by(process_claim: self, authority_level: authority_level)
 
-    if claim_approver.nil?
-      Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
-    else
-      claim_approver.update!(user: my_user)
-      self.update!(user: my_user) if self.user.nil?
-    end
+  #   if claim_approver.nil?
+  #     Claims::ClaimApprover.create!(process_claim: self, authority_level: authority_level, user: my_user)
+  #   else
+  #     claim_approver.update!(user: my_user)
+  #     self.update!(user: my_user) if self.user.nil?
+  #   end
 
-    # adds head approver if authority level is below the total benefit amount
-    if authority_level.maxAmount < self.claim_benefits.sum(:amount)
-      head_approver = my_user.userable.get_approver.user
-      Claims::ClaimApprover.create!(process_claim: self, authority_level: head_approver.get_claims_authority_level_only, user: head_approver)
-    end
-  end
+  #   # adds head approver if authority level is below the total benefit amount
+  #   if authority_level.maxAmount < self.claim_benefits.sum(:amount)
+  #     head_approver = my_user.userable.get_approver.user
+  #     Claims::ClaimApprover.create!(process_claim: self, authority_level: head_approver.get_claims_authority_level_only, user: head_approver)
+  #   end
+  # end
 
   def get_claim_amount(type)
     if type == 'amount'
@@ -291,32 +322,7 @@ reg.get_claim_amount('cover'), reg.claim_type, reg.cause, reg.claim_type_nature,
 
 
 
-  belongs_to :insurable, polymorphic: true
-  # belongs_to :coop_member
-  belongs_to :user, optional: true
-  belongs_to :cooperative
-  belongs_to :coop_branch, optional: true
-  belongs_to :agreement
-  belongs_to :agreement_benefit, optional: true
-  belongs_to :cause, optional: true
-  belongs_to :claim_type
-  belongs_to :claim_type_nature, optional: true
-  belongs_to :claim_retrieval, optional: true
-  has_many :process_tracks, as: :trackable, dependent: :destroy
-  has_one :claim_cause, dependent: :destroy
-  has_one :claim_reinsurance, dependent: :destroy, class_name: 'Claims::ClaimReinsurance'
-  has_many :claim_benefits, dependent: :destroy
-  has_many :claim_coverages, dependent: :destroy
-  has_many :claim_remarks, dependent: :destroy
-  has_many :claim_attachments, dependent: :destroy
-  has_many :claim_document_requests, dependent: :destroy
-  has_many :claim_confinements, dependent: :destroy
-  has_many :claim_distributions, dependent: :destroy
-  has_many :remarks, as: :remarkable, dependent: :destroy
-  has_many :cf_availments, dependent: :destroy, class_name: 'Claims::CfAvailment'
-  has_many :claim_approvers, dependent: :destroy
-  has_one :loan_batch, dependent: :destroy, class_name: 'LoanInsurance::Batch'
-  has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: 'Accounting::VoucherRequest'
+ 
 
 
   # scope :by_user_team, ->(user) {

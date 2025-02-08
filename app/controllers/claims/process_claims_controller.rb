@@ -6,7 +6,7 @@ class Claims::ProcessClaimsController < ApplicationController
   load_and_authorize_resource
   before_action :set_process_claim, only: %i[ show edit update destroy show_coop show_ca claim_route claims_file
                                               claim_process update_status edit_ca update_ca print_sheet edit_coop
-                                              update_coop approve_claim_debit ]
+                                              update_coop approve_claim_debit get_process add_claim_approver ]
 
   def cps_download
     respond_to do |format|
@@ -25,6 +25,32 @@ class Claims::ProcessClaimsController < ApplicationController
     end
   end
 
+  def get_process
+    if params[:p] == "process"
+      @process_claim.update(user: current_user)
+    elsif params[:p] == "unprocess"
+      @process_claim.update(user: nil)
+    end
+
+    return redirect_to claim_process_claims_process_claim_path(@process_claim)
+  end
+
+  def destroy_approver 
+    claim_approver = Claims::ClaimApprover.find(params[:ca])
+    pc = claim_approver.process_claim
+    if claim_approver.present?
+      claim_approver.destroy
+      return redirect_to claim_process_claims_process_claim_path(pc)
+    end
+  end
+
+  def add_approver
+    user = User.find(params[:u])
+    approver_type = params[:at].to_i
+    @process_claim.claim_approvers.create!(user: user, approver_type: approver_type)
+    return redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Add #{user} as approver."
+  end
+
   def index
     # @process_claims = Claims::ProcessClaim.all
     # @q = Claims::ProcessClaim.ransack(params[:q])
@@ -32,7 +58,13 @@ class Claims::ProcessClaimsController < ApplicationController
     # @pagy, @cooperatives = pagy(@q, items: 10 )
 
     # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
-    @q = Claims::ProcessClaim.ransack(params[:q])
+    if params[:s] == "for_process"
+      @q = Claims::ProcessClaim.where(user_id: nil).ransack(params[:q])
+    elsif params[:s] == "get_by_user"
+      @q = Claims::ProcessClaim.where(user_id: current_user).ransack(params[:q])
+    else
+      @q = Claims::ProcessClaim.ransack(params[:q])
+    end
     @process_claims = @q.result(distinct: true)
 
     # use pagy
@@ -279,58 +311,6 @@ class Claims::ProcessClaimsController < ApplicationController
     @cooperative  = @process_claim.cooperative
   end
 
-  # POST /process_claims
-  # def create
-  #   @process_claim = Claims::ProcessClaim.new(process_claim_params)
-  #   batch = Batch.find(process_claim_params[:batch_id])
-  #   coop_member = batch.coop_member
-  #   agreement = Agreement.find(process_claim_params[:agreement_id])
-  #   @group_remit = agreement.group_remits.joins(:batches)
-  #                          .where(batches: { coop_member_id: coop_member.id })
-  #                          .order('group_remits.created_at DESC')
-  #                          .limit(1)
-  #                          .first
-
-  #   expiry_date = @group_remit.expiry_date
-  #   incident_date = process_claim_params[:date_incident].to_date
-  #   difference_in_months = (expiry_date.year * 12 + expiry_date.month) - (incident_date.year * 12 + incident_date.month) if incident_date != nil
-
-  #   if process_claim_params[:relationship].nil?
-
-  #     begin
-  #       @process_claim.relationship = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.relationship
-  #       @process_claim.claimant_name = BatchBeneficiary.find(process_claim_params[:claimant_name]).member_dependent.full_name.titleize
-  #     rescue ActiveRecord::RecordNotFound
-  #       return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The claimant name is not found.'
-  #     end
-
-  #   end
-
-  #   if difference_in_months != nil && difference_in_months > 60
-  #     return redirect_to new_process_claim_path, alert: 'The claim cannot be processed. The incident date has passed the 5-year claim period.'
-  #   end
-
-  #   if params[:process_claim][:coop_member_type] == 'Batch'
-  #     @process_claim.insurable = Batch.find(params[:process_claim][:coop_member_id])
-  #   else
-  #     @process_claim.insurable = BatchDependent.find(params[:process_claim][:coop_member_id])
-  #   end
-
-  #   begin
-
-  #     respond_to do |format|
-  #       if @process_claim.save!
-  #         pt = Claims::ProcessTrack.create(route_id: 2, user: current_user, trackable: @process_claim)
-  #         format.html { redirect_to member_agreements_coop_member_path(coop_member), notice: 'Claims submitted' }
-  #       end
-  #     end
-
-  #   rescue ActiveRecord::RecordInvalid => e
-  #     redirect_to new_process_claim_path, alert: "The claim cannot be processed. Please check: #{e.record.errors.full_messages.join(', ')}"
-  #   end
-
-  # end
-
   def claim_route
 
     @claim_track = @process_claim.process_tracks.build
@@ -340,14 +320,14 @@ class Claims::ProcessClaimsController < ApplicationController
     # CHANGE STATUS SET ROUTE
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i
-      @process_claim.get_approvers(current_user, @claims_user_authority_level)
+      # @process_claim.get_approvers(current_user, @claims_user_authority_level)
       unless @claim_track.reconsider?
         @claim_track.route_id = approver_routes(@process_claim,@claims_user_authority_level.maxAmount, @claim_track.status)
-        if @process_claim.check_authority_level(@claims_user_authority_level.maxAmount)
-          @process_claim.update(status: :denied) if @claim_track.denied?
-          @process_claim.update(status: :approved) if @claim_track.approved?
-          @process_claim.update(status: :pending) if @claim_track.pending?
-        end
+        # if @process_claim.check_authority_level(@claims_user_authority_level.maxAmount)
+        @process_claim.update(status: :denied) if @claim_track.denied?
+        @process_claim.update(status: :approved) if @claim_track.approved?
+        @process_claim.update(status: :pending) if @claim_track.pending?
+        # end
         unless @claims_user_reconsider.nil?
           if @process_claim.check_authority_level(@claims_user_reconsider.maxAmount)
             @process_claim.update(status: :reconsider_denied) if @claim_track.reconsider_denied?
@@ -399,7 +379,7 @@ class Claims::ProcessClaimsController < ApplicationController
               return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Claim Benefits, Coverage, and Distribution must be equal.'
             else
               @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
-              @process_claim.update!(user_id: current_user) if @process_claim.user_id.nil?
+              # @process_claim.update!(user_id: current_user) if @process_claim.user_id.nil?
             end
           when 4
             @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)

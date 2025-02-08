@@ -28,7 +28,9 @@ class Cooperative < ApplicationRecord
   has_many :loans, class_name: "LoanInsurance::Loan"
 
   belongs_to :coop_type, optional: true
-  belongs_to :geo_region, optional: true
+  belongs_to :geo_region
+  has_one :branch, through: :geo_region
+  # belongs_to :branch, optional: true
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true
   belongs_to :geo_barangay, optional: true

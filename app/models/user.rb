@@ -9,6 +9,7 @@ class User < ApplicationRecord
   # belongs_to :coop_user, optional: true
   belongs_to :userable, polymorphic: true
   has_many :user_levels
+  has_many :authority_levels, through: :user_levels
   has_many :dependent_remarks
   has_many :transmittals
   has_many :remarks, dependent: :destroy
