@@ -97,7 +97,7 @@ class LoanInsurance::BatchesController < ApplicationController
     if agreement.plan.acronym == "SII"
       result = @batch.sii_process_batch
     else
-      #result = @batch.process_batch(params[:loan_insurance_batch][:encoded_premium], current_user)
+      # result = @batch.process_batch(params[:loan_insurance_batch][:encoded_premium], current_user)
       encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f # convert and return the string to float and return nil if it is empty
       encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
       result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
@@ -188,6 +188,12 @@ class LoanInsurance::BatchesController < ApplicationController
         @batch.update!(batch_params)
         @batch.rate = nil
         # result = @batch.process_batch
+        birthdate = params.dig(:loan_insurance_batch, :birthdate)
+
+        if birthdate.present?
+          @batch.coop_member.member.update!(birth_date: birthdate)
+        end
+
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
         result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
@@ -294,6 +300,15 @@ class LoanInsurance::BatchesController < ApplicationController
     if batch.save!
       redirect_to loan_insurance_group_remit_path(batch.group_remit), alert: "Unused loan removed"
     end
+  end
+
+  def mis_health_dec
+    batch = LoanInsurance::Batch.find(params[:id])
+
+    if batch.update!(for_md: true)
+      redirect_to process_coverage_path(batch.group_remit.process_coverage), alert: "Batch updated with health dec."
+    end
+
   end
 
   # DELETE /loan_insurance/batches/1

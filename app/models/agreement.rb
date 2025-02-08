@@ -2,21 +2,21 @@ class Agreement < ApplicationRecord
   mount_uploader :masterlists, MasterlistUploader
 
   has_paper_trail # track all changes to the model
-  validates_presence_of :cooperative_id, :plan_id, :team_id, :comm_type, :agent_id, :moa_name, :remit_type
+  validates_presence_of :cooperative_id, :plan_id# , :team_id, :comm_type, :agent_id, :moa_name, :remit_type
   validates_presence_of :entry_age_from, :entry_age_to, :exit_age, :contestability, :nel, :nml, :anniversary_type,
                         :coop_sf, :agent_sf, :minimum_participation, if: :group_insurance?
 
   attr_accessor :unit
 
-  Comm_type = ["Gross Commission", "Net Commission"]
-  Anniversary = ["Single", "Multiple", "12 Months"]
+  Comm_type = ['Gross Commission', 'Net Commission']
+  Anniversary = ['Single', 'Multiple', '12 Months']
 
   belongs_to :plan, optional: true
   belongs_to :agent, optional: true
   belongs_to :cooperative, optional: true
   belongs_to :team, optional: true
-  belongs_to :creator, class_name: "User", foreign_key: "creator_id"
-  belongs_to :editor, class_name: "User", foreign_key: "editor_id", optional: true
+  belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
+  belongs_to :editor, class_name: 'User', foreign_key: 'editor_id', optional: true
 
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits
@@ -25,15 +25,17 @@ class Agreement < ApplicationRecord
   has_many :employees, through: :emp_agreements
   has_many :teams, through: :emp_agreements
   has_many :group_remits
-  has_many :process_claims, class_name: "Claims::ProcessClaim", dependent: :destroy
-  has_many :claim_type_agreements, class_name: "Claims::ClaimTypeAgreement", dependent: :destroy
+  has_many :process_claims, class_name: 'Claims::ProcessClaim', dependent: :destroy
+  has_many :claim_type_agreements, class_name: 'Claims::ClaimTypeAgreement', dependent: :destroy
   has_many :anniversaries, dependent: :destroy
   has_many :agreements_coop_members
   has_many :coop_members, through: :agreements_coop_members
-  has_many :loan_rates, class_name: "LoanInsurance::Rate", dependent: :destroy
+  has_many :loan_rates, class_name: 'LoanInsurance::Rate', dependent: :destroy
   has_many :special_arrangements, dependent: :destroy
+  has_many :denied_members
   has_one :agreement_proposal, dependent: :destroy
   has_one :group_proposal, through: :agreement_proposal
+
 
   accepts_nested_attributes_for :agreement_benefits, reject_if: :all_blank, allow_destroy: true
   accepts_nested_attributes_for :loan_rates, reject_if: :all_blank, allow_destroy: true
@@ -42,28 +44,41 @@ class Agreement < ApplicationRecord
 
   delegate :acronym, to: :plan, prefix: true
 
-  scope :with_moa_like, -> (filter) { where("moa_no LIKE ?", "%#{filter}%") }
-  scope :gyrt, -> { find {|a| a.plan.acronym.include?("GYRT")} }
-  scope :lppi, -> { find {|a| a.plan.acronym == "LPPI"} }
-  scope :sii, -> { find {|a| a.plan.acronym == "SII"} }
+  scope :with_moa_like, -> (filter) { where('moa_no LIKE ?', "%#{filter}%") }
+  scope :gyrt, -> { find {|a| a.plan.acronym.include?('GYRT')} }
+  scope :lppi, -> { find {|a| a.plan.acronym == 'LPPI'} }
+  scope :sii, -> { find {|a| a.plan.acronym == 'SII'} }
   scope :no_rates, -> {
     left_joins(:loan_rates, :agreement_benefits)
     .where(loan_rates: { agreement_id: nil })
     .where(agreement_benefits: { agreement_id: nil })
   }
 
+  scope :with_rates, -> {
+    left_joins(:loan_rates, :agreement_benefits)
+      .where.not(loan_rates: { id: nil })
+      .or(where.not(agreement_benefits: { id: nil }))
+      .distinct
+  }
+
   scope :gyrts, -> { joins(:plan).where('plans.acronym LIKE ?', '%GYRT%') }
-  scope :lppis, -> { joins(:plan).where(plan: {acronym: "LPPI"} )}
+  scope :lppis, -> { joins(:plan).where(plans: {acronym: 'LPPI'} )}
 
+  scope :qc_moas, -> { joins(:team).where(team: {name: 'Underwriting Life - Quezon City'}) }
+  scope :nl_moas, -> { joins(:team).where(team: {name: 'Underwriting Life - North Luzon'}) }
+  scope :ilo_moas, -> { joins(:team).where(team: {name: 'Underwriting Life - Iloilo'}) }
+  scope :dvo_moas, -> { joins(:team).where(team: {name: 'Underwriting Life - Davao'}) }
+  scope :cdo_moas, -> { joins(:team).where(team: {name: 'Underwriting Life - Cagayan de Oro'}) }
 
-  scope :qc_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Quezon City"}) }
-  scope :nl_moas, -> { joins(:team).where(team: {name: "Underwriting Life - North Luzon"}) }
-  scope :ilo_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Iloilo"}) }
-  scope :dvo_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Davao"}) }
-  scope :cdo_moas, -> { joins(:team).where(team: {name: "Underwriting Life - Cagayan de Oro"}) }
+  scope :per_territory, -> (current_user) {
+    case current_user.userable.department_id
+      when 30 then qc_moas.or(nl_moas)
+      when 31 then ilo_moas
+      when 32 then dvo_moas.or(cdo_moas)
+    end
+  }
 
-
-  #* Class Methods *#
+  # * Class Methods *#
 
   def self.check_agreement(cooperative, plan)
     find_by(cooperative: cooperative, plan: plan)
@@ -75,13 +90,13 @@ class Agreement < ApplicationRecord
 
   def self.filtered(params)
     joins(:cooperative, :plan)
-    .where("cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?", "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
+    .where('cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?', "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
   end
 
-  #* Instance Methods *#
+  # * Instance Methods *#
 
   def to_s
-    plan
+    "#{plan}#{moa_name.present? ? " - #{moa_name}" : ''}"
   end
 
   def coop_name
@@ -91,7 +106,7 @@ class Agreement < ApplicationRecord
   def add_units(plan_unit)
     # plan_unit = PlanUnit.find_by(id: plan_unit)
 
-    if plan_unit.plan.acronym == "SIP"
+    if plan_unit.plan.acronym == 'SIP'
       abs = SipAb.all
       abs.each do |ab|
         agreement_benefit = agreement_benefits.build(
@@ -111,10 +126,10 @@ class Agreement < ApplicationRecord
           )
         end
       end
-    elsif plan_unit.plan.acronym == "GBLISS"
+    elsif plan_unit.plan.acronym == 'GBLISS'
       [
-        ["Regular", 18, 65],
-        ["Overage", 66, 69]
+        ['Regular', 18, 65],
+        ['Overage', 66, 69]
       ].each do |principal|
         agreement_benefits = self.agreement_benefits.build(
           name: principal[0],
@@ -126,9 +141,9 @@ class Agreement < ApplicationRecord
         )
         prem = plan_unit.total_prem
         u_benefits = case principal[0]
-          when "Regular" then plan_unit.unit_benefits
-          when "Overage" then plan_unit.unit_benefits.where(benefit_id: [1, 10])
-        end
+          when 'Regular' then plan_unit.unit_benefits
+          when 'Overage' then plan_unit.unit_benefits.where(benefit_id: [1, 10])
+                     end
         u_benefits.each do |ub|
           pb = agreement_benefits.product_benefits.build(
             coverage_amount: ub.coverage_amount,
@@ -139,10 +154,62 @@ class Agreement < ApplicationRecord
           )
         end
       end
+    elsif plan_unit.plan.acronym == 'YES'
+      [
+        ['Regular', 18, 70],
+        ['Overage1', 71, 90],
+        ['Overage2', 91, 99],
+      ].each do |principal|
+        agreement_benefits = self.agreement_benefits.build(
+          name: principal[0],
+          plan: self.plan,
+          min_age: principal[1],
+          max_age: principal[2],
+          insured_type: 1,
+          exit_age: principal[2]
+        )
+        prem = plan_unit.total_prem
+        u_benefits = case principal[0]
+          when 'Regular' then plan_unit.unit_benefits
+          when 'Overage1' then plan_unit.unit_benefits.where(benefit_id: [1, 18, 19, 16, 10])
+          when 'Overage2' then plan_unit.unit_benefits.where(benefit_id: [1, 19, 16, 10])
+                     end
+        u_benefits.each do |ub|
+          pb = agreement_benefits.product_benefits.build(
+            coverage_amount: ub.coverage_amount,
+            benefit: ub.benefit,
+            premium: ub.benefit_id == 1 ? prem : 0,
+            max_confinement: ub.benefit.hib? ? 30 : 0,
+            begin_confinement: ub.benefit.hib? ? 4 : 0
+          )
+        end
+      end
+    elsif plan_unit.plan.acronym == 'KOOPamilya'
+      abs = KoopamilyaAb.all
+      abs.each do |ab|
+        agreement_benefits = self.agreement_benefits.build(
+          name: ab.name,
+          plan: self.plan,
+          min_age: ab.min_age,
+          max_age: ab.max_age,
+          insured_type: ab.insured_type,
+          exit_age: ab.exit_age,
+          with_dependent: ab.principal? ? true : false
+        )
+        prem = 480
+        pbs = ab.koopamilya_pbs.each do |ub|
+          # self.plan_unit.unit_benefits.each do |ub|
+          pb = agreement_benefits.product_benefits.build(
+            coverage_amount: ub.coverage_amount,
+            benefit: ub.benefit,
+            premium: ab.principal? && ub.benefit.id == 1 ? prem : 0
+          )
+        end
+      end
     end
   end
 
-  #* Conditional Methods *#
+  # * Conditional Methods *#
 
   def anniversary_type_12_months?
     anniversary_type.nil? or anniversary_type.downcase == '12 months'
@@ -152,7 +219,7 @@ class Agreement < ApplicationRecord
     anniversary_type.downcase == 'single'
   end
 
-  #* Getter Methods *#
+  # * Getter Methods *#
 
   def get_rate_min_age
     loan_rates.minimum(:min_age)&.then { |min_age| min_age - 1 }
@@ -171,7 +238,7 @@ class Agreement < ApplicationRecord
   # filters anniversaries based on a given set of expiry dates and coop_branch
   def get_filtered_anniversaries(coop_branch_id = nil)
     anniversaries.reject do |anniv|
-      aniv_date = anniv.anniversary_date.strftime("%m-%d")
+      aniv_date = anniv.anniversary_date.strftime('%m-%d')
 
       if coop_branch_id.present?
         group_remits.where(coop_branch_id: coop_branch_id).expiry_dates.include?(aniv_date)
@@ -202,6 +269,6 @@ class Agreement < ApplicationRecord
   end
 
   def group_insurance?
-    self.plan.present? && self.plan.acronym.include?("GYRT")
+    self.plan.present? && self.plan.acronym.include?('GYRT')
   end
 end

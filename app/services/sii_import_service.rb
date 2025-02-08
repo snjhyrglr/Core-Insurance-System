@@ -111,7 +111,9 @@ class SiiImportService
     age = member.instance_of?(MemberDependent) ? member.age : member.age(effectivity)
 
     denied_member = DeniedMember.find_or_create_by!(
-      name: "#{member.first_name} #{member.middle_name} #{member.last_name}",
+      last_name: member.last_name,
+      first_name: member.first_name,
+      middle_name: member.middle_name,
       age: member.birth_date.nil? ? 0 : age,
       group_remit: @group_remit
     )
@@ -154,7 +156,7 @@ class SiiImportService
     )
 
     result = new_batch.sii_process_batch
-        
+
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members age: #{new_batch.age}")
     elsif result == :no_rate_for_amount
@@ -166,5 +168,5 @@ class SiiImportService
       increment_added_members_counter
     end
   end
-  
+
 end

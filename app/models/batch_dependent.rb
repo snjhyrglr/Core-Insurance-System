@@ -15,10 +15,13 @@ class BatchDependent < ApplicationRecord
   belongs_to :batch
   belongs_to :member_dependent
   belongs_to :agreement_benefit
+  belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
+
   has_many :batch_health_decs, as: :healthdecable, dependent: :destroy
   alias_attribute :health_declaration, :batch_health_decs
   # has_many :process_claims, as: :claimable, dependent: :destroy
   has_many :batch_remarks, as: :remarkable, dependent: :destroy
+
 
   alias_attribute :remarks, :batch_remarks
 
@@ -31,6 +34,35 @@ class BatchDependent < ApplicationRecord
       "CHILD" => 4,
       "SIBLING" => 5
     }[relationship]
+  end
+
+  def self.count_dependents(batch_ids, type)
+    case type
+    when "approved" then where(batch_id: batch_ids, insurance_status: :approved).count
+    when "denied" then where(batch_id: batch_ids, insurance_status: :denied).count
+    when "pending" then where(batch_id: batch_ids, insurance_status: :pending).count
+    when "all" then where(batch_id: batch_ids).count
+    end
+  end
+
+  def self.total_premium_due(batch_ids, type)
+    filtered_dependents = case type
+    when "approved" then where(batch_id: batch_ids, insurance_status: :approved)
+    when "denied" then where(batch_id: batch_ids, insurance_status: :denied)
+    when "pending" then where(batch_id: batch_ids, insurance_status: :pending)
+    when "all" then where(batch_id: batch_ids)
+    end
+    filtered_dependents.sum(&:premium)
+  end
+
+  def self.total_coop_sf(batch_ids, type)
+    filtered_dependents = case type
+    when "approved" then where(batch_id: batch_ids, insurance_status: :approved)
+    when "denied" then where(batch_id: batch_ids, insurance_status: :denied)
+    when "pending" then where(batch_id: batch_ids, insurance_status: :pending)
+    when "all" then where(batch_id: batch_ids)
+    end
+    filtered_dependents.sum(&:coop_sf_amount)
   end
 
   def self.gross_prem(group_remit_id)
@@ -57,6 +89,10 @@ class BatchDependent < ApplicationRecord
 
   def und_net_prem
     premium - coop_sf_amount
+  end
+
+  def get_group_remit
+    batch.group_remits.find_by(type: "Remittance")
   end
 
   def approval_checking

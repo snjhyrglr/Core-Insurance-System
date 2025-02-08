@@ -82,11 +82,11 @@
           <% end %>
           <td>
             <div class="<%= flex_justify_align('','center') %> gap-2">
-              <% if coop_member.deceased? %>
+              <% if coop_member&.deceased? %>
                 <%= content_tag :span, 'DECEASED', class: badge('danger') %>
               <% end %>
             </div>
-            <%= content_tag :strong, "#{coop_member.get_fullname}" %> <%= content_tag :small, "#{member.birth_date.strftime('%b %d, %y')}", class: "text-muted" %>
+            <%= content_tag :strong, "#{coop_member&.get_fullname}" %> <%= content_tag :small, "#{member.birth_date.strftime('%b %d, %y')}", class: "text-muted" %>
             <div class="d-flex align-items-center gap-1">
               <% if member.mobile_number.present? %>
                 <span class="sm-secondary-text text-muted"><i class="bi bi-phone"></i> <%= member.mobile_number %> </span>
@@ -96,17 +96,17 @@
               <% end %>
             </div>
           </td>
-          <td><%= coop_member.coop_branch.name.titleize %></td>
+          <td><%= coop_member&.coop_branch&.name&.titleize %></td>
           <td>
             <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, coop_member, class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'}, title: 'Show' %>
             <% if can? :edit, Member %>
               <%= link_to '<i class="bi bi-pencil-square"></i>'.html_safe, edit_member_path(member, cooperative_id: @cooperative.id), class: small_btn('outline-primary'), data: {turbo_frame: 'modal-xl'}, title: 'Edit' %>
             <% end %>
-            <% if (current_user.is_coop_user? or current_user.is_mis?) and coop_member.with_coverages? %>
+            <% if (current_user.is_coop_user? or current_user.is_mis?) and coop_member&.with_coverages? %>
               <%= link_to '<i class="bi bi-shield-check"></i>'.html_safe, show_insurance_coop_member_path(coop_member), class: small_btn('outline-primary'), title: 'Coverages' %>
             <% end %>
             <%= link_to '<i class="bi bi-clipboard-pulse"></i>'.html_safe, new_ca_claims_process_claims_path(cm: coop_member), class: small_btn('outline-primary'), title: 'File Claims' if current_user.is_claims? %>
-           <%= link_to '<i class="bi bi-trash3"></i>'.html_safe, coop_member_path(coop_member), method: :delete, data: { turbo_method: :delete, turbo_confirm: "Delete #{coop_member}'s record?" }, class: 'btn btn-danger btn-sm' unless coop_member.with_coverages? or coop_member.process_claims.present? %>
+           <%= link_to '<i class="bi bi-trash3"></i>'.html_safe, coop_member_path(coop_member), method: :delete, data: { turbo_method: :delete, turbo_confirm: "Delete #{coop_member}'s record?" }, class: 'btn btn-danger btn-sm' unless coop_member&.with_coverages? or coop_member&.process_claims.present? %>
           </td>
         </tr>
       <% end %>

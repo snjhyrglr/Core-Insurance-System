@@ -22,7 +22,7 @@ class BatchDecorator < Draper::Decorator
 
   def insurance_badge
     # if object.approved? && !object.group_remit.payment_verification?
-    if object.approved? && !object.group_remits.find_by(type: "Remittance").payment_verification?
+    if object.approved? && !object&.group_remits&.find_by(type: "Remittance")&.payment_verification?
       "primary"
     elsif object.denied?
       "danger"

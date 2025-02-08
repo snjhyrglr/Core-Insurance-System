@@ -6,7 +6,7 @@ class LoanInsurance::GroupRemit < GroupRemit
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
 
   def terminate_unused_batches(current_user)
-    unused_ids = batches.pluck(:unused_loan_id).compact
+    unused_ids = self.batches.approved.where(invoice_id: nil).pluck(:unused_loan_id).compact
     unused_batches = LoanInsurance::Batch.where(id: unused_ids).includes(coop_member: :member)
     # unused_batches.update_all(insurance_status: :terminated)
     unused_batches.each do |batch|
@@ -44,8 +44,12 @@ batch_status: "terminated")
     batches.approved.sum(:premium_due)
   end
 
-  def get_unused_premiums
-    batches.approved.sum(:unused)
+  def get_unused_premiums(current_user = nil)
+    if current_user.present? && current_user.is_treasurer?
+      batches.approved.where(invoice_id: nil).sum(:unused)
+    else
+      batches.sum(:unused)
+    end
   end
 
   def total_excess_premium
@@ -53,7 +57,16 @@ batch_status: "terminated")
   end
 
   def total_under_payment
-    batches.where(payment_category: :under_payment).sum(:premium)
+    total_up = 0
+    batches.each do |b|
+      if b.under_payment?
+        total_up += b.system_premium - b.premium
+      else
+        total_up += b.adjusted_coverages.first.underpayment if b.adjusted_coverages.present?
+      end
+    end
+    return total_up
+    # batches.where(payment_category: :under_payment).sum(:system_premium) - batches.where(payment_category: :under_payment).sum(:premium)# + AdjustedCoverage.where(coverageable: batches).sum(:underpayment)
   end
 
   def total_up_sf
@@ -69,7 +82,7 @@ batch_status: "terminated")
   end
 
   def update_members_total_loan
-    batches = self.batches.approved.includes(coop_member: :member)
+    batches = self.batches.approved.where(invoice_id: nil).includes(coop_member: :member)
 
     batches.each do |batch|
       member = batch.coop_member.member

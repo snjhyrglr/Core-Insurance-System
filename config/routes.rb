@@ -1,13 +1,33 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  #* API routes *#
+  post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
+  get 'api/nonlife/invoice_requests', action: :index, controller: 'api/nonlife/invoice_requests'
+  get 'api/nonlife/invoices', action: :index, controller: 'api/nonlife/invoices'
+
+  #* Non-Life routes *#
+  namespace :nonlife do
+    namespace :treasury do
+      resources :accounts
+    end
+    resources :invoice_requests
+  end
+
+  #* Life Routes *#
+
   resources :fiscal_years
   resources :territories
   namespace :pfrs do
     resources :ifrs_groups
     resources :ifrs_accounts
   end
-  resources :payment_receipts
+
+  resources :payment_receipts do
+    post :upload_payment, on: :member
+    get :render_payment_uploader, on: :member
+  end
+
   resources :pfrs_general_ledgers
   namespace :treasury do
     resources :pfrs_accounts
@@ -191,6 +211,9 @@ Rails.application.routes.draw do
     post :upload_masterlist, on: :member
     get :add_units, on: :member
     post :create_ab, on: :member
+    get :masterlist, on: :member
+    get :denied_members, on: :member
+    delete :destroy_denied_members, on: :member
   end
 
   # resources :agreement_benefits
@@ -285,9 +308,11 @@ Rails.application.routes.draw do
     resources :batches do
       get :health_dec, on: :member
       get :modal_remarks, on: :member
+      post :mis_health_dec, on: :member
       # get :revert, on: :member
       post :approve, on: :member
       post :revert, on: :member
+      post :reconsider, on: :member
       collection do
         post :import
         get :approve_all
@@ -300,6 +325,8 @@ Rails.application.routes.draw do
       resources :dependent_health_decs, as: 'dep_health_declarations'
       resources :batch_dependents, as: 'dependents' do
         get :health_dec, on: :member
+        post :approve, on: :member
+        post :revert, on: :member
         collection do
           get :show_all
         end
@@ -323,6 +350,7 @@ Rails.application.routes.draw do
     resources :loans
     resources :details
     resources :batches do
+      get :mis_health_dec, on: :member
       get :remove_unused, on: :member
       get :terminate, on: :member
       get :modal_remarks, on: :member
@@ -528,7 +556,7 @@ Rails.application.routes.draw do
     get :transfer_to_md, on: :member
     get :und, on: :collection
     get :gen_csv, on: :collection
-    post :set_processor, on: :member
+    get :set_processor, on: :member
     get :search, on: :collection
   end
 

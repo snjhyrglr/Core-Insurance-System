@@ -4,27 +4,27 @@ class DashboardsController < ApplicationController
 
   def admin
     @users = User.all
-    @emp_users = User.where(userable_type: "Employee")
+    @emp_users = User.where(userable_type: 'Employee')
     @schedules = DemoSchedule.all
     @agreement_request = AgreementRequest.all
     start_date = params[:start_date]
     end_date = params[:end_date]
-
     @process_coverages = ProcessCoverage.where(process_date: nil)
-  if start_date.present? && end_date.present?
-    @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-    @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-    @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-    @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-    @finish_process = ProcessCoverage.where.not(process_date: nil)
-                                      .where(process_date: start_date..end_date)
-  else
-    @process_claims = Claims::ProcessClaim.all
-    @agreements = Agreement.all
-    @loan_batches = LoanInsurance::Batch.all
-    @group_remits = GroupRemit.all
-    @finish_process = ProcessCoverage.where.not(process_date: nil)
-  end
+
+    if start_date.present? && end_date.present?
+      @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @finish_process = ProcessCoverage.where.not(process_date: nil)
+                                        .where(process_date: start_date..end_date)
+    else
+      @process_claims = Claims::ProcessClaim.all
+      @agreements = Agreement.all
+      @loan_batches = LoanInsurance::Batch.all
+      @group_remits = GroupRemit.all
+      @finish_process = ProcessCoverage.where.not(process_date: nil)
+    end
     # raise "errors"
     render :index
   end
@@ -44,7 +44,7 @@ class DashboardsController < ApplicationController
     # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
     @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators)
     case @claims_user_authority_level.name
-    when "Claims Evaluator"
+    when 'Claims Evaluator'
       current_teams = current_user.userable.teams
       @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
     else
@@ -90,19 +90,19 @@ class DashboardsController < ApplicationController
     @group_remits_pending = @cooperative.group_remits.where(status: :pending)
 
 
-    #for graphs
+    # for graphs
     @age_bracket = [
-      ["18-65", @cooperative.get_age_demo("regular")],
-      ["66-70", @cooperative.get_age_demo("66")],
-      ["71-75", @cooperative.get_age_demo("71")],
-      ["76-80", @cooperative.get_age_demo("76")],
-      ["81-85", @cooperative.get_age_demo("81")]
+      ['18-65', @cooperative.get_age_demo('regular')],
+      ['66-70', @cooperative.get_age_demo('66')],
+      ['71-75', @cooperative.get_age_demo('71')],
+      ['76-80', @cooperative.get_age_demo('76')],
+      ['81-85', @cooperative.get_age_demo('81')]
     ]
 
     @gender_counts = [
-      ["Male", @cooperative.coop_members.includes(:member).where(member: { gender: ['Male', "MALE", "M"] }).count],
-      ["Female", @cooperative.coop_members.includes(:member).where(member: { gender: ['Female', "FEMALE", "F"] }).count],
-      ["Other", @cooperative.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
+      ['Male', @cooperative.coop_members.includes(:member).where(member: { gender: ['Male', 'MALE', 'M'] }).count],
+      ['Female', @cooperative.coop_members.includes(:member).where(member: { gender: ['Female', 'FEMALE', 'F'] }).count],
+      ['Other', @cooperative.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
     ]
     render :index
   end
@@ -111,6 +111,7 @@ class DashboardsController < ApplicationController
     encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
     encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
+    @payment_receipts = PaymentReceipt.all
     @encoded_ors = encoded_ors
     @posted_ors = encoded_ors.posted
     @cancelled_ors = encoded_ors.cancelled
@@ -119,11 +120,11 @@ class DashboardsController < ApplicationController
     @pending_checks = encoded_checks.pending
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
-    @payments = Payment.for_review
-    @for_ors_mis = GroupRemit.for_ors
+    @nonlife_requests = Nonlife::InvoiceRequest.for_invoice
+    @for_ors_mis = LifeInvoiceRequest.for_invoice
     @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
-    @or_without_pr = encoded_ors.without_payment_receipts # Keep only those without payment_receipts
+    @or_without_pr = encoded_ors.without_invoice_receipts # Keep only those without payment_receipts
 
     render :index
   end
@@ -146,7 +147,7 @@ class DashboardsController < ApplicationController
   def branch_head
     @user_levels = current_user.user_levels.where(active: 1) if current_user
 
-    #UNDERWRITING
+    # UNDERWRITING
     teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
 
     @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
@@ -164,9 +165,9 @@ class DashboardsController < ApplicationController
 
     @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
-    #CLAIMS
+    # CLAIMS
     case @claims_user_authority_level.name
-    when "Claims Evaluator"
+    when 'Claims Evaluator'
       current_teams = current_user.userable.teams
       @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
     end
@@ -194,16 +195,15 @@ class DashboardsController < ApplicationController
   def coso
     @user_levels = current_user.user_levels.where(active: 1) if current_user
 
-    #UNDERWRITING
+    # UNDERWRITING
     @process_coverages = ProcessCoverage.includes(:group_remit).where.not(group_remit: { gross_premium: nil })
     @for_approval_pcs = ProcessCoverage.includes(:group_remit).where(status: :for_vp_approval)
     @approved_pcs = ProcessCoverage.includes(:group_remit).where(status: :approved)
     @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
 
-    #CLAIMS
-    @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == "Employee" unless @claims_user_authority_level.nil?
-
+    # CLAIMS
+    @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == 'Employee' unless @claims_user_authority_level.nil?
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @process_claims = Claims::ProcessClaim.all
     @claim_reinsurances = Claims::ClaimReinsurance.all
@@ -214,8 +214,9 @@ class DashboardsController < ApplicationController
     @cooperatives = Cooperative.all
 
     @agreements = Agreement.all
-    @lppi_agreements = @agreements.includes(:plan).where(plan: { acronym: "LPPI" })
-    @gyrt_agreements = @agreements.includes(:plan).references(:plans).where("plans.acronym LIKE ?", "%GYRT%")
+    @lppi_agreements = @agreements.lppis.per_territory(current_user)
+    @gyrt_agreements = @agreements.gyrts.per_territory(current_user)
+    @other_agreements = @agreements.where.not(id: @lppi_agreements.or(@gyrt_agreements)).per_territory(current_user)
 
     @total_gross_premium = @process_coverages.sum(:gross_premium)
     @total_approved_gross_premium = @approved_pcs.sum(:gross_premium)
@@ -234,8 +235,8 @@ class DashboardsController < ApplicationController
     @teams = current_user.userable.teams
     # @agreements = current_user.userable.team&.agreements&.distinct(:plan) unless @team.nil?
     @agreements = Agreement.includes(:emp_agreements).where(emp_agreements: { team: @teams })
-    @lppi_agreements = @agreements&.includes(:plan)&.where(plan: { acronym: "LPPI" })
-    @gyrt_agreements = @agreements&.includes(:plan)&.references(:plans)&.where("plans.acronym LIKE ?", "%GYRT%")
+    @lppi_agreements = @agreements&.includes(:plan)&.where(plan: { acronym: 'LPPI' })
+    @gyrt_agreements = @agreements&.includes(:plan)&.references(:plans)&.where('plans.acronym LIKE ?', '%GYRT%')
     @no_agreements = Treasury::CashierEntry.where(agreement: nil).where.not(plan: nil)
     @agreement_request = AgreementRequest.all
 
@@ -244,11 +245,11 @@ class DashboardsController < ApplicationController
 
   def prod_report
     if params[:emp_id].present?
-      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
-      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
+      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
       case params[:emp_id]
-      when "0" then
-        @emp = "PROCESS COVERAGES"
+      when '0' then
+        @emp = 'PROCESS COVERAGES'
         @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
       else
         @emp = Employee.find(params[:emp_id])
@@ -262,19 +263,19 @@ class DashboardsController < ApplicationController
   def or_report
     if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
 
-      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
-      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
-      @branch = Branch.find(params[:branch]) if not params[:branch] == "all"
+      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
+      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
+      @branch = Branch.find(params[:branch]) if not params[:branch] == 'all'
 
       @remittances = case true
         when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
         when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
-      end
+                     end
     else
       @remittances = case true
         when current_user.is_treasurer? then Treasury::CashierEntry.commissionable
         when current_user.is_und? then GroupRemit.includes(agreement: :plan)
-      end
+                     end
     end
 
     @pagy_ors, @filtered_ors = pagy(@remittances, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
@@ -299,15 +300,15 @@ class DashboardsController < ApplicationController
 
   def download_csv
     # @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
-    @branch = Branch.find(params[:branch]) if params[:branch].present? and params[:branch] != "all"
+    @branch = Branch.find(params[:branch]) if params[:branch].present? and params[:branch] != 'all'
 
     @remittances = case true
     when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
     when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
-    end
+                   end
 
     if @remittances.nil? || @remittances.empty?
-      redirect_back fallback_location: or_report_dashboards_path, alert: "No record(s) found."
+      redirect_back fallback_location: or_report_dashboards_path, alert: 'No record(s) found.'
     else
       @title = "#{@branch&.name} - #{params[:date_from]} to #{params[:date_to]} Production Report"
       or_csv(@remittances, @title)

@@ -94,23 +94,24 @@ class ClaimsPdf < Prawn::Document
           move_down 5
           claim_detail_show(cursor, 'ICD:', @pc.claim_cause.icd)
         end
-        unless @pc.claim_cause.acd.empty?
+        unless @pc.claim_cause.acd.nil? or @pc.claim_cause.acd.empty?
           move_down 5
           claim_detail_show(cursor, 'ACD:', @pc.claim_cause.acd)
         end
-        unless @pc.claim_cause.ucd.empty?
+        unless @pc.claim_cause.ucd.nil? or @pc.claim_cause.ucd.empty?
           move_down 5
           claim_detail_show(cursor, 'UCD:', @pc.claim_cause.ucd)
         end
-        unless @pc.claim_cause.osccd.empty?
+        unless @pc.claim_cause.osccd.nil? or @pc.claim_cause.osccd.empty?
           move_down 5
           claim_detail_show(cursor, 'OSCCD:', @pc.claim_cause.osccd)
         end
 
-        unless @pc.claim_cause.postmortem.empty?
+        unless @pc.claim_cause.postmortem.nil? or @pc.claim_cause.postmortem.empty?
           move_down 5
           claim_detail_show(cursor, 'Postmortem:', @pc.claim_cause.postmortem)
         end
+        # unless @pc.claim_cause.cause_of_incident.nil? or @pc.claim_cause.cause_of_incident.empty?
         unless @pc.claim_cause.cause_of_incident.empty?
           move_down 5
           claim_detail_show(cursor, 'Cause of Incident:', @pc.claim_cause.cause_of_incident)

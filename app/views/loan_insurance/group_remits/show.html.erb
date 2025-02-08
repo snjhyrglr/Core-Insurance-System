@@ -3,8 +3,8 @@
 <%= render "loan_insurance/group_remits/batch_import_modal" %>
 
 <!-- Payments -->
-<%= render "payments" %>
-<%= render "invoices" if @group_remit.cashier_entries.posted.present? %>
+<%#= render "payments" %>
+<%= render "invoices" if @group_remit.cashier_entries.present? %>
 
 <div class="mb-1 d-flex gap-1">
   <%= render 'buttons' %>
@@ -68,7 +68,7 @@
 
 <div class="<%= flex_justify_align('between', 'center') %> gap-1">
   <div class="<%= flex_justify_align('start', 'center') %> gap-2">
-    <%= render 'status_filter' %>
+    <%= render 'status_filter' unless current_user.is_treasurer? %>
   </div>
   
   <div class="d-flex gap-1">

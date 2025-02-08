@@ -1,34 +1,34 @@
 class PaymentService
-  def initialize(payment, current_user, entry)
-    @payment = payment
+  def initialize(entry, current_user, group_remit: nil)
+    @group_remit = group_remit || entry.entriable
     @current_user = current_user
     @entry = entry
   end
 
   def post_payment
-    group_remit = @payment.payable
-
     ActiveRecord::Base.transaction do
-      @payment.approved! if not @payment.for_initialize?
-      group_remit.paid! if @payment.approved?
-      Notification.create!(notifiable: group_remit.agreement.cooperative, message: "#{group_remit.name} payment verified.")
+      # @payment.approved! if not @payment.for_initialize?
+      @group_remit.paid!
 
-      if group_remit.type == "LoanInsurance::GroupRemit"
-        group_remit.update_members_total_loan
-        group_remit.update_batch_coverages
-        group_remit.terminate_unused_batches(@current_user)
+      if @group_remit.type == "LoanInsurance::GroupRemit"
+        @group_remit.update_members_total_loan
+        @group_remit.update_batch_coverages
+        @group_remit.terminate_unused_batches(@current_user)
       else
-        group_remit.update_batch_remit
-        group_remit.update_batch_coverages
+        @group_remit.update_batch_remit
+        @group_remit.update_batch_coverages
       end
 
-      approved_batches = group_remit.batches.approved.where(invoice_id: nil)
-      approved_batches.update_all(invoice_id: @entry.id)
-      # group_remit.update!(official_receipt: @entry.or_no, or_date: @entry.or_date)
-      group_remit.cashier_entries << @entry
-      # @entry.update!(group_remit: group_remit)
+      unless @group_remit.is_old_process?
+        approved_batches = @group_remit.batches.approved.where(invoice_id: nil)
+        Notification.create!(notifiable: @group_remit.agreement.cooperative, message: "#{@group_remit.name} collection receipt issued.")
+        approved_batches.update_all(invoice_id: @entry.id)
+        @group_remit.cashier_entries << @entry
+        @group_remit.process_coverage.update(for_invoice: false)
+        @entry.invoice_request_tracker.trackable.invoice_posted!
+      end
     end
 
-    "Payment posted."
+    "Collection receipt created!"
   end
 end

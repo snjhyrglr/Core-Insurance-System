@@ -4,8 +4,8 @@ class Batch < ApplicationRecord
   include Calculate
   attr_accessor :rank, :encoded_premium
 
-  validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
-  before_validation :check_eff_and_exp_dates
+  # validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
+  # before_validation :check_eff_and_exp_dates
 
   enum status: {
     recent: 0, # change to New
@@ -15,7 +15,8 @@ class Batch < ApplicationRecord
     for_reconsideration: 4, # reconsider
     reloan: 5,
     terminated: 6, # cancel coverage
-    expired: 7 # remove
+    expired: 7, # remove
+    migrated: 8 #  migrated from old system
   }
 
   enum insurance_status: {
@@ -42,6 +43,7 @@ class Batch < ApplicationRecord
       .where("members.first_name LIKE :name OR members.last_name LIKE :name", name: "%#{name}%")
   }
   scope :coop_member, -> { joins(:member).where("members.coop_member = ?", true) }
+  scope :paid_coverages, -> { approved.where.not(invoice_id: nil)}
 
   belongs_to :coop_member
   belongs_to :member, optional: true
@@ -84,7 +86,8 @@ class Batch < ApplicationRecord
   def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
     coop_member = batch.coop_member
-    previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
+    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
+    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
     batch.terms = group_remit.terms
     batch.expiry_date = group_remit.expiry_date
     batch.first_name = coop_member.member.first_name
@@ -93,6 +96,10 @@ class Batch < ApplicationRecord
     batch.birthdate = coop_member.member.birth_date
     batch.civil_status = coop_member.member.civil_status
     batch.age = batch.member_details.age(batch.effectivity_date)
+
+    if batch.effectivity_date.nil?
+      batch.effectivity_date = ["single", "multiple"].include?(agreement.anniversary_type.downcase) ? Date.today : group_remit.effectivity_date
+    end
 
     check_plan(agreement, batch, rank, group_remit, premium)
 
@@ -106,7 +113,8 @@ class Batch < ApplicationRecord
       else
         batch.status = :recent
       end
-
+    elsif transferred_member.present?
+      batch.status = :transferred
     else
       batch.status = :recent
     end
@@ -145,6 +153,50 @@ class Batch < ApplicationRecord
 
   def self.get_pending_gyrt(group_remits)
     joins(group_remits: :batch_group_remits).where(batch_group_remits: { group_remit:  group_remits}).where(insurance_status: :pending)
+  end
+
+  def self.compute_gross_premium
+    gross_prem = sum(:premium)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      gross_prem += self.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:premium) }
+    end
+
+    gross_prem
+  end
+
+  def self.get_unused_premiums(current_user)
+    sum(:unused)
+  end
+
+  def self.compute_coop_commission
+    service_fee = sum(:coop_sf_amount)
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      service_fee += self.includes(:batch_dependents)
+      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount) }
+    end
+
+    service_fee
+  end
+
+  def self.get_denied_principal_premiums
+    self.denied.sum(:premium)
+  end
+
+  def self.compute_net_premium
+    approved_batches = self.approved
+    net_prem = approved_batches.sum(:premium)
+    net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch
+
+    unless self.first.instance_of?(LoanInsurance::Batch)
+      net_prem += self.includes(:batch_dependents)
+        .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:premium) }
+    end
+
+    net_prem -= self.compute_coop_commission
+    net_prem
   end
 
   #* Instance Methods *#
@@ -199,7 +251,20 @@ class Batch < ApplicationRecord
   end
 
   def get_terms
-    (self.expiry_date - self.effectivity_date).to_i / 30
+    if terms.present?
+      terms
+    else
+      (self.expiry_date - self.effectivity_date).to_i / 30
+    end
+  end
+
+  def denied_dependents(user)
+    batch_dependents.each do |dep|
+      unless dep.denied?
+        dep.batch_remarks.build(remark: "Denied due to principal is denied.", remarkable: dep, user: user)
+        dep.update!(insurance_status: :denied)
+      end
+    end
   end
 
   private
@@ -215,9 +280,11 @@ class Batch < ApplicationRecord
   end
 
   def check_eff_and_exp_dates
-    if effectivity_date > expiry_date || effectivity_date == expiry_date
-      errors.add(:effectivity_date, "invalid")
-      errors.add(:expiry_date, "invalid")
+    if effectivity_date.present? && expiry_date.present?
+      if effectivity_date > expiry_date || effectivity_date == expiry_date
+        errors.add(:effectivity_date, "invalid")
+        errors.add(:expiry_date, "invalid")
+      end
     end
   end
 end

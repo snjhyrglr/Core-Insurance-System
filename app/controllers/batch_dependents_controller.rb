@@ -1,7 +1,29 @@
 class BatchDependentsController < InheritedResources::Base
   before_action :authenticate_user!
   before_action :set_group_remit_batch, only: %i[new create]
-  before_action :set_dependent, only: %i[show edit update destroy health_dec]
+  before_action :set_dependent, only: %i[show edit update destroy health_dec approve revert]
+
+  def approve
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+
+    respond_to do |format|
+      if @batch_dependent.update_attribute(:insurance_status, 0)
+        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Dependent Approved!" }
+        format.turbo_stream
+      end
+    end
+  end
+
+  def revert
+    @process_coverage = ProcessCoverage.find(params[:process_coverage])
+    # @batch = Batch.find(params[:batch])
+    respond_to do |format|
+      if @batch_dependent.update_attribute(:insurance_status, 3)
+        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch reverted back." }
+        format.turbo_stream
+      end
+    end
+  end
 
   def show
     @dependent = @batch_dependent.member_dependent

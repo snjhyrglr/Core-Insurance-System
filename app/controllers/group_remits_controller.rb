@@ -21,9 +21,9 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def submit
-        
+
     return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit an empty list!" if @group_remit.batches.empty?
-    return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank? && @group_remit.is_old_process?
+    # return redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Please enter the official receipt number!" if @group_remit.mis_entry? && @group_remit.official_receipt.blank? && @group_remit.is_old_process?
 
     begin
       ActiveRecord::Base.transaction do
@@ -51,9 +51,9 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def for_ors
-    @group_remits = GroupRemit.for_ors
+    @requests = LifeInvoiceRequest.includes(:invoicable).for_invoice.order(created_at: :desc)
 
-    @pagy, @group_remits = pagy(@group_remits, items: 10)
+    @pagy, @requests = pagy(@requests, items: 10)
   end
 
   def show
@@ -72,6 +72,7 @@ class GroupRemitsController < InheritedResources::Base
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @group_remit = @agreement.group_remits.build(type: "Remittance")
     @group_remit.coop_branch = current_user.is_mis? ? @cooperative.coop_branches.find_by(id: params[:coop_branch_id]) : current_user.userable.coop_branch
+    @group_remit.is_old_process = false
     pending_remittances = @agreement.group_remits.for_renewal_or_pending_remittances(current_user)
     anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
     last_pending_remittance = if params[:anniversary_id].present?
@@ -126,7 +127,9 @@ class GroupRemitsController < InheritedResources::Base
   def update
     respond_to do |format|
       if @group_remit.update(group_remit_params)
-        format.html { redirect_to @group_remit, notice: "Official receipt number updated" }
+        @group_remit.update(is_old_process: true)
+
+        format.html { redirect_to @group_remit, notice: "Invoice No updated" }
       else
         format.html { render :edit, status: :unprocessable_entity }
       end
@@ -166,7 +169,7 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def group_remit_params
-    params.require(:group_remit).permit(:official_receipt, :name, :agreement_id, :anniversary_id,
+    params.require(:group_remit).permit(:or_date, :official_receipt, :name, :agreement_id, :anniversary_id,
       process_coverage_attributes: [:group_remit_id, :effectivity, :expiry], payments_attributes: [:id, :receipt, :_destroy] )
   end
 

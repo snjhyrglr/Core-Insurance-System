@@ -5,7 +5,7 @@
   </div>
   <div class="modal-body">
     <%= simple_form_for @agreement, url: create_ab_agreement_path, method: :post do |f| %>
-      <%= f.input :unit, collection: PlanUnit.get_units(@agreement.plan.acronym, UnitAvail.where(cooperative: @agreement.cooperative, plan: @agreement.plan).pluck(:plan_unit_id)) %>
+      <%= f.input :unit, collection: PlanUnit.get_units(@agreement, UnitAvail.where(cooperative: @agreement.cooperative, plan: @agreement.plan).pluck(:plan_unit_id)) %>
 
       <%= f.submit "Add", class: "btn btn-primary" %>
     <% end %>

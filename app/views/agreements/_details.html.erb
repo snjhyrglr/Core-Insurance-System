@@ -33,6 +33,7 @@
               <th>Age</th>
               <th>Rate</th>
               <th></th>
+              <th>Rider(s)</th>
             </thead>
             <tbody>
               <% moa.loan_rates.each do |rate| %>
@@ -54,6 +55,17 @@
                     <small>NEL: <%= to_currency(rate.nel) %></small> <br>
                     <small>NML: <%= to_currency(rate.nml) %></small> <br>
                     <small>Contestability <%= pluralize(rate.contestability, "month") %></small>
+                  </td>
+                  <td>
+                    <% if rate.riders.present? %>
+                      <ul>
+                        <% rate.riders.each do |rider| %>
+                          <li><%= rider.benefit.name %> | <%= to_curr(rider.coverage_amount) %></li>
+                        <% end %>
+                      </ul>
+                    <% else %>
+                      <%= content_tag :small, "NO RIDER(S)." %>
+                    <% end %>
                   </td>
                 </tr>
               <% end %>

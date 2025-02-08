@@ -5,11 +5,9 @@
     <div class="mb-5">
       <%= content_tag :h1, "PROCESSING SHEET", class: "text-center fw-bold" %>
     </div>
-    
-     <!-- TOP PART -->
+    <!-- TOP PART -->
     <div class="ms-5 mb-5">
       <div class="row">
-
         <div class="col-5">
           <div class="row">
             <div class="col-5">
@@ -18,7 +16,8 @@
             <div class="col-6">
               <p><b><%= @process_coverage.id %></b></p>
             </div>
-          </div><br>
+          </div>
+          <br>
           <div class="row">
             <div class="col-5">
               <p class="text-uppercase">PS Date:</p>
@@ -26,12 +25,11 @@
             <div class="col-6">
               <p><b><%= month_day_year(@process_coverage.created_at) %></b></p>
             </div>
-          </div><br>
+          </div>
+          <br>
         </div>
-        
         <div class="col-2">
         </div>
-
         <div class="col-5">
           <div class="row">
             <div class="col-3">
@@ -40,7 +38,8 @@
             <div class="col-6">
               <p><b><%= @process_coverage.get_or_number %></b></p>
             </div>
-          </div> <br>
+          </div>
+          <br>
           <div class="row">
             <div class="col-3">
               <p class="text-uppercase">OR Date:</p>
@@ -50,9 +49,7 @@
             </div>
           </div>
         </div>
-
       </div>
-
       <div class="row">
         <div class="col-5">
           <div class="row">
@@ -60,44 +57,46 @@
               <p class="text-uppercase">Cooperative:</p>
             </div>
             <div class="col-6">
-               <p><b><%= @process_coverage.group_remit.cooperative %></b></p>
+              <p><b><%= @process_coverage.group_remit.cooperative %></b></p>
             </div>
-          </div><br>
+          </div>
+          <br>
           <div class="row">
             <div class="col-5">
               <p class="text-uppercase">Address:</p>
             </div>
             <div class="col-6">
-               <p><b><%= @process_coverage.group_remit.cooperative.street %></b></p>
+              <p><b><%= @process_coverage.group_remit.cooperative.street %></b></p>
             </div>
-          </div><br>
+          </div>
+          <br>
           <div class="row">
             <div class="col-5">
               <p class="text-uppercase">Region:</p>
             </div>
             <div class="col-6">
-               <p><b><%= @process_coverage.group_remit.cooperative.geo_region %></b></p>
+              <p><b><%= @process_coverage.group_remit.cooperative.geo_region %></b></p>
             </div>
-          </div><br>
+          </div>
+          <br>
         </div>
-
         <div class="col-2"></div>
-        
         <div class="col-5">
           <div class="row">
             <div class="col-3">
               <p class="text-uppercase">Branch:</p>
             </div>
             <div class="col-6">
-               <p><b>Main Branch</b></p>
+              <p><b>Main Branch</b></p>
             </div>
-          </div><br>
+          </div>
+          <br>
           <div class="row">
             <div class="col-3">
               <p class="text-uppercase">Agent:</p>
             </div>
             <div class="col-6">
-               <p><b><%= @process_coverage.agent %></b></p>
+              <p><b><%= @process_coverage.agent %></b></p>
             </div>
           </div>
         </div>
@@ -107,11 +106,10 @@
           <p class="text-uppercase">Insurance Plan:</p>
         </div>
         <div class="col">
-            <p><b><%= @process_coverage.group_remit.agreement.plan %> (<%= @process_coverage.group_remit.agreement.plan.acronym %>)</b></p>
+          <p><b><%= @process_coverage.group_remit.agreement.plan %> (<%= @process_coverage.group_remit.agreement.plan.acronym %>)</b></p>
         </div>
       </div>
     </div>
-
     <!-- TABLE COUNT -->
     <div class="mb-5">
       <table class="table table-bordered text-center">
@@ -122,18 +120,17 @@
           <th>Expiry</th>
           <th>Premium Due</th>
         </thead>
-        <tbody>          
+        <tbody>
           <% effectivity = @process_coverage.effectivity.nil? ? @process_coverage.group_remit.batches.first.effectivity_date : @process_coverage.effectivity %>
           <% expiry = @process_coverage.expiry.nil? ? @process_coverage.group_remit.batches.first.expiry_date : @process_coverage.expiry %>
           <td><%= @process_coverage.group_remit.batches.where(insurance_status: :approved).count %></td>
           <td><%= psheet_currency(@total_life_cov) %></td>
           <td><%= effectivity.strftime("%m/%d/%Y") %></td>
           <td><%= expiry.strftime("%m/%d/%Y") %></td>
-          <td><%= psheet_currency(@process_coverage.group_remit.total_premium_paid("psheet")) %></td>
+          <td><%= psheet_currency(@process_coverage.group_remit.total_premium_due("psheet")) %></td>
         </tbody>
       </table>
     </div>
-  
     <!-- DENIED TABLE  & SUMMARY-->
     <div class="row mb-3">
       <div class="col-4">
@@ -180,7 +177,7 @@
             <div>Less Service Fee</div>
           </div>
           <div class="col-4">
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium_paid("psheet")) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium_due("psheet")) %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.get_unused_premiums) %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("psheet")) %></div>
           </div>
@@ -190,11 +187,10 @@
             <div class="fw-bold fst-italic">Net Premium</div>
           </div>
           <div class="col-4">
-            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_premium_due("psheet")) %></div>
+            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_premium_due("net")) %></div>
           </div>
         </div>
-        
-        <div class="row">
+        <!-- <div class="row">
           <div class="col-6">
             <div>Premium Paid</div>
             <div>Under Payment</div>
@@ -213,11 +209,9 @@
           <div class="col-4">
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_up_less_sf) %></div>
           </div>
-        </div>
-        
+        </div> -->
       </div>
     </div>
-
     <!-- REMARKS BOX -->
     <div class="row justify-content-center mb-5">
       <div class="col-10 mx-auto">
@@ -233,7 +227,6 @@
         </div>
       </div>
     </div>
-
     <!-- APPROVAL PART -->
     <div class="underwriting">
       <%# unless @process_coverage.who_processed.nil? %>
@@ -270,9 +263,7 @@
           <%# else %>
           <%# end %>
         </div>
-      </div>  
-      
+      </div>
     </div>
-
   </div>
 </div>

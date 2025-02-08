@@ -11,6 +11,23 @@
     %>
   <% end %>
 
-  <%= link_to "Download Summary Report", gyrt_summary_group_remit_path, class: "btn btn-sm btn-success" if under_review_or_paid_remittance?(@group_remit) %>
+  <%= link_to "Summary Report", gyrt_summary_group_remit_path, class: "btn btn-sm btn-success" if under_review_or_paid_remittance?(@group_remit) && !current_user.is_treasurer? %>
   <%= render 'insured_benefits_btns' if @group_remit.is_batch_remit? %>
+  
+  <% if @group_remit.process_coverage&.for_invoice? && current_user.is_treasurer? && !@group_remit.cashier_entries.pending.present? %>
+    <%#= link_to '<i class="bi bi-plus-lg"></i> Generate Invoice'.html_safe, new_payment_entry_path(@group_remit, type: "mis", req_id: params[:req_id]), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} %>
+    <%= link_to '<i class="bi bi-plus-lg"></i> Generate Invoice'.html_safe, new_treasury_cashier_entry_path(req_id: params[:req_id]), class: 'btn btn-sm btn-primary', data: {turbo_frame: 'modal-lg'} %>
+  <% end %>
+
+  <% if @group_remit.cashier_entries.present? %>
+    <%= content_tag :button, class: "btn btn-sm btn-success", data: {bs_toggle: "modal", bs_target: "#modalInvoices"} do %>
+      <i class="bi bi-receipt-cutoff"></i> Invoices
+    <% end %>
+  <% end %>
+
+  <% if @group_remit.payments.present? %>
+    <%= content_tag :button, class: "btn btn-sm btn-success", data: {bs_toggle: "modal", bs_target: "#modalPayments"} do %>
+      <i class="bi bi-credit-card"></i> Payments
+    <% end %>
+  <% end %>
 </div>

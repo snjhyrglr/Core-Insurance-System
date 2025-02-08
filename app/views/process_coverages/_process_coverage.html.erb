@@ -17,7 +17,7 @@
         <div class="tab-content" id="lppiTabContent">
           <div class="tab-pane fade show active" id="summary" role="tabpanel" aria-labelledby="summary-tab">
             <div class="mt-2">
-              <%= render "process_coverages/partials/lppi_summary", process_coverage: process_coverage %>
+              <%= render "process_coverages/partials/lppi_summary", process_coverage: process_coverage, group_remit: process_coverage.group_remit %>
             </div>
           </div>
           <div class="tab-pane fade" id="remark" role="tabpanel" aria-labelledby="remark-tab">
@@ -92,11 +92,27 @@
           <li class="nav-item" role="presentation">
             <button class="nav-link active" id="remark-tab" data-bs-toggle="tab" data-bs-target="#remark" type="button" role="tab" aria-controls="remark" aria-selected="true">Remarks</button>
           </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="summary-tab" data-bs-toggle="tab" data-bs-target="#summary" type="button" role="tab" aria-controls="summary" aria-selected="true">Principal Summary</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="dep-tab" data-bs-toggle="tab" data-bs-target="#dep" type="button" role="tab" aria-controls="dep" aria-selected="true">Dependent Summary</button>
+          </li>
         </ul>
         <div class="tab-content" id="lppiTabContent">
           <div class="tab-pane fade show active" id="remark" role="tabpanel" aria-labelledby="remark-tab">
             <div class="mt-2">
               <%= render "process_remarks", process_remarks: @filtered_remarks, process_coverage: process_coverage %>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="summary" role="tabpanel" aria-labelledby="summary-tab">
+            <div class="mt-2">
+              <%= render "process_coverages/partials/principal_summary", process_coverage: process_coverage %>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="dep" role="tabpanel" aria-labelledby="dep-tab">
+            <div class="mt-2">
+              <%= render "process_coverages/partials/dependent_summary", process_coverage: process_coverage %>
             </div>
           </div>
         </div>
@@ -107,6 +123,7 @@
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
         
+        <!--
         <% if group_remit.refund_amount && group_remit.mis_entry? %>
           <div class="card">
             <div class="card-header">
@@ -118,23 +135,23 @@
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Adjustments:", style: "font-size: .6rem" %>
               </div>  
-              <% if group_remit.denied_principal_premiums > 0 %>
+              <% if group_remit.get_denied_principal_premiums > 0 %>
                 <div class="text-secondary d-flex justify-content-between">
                   <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Principal Premiums", style: "font-size: .8rem" %>
-                  <%= content_tag :span, "#{to_curr(group_remit.denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
+                  <%= content_tag :span, "#{to_curr(group_remit.get_denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
                 </div>   
               <% end %>    
               <% if group_remit.agreement.plan.dependable? %>
-                <% if group_remit.denied_dependent_premiums > 0 %>
+                <% if group_remit.get_denied_principal_premiums > 0 %>
                   <div class="text-secondary d-flex justify-content-between">
                     <%= content_tag :span, "#{group_remit.pending? || group_remit.under_review? || group_remit.for_renewal?  ? 'For approval' : 'Denied'} Dependent Premiums", style: "font-size: .8rem" %>
-                    <%= content_tag :span, "#{to_curr(group_remit.denied_dependent_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
+                    <%= content_tag :span, "#{to_curr(group_remit.get_denied_principal_premiums)}", style: "font-size: .8rem; color: var(--bs-red)"%>
                   </div>   
                 <% end %>
               <% end %>
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Less #{group_remit.agreement.coop_sf}% coop service fee", style: "font-size: .8rem" %>
-                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.approved_premiums) * (group_remit.agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
+                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.get_approved_premiums_without_ors) * (group_remit.agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
               </div>  
               <hr>
               <div class="text-secondary d-flex justify-content-between">
@@ -150,6 +167,7 @@
             </div>
           </div>
         <% end %>
+        -->
       </div>
     </div>
     <% unless @insured_types.any?{ |element| (2..9).include?(element) } %>

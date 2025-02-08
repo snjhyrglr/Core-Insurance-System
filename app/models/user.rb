@@ -18,8 +18,8 @@ class User < ApplicationRecord
   has_many :read_messages
   has_many :read_messages, through: :read_messages, source: :claim_remark
   has_many :batch_remarks, as: :user
-  has_many :created_agreements, class_name: "Agreement", foreign_key: "creator_id"
-  has_many :edited_agreements, class_name: "Agreement", foreign_key: "editor_id"
+  has_many :created_agreements, class_name: 'Agreement', foreign_key: 'creator_id'
+  has_many :edited_agreements, class_name: 'Agreement', foreign_key: 'editor_id'
   # has_many :employee_teams
   # accepts_nested_attributes_for :ff
   delegate :initials_name, to: :userable
@@ -36,27 +36,28 @@ class User < ApplicationRecord
   attribute :admin, :boolean, default: false
   attribute :approved, :boolean, default: false
 
-  RANKS = [["Analyst", 1], ["Head", 2], ["Senior Officer", 3], ["Medical Director", 4], ["Branch Head", 5]]
+  RANKS = [['Analyst', 1], ['Head', 2], ['Senior Officer', 3], ['Medical Director', 4], ['Branch Head', 5]]
 
   def unread_messages
     case userable_type
-    when "Employee"
+    when 'Employee'
       Claims::ClaimRemark.left_outer_joins(:read_messages)
            .where(coop: 1, read_messages: { id: nil })
-          #  .or(Claims::ClaimRemark.left_outer_joins(:read_messages)
-          #             .where.not(read_messages: { user_id: id }))
-    when "CoopUser"
+    #  .or(Claims::ClaimRemark.left_outer_joins(:read_messages)
+    #             .where.not(read_messages: { user_id: id }))
+    when 'CoopUser'
       Claims::ClaimRemark.left_outer_joins(:read_messages)
            .where(coop: 1, read_messages: { id: self.id })
     end
   end
 
   def self.ransackable_attributes(auth_object = nil)
-    ["userable", "agreement_benefit_id", "agreement_id", "approval", "cause_id", "claim_filed", "claim_route", "claim_type_id", "claim_type_nature_id", "claimant_contact_no", "claimant_email", "claimant_name", "coop_member_id", "cooperative_id", "created_at", "date_file", "date_incident", "entry_type", "id", "payment", "payout_type", "processing", "relationship", "status", "updated_at"]
+    ['userable', 'agreement_benefit_id', 'agreement_id', 'approval', 'cause_id', 'claim_filed', 'claim_route', 'claim_type_id', 'claim_type_nature_id', 'claimant_contact_no', 'claimant_email',
+'claimant_name', 'coop_member_id', 'cooperative_id', 'created_at', 'date_file', 'date_incident', 'entry_type', 'id', 'payment', 'payout_type', 'processing', 'relationship', 'status', 'updated_at']
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["userable"]
+    ['userable']
   end
 
   def to_s
@@ -76,48 +77,52 @@ class User < ApplicationRecord
     super && approved?
   end
 
+  def is_coso?
+    userable_type == 'Employee' && [30, 31, 32].include?(userable.department_id)
+  end
+
   def is_accountant?
-    userable_type == "Employee" && userable.department_id == 11
+    userable_type == 'Employee' && userable.department_id == 11
   end
 
   def is_employee?
-    userable_type == "Employee"
+    userable_type == 'Employee'
   end
 
   def is_agent?
-    userable_type == "Agent"
+    userable_type == 'Agent'
   end
 
   def is_admin_marketing?
-    userable_type == "Employee" && userable.department_id == 28
+    userable_type == 'Employee' && userable.department_id == 28
   end
 
   def is_treasurer?
-    userable_type == "Employee" && userable.department_id == 26
+    userable_type == 'Employee' && userable.department_id == 26
   end
 
   def is_mis?
-    userable_type == "Employee" && userable.department_id == 15
+    userable_type == 'Employee' && userable.department_id == 15
   end
 
   def is_claims?
-    userable_type == "Employee" && userable.department_id == 19
+    userable_type == 'Employee' && userable.department_id == 19
   end
 
   def is_und?
-    userable_type == "Employee" && userable.department_id == 17
+    userable_type == 'Employee' && userable.department_id == 17
   end
 
   def is_auditor?
-    userable_type == "Employee" && userable.department_id == 27
+    userable_type == 'Employee' && userable.department_id == 27
   end
 
   def is_coop_user?
-    userable_type == "CoopUser"
+    userable_type == 'CoopUser'
   end
 
   def admin_marketing?
-    userable_type == "Employee" && userable.department_id == 28
+    userable_type == 'Employee' && userable.department_id == 28
   end
 
   def self.get_encoder(id)

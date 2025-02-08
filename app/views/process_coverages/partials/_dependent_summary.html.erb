@@ -1,0 +1,45 @@
+<div class="card" id="gyrt_summary">
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Summary</th>
+          <th scope="col">Count</th>
+          <th scope="col">Due</th>
+          <th scope="col">Coop SF</th>
+          <th scope="col">Paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Overall</td>
+          <td><%= @all_dep_count %></td>
+          <td><%= to_curr(@all_dep_prem) %></td>
+          <td><%= to_curr(@all_dep_coop_sf) %></td>
+          <td><%= to_curr(@all_dep_prem - @all_dep_coop_sf) %></td>
+        </tr>
+        <tr>
+          <td>Approved</td>
+          <td><%= @approved_dep_count %></td>
+          <td><%= to_curr(@approved_dep_prem) %></td>
+          <td><%= to_curr(@approved_dep_coop_sf) %></td>
+          <td><%= to_curr(@approved_dep_prem - @approved_dep_coop_sf) %></td>
+        </tr>
+        <tr>
+          <td>Denied</td>
+          <td><%= @denied_dep_count %></td>
+          <td><%= to_curr(@denied_dep_prem) %></td>
+          <td><%= to_curr(@denied_dep_coop_sf) %></td>
+          <td><%= to_curr(@denied_dep_prem - @denied_dep_coop_sf) %></td>
+        </tr>
+        <tr>
+          <td>Pending</td>
+          <td><%= @pending_dep_count %></td>
+          <td><%= to_curr(@pending_dep_prem) %></td>
+          <td><%= to_curr(@pending_dep_coop_sf) %></td>
+          <td><%= to_curr(@pending_dep_prem - @pending_dep_coop_sf) %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

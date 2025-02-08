@@ -126,10 +126,6 @@ gem "ed25519"
 gem "bcrypt_pbkdf"
 
 gem "asset_ram"
-gem "prawn", "~> 2.4"
-
-gem "prawn-templates", "~> 0.1.2"
-gem "prawn-table"
 
 gem "audited", "~> 5.3"
 
@@ -159,6 +155,10 @@ gem 'numbers_and_words'
 # gem 'pdf-reader'
 gem 'spreadsheet'
 
+gem 'prawn'
+gem "prawn-templates", "~> 0.1.2"
+gem "prawn-table"
+
 #gem for datatable
 # gem 'jquery-datatables'
 gem 'ajax-datatables-rails'
@@ -166,3 +166,5 @@ gem 'cancancan' # for authorization
 gem 'paper_trail' # for versioning and audit trail
 gem "brakeman" # for security scanning
 gem "noticed", "~> 2.4"
+gem "dotenv-rails"
+gem "rack-cors"

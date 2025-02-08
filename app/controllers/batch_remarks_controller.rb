@@ -51,7 +51,6 @@ class BatchRemarksController < ApplicationController
   # POST /batch_remarks
   def create
     # @batch_remark = BatchRemark.new(batch_remark_params)
-
     unless params[:batch_remark][:status] == "md_reco"
       @batch = check_class(params[:batch_type], params[:batch_id])
     else
@@ -74,6 +73,7 @@ class BatchRemarksController < ApplicationController
 
     @process_coverage = ProcessCoverage.find_by(id: params[:batch_remark][:process_coverage])&.id
     @pc = ProcessCoverage.find(params[:batch_remark][:process_coverage])
+    @plan = @pc.group_remit.agreement.plan
 
     if !params[:batch_type] == "BatchDependent" && params[:batch_remark][:status] == "denied" && (@batch.batch_dependents.for_review.count > 0 || @batch.batch_dependents.pending.count > 0)
       redirect_to process_coverage_path(@process_coverage), alert: "Please check pending and/or for review dependent(s) for that coverage."
@@ -93,9 +93,10 @@ class BatchRemarksController < ApplicationController
                 batch_id: @batch.batch.id,
                 process_coverage_id: @process_coverage,
                 for_und: true) }
+                format.turbo_stream
             else
               format.html { redirect_to process_coverage_path(@pc), notice: "Batch Pending" }
-              # format.turbo_stream
+              format.turbo_stream
             end
             format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Member Pending" }
             format.turbo_stream
@@ -103,6 +104,9 @@ class BatchRemarksController < ApplicationController
             # commented due to multiple format.html
             # format.html { redirect_to deny_batch_process_coverage_path(id: @process_coverage, batch: @batch)}
             @batch.update!(insurance_status: :denied)
+            unless @plan.acronym == "LPPI"
+              @batch.denied_dependents(current_user.userable)
+            end
             # @pc.update(approved_count: @pc.count_batches("approved"), denied_count: @pc.count_batches("denied"))
             if params[:batch_type] == "BatchDependent"
               format.html { redirect_to dependent_remarks_path(
@@ -111,6 +115,7 @@ class BatchRemarksController < ApplicationController
                 batch_id: @batch.batch.id,
                 process_coverage_id: @process_coverage,
                 for_und: true) }
+                format.turbo_stream
             else
               format.html { redirect_to process_coverage_path(@pc, page: @page), notice: "Member Denied" }
               format.turbo_stream

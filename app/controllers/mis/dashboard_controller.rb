@@ -10,8 +10,8 @@ class Mis::DashboardController < ApplicationController
 
   def view_ors
     @type = params[:t]
-    invoices = invoices_by_type(@type)
-    @pagy_ors, @filtered_ors = pagy(searched_invoices(invoices, @type), items: 25)
+    @filtered_ors = invoices_by_type(@type)
+    # @pagy_ors, @filtered_ors = pagy(searched_invoices(invoices, @type), items: 25)
   end
 
   def user_ors

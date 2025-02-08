@@ -1,6 +1,6 @@
 <%= render 'layouts/partials/nav_dropdown', title: 'Production' do %>
   <%= link_to "Business Checks", treasury_checks_path, class: "dropdown-item" %>
-  <%= link_to "Cashier Entries", treasury_cashier_entries_path, class: "dropdown-item" %>
+  <%= link_to "Invoices", treasury_cashier_entries_path, class: "dropdown-item" %>
   <li><hr class="dropdown-divider"></li>
   <%= link_to "For OR", payments_path(status: :for_review), class: "dropdown-item" %>
   <%= link_to "For Business Checks", requests_treasury_checks_path	, class: "dropdown-item" %>

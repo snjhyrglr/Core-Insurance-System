@@ -4,6 +4,10 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
+    if user.is_coso?
+      can :read, Agreement
+    end
+
     if user.is_mis?
       can :read, Agreement
       can :manage, Cooperative

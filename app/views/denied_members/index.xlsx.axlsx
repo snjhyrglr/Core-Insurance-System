@@ -1,0 +1,26 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+
+wb.add_worksheet(name: "REJECTED_MEMBERS") do |sheet|
+  # Header row
+  sheet.add_row [
+    "LAST NAME", "FIRST NAME", "MIDDLE NAME", "REASON FOR REJECTION"
+  ], style: header_style
+
+  # Data rows
+  @denied_members.each do |member|
+    sheet.add_row [
+      member.last_name,
+      member.first_name,
+      member.middle_name,
+      member.reason
+    ]
+  end
+end

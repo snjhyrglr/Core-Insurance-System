@@ -2,7 +2,7 @@ class AgreementsController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
   before_action :check_employee
-  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab ]
+  before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab masterlist denied_members destroy_denied_members]
 
   # GET /agreements
   def index
@@ -28,6 +28,7 @@ class AgreementsController < ApplicationController
       @agreements = @agreements.no_rates
     end
 
+    @agreements = @agreements.per_territory(current_user) if current_user.is_coso?
     @pagy_agreements, @filtered_agreements = pagy(@agreements, items: 15, page_param: :a)
 
     respond_to do |format|
@@ -43,7 +44,7 @@ class AgreementsController < ApplicationController
         }.freeze
 
         if method_name = method_mappings[params[:t]]
-          @agreement_per_territory = Agreement.send(method_name)
+          @agreement_per_territory = Agreement.with_rates.send(method_name)
           response.headers['Content-Disposition'] = 'attachment; filename="MOAs.xlsx"'
         else
           redirect_to authenticated_root_path, alert: "Invalid territory type"
@@ -55,6 +56,7 @@ class AgreementsController < ApplicationController
   # GET /agreements/1
   def show
     @agreement_benefits = @agreement.agreement_benefits.where(principal_id: nil)
+    @masterlist = @agreement.agreements_coop_members.where(status: "transferred")
   end
 
   def show_details
@@ -194,14 +196,33 @@ class AgreementsController < ApplicationController
   end
 
   def upload_masterlist
-    return redirect_to @agreement, alert: "No file uploaded!" if params[:file].nil?
+    import_service = CsvImportService.new(:masterlist, params[:file], nil, nil, current_user, agreement: @agreement)
+    import_message = import_service.import
 
-    @agreement.masterlists = params[:file]
+    redirect_to @agreement, notice: "#{import_message[:success]} saved, #{import_message[:failed]} failed."
+  end
 
-    if @agreement.save
-      redirect_to @agreement, notice: "Masterlist uploaded!"
-    else
-      redirect_to @agreement, alert: "Unable to upload masterlist!"
+  def masterlist
+    @q = @agreement
+         .agreements_coop_members
+         .includes(coop_member: :member)
+         .where(status: "transferred")
+         .ransack(params[:q])
+
+    @masterlist = @q.result.order("coop_members.full_name") # Apply ordering after .result
+
+    @pagy, @masterlist = pagy(@masterlist, items: 50)
+  end
+
+  def denied_members
+    @denied_members = @agreement.denied_members
+  end
+
+  def destroy_denied_members
+    @denied_members = @agreement.denied_members
+
+    if @denied_members.destroy_all
+      redirect_to @agreement, alert: "Rejected list deleted."
     end
   end
 
@@ -211,7 +232,7 @@ class AgreementsController < ApplicationController
   end
 
   def agreement_params
-    params.require(:agreement).permit(:remit_type, :moa_name, :team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision, :grace_period,
+    params.require(:agreement).permit(:remit_type, :moa_name, :team_id, :plan_id, :cooperative_id, :agent_id, :moa_no, :contestability, :nel, :nml, :anniversary_type, :transferred, :transferred_date, :previous_provider, :comm_type, :claims_fund, :claims_fund_amount, :entry_age_from, :entry_age_to, :exit_age, :coop_sf, :agent_sf, :minimum_participation, :reconsiderable, :unusable, :with_markup, :benefit_provision, :grace_period, :annualize,
       agreement_benefits_attributes: [:id, :name, :plan_id, :description, :min_age, :max_age, :exit_age, :insured_type, :with_dependent, :_destroy],
       anniversaries_attributes: [:id, :name, :anniversary_date, :_destroy],
       loan_rates_attributes: [:id, :min_age, :max_age, :monthly_rate, :annual_rate, :min_amount, :max_amount, :coop_sf, :agent_sf, :_destroy],

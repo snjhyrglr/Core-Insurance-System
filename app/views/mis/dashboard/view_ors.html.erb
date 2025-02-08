@@ -29,5 +29,5 @@
 <% end %>
 
 <div class="mb-3">
-  <%== pagy_bootstrap_nav(@pagy_ors) if @pagy_ors.pages > 1 %>
+  <%== pagy_bootstrap_nav(@pagy_ors) if !@type == "ne" && @pagy_ors.pages > 1 %>
 </div>

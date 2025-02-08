@@ -1,6 +1,6 @@
 class ProcessCoveragesController < ApplicationController
   include CsvGenerator
-  
+
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
@@ -78,16 +78,16 @@ class ProcessCoveragesController < ApplicationController
 
     elsif current_user.analyst?
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
-      @process_coverages_team = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
+      @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)#ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
-      @for_process_coverages = @process_coverages_team.where(status: :for_process, processor: nil)
-      @approved_process_coverages = @process_coverages_team.where(status: :approved).where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
-      @denied_process_coverages = @process_coverages_team.where(status: :denied).where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
+      @for_process_coverages = @process_coverages_team
+      @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)#@process_coverages_team.where(status: :approved, processor: current_user.userable)#.where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
+      @denied_process_coverages = ProcessCoverage.denied_process_coverage_analyst(current_user)
       @reprocess_coverages = @process_coverages_team.where(status: :reprocess)
       @reassess_coverages = @process_coverages_team.where(status: :reassess)
       @self_for_approvals_pcs = @self_process_coverages.where(status: [:for_head_approval, :for_vp_approval])
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
-      @pending_process_coverages = ProcessCoverage.with_pending_members(current_user)
+      @pending_process_coverages = ProcessCoverage.with_pending_members_analyst(current_user)
 
       @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
 
@@ -166,7 +166,6 @@ class ProcessCoveragesController < ApplicationController
       @title = "M.D. Reviewed Coverages"
       @batches = @reviewed_batches
     end
-
   end
 
   def download
@@ -178,7 +177,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def gen_csv
-
   end
 
   def product_csv
@@ -222,7 +220,6 @@ class ProcessCoveragesController < ApplicationController
       else
         format.html { redirect_to @process_coverage }
       end
-
     end
   end
 
@@ -277,15 +274,20 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def update_batch_selected
-    # raise 'errors'
+
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
+    @type = params[:type]
 
 
     if ids.nil?
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
-      @batches = @pro_cov.group_remit.batches.where(id: ids)
+      if @type.present?
+        @batches = BatchDependent.where(id: ids)
+      else
+        @batches = @pro_cov.group_remit.batches.where(id: ids)
+      end
 
       if params[:approve]
         @batches.update_all(insurance_status: :approved)
@@ -305,6 +307,7 @@ class ProcessCoveragesController < ApplicationController
     redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
+      format.html
       format.turbo_stream
     end
 
@@ -335,7 +338,9 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-        when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        when "health_decs" then @batches_o.where(for_md: true)
+
         end
       else
         @batches = @batches_o
@@ -354,9 +359,10 @@ class ProcessCoveragesController < ApplicationController
         end
       end
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
       @group_remit = @process_coverage.group_remit
-      @cashier_entries = @group_remit.cashier_entries.posted
+
+      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
+
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
@@ -389,7 +395,8 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-        when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
+        when "health_decs" then @batches_o.where(for_md: true)
         end
       else
         @batches = @batches_o
@@ -404,23 +411,42 @@ class ProcessCoveragesController < ApplicationController
 
       @process_cov = ProcessCoverage.includes(group_remit: { batches: [:batch_remarks, coop_member: :member ] }).find(params[:id])
 
-      @group_remit = @process_coverage.group_remit
-
       @batches_x = @process_coverage.group_remit.batches
       @total_life_cov = ProductBenefit.total_cov_amt(@batches_x)
+
+      @group_remit = @process_coverage.group_remit
 
       # principal premium
       @principal_net_prem = @process_coverage.get_principal_prem
 
-      # dependent premium
-      @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
+      # # dependent premium
+      # @batch_dependents_net_prem = BatchDependent.gross_prem(@group_remit.id) - (BatchDependent.coop_sf_amt(@group_remit.id) + BatchDependent.agent_sf_amt(@group_remit.id))
+
+      #DEPENDENT PREMIUM
+      @approved_dep_prem = BatchDependent.total_premium_due(@batches_o, "approved")
+      @approved_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "approved")
+      @approved_dep_count = BatchDependent.count_dependents(@batches_o, "approved")
+
+      @denied_dep_prem = BatchDependent.total_premium_due(@batches_o, "denied")
+      @denied_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "denied")
+      @denied_dep_count = BatchDependent.count_dependents(@batches_o, "denied")
+
+      @pending_dep_prem = BatchDependent.total_premium_due(@batches_o, "pending")
+      @pending_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "pending")
+      @pending_dep_count = BatchDependent.count_dependents(@batches_o, "pending")
+
+      @all_dep_prem = BatchDependent.total_premium_due(@batches_o, "all")
+      @all_dep_coop_sf = BatchDependent.total_coop_sf(@batches_o, "all")
+      @all_dep_count = BatchDependent.count_dependents(@batches_o, "all")
 
       @batch_dependents = BatchDependent.where(batch: @batches_o.pluck(:id))
 
       @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="dep_pagination"')
 
-      @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
+      # @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
     end
+
+    @cashier_entries = @group_remit.cashier_entries.posted
 
     @process_remarks = @process_coverage.process_remarks
 
@@ -438,7 +464,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def set_premium_batch
-
     case params[:batch_type]
     when "LoanInsurance::Batch"
       @batch = LoanInsurance::Batch.find(params[:batch])
@@ -478,7 +503,7 @@ class ProcessCoveragesController < ApplicationController
     else
       false
     end
-    
+
 
     case @process_coverage.get_batch_class_name
     when "LoanInsurance::Batch"
@@ -544,8 +569,8 @@ class ProcessCoveragesController < ApplicationController
           format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
         end
       end
+      
     @process_coverage.group_remit.set_total_premiums_and_fees
-
   end
 
   def refund_form
@@ -680,9 +705,11 @@ class ProcessCoveragesController < ApplicationController
     @batch = case params[:batch_type]
     when "LoanInsurance::Batch"
       LoanInsurance::Batch.find(params[:batch])
+    when "BatchDependent"
+      BatchDependent.find(params[:batch])
     else
       Batch.find(params[:batch])
-             end
+    end
 
     @batch_remarks = @batch.batch_remarks# .where(remarkable_type: @batch.class.name)
     @pagy_br, @filtered_br = pagy(@batch_remarks, items: 3, page_param: :b_remarks, link_extra: 'data-turbo-frame="reg_form_modal"')

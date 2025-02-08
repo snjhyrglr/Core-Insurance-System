@@ -1,0 +1,86 @@
+<div class="<%= flex_justify_align('between', 'center') %> gap-1 mb-3">
+  <%= content_tag :h3, "NON-LIFE INVOICE REQUESTS", class: 'text-primary mb-0' %>
+  <div class="d-flex gap-1">
+    <%= render 'accounting/shared/date_filter', url: nonlife_invoice_requests_path, req_type: params[:pt] %>
+  </div>
+</div>
+<div class="<%= flex_justify_align('end') %> mb-2">
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+</div>
+<% if @requests.empty? %>
+  <div class="text-center">
+    <h4>Hooray! No requests at this time.</h4>
+  </div>
+<% end %>
+
+<% @requests.each do |req| %>
+  <% invoice = Treasury::CashierEntry.joins(:invoice_request_tracker).posted.find_by(invoice_request_tracker: {trackable: req}) %>
+  <% url_path = invoice %>
+
+  <div class="card <%= border_color(req) %>">
+    <div class="card-header <%= "#{flex_justify_align('between')} #{bg_color(req)}" %> ">
+      <div class="<%= flex_justify_align('','', true) %>">
+        <span class="text-light small">Request Date </span>
+        <%= content_tag :span, short_month_day_year(req.created_at) %>
+      </div>
+      <div class="<%= flex_justify_align('','center') %>">
+        <%= content_tag :h5, req.policyholder_name, class: "mb-0" %>
+      </div>
+      <div class="<%= flex_justify_align('','end', true) %>">
+        <%= content_tag :h5, req.branch_code, class: "mb-0" %>
+        <%= content_tag :span, "By: #{req.requestor_name}", class: "text-light small" %>
+      </div>
+    </div>
+    <div class="card-body row">
+      <div class="col-4 <%= flex_justify_align("start", "start", true) %> gap-3">
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Plan', style: "width: 200px;" %>
+          <%= content_tag :span, req.plan, class: "fw-bolder" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Policy Number', style: "width: 200px;" %>
+          <%= content_tag :span, req.policy_number, class: "fw-bolder" %>
+        </div>
+      </div>
+      <div class="col-4 <%= flex_justify_align("start", "start", true) %> gap-3">
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Invoice Status', style: "width: 200px;" %>
+          <%= content_tag :span, req.status.titleize, class: "fw-bolder #{text_color(req)}" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Invoice Number', style: "width: 200px;" %>
+          <%= content_tag :span, invoice&.or_no, class: "fw-bolder" %>
+        </div>
+        <div class="d-flex" style="">
+          <%= content_tag :span, 'Post Date', style: "width: 200px;" %>
+          <%= content_tag :span, short_month_day_year(invoice&.post_date), class: "fw-bolder" %>
+        </div>
+      </div>
+      <div class="col-4">
+        <div class="<%= flex_justify_align('between') %>">
+          <%= content_tag :span, 'Total Premium' %>
+          <%= content_tag :span, to_curr(req.amount) %>
+        </div>
+        <div class="<%= flex_justify_align('between') %>">
+          <%= content_tag :span, 'Base Premium' %>
+          <%= content_tag :span, to_curr(req.net_amount) %>
+        </div>
+        <% if req.vat > 0 %>
+          <div class="<%= flex_justify_align('between') %>">
+            <%= content_tag :span, 'VAT' %>
+            <%= content_tag :span, "#{to_curr(req.vat)}" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <div class="card-footer text-end">
+      <% if req.invoice_trackers.active_trackers.present? %>
+        <%= link_to "View Invoice", treasury_cashier_entry_path(req.invoice_trackers.last.invoice), class: small_btn("success") %>
+      <% else %>
+        <%= link_to "Create Invoice", new_treasury_cashier_entry_path(nl: req.id), class: small_btn("success"), data: {turbo_frame: "modal-lg"} %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+

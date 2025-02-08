@@ -20,16 +20,18 @@ class GeneralLedgersController < ApplicationController
   end
 
   def create
-
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
+    @ledger.accountable_type = @entry.for_nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
 
     if @ledger.save
-      unless @ledger.account.pfrs_account.nil?
+      # commented temporary WIP GeneralLedger accounts was made Polymorphic named accountable to accommodate
+      # both life and nonlife ledger entries
+      # unless @ledger.account.pfrs_account.nil?
         # if @ledger.ledgerable_type == 'Treasury::CashierEntry'
-        Pfrs::GenLedger.create!(ledgerable_type: @ledger.ledgerable_type, ledgerable_id: @ledger.ledgerable_id, transaction_date: @ledger.transaction_date, pfrs_ifrs_account_id: @ledger.account.pfrs_account.id, treasury_account_id: @ledger.account.id, entry_type: @ledger.ledger_type, amount: @ledger.amount)
+        # Pfrs::GenLedger.create!(ledgerable_type: @ledger.ledgerable_type, ledgerable_id: @ledger.ledgerable_id, transaction_date: @ledger.transaction_date, pfrs_ifrs_account_id: @ledger.account.pfrs_account.id, treasury_account_id: @ledger.account.id, entry_type: @ledger.ledger_type, amount: @ledger.amount)
         # end
-      end
+      # end
       redirect_to entry_path, notice: "Entry added."
     else
       render :new, status: :unprocessable_entity
@@ -105,11 +107,12 @@ class GeneralLedgersController < ApplicationController
 
     @entry = klass.find(params[:entry_id])
     @ledgers = @entry.general_ledgers
+    accounts_klass = @entry.for_nonlife? ? Nonlife::Treasury::Account : Treasury::Account
+    @accounts = accounts_klass.child_accounts.order(:name)
   end
-
   # Only allow a list of trusted parameters through.
   def general_ledger_params
-    params.require(:general_ledger).permit(:description, :account_id, :sub_account_id, :amount, :ledger_type)
+    params.require(:general_ledger).permit(:description, :accountable_id, :accountable_type, :sub_account_id, :amount, :ledger_type)
   end
 
   def cashier_entry?
@@ -131,14 +134,14 @@ class GeneralLedgersController < ApplicationController
   def handle_cashier_entry
     raise "Unable to submit OR, #{@ledgers.empty? ? "no entry." : "credit and debit total balanced."}" if invalid_ledger_balance?
     raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
-
-    post_remittance_payment if @entry.remittance?
-    "Cashier entry posted"
+    @entry.update(post_date: Date.today)
+    # post_remittance_payment if @entry.remittance?
+    "Invoice posted!"
   end
 
-  def post_remittance_payment
-    PaymentService.new(@entry.entriable, current_user, @entry).post_payment
-  end
+  # def post_remittance_payment
+  #   PaymentService.new(@entry.entriable, current_user, @entry).post_payment
+  # end
 
   def handle_voucher_entry
     @entry.update!(post_date: Date.current, certified_by: current_user.userable.id)

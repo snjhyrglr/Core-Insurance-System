@@ -8,8 +8,7 @@ header_style = styles.add_style(
 )
 
 
-wb.add_worksheet(name: "GYRT") do |sheet|
-
+wb.add_worksheet(name: "MOAs") do |sheet|
   # Header row
   sheet.add_row [
     "COOPERATIVE", "AGENT", "COMMISSION TYPE", "TRANSFERRED BUSINESS?", "TRANSFERRED DATE",

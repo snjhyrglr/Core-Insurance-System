@@ -104,7 +104,8 @@ class LoanInsurance::Batch < Batch
     agreement = group_remit.agreement
     sii_set_terms_and_details(agreement)
     loan_rate = find_loan_rate(agreement)
-    previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
+    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
+    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
 
     if previous_coverage.present?
       month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
@@ -114,9 +115,12 @@ class LoanInsurance::Batch < Batch
       else
         self.status = :reloan
       end
+    elsif transferred_member.present?
+      self.status = :transferred
     else
       self.status = :recent
     end
+
     if self.loan_amount <= agreement.nel
       self.valid_health_dec = true
     end
@@ -174,7 +178,7 @@ class LoanInsurance::Batch < Batch
     if self.rate.nil?
       self.valid_health_dec = false
     else
-      if self.loan_amount <= self.rate.nel
+      if self.loan_amount.to_f <= self.rate.nel.to_f
         self.valid_health_dec = true
       else
         cm = coop_member
@@ -226,7 +230,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def add_adjustment(rate, current_user, type=nil)
-        
+
     total_rate = self.rate.annual_rate * rate
     adjusted_coverage = (self.premium) / (total_rate / 12 * self.terms) * 1000
     adjusted_premium = (self.loan_amount / 1000) * ((total_rate / 12) * self.terms)
@@ -248,8 +252,8 @@ class LoanInsurance::Batch < Batch
       self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
     else
       self.adjusted_cov = adjusted_coverage
-    end    
-    
+    end
+
     self.substandard = true
     self.insurance_status = :pending
     batch_remarks.build(remark: "Adjusted Premium and Coverage set.", status: :prem_adjust, user: current_user.userable)
@@ -292,7 +296,11 @@ class LoanInsurance::Batch < Batch
   end
 
   def underpayment_amount
-    system_premium - premium
+    if adjusted_premium_due > 0
+      adjusted_premium_due - system_premium
+    else
+      system_premium - premium
+    end
   end
 
   def get_ri_date(ri)
@@ -481,11 +489,15 @@ class LoanInsurance::Batch < Batch
   end
 
   def get_under_over_payment
-    system_premium - premium
+    if adjusted_premium_due > 0
+      adjusted_premium_due - system_premium
+    else
+      system_premium - premium
+    end
   end
 
   def net_premium
-    (premium + grace_period_prem) - coop_sf_amount
+    (premium_due + grace_period_prem) - coop_sf_amount
   end
 
   def pfrs_coverage_save

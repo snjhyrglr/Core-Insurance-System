@@ -3,7 +3,7 @@ class BatchesController < ApplicationController
   include Counter
 
   before_action :authenticate_user!, :check_userable_type, :set_group_remit_and_agreement
-  before_action :set_batch, only: %i[show edit update destroy health_dec revert approve]
+  before_action :set_batch, only: %i[show edit update destroy health_dec revert approve reconsider]
 
   def import
     import_service = CsvImportService.new(
@@ -42,6 +42,10 @@ class BatchesController < ApplicationController
     redirect_to @process_coverage, notice: "All batches have been approved!"
   end
 
+  def reconsider
+
+  end
+
   def revert
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
@@ -54,10 +58,7 @@ class BatchesController < ApplicationController
     end
   end
 
-  def approve
-    
-    binding.pry
-    
+  def approve    
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
@@ -112,10 +113,6 @@ class BatchesController < ApplicationController
 
   def index
     @pagy, @batches = pagy(@group_remit.batches, items: 10)
-  end
-
-  def approve
-
   end
 
   def approve_all
@@ -189,7 +186,6 @@ class BatchesController < ApplicationController
     #   )
     # else
     encoded_prem = params.dig(:batch, :encoded_premium).presence&.to_f # convert and return the string to float and return nil if it is empty
-
     Batch.process_batch(
       @batch,
       @group_remit,
