@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
 
   add_flash_types :warning
   before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!,
-                :set_agreement_team
+                :set_agreement_team, :set_branch
 
   # authorize_resource unless: :devise_controller?
 
@@ -63,6 +63,14 @@ class ApplicationController < ActionController::Base
         @cooperative = Cooperative.find_by(id: session[:c_id])
       else
         @cooperative = Cooperative.find_by(id: session[:c_id])
+      end
+    end
+  end
+
+  def set_branch 
+    if current_user
+      if current_user.userable_type == "Employee"
+        @my_branch = current_user.userable.branch
       end
     end
   end

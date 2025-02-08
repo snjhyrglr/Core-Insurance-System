@@ -42,7 +42,9 @@
   <div class="col-md-6">
     <div class="text-end">
       <%# raise "errors" %>
-      <% if @process_claim.processing? && current_user.is_claims? %>
+      <%= link_to 'Process Claims', get_process_claims_process_claim_path(@process_claim, p: "process"), class: "btn btn-primary btn-sm", data: { turbo_confirm: "Are you sure?" } if @process_claim.user.nil? %>
+      <%= link_to 'Revert Process', get_process_claims_process_claim_path(@process_claim, p: "unprocess"), class: "btn btn-warning btn-sm", data: { turbo_confirm: "Are you sure?" } unless @process_claim.user.nil? %>
+      <% if @process_claim.processing? && @process_claim.user == current_user %>
         <% if validate_evaluator(@process_claim) %>
           <% if @process_claim.reconsider? %>
             <%= link_to '<i class="bi bi-check-circle"></i> Approve'.html_safe, claim_route_claims_process_claim_path(s: 2), class: "btn btn-success btn-sm", data: {turbo_confirm: "Do you want to approve?", turbo_method: :get}  %>

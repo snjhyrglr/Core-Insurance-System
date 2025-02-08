@@ -475,6 +475,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.string "initials"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "territory_id"
+    t.index ["territory_id"], name: "index_branches_on_territory_id"
   end
 
   create_table "causes", charset: "utf8mb4", force: :cascade do |t|
@@ -560,6 +562,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "approver_type"
     t.index ["authority_level_id"], name: "index_claim_approvers_on_authority_level_id"
     t.index ["process_claim_id"], name: "index_claim_approvers_on_process_claim_id"
     t.index ["user_id"], name: "index_claim_approvers_on_user_id"
@@ -841,7 +844,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
 
   create_table "coop_members", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "cooperative_id", null: false
-    t.bigint "coop_branch_id", null: false
+    t.bigint "coop_branch_id"
     t.bigint "member_id", null: false
     t.date "membership_date"
     t.boolean "transferred", default: false
@@ -899,7 +902,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.string "asset_size"
     t.string "contact_person"
     t.string "designation"
+    t.bigint "branch_id"
+    t.bigint "creator_id"
+    t.index ["branch_id"], name: "index_cooperatives_on_branch_id"
     t.index ["coop_type_id"], name: "index_cooperatives_on_coop_type_id"
+    t.index ["creator_id"], name: "index_cooperatives_on_creator_id"
     t.index ["geo_barangay_id"], name: "index_cooperatives_on_geo_barangay_id"
     t.index ["geo_municipality_id"], name: "index_cooperatives_on_geo_municipality_id"
     t.index ["geo_province_id"], name: "index_cooperatives_on_geo_province_id"
@@ -1059,7 +1066,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["department_id"], name: "index_employees_on_department_id"
   end
 
-  create_table "general_ledgers", charset: "utf8mb4", force: :cascade do |t|
+  create_table "fiscal_years", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name"
+    t.date "start_date"
+    t.date "end_date"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "ledgerable_type", null: false
     t.bigint "ledgerable_id", null: false
     t.text "description"
@@ -1112,6 +1127,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "branch_id"
+    t.index ["branch_id"], name: "index_geo_regions_on_branch_id"
   end
 
   create_table "group_proposals", charset: "utf8mb4", force: :cascade do |t|
@@ -1221,14 +1238,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "insured_types", charset: "utf8mb4", force: :cascade do |t|
-    t.string "name"
-    t.string "description"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
-  create_table "invoice_receipts", charset: "utf8mb4", force: :cascade do |t|
+  create_table "invoice_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "invoice_id", null: false
     t.bigint "payment_receipt_id", null: false
     t.datetime "created_at", null: false
@@ -1237,7 +1247,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["payment_receipt_id"], name: "index_invoice_receipts_on_payment_receipt_id"
   end
 
-  create_table "invoice_request_trackers", charset: "utf8mb4", force: :cascade do |t|
+  create_table "invoice_request_trackers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "trackable_type", null: false
     t.bigint "trackable_id", null: false
     t.bigint "invoice_id", null: false
@@ -1247,7 +1257,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["trackable_type", "trackable_id"], name: "index_invoice_request_trackers_on_trackable"
   end
 
-  create_table "journal_voucher_requests", charset: "utf8mb4", force: :cascade do |t|
+  create_table "journal_voucher_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "requestable_type", null: false
     t.bigint "requestable_id", null: false
     t.decimal "amount", precision: 10
@@ -1280,7 +1290,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["koopamilya_ab_id"], name: "index_koopamilya_pbs_on_koopamilya_ab_id"
   end
 
-  create_table "life_invoice_requests", charset: "utf8mb4", force: :cascade do |t|
+  create_table "life_invoice_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "invoicable_type", null: false
     t.bigint "invoicable_id", null: false
     t.integer "status", default: 0
@@ -1289,7 +1299,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["invoicable_type", "invoicable_id"], name: "index_life_invoice_requests_on_invoicable"
   end
 
-  create_table "linked_pfrs_accounts", charset: "utf8mb4", force: :cascade do |t|
+  create_table "linked_pfrs_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "pfrs_account_id", null: false
     t.datetime "created_at", null: false
@@ -1497,18 +1507,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["geo_region_id"], name: "index_members_on_geo_region_id"
   end
 
-  create_table "moas", charset: "utf8mb4", force: :cascade do |t|
-    t.bigint "proposal_id"
-    t.string "moa_no"
-    t.date "notarized_date"
-    t.date "moa_signed_date"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.string "type_plan"
-    t.index ["proposal_id"], name: "index_moas_on_proposal_id"
-  end
-
-  create_table "nonlife_accounts", charset: "utf8mb4", force: :cascade do |t|
+  create_table "nonlife_accounts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.integer "account_type"
     t.string "code"
@@ -1516,7 +1515,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "nonlife_invoice_requests", charset: "utf8mb4", force: :cascade do |t|
+  create_table "nonlife_invoice_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.integer "policy_id"
     t.string "policyholder_name"
     t.text "policyholder_address"
@@ -1533,7 +1532,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "noticed_events", charset: "utf8mb4", force: :cascade do |t|
+  create_table "noticed_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "type"
     t.string "record_type"
     t.bigint "record_id"
@@ -2060,6 +2059,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
     t.index ["branch_id"], name: "index_teams_on_branch_id"
   end
 
+  create_table "territories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+
   create_table "transmittal_ors", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2335,6 +2341,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
   add_foreign_key "coop_members", "members"
   add_foreign_key "coop_users", "coop_branches"
   add_foreign_key "coop_users", "cooperatives"
+  add_foreign_key "cooperatives", "users", column: "creator_id"
   add_foreign_key "denied_agreements", "cooperatives"
   add_foreign_key "denied_agreements", "plans"
   add_foreign_key "denied_dependents", "batches"
@@ -2380,7 +2387,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_05_032820) do
   add_foreign_key "pfrs_gen_ledgers", "treasury_accounts"
   add_foreign_key "pfrs_general_ledgers", "general_ledgers", column: "ledger_id"
   add_foreign_key "pfrs_general_ledgers", "treasury_pfrs_accounts", column: "account_id"
-  add_foreign_key "process_claims", "agreement_benefits"
+  add_foreign_key "process_claims", "agreement_benefits", on_update: :nullify
   add_foreign_key "process_claims", "agreements"
   add_foreign_key "process_claims", "cooperatives"
   add_foreign_key "process_coverages", "employees", column: "approver_id"
