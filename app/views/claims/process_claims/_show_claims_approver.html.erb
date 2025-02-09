@@ -1,17 +1,16 @@
 <div class="d-flex align-items-center gap-2">
-    <%= link_to 'Add Me', add_approver_claims_process_claim_path(u: current_user, at: 0), class:"btn btn-primary btn-sm" %>
+    <%= link_to 'Add Me', add_approver_claims_process_claim_path(u: current_user, at: 0), class:"btn btn-outline-primary" %>
     <div class="dropdown">
         <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
             Evaluator
         </button>
-        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-
         <% employees = Employee.where(branch_id: @my_branch.id) %>
         <% users = User.where(userable: employees) %>
         <% user_levels = UserLevel.where(authority_level_id: 9, user: users) %>
-        <% user_levels.each do |ul| %>
-            <%= link_to ul.user, add_approver_claims_process_claim_path(u: ul.user, at: 1), class: "dropdown-item" %>
-        <% end %>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+            <% user_levels.each do |ul| %>
+                <%= link_to ul.user, add_approver_claims_process_claim_path(u: ul.user, at: 1), class: "dropdown-item" %>
+            <% end %>
         </ul>
     </div>
 </div>

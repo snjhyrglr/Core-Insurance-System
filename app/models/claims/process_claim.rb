@@ -86,7 +86,8 @@ class Claims::ProcessClaim < ApplicationRecord
     reinsurance_verification: 26,
     reinsurance_verified: 27,
     claims_fund_preparation: 28,
-    claims_fund_head_approval: 29
+    claims_fund_head_approval: 29,
+    released: 30
   }
 
   belongs_to :insurable, polymorphic: true

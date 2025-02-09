@@ -1,12 +1,18 @@
 <%= simple_form_for @employee do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
   <div class="form-inputs mb-3">
-    <%= render "user/partials/login_form", f: f, userable: @employee %>
-    <hr>
+    <% unless params[:action] == "edit" %>
+      <%= render "user/partials/login_form", f: f, userable: @employee %>
+      <%# raise "errors" %>
+      <hr>
+    <% end %>
     <div class="row">
       <%= f.input :first_name, wrapper_html: { class: "col-md-4" } %>
       <%= f.input :middle_name, wrapper_html: { class: "col-md-4" } %>
       <%= f.input :last_name, wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :birthdate, as: :string, input_html: {data: {
+      <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-4' } %>
+      <%#= f.input :birthdate, as: :string, input_html: {data: {
         controller: "flatpickr",
         flatpickr_max_date: Time.zone.now,
         flatpickr_next_arrow: "Next",
@@ -24,8 +30,9 @@
       
     </div>
   </div>
-  <div class="form-actions text-center">
-    <%= f.button :submit, 'Sign Up', class: 'btn-success' %>
+  <div class="form-actions text-end">
+    <%= f.button :submit, 'Sign Up', class: 'btn-success' unless params[:action] == "edit" %>
+    <%= f.button :submit, class: 'btn-success' %>
   </div>
 <% end %>
 

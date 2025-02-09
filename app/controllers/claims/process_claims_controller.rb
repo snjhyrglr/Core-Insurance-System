@@ -13,10 +13,11 @@ class Claims::ProcessClaimsController < ApplicationController
       format.csv do
         start_date = params[:start_date] || Date.today.beginning_of_month
         end_date = params[:end_date] || Date.today.end_of_day
-        claim_coverage = Claims::ClaimCoverage.joins(:process_claim)
-        .where(claim_coverages: { coverage_type: 'Current' })
-        .where(process_claims: { date_file: start_date..end_date })
-        # raise 'erors'
+        claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
+                                              .where(claim_coverages: { coverage_type: 'Current' })
+                                              .where(process_claims: { date_file: start_date..end_date })
+                                              .where(branches: { id: @my_branch.id })
+        # raise 'eror
 
         send_data claim_coverage.to_csv,
               filename: "cps_#{start_date}_to_#{end_date}.csv",
@@ -48,7 +49,7 @@ class Claims::ProcessClaimsController < ApplicationController
     user = User.find(params[:u])
     approver_type = params[:at].to_i
     @process_claim.claim_approvers.create!(user: user, approver_type: approver_type)
-    return redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Add #{user} as approver."
+    redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Add #{user} as approver."
   end
 
   def index
@@ -384,8 +385,6 @@ class Claims::ProcessClaimsController < ApplicationController
               @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
               # @process_claim.update!(user_id: current_user) if @process_claim.user_id.nil?
             end
-          when 4
-            @process_claim.update!(claim_route: @claim_track.route_id, user: current_user)
             # @process_claim.get_approvers(current_user, @claims_user_authority_level)
           when 8
             @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
