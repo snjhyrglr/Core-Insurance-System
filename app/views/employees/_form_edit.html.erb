@@ -1,0 +1,32 @@
+<%= simple_form_for(@employee) do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+  <div class="form-inputs">
+    <div class="row">
+      <%= f.input :first_name, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :middle_name, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :last_name, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+      <%#= f.input :birthdate, as: :string, input_html: {data: {
+        controller: "flatpickr",
+        flatpickr_max_date: Time.zone.now,
+        flatpickr_next_arrow: "Next",
+        flatpickr_prev_arrow: "Prev"}},
+        wrapper_html: { class: "col-md-4" },
+        label: 'Birthdate',
+        error: '*Required' %>
+      <%#= f.input :mobile_number, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :employee_number, required: true, wrapper_html: { class: "col-md-6" } %>
+      <%= f.association :branch, wrapper_html: { class: "col-md-6" } %>
+        <%= f.input :designation, wrapper_html: { class: "col-md-6" } %>
+        <%= f.association :department, wrapper_html: { class: "col-md-6" } %>
+      
+    </div>
+    <%#= f.input :status,collection: ClaimBenefit::Status, prompt: "Select a status" %>
+  </div>
+  <br>
+  <div class="form-actions text-end">
+    <%= link_to 'Back', employees_path, class: "btn btn-secondary" %>
+    <%= f.button :submit, class: "btn btn-success" %>
+  </div>
+<% end %>

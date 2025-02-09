@@ -49,7 +49,7 @@ class Claims::ProcessClaimsController < ApplicationController
     user = User.find(params[:u])
     approver_type = params[:at].to_i
     @process_claim.claim_approvers.create!(user: user, approver_type: approver_type)
-    return redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Add #{user} as approver."
+    redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Add #{user} as approver."
   end
 
   def index

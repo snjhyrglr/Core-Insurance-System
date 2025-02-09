@@ -4,8 +4,10 @@ class EmployeesController < ApplicationController
 
   # GET /employees or /employees.json
   def index
-    @f_employees = Employee.includes(:department).all
-    @pagy, @employees = pagy(@f_employees, items: 20)
+    @q = Employee.ransack(params[:q])
+    @employees = @q.result(distinct: true)
+    # @f_employees = Employee.includes(:department).all
+    @pagy, @employees = pagy(@employees, items: 20)
   end
 
   # GET /employees/1 or /employees/1.json
@@ -55,9 +57,12 @@ class EmployeesController < ApplicationController
   def update
     respond_to do |format|
       if @employee.update(employee_params)
-        format.html { redirect_to employee_url(@employee), notice: "Employee was successfully updated." }
+        format.html { redirect_to employees_url, notice: "Benefit claim was successfully created." }
+        format.json { render :show, status: :ok, location: @employee }
       else
         format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: @employee.errors, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end

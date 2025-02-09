@@ -1,3 +1,10 @@
+<%= search_form_for @q do |f| %>
+    <div class="d-flex gap-1">
+      <%= f.search_field :first_name_or_last_name_cont, class: 'form-control', placeholder: 'Employee' %>
+      <%= f.submit 'Search', class: 'btn-sm btn btn-warning' %>
+    </div>
+  <% end %>
+
 <%= content_tag :h1, "List of Employees" %>
 <div class="text-end mb-3">
   <%#= link_to new_employee_path, class: 'btn btn-primary' do %>
@@ -11,17 +18,17 @@
       </tr>
     </thead>
     <tbody>
-      <% @employees.order(id: :asc).each do |employee| %>
+      <% @employees.order(first_name: :asc).each do |employee| %>
         <tr>
           <th scope="row"><%= employee.id %></th>
           <td>
             <%= content_tag :span, employee.get_fullname, class: "lead, fw-bold" %> - <%= content_tag :small, employee.designation %>
             <br>
-            <%= content_tag :small, link_to(employee.department.name, employee.department) %>
+            <%= content_tag :small, link_to(employee.department.name, employee.department) %> | <%= content_tag :small, employee.branch %>
           </td>
           <td>
             <%= link_to 'View', employee, class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_employee_path(employee), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_employee_path(employee), class: 'btn btn-secondary btn-sm', data: { turbo_frame: "remote-modal" }  %>
             <%= link_to "Delete", employee, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
           </td>
         </tr>
