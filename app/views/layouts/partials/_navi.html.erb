@@ -14,6 +14,9 @@
           </div>
         </a>
       <% end %>
+      <span class="navbar-text">
+        <%= current_user.userable.branch %>
+      </span>
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         <% if current_user %>
           <%= link_to "Home", authenticated_root_path, class: "nav-link" %>
@@ -74,6 +77,7 @@
                   <%= link_to "Claim Retrieval", claims_claim_retrievals_path, class: "dropdown-item" %>
                   <%= link_to "Claim Fund - Replenish", claims_cf_replenishes_path, class: "dropdown-item" %>
                   <%= link_to "Claim Fund - Availment", claims_cf_availments_path, class: "dropdown-item" %>
+                  <%= link_to "Authority Levels", authority_levels_path, class: "dropdown-item" %>
                   <%#= link_to "Claims Message", claim_remarks_path, class: "dropdown-item" %>
                   <%= link_to "User Levels", user_levels_path, class: "dropdown-item" %>
                   <%= link_to "Claims fund", claims_cf_accounts_path, class: "dropdown-item" %>
@@ -107,11 +111,14 @@
             <li><hr class="dropdown-divider"></li>
             <%= link_to "Cooperative", cooperatives_path, class: "dropdown-item" %>
             <%= link_to "Type of Cooperative", coop_types_path, class: "dropdown-item" %>
+            <%= link_to "Branch", branches_path, class: "dropdown-item" %>
+            <%= link_to "Territory", territories_path, class: "dropdown-item" %>
             <%= link_to "Region", geo_regions_path, class: "dropdown-item" %>
             <%= link_to "Province", geo_provinces_path, class: "dropdown-item" %>
             <%= link_to "Municipality", geo_municipalities_path, class: "dropdown-item" %>
             <%= link_to "Barangay", geo_barangays_path, class: "dropdown-item" %>
             <li><hr class="dropdown-divider"></li>
+            <%= link_to "Fiscal Year", fiscal_years_path, class: "dropdown-item" %>
             <%= link_to "Meeting Schedule", demo_schedules_path, class: "dropdown-item" %>
             <%= link_to "Bank", banks_path, class: "dropdown-item" %>
             <%= link_to "Bank Accounts (Coop)", coop_banks_path, class: "dropdown-item" %>

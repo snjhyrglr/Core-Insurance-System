@@ -1,0 +1,36 @@
+<%= content_tag :h1, "List of Territories" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_territory_path, class: 'btn btn-primary' do %>
+    New Territory
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Name</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @territories.each do |territory| %>
+        <tr>
+
+        <th scope="row"><%= territory.id %></th>
+        <td><%= territory.name %></td>
+    
+          <td>
+            <%= link_to 'View', territory, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_territory_path(territory), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", territory, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

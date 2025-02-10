@@ -1,0 +1,32 @@
+<div class="d-flex align-items-center gap-2">
+    <%= link_to 'Add Me', add_approver_claims_process_claim_path(u: current_user, at: 0), class:"btn btn-outline-primary" %>
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+            Evaluator
+        </button>
+        <% employees = Employee.where(branch_id: @my_branch.id) %>
+        <% users = User.where(userable: employees) %>
+        <% user_levels = UserLevel.where(authority_level_id: 9, user: users) %>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+            <% user_levels.each do |ul| %>
+                <%= link_to ul.user, add_approver_claims_process_claim_path(u: ul.user, at: 1), class: "dropdown-item" %>
+            <% end %>
+        </ul>
+    </div>
+</div>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Approver</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <% process_claim.claim_approvers.order(:approver_type).each do |ca| %>
+            <tr>
+                <td><strong><%= ca.user %></strong> <br> <small><%= ca.approver_type&.humanize %></small></td>
+                <td><%= link_to '<i class="bi bi-trash3"></i>'.html_safe, destroy_approver_claims_process_claims_path(ca: ca), class: 'btn btn-danger btn-sm' %></td>
+            </tr>
+        <% end %>
+    </tbody>
+</table>

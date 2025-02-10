@@ -1,0 +1,9 @@
+
+<%= render @fiscal_year %>
+
+<div>
+  <%= link_to "Edit", edit_fiscal_year_path(@fiscal_year), class: 'btn btn-primary' %> |
+  <%= link_to "Back", fiscal_years_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @fiscal_year, method: :delete, class: 'btn btn-danger' %>
+</div>
