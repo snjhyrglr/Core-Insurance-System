@@ -168,3 +168,6 @@ gem "brakeman" # for security scanning
 gem "noticed", "~> 2.4"
 gem "dotenv-rails"
 gem "rack-cors"
+
+gem "ffi", "< 1.17.0"
+
