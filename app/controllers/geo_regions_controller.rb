@@ -63,6 +63,6 @@ class GeoRegionsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def geo_region_params
-    params.require(:geo_region).permit(:name)
+    params.require(:geo_region).permit(:name, :branch_id)
   end
 end

@@ -90,48 +90,48 @@ module ProcessClaimHelper
     when 'reconsider'
       path = 5
     end
-    case process_claim.claim_route
-    # when process_claim.claim_review?
-    when 'claim_review'
-      unless process_claim.check_authority_level(max_amount)
-        path = 4
-      end
-    when 'evaluation'
-      # raise "errors"
-      if @claims_user_authority_level.name == 'Claims Evaluator'
-        unless process_claim.check_authority_level(max_amount)
-          path = 5
-        end
-      end
-    when 'evaluation_coso'
-      if @claims_user_authority_level.name == 'COSO (Approver)'
-        unless process_claim.check_authority_level(max_amount)
-          path = 6
-        end
-      end
+    # case process_claim.claim_route
+    # # when process_claim.claim_review?
+    # when 'claim_review'
+    #   unless process_claim.check_authority_level(max_amount)
+    #     path = 4
+    #   end
+    # when 'evaluation'
+    #   # raise "errors"
+    #   if @claims_user_authority_level.name == 'Claims Evaluator'
+    #     unless process_claim.check_authority_level(max_amount)
+    #       path = 5
+    #     end
+    #   end
+    # when 'evaluation_coso'
+    #   if @claims_user_authority_level.name == 'COSO (Approver)'
+    #     unless process_claim.check_authority_level(max_amount)
+    #       path = 6
+    #     end
+    #   end
     # when "evaluation_president"
     #     if @claims_user_authority_level.name == "President (Approver)"
 
     #     end
 
-    when 'reconsider_review'
-      unless @claims_user_reconsider.nil?
-        if @claims_user_reconsider.name == 'Claims Head (Reconsider)'
-          unless process_claim.check_authority_level(@claims_user_reconsider.maxAmount)
-            path = 20
-          end
-        end
-      end
+    # when 'reconsider_review'
+    #   unless @claims_user_reconsider.nil?
+    #     if @claims_user_reconsider.name == 'Claims Head (Reconsider)'
+    #       unless process_claim.check_authority_level(@claims_user_reconsider.maxAmount)
+    #         path = 20
+    #       end
+    #     end
+    #   end
 
-    when 'reconsider_coso'
-      unless @claims_user_reconsider.nil?
-        if @claims_user_reconsider.name == 'COSO (Reconsider)'
-          unless process_claim.check_authority_level(@claims_user_reconsider.maxAmount)
-            path = 6
-          end
-        end
-      end
-    end
+    # when 'reconsider_coso'
+    #   unless @claims_user_reconsider.nil?
+    #     if @claims_user_reconsider.name == 'COSO (Reconsider)'
+    #       unless process_claim.check_authority_level(@claims_user_reconsider.maxAmount)
+    #         path = 6
+    #       end
+    #     end
+    #   end
+    # end
     # raise "errors"
     return path
   end

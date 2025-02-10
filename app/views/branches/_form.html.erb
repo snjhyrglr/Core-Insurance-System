@@ -5,10 +5,13 @@
 
   <div class="form-inputs mb-3">
     <%= f.input :code %>
-    <%= f.input :name %>
+    <div class="row">
+      <%= f.input :name %>
+      <%= f.association :territory %>
+    </div>
     <%= f.input :branch_code %>
-    <%= f.input :approver %>
-    <%= f.input :position %>
+    <%#= f.input :approver %>
+    <%#= f.input :position %>
     <%= f.input :initials %>
   </div>
 

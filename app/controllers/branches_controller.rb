@@ -24,7 +24,7 @@ class BranchesController < ApplicationController
     @branch = Branch.new(branch_params)
 
     if @branch.save
-      redirect_to @branch, notice: "Branch was successfully created."
+      redirect_to branches_url, notice: "Branch was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
@@ -33,7 +33,7 @@ class BranchesController < ApplicationController
   # PATCH/PUT /branches/1
   def update
     if @branch.update(branch_params)
-      redirect_to @branch, notice: "Branch was successfully updated.", status: :see_other
+      redirect_to branches_url, notice: "Branch was successfully updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -53,6 +53,6 @@ class BranchesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def branch_params
-      params.require(:branch).permit(:code, :name, :branch_code, :approver, :position, :initials)
+      params.require(:branch).permit(:code, :name, :branch_code, :approver, :position, :initials, :territory_id)
     end
 end

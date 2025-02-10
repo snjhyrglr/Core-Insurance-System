@@ -1,0 +1,40 @@
+<%= content_tag :h1, "List of Fiscal Years" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_fiscal_year_path, class: 'btn btn-primary' do %>
+    New Fiscal Year
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Name</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @fiscal_years.each do |fiscal_year| %>
+        <tr>
+
+        <th scope="row"><%= fiscal_year.id %></th>
+        <td><%= fiscal_year.name %></td>
+        <td><%= fiscal_year.start_date %></td>
+        <td><%= fiscal_year.end_date %></td>
+    
+          <td>
+            <%= link_to 'View', fiscal_year, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_fiscal_year_path(fiscal_year), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", fiscal_year, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

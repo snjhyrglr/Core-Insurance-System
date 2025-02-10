@@ -44,6 +44,7 @@ class Ability
       can :manage, Claims::ClaimTypeDocument
       can :manage, Claims::ClaimTypeNature
       can :manage, Claims::ClaimType
+      can :manage, UserLevel
     end
 
     if user.is_auditor?

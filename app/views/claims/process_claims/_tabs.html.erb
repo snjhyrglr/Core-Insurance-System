@@ -1,10 +1,10 @@
 <div class="card mb-3">
   <ul class="nav nav-tabs">
     <li class="nav-item" role="presentation">
-      <button class="nav-link active" data-bs-toggle="tab" id="home-tab" type="button" data-bs-target="#home" role="tab" aria-controls="home" aria-current="page">Insurance Details</button>
+      <button class="nav-link active" data-bs-toggle="tab" id="coverage-tab" type="button" data-bs-target="#coverage" role="tab" aria-controls="coverage">Policy Coverage</button>
     </li>
     <li class="nav-item" role="presentation">
-      <button class="nav-link" data-bs-toggle="tab" id="coverage-tab" type="button" data-bs-target="#coverage" role="tab" aria-controls="coverage">Policy Coverage</button>
+      <button class="nav-link" data-bs-toggle="tab" id="home-tab" type="button" data-bs-target="#home" role="tab" aria-controls="home" aria-current="page">Insurance Details</button>
     </li>
     <% if @process_claim.claim_type_id == 2 %>
       <li class="nav-item" role="presentation">
@@ -19,13 +19,16 @@
     <li class="nav-item" role="presentation">
       <button class="nav-link" data-bs-toggle="tab" id="beneficiary-tab" type="button" data-bs-target="#beneficiary" role="tab" aria-controls="contact">Benefit Distribution</button>
     </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" data-bs-toggle="tab" id="approver-tab" type="button" data-bs-target="#approver" role="tab" aria-controls="approver">Approvers</button>
+    </li>
     <%# <li class="nav-item" role="presentation">
       <button class="nav-link" data-bs-toggle="tab" id="beneficiary-tab" type="button" data-bs-target="#message" role="tab" aria-controls="message">Coop Message %>
     <%# <span class="badge rounded-pill text-bg-warning"><%= @process_claim.claim_remarks.where(coop: 1).count %>
     <%# </button> %>
   </ul>
   <div class="tab-content container mt-3" id="myTabControl">
-    <div class="tab-pane fade show active" role="tabpanel" id="home" aria-labelledby="home-tab">
+    <div class="tab-pane fade show" role="tabpanel" id="home" aria-labelledby="home-tab">
       <div class="row">
         <div class="col-md-6">
           <%= render 'claims/claim_benefits/show_benefit' %>
@@ -36,7 +39,7 @@
         </div>
       </div>
     </div>
-    <div class="tab-pane fade show" role="tabpanel" id="coverage" aria-labelledby="coverage-tab">
+    <div class="tab-pane fade show active" role="tabpanel" id="coverage" aria-labelledby="coverage-tab">
       <%= render 'claims/claim_coverages/show_coverages' %>
     </div>
     <div class="tab-pane fade show" role="tabpanel" id="confine" aria-labelledby="confine-tab">
@@ -67,6 +70,13 @@
         </div>
       </div>
       <%#= render 'claim_confinements/show_confinement' %>
+    </div>
+    <div class="tab-pane fade show" role="tabpanel" id="approver" aria-labelledby="approver-tab">
+      <div class="row">
+        <div class="col-md-6">
+          <%= render 'show_claims_approver', process_claim: @process_claim %>
+        </div>
+      </div>
     </div>
     <%# <div class="tab-pane fade show" role="tabpanel" id="coverage" aria-labelledby="coverage-tab">
         <div class="row">
