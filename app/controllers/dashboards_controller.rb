@@ -53,7 +53,7 @@ class DashboardsController < ApplicationController
 
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
-    if @fiscal_year.present? 
+    if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
     elsif params[:o].present?
@@ -140,11 +140,10 @@ class DashboardsController < ApplicationController
     @nl_cancelled_ors = @nl_encoded_ors.cancelled
     @nl_pending_ors = @nl_encoded_ors.pending
 
-    @checks = encoded_checks
-    @pending_checks = encoded_checks.pending
-    @issued_checks = encoded_checks.issued
-    @cancelled_checks = encoded_checks.cancelled
-    @for_ors_mis = LifeInvoiceRequest.for_invoice
+    # @checks = encoded_checks
+    # @pending_checks = encoded_checks.pending
+    # @issued_checks = encoded_checks.issued
+    # @cancelled_checks = encoded_checks.cancelled
 
     render :index
   end

@@ -10,13 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-<<<<<<< HEAD
 ActiveRecord::Schema[7.0].define(version: 2025_02_10_084833) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-=======
-ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
->>>>>>> e49f658c16ac92c0b15d7f5270fddd0c463f44a8
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -61,6 +56,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.bigint "employee_id"
     t.string "code"
     t.bigint "branch_id"
+    t.integer "product_category", default: 2
     t.index ["branch_id"], name: "index_accounting_vouchers_on_branch_id"
     t.index ["employee_id"], name: "index_accounting_vouchers_on_employee_id"
     t.index ["payable_type", "payable_id"], name: "index_accounting_vouchers_on_payable"
@@ -1021,7 +1017,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.index ["department_id"], name: "index_employees_on_department_id"
   end
 
-  create_table "fiscal_years", charset: "utf8mb4", force: :cascade do |t|
+  create_table "fiscal_years", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.date "start_date"
     t.date "end_date"
@@ -1029,10 +1025,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "general_ledgers", charset: "utf8mb4", force: :cascade do |t|
+  create_table "general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "ledgerable_type", null: false
     t.bigint "ledgerable_id", null: false
-    t.bigint "account_id", null: false
     t.text "description"
     t.integer "ledger_type"
     t.decimal "amount", precision: 15, scale: 2, default: "0.0"
@@ -1041,7 +1036,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.date "transaction_date"
     t.bigint "sub_account_id"
     t.string "code"
-    t.index ["account_id"], name: "index_general_ledgers_on_account_id"
+    t.string "accountable_type", null: false
+    t.bigint "accountable_id", null: false
+    t.index ["accountable_type", "accountable_id"], name: "index_general_ledgers_on_accountable"
     t.index ["ledgerable_type", "ledgerable_id"], name: "index_general_ledgers_on_ledgerable"
     t.index ["sub_account_id"], name: "index_general_ledgers_on_sub_account_id"
   end
@@ -1885,6 +1882,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.index ["branch_id"], name: "index_teams_on_branch_id"
   end
 
+  create_table "territories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "coop_member_id", null: false
     t.bigint "agreement_id", null: false
@@ -1894,13 +1897,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
-  create_table "territories", charset: "utf8mb4", force: :cascade do |t|
-    t.string "name"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
-  create_table "transmittal_ors", charset: "utf8mb4", force: :cascade do |t|
+  create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
     t.bigint "transmittable_id"
@@ -1993,8 +1990,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.text "particulars"
     t.decimal "agent_com", precision: 10, scale: 2, default: "0.0"
     t.bigint "agreement_id"
-    t.boolean "cash"
-    t.boolean "check"
     t.bigint "coop_branch_id"
     t.decimal "commission_rate", precision: 5, scale: 2, default: "0.0"
     t.date "post_date"
@@ -2186,7 +2181,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
   add_foreign_key "emp_approvers", "employees", column: "approver_id"
   add_foreign_key "employees", "branches"
   add_foreign_key "employees", "departments"
-  add_foreign_key "general_ledgers", "treasury_accounts", column: "account_id"
   add_foreign_key "general_ledgers", "treasury_sub_accounts", column: "sub_account_id"
   add_foreign_key "group_remits", "agreements"
   add_foreign_key "group_remits", "coop_branches"

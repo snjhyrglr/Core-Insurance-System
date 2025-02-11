@@ -6,18 +6,17 @@
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
 
-      <%# Set product category and associated request ID %>
-      <% product_category = if params[:nl_id].present? || @nl_request.present?
-                             :nonlife
-                           elsif params[:req_id].present? || @life_invoice_request.present?
-                             :life
-                           elsif params[:nl].present?
-                             :nonlife
-                           else
-                             :life
-                           end %>
-
-      <%= f.hidden_field :product_category, value: product_category %>
+      <% if params[:nl_id].present? || @nl_request.present? %>
+        <%= f.hidden_field :nl_id, value: (params[:nl_id].presence || @nl_request&.id) %>
+        <%= f.hidden_field :product_category, value: :nonlife %>
+      <% elsif params[:req_id].present? || @life_invoice_request.present? %>
+        <%= f.hidden_field :req_id, value: (params[:req_id].presence || @life_invoice_request&.id) %>
+        <%= f.hidden_field :product_category, value: :life %>
+      <% elsif params[:nl].present? %>
+        <%= f.hidden_field :product_category, value: :nonlife %>
+      <% else %>
+        <%= f.hidden_field :product_category, value: :life %>
+      <% end %>
 
       <div class="col-3 <%= flex_justify_align('around', 'center', true) %>">
         <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-3">
