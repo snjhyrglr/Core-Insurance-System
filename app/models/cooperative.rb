@@ -8,7 +8,7 @@ class Cooperative < ApplicationRecord
   has_many :coop_branches, dependent: :destroy
   has_many :coop_banks, dependent: :destroy
   has_many :treasury_accounts, through: :coop_banks
-
+  
   has_many :coop_members, dependent: :destroy
   has_many :members, through: :coop_members
   has_many :loan_batches, class_name: 'LoanInsurance::Batch', through: :coop_members
@@ -26,7 +26,7 @@ class Cooperative < ApplicationRecord
   has_many :check_vouchers, as: :payable, class_name: 'Accounting::Check', dependent: :destroy
   has_many :cashier_entries, as: :entriable, class_name: 'Treasury::CashierEntry', dependent: :destroy
   has_many :loans, class_name: 'LoanInsurance::Loan'
-
+  belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
   belongs_to :coop_type, optional: true
   belongs_to :geo_region
   has_one :branch, through: :geo_region

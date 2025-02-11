@@ -285,7 +285,7 @@ class ClaimsPdf < Prawn::Document
     bounding_box([310, cur], width: 220) do
       text 'VII. Claims Approver', size: 10, style: :bold
       data = [[ 'Approver', 'Signature' ]]
-      @pc.claim_approvers.each do |ca|
+      @pc.claim_approvers.order(:approver_type).each do |ca|
         data += [[ "#{ca.user}
                 #{ca.user.userable.designation}",'' ]]
       end
