@@ -21,7 +21,7 @@ module BatchRemitHelper
 
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
     elsif anniv_type == 'multiple' and current_user.is_mis?
-      batch_btn = new_batch_btn(current_batch_remit, "Enroll Members", agreement, anniv_id: nil)
+      batch_btn = new_batch_btn(current_batch_remit, agreement, "Enroll Members", anniv_id: nil)
 
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
     end

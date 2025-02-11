@@ -13,6 +13,7 @@ class GeneralLedgersController < ApplicationController
   # GET /entries/:entry_id/ledger/new
   def new
     @ledger = @ledgers.new
+
   end
 
   def edit
@@ -22,7 +23,7 @@ class GeneralLedgersController < ApplicationController
   def create
     @ledger = @ledgers.new(general_ledger_params)
     @ledger.description = @ledger.ledgerable.particulars
-    @ledger.accountable_type = @entry.for_nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
+    @ledger.accountable_type = @entry.nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
 
     if @ledger.save
       # commented temporary WIP GeneralLedger accounts was made Polymorphic named accountable to accommodate
@@ -107,7 +108,7 @@ class GeneralLedgersController < ApplicationController
 
     @entry = klass.find(params[:entry_id])
     @ledgers = @entry.general_ledgers
-    accounts_klass = @entry.for_nonlife? ? Nonlife::Treasury::Account : Treasury::Account
+    accounts_klass = @entry.nonlife? ? Nonlife::Treasury::Account : Treasury::Account
     @accounts = accounts_klass.child_accounts.order(:name)
   end
   # Only allow a list of trusted parameters through.
@@ -132,10 +133,19 @@ class GeneralLedgersController < ApplicationController
   end
 
   def handle_cashier_entry
-    raise "Unable to submit OR, #{@ledgers.empty? ? "no entry." : "credit and debit total balanced."}" if invalid_ledger_balance?
-    raise "Unable to submit OR, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
+    raise "Unable to submit Invoice, #{@ledgers.empty? ? "no entries." : "credit and debit total balanced."}" if invalid_ledger_balance?
+    raise "Unable to submit Invoice, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
     @entry.update(post_date: Date.today)
-    # post_remittance_payment if @entry.remittance?
+
+    if @entry.invoice_request_tracker.present?
+      @entry.invoice_request_tracker.trackable.invoice_posted!
+
+      if @entry.invoice_request_tracker.trackable.instance_of?(LifeInvoiceRequest)
+        approved_batches = @entry.entriable.batches.approved.where(invoice_id: nil)
+        approved_batches.update_all(invoice_id: @entry.id)
+      end
+    end
+
     "Invoice posted!"
   end
 

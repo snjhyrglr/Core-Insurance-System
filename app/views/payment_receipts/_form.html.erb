@@ -1,9 +1,6 @@
 
 <%= simple_form_for(@payment_receipt) do |f| %>
   <div class="form-inputs mb-3">
-    <%= f.hidden_field :invoice_id, value: (params[:invoice_id].presence || @invoice.id) if params[:invoice_id].present? || @invoice.present? %>
-    <%# <%= f.association :payment %>
-    <%# <%= f.input :status, as: :select, collection: PaymentReceipt.statuses.keys.map { |key| [key.to_s.gsub(/ed$/, '').capitalize, key] } %> 
     <div class="row">
       <%= f.input :receipt_no, wrapper_html: {class: "col-3"}, error: "*Required" %>
       <%= f.input :receipt_date, as: :string, input_html: { type: 'date', value: Date.today }, label: 'Receipt Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
@@ -19,6 +16,19 @@
       <%= f.input :deposit_date, as: :string, input_html: { type: 'date', value: Date.today }, label: 'Deposit Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
       <%= f.input :amount, label: "Amount Paid", wrapper_html: {class: "col-3"}, error: "*Required" %>
     </div>
+
+    <div class="mb-3">
+      <p class="mb-1">Invoices: </p>
+      <% @invoices.each do |invoice| %>
+        <div class="row small">
+          <%= content_tag :span, "(#{invoice.or_no})", class: "col-2" %>
+          <%= content_tag :span, "#{invoice.coop}", class: "col-8 d-flex text-start" %>
+          <%= content_tag :span, "#{to_curr invoice.amount}", class: "col-1 d-flex text-end" %>
+        </div>
+      <% end %>
+    </div>
+
+    <%= f.hidden_field :invoice_ids, value: @invoices.pluck(:id) %>
     <%= f.input :particulars, error: "*Required" %>
   </div>
 

@@ -20,7 +20,8 @@ class InvoiceSerializer
       branch: @invoice.branch.branch_code,
       particulars: @invoice.particulars,
       post_date: @invoice.post_date,
-      cancelled_date: @invoice.cancelled_date
+      cancelled_date: @invoice.cancelled_date,
+      cashier_name: @invoice.employee.name
     }
   end
 end

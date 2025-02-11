@@ -1,0 +1,50 @@
+<%= form_with url: new_payment_receipt_path, method: :get, data: { turbo_frame: "modal-lg", controller: "payment-receipt" } do |f| %>
+  <%= f.submit "Create Collection Receipt", 
+      class: small_btn("success mb-3"),
+      disabled: true,
+      data: { payment_receipt_target: "submit" } %>
+
+  <table class="<%= table_sm_hoverable %>">
+    <thead class="table-dark">
+      <tr>
+        <th></th>
+        <th>Product</th>
+        <th class="text-center">Invoice No</th>
+        <th class="text-center" style="width: 8%; min-width: 110px">Date</th>
+        <th>Payee</th>
+        <th>Particulars</th>
+        <th class="text-center">Amount</th>
+        <th class="text-center">Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% if entries.present? %>
+        <% entries.each do |entry| %>
+          <tr>
+            <td class="text-center">
+              <%= check_box_tag "entry_ids[]", 
+                  entry.id, 
+                  false, 
+                  class: "form-check-input",
+                  data: { action: "change->payment-receipt#checkboxChanged" } %>
+            </td>
+            <td><%= entry.product_category.titleize %></td>
+            <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: "index"), class: "text-primary" %></td>
+            <td class="text-center"><%= month_day_year(entry.or_date) %></td>
+            <td><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></td>
+            <td><%= entry.particulars %></td>
+            <td class="text-end"><%= to_curr(entry.amount) %></td>
+            <td class="">
+              <span class="<%= entry.decorate.status_badge %>"><%= entry.decorate.status.titleize %></span>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="7" class="text-center">No entries found.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

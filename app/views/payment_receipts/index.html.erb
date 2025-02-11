@@ -1,4 +1,4 @@
-<%= content_tag :h4, "COLLECTION RECEIPTS", class: "text-primary mb-3" %>
+<%= content_tag :h4, "#{params[:nonlife] ? "NONLIFE" : "LIFE"} COLLECTION RECEIPTS", class: "text-primary mb-3" %>
 
 <div class="card">
   <div class="card-body bg-light align-items-center">
@@ -33,10 +33,16 @@
     <% @payment_receipts.each do |pr| %>
         <li class="list-group-item">
           <div class="row p-3">
-            <div class="col-6">
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
-                <span class="text-primary"><%= pr.invoices.first.entriable %></span>
-              </div>
+            <div class="col-12 d-flex justify-content-between">
+              <span class="text-primary ps-3 pe-3"><%= pr.payor %></span>
+              <h5 class="text-warning mb-1 ps-3 pe-3 text-end"><%= pr.branch&.branch_code %></h5>
+            </div>
+            <div class="col-12 d-flex justify-content-between mb-3">
+              <span class="ps-3 pe-3"><%= pr.accountable %></span>
+              <h5 class="mb-0 ms-3 <%= pr.decorate.status_badge %> me-3"><%= pr.status.humanize.upcase %></h5>
+            </div>
+
+            <div class="col-6 small">
               <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
                 <span>Receipt No.</span>
                 <span class="text-primary"><%= pr.receipt_no %></span>
@@ -46,21 +52,21 @@
                 <span class="text-end"><%= to_shortdate pr.receipt_date %></span>
               </div>
             </div>
-            <div class="col-6">
-              <h5 class="text-primary mb-1 ps-3 pe-3"><%= pr.invoices.first.branch.branch_code %></h5>
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
-                <span>Deposited To</span>
-                <span class="text-end"><%= pr.accountable %></span>
+            <div class="col-6 small">
+              <div class="row ps-3 pe-3">
+                <span class="col-3">Deposit Date</span>
+                <span class="col-9 text-end"><%= to_shortdate pr.deposit_date %></span>
               </div>
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3 mb-3">
-                <span>Deposit Date</span>
-                <span class="text-end"><%= to_shortdate pr.deposit_date %></span>
-              </div>
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
-                <span>Amount Paid</span>
-                <span class="text-end"><%= to_curr pr.amount %></span>
+              <div class="row ps-3 pe-3">
+                <span class="col-3">Amount Paid</span>
+                <span class="col-9 text-end"><%= to_curr pr.amount %></span>
               </div>
             </div>
+          </div>
+        </li>
+        <li class="list-group-item bg-light">
+          <div class="d-flex justify-content-end pe-4">
+            <%= link_to "View", payment_receipt_path(pr), class: small_btn('primary') %>
           </div>
         </li>
     <% end %>
