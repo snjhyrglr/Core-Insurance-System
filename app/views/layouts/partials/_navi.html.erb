@@ -15,7 +15,7 @@
         </a>
       <% end %>
       <span class="navbar-text">
-        <%= current_user.userable.branch %>
+        <%= current_user.userable.branch if current_user.is_employee? %>
       </span>
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         <% if current_user %>
