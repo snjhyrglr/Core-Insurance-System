@@ -1,0 +1,36 @@
+<div class="modal fade" id="for_approval" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center" id="staticBackdropLabel">
+          For Approval
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-striped">
+          <thead>
+            <th>ID</th>
+            <th>Cooperative</th>
+            <th>Plan</th>
+            <th>O.R.</th>
+            <th class="col-2">O.R. Date</th>
+            <th></th>
+          </thead>
+          <tbody>
+            <% @for_approval_pcs.each do |pc| %>
+              <tr>
+                <td><%= pc.id %></td>
+                <td><%= pc.cooperative %></td>
+                <td><%= pc.group_remit.agreement.plan %></td>
+                <td><%= pc.group_remit&.official_receipt %></td>
+                <td><%= month_day_year(pc.group_remit&.or_date) %></td>
+                <td><%= link_to "View", pc %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

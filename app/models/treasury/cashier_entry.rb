@@ -3,7 +3,7 @@ class Treasury::CashierEntry < ApplicationRecord
                 :request_id, :nl_id, :req_id
 
   before_save :format_or_no, :set_agreement
-  before_validation :unique_or_no, :set_net_amount, :check_computation, :set_fields
+  before_validation :unique_or_no, :set_net_amount, :check_computation#, :set_fields
 
 
   validates :coop_branch, presence: true, if: -> { plan.present? }

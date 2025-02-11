@@ -65,6 +65,20 @@
           <div class="card-body">
             <div class="row">
               <div class="col-6">
+                For Approval Process Coverages
+              </div>
+              <div class="col-1">
+                :
+              </div>
+              <div class="col-2">
+                <%= @for_approval_pcs.count %>
+              </div>
+              <div class="col-2">
+                <%= link_to "View", "#", class: "btn btn-sm btn-primary", data: { bs_toggle: "modal", bs_target: "#for_approval" } %>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-6">
                 Requests for Reprocess
               </div>
               <div class="col-1">
@@ -97,7 +111,6 @@
       </div>
     </div>
   </div>
-
   <div class="col-8">
     <div class="row">
       <%= form_with(url: process_coverages_path, method: :get, authenticty_token: :false) do |f| %>
@@ -117,5 +130,5 @@
     </div>
   </div>
 </div>
-
 <%= render "process_coverages/partials/reprocess" %>
+<%= render "process_coverages/partials/for_approval" %>

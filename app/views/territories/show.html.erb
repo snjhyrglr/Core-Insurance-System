@@ -1,0 +1,9 @@
+
+<%= render @territory %>
+
+<div>
+  <%= link_to "Edit", edit_territory_path(@territory), class: 'btn btn-primary' %> |
+  <%= link_to "Back", territories_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @territory, method: :delete, class: 'btn btn-danger' %>
+</div>

@@ -295,7 +295,8 @@ module ApplicationHelper
   end
 
   def container_check(current_user)
-    if current_user&.is_und?
+    # raise errors
+   if params[:controller] == "process_coverages" && params[:action] == "show"
       "container-fluid"
     else
       "container"
