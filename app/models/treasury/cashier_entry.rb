@@ -14,11 +14,12 @@ class Treasury::CashierEntry < ApplicationRecord
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
-  enum product_category: { life_insurance: 0, nonlife_insurance: 1, others: 2}
+  enum product_category: { life: 0, nonlife: 1}
 
   belongs_to :treasury_account, class_name: "Treasury::Account", optional: true
   belongs_to :branch
   belongs_to :employee, optional: true
+  belongs_to :editor, class_name: "User", optional: true
   belongs_to :agent, optional: true
   belongs_to :entriable, polymorphic: true, optional: true
   belongs_to :agreement, optional: true
@@ -62,7 +63,7 @@ class Treasury::CashierEntry < ApplicationRecord
     .where.not(or_no: GroupRemit.pluck(:official_receipt))
     .where.not(plan_id: nil)
   }
-  scope :without_invoice_receipts, -> {
+  scope :without_receipts, -> {
     where.not(status: :cancelled)
     .left_joins(:invoice_receipts)
     .where(invoice_receipts: { id: nil })

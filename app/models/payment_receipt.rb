@@ -8,13 +8,19 @@ class PaymentReceipt < ApplicationRecord
 
   belongs_to :payment, optional: true
   belongs_to :accountable, polymorphic: true
+  belongs_to :branch
+  belongs_to :creator, class_name: "User"
+  belongs_to :editor, class_name: "User", optional: true
 
   # has_many :invoices, class_name: "Treasury::CashierEntries", foreign_key: "invoice_id"
   has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt"
   has_many :invoices, through: :invoice_receipts
   has_one :payment, as: :payable, dependent: :destroy
 
-  enum status: { pending: 1, posted: 2, cancelled: 3 }
+  enum status: { pending: 0, posted: 1, cancelled: 2 }
+  enum product_category: { life: 0, nonlife: 1}
+
+  scope :by_status, -> (status = nil) { where(status: status) if status.present? }
 
   private
 

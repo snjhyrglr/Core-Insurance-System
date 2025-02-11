@@ -25,7 +25,12 @@ Rails.application.routes.draw do
 
   resources :payment_receipts do
     post :upload_payment, on: :member
+    post :post_payment, on: :member
+    post :add_invoices, on: :member
+    delete :remove_invoice, on: :member
+    get :new_invoices, on: :member
     get :render_payment_uploader, on: :member
+    patch :cancel, on: :member
   end
 
   resources :pfrs_general_ledgers

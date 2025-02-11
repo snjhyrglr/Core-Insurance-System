@@ -35,6 +35,8 @@ class Cooperative < ApplicationRecord
   belongs_to :geo_municipality, optional: true
   belongs_to :geo_barangay, optional: true
 
+  belongs_to :creator, class_name: "User"
+
   CATEGORIES = ['Primary', 'Secondary', 'Special', 'Tertiary']
   ASSETSIZES = ['Large', 'Medium', 'Micro', 'Small']
 

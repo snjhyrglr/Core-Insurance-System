@@ -114,20 +114,37 @@ class DashboardsController < ApplicationController
     encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
     encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
-    @payment_receipts = PaymentReceipt.all
-    @encoded_ors = encoded_ors
-    @posted_ors = encoded_ors.posted
-    @cancelled_ors = encoded_ors.cancelled
-    @pending_ors = encoded_ors.pending
+    # life insurance
+    @or_without_pr = encoded_ors.life.without_receipts.posted # Keep only those without payment_receipts
+    @for_ors_mis = LifeInvoiceRequest.for_invoice
+    @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
+    @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
+    @payment_receipts = PaymentReceipt.life
+
+    @encoded_ors = encoded_ors.life
+    @posted_ors = @encoded_ors.posted
+    @cancelled_ors = @encoded_ors.cancelled
+    @pending_ors = @encoded_ors.pending
     @checks = encoded_checks
     @pending_checks = encoded_checks.pending
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
     @nonlife_requests = Nonlife::InvoiceRequest.for_invoice
+
+    # non life insurance
+    @nl_or_without_pr = encoded_ors.nonlife.without_receipts.posted # Keep only those without payment_receipts
+    @nonlife_requests = Nonlife::InvoiceRequest.for_invoice
+    @nl_payment_receipts = PaymentReceipt.nonlife
+    @nl_encoded_ors = encoded_ors.nonlife
+    @nl_posted_ors = @nl_encoded_ors.posted
+    @nl_cancelled_ors = @nl_encoded_ors.cancelled
+    @nl_pending_ors = @nl_encoded_ors.pending
+
+    @checks = encoded_checks
+    @pending_checks = encoded_checks.pending
+    @issued_checks = encoded_checks.issued
+    @cancelled_checks = encoded_checks.cancelled
     @for_ors_mis = LifeInvoiceRequest.for_invoice
-    @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
-    @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
-    @or_without_pr = encoded_ors.without_invoice_receipts # Keep only those without payment_receipts
 
     render :index
   end
