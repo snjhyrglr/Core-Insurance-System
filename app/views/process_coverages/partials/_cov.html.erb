@@ -108,9 +108,11 @@
           <% if batch_presenter.require_health_dec? and !cov.health_declaration.present? and !cov.approved? %>
             <%= link_to "Health Dec", new_group_remit_batch_health_declaration_path(process_coverage.group_remit, cov, batch_type: cov.class.name), class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
           <% end %>
-          <% unless cov.for_md == true %>
-            <%= link_to "Set Health Dec", mis_health_dec_loan_insurance_batch_path(cov), method: :get, data: { turbo_frame: "_top",
-              turbo_confirm: "Set Health Dec for #{cov.coop_member.member.last_name}, #{cov.coop_member.member.first_name} #{cov.coop_member.member.middle_name}?" }, class: "dropdown-item"  %>
+          <% if process_coverage.group_remit.mis_entry == true %>
+            <% unless cov.for_md == true %>
+              <%= link_to "Set Health Dec", mis_health_dec_loan_insurance_batch_path(cov), method: :get, data: { turbo_frame: "_top",
+                turbo_confirm: "Set Health Dec for #{cov.coop_member.member.last_name}, #{cov.coop_member.member.first_name} #{cov.coop_member.member.middle_name}?" }, class: "dropdown-item"  %>
+            <% end %>
           <% end %>
           <% if process_coverage.group_remit.agreement.unusable? %>
             <% if cov.unused > 0 %>
