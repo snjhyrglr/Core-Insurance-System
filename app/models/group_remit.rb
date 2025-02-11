@@ -546,19 +546,32 @@ class GroupRemit < ApplicationRecord
     batches.all? { |batch| batch.status == "renewal" }
   end
 
-  def update_batch_remit
-    approved_batches = self.batches.approved.where(invoice_id: nil)
-    BatchRemit.process_batch_remit(batch_remit, approved_batches)
+  def update_batch_remit(invoice, reverse: false)
+    BatchRemit.process_batch_remit(batch_remit, invoice.batches, reverse: reverse)
   end
 
-  def update_batch_coverages
-    self.batches.approved.where(invoice_id: nil).includes(:coop_member).each do |batch|
+  def update_batch_coverages(invoice, reverse: false)
+    invoiced_batches = self.instance_of?(LoanInsurance::GroupRemit) ? invoice.loan_batches : invoice.batches
+
+    invoiced_batches.includes(:coop_member).each do |batch|
       coop_member = batch.coop_member
-      existing_coverage = agreement.agreements_coop_members.find_or_initialize_by(coop_member_id: coop_member.id)
-      existing_coverage.status = batch.status
-      existing_coverage.expiry = batch.expiry_date
-      existing_coverage.effectivity = batch.effectivity_date
-      existing_coverage.save!
+
+      if reverse
+        coverage = agreement.agreements_coop_members.find_by(
+                    coop_member_id: coop_member.id,
+                    status: batch.status,
+                    expiry: batch.expiry_date,
+                    effectivity: batch.effectivity_date
+                  )
+
+        coverage.destroy!
+      else
+        coverage = agreement.agreements_coop_members.new(coop_member_id: coop_member.id)
+        coverage.status = batch.status
+        coverage.expiry = batch.expiry_date
+        coverage.effectivity = batch.effectivity_date
+        coverage.save!
+      end
     end
   end
 

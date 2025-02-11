@@ -5,22 +5,20 @@
       <%= f.hidden_field :employee_id, value: current_user.userable.id %>
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
-      <% if params[:nl].present? || @nl_request.present? %>
-        <%= f.hidden_field :nl_id, value: (params[:nl].presence || @nl_request&.id) %>
-        <%= f.hidden_field :product_category, value: :nonlife_insurance %>
-      <% elsif params[:req_id].present? || @life_invoice_request.present? %>
-        <%= f.hidden_field :req_id, value: (params[:req_id].presence || @life_invoice_request&.id) %>
-        <%= f.hidden_field :product_category, value: :life_insurance %>
-      <% else %>
-        <%= f.input :product_category, 
-            as: :select, 
-            collection: Treasury::CashierEntry.product_categories.keys.map { |k| [k.humanize, k] }, 
-            include_blank: "Select category",
-            label: "Product Category",
-            wrapper_html: {class: "col-3"},
-            error: "*Required"
-        %>
-      <% end %>
+
+      <%# Set product category and associated request ID %>
+      <% product_category = if params[:nl_id].present? || @nl_request.present?
+                             :nonlife
+                           elsif params[:req_id].present? || @life_invoice_request.present?
+                             :life
+                           elsif params[:nl].present?
+                             :nonlife
+                           else
+                             :life
+                           end %>
+
+      <%= f.hidden_field :product_category, value: product_category %>
+
       <div class="col-3 <%= flex_justify_align('around', 'center', true) %>">
         <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-3">
           <input type="hidden" name="treasury_cashier_entry[vatable]" value="" autocomplete="off">

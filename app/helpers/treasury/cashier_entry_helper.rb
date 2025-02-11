@@ -10,4 +10,19 @@ module Treasury::CashierEntryHelper
       to_curr(invoice.agent_com)
     end
   end
+
+  def invoices_header_title(status)
+    case status
+    when "posted"
+      "POSTED INVOICES"
+    when "pending"
+      "PENDING INVOICES"
+    when "cancelled"
+      "CANCELLED INVOICES"
+    when "for_approval"
+      "FOR APPROVAL INVOICES"
+    else
+      "INVOICES"
+    end
+  end
 end

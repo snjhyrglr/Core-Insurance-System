@@ -1,5 +1,8 @@
-<div class="<%= flex_justify_align('between', 'center') %> gap-1 mb-3">
-  <%= content_tag :h3, "NON-LIFE INVOICE REQUESTS", class: 'text-primary mb-0' %>
+<div class="<%= flex_justify_align('between', 'end') %> gap-1 mb-3">
+  <div class="">
+    <%= content_tag :h3, "NONLIFE INVOICE REQUESTS", class: 'text-primary mb-3' %>
+    <%= link_to "Create Invoice", new_treasury_cashier_entry_path(nl: true), class: small_btn("success"), data: { turbo_frame: "modal-lg" } %>
+  </div>
   <div class="d-flex gap-1">
     <%= render 'accounting/shared/date_filter', url: nonlife_invoice_requests_path, req_type: params[:pt] %>
   </div>
@@ -77,7 +80,7 @@
       <% if req.invoice_trackers.active_trackers.present? %>
         <%= link_to "View Invoice", treasury_cashier_entry_path(req.invoice_trackers.last.invoice), class: small_btn("success") %>
       <% else %>
-        <%= link_to "Create Invoice", new_treasury_cashier_entry_path(nl: req.id), class: small_btn("success"), data: {turbo_frame: "modal-lg"} %>
+        <%= link_to "Create Invoice", new_treasury_cashier_entry_path(nl_id: req.id), class: small_btn("success"), data: {turbo_frame: "modal-lg"} %>
       <% end %>
     </div>
   </div>

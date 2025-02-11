@@ -124,7 +124,7 @@ class ProcessRemarksController < ApplicationController
             remittance = @process_coverage.group_remit
 
             if remittance.is_old_process?
-              PaymentService.new(nil, current_user, group_remit: remittance)
+              # PaymentService.new(nil, current_user, group_remit: remittance)
             else
               @process_coverage.invoice_requests.create!
               @process_coverage.update!(for_invoice: true)
