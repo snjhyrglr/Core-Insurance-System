@@ -224,7 +224,7 @@ class ClaimsPdf < Prawn::Document
   end
 
   def claim_remarks(cur)
-    cursor = cur
+    # cursor = cur
     
     move_down 10
     text 'VI. Recommendations', size: 10, style: :bold
@@ -232,10 +232,11 @@ class ClaimsPdf < Prawn::Document
       @pc.claim_remarks.where(coop: 0).order(created_at: :desc).each do |cr|
         status = ''
         status += "(#{cr.status.titleize})" unless cr.status.nil?
-
-        text "<b>#{cr.user.userable.get_fullname} </b><b>" + status + '</b>' + "<i> #{cr.created_at} </i>" , size: 8, inline_format: true
-        text cr.remark, size: 8, align: :justify
-        move_down 10
+        bounding_box([10, cursor], width: 280) do
+          text "<b>#{cr.user.userable.get_fullname} </b><b>" + status + '</b>' + "<i> #{cr.created_at} </i>" , size: 8, inline_format: true
+          text cr.remark, size: 8, align: :justify
+          move_down 10
+        end
       end
       # table data do
       #   row(0).font_style = :bold
@@ -243,21 +244,6 @@ class ClaimsPdf < Prawn::Document
       #   self.column_widths = [120,50,300]
       #   self.cell_style = {:size => 8}
       # end
-    end
-    bounding_box([0, cur - 20], width: 300) do
-      bounding_box([0, bounds.top], width: 300) do
-        # transparent(0.5) { stroke_bounds }
-        
-        # move_down 10
-        # data = [[ "User", "Status", "Recommendations" ]]
-
-        # @pc.claim_remarks.where.not(status: nil).each do |cr|
-        #   data += [[ "#{cr.user.userable.get_fullname}", "#{cr.status.titleize}", "#{cr.remark}" ]]
-        # end
-        
-        
-      end
-
     end
   end
 

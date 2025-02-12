@@ -277,10 +277,17 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
         self.claim_benefits.create(process_claim_id: self.id, benefit_id: pb.benefit_id, amount: pb.coverage_amount)
       end
     end
-    @batch = Batch.where(coop_member: self.insurable, agreement_benefit: self.agreement_benefit)
-    @batch.each do |b|
-      self.claim_coverages.create(process_claim: self, batch: b)
-    end
+    # if self.agreement.plan.acronym == "LPPI"
+    #   @batch = Batch.where(coop_member: self.insurable)
+    # else
+    #   @batch = Batch.where(coop_member: self.insurable, agreement_benefit: self.agreement_benefit)
+    # end
+    # raise "errors"
+    # if @batch.present?
+    #   @batch.each do |b|
+    #     self.claim_coverages.create(process_claim: self, batch: b, amount: b.premium)
+    #   end
+    # end
   end
 
   # def get_approvers(my_user, authority_level)
