@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :coverage_notifications
   #* API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
   get 'api/nonlife/invoice_requests', action: :index, controller: 'api/nonlife/invoice_requests'
@@ -370,6 +371,7 @@ Rails.application.routes.draw do
       post :reconsider, on: :member
       post :approve, on: :member
       post :revert, on: :member
+      post :notify, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking

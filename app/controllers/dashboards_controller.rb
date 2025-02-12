@@ -83,7 +83,7 @@ class DashboardsController < ApplicationController
     @notifications = @cooperative.notifications
     @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
     @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
-
+    @coverage_notifications = @cooperative.coverage_notifications
     @coop_group_remits = @cooperative.group_remits
     @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
     @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)

@@ -11,7 +11,6 @@
     <br>
   </div>
 </div>
-
 <%= turbo_frame_tag "pc_pagination" do %>
   <div id="batch_update">
     <ul class="nav nav-tabs" id="covTab" role="tablist">
@@ -66,8 +65,8 @@
                           Action(s)
                         </button>
                         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
-                            <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
-                            <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
+                          <%= link_to "Accept All Eligible", approve_all_group_remit_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
+                          <%= link_to "Accept All", approve_all_without_checking_group_remit_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
                         </ul>
                       </div>
                     <% end %>
@@ -88,7 +87,6 @@
                 <% end %>
               </div>
             </div>
-              
             <table class="table">
               <thead>
                 <tr>
@@ -109,12 +107,10 @@
               </thead>
               <tbody id="covs_table">
                 <% if @filtered_batches.count > 0 %>
-
                   <% @filtered_batches.each do |cov| %>
                     <%#= render "process_coverages/partials/cov", cov: cov, process_coverage: process_coverage %>
                     <%= render "process_coverages/partials/gyrt_cov", cov: cov, process_coverage: process_coverage %>
                   <% end %>
-
                 <% else %>
                   <tr class="text-center">
                     <td colspan=<%= process_coverage.group_remit.agreement.unusable? ? 13 : 12 %>>
@@ -122,7 +118,6 @@
                     </td>
                   </tr>
                 <% end %>
-                
               </tbody>
             </table>
           <% end %>
@@ -131,7 +126,6 @@
           <%= render PaginationComponent.new(results: @pagy_batch) %>
         </div>
       </div>
-
       <!-- DEPENDENTS -->
       <div class="tab-pane fade" id="4" role="tabpanel" aria-labelledby="4-tab">
         <div data-controller="checkbox-select-all-dup">
@@ -149,8 +143,8 @@
                     Action(s)
                   </button>
                   <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton2">
-                      <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
-                      <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
+                    <%= link_to "Accept All Eligible", approve_all_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure?')", method: :get, data: { turbo_method: :get, turbo: true} %>
+                    <%= link_to "Accept All", approve_all_without_checking_loan_insurance_batches_path(@group_remit,group_remit: process_coverage.group_remit, process_coverage: process_coverage), class: "dropdown-item", onclick: "return confirm('Are you sure? This action will accept ALL coverages under this remittance. ')", method: :get %>
                   </ul>
                 </div>
                 <div class="dropdown d-inline-block">
@@ -206,5 +200,4 @@
       </div>
     </div>
   </div>
-  
 <% end %>

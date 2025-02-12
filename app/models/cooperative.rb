@@ -37,6 +37,8 @@ class Cooperative < ApplicationRecord
 
   belongs_to :creator, class_name: "User"
 
+  has_many :coverage_notifications
+
   CATEGORIES = ['Primary', 'Secondary', 'Special', 'Tertiary']
   ASSETSIZES = ['Large', 'Medium', 'Micro', 'Small']
 
