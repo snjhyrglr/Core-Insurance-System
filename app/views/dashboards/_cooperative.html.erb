@@ -1,136 +1,149 @@
-
 <div class="row mb-3">
-    <div class="col-md-6">
-        <div class="card bg-light h-100">
-            <div class="card-body">
-                <dl class="row">
-                <dt class="col-sm-4">Cooperative:</dt>
-
-                <%# coop_mem = @process_claim.claimable %>
-                <dd class="col-sm-8"><%= content_tag :h6, @cooperative %></dd>
-                <dt class="col-sm-4">Branch:</dt>
-                
-                <%# coop_mem = @process_claim.claimable %>
-                <dd class="col-sm-8"><%= content_tag :h6, current_user.userable.coop_branch %></dd>
-                <dt class="col-sm-4">Address:</dt>
-                <dd class="col-sm-8"><%= content_tag :span, @cooperative.get_address == '' ? 'No address' : @cooperative.get_address %></dd>
-                <dt class="col-sm-4">Contact:</dt>
-                <dd class="col-sm-8"><%= content_tag :span, @cooperative.contact_number.present? ? @cooperative.contact_number : 'No contact number' %></dd>
-                <%#= content_tag :strong, 'Benefits', class: "" %>
-                </dl>
-            </div>
-        </div>
+  <div class="col-md-6">
+    <div class="card bg-light h-100">
+      <div class="card-body">
+        <dl class="row">
+          <dt class="col-sm-4">Cooperative:</dt>
+          <%# coop_mem = @process_claim.claimable %>
+          <dd class="col-sm-8"><%= content_tag :h6, @cooperative %></dd>
+          <dt class="col-sm-4">Branch:</dt>
+          <%# coop_mem = @process_claim.claimable %>
+          <dd class="col-sm-8"><%= content_tag :h6, current_user.userable.coop_branch %></dd>
+          <dt class="col-sm-4">Address:</dt>
+          <dd class="col-sm-8"><%= content_tag :span, @cooperative.get_address == '' ? 'No address' : @cooperative.get_address %></dd>
+          <dt class="col-sm-4">Contact:</dt>
+          <dd class="col-sm-8"><%= content_tag :span, @cooperative.contact_number.present? ? @cooperative.contact_number : 'No contact number' %></dd>
+          <%#= content_tag :strong, 'Benefits', class: "" %>
+        </dl>
+      </div>
     </div>
-    <div class="col-md-3">
-        <div class="card text-dark bg-warning mb-3 h-100">
-            <div class="card-body">    
-                <h5 class="card-title">Members</h5>
-                <h2 class="text-center mt-3"><%= link_to @coop_members.count, coop_members_path, class: "text-dark" %></h2>
-             
-            </div>
-            <div class="card-footer">
-                <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, coop_members_path, class: "text-dark" %>     
-            </div>
-        </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-dark bg-warning mb-3 h-100">
+      <div class="card-body">
+        <h5 class="card-title">Members</h5>
+        <h2 class="text-center mt-3"><%= link_to @coop_members.count, coop_members_path, class: "text-dark" %></h2>
+      </div>
+      <div class="card-footer">
+        <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, coop_members_path, class: "text-dark" %>
+      </div>
     </div>
-    <div class="col-md-3">
-        <div class="card border-primary mb-3 h-100">
-            <div class="card-body text-primary">
-                <h5 class="card-title">Claims Messages <i class="bi bi-chat-dots"></i></h5>
-                <% if @coop_messages.where(read: 0).count == 0 %>
-                    <small class="card-text">Fantastic! You have no new cooperative messages at the moment.</small>
-                <% else %>
-                    <small class="card-text">You've received a cooperative message that requires your attention.</small>
-                    <h2 class="text-center mt-3"><%= @coop_messages.where(read: 0).where.not(user: current_user).count unless @coop_messages.nil? %></h2>
-                <% end %>
-            </div>
-            <div class="card-footer"><%= link_to 'Go to Messages <i class="bi bi-box-arrow-right"></i>'.html_safe, unread_messages_claims_claim_remarks_path, class: "text-primary" %></div>
-        </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-primary mb-3 h-100">
+      <div class="card-body text-primary">
+        <h5 class="card-title">Claims Messages <i class="bi bi-chat-dots"></i></h5>
+        <% if @coop_messages.where(read: 0).count == 0 %>
+          <small class="card-text">Fantastic! You have no new cooperative messages at the moment.</small>
+        <% else %>
+          <small class="card-text">You've received a cooperative message that requires your attention.</small>
+          <h2 class="text-center mt-3"><%= @coop_messages.where(read: 0).where.not(user: current_user).count unless @coop_messages.nil? %></h2>
+        <% end %>
+      </div>
+      <div class="card-footer"><%= link_to 'Go to Messages <i class="bi bi-box-arrow-right"></i>'.html_safe, unread_messages_claims_claim_remarks_path, class: "text-primary" %></div>
     </div>
+  </div>
 </div>
 <div class="row">
-    <div class="col-md-6">
-        <div class="card-group mb-3">
-            <div class="card">
-                <div class="card-body">
-                <p class="text-primary card-title">CLAIMS FILED</p>
-                <h2 class="text-muted"><%= @process_claims.count %></h2>
-                </div>
-                <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_coop_claims_process_claims_url, class: "text-muted" %></small></div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                <p class="text-primary card-title">FOR COMPLIANCE</p>
-                <h2 class="text-muted"><%= @process_claims.where(claim_route: 19).count %></h2>
-
-                </div>
-                <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 19), class: "text-muted" %></small></div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                <p class="text-primary card-title">PAYMENT READY</p>
-                <h2 class="text-muted"><%= @process_claims.claimable.count %></h2>
-
-                </div>
-                <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 12), class: "text-muted" %></small></div>
-            </div>
+  <div class="col-md-6">
+    <div class="card-group mb-3">
+      <div class="card">
+        <div class="card-body">
+          <p class="text-primary card-title">CLAIMS FILED</p>
+          <h2 class="text-muted"><%= @process_claims.count %></h2>
         </div>
+        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_coop_claims_process_claims_url, class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-primary card-title">FOR COMPLIANCE</p>
+          <h2 class="text-muted"><%= @process_claims.where(claim_route: 19).count %></h2>
+        </div>
+        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 19), class: "text-muted" %></small></div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <p class="text-primary card-title">PAYMENT READY</p>
+          <h2 class="text-muted"><%= @process_claims.claimable.count %></h2>
+        </div>
+        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 12), class: "text-muted" %></small></div>
+      </div>
     </div>
-    <div class="col-md-6">
-      <div class="card-group mb-3">
-        <% unless current_user.is_coop_user? %>
-          <div class="card bg-warning">
-            <div class="card-body">
-                <span class="text-dark card-title">PENDING MEMBERS</span><br>
-                <small class="text-dark">(LPPI)</small>
-                <h2 class="text-dark"><%= @pending_lppi.count %></h2>
-            </div>
-            <div class="card-footer">
-              <small class="text-dark">                
-                <%= content_tag :a, "See Details",  
+  </div>
+  <div class="col-md-6">
+    <div class="card-group mb-3">
+      <% unless current_user.is_coop_user? %>
+        <div class="card bg-warning">
+          <div class="card-body">
+            <span class="text-dark card-title">PENDING MEMBERS</span><br>
+            <small class="text-dark">(LPPI)</small>
+            <h2 class="text-dark"><%= @pending_lppi.count %></h2>
+          </div>
+          <div class="card-footer">
+            <small class="text-dark">
+              <%= content_tag :a, "See Details",  
                   data: {bs_toggle: "modal",
                     bs_target: "#lppiModal"
                   }
                 %>
-              </small>
-            </div>
+            </small>
           </div>
-          <% if ["GYRT","GYRTF","GYRTBR","GYRTFR"].include?(@cooperative.agreements.includes(:plan).pluck(:acronym)) %>
-            <div class="card bg-warning">
-              <div class="card-body">
-                  <span class="text-dark card-title">PENDING MEMBERS</span><br>
-                  <small class="text-dark">(GYRT)</small>
-                  <h2 class="text-dark"><%= @pending_gyrt.count %></h2>
-              </div>
-              <div class="card-footer">
-                <small class="text-dark">                
-                  <%= content_tag :a, "See Details",  
+        </div>
+        <% if ["GYRT","GYRTF","GYRTBR","GYRTFR"].include?(@cooperative.agreements.includes(:plan).pluck(:acronym)) %>
+          <div class="card bg-warning">
+            <div class="card-body">
+              <span class="text-dark card-title">PENDING MEMBERS</span><br>
+              <small class="text-dark">(GYRT)</small>
+              <h2 class="text-dark"><%= @pending_gyrt.count %></h2>
+            </div>
+            <div class="card-footer">
+              <small class="text-dark">
+                <%= content_tag :a, "See Details",  
                     data: {bs_toggle: "modal",
                       bs_target: "#gyrtModal"
                     }
                   %>
-                </small>
-              </div>
+              </small>
             </div>
-          <% end %>
-        <% end %>
-        <div class="card bg-warning">
-          <div class="card-body">
-              <span class="text-dark card-title">TO SUBMIT LISTINGS</span><br><br>
-              <h2 class="text-dark"><%= @group_remits_pending.count %></h2>
           </div>
-          <div class="card-footer">
-            <small class="text-dark">                
-							<%= content_tag :a, "See Details",  
+        <% end %>
+      <% end %>
+      <div class="card bg-warning">
+        <div class="card-body">
+          <span class="text-dark card-title">TO SUBMIT LISTINGS</span><br>
+          <br>
+          <h2 class="text-dark"><%= @group_remits_pending.count %></h2>
+        </div>
+        <div class="card-footer">
+          <small class="text-dark">
+            <%= content_tag :a, "See Details",  
 								data: {bs_toggle: "modal",
 									bs_target: "#toSubmitModal"
 								}
               %>
+          </small>
+        </div>
+      </div>
+      <% if @coverage_notifications.present? %>
+        <div class="card bg-secondary text-light">
+          <div class="card-body">
+            <span class="card-title">SUBSTANDARD NOTIFICATIONS</span><br>
+            <br>
+            <h2><%= @coverage_notifications.count %></h2>
+          </div>
+          <div class="card-footer">
+            <small>
+              <%= content_tag :a, "See Details",  
+                  data: {bs_toggle: "modal",
+                    bs_target: "#toCovNotifModal"
+                  }
+                %>
             </small>
           </div>
         </div>
-      </div>
+      <% end %>
     </div>
+  </div>
 </div>
 <div class="row">
   <div class="col-4">
@@ -141,7 +154,7 @@
         <h2 class="text-muted"><%= @long_term_batches.count %></h2>
       </div>
       <div class="card-footer">
-        <small class="text-muted"> 
+        <small class="text-muted">
           <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, "#", class: "text-muted" %>
         </small>
       </div>
@@ -156,9 +169,8 @@
     <%= pie_chart @gender_counts, title: "Gender Demographic" %>
   </div>
 </div>
-
-
 <%= render "dashboards/to_submit_listings" %>
+<%= render "dashboards/coverage_notifs" %>
 <!--  For Refactor due to lot of entries to be loaded causing the server to slow down 
 <%#= render "dashboards/lppi_pending" %>
 <%#= render "dashboards/gyrt_pending" %>
