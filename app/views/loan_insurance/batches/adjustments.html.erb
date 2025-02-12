@@ -1,7 +1,7 @@
 <%= turbo_frame_tag "reg_form_modal_xl" do %>
   <% batch = @batch %>
   <div class="modal-header">
-    <%= content_tag :h5, "Adjustments", class: "modal-title", id: "staticBackdropLabel" %>    
+    <%= content_tag :h5, "Adjustments", class: "modal-title", id: "staticBackdropLabel" %>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
   <div class="modal-body">
@@ -39,8 +39,13 @@
                     Action
                   </button>
                   <ul class="dropdown-menu" aria-labelledby="ddButton1">
-                    <%= button_to "Paid U/P", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "accept"), data: { turbo: false}, method: :post, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
-                    <%= button_to "As is", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "asis"), data: { turbo: false}, method: :post , onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <% if current_user.userable_type == "CoopUser" %>
+                      <%= button_to "Accept", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "accept"), data: { turbo: false}, method: :post, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                      <%= button_to "Adjust Coverage", accept_adjustment_loan_insurance_batch_path(ac: ac, type: "asis"), data: { turbo: false}, method: :post , onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <% end %>
+                    <% if current_user.userable_type == "Employee" %>
+                      <%= button_to "Notify", notify_loan_insurance_batch_path(batch, process_coverage: batch.group_remit.process_coverage), data: { turbo: false }, method: :post , onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
+                    <% end %>
                   </ul>
                 </div>
               </td>
@@ -51,5 +56,3 @@
     </table>
   </div>
 <% end %>
-  
-  

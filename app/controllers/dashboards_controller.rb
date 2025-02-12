@@ -56,6 +56,9 @@ class DashboardsController < ApplicationController
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+    elsif params[:o].present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(branches: { id: @my_branch.id })
     else
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
@@ -80,7 +83,7 @@ class DashboardsController < ApplicationController
     @notifications = @cooperative.notifications
     @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
     @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
-
+    @coverage_notifications = @cooperative.coverage_notifications
     @coop_group_remits = @cooperative.group_remits
     @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
     @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)

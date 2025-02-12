@@ -1,0 +1,34 @@
+<div class="modal fade" id="toCovNotifModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center" id="staticBackdropLabel">
+          Substandard Member(s)
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-striped">
+          <thead>
+            <th>ID</th>
+            <th>Insured</th>
+            <th>Date Created</th>
+            <th></th>
+          </thead>
+          <tbody>
+            <% @coverage_notifications.each do |cov| %>
+              <tr>
+                <td><%= cov.id %></td>
+                <td><%= cov.coverageable.coop_member %></td>
+                <td><%= to_shortdate(cov.created_at) %></td>
+                <td>
+                  <%= link_to "View", loan_insurance_group_remit_path(cov.coverageable.group_remit, batch_filter: "#{cov.coverageable.last_name}"), class: "btn btn-sm btn-primary" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

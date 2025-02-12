@@ -1,5 +1,5 @@
 class LoanInsurance::BatchesController < ApplicationController
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify ]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks ]
 
   def import
@@ -159,7 +159,7 @@ class LoanInsurance::BatchesController < ApplicationController
     respond_to do |format|
       if @batch.save
         # msg = params[:type] == "prem" ? "Premium adjustment accepted" : "Coverage adjustment accepted"
-        format.html { redirect_to @batch.group_remit.process_coverage, notice: "Coverage adjusted." }
+        format.html { redirect_to current_user.userable_type == "Employee" ? @batch.group_remit.process_coverage : @batch.group_remit, notice: "Coverage adjusted." }
       else
         format.html { redirect_to @batch.group_remit.process_coverage, alert: "Coverage not adjusted." }
       end
@@ -177,6 +177,17 @@ class LoanInsurance::BatchesController < ApplicationController
         format.html { redirect_to @batch.group_remit, alert: "Coverage not accepted." }
       end
     end
+  end
+
+  def notify
+
+    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
+    @notification = @batch.coverage_notifications.build(message: "#{@batch.last_name}, #{@batch.first_name} is substandard.", creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative)
+
+    if @notification.save
+      redirect_to @process_coverage, notice: "Cooperative is notified."
+    end
+
   end
 
   # PATCH/PUT /loan_insurance/batches/1

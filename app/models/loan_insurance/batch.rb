@@ -26,6 +26,7 @@ class LoanInsurance::Batch < Batch
   has_many :reserve_batches, class_name: "Actuarial::ReserveBatch", as: :batchable, dependent: :destroy
   has_many :reserves, through: :reserve_batches, class_name: "Actuarial::Reserve"
   has_many :adjusted_coverages, as: :coverageable, dependent: :destroy
+  has_many :coverage_notifications, as: :coverageable, dependent: :destroy
 
   #* Class Methods *#
 
@@ -249,14 +250,16 @@ class LoanInsurance::Batch < Batch
       underpayment: underpayment,
       status: :pending,
     )
-
-    if type == true
-      self.adjusted_prem = adjusted_premium
-      self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
-      self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
-      self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
-    else
-      self.adjusted_cov = adjusted_coverage
+    
+    if group_remit.mis_entry == true
+      if type == true
+        self.adjusted_prem = adjusted_premium
+        self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
+        self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
+        self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
+      else
+        self.adjusted_cov = adjusted_coverage
+      end
     end
 
     self.substandard = true

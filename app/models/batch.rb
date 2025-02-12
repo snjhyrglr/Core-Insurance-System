@@ -64,6 +64,9 @@ class Batch < ApplicationRecord
   has_many :batch_remarks, as: :remarkable, dependent: :destroy
   has_many :reserve_batches, as: :batchable, dependent: :destroy, class_name: "Actuarial::ReserveBatch"
   has_many :adjusted_coverages, as: :coverageable, dependent: :destroy
+  has_many :notifications, as: :notifiable
+  has_many :coverage_notifications, as: :coverageable, dependent: :destroy
+
 
   alias_attribute :health_declaration, :batch_health_decs
   alias_attribute :remarks, :batch_remarks

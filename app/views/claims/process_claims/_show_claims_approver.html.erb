@@ -9,7 +9,7 @@
         <% user_levels = UserLevel.where(authority_level_id: 9, user: users) %>
         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
             <% user_levels.each do |ul| %>
-                <%= link_to ul.user, add_approver_claims_process_claim_path(u: ul.user, at: 1), class: "dropdown-item" %>
+                <%= link_to ul.user, add_approver_claims_process_claim_path(@process_claim, u: ul.user, at: 1), method: :post, class: "dropdown-item" %>
             <% end %>
         </ul>
     </div>

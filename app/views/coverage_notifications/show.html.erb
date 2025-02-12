@@ -1,0 +1,9 @@
+
+<%= render @coverage_notification %>
+
+<div>
+  <%= link_to "Edit", edit_coverage_notification_path(@coverage_notification), class: 'btn btn-primary' %> |
+  <%= link_to "Back", coverage_notifications_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @coverage_notification, method: :delete, class: 'btn btn-danger' %>
+</div>
