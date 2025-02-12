@@ -1025,7 +1025,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_11_122820) do
     t.index ["department_id"], name: "index_employees_on_department_id"
   end
 
-  create_table "fiscal_years", charset: "utf8mb4", force: :cascade do |t|
+  create_table "fiscal_years", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.date "start_date"
     t.date "end_date"

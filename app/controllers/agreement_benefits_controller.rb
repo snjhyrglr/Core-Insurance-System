@@ -26,7 +26,6 @@ class AgreementBenefitsController < ApplicationController
   # POST /agreement_benefits
   def create
     # @agreement_benefit = AgreementBenefit.new(agreement_benefit_params)
-
     @agreement = Agreement.find(params[:agreement])
     @agreement_benefit = @agreement.agreement_benefits.build(agreement_benefit_params)
 

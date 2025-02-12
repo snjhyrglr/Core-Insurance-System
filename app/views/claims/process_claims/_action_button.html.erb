@@ -55,13 +55,14 @@
         <%= link_to 'Process Claims', get_process_claims_process_claim_path(@process_claim, p: "process"), class: "btn btn-outline-primary", data: { turbo_confirm: "Are you sure?" } if @process_claim.user.nil? %>
         <%= link_to 'Revert Process', get_process_claims_process_claim_path(@process_claim, p: "unprocess"), class: "btn btn-warning", data: { turbo_confirm: "Are you sure?" } unless @process_claim.user.nil? %>
 
-        <% if @process_claim.processing? && @process_claim.user == current_user %>
+        <% claim_approver = Claims::ClaimApprover.find_by(process_claim: @process_claim, user: current_user) %>
+        <% if @process_claim.processing? && claim_approver.present? %>
         <div class="btn-group" role="group">
           <button id="btnGroupDrop1" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
             Change Status
           </button>
             <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-              <% if validate_evaluator(@process_claim) %>
+              <%# if validate_evaluator(@process_claim) %>
                 <% if @process_claim.reconsider? %>
                   <%= link_to '<i class="bi bi-check-circle"></i> Approve'.html_safe, claim_route_claims_process_claim_path(s: 2), class: "dropdown-item", data: {turbo_confirm: "Do you want to approve?", turbo_method: :get}  %>
                   <%= link_to '<i class="bi bi-x-square"></i> Denied'.html_safe, claim_route_claims_process_claim_path(s: 3), class: "dropdown-item", data: {turbo_confirm: "Do you want to denied?", turbo_method: :get}  %>
@@ -74,7 +75,7 @@
                   <%= link_to '<i class="bi bi-x-circle"></i> Reconsider'.html_safe, claim_route_claims_process_claim_path(s: 5), class: "dropdown-item", data: {turbo_confirm: "Do you want to reconsider the claim?", turbo_method: :get }  %>
                   <%= link_to '<i class="bi bi-x-square"></i> DNC'.html_safe, claim_route_claims_process_claim_path(@process_claim, p: 18), class: "dropdown-item", data: { turbo_confirm: "Do you want to Denied due to non compliance?" } %>
                 <% end %>
-              <% end %>
+              <%# end %>
             </ul>
           </div>
         <% end %>
