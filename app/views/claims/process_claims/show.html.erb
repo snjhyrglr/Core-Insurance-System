@@ -1,10 +1,10 @@
-<% @process_claim.claim_documents.each do |claims| %>
+<% @process_claim.claim_attachments.each do |claims| %>
   <%= image_tag claims.document.url(:thumbnail) %>
 <% end %>
 
 <div>
-  <%= link_to "Edit", edit_process_claim_path(@process_claim), class: 'btn btn-primary' %> |
-  <%= link_to "Back", process_claims_path, class: 'btn btn-primary' %>
+  <%= link_to "Edit", edit_claims_process_claim_path(@process_claim), class: 'btn btn-primary' %> |
+  <%= link_to "Back", claims_process_claims_path, class: 'btn btn-primary' %>
 
   <%= button_to "Delete", @process_claim, method: :delete, class: 'btn btn-danger' %>
 </div>
