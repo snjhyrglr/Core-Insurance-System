@@ -40,7 +40,7 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/new
   def new
-    @cooperative = Cooperative.new
+    @coop = Cooperative.new
     @prov = @muni = @brgy = []
     # if Rails.env.development?
     #   # default_values
