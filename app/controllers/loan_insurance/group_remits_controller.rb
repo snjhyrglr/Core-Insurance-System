@@ -95,8 +95,12 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def show
-    @batch = @group_remit.batches.build(premium: 0)
+    if @group_remit.agreement.cooperative != @cooperative
+      return redirect_to(request.referer || authenticated_root_path, alert: "You are not authorized to access that page.")
+    end
+
     @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
+    @batch = @group_remit.batches.build(premium: 0)
     @agreement = @group_remit.agreement if @agreement.nil?
     @coop_members = @cooperative.coop_members
 
@@ -135,8 +139,6 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     end
 
     @group_remit.type = "LoanInsurance::GroupRemit"
-    gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_day).count
-    @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}-#{gr_count+1}"
 
     if current_user.is_mis?
       return redirect_to loan_insurance_group_remits_path, alert: "Please choose if process is Old or New" if params[:is_old_process].nil?
@@ -151,6 +153,10 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     begin
       if @group_remit.save!
+        gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_month).count
+        @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{@group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
+        @group_remit.save!
+
         Treasury::CashierEntry.find_by(or_no: @group_remit.official_receipt).update!(group_remit: @group_remit) if @group_remit.official_receipt.present?
         if @group_remit.agreement.plan.acronym == "LPPI"
           redirect_to loan_insurance_group_remit_path(@group_remit), notice: "New batch created"

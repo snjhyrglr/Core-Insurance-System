@@ -23,6 +23,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @coop = @entry.entriable
     @ledgers = @entry.general_ledgers
     @payments = @entry.payment_receipts
+    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife?
     @bills = @entry.bills
   end
 
@@ -40,7 +41,7 @@ class Treasury::CashierEntriesController < ApplicationController
     end
 
     if params[:nl_id].present?
-      @nl_request = Nonlife::InvoiceRequest.find(params[:nl])
+      @nl_request = Nonlife::InvoiceRequest.find(params[:nl_id])
       @entry.vatable = true if @nl_request.vat > 0
       @amount = @nl_request&.amount
       @deposit = @nl_request&.amount

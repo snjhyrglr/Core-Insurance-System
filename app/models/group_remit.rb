@@ -107,12 +107,14 @@ class GroupRemit < ApplicationRecord
     new_group_remit.status = :for_renewal
     new_group_remit.type = "Remittance"
     # new_group_remit.name = "#{GroupRemit.extract_from_substring(self.name, ('GYRT' or 'LPPI'))} RENEWAL"
-    new_group_remit.name = "#{self.name} RENEWAL"
     new_group_remit.batch_remit_id = self.id
     self.status = :for_renewal
     self.set_terms_and_expiry_date(self.expiry_date + 1.year)
     self.save!
     # new_group_remit.effectivity_date = self.effectivity_date + 1.year
+    new_group_remit.save!
+    gr_count = agreement.group_remits.remittances.where("created_at >= ?", Date.today.beginning_of_month).count
+    new_group_remit.name = "#{agreement.plan.acronym.upcase}-#{new_group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}R"
     new_group_remit.save!
 
     # agreement = new_group_remit.agreement
@@ -190,7 +192,8 @@ class GroupRemit < ApplicationRecord
     elsif self.instance_of?(BatchRemit)
       self.name = "MASTERLIST - #{self.coop_branch.name.upcase}"
     else
-      self.name = "#{self.coop_branch.name} - Batch #{agreement.group_remits.where(batch_remit_id: self.batch_remit_id).size}"
+      gr_count = agreement.group_remits.remittances.where("created_at >= ?", Date.today.beginning_of_month).count
+      self.name = "#{agreement.plan.acronym.upcase}-#{self.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
     end
 
     save!
