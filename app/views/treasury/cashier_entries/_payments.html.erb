@@ -35,14 +35,20 @@
             </td>
             <td>
               <% if @entry.posted? %>
-                <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe, payment_receipt_path(receipt, format: :pdf),
-                  class: small_btn("outline-primary"), target: "_blank", title: "Print"
+                <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe,
+                payment_receipt_path(receipt, format: :pdf, action_type: 'print'),
+                class: small_btn("outline-primary"),
+                target: "_blank",
+                title: "Print"
                 %>
-                <%= link_to '<i class="bi bi-filetype-pdf"></i>'.html_safe, payment_receipt_path(receipt, format: :pdf),
-                  class: small_btn("outline-primary"), target: "_blank", title: "Download PDF"
+                <%= link_to '<i class="bi bi-filetype-pdf"></i>'.html_safe,
+                payment_receipt_path(receipt, format: :pdf, action_type: 'download'),
+                class: small_btn("outline-primary"),
+                target: "_blank",
+                title: "Download PDF"
                 %>
-              <% end %>
-            </td>
+                <% end %>
+              </td>
           </tr>
         <% end %>
       </tbody>
