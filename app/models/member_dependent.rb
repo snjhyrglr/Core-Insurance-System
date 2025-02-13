@@ -16,6 +16,10 @@ class MemberDependent < ApplicationRecord
     full_name
   end
 
+  def relationship_id
+    Relationship.find_by(name: relationship&.upcase).id
+  end
+
   def age
     today = Date.today
     age = today.year - birth_date.year
