@@ -61,12 +61,12 @@
       </div>
       <div class="col-4">
         <div class="<%= flex_justify_align('between') %>">
-          <%= content_tag :span, 'Total Premium' %>
-          <%= content_tag :span, to_curr(req.amount) %>
-        </div>
-        <div class="<%= flex_justify_align('between') %>">
           <%= content_tag :span, 'Base Premium' %>
           <%= content_tag :span, to_curr(req.net_amount) %>
+        </div>
+        <div class="<%= flex_justify_align('between') %>">
+          <%= content_tag :span, 'Other Charges' %>
+          <%= content_tag :span, "#{to_curr(req.other_charges_total)}" %>
         </div>
         <% if req.vat > 0 %>
           <div class="<%= flex_justify_align('between') %>">
@@ -74,6 +74,10 @@
             <%= content_tag :span, "#{to_curr(req.vat)}" %>
           </div>
         <% end %>
+        <div class="<%= flex_justify_align('between') %>">
+          <%= content_tag :span, 'Total Premium' %>
+          <%= content_tag :span, to_curr(req.amount) %>
+        </div>
       </div>
     </div>
     <div class="card-footer text-end">

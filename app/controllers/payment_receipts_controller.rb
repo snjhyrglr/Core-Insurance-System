@@ -67,7 +67,7 @@ end
     @payment_receipt.product_category = @invoices.first.product_category
     @payment_receipt.vatable = @invoices.first.vatable
     @payment_receipt.payor = @invoices.first.coop
-    @payment_receipt.payor_address = @invoices.first.coop.get_address
+    @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.policyholder_address.gsub("<br>", "") : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 
     if @payment_receipt.save
