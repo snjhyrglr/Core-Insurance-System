@@ -161,7 +161,9 @@ class LoanInsurance::Batch < Batch
     agreement = group_remit.agreement
     set_terms_and_details
     loan_rate = find_loan_rate(agreement)
-    previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
+
+    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
+    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
 
     if previous_coverage.present?
       month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
@@ -171,9 +173,12 @@ class LoanInsurance::Batch < Batch
       else
         self.status = :reloan
       end
+    elsif transferred_member.present?
+      self.status = :transferred
     else
       self.status = :recent
     end
+    
     # requires no health declaration if loan amount is less than or equal to agreement's nel
     # if self.loan_amount <= agreement.nel
     if self.rate.nil?

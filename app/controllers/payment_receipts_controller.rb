@@ -17,21 +17,32 @@ class PaymentReceiptsController < ApplicationController
     @payment_receipts = @payment_receipts.by_status(params[:status])
   end
 
-  # GET /payment_receipts/1
   def show
-    @invoice = @payment_receipt.invoices.first
+  @payment_receipt = PaymentReceipt.find(params[:id])
+  respond_to do |format|
+    format.html
+    format.pdf do
 
-    respond_to do |format|
-      format.html # Standard HTML response
-      format.pdf do
+      action = params[:action_type] || 'download'
+
+      case action
+      when 'download'
         pdf = PaymentReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
         send_data pdf.render,
           filename: "payment_receipt_#{@payment_receipt.id}.pdf",
           type: 'application/pdf',
           disposition: 'inline'
+
+      when 'print'
+        pdf = PrintableReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
+        send_data pdf.render,
+          filename: "printable_receipt_#{@payment_receipt.id}.pdf",
+          type: 'application/pdf',
+          disposition: 'inline'
       end
     end
   end
+end
 
   # GET /payment_receipts/new
   def new
