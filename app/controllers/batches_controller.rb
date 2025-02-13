@@ -58,7 +58,7 @@ class BatchesController < ApplicationController
     end
   end
 
-  def approve    
+  def approve
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
@@ -148,10 +148,10 @@ class BatchesController < ApplicationController
   end
 
   def show
-    group_remit = @batch.group_remits[0]
+    # group_remit = @batch.group_remits.first
     @batch_member = @batch.coop_member
     @effectivity_date = @batch.effectivity_date
-    @expiry_date = group_remit.expiry_date
+    @expiry_date = @batch.expiry_date
     @beneficiaries = @batch.batch_beneficiaries
     @dependents = @batch.batch_dependents
   end
@@ -323,7 +323,7 @@ class BatchesController < ApplicationController
     @agreement = @group_remit.agreement
   end
 
-  def set_batch    
+  def set_batch
     set_group_remit_and_agreement
     @batch = @group_remit.batches.find_by(id: params[:id])
   end
