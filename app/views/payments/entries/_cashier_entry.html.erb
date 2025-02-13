@@ -41,7 +41,7 @@
     <div class="card-body">
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payor: </span>
-        <span class="small col-10"><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></span>
+        <span class="small col-10"><%= entry.payor_name %></span>
       </div>
 
       <% if entry.coop_branch.present? %>
@@ -53,11 +53,7 @@
 
       <div class="row mb-3">
         <span class="small fw-bold col-2">Address: </span>
-        <% if entry.for_nonlife? %>
-          <span class="small col-10"><%= entry.entriable.policyholder_address.gsub("<br>", '') %></span>
-        <% else %>
-          <span class="small col-10"><%= entry.coop.get_address %></span>
-        <% end %>
+        <span class="small col-10"><%= entry.coop.get_address %></span>
       </div>
 
       <% if entry.plan.present? or entry.agent.present? %>
@@ -92,10 +88,10 @@
           <span class="small fw-bold">Details</span>
           <span class="small fw-bold">Amount</span>
         </div>
-        <% if entry.life? %>
-          <%= render 'payments/entries/life_breakdown', entry: entry %>
-        <% elsif entry.nonlife? %>
+        <% if entry.nonlife? && entry.invoice_request_tracker.present? %>
           <%= render 'payments/entries/nonlife_breakdown', entry: entry, req: @req %>
+        <% else %>
+          <%= render 'payments/entries/default_breakdown', entry: entry %>
         <% end %>
       </div>
     </div>

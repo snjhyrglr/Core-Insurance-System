@@ -23,7 +23,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @coop = @entry.entriable
     @ledgers = @entry.general_ledgers
     @payments = @entry.payment_receipts
-    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife?
+    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
     @bills = @entry.bills
   end
 

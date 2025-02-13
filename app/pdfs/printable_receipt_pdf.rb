@@ -110,7 +110,7 @@ end
 
       if cashier_entry.nonlife_insurance?
         name = entriable.policyholder_name
-        address = entriable.policyholder_address&.gsub('<br>', ', ')
+        address = entriable.get_address
       else
         name = cashier_entry.coop.name
         address = cashier_entry.coop.get_address&.gsub("\n", ', ')
