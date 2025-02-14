@@ -29,9 +29,9 @@
             <% end %>
           <% else %>
             <% case current_user.userable.department_id %>
-              <% when 28 %>
+              <% when 28, 29 %>
                 <%= link_to "Agreements", agreements_path, class: "nav-link" %>
-              <% when 11, 29 %>
+              <% when 11 %>
                 <%= render 'layouts/partials/accounting_nav' %>
               <% when 26 %>
                 <%= render 'layouts/partials/treasury_nav' %>

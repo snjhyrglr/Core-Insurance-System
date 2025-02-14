@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -463,6 +463,17 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "territory_id"
+    t.bigint "geo_region_id"
+    t.bigint "geo_province_id"
+    t.bigint "geo_municipality_id"
+    t.bigint "geo_barangay_id"
+    t.string "street"
+    t.string "tel_no"
+    t.string "tin"
+    t.index ["geo_barangay_id"], name: "index_branches_on_geo_barangay_id"
+    t.index ["geo_municipality_id"], name: "index_branches_on_geo_municipality_id"
+    t.index ["geo_province_id"], name: "index_branches_on_geo_province_id"
+    t.index ["geo_region_id"], name: "index_branches_on_geo_region_id"
     t.index ["territory_id"], name: "index_branches_on_territory_id"
   end
 
@@ -862,6 +873,20 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_08_135731) do
     t.index ["geo_municipality_id"], name: "index_cooperatives_on_geo_municipality_id"
     t.index ["geo_province_id"], name: "index_cooperatives_on_geo_province_id"
     t.index ["geo_region_id"], name: "index_cooperatives_on_geo_region_id"
+  end
+
+  create_table "coverage_notifications", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "coverageable_type"
+    t.bigint "coverageable_id"
+    t.text "message"
+    t.string "creator_type"
+    t.bigint "creator_id"
+    t.bigint "cooperative_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooperative_id"], name: "index_coverage_notifications_on_cooperative_id"
+    t.index ["coverageable_type", "coverageable_id"], name: "index_coverage_notifications_on_coverageable"
+    t.index ["creator_type", "creator_id"], name: "index_coverage_notifications_on_creator"
   end
 
   create_table "debit_advice_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

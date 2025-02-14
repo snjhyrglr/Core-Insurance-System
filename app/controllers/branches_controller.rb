@@ -23,19 +23,29 @@ class BranchesController < ApplicationController
   def create
     @branch = Branch.new(branch_params)
 
-    if @branch.save
-      redirect_to branches_url, notice: "Branch was successfully created."
-    else
-      render :new, status: :unprocessable_entity
+    respond_to do |format|
+      if @branch.save!
+        format.html { redirect_to request.referer, notice: "Branch was successfully created." }
+        format.json { render :show, status: :created, location: @branch }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @branch.errors, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      end
     end
   end
 
   # PATCH/PUT /branches/1
   def update
-    if @branch.update(branch_params)
-      redirect_to branches_url, notice: "Branch was successfully updated.", status: :see_other
-    else
-      render :edit, status: :unprocessable_entity
+    respond_to do |format|
+      if @branch.update(branch_params)
+        format.html { redirect_to request.referer, notice: "Branch was successfully updated." }
+        format.json { render :show, status: :created, location: @branch }
+      else
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @branch.errors, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
+      end
     end
   end
 
@@ -53,6 +63,6 @@ class BranchesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def branch_params
-      params.require(:branch).permit(:code, :name, :branch_code, :approver, :position, :initials, :territory_id)
+      params.require(:branch).permit(:code, :name, :branch_code, :approver, :position, :initials, :territory_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :tel_no, :tin)
     end
 end

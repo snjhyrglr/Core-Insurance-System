@@ -1,9 +1,4 @@
-<%= search_form_for @q do |f| %>
-    <div class="d-flex gap-1">
-      <%= f.search_field :first_name_or_last_name_cont, class: 'form-control', placeholder: 'Employee' %>
-      <%= f.submit 'Search', class: 'btn-sm btn btn-warning' %>
-    </div>
-  <% end %>
+
 
 <%= content_tag :h1, "List of Employees" %>
 <div class="text-end mb-3">
@@ -11,7 +6,15 @@
     <%# New Employee %>
     <%# end %>
   </div>
-  <%== pagy_bootstrap_nav(@pagy) %>
+  <div class="<%= flex_justify_align('between', 'center') %> mb-3">
+    <%= search_form_for @q do |f| %>
+      <div class="d-flex gap-1">
+        <%= f.search_field :first_name_or_last_name_cont, class: 'form-control', placeholder: 'Employee' %>
+        <%= f.submit 'Search', class: 'btn-sm btn btn-warning' %>
+      </div>
+    <% end %>
+    <%== pagy_bootstrap_nav(@pagy) %>
+  </div>
   <table class="table table-bordered table-hover">
     <thead>
       <tr>
@@ -28,7 +31,7 @@
           </td>
           <td>
             <%= link_to 'View', employee, class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_employee_path(employee), class: 'btn btn-secondary btn-sm', data: { turbo_frame: "remote-modal" }  %>
+            <%= link_to 'Edit', edit_employee_path(employee), class: "btn btn-secondary btn-sm", data: { turbo_frame: "remote_modal" }  %>
             <%= link_to "Delete", employee, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
           </td>
         </tr>
