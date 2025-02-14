@@ -1,71 +1,96 @@
 class PaymentReceiptsController < ApplicationController
-  before_action :set_payment_receipt, only: %i[ show edit update destroy upload_payment render_payment_uploader]
+  before_action :set_payment_receipt, only: %i[ show edit update destroy upload_payment render_payment_uploader post_payment new_invoices add_invoices remove_invoice cancel]
 
   # GET /payment_receipts
   def index
     @q = PaymentReceipt.ransack(params[:q])
-    @payment_receipts = @q.result
+    @payment_receipts = @q.result.order(created_at: :desc)
+
+    @payment_receipts = if params[:life].present?
+                          @payment_receipts.life
+                        elsif params[:nonlife].present?
+                          @payment_receipts.nonlife
+                        else
+                          @payment_receipts
+                        end
+
+    @payment_receipts = @payment_receipts.by_status(params[:status])
   end
 
-  # GET /payment_receipts/1
   def show
-    @payment_receipt = PaymentReceipt.find(params[:id])
+  @payment_receipt = PaymentReceipt.find(params[:id])
+  respond_to do |format|
+    format.html
+    format.pdf do
 
-    respond_to do |format|
-      format.html # Standard HTML response
-      format.pdf do
+      action = params[:action_type] || 'download'
+
+      case action
+      when 'download'
         pdf = PaymentReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
         send_data pdf.render,
           filename: "payment_receipt_#{@payment_receipt.id}.pdf",
           type: 'application/pdf',
           disposition: 'inline'
+
+      when 'print'
+        pdf = PrintableReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
+        send_data pdf.render,
+          filename: "printable_receipt_#{@payment_receipt.id}.pdf",
+          type: 'application/pdf',
+          disposition: 'inline'
       end
     end
   end
+end
 
   # GET /payment_receipts/new
   def new
-    # @payment = Payment.find(params[:payment])
     @payment_receipt = PaymentReceipt.new
-
-    if params[:invoice_id].present?
-      @invoice = Treasury::CashierEntry.find(params[:invoice_id])
-      @request = @invoice.invoice_request_tracker.trackable if @invoice.invoice_request_tracker.present?
-      @bank_accounts = @invoice.nonlife_insurance? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
-    end
+    @invoices = Treasury::CashierEntry.where(id: params[:entry_ids])
+    @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
   end
 
   # GET /payment_receipts/1/edit
   def edit
+    @invoices = @payment_receipt.invoices
+    @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
   end
 
   # POST /payment_receipts
   def create
     @payment_receipt = PaymentReceipt.new(payment_receipt_params)
-    @invoice = Treasury::CashierEntry.find(payment_receipt_params[:invoice_id]) if payment_receipt_params[:invoice_id].present?
-    @request = @invoice.invoice_request_tracker.trackable if @invoice.invoice_request_tracker.present?
-    @payment_receipt.accountable_type = @invoice.nonlife_insurance? ? "Nonlife::Treasury::Account" : "Treasury::Account"
+    @invoices = Treasury::CashierEntry.where(id: params[:payment_receipt][:invoice_ids].split(" "))
+    @payment_receipt.accountable_type = @invoices.first.nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
+    @payment_receipt.creator = current_user
+    @payment_receipt.branch = current_user.userable.branch
+    @payment_receipt.product_category = @invoices.first.product_category
+    @payment_receipt.vatable = @invoices.first.vatable
+    @payment_receipt.payor = @invoices.first.coop
+    @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
+    # @payment_receipt.payor_tin = @invoices.first.payor_tin
 
     if @payment_receipt.save
-      if @invoice.present?
-        ActiveRecord::Base.transaction do
-          Treasury::InvoiceReceipt.create!(invoice: @invoice, payment_receipt: @payment_receipt)
-          PaymentService.new(@invoice, current_user).post_payment if @request.instance_of?(LifeInvoiceRequest)
-        end
+      @invoices.each do |invoice|
+        Treasury::InvoiceReceipt.create!(invoice: invoice, payment_receipt: @payment_receipt)
       end
 
-      redirect_to @invoice, notice: "Collection Receipt created."
+      redirect_to @payment_receipt, notice: "Collection Receipt created."
     else
-      @bank_accounts = @invoice.nonlife_insurance? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+      @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
       render :new, status: :unprocessable_entity
     end
   end
 
   # PATCH/PUT /payment_receipts/1
   def update
+    @payment_receipt.editor = current_user
+    @invoices = @payment_receipt.invoices
+
     if @payment_receipt.update(payment_receipt_params)
       redirect_to @payment_receipt, notice: "Payment receipt was successfully updated.", status: :see_other
     else
+      @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
       render :edit, status: :unprocessable_entity
     end
   end
@@ -74,6 +99,23 @@ class PaymentReceiptsController < ApplicationController
   def destroy
     @payment_receipt.destroy
     redirect_to payment_receipts_url, notice: "Payment receipt was successfully destroyed.", status: :see_other
+  end
+
+  def remove_invoice
+    @invoice = Treasury::CashierEntry.find(params[:invoice_id])
+    @payment_receipt.invoices.delete(@invoice)
+
+    redirect_to @payment_receipt, notice: "Invoice #{@invoice.or_no} removed from collection receipt.", status: :see_other
+  end
+
+  def cancel
+    if @payment_receipt.update(status: :cancelled, cancelled_date: Date.today, editor: current_user)
+      tracker = @payment_receipt.invoices.first.invoice_request_tracker
+      PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
+      @payment_receipt.invoice_receipts.destroy_all
+    end
+
+    redirect_to @payment_receipt, alert: "Collection receipt cancelled.", status: :see_other
   end
 
   def render_payment_uploader
@@ -101,17 +143,43 @@ class PaymentReceiptsController < ApplicationController
     end
   end
 
-  private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_payment_receipt
-      @payment_receipt = PaymentReceipt.find(params[:id])
+  def post_payment
+    return redirect_to @payment_receipt, alert: "Please add an invoice first" if @payment_receipt.invoices.empty?
+
+    if @payment_receipt.update(status: :posted, post_date: Date.today)
+      tracker = @payment_receipt.invoices.first.invoice_request_tracker
+      PaymentService.new(@payment_receipt, current_user).post_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
     end
 
-    # Only allow a list of trusted parameters through.
-    def payment_receipt_params
-      params.require(:payment_receipt).permit(
-        :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :invoice_id, :cash,
-        :check, :deposit_date
-      )
+    redirect_to @payment_receipt, notice: "Collection receipt posted!"
+  end
+
+  def new_invoices
+    @invoices = Treasury::CashierEntry.posted.without_receipts
+  end
+
+  def add_invoices
+    @invoices = Treasury::CashierEntry.where(id: params[:payment_receipt][:invoices])
+    @payment_receipt.invoices << @invoices
+
+    if @payment_receipt.save!
+      redirect_to @payment_receipt, notice: "Invoices added!"
+    else
+      redirect_to  @payment_receipt, alert: "Failed to add invoices"
     end
+  end
+
+  private
+  # Use callbacks to share common setup or constraints between actions.
+  def set_payment_receipt
+    @payment_receipt = PaymentReceipt.find(params[:id])
+  end
+
+  # Only allow a list of trusted parameters through.
+  def payment_receipt_params
+    params.require(:payment_receipt).permit(
+      :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
+      :check, :deposit_date, invoice_ids: []
+    )
+  end
 end

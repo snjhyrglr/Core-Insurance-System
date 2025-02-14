@@ -300,6 +300,7 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
   #     self.update!(user: my_user) if self.user.nil?
   #   end
 
+
   #   # adds head approver if authority level is below the total benefit amount
   #   if authority_level.maxAmount < self.claim_benefits.sum(:amount)
   #     head_approver = my_user.userable.get_approver.user

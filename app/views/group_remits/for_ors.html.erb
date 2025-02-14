@@ -1,5 +1,8 @@
-<div class="<%= flex_justify_align('between', 'center') %> gap-1 mb-3">
-  <%= content_tag :h3, "LIFE INVOICE REQUESTS", class: 'text-primary mb-0' %>
+<div class="<%= flex_justify_align('between', 'end') %> gap-1 mb-3">
+  <div class="">
+    <%= content_tag :h3, "LIFE INVOICE REQUESTS", class: 'text-primary mb-3' %>
+    <%= link_to "Create Invoice", new_treasury_cashier_entry_path, class: small_btn("success"), data: { turbo_frame: "modal-lg" } %>
+  </div>
   <div class="d-flex gap-1">
     <%= render 'accounting/shared/date_filter', url: for_ors_group_remits_path, req_type: params[:pt] %>
   </div>
@@ -18,8 +21,8 @@
   <% pc = req.invoicable  %>
   <% remittance = req.invoicable.group_remit %>
   <% approved_coverages = req.invoice_posted? ? remittance.batches.approved.where(invoice_id: Treasury::CashierEntry.posted.where(group_remit: remittance) ) : remittance.batches.where.missing(:invoice).approved %>
-  <% invoice = Treasury::CashierEntry.joins(:invoice_request_tracker).posted.find_by(invoice_request_tracker: {trackable: req}) %>
-  <% url_path = if req.invoice_posted? %>
+  <% invoice = Treasury::CashierEntry.joins(:invoice_request_tracker).where(invoice_request_tracker: {trackable: req}).last %>
+  <% url_path = if req.invoice_posted? || req.invoice_issued? %>
                 <% invoice %>
               <% elsif remittance.instance_of?(LoanInsurance::GroupRemit) %>
                 <% loan_insurance_group_remit_path(remittance, req_id: req.id) %>

@@ -1,8 +1,10 @@
 # config valid for current version and patch releases of Capistrano
-lock '~> 3.17.3'
+# lock '~> 3.17.3'
+lock '~> 3.19.2'
 
-# set :application, "cis_life_main"
-set :application, 'cis_live'
+set :application, "cis_life_main"
+# set :application, 'cis_live'
+# set :application, 'training'
 set :repo_url, 'git@github.com:AnsellGabriel/cis_life_main.git'
 # set :repo_url, "git@example.com:me/my_repo.git"
 
@@ -16,9 +18,10 @@ set :branch, 'main'
 # set :branch, 'new-manual'
 
 append :linked_files, 'config/master.key', 'config/database.yml'
-append :linked_files, 'config/database.yml'
+# append :linked_files, 'config/database.yml'
+# append :linked_files, 'config/database.yml'
 
-set :linked_files, fetch(:linked_files, []).push('config/master.key')
+# set :linked_files, fetch(:linked_files, []).push('config/master.key')
 
 set :keep_releases, 5
 

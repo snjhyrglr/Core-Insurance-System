@@ -8,7 +8,7 @@ class Cooperative < ApplicationRecord
   has_many :coop_branches, dependent: :destroy
   has_many :coop_banks, dependent: :destroy
   has_many :treasury_accounts, through: :coop_banks
-  
+
   has_many :coop_members, dependent: :destroy
   has_many :members, through: :coop_members
   has_many :loan_batches, class_name: 'LoanInsurance::Batch', through: :coop_members
@@ -34,6 +34,10 @@ class Cooperative < ApplicationRecord
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true
   belongs_to :geo_barangay, optional: true
+
+  belongs_to :creator, class_name: "User"
+
+  has_many :coverage_notifications
 
   CATEGORIES = ['Primary', 'Secondary', 'Special', 'Tertiary']
   ASSETSIZES = ['Large', 'Medium', 'Micro', 'Small']
@@ -110,6 +114,10 @@ class Cooperative < ApplicationRecord
 
   def filtered_agreements(filter)
     agreements.with_moa_like(filter).includes({anniversaries: :group_remits}, :agent, :group_remits).order(updated_at: :desc)
+  end
+
+  def policyholder_name
+    name
   end
 
   private

@@ -26,6 +26,7 @@ class LoanInsurance::Batch < Batch
   has_many :reserve_batches, class_name: "Actuarial::ReserveBatch", as: :batchable, dependent: :destroy
   has_many :reserves, through: :reserve_batches, class_name: "Actuarial::Reserve"
   has_many :adjusted_coverages, as: :coverageable, dependent: :destroy
+  has_many :coverage_notifications, as: :coverageable, dependent: :destroy
 
   #* Class Methods *#
 
@@ -160,7 +161,9 @@ class LoanInsurance::Batch < Batch
     agreement = group_remit.agreement
     set_terms_and_details
     loan_rate = find_loan_rate(agreement)
-    previous_coverage = agreement.agreements_coop_members.find_by(coop_member_id: coop_member.id)
+
+    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
+    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
 
     if previous_coverage.present?
       month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
@@ -170,9 +173,12 @@ class LoanInsurance::Batch < Batch
       else
         self.status = :reloan
       end
+    elsif transferred_member.present?
+      self.status = :transferred
     else
       self.status = :recent
     end
+    
     # requires no health declaration if loan amount is less than or equal to agreement's nel
     # if self.loan_amount <= agreement.nel
     if self.rate.nil?
@@ -244,14 +250,16 @@ class LoanInsurance::Batch < Batch
       underpayment: underpayment,
       status: :pending,
     )
-
-    if type == true
-      self.adjusted_prem = adjusted_premium
-      self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
-      self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
-      self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
-    else
-      self.adjusted_cov = adjusted_coverage
+    
+    if group_remit.mis_entry == true
+      if type == true
+        self.adjusted_prem = adjusted_premium
+        self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
+        self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
+        self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
+      else
+        self.adjusted_cov = adjusted_coverage
+      end
     end
 
     self.substandard = true
