@@ -241,11 +241,23 @@ class DashboardsController < ApplicationController
     @total_approved_gross_premium = @approved_pcs.sum(:gross_premium)
     @total_denied_gross_premium = @denied_pcs.sum(:gross_premium)
     @total_pending_gross_premium = @pending_pcs.sum(:gross_premium)
+
     # @total_gross_premium = @process_coverages.to_a.sum { |pc| pc.group_remit.gross_premium }
     # @total_approved_gross_premium = @approved_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
     # @total_denied_gross_premium = @denied_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
     # @total_pending_gross_premium = @pending_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
-
+    @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
+    if @fiscal_year.present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+      .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+    elsif params[:o].present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+      .where(branches: { id: @my_branch.id })
+    else
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+      .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+    end
+    @for_evaluation = @process_claims.where(claim_route: :evaluation_coso)
     render :index
   end
 
