@@ -5,22 +5,19 @@
       <%= f.hidden_field :employee_id, value: current_user.userable.id %>
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
-      <% if params[:nl].present? || @nl_request.present? %>
-        <%= f.hidden_field :nl_id, value: (params[:nl].presence || @nl_request&.id) %>
-        <%= f.hidden_field :product_category, value: :nonlife_insurance %>
+
+      <% if params[:nl_id].present? || @nl_request.present? %>
+        <%= f.hidden_field :nl_id, value: (params[:nl_id].presence || @nl_request&.id) %>
+        <%= f.hidden_field :product_category, value: :nonlife %>
       <% elsif params[:req_id].present? || @life_invoice_request.present? %>
         <%= f.hidden_field :req_id, value: (params[:req_id].presence || @life_invoice_request&.id) %>
-        <%= f.hidden_field :product_category, value: :life_insurance %>
+        <%= f.hidden_field :product_category, value: :life %>
+      <% elsif params[:nl].present? %>
+        <%= f.hidden_field :product_category, value: :nonlife %>
       <% else %>
-        <%= f.input :product_category, 
-            as: :select, 
-            collection: Treasury::CashierEntry.product_categories.keys.map { |k| [k.humanize, k] }, 
-            include_blank: "Select category",
-            label: "Product Category",
-            wrapper_html: {class: "col-3"},
-            error: "*Required"
-        %>
+        <%= f.hidden_field :product_category, value: :life %>
       <% end %>
+
       <div class="col-3 <%= flex_justify_align('around', 'center', true) %>">
         <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-3">
           <input type="hidden" name="treasury_cashier_entry[vatable]" value="" autocomplete="off">
@@ -68,13 +65,34 @@
       <% end %>
     </div>
     <hr>
-    <div class="row">
-      <%= f.input :amount, input_html: {value: @amount.presence || 0.0 }, error: '*check', label: 'Total Sales', wrapper_html: {class: 'col-3'} %>
-      <%= f.input :service_fee, input_html: {value: @service_fee.presence || 0.0 }, error: '*check', wrapper_html: {class: 'col-3'} %>
-      <%= f.input :discount, label: 'Discount', error: '*check', wrapper_html: {class: 'col-3'} %>
-      <%= f.input :withholding_tax, label: 'Withholding Tax', error: '*check', wrapper_html: {class: 'col-3'} %>
-      <%= f.input :unuse, input_html: {value: @other_fees.presence || 0.0 }, label: 'Unused Premium', label: 'Others', error: '*check', wrapper_html: {class: 'col-3'} %>
-      <%= f.input :deposit, input_html: {value: @deposit.presence || 0.0}, error: '*check', label: 'Amount Due', wrapper_html: {class: 'col-3'} %>
+    <div class="row d-flex justify-content-between align-items-end" data-controller="auto-compute">
+      <%= f.input :amount, 
+        input_html: {value: @amount.presence || entry.amount || 0.0, data: {auto_compute_target: 'grossAmount', action: 'auto-compute#compute'}}, 
+        error: '*check', label: 'Total Sales', 
+        wrapper_html: {class: 'col-3'} 
+      %>
+      <%= f.input :service_fee, 
+        input_html: {value: @service_fee.presence || entry.service_fee || 0.0, data: {auto_compute_target: 'fees', action: 'auto-compute#compute'} }, 
+        error: '*check', 
+        label: "Discount (SC/PWD/NAAC/MOV/SP)",
+        wrapper_html: {class: 'col-3'} 
+      %>
+      <%= f.input :withholding_tax, 
+        label: 'Withholding Tax', 
+        error: '*check', 
+        wrapper_html: {class: 'col-3'}, 
+        input_html: {data: {auto_compute_target: 'fees', action: 'auto-compute#compute'}} 
+      %>
+      <%= f.input :unuse, 
+        input_html: {value: @other_fees.presence || entry.unuse || 0.0, data: {auto_compute_target: 'fees', action: 'auto-compute#compute'} }, 
+        label: 'Others', 
+        error: '*check', wrapper_html: {class: 'col-3'} 
+      %>
+      <%= f.input :deposit, 
+        input_html: {value: @deposit.presence || entry.deposit || 0.0, data: {auto_compute_target: 'netAmount'}}, 
+        error: '*check', 
+        label: 'Amount Due', 
+        wrapper_html: {class: 'col-3'}, readonly: true %>
     </div>
     <div class="hidden" data-hider-target="vatContainer">
       <div class="row">

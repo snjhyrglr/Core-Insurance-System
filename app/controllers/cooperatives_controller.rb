@@ -40,7 +40,7 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/new
   def new
-    @cooperative = Cooperative.new
+    @coop = Cooperative.new
     @prov = @muni = @brgy = []
     # if Rails.env.development?
     #   # default_values
@@ -56,7 +56,8 @@ class CooperativesController < ApplicationController
   def create
     @coop = Cooperative.new(cooperative_params)
     @coop.creator = current_user
-    @coop.branch = @coop.geo_region.branch
+    @coop.branch = @coop.geo_region&.branch # region also deleted upon creation of cooperative (bug)
+
     respond_to do |format|
       if @coop.save
         format.html { redirect_to request.referer, notice: 'Cooperative added' }

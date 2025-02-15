@@ -1,7 +1,6 @@
 
 <div class="<%= flex_justify_align("", "center") %> gap-1 mb-3">
-  <%= content_tag :h4, "INVOICES", class: "text-primary mb-0" %>
-  <%= link_to "Create Invoice", new_treasury_cashier_entry_path, class: small_btn("success"), data: { turbo_frame: "modal-lg" } %>
+  <%= content_tag :h4, "#{params[:nl] ? "NONLIFE" : "LIFE"} #{invoices_header_title(params[:status])}", class: "text-primary mb-0" %>
 </div>
 
 <div class="<%= flex_justify_align("between", "center") %> gap-3 mb-3"> 
@@ -18,7 +17,7 @@
       <%= button_tag(type: "submit", class: "btn btn-warning text-dark") do %>
         <i class="bi bi-search"></i>
       <% end %>
-      <%= link_to treasury_cashier_entries_path, class: "btn btn-secondary", title: "Reload" do %>
+      <%= link_to treasury_cashier_entries_path(nl: params[:nl], status: params[:status], u: params[:u]), class: "btn btn-secondary", title: "Reload" do %>
         <i class="bi bi-arrow-clockwise"></i>
       <% end %>
     </div>
@@ -35,41 +34,11 @@
   </div>
 </div>
 
-<table class="<%= table_sm_hoverable %>">
-  <thead class="table-dark">
-    <tr>
-      <th>Product</th>
-      <th class="text-center">Invoice No</th>
-      <th class="text-center" style="width: 8%; min-width: 110px">Date</th>
-      <th>Payee</th>
-      <th>Particulars</th>
-      <th class="text-center">Amount</th>
-      <th class="text-center">Status</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% if @entries.present? %>
-      <% @entries.each do |entry| %>
-        <tr>
-          <td><%= entry.product_category.titleize %></td>
-          <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: "index"), class: "text-primary" %></td>
-          <td class="text-center"><%= month_day_year(entry.or_date) %></td>
-          <td><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></td>
-          <td><%= entry.particulars %></td>
-          <td class="text-end"><%= to_curr(entry.amount) %></td>
-          <td class="">
-            <span class="<%= entry.decorate.status_badge %>"><%= entry.decorate.status.titleize %></span>
-          </td>
-        </tr>
-      <% end %>
-    <% else %>
-      <tr>
-        <td colspan="7" class="text-center">No entries found.</td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+<% if params[:without_pr].present? %>
+  <%= render "treasury/cashier_entries/invoice_checkbox_table", entries: @entries %>
+<% else %>
+  <%= render "treasury/cashier_entries/invoices_table", entries: @entries %>
+<% end %>
 
 <div class="<%= flex_justify_align("end") %> mb-3">
   <% if @pagy.pages > 1 %>

@@ -1,0 +1,71 @@
+<hr style="opacity: 1; border-color: black !important">
+<div class="<%= flex_justify_align('between') %>">
+  <span class="small">Base Premium</span>
+  <span class="small"><%= to_curr(entry.amount - req.other_charges_total) %></span>
+</div>
+
+<% if entry.service_fee.present? && entry.service_fee > 0 %>
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Service Fee</span>
+    <span class="small">(<%= to_curr(entry.service_fee) %>)</span>
+  </div>
+<% end %>
+
+<% if entry.discount > 0 %>
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Discount</span>
+    <span class="small">(<%= to_curr(entry.discount) %>)</span>
+  </div>
+<% end %>
+
+<% if entry.withholding_tax > 0 %>
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Withholding Tax</span>
+    <span class="small">(<%= to_curr(entry.withholding_tax) %>)</span>
+  </div>
+<% end %>
+
+<% if entry.vatable? %>
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">VATable Sales</span>
+    <span class="small"><%= to_curr(entry.vatable_amount) %></span>
+  </div>
+
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">VAT-Exempt Sales</span>
+    <span class="small"><%= to_curr(entry.vat_exempt) %></span>
+  </div>
+
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Zero Rates Sales</span>
+    <span class="small"><%= to_curr(entry.zero_rated) %></span>
+  </div>
+
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Value Added Tax</span>
+    <span class="small"><%= to_curr(entry.vat) %></span>
+  </div>
+<% end %>
+
+<div class="<%= flex_justify_align('between') %>">
+  <span class="small">Others:</span>
+</div>            
+
+<% ["dst", "lgt", "pt", "ra", "coc_vf", "coc_sys", "coc_oth", "coc_bc", "nf", "sf", "oth" ].each do |charge| %>
+  <% amount = req.send(charge) %>
+
+  <% if amount.present? && (amount > 0 || amount < 0) %>
+    <div class="<%= flex_justify_align('between') %>">
+      <span class="small ps-3"><%= charge.gsub("_", "-").upcase %></span>
+      <span class="small"><%= to_curr(amount) %></span>
+    </div>
+  <% end %>
+<% end %>
+
+
+
+<hr style="opacity: 1; border-color: black !important">
+<div class="<%= flex_justify_align('between') %>">
+  <span class="small">Total Premium</span>
+  <span class="small"><%= to_curr(entry.net_amount) %></span>
+</div>

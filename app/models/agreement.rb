@@ -219,6 +219,10 @@ class Agreement < ApplicationRecord
     anniversary_type.downcase == 'single'
   end
 
+  def gyrt_ranking?
+    ["GYRTBR", "GYRTFR"].include?(plan.acronym.upcase)
+  end
+
   # * Getter Methods *#
 
   def get_rate_min_age

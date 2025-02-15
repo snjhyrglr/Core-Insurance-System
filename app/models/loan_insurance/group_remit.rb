@@ -5,18 +5,32 @@ class LoanInsurance::GroupRemit < GroupRemit
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
 
-  def terminate_unused_batches(current_user)
-    unused_ids = self.batches.approved.where(invoice_id: nil).pluck(:unused_loan_id).compact
+  def terminate_unused_batches(current_user, invoice, reverse: false)
+    unused_ids = invoice.loan_batches.pluck(:unused_loan_id).compact
     unused_batches = LoanInsurance::Batch.where(id: unused_ids).includes(coop_member: :member)
     # unused_batches.update_all(insurance_status: :terminated)
     unused_batches.each do |batch|
       member = batch.coop_member.member
-      member.update!(total_loan_amount: member.total_loan_amount - batch.loan_amount)
-      member.update!(for_reinsurance: false) if member.total_loan_amount < 550_000
 
-      batch.update!(terminate_date: Date.today)
-      batch.remarks.create(remark: "Insurance terminated, tagged as unused by system on #{Date.today.strftime("%B %d, %Y")}", user: current_user, remarkable: batch, status: :terminated,
-batch_status: "terminated")
+      if reverse
+        member.update!(total_loan_amount: member.total_loan_amount + batch.loan_amount)
+        member.update!(for_reinsurance: true) if member.total_loan_amount >= 550_000
+
+        batch.update!(terminate_date: nil)
+        batch.remarks.where(status: :terminated).destroy_all
+      else
+        member.update!(total_loan_amount: member.total_loan_amount - batch.loan_amount)
+        member.update!(for_reinsurance: false) if member.total_loan_amount < 550_000
+
+        batch.update!(terminate_date: Date.today)
+        batch.remarks.create(
+          remark: "Insurance terminated, tagged as unused by system on #{Date.today.strftime("%B %d, %Y")}",
+          user: current_user,
+          remarkable: batch,
+          status: :terminated,
+          batch_status: "terminated"
+        )
+      end
     end
   end
 
@@ -81,14 +95,19 @@ batch_status: "terminated")
     Payment.where(payable_type: "LoanInsurance::GroupRemit", payable_id: self.id)
   end
 
-  def update_members_total_loan
-    batches = self.batches.approved.where(invoice_id: nil).includes(coop_member: :member)
+  def update_members_total_loan(invoice, reverse: false)
+    invoiced_batches = invoice.loan_batches.includes(coop_member: :member)
 
-    batches.each do |batch|
+    invoiced_batches.each do |batch|
       member = batch.coop_member.member
 
-      member.update!(total_loan_amount: member.total_loan_amount + batch.loan_amount)
-      member.update!(for_reinsurance: true) if member.total_loan_amount >= 550_000
+      if reverse
+        member.update!(total_loan_amount: member.total_loan_amount - batch.loan_amount)
+        member.update!(for_reinsurance: false) if member.total_loan_amount < 550_000
+      else
+        member.update!(total_loan_amount: member.total_loan_amount + batch.loan_amount)
+        member.update!(for_reinsurance: true) if member.total_loan_amount >= 550_000
+      end
     end
   end
 

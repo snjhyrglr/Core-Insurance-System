@@ -4,7 +4,17 @@ class Api::Nonlife::InvoiceRequestsController < ApplicationController
 
   def create
     @request = Nonlife::InvoiceRequest.new(request_params)
-
+    @request.dst = request_params[:other_charges][:dst].to_f.presence
+    @request.lgt = request_params[:other_charges][:lgt].to_f.presence
+    @request.pt = request_params[:other_charges][:pt].to_f.presence
+    @request.ra = request_params[:other_charges][:ra].to_f.presence
+    @request.coc_vf = request_params[:other_charges][:coc_vf].to_f.presence
+    @request.coc_sys = request_params[:other_charges][:coc_sys].to_f.presence
+    @request.coc_oth = request_params[:other_charges][:coc_oth].to_f.presence
+    @request.coc_bc = request_params[:other_charges][:coc_bc].to_f.presence
+    @request.nf = request_params[:other_charges][:nf].to_f.presence
+    @request.sf = request_params[:other_charges][:sf].to_f.presence
+    @request.oth = request_params[:other_charges][:oth].to_f.presence
     if @request.save
       render json: { message: "Request created!" }, status: :created
     else
@@ -32,7 +42,20 @@ class Api::Nonlife::InvoiceRequestsController < ApplicationController
       :plan,
       :branch_code,
       :requestor_name,
-      :policy_number
+      :policy_number,
+      :other_charges => [
+        :dst,
+        :lgt,
+        :pt,
+        :ra,
+        :coc_vf,
+        :coc_sys,
+        :coc_oth,
+        :coc_bc,
+        :nf,
+        :sf,
+        :oth
+      ]
     )
   end
 end

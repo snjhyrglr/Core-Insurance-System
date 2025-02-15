@@ -1465,6 +1465,17 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.integer "status", default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "dst", precision: 10, scale: 2
+    t.decimal "lgt", precision: 10, scale: 2
+    t.decimal "pt", precision: 10, scale: 2
+    t.decimal "ra", precision: 10, scale: 2
+    t.decimal "coc_vf", precision: 10, scale: 2
+    t.decimal "coc_sys", precision: 10, scale: 2
+    t.decimal "coc_oth", precision: 10, scale: 2
+    t.decimal "coc_bc", precision: 10, scale: 2
+    t.decimal "nf", precision: 10, scale: 2
+    t.decimal "sf", precision: 10, scale: 2
+    t.decimal "oth", precision: 10, scale: 2
   end
 
   create_table "noticed_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1519,7 +1530,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
 
   create_table "payment_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "payment_id"
-    t.integer "status"
+    t.integer "status", default: 0
     t.date "receipt_date"
     t.decimal "amount", precision: 15, scale: 2
     t.datetime "created_at", null: false
@@ -1531,7 +1542,20 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.string "accountable_type"
     t.bigint "accountable_id"
     t.date "deposit_date"
+    t.bigint "creator_id"
+    t.bigint "editor_id"
+    t.date "cancelled_date"
+    t.date "post_date"
+    t.bigint "branch_id"
+    t.integer "product_category", default: 0
+    t.boolean "vatable", default: false
+    t.string "payor"
+    t.string "payor_address"
+    t.string "payor_tin"
     t.index ["accountable_type", "accountable_id"], name: "index_payment_receipts_on_accountable"
+    t.index ["branch_id"], name: "index_payment_receipts_on_branch_id"
+    t.index ["creator_id"], name: "index_payment_receipts_on_creator_id"
+    t.index ["editor_id"], name: "index_payment_receipts_on_editor_id"
     t.index ["payment_id"], name: "index_payment_receipts_on_payment_id"
   end
 
@@ -1900,6 +1924,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -1969,7 +2002,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.date "or_date"
     t.string "entriable_type"
     t.bigint "entriable_id"
-    t.bigint "treasury_account_id"
     t.decimal "amount", precision: 15, scale: 2, default: "0.0"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -1979,7 +2011,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.decimal "net_amount", precision: 15, scale: 2, default: "0.0"
     t.decimal "withholding_tax", precision: 15, scale: 2, default: "0.0"
     t.boolean "vatable", default: false
-    t.integer "branch"
     t.bigint "plan_id"
     t.bigint "employee_id"
     t.string "code"
@@ -2003,15 +2034,16 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.date "post_date"
     t.date "cancelled_date"
     t.integer "product_category", default: 2
+    t.bigint "editor_id"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
     t.index ["coop_branch_id"], name: "index_treasury_cashier_entries_on_coop_branch_id"
+    t.index ["editor_id"], name: "index_treasury_cashier_entries_on_editor_id"
     t.index ["employee_id"], name: "index_treasury_cashier_entries_on_employee_id"
     t.index ["entriable_type", "entriable_id"], name: "index_treasury_cashier_entries_on_entriable"
     t.index ["group_remit_id"], name: "index_treasury_cashier_entries_on_group_remit_id"
     t.index ["plan_id"], name: "index_treasury_cashier_entries_on_plan_id"
-    t.index ["treasury_account_id"], name: "index_treasury_cashier_entries_on_treasury_account_id"
   end
 
   create_table "treasury_payment_types", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2213,6 +2245,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
   add_foreign_key "member_dependents", "members"
   add_foreign_key "payees", "cooperatives"
+  add_foreign_key "payment_receipts", "branches"
+  add_foreign_key "payment_receipts", "users", column: "creator_id"
+  add_foreign_key "payment_receipts", "users", column: "editor_id"
   add_foreign_key "payments", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "pfrs_coverages", "pfrs_ifrs_groups"
   add_foreign_key "pfrs_gen_ledgers", "pfrs_ifrs_accounts"
@@ -2237,6 +2272,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"
@@ -2245,7 +2282,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
   add_foreign_key "treasury_cashier_entries", "branches"
   add_foreign_key "treasury_cashier_entries", "coop_branches"
   add_foreign_key "treasury_cashier_entries", "employees"
-  add_foreign_key "treasury_cashier_entries", "treasury_accounts"
+  add_foreign_key "treasury_cashier_entries", "users", column: "editor_id"
   add_foreign_key "treasury_payments", "treasury_accounts", column: "account_id"
   add_foreign_key "treasury_payments", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "voucher_requests", "treasury_accounts", column: "account_id"

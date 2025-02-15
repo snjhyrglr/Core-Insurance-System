@@ -12,10 +12,9 @@ class Treasury::CashierEntriesController < ApplicationController
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 
-
-    @entries = @entries.without_invoice_receipts if params[:without_pr] == "true"
-    @entries = @entries.nonlife_insurance if params[:nl] == "true"
-    @entries = @entries.where.not(product_category: :nonlife_insurance) if params[:life] == "true"
+    @entries = @entries.without_receipts.posted if params[:without_pr] == "true"
+    @entries = @entries.nonlife if params[:nl] == "true"
+    @entries = @entries.where.not(product_category: :nonlife) if params[:life] == "true"
 
     @pagy, @entries = pagy(@entries, items: 20)
   end
@@ -24,29 +23,26 @@ class Treasury::CashierEntriesController < ApplicationController
     @coop = @entry.entriable
     @ledgers = @entry.general_ledgers
     @payments = @entry.payment_receipts
+    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
     @bills = @entry.bills
   end
 
   def new
     # group_remit_id = params[:gr_id]
     @entry = Treasury::CashierEntry.new(or_no: Treasury::CashierEntry.last_or_series(current_user.userable.branch), or_date: Date.today)
-    @entry.product_category = nil
 
     if params[:req_id].present?
       @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])
       @group_remit = @life_invoice_request.invoicable.group_remit
-      # @entry.amount = @group_remit.compute_net_premium
-      # @entry.payment = Treasury::CashierEntry.payments[@group_remit.plan_acronym.downcase]
       @amount = @group_remit.get_approved_premiums_without_ors
       @service_fee = @group_remit.coop_commission_without_ors
       @other_fees = @group_remit.unused_premium_without_ors
       @deposit = @group_remit.invoice_form_net_premium
     end
 
-    if params[:nl].present?
-      @nl_request = Nonlife::InvoiceRequest.find(params[:nl])
+    if params[:nl_id].present?
+      @nl_request = Nonlife::InvoiceRequest.find(params[:nl_id])
       @entry.vatable = true if @nl_request.vat > 0
-      @entry.product_category = :nonlife_insurance
       @amount = @nl_request&.amount
       @deposit = @nl_request&.amount
     end
@@ -54,11 +50,11 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def create
     @entry = Treasury::CashierEntry.new(entry_params)
+    @entry.branch = current_user.userable.branch
 
     if entry_params[:nl_id].present?
       @nl_request = Nonlife::InvoiceRequest.find(entry_params[:nl_id])
       @entry.vatable = true if @nl_request.vat > 0
-      @entry.product_category = :nonlife_insurance
       @amount = @nl_request&.amount
       @deposit = @nl_request&.amount
     elsif entry_params[:req_id].present?
@@ -109,10 +105,23 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def cancel
-    @entry.update(cancelled_date: Date.today)
-    @entry.invoice_request_tracker.trackable.invoice_cancelled! if @entry.invoice_request_tracker.present?
+    ActiveRecord::Base.transaction do
+    tracker = @entry.invoice_request_tracker
+    @entry.update(cancelled_date: Date.today, editor: current_user)
 
-    redirect_to treasury_cashier_entry_path(@entry), notice: "OR cancelled" if @entry.cancelled!
+      if tracker.present?
+        tracker.trackable.invoice_cancelled!
+
+        if tracker.trackable_type == "LifeInvoiceRequest"
+          batches = @entry.entriable_type == "LoanInsurance::GroupRemit" ? @entry.loan_batches : @entry.batches
+          batches.update_all(invoice_id: nil)
+        end
+      end
+
+      @entry.general_ledgers.update_all(transaction_date: nil)
+    end
+
+    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice cancelled" if @entry.cancelled!
   end
 
   def download
