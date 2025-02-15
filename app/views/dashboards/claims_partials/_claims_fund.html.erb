@@ -1,0 +1,43 @@
+
+<h5 class="text-primary">Claims Fund</h5>
+            <div class="card-group mb-3">
+                <div class="card">
+                    <div class="card-body">
+                    <p class="text-primary card-title">CLAIMS FUND</p>
+                    <h2 class="text-muted"><%= @claims_fund.count %></h2>
+                    </div>
+                    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_cf_accounts_path, class: "text-muted" %></small></div>
+                </div>
+                <% if @user_levels.where(authority_level_id: 12).present? %>
+                  <div class="card">
+                      <div class="card-body">
+                      <p class="text-primary card-title">AVAILMENT</p>
+                      
+                      <h2 class="text-muted"><%= @cf_availments.pending.count %></h2>
+                      </div>
+                      <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_cf_availments_path, class: "text-muted" %></small></div>
+                  </div>
+                  <% else %>
+                  <div class="card">
+                      <div class="card-body">
+                      <% if @claims_fund.critical.present? %>
+                      <p class="text-danger card-title">CRITICAL</p>
+                      <% else %>
+                      <p class="text-primary card-title">CRITICAL</p>
+                      <% end %>
+                      <h2 class="text-muted"><%= @claims_fund.critical.count %></h2>
+                      </div>
+                      <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_critical_claims_cf_accounts_path, class: "text-muted" %></small></div>
+                  </div>
+                <% end %>
+                <div class="card">
+                    <div class="card-body">
+                    <p class="text-primary card-title">REPLENISH</p>
+                    <h2 class="text-muted"><%= @cf_replenishes.pending.count %></h2>
+                    </div>
+                    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_cf_replenishes_path, class: "text-muted" %></small></div>
+                </div>
+                
+            </div>
+            
+          </div>

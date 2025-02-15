@@ -42,14 +42,7 @@ class DashboardsController < ApplicationController
     @user_levels = current_user.user_levels.where(active: 1) if current_user
 
     # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
-    @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators)
-    case @claims_user_authority_level.name
-    when 'Claims Evaluator'
-      current_teams = current_user.userable.teams
-      @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
-    else
-      @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3)
-    end
+   
 
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
@@ -64,7 +57,14 @@ class DashboardsController < ApplicationController
                                             .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
     end
     # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
-
+    @for_evaluation = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review,claim_approvers: { user: current_user } )
+    # case @claims_user_authority_level.name
+    # when 'Claims Evaluator'
+    #   current_teams = current_user.userable.teams
+    #   @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
+    # else
+    #   @for_evaluation = Claims::ProcessClaim.where(user: current_user, claim_route: 3)
+    # end
     @claim_reinsurances = Claims::ClaimReinsurance.all
     @claims_fund = Claims::CfAccount.all
     @cf_availments = Claims::CfAvailment.all
@@ -196,6 +196,7 @@ class DashboardsController < ApplicationController
   end
 
   def coso
+    @territory =  @my_branch.territory
     @user_levels = current_user.user_levels.where(active: 1) if current_user
 
     # UNDERWRITING
@@ -205,12 +206,8 @@ class DashboardsController < ApplicationController
     @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
 
-    # CLAIMS
-    @for_evaluation = Claims::ProcessClaim.where(claim_route: get_route_evaluators) if current_user.userable_type == 'Employee' unless @claims_user_authority_level.nil?
-    @coop_messages = Claims::ClaimRemark.where(coop: 1)
-    @process_claims = Claims::ProcessClaim.all
-    @claim_reinsurances = Claims::ClaimReinsurance.all
-    @claims_fund = Claims::CfAccount.all
+
+ 
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all
 
@@ -230,6 +227,8 @@ class DashboardsController < ApplicationController
     # @total_approved_gross_premium = @approved_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
     # @total_denied_gross_premium = @denied_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
     # @total_pending_gross_premium = @pending_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
+
+    # CLAIMS
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)

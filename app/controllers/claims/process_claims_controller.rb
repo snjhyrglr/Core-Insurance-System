@@ -65,11 +65,16 @@ class Claims::ProcessClaimsController < ApplicationController
     elsif params[:s] == "get_by_user"
       @q = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(user_id: current_user, branches: { id: @my_branch.id }).ransack(params[:q])
+    elsif params[:s] == "get_by_set_user"
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: params[:u], branches: { id: @my_branch.id }).ransack(params[:q])
+    elsif params[:s] == "evaluator"
+      @q = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } ).ransack(params[:q])
     else
       @q = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(branches: { id: @my_branch.id }).ransack(params[:q])
     end
-    @process_claims = @q.result(distinct: true)
+    @process_claims = @q.result
     
     # use pagy
     @pagy, @process_claims = pagy(@process_claims, items: 5)

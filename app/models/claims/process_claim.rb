@@ -116,7 +116,7 @@ class Claims::ProcessClaim < ApplicationRecord
   has_many :claim_distributions, dependent: :destroy
   has_many :remarks, as: :remarkable, dependent: :destroy
   has_many :cf_availments, dependent: :destroy, class_name: 'Claims::CfAvailment'
-  has_many :claim_approvers, dependent: :destroy
+  has_many :claim_approvers, class_name: "Claims::ClaimApprover", dependent: :destroy
   has_one :loan_batch, dependent: :destroy, class_name: 'LoanInsurance::Batch'
   has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: 'Accounting::VoucherRequest'
 
