@@ -271,4 +271,8 @@ class Agreement < ApplicationRecord
   def group_insurance?
     self.plan.present? && self.plan.acronym.include?('GYRT')
   end
+
+  def check_dependents?
+    agreement_benefits.find_by(insured_type: :principal).with_dependent?
+  end
 end

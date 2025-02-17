@@ -26,13 +26,13 @@
             </div>
           </div>
         </div>
-        <% if current_user.head? && process_coverage.for_head_approval? %>
-          <div class="col-auto">
-            <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess"), title: "Reassess", class: "btn btn-sm btn-primary mb-2", data: { turbo_frame: "remote_modal" } do %>
-              <%= bootstrap_icon "pencil-square" %> Re-assessment
-            <% end %>
-          </div>
-        <% end %>
+        <%# if current_user.head? && process_coverage.for_head_approval? %>
+        <!-- div class="col-auto">
+          <%#= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess"), title: "Reassess", class: "btn btn-sm btn-primary mb-2", data: { turbo_frame: "remote_modal" } do %>
+            <%#= bootstrap_icon "pencil-square" %> Re-assessment
+            <%# end %>
+          </div -->
+        <%# end %>
         <%= %>
         <div class="col-auto">
           <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
