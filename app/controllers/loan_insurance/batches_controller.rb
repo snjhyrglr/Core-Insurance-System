@@ -197,6 +197,7 @@ class LoanInsurance::BatchesController < ApplicationController
     begin
       @batch.transaction do
         @batch.update!(batch_params)
+        @batch.pfrs_coverage_save
         @batch.rate = nil
         # result = @batch.process_batch
         birthdate = params.dig(:loan_insurance_batch, :birthdate)
