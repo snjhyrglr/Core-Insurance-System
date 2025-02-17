@@ -10,6 +10,7 @@ class LoanInsurance::Batch < Batch
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
+  has_one :agreement, through: :group_remit
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
   # has_one :pfrs_coverage, class_name: "Pfrs::Coverage"
@@ -521,7 +522,7 @@ class LoanInsurance::Batch < Batch
       end
       if self.pfrs_coverage.nil?
         # binding.pry
-        coverage = Pfrs::Coverage.create!(batchable: self, pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, pfrs_type: pfrs_type)
+        coverage = Pfrs::Coverage.create!(batchable: self, pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)
       end
     rescue ActiveRecord::RecordInvalid => e
       Rails.logger.error "Pfrs::IfrsGroup creation failed: #{e.record.errors.full_messages.join(", ")}"

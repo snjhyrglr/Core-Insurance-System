@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_17_030848) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1573,6 +1573,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_14_054853) do
     t.integer "pfrs_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "service_fee", precision: 10, scale: 2
+    t.decimal "sf_monthly", precision: 10, scale: 2
     t.index ["batchable_type", "batchable_id"], name: "index_pfrs_coverages_on_batchable"
     t.index ["pfrs_ifrs_group_id"], name: "index_pfrs_coverages_on_pfrs_ifrs_group_id"
   end
