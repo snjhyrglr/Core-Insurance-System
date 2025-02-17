@@ -57,6 +57,10 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def show
+    if current_user.is_coop_user? && @group_remit.agreement.cooperative != @cooperative
+      return redirect_to(request.referer || authenticated_root_path, alert: "You are not authorized to access that page.")
+    end
+
     load_data
     load_batches
     paginate_batches
