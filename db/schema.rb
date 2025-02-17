@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_13_060755) do
+ActiveRecord::Schema[7.0].define(version: 2025_02_17_030848) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -462,6 +462,17 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_13_060755) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "territory_id"
+    t.bigint "geo_region_id"
+    t.bigint "geo_province_id"
+    t.bigint "geo_municipality_id"
+    t.bigint "geo_barangay_id"
+    t.string "street"
+    t.string "tel_no"
+    t.string "tin"
+    t.index ["geo_barangay_id"], name: "index_branches_on_geo_barangay_id"
+    t.index ["geo_municipality_id"], name: "index_branches_on_geo_municipality_id"
+    t.index ["geo_province_id"], name: "index_branches_on_geo_province_id"
+    t.index ["geo_region_id"], name: "index_branches_on_geo_region_id"
     t.index ["territory_id"], name: "index_branches_on_territory_id"
   end
 
@@ -1562,6 +1573,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_13_060755) do
     t.integer "pfrs_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "service_fee", precision: 10, scale: 2
+    t.decimal "sf_monthly", precision: 10, scale: 2
     t.index ["batchable_type", "batchable_id"], name: "index_pfrs_coverages_on_batchable"
     t.index ["pfrs_ifrs_group_id"], name: "index_pfrs_coverages_on_pfrs_ifrs_group_id"
   end
@@ -1901,15 +1914,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_13_060755) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-  end
-
-  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "coop_member_id", null: false
-    t.bigint "agreement_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
-    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2253,8 +2257,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_13_060755) do
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
-  add_foreign_key "transferred_businesses", "agreements"
-  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"

@@ -100,6 +100,8 @@ group :development do
   # rubocop extension that optimize the linting for rails
   gem "rubocop-rails"
   gem "reek"
+
+  gem "capistrano-rails-log"
 end
 
 group :test do

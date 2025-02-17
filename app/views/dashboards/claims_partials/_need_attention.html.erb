@@ -1,0 +1,51 @@
+<h5 class="text-primary">Need Attention</h5>
+            <div class="card-group mb-3">
+                <div class="card">
+                    <div class="card-body">
+                    <p class="text-primary card-title">COOP FILED</p>
+                    <h2 class="text-muted"><%= @process_claims.where(claim_route: 0, entry_type: 1).count %></h2>
+                    </div>
+                    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 1), class: "text-muted" %></small></div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                    <p class="text-primary card-title">FOR COMPLIANCE</p>
+                    <h2 class="text-muted"><%= @process_claims.where(claim_route: 19, entry_type: 0).count %></h2>
+
+                    </div>
+                    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 19), class: "text-muted" %></small></div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                    <p class="text-primary card-title">FOR PAYMENT</p>
+                    <h2 class="text-muted"><%= @process_claims.where(claim_route: 23, status: 0).count %></h2>
+
+                    </div>
+                    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 23), class: "text-muted" %></small></div>
+                </div>
+            </div>
+            
+            <h5 class="text-primary">Type of Claims</h5>
+            <div class="card-group mb-3">
+              <div class="card">
+                  <div class="card-body">
+                  <p class="text-primary card-title">HOSPITALIZATION</p>
+                  <h2 class="text-muted"><%= @process_claims.where(claim_type_id: 2).count %></h2>
+                  </div>
+                  <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_claim_type_claims_process_claims_path(p: 2), class: "text-muted" %></small></div>
+              </div>
+              <div class="card">
+                  <div class="card-body">
+                  <p class="text-primary card-title">MEDICAL ASSISTANCE</p>
+                  <h2 class="text-muted"><%= @process_claims.where(claim_type_id: 3).count %></h2>
+                  </div>
+                  <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_claim_type_claims_process_claims_path(p: 3), class: "text-muted" %></small></div>
+              </div>
+              <div class="card">
+                  <div class="card-body">
+                  <p class="text-primary card-title">AWOL</p>
+                  <h2 class="text-muted"><%= @process_claims.where(claim_type_id: 4).count %></h2>
+                  </div>
+                  <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_claim_type_claims_process_claims_path(p: 4), class: "text-muted" %></small></div>
+              </div>
+            </div>

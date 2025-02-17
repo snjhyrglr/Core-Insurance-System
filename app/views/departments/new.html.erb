@@ -1,5 +1,5 @@
-<h1>New department</h1>
 
-<%= render "form", department: @department %>
+<%= render "layouts/modal/remote_modal", title: "New Coverage" do %>
+    <%= render "form", department: @department %>
+<% end %>
 
-<br>

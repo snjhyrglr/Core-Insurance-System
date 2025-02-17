@@ -3,7 +3,7 @@
     <h1 class="display-4">Welcome back, <%= current_user.userable.get_fullname %>!</h1>
     <p class="lead">We hope you’re having a great day. Here's what’s happening in your account today:</p>
   </div>
-
+  
   <% if current_user.is_coop_user? %>
     <%= render 'cooperative' %>
   <% elsif current_user.is_agent? %>
@@ -13,6 +13,7 @@
   <% elsif current_user.userable_type == "Employee" %>
     <% if current_user.branch_head? %>
       <%= render 'branch_head' %>
+
     <% else %>
       <% case current_user.userable.department_id %>
         <% when 14 %>
@@ -23,7 +24,7 @@
             <%= render 'treasury' %>
         <% when 15 %>
             <%= render 'mis' %>
-        <% when 11, 29 %>
+        <% when 11 %>
             <%= render 'accounting' %>
         <% when 13 %>
           <% if current_user.senior_officer? %>
@@ -31,7 +32,7 @@
           <% end %>
         <% when 28 %>
           <%= render 'admin_marketing' %>
-        <% when 30, 31, 32 %>
+        <% when 29 %>
           <%= render 'coso' %>
       <% end %>
     <% end %>

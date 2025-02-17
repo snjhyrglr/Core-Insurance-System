@@ -4,15 +4,28 @@
   <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
 
   <div class="form-inputs mb-3">
-    <%= f.input :code %>
+    <%#= f.input :code %>
     <div class="row">
       <%= f.input :name %>
-      <%= f.association :territory %>
+      <%= f.association :territory, wrapper_html: { class: "col-md-6"} %>
+      <%= f.input :branch_code,  wrapper_html: { class: "col-md-6"} %>
     </div>
-    <%= f.input :branch_code %>
+    <div class="row" data-controller="geography">
+        <%= f.association :geo_region, label: "Region", input_html: { data: { action: "change->geography#search_provinces" } }, wrapper_html: { class: "col-md-6" } %>
+        <%= f.association :geo_province, label: "Province", input_html: { id: "province_id", data: { action: "change->geography#search_municipalities", geography_target: "provinceSelect" } }, wrapper_html: { class: "col-md-6" } %>
+        <%= f.association :geo_municipality, label: "Municipality", input_html: { id: "muni_id", data: { action: "change->geography#search_barangays", geography_target: "muniSelect" } }, wrapper_html: { class: "col-md-6" } %>
+        <%#= f.association :geo_barangay, label: "Barangay", input_html: { id: "brgy_id", data: { geography_target: "brgySelect"} }, wrapper_html: { class: "col-md-6" } %>
+        <%= f.association :geo_barangay, prompt: "Choose Barangay", collection: GeoBarangay.where(geo_municipality_id: @cooperative.geo_municipality_id), label: "Barangay", input_html: { id: "brgy_id", data: { geography_target: "brgySelect" } },  wrapper_html: { class: "col-md-6" } %>
+    </div>
+    <div class="row">
+      <%= f.input :street %>
+      <%= f.input :tel_no, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :tin, label: "TIN", wrapper_html: { class: "col-md-6" } %>
+    </div>
+
     <%#= f.input :approver %>
     <%#= f.input :position %>
-    <%= f.input :initials %>
+    <%#= f.input :initials %>
   </div>
 
   <div class="form-actions text-end">
