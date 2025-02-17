@@ -37,7 +37,8 @@ class GroupProposal < ApplicationRecord
       moa_name: "#{self.plan.acronym}-#{self.cooperative.acronym}-#{ctr}"
     )
     if self.plan.acronym == "KOOPamilya" #KOOPamilya
-      abs = KoopamilyaAb.all
+      abs = KoopamilyaAb.where(insured_type: :principal)
+
       abs.each do |ab|
         agreement_benefits = agreement.agreement_benefits.build(
           name: ab.name,
@@ -56,6 +57,27 @@ class GroupProposal < ApplicationRecord
             benefit: ub.benefit,
             premium: ab.principal? && ub.benefit.id == 1 ? prem : 0
           )
+        end
+
+        dep = KoopamilyaAb.where.not(insured_type: :principal).where(groupings: ab.groupings)
+        dep.each do |db|
+          dep_ben = agreement.agreement_benefits.build(
+            name: db.name,
+            plan: self.plan,
+            min_age: db.min_age,
+            max_age: db.max_age,
+            insured_type: db.insured_type,
+            exit_age: db.exit_age,
+            principal: ab
+          )
+          pbs = ab.koopamilya_pbs.each do |ub|
+          # self.plan_unit.unit_benefits.each do |ub|
+            pb = agreement_benefits.product_benefits.build(
+              coverage_amount: ub.coverage_amount,
+              benefit: ub.benefit,
+              premium: 0
+            )
+          end
         end
       end
     

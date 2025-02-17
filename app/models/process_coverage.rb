@@ -306,7 +306,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.team_process_coverages(team)
-    where(team: team)
+    where(team: team).order(created_at: :desc)
   end
 
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)

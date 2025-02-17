@@ -252,7 +252,7 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages
     end
 
-    @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
+    @pagy_pc, @filtered_pc = pagy(@process_coverages.order(created_at: :desc), items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
 
     respond_to do |format|
       format.html

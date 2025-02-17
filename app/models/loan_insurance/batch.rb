@@ -444,7 +444,11 @@ class LoanInsurance::Batch < Batch
     if system_unused
       self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
     else
-      self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      if previous_batch.rate.present?
+        self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      else
+        self.unused = (((previous_batch.premium) / previous_batch.terms ) * unused_term)
+      end
     end
   end
 
