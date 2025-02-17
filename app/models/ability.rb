@@ -67,7 +67,6 @@ class Ability
       can :read, Claims::ClaimRemark
       can :read, Claims::ProcessClaim
       can :manage, Claims::ProcessClaim
-      can :read, Agreement
     end
 
     if user.is_und?
