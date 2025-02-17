@@ -22,7 +22,7 @@
       <% @invoices.each do |invoice| %>
         <div class="row small">
           <%= content_tag :span, "(#{invoice.or_no})", class: "col-2" %>
-          <%= content_tag :span, "#{invoice.coop}", class: "col-8 d-flex text-start" %>
+          <%= content_tag :span, "#{invoice.payor_name}", class: "col-8 d-flex text-start" %>
           <%= content_tag :span, "#{to_curr invoice.amount}", class: "col-1 d-flex text-end" %>
         </div>
       <% end %>

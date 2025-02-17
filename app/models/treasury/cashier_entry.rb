@@ -144,7 +144,7 @@ class Treasury::CashierEntry < ApplicationRecord
     if remittance?
       agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
     elsif nonlife?
-      entriable
+      invoice_request_tracker.present? ? invoice_request_tracker.trackable : entriable
     else
       entriable
     end

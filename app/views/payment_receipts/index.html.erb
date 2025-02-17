@@ -39,7 +39,7 @@
             </div>
             <div class="col-12 d-flex justify-content-between mb-3">
               <span class="ps-3 pe-3"><%= pr.accountable %></span>
-              <h5 class="mb-0 ms-3 <%= pr.decorate.status_badge %> me-3"><%= pr.status.humanize.upcase %></h5>
+              <h5 class="mb-0 ms-3 <%= pr.decorate.status_badge %> me-3"><%= pr.status&.humanize&.upcase %></h5>
             </div>
 
             <div class="col-6 small">
