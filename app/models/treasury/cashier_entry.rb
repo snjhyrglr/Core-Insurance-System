@@ -13,7 +13,7 @@ class Treasury::CashierEntry < ApplicationRecord
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
-  enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
+  enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3, for_cancellation: 4 }
   enum product_category: { life: 0, nonlife: 1}
 
   belongs_to :treasury_account, class_name: "Treasury::Account", optional: true
@@ -37,6 +37,7 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :payments, foreign_key: "invoice_id"
   has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt", foreign_key: "invoice_id"
   has_many :payment_receipts, through: :invoice_receipts
+  has_many :remarks, as: :remarkable, dependent: :destroy
 
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
 

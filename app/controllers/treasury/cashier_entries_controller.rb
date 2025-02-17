@@ -104,6 +104,11 @@ class Treasury::CashierEntriesController < ApplicationController
     end
   end
 
+  def for_cancellation
+    @entry.update(status: :for_cancellation)
+    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice for cancellation"
+  end
+
   def cancel
     ActiveRecord::Base.transaction do
     tracker = @entry.invoice_request_tracker

@@ -27,7 +27,7 @@
     </div>
   <% end %>
 
-  <% if @group_remit.under_review? || @group_remit.for_payment? %>
+  <% if @group_remit.under_review? || @group_remit.for_payment? || @group_remit.paid? %>
     <%= link_to lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') do %>
       <i class="bi bi-download"></i> Summary Report
     <% end %>
