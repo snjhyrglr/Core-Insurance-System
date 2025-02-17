@@ -2,7 +2,7 @@
 
 
 <div class="text-end mb-3">
-  <%= link_to new_department_path, class: 'btn btn-primary' do %>
+  <%= link_to new_department_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } do %>
     New Department
   <% end %>
 </div>
@@ -29,9 +29,9 @@
         <td><%= department.description %></td>
     
           <td>
-            <%= link_to 'View', department, class: 'btn' %>
-            <%= link_to 'Edit', edit_department_path(department), class: 'btn' %>
-            <%= link_to 'Delete', department, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn' %>
+            <%= link_to 'View', department, class: 'btn btn-sm btn-light' %>
+            <%= link_to 'Edit', edit_department_path(department), class: 'btn btn-sm btn-light', data: { turbo_frame: "remote_modal" } %>
+            <%= link_to 'Delete', department, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-light' %>
           </td>
 
         </tr>

@@ -1,7 +1,4 @@
 
-<div class="card">
-  <h5 class="card-header">New branch</h5>
-  <div class="card-body">
+<%= render "layouts/modal/remote_modal_lg", title: "New Branch" do %>
     <%= render "form", branch: @branch %>
-  </div>
-</div>
+<% end %>

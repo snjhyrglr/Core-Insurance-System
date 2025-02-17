@@ -34,6 +34,7 @@
             Claim Route
           </button>
           <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+            <%= link_to "Documentation Review", claim_route_claims_process_claim_path(@process_claim, p: 1), class: "dropdown-item" if @process_claim.coop_file? || @process_claim.analyst_file? || @process_claim.retrieval? %>
             <%= link_to "Claims Filed", claim_route_claims_process_claim_path(@process_claim, p: 2), class: "dropdown-item" if @process_claim.documentation_review? || @process_claim.analyst_file? || @process_claim.retrieval? %>
             <%= link_to "Claims Review", claim_route_claims_process_claim_path(@process_claim, p: 3), class: "dropdown-item" if @process_claim.claim_filed? %>
             <%= link_to "Retrieval", claim_route_claims_process_claim_path(@process_claim, p: 24), class: "dropdown-item" if @process_claim.documentation_review? || @process_claim.analyst_file? || @process_claim.claim_filed? %>

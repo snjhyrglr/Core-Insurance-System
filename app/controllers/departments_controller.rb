@@ -24,10 +24,13 @@ class DepartmentsController < ApplicationController
     @department = Department.new(department_params)
 
     respond_to do |format|
-      if @department.save
-        format.html { redirect_to department_url(@department), notice: "Department was successfully created." }
+      if @department.save!
+        format.html { redirect_to request.referer, notice: "Department was successfully created." }
+        format.json { render :show, status: :created, location: @claim_benefit }
       else
         format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @department.errors, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end
@@ -35,10 +38,13 @@ class DepartmentsController < ApplicationController
   # PATCH/PUT /departments/1 or /departments/1.json
   def update
     respond_to do |format|
-      if @department.update(department_params)
-        format.html { redirect_to department_url(@department), notice: "Department was successfully updated." }
+      if @department.update!(department_params)
+        format.html { redirect_to request.referer, notice: "Department was successfully updated." }
+        format.json { render :show, status: :created, location: @claim_benefit }
       else
-        format.html { render :edit, status: :unprocessable_entity }
+        format.html { render :new, status: :unprocessable_entity }
+        format.json { render json: @department.errors, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end
