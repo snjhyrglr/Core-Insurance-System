@@ -108,7 +108,7 @@ end
       entriable = GlobalID::Locator.locate(cashier_entry.global_entriable)
 
       # Get name and address based on product category
-      if cashier_entry.nonlife?
+      if cashier_entry.product_category == "nonlife"
         name = entriable.policyholder_name
         address = entriable.get_address
       else

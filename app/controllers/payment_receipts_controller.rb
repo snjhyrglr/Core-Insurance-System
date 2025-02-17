@@ -66,7 +66,7 @@ end
     @payment_receipt.branch = current_user.userable.branch
     @payment_receipt.product_category = @invoices.first.product_category
     @payment_receipt.vatable = @invoices.first.vatable
-    @payment_receipt.payor = @invoices.first.coop
+    @payment_receipt.payor = @invoices.first.payor_name
     @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 
