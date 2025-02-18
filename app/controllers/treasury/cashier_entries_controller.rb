@@ -20,12 +20,35 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def show
-    @coop = @entry.entriable
-    @ledgers = @entry.general_ledgers
-    @payments = @entry.payment_receipts
-    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
-    @bills = @entry.bills
+  @coop = @entry.entriable
+  @ledgers = @entry.general_ledgers
+  @payments = @entry.payment_receipts
+  @bills = @entry.bills
+
+
+  respond_to do |format|
+    format.html  # This will render your regular HTML view
+    format.pdf do
+      action = params[:action_type] || 'download'
+
+      case action
+      when 'download'
+        pdf = DownloadableInvoicePdf.new(@entry, view_context, request.host_with_port)
+        send_data pdf.render,
+          filename: "downloadable_invoice_#{@entry.id}.pdf",
+          type: 'application/pdf',
+          disposition: 'inline'
+
+      # when 'print'
+      #   pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port, @entry.vatable)
+      #   send_data pdf.render,
+      #     filename: "printable_invoice_#{@entry.id}.pdf",
+      #     type: 'application/pdf',
+      #     disposition: 'inline'
+      end
+    end
   end
+end
 
   def new
     # group_remit_id = params[:gr_id]
