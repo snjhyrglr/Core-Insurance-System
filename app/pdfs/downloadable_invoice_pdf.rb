@@ -27,8 +27,7 @@ class DownloadableInvoicePdf < Prawn::Document
       settlement_table
       invoice_details
       discount_table
-      #signature_block
-      #footer_text
+      footer_text
     end
   end
 
@@ -70,6 +69,7 @@ end
 #NON-VAT LAYOUT
 def settlement_table
   bounding_box([20, cursor - 10], width: 160, height: 180) do
+    #stroke_bounds
     # Table Data
     table_data = [
       ["Quantity", "Unit Cost"],
@@ -116,17 +116,19 @@ def settlement_table
       t.rows(11).style(align: :left, font_style: :bold)
     end
 
-    bounding_box([25, cursor + 20], width: 160, height: 20) do
-      draw_text "Cash", size: 8, at: [15, 10]
-      draw_text "Check", size: 8, at: [95, 10]
-      stroke_rectangle [0, 18], 10, 10
-      stroke_rectangle [80, 18], 10, 10
+    bounding_box([0, cursor + 20], width: 160, height: 20) do
+      #stroke_bounds
+      draw_text "Cash", size: 8, at: [30, 10]
+      draw_text "Check", size: 8, at: [100, 10]
+      stroke_rectangle [15, 18], 10, 10
+      stroke_rectangle [85, 18], 10, 10
     end
   end
 end
 
 def discount_table
-  bounding_box([125, cursor + 20], width: 300, height: 170) do
+  bounding_box([200, cursor + 20], width: 170, height: 31) do
+    stroke_bounds
     # Table Data
     table_data = [
       ["Sr. Citizen TIN", ":"],
@@ -151,7 +153,7 @@ end
 
 def invoice_details
   bounding_box([200, cursor + 175], width: 320, height: 150) do
-    #stroke_bounds  # Optional: Draws a border around the box
+    #stroke_bounds
     bounding_box([0, bounds.top], width: 300) do
       text "Received from", size: 8, align: :left
       move_down 10
@@ -159,7 +161,6 @@ def invoice_details
       text "with TIN                                                and address at", size: 8, align: :left
       move_down 30
 
-      #text "engaged in the business style of", size: 8, align: :left
       move_down 10
 
       text "the sum of", size: 8, align: :left
@@ -174,6 +175,7 @@ def invoice_details
     end
 
     bounding_box([190, bounds.bottom + 20], width: 150) do
+      #stroke_bounds
       text "By:", size: 8, align: :left
       move_down 4
       text "Cashier / Authorized Representative", size: 8, align: :center
@@ -182,6 +184,7 @@ def invoice_details
 
     ## INVOICE NO.
     bounding_box([190, bounds.bottom + -10], width: 150) do
+      #stroke_bounds
       text "No.", size: 12, align: :left, style: :bold
     end
 
@@ -272,6 +275,15 @@ end
 #     end
 #   end
 # end
+
+def footer_text
+  bounding_box([35, cursor - 70], width: bounds.right - 70) do
+    #stroke_bounds
+    move_down 3
+    text '"<b><u>THIS DOCUMENT IS NOT VALID FOR CLAIMING INPUT TAXES</u></b>"',
+         size: 9, align: :center, inline_format: true
+  end
+end
 
 
 end
