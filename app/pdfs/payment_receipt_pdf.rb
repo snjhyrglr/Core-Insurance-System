@@ -110,7 +110,7 @@ end
       # Get name and address based on product category
       if cashier_entry.product_category == "nonlife"
         name = entriable.policyholder_name
-        address = entriable.policyholder_address&.gsub('<br>', ', ')
+        address = entriable.get_address
       else
         name = cashier_entry.coop.name
         address = cashier_entry.coop.get_address&.gsub("\n", ', ')

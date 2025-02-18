@@ -41,7 +41,7 @@
     <div class="card-body">
       <div class="row mb-3">
         <span class="small fw-bold col-2">Payor: </span>
-        <span class="small col-10"><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></span>
+        <span class="small col-10"><%= entry.payor_name %></span>
       </div>
 
       <% if entry.coop_branch.present? %>
@@ -53,11 +53,7 @@
 
       <div class="row mb-3">
         <span class="small fw-bold col-2">Address: </span>
-        <% if entry.for_nonlife? %>
-          <span class="small col-10"><%= entry.entriable.policyholder_address.gsub("<br>", '') %></span>
-        <% else %>
-          <span class="small col-10"><%= entry.coop.get_address %></span>
-        <% end %>
+        <span class="small col-10"><%= entry.coop.get_address %></span>
       </div>
 
       <% if entry.plan.present? or entry.agent.present? %>
@@ -92,87 +88,11 @@
           <span class="small fw-bold">Details</span>
           <span class="small fw-bold">Amount</span>
         </div>
-        <hr style="opacity: 1; border-color: black !important">
-        <div class="<%= flex_justify_align('between') %>">
-          <span class="small">Total Sales</span>
-          <span class="small"><%= to_curr(entry.amount) %></span>
-        </div>
-
-        <% if entry.service_fee.present? && entry.service_fee > 0 %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Service Fee</span>
-            <span class="small">(<%= to_curr(entry.service_fee) %>)</span>
-          </div>
+        <% if entry.nonlife? && entry.invoice_request_tracker.present? %>
+          <%= render 'payments/entries/nonlife_breakdown', entry: entry, req: @req %>
+        <% else %>
+          <%= render 'payments/entries/default_breakdown', entry: entry %>
         <% end %>
-        
-        <% if entry.discount > 0 %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Discount</span>
-            <span class="small">(<%= to_curr(entry.discount) %>)</span>
-          </div>
-        <% end %>
-
-        <% if entry.withholding_tax > 0 %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Withholding Tax</span>
-            <span class="small">(<%= to_curr(entry.withholding_tax) %>)</span>
-          </div>
-        <% end %>
-
-        <% if entry.vatable? %>
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">VATable Sales</span>
-            <span class="small"><%= to_curr(entry.vatable_amount) %></span>
-          </div>
-
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">VAT-Exempt Sales</span>
-            <span class="small"><%= to_curr(entry.vat_exempt) %></span>
-          </div>
-
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Zero Rates Sales</span>
-            <span class="small"><%= to_curr(entry.zero_rated) %></span>
-          </div>
-
-          <div class="<%= flex_justify_align('between') %>">
-            <span class="small">Value Added Tax</span>
-            <span class="small"><%= to_curr(entry.vat) %></span>
-          </div>
-        <% end %>
-
-        <% if entry.unuse and entry.unuse > 0 %>
-          <% if @payment.present? %>
-            <div class="<%= flex_justify_align('between') %>">
-              <span class="small">Others:</span>
-            </div>            
-
-            <% if (entry.unuse - @payment.payable.compute_denied_premium) > 0 %>
-              <div class="<%= flex_justify_align('between') %>">
-                <span class="small ps-3">Unuse</span>
-                <span class="small">(<%= to_curr(entry.unuse - @payment.payable.compute_denied_premium) %>)</span>
-              </div> 
-            <% end %>
-
-            <% if @payment.payable.compute_denied_premium > 0 %>
-                <div class="<%= flex_justify_align('between') %>">
-                  <span class="small ps-3">Denied Premium</span>
-                  <span class="small">(<%= to_curr(@payment.payable.compute_denied_premium) %>)</span>
-                </div>
-            <% end %>
-          <% else %>         
-            <div class="<%= flex_justify_align('between') %>">
-              <span class="small">Others</span>
-              <span class="small">(<%= to_curr(entry.unuse) %>)</span>
-            </div>
-          <% end %>
-        <% end %>
-
-        <hr style="opacity: 1; border-color: black !important">
-        <div class="<%= flex_justify_align('between') %>">
-          <span class="small">Amount Due</span>
-          <span class="small"><%= to_curr(entry.deposit) %></span>
-        </div>
       </div>
     </div>
 </div>

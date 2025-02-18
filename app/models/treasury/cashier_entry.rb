@@ -143,8 +143,18 @@ class Treasury::CashierEntry < ApplicationRecord
   def coop
     if remittance?
       agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+    elsif nonlife?
+      invoice_request_tracker.present? ? invoice_request_tracker.trackable : entriable
     else
       entriable
+    end
+  end
+
+  def payor_name
+    if nonlife? && invoice_request_tracker.present?
+      entriable.policyholder_name
+    else
+      coop.name
     end
   end
 

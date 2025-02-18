@@ -256,7 +256,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_batches_not_denied
-    self.group_remit.batches.where.not(insurance_status: :denied).where.not(substandard: true)
+    if group_remit.type == "LoanInsurance::GroupRemit"
+      self.group_remit.batches.where.not(insurance_status: :denied).where.not(substandard: true)
+    else
+      self.group_remit.batches.where.not(insurance_status: :denied)
+    end
   end
 
   def get_or_number
@@ -515,6 +519,14 @@ class ProcessCoverage < ApplicationRecord
         self.update(reprocess_status: :reprocess_denied)
         return :denied
       end
+    end
+  end
+
+  def user_checking_action?(current_user)
+    if current_user.analyst?
+      ["for_process", "pending"].include?(status) && processor == current_user.userable
+    elsif current_user.head?
+      for_head_approval? && current_user.head?
     end
   end
 

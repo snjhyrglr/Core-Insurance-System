@@ -65,7 +65,7 @@ end
     end
 
     if params[:nl_id].present?
-      @nl_request = Nonlife::InvoiceRequest.find(params[:nl])
+      @nl_request = Nonlife::InvoiceRequest.find(params[:nl_id])
       @entry.vatable = true if @nl_request.vat > 0
       @amount = @nl_request&.amount
       @deposit = @nl_request&.amount
