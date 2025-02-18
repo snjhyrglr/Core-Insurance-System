@@ -6,6 +6,7 @@ require 'capistrano/deploy'
 
 require 'capistrano/rails'
 require 'capistrano/passenger'
+require 'capistrano/rails/log'
 require 'capistrano/rbenv'
 # require 'capistrano/sidekiq'
 
