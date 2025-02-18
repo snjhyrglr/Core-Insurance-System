@@ -1,15 +1,26 @@
 <div class="d-flex align-items-center gap-2">
     <%= link_to 'Add Me', add_approver_claims_process_claim_path(u: current_user, at: 0), class:"btn btn-outline-primary" %>
+    <% employees = Employee.where(branch_id: @my_branch.id) %>
+    <% users = User.where(userable: employees) %>
     <div class="dropdown">
         <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
             Evaluator
         </button>
-        <% employees = Employee.where(branch_id: @my_branch.id) %>
-        <% users = User.where(userable: employees) %>
-        <% user_levels = UserLevel.where(authority_level_id: 9, user: users) %>
+        <% evaluators = UserLevel.where(authority_level_id: 9, user: users) %>
         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-            <% user_levels.each do |ul| %>
+            <% evaluators.each do |ul| %>
                 <%= link_to ul.user, add_approver_claims_process_claim_path(@process_claim, u: ul.user, at: 1), method: :post, class: "dropdown-item" %>
+            <% end %>
+        </ul>
+    </div>
+    <div class="dropdown">
+        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+            COSO
+        </button>
+        <% coso = UserLevel.where(authority_level_id: 10, user: users) %>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+            <% coso.each do |ul| %>
+                <%= link_to ul.user, add_approver_claims_process_claim_path(@process_claim, u: ul.user, at: 2), method: :post, class: "dropdown-item" %>
             <% end %>
         </ul>
     </div>
