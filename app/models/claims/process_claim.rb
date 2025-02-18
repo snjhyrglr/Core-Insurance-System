@@ -268,26 +268,13 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
   end
 
   def import_product_benefit
-    if self.claim_type == Claims::ClaimType.find_by(name: 'Hospital Confinement Claim')
-      @benefit = Benefit.find_by(name: 'Hospital Income Benefit')
-      @process_claim.claim_benefits.create(process_claim_id: self.id, benefit: @benefit, amount: self.claim_confinements.sum(:amount))
-    else
+    unless self.claim_type.name == 'Hospital confinement claim'
+      # raise "error"
       @product_benefit = ProductBenefit.where(agreement_benefit: self.agreement_benefit)
       @product_benefit.each do | pb |
         self.claim_benefits.create(process_claim_id: self.id, benefit_id: pb.benefit_id, amount: pb.coverage_amount)
       end
     end
-    # if self.agreement.plan.acronym == "LPPI"
-    #   @batch = Batch.where(coop_member: self.insurable)
-    # else
-    #   @batch = Batch.where(coop_member: self.insurable, agreement_benefit: self.agreement_benefit)
-    # end
-    # raise "errors"
-    # if @batch.present?
-    #   @batch.each do |b|
-    #     self.claim_coverages.create(process_claim: self, batch: b, amount: b.premium)
-    #   end
-    # end
   end
 
   # def get_approvers(my_user, authority_level)

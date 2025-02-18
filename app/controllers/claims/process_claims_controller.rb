@@ -373,10 +373,10 @@ class Claims::ProcessClaimsController < ApplicationController
           when 1
             @process_claim.update!(claim_route: @claim_track.route_id, status: :filing, claim_filed: 0, processing: 0, approval: 0, payment: 0)
           when 2
-            @process_claim.import_product_benefit if @process_claim.documentation_review?
+            # @process_claim.import_product_benefit if @process_claim.documentation_review?
             @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
             if @process_claim.claim_benefits.empty?
-              @process_claim.get_lppi_benefits
+              @process_claim.get_lppi_benefits if @process_claim.agreement.plan.acronym == "LPPI"
               @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
             end
             # raise "errors"

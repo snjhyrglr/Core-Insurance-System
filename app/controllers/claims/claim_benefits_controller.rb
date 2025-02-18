@@ -45,7 +45,7 @@ class Claims::ClaimBenefitsController < ApplicationController
 
     respond_to do |format|
       # format.html { redirect_to claims_claim_benefits_path, notice: "Claim benefit was successfully destroyed." }
-      format.html { redirect_to @process_claim, notice: "Claim benefit was successfully destroyed." }
+      format.html { redirect_back fallback_location: @process_claim, notice: "Claim benefit was successfully destroyed." }
       format.json { head :no_content }
     end
   end
