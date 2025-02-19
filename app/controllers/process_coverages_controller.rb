@@ -89,7 +89,7 @@ class ProcessCoveragesController < ApplicationController
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
       @pending_process_coverages = ProcessCoverage.with_pending_members_analyst(current_user)
 
-      @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
+      @selected_process_coverages = ProcessCoverage.for_process_analyst_coverages(current_user)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
