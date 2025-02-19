@@ -381,15 +381,12 @@ class Claims::ProcessClaimsController < ApplicationController
             end
             # raise "errors"
           when 3
-            # raise "errors"
             return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Please provide your recommendation.' if @process_claim.claim_remarks.empty?
             unless @process_claim.check_claim_amount
               return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Claim Benefits, Coverage, and Distribution must be equal.'
             else
               @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
-              # @process_claim.update!(user_id: current_user) if @process_claim.user_id.nil?
             end
-            # @process_claim.get_approvers(current_user, @claims_user_authority_level)
           when 8
             @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
             ActiveRecord::Base.transaction do
@@ -416,6 +413,8 @@ class Claims::ProcessClaimsController < ApplicationController
           when 24
             @process_claim.update!(claim_route: @claim_track.route_id, status: :pending)
             return redirect_to edit_ca_claims_process_claim_path(@process_claim)
+          when 30
+            @process_claim.update!(claim_route: @claim_track.route_id, claim_filed: 1, processing: 1, approval: 1, payment: 1)
           else
             @process_claim.update!(claim_route: @claim_track.route_id)
           end
