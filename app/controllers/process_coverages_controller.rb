@@ -557,7 +557,7 @@ class ProcessCoveragesController < ApplicationController
 
     @process_coverage = ProcessCoverage.find_by(id: params[:id])
     klass_name = @process_coverage.group_remit.batches.first.class.name
-
+    # binding.pry
     result = @process_coverage.approval(current_user, @total_gross_prem)
 
       respond_to do |format|

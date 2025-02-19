@@ -1,3 +1,4 @@
+<% agreement = process_coverage.group_remit.agreement.decorate %>
 <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head?) %>
   <div class="card">
     <div class="card-body">
@@ -33,18 +34,14 @@
             <%# end %>
           </div -->
         <%# end %>
-        <%= %>
-        <div class="col-auto">
-          <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-            <%= bootstrap_icon "box-arrow-down" %> Summary Report
-          <% end %>
-        </div>
-        <div class="col-auto">
-          <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-            <%= bootstrap_icon "box-arrow-down" %> Summary Report
-          <% end %>
-        </div>
-        <% if process_coverage.group_remit.with_deficiency? %>
+        <% if agreement.is_lppi? %>
+          <div class="col-auto">
+            <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+              <%= bootstrap_icon "box-arrow-down" %> Summary Report
+            <% end %>
+          </div>
+        <% end %>
+        <% if process_coverage.group_remit.with_deficiency? && agreement.is_lppi? %>
           <div class="col-auto">
             <div class="dropdown">
               <a class="btn btn-secondary btn-sm dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
