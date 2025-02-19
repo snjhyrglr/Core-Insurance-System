@@ -44,6 +44,10 @@ class ProcessCoverage < ApplicationRecord
     where(status: :for_process, processor: nil, team: current_user.userable.teams)
   }
 
+  scope :for_process_analyst_coverages, -> (current_user) {
+  includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
+  }
+
 
   # audited
   # has_associated_audits
