@@ -475,7 +475,8 @@ Rails.application.routes.draw do
     resources :cashier_entries do
       get :print, on: :member
       get :download, on: :member
-      get :cancel, on: :member
+      patch :cancel, on: :member
+      get :for_cancellation, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member
