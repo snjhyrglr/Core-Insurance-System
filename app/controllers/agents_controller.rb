@@ -39,63 +39,70 @@ class AgentsController < ApplicationController
 
   # POST /agents or /agents.json
   def create
-    @form = :agent
-    @agent = Agent.new(agent_params)
-  
-    # initialize other forms
-    @coop_user = CoopUser.new()
-    @coop_user.build_user
-  
-    # new employee
-    @employee = Employee.new()
-    @employee.build_user
-  
-    first_name = params[:agent][:first_name].strip.downcase
-    last_name = params[:agent][:last_name].strip.downcase
-  
-    # Find the existing agent by first_name and last_name (case-insensitive)
-    existing_agent = Agent.where('LOWER(first_name) = ? AND LOWER(last_name) = ?', first_name, last_name).first
-  
-    respond_to do |format|
-      if existing_agent
-        @agent = existing_agent
-        @user = @agent.user # Check if agent already has an associated user
-  
-        if @user.nil?
-          # If the agent has no associated user, create one
-          @user = User.new(user_params)
-          @user.userable = @agent # Associate user with the agent
-  
-          if @user.save
-            @agent.update(email: params[:agent][:email]) # Ensure the agent's email is updated
-            flash[:notice] = "Agent email updated successfully. Wait for the admin to approve your account."
-            format.html { redirect_to authenticated_root_path }
+    ActiveRecord::Base.transaction do
+      @form = :agent
+      @agent = Agent.new(agent_params)
+    
+      # initialize other forms
+      @coop_user = CoopUser.new()
+      @coop_user.build_user
+    
+      # new employee
+      @employee = Employee.new()
+      @employee.build_user
+    
+      first_name = params[:agent][:first_name].strip.downcase
+      last_name = params[:agent][:last_name].strip.downcase
+    
+      # Find the existing agent by first_name and last_name (case-insensitive)
+      existing_agent = Agent.where('LOWER(first_name) = ? AND LOWER(last_name) = ?', first_name, last_name).first
+    
+      respond_to do |format|
+        if existing_agent
+          @agent = existing_agent
+          @user = @agent.user # Check if agent already has an associated user
+    
+          if @user.nil?
+            # If the agent has no associated user, create one
+            @user = User.new(user_params)
+            @user.userable = @agent # Associate user with the agent
+    
+            if @user.save
+              @agent.update(email: params[:agent][:email]) # Ensure the agent's email is updated
+              flash[:notice] = "Agent email updated successfully. Wait for the admin to approve your account."
+              format.html { redirect_to authenticated_root_path }
+            else
+              flash[:alert] = "There was an error updating the agent email."
+              format.html { render 'devise/registrations/new', status: :unprocessable_entity }
+              raise ActiveRecord::Rollback
+            end
           else
-            flash[:alert] = "There was an error updating the agent email."
-            format.html { render 'devise/registrations/new', status: :unprocessable_entity }
+            flash[:alert] = "Agent already exists with an email."
+            format.html { redirect_to authenticated_root_path }
           end
         else
-          flash[:alert] = "Agent already exists with an email."
-          format.html { redirect_to authenticated_root_path }
-        end
-      else
-        # If agent does not exist, create a new agent and associate with a user
-        @user = User.new(user_params)
-        @user.userable = @agent
-  
-        if @agent.save && @user.save
-          @agent.update(email: @user.email) # Ensure the agent's email is updated
-          flash[:notice] = "Agent created successfully."
-          format.html { redirect_to agents_path }
-        else
-          flash[:alert] = "There was an error creating the agent."
-          format.html { render 'devise/registrations/new', status: :unprocessable_entity }
+          # If agent does not exist, create a new agent and associate with a user
+          @user = User.new(user_params)
+          @user.userable = @agent
+    
+          if @agent.save && @user.save
+            @agent.update(email: @user.email) # Ensure the agent's email is updated
+            flash[:notice] = "Agent created successfully."
+            format.html { redirect_to agents_path }
+          else
+            puts "\n\n\n\n\n"
+            puts "Agent Errors: #{@agent.errors.full_messages}"
+            puts "User Errors: #{@user.errors.full_messages}"
+            puts "\n\n\n\n\n"
+            flash[:alert] = "There was an error creating the agent."
+            format.html { redirect_to agents_path }
+          end
         end
       end
     end
   end
   
-
+  
     #  respond_to do |format|
     #   if @agent.save
     #     format.html {

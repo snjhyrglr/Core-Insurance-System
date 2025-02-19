@@ -30,6 +30,8 @@ class DashboardsController < ApplicationController
   end
 
   def agent
+    @agent = current_user.userable
+    @agreements = @agent.agreements
     render :index
   end
 
