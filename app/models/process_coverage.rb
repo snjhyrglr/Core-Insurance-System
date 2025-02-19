@@ -306,7 +306,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.team_process_coverages(team)
-    where(team: team)
+    where(team: team).order(created_at: :desc)
   end
 
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)
@@ -418,7 +418,8 @@ class ProcessCoverage < ApplicationRecord
       # where(status: :approved).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
       where(status: :approved, processor: user)
     when "denied"
-      where(status: :denied).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
+      # where(status: :denied).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
+      where(status: :denied).where(processor: user)
     when "pending"
       where(status: :for_process, processor: user)
     when "for_process"
@@ -477,7 +478,7 @@ class ProcessCoverage < ApplicationRecord
   def approval(current_user, net_premium=nil)
     if current_user.analyst?
       if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
-        if group_remit.with_deficiency?
+        if group_remit.with_deficiency? && group_remit.agreement.decorate.is_lppi?
           self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
           :with_deficiency
         else
