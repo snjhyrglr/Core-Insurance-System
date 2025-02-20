@@ -230,7 +230,7 @@ class LppiImportService
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
     elsif result == :no_rate_for_amount
-      create_denied_member(member, "No rate available for members age #{new_batch.age} and loan amount #{number_to_currency(batch_hash[:loan_amount].to_f, unit: "")}. Please contact Administrator")
+      create_denied_member(member, "No rate available for members age #{new_batch.age} and sum insured #{number_to_currency(batch_hash[:sum_insured].to_f, unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
