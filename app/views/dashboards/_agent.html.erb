@@ -1,22 +1,6 @@
 <h1> Agent Dashboard </h1>
 
-
-<h2> Welcome, <%= @agent.name %> </h2>
-
+<h2> <%= @agent.name %> </h2>
 
 
 
-<table>
-<thead>
-    <tr>
-        <th> Cooperative </th>
-        <th> Plan </th>
-    </tr>
-</thead>
-    <% @agreements.each do |agreement| %>
-            <tr>
-                <td> <%= agreement.cooperative.name %> </td>
-                <td> <%= agreement.plan.name %> </td>
-            </tr>
-    <% end %>
-</table>

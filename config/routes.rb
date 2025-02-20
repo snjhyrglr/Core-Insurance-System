@@ -164,7 +164,7 @@ Rails.application.routes.draw do
   end
   # resources :denied_dependents
 
-  resources :anniversaries, :agent_groups, :departments, :agents, :coop_users, :employees, :product_benefits
+  resources :anniversaries, :agent_groups, :departments, :coop_users, :employees, :product_benefits
 
   resources :plans do
     get :selected, on: :member
@@ -242,7 +242,12 @@ Rails.application.routes.draw do
   end
   # resources :agent_groups
   # resources :departments
-  # resources :agents
+  # /agents/1/cooperatives
+  resources :agents do 
+    resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
+      resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements' 
+    end
+  end
   # resources :coop_users
   # resources :employees
   resources :benefits
@@ -296,7 +301,6 @@ Rails.application.routes.draw do
 
   resources :coop_agreements do
     resources :group_remits do
-
       resources :remittances, only: [:index]
     end
   end

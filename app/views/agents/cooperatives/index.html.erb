@@ -1,0 +1,27 @@
+<div class="container mt-5">
+  <div class="card shadow-lg p-4">
+    <h1 class="text-center mb-4 text-primary">List of Agent's Cooperatives</h1>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-striped table-bordered">
+        <thead class="thead-dark">
+          <tr>
+            <th scope="col" class="text-center">Cooperative</th>
+            <th scope="col" class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @agent.cooperatives.distinct.each do |cooperative| %>
+            <tr>
+              <td class="align-middle"><%= cooperative.name %></td>
+              <td class="text-center">
+                <%= link_to 'View', agent_cooperative_path(@agent, cooperative), 
+                    class: "btn btn-info btn-sm px-3" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

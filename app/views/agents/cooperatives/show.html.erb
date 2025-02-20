@@ -1,0 +1,65 @@
+<div class="container mt-5">
+  <div class="card shadow-lg p-4">
+    <!-- Cooperative Name -->
+    <h1 class="text-center text-primary mb-4"><%= @cooperative.name %></h1>
+
+    <!-- Cooperative Address and Registration Info -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+          <tr>
+            <th scope="col">Address</th>
+            <th scope="col">Registration Number</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><%= @cooperative.get_address %></td>
+            <td><%= @cooperative.registration_number %></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- List of Agreements -->
+    <h2 class="mt-4 text-secondary">List of Agreements</h2>
+    
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+          <tr>
+            <% if @agreements.any? { |agreement| agreement.moa_no.present? } %>
+              <th scope="col">MOA No.</th>
+            <% else %>
+              <th scope="col">Plan</th>
+            <% end %>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @agreements.each do |agreement| %>
+            <tr>
+              <td>
+                <% if agreement.moa_no.present? %>
+                  <%= agreement.moa_no %>
+                <% else %>
+                  <%= agreement.plan.name.split.map { |word| word[0] }.join.upcase %> <!-- Acronym -->
+                <% end %>
+              </td>
+              <td>
+                <%= link_to 'View Details', agent_cooperative_agreement_path(current_user.userable, @cooperative, agreement), class: "btn btn-info btn-sm" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Previous Button -->
+    <div class="text-center mt-4">
+      <%= link_to agent_cooperatives_path(current_user.userable), class: "btn btn-secondary btn-lg px-4" do %>
+        <i class="fas fa-arrow-left"></i> Back
+      <% end %>
+    </div>
+  </div>
+</div>
