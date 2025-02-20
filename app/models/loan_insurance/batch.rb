@@ -525,9 +525,12 @@ class LoanInsurance::Batch < Batch
       if pfrs_group.nil?
         pfrs_group = Pfrs::IfrsGroup.create!(group_type: pfrs_type, end_date: end_date)
       end
-      if self.pfrs_coverage.nil?
+      coverage = self.pfrs_coverage
+      if coverage.nil?
         # binding.pry
         coverage = Pfrs::Coverage.create!(batchable: self, pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)
+      else
+        coverage.update!(pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)
       end
     rescue ActiveRecord::RecordInvalid => e
       Rails.logger.error "Pfrs::IfrsGroup creation failed: #{e.record.errors.full_messages.join(", ")}"

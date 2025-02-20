@@ -1,84 +1,83 @@
-<% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head?) %>
-  <div class="card">
-    <div class="card-body">
-      <div class="row">
-        <div class="col-auto">
-          <div class="btn-group">
-            <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "approve") %>">
-              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "Approve", class: "btn btn-sm btn-success mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                <%= bootstrap_icon "check-lg" %> Approve
-              <% end %>
-            </div>
-            <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "deny") %>">
-              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "btn btn-sm btn-danger mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                <%= bootstrap_icon "x-lg" %> Deny
-              <% end %>
-            </div>
-            <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "for_head_review") %>">
-              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                <%= bootstrap_icon "forward-fill" %> For Head Review
-              <% end %>
-            </div>
-            <div class="<%= button_show_pc(current_user.rank, @process_coverage, @total_net_prem, "for_vp_review") %>">
-              <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                <%= bootstrap_icon "forward-fill" %> For VP Review
-              <% end %>
+<div id="pc_buttons">
+  <% agreement = process_coverage.group_remit.agreement.decorate %>
+  <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head?) %>
+    <div class="card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-auto">
+            <div class="btn-group">
+              <div class="<%= button_show_pc(current_user.rank, process_coverage, total_net_prem, "approve") %>">
+                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "Approve", class: "btn btn-sm btn-success mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
+                  <%= bootstrap_icon "check-lg" %> Approve
+                <% end %>
+              </div>
+              <div class="<%= button_show_pc(current_user.rank, process_coverage, total_net_prem, "deny") %>">
+                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "btn btn-sm btn-danger mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
+                  <%= bootstrap_icon "x-lg" %> Deny
+                <% end %>
+              </div>
+              <div class="<%= button_show_pc(current_user.rank, process_coverage, total_net_prem, "for_head_review") %>">
+                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
+                  <%= bootstrap_icon "forward-fill" %> For Head Review
+                <% end %>
+              </div>
+              <div class="<%= button_show_pc(current_user.rank, process_coverage, total_net_prem, "for_vp_review") %>">
+                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
+                  <%= bootstrap_icon "forward-fill" %> For VP Review
+                <% end %>
+              </div>
             </div>
           </div>
-        </div>
-        <%# if current_user.head? && process_coverage.for_head_approval? %>
-        <!-- div class="col-auto">
+          <%# if current_user.head? && process_coverage.for_head_approval? %>
+          <!-- div class="col-auto">
           <%#= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess"), title: "Reassess", class: "btn btn-sm btn-primary mb-2", data: { turbo_frame: "remote_modal" } do %>
             <%#= bootstrap_icon "pencil-square" %> Re-assessment
             <%# end %>
           </div -->
-        <%# end %>
-        <%= %>
-        <div class="col-auto">
-          <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-            <%= bootstrap_icon "box-arrow-down" %> Summary Report
-          <% end %>
-        </div>
-        <div class="col-auto">
-          <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-            <%= bootstrap_icon "box-arrow-down" %> Summary Report
-          <% end %>
-        </div>
-        <% if process_coverage.group_remit.with_deficiency? %>
-          <div class="col-auto">
-            <div class="dropdown">
-              <a class="btn btn-secondary btn-sm dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                Deficiency
-              </a>
-              <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                <% if process_coverage.group_remit.get_filtered_batches("under").present? %>
-                  <%= link_to "Underpayment Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                  <%= link_to "Download U/P Letter", letters_process_coverage_path(process_coverage, letter_type: "under_payment", format: :pdf), class: "dropdown-item" %>
-                <% end %>
-                <% if process_coverage.group_remit.get_filtered_batches("no_bday").present? %>
-                  <%= link_to "No Bday Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                  <%= link_to "Download No Bday Letter", letters_process_coverage_path(process_coverage, letter_type: "no_bday", format: :pdf), class: "dropdown-item" %>
-                <% end %>
-                <% if process_coverage.group_remit.get_filtered_batches("under_age").present? %>
-                  <%= link_to "Under Age Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                <% end %>
-                <% if process_coverage.group_remit.get_filtered_batches("over_age").present? %>
-                  <%= link_to "Over Age Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: @group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
-                <% end %>
-                <% if process_coverage.group_remit.get_filtered_batches("denied").present? %>
-                  <%= link_to "Download Denied Letter", letters_process_coverage_path(process_coverage, letter_type: "denied", format: :pdf), class: "dropdown-item" %>
-                <% end %>
-                <% if process_coverage.group_remit.get_filtered_batches("reconsider").present? %>
-                  <%= link_to "Download Reconsidered Letter", letters_process_coverage_path(process_coverage, letter_type: "reconsider", format: :pdf), class: "dropdown-item" %>
-                <% end %>
-                <% if process_coverage.group_remit.get_filtered_batches("fme").present? %>
-                  <%= link_to "Download Request for FME Letter", letters_process_coverage_path(process_coverage, letter_type: "fme", format: :pdf), class: "dropdown-item" %>
-                <% end %>
-              </ul>
+          <%# end %>
+          <% if agreement.is_lppi? %>
+            <div class="col-auto">
+              <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+                <%= bootstrap_icon "box-arrow-down" %> Summary Report
+              <% end %>
             </div>
-          </div>
-        <% end %>
+          <% end %>
+          <% if process_coverage.group_remit.with_deficiency? && agreement.is_lppi? %>
+            <div class="col-auto">
+              <div class="dropdown">
+                <a class="btn btn-secondary btn-sm dropdown-toggle" role="button" href="#" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                  Deficiency
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                  <% if process_coverage.group_remit.get_filtered_batches("under").present? %>
+                    <%= link_to "Underpayment Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: group_remit.id, type: "under"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                    <%= link_to "Download U/P Letter", letters_process_coverage_path(process_coverage, letter_type: "under_payment", format: :pdf), class: "dropdown-item" %>
+                  <% end %>
+                  <% if process_coverage.group_remit.get_filtered_batches("no_bday").present? %>
+                    <%= link_to "No Bday Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: group_remit.id, type: "no_bday"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                    <%= link_to "Download No Bday Letter", letters_process_coverage_path(process_coverage, letter_type: "no_bday", format: :pdf), class: "dropdown-item" %>
+                  <% end %>
+                  <% if process_coverage.group_remit.get_filtered_batches("under_age").present? %>
+                    <%= link_to "Under Age Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: group_remit.id, type: "under_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <% end %>
+                  <% if process_coverage.group_remit.get_filtered_batches("over_age").present? %>
+                    <%= link_to "Over Age Summary", filtered_batches_loan_insurance_batches_path(group_remit_id: group_remit.id, type: "over_age"), data: { turbo_frame: "modal-xl"},  class: "dropdown-item" %>
+                  <% end %>
+                  <% if process_coverage.group_remit.get_filtered_batches("denied").present? %>
+                    <%= link_to "Download Denied Letter", letters_process_coverage_path(process_coverage, letter_type: "denied", format: :pdf), class: "dropdown-item" %>
+                  <% end %>
+                  <% if process_coverage.group_remit.get_filtered_batches("reconsider").present? %>
+                    <%= link_to "Download Reconsidered Letter", letters_process_coverage_path(process_coverage, letter_type: "reconsider", format: :pdf), class: "dropdown-item" %>
+                  <% end %>
+                  <%# if process_coverage.group_remit.get_filtered_batches("fme").present? %>
+                  <%#= link_to "Download Request for FME Letter", letters_process_coverage_path(process_coverage, letter_type: "fme", format: :pdf), class: "dropdown-item" %>
+                  <%# end %>
+                </ul>
+              </div>
+            </div>
+          <% end %>
+        </div>
       </div>
     </div>
-  </div>
-<% end %>
+  <% end %>
+</div>
