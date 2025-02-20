@@ -1,4 +1,6 @@
 class ProcessCoverage < ApplicationRecord
+  include NotificationHelper
+
   attr_accessor :premium, :loan_amount, :payment_type, :particulars, :adjust
 
   belongs_to :group_remit
@@ -491,6 +493,11 @@ class ProcessCoverage < ApplicationRecord
         end
       else
         self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
+        notify_head(
+          "New Batch Processed",
+          "A new batch has been processed\n" \
+          "Cooperative: #{group_remit.agreement.cooperative.name}\n"
+        )
         :for_head_approval
       end
     elsif current_user.head?
