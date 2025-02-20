@@ -27,7 +27,7 @@
 						<%= member.age <= 0 ? "Invalid birthdate" : member.age %>
 					</td>
 					<td class="" style="font-size: .7rem;">
-						<%= "#{member.reason} #{"Invalid birthdate" if member.age <= 0}" %>
+						<%= member.reason %>
 					</td>
 				</tr>
 			<% end %>

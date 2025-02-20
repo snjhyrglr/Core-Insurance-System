@@ -14,13 +14,17 @@ class BatchImportService
     @gyrt_family_plans = ['GYRTF', 'GYRTFR']
 
     @principal_headers = [
-      "No.", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender", "Age", "Effectivity Date", "Expiry Date", "Terms", "Benefit Type"
+      "No.", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate",
+      "Gender", "Age", "Effectivity Date", "Expiry Date", "Terms", "Benefit Type"
     ]
-    @dependent_headers = ['Principal Last Name', 'Principal First Name', 'Principal Birthdate', 'Dependent First Name', 'Dependent Last Name', 'Relationship',
-'Beneficiary?']
+    @dependent_headers = [
+      "No.", "Certificate No.", "Principal Last Name", "Principal First Name", "Principal Birthdate",
+      "Dependent Last Name", "Dependent First Name", "Dependent Middle Name", "Dependent Suffix", "Dependent Birthdate",
+      "Age", "Effectivity Date", "Expiry Date", "Terms", "Relationship"
+    ]
 
-    @principal_headers << 'Rank' if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
-    @dependent_headers << 'Dependent?' if @agreement.plan.dependable?
+    # @principal_headers << 'Rank' if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
+    # @dependent_headers << 'Dependent?' if @agreement.plan.dependable?
 
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
@@ -34,7 +38,7 @@ class BatchImportService
     #   return 'Incorrect/Missing sheet name: PRINCIPAL'
     # end
 
-    principal_spreadsheet = parse_file('Princiapsl List', @principal_headers)
+    principal_spreadsheet = parse_file('Principals List', @principal_headers)
 
     if principal_spreadsheet.nil?
       return 'Incorrect template or missing sheet name: Listing'
@@ -50,7 +54,7 @@ class BatchImportService
     #   return 'Incorrect/Missing sheet name: DEPENDENT'
     # end
 
-    # dependent_spreadsheet = parse_file('DEPENDENT')
+    dependent_spreadsheet = parse_file('Dependents List', @dependent_headers)
     # missing_dependent_headers = check_missing_headers('DEPENDENT', @dependent_headers, dependent_headers)
     # return missing_dependent_headers if missing_dependent_headers
 
@@ -87,18 +91,18 @@ class BatchImportService
       end
 
       if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
-        unless row['Rank'].present?
+        unless row['Benefit Type'].present?
           progress_counter += 1
           update_progress(total_members, progress_counter)
-          create_denied_member(member, 'Option not present')
+          create_denied_member(member, 'Missing benefit type')
           next
         end
       end
 
-      principal_benefit = find_agreement_benefit(rank: batch_hash[:rank])
+      principal_benefit = find_agreement_benefit(benefit_type: batch_hash[:benefit_type])
 
       if principal_benefit.nil?
-        create_denied_member(member, "'#{batch_hash[:rank]}' - option not found in the agreement")
+        create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement")
         progress_counter += 1
         update_progress(total_members, progress_counter)
         next
@@ -120,122 +124,126 @@ class BatchImportService
       update_progress(total_members, progress_counter)
     end
 
-#     dependent_spreadsheet.drop(1).each do |row|
-#       # if [row["Principal Last Name"], row["Principal Middle Name"], row["Principal Middle Name"], row["Principal Birthdate"]].any?(&:nil?)
-#       #   next
-#       # end
+    if @gyrt_family_plans.include?(@agreement.plan.acronym)
 
-#       member_name = {
-#         first_name: row['Principal First Name'].to_s.squish.upcase,
-#         # middle_name: row["Principal Middle Name"].to_s.squish.upcase,
-#         last_name: row['Principal Last Name'].to_s.squish.upcase,
-#         birth_date: row['Principal Birthdate']
-#       }
+      dependent_spreadsheet.drop(1).each do |row|
+        # if [row["Principal Last Name"], row["Principal Middle Name"], row["Principal Middle Name"], row["Principal Birthdate"]].any?(&:nil?)
+        #   next
+        # end
 
-#       member = find_or_initialize_member(member_name)
+        member_name = {
+          first_name: row['Principal First Name'].to_s.squish.upcase,
+          last_name: row['Principal Last Name'].to_s.squish.upcase,
+          birth_date: row['Principal Birthdate']
+        }
 
-#       dependent_hash = {
-#         first_name: row['Dependent First Name'].to_s.upcase,
-#         middle_name: row['Dependent Middle Name'].to_s.upcase,
-#         last_name: row['Dependent Last Name'].to_s.upcase,
-#         birth_date: row['Dependent Birthdate'],
-#         relationship: row['Relationship'].to_s.upcase.strip,
-#         beneficiary: row['Beneficiary?'],
-#         dependent: row['Dependent?'],
-#         premium: mis_user? && row['Premium'].present? ? row['Premium'].to_f : nil
-#       }
+        member = find_or_initialize_member(member_name)
 
-#       unless member.persisted?
-#         create_denied_member(member, "Dependent denied: #{dependent_hash[:first_name]} #{dependent_hash[:middle_name]} #{dependent_hash[:last_name]} - Principal is not a cooperative member.", nil,
-# true)
-#         progress_counter += 1
-#         update_progress(total_members, progress_counter)
-#         next
-#       end
+        dependent_hash = {
+          first_name: row['Dependent First Name'].to_s.upcase,
+          middle_name: row['Dependent Middle Name'].to_s.upcase,
+          last_name: row['Dependent Last Name'].to_s.upcase,
+          birth_date: row['Dependent Birthdate'],
+          relationship: row['Relationship'].to_s.upcase.strip,
+          # beneficiary: row['Beneficiary?'],
+          # dependent: row['Dependent?'],
+          premium: mis_user? && row['Premium'].present? ? row['Premium'].to_f : nil
+        }
 
-#       begin
-#         dependent = member.member_dependents.find_or_create_by(
-#           first_name: dependent_hash[:first_name],
-#           middle_name: dependent_hash[:middle_name],
-#           last_name: dependent_hash[:last_name],
-#           birth_date: dependent_hash[:birth_date],
-#           relationship: dependent_hash[:relationship]
-#         )
-#         dependent.save!
-#       rescue ActiveRecord::RecordInvalid => e
-#         message = e.message.gsub('Validation failed: ', '')
-#         create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - #{message}", nil, true)
-#         progress_counter += 1
-#         update_progress(total_members, progress_counter)
-#         next
-#       end
+        next if member.first_name.blank? && member.last_name.blank?
 
-#       unless member.persisted?
-#         create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - Principal not enrolled in the plan.", nil, true)
-#         progress_counter += 1
-#         update_progress(total_members, progress_counter)
-#         next
-#       end
+        unless member.persisted?
+          create_denied_member(member, "(Rejected dependent: #{dependent_hash[:first_name]} #{dependent_hash[:middle_name]} #{dependent_hash[:last_name]}) - Principal is not a cooperative member.", nil,
+  true)
+          progress_counter += 1
+          update_progress(total_members, progress_counter)
+          next
+        end
 
-#       coop_member = @cooperative.coop_members.find_by(member_id: member.id)
-#       batch = @group_remit.batches.find_by(coop_member_id: coop_member.id)
+        begin
+          dependent = member.member_dependents.find_or_create_by(
+            first_name: dependent_hash[:first_name],
+            middle_name: dependent_hash[:middle_name],
+            last_name: dependent_hash[:last_name],
+            birth_date: dependent_hash[:birth_date],
+            relationship: dependent_hash[:relationship]
+          )
+          dependent.save!
+        rescue ActiveRecord::RecordInvalid => e
+          message = e.message.gsub('Validation failed: ', '')
+          create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - #{message}", nil, true)
+          progress_counter += 1
+          update_progress(total_members, progress_counter)
+          next
+        end
 
-#       if member.nil? || batch.nil?
-#         create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - Principal not enrolled in the plan.", nil, true)
-#         progress_counter += 1
-#         update_progress(total_members, progress_counter)
-#         next
-#       end
+        unless member.persisted?
+          create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - Principal not enrolled in the plan.", nil, true)
+          progress_counter += 1
+          update_progress(total_members, progress_counter)
+          next
+        end
 
-#       if dependent_hash[:dependent].to_s.strip.upcase == 'TRUE' && @agreement.plan.dependable? && batch.agreement_benefit.with_dependent?
-#         batch_dependent = batch.batch_dependents.find_or_initialize_by(
-#           member_dependent_id: dependent.id,
-#         )
-#         # insured_type = batch_dependent.insured_type(dependent.relationship)
-#         # dependent_agreement_benefits = agreement_benefits.where("name LIKE ?", "%#{batch.agreement_benefit.name}%").find_by(insured_type: insured_type)
-#         # unless dependent_agreement_benefits.present?
-#         #   dependent_agreement_benefits = agreement_benefits.find_by(insured_type: insured_type)
-#         # end
+        coop_member = @cooperative.coop_members.find_by(member_id: member.id)
+        batch = @group_remit.batches.find_by(coop_member_id: coop_member.id)
 
-#         dependent_benefit = find_agreement_benefit(dependent_id: dependent.id)
+        if member.nil? || batch.nil?
+          create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - Principal not enrolled in the plan.", nil, true)
+          progress_counter += 1
+          update_progress(total_members, progress_counter)
+          next
+        end
 
-#         if dependent_benefit.nil?
-#           create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - benefit for '#{dependent_hash[:relationship]}' relationship not found in the agreement", nil, true)
-#           progress_counter += 1
-#           update_progress(total_members, progress_counter)
-#           next
-#         end
+        if @agreement.plan.dependable? && batch.agreement_benefit.with_dependent?
+          batch_dependent = batch.batch_dependents.find_or_initialize_by(
+            member_dependent_id: dependent.id,
+          )
+          # insured_type = batch_dependent.insured_type(dependent.relationship)
+          # dependent_agreement_benefits = agreement_benefits.where("name LIKE ?", "%#{batch.agreement_benefit.name}%").find_by(insured_type: insured_type)
+          # unless dependent_agreement_benefits.present?
+          #   dependent_agreement_benefits = agreement_benefits.find_by(insured_type: insured_type)
+          # end
 
-#         batch_dependent.set_premium_and_service_fees(dependent_benefit, @group_remit, mis_user? ? dependent_hash[:premium] : nil)
+          dependent_benefit = find_agreement_benefit(dependent_id: dependent.id)
 
-#         if batch_dependent.save!
-#           increment_dependents_counter
-#         end
+          if dependent_benefit.nil?
+            create_denied_member(member, "(Rejected dependent: #{dependent.to_s}) - benefit for '#{dependent_hash[:relationship]}' relationship not found in the agreement", nil, true)
+            progress_counter += 1
+            update_progress(total_members, progress_counter)
+            next
+          end
 
-#         if dependent.age < batch_dependent.agreement_benefit.min_age or dependent.age > batch_dependent.agreement_benefit.max_age
+          batch_dependent.set_premium_and_service_fees(dependent_benefit, @group_remit, mis_user? ? dependent_hash[:premium] : nil)
 
-#           batch_dependent.insurance_status = :denied
+          if batch_dependent.save!
+            increment_dependents_counter
+          end
 
-#           if dependent.age > batch_dependent.agreement_benefit.max_age
-#             batch_dependent.batch_remarks.build(remark: 'Dependent age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type,
-# user_id: @current_user.userable.id)
-#           else
-#             batch_dependent.batch_remarks.build(remark: 'Dependent age is below the minimum age limit of the plan.', status: :denied, user_type: @current_user.userable_type,
-# user_id: @current_user.userable.id)
-#           end
+          if dependent.age < batch_dependent.agreement_benefit.min_age or dependent.age > batch_dependent.agreement_benefit.max_age
 
-#           batch_dependent.save!
-#         end
-#       end
+            batch_dependent.insurance_status = :denied
 
-#       if dependent_hash[:beneficiary].to_s.strip.upcase == 'TRUE'
-#         batch_beneficiary = batch.batch_beneficiaries.find_or_create_by(member_dependent_id: dependent.id)
-#       end
+            if dependent.age > batch_dependent.agreement_benefit.max_age
+              batch_dependent.batch_remarks.build(remark: 'Dependent age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type,
+  user_id: @current_user.userable.id)
+            else
+              batch_dependent.batch_remarks.build(remark: 'Dependent age is below the minimum age limit of the plan.', status: :denied, user_type: @current_user.userable_type,
+  user_id: @current_user.userable.id)
+            end
 
-#       progress_counter += 1
-#       update_progress(total_members, progress_counter)
+            batch_dependent.save!
+          end
+        end
 
-#     end
+        # if dependent_hash[:beneficiary].to_s.strip.upcase == 'TRUE'
+        #   batch_beneficiary = batch.batch_beneficiaries.find_or_create_by(member_dependent_id: dependent.id)
+        # end
+
+        progress_counter += 1
+        update_progress(total_members, progress_counter)
+
+      end
+    end
 
     import_result = {
       added_members_counter: @added_members_counter,
@@ -282,11 +290,11 @@ class BatchImportService
     end
   end
 
-  def find_agreement_benefit(dependent_id: nil, rank: nil)
+  def find_agreement_benefit(dependent_id: nil, benefit_type: nil)
     agreement_benefits = @agreement.agreement_benefits
 
-    if rank.present?
-      agreement_benefit = agreement_benefits.find_by(name: rank)
+    if benefit_type.present?
+      agreement_benefit = agreement_benefits.find_by(name: benefit_type)
       return nil if agreement_benefit.nil?
     elsif dependent_id.present?
       dependent = MemberDependent.find(dependent_id)
@@ -372,7 +380,7 @@ class BatchImportService
   def create_batch(member, batch_hash)
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: batch_hash[:effectivity_date])
-    b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:rank])
+    b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:benefit_type])
 
     Batch.process_batch(
       new_batch,
