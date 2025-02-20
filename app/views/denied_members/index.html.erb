@@ -24,10 +24,10 @@
 						</div>
 					</td>
 					<td class="text-center" style="font-size: .7rem;">
-						<%= member.age == 0 ? "Unknown" : member.age %>
+						<%= member.age <= 0 ? "Invalid birthdate" : member.age %>
 					</td>
 					<td class="" style="font-size: .7rem;">
-						<%= member.reason %>
+						<%= "#{member.reason} #{"Invalid birthdate" if member.age <= 0}" %>
 					</td>
 				</tr>
 			<% end %>

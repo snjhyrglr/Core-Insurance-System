@@ -7,7 +7,9 @@ class LppiImportService
     @cooperative = cooperative
     @agreement = @group_remit.agreement
     @current_user = current_user
-    @headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "EFFECTIVITY_DATE", "EXPIRY_DATE", "LOAN_AMOUNT"]
+    @headers = [
+      "No", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender",
+      "Age", "Sum Insured", "Effectivity Date", "Expiry Date"]
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
 
@@ -16,15 +18,19 @@ class LppiImportService
     # MemberImportService.new(@spreadsheet, @cooperative, @current_user, 'LPPI').import
 
     initialize_counters_and_arrays
-    headers = extract_headers(@spreadsheet, "LPPI")
+    # headers = extract_headers(@spreadsheet, "Listing")
 
-    if headers.nil?
-      return "Incorrect/Missing sheet name: LPPI"
+    # if headers.nil?
+    #   return "Incorrect/Missing sheet name: Listing"
+    # end
+
+    spreadsheet = parse_file("Listing")
+
+    if spreadsheet.nil?
+      return "Incorrect template or missing sheet name: Listing"
     end
-
-    spreadsheet = parse_file("LPPI")
-    missing_headers = check_missing_headers("LPPI", @headers, headers)
-    return missing_headers if missing_headers
+    # missing_headers = check_missing_headers("Listing", @headers, headers)
+    # return missing_headers if missing_headers
 
     total_members = spreadsheet.drop(1).count
     progress_counter = 0
@@ -32,6 +38,8 @@ class LppiImportService
     spreadsheet.drop(1).each do |row|
       batch_hash = extract_batch_data(row)
       member = find_or_initialize_member(batch_hash)
+
+      next if member.first_name.nil? && member.last_name.nil?
 
       unless member.persisted?
         create_denied_member(member, "Unenrolled member.")
@@ -62,14 +70,29 @@ class LppiImportService
 
   def extract_headers(spreadsheet, sheet_name)
     begin
-      spreadsheet.sheet(sheet_name).row(1).compact.map(&:strip)
+      spreadsheet.sheet(sheet_name).row(16).compact.map do |header|
+        header.strip
+      end
     rescue RangeError
       return nil
     end
   end
 
   def parse_file(sheet_name)
-    @spreadsheet.sheet(sheet_name).parse(headers: true).delete_if { |row| row.all?(&:blank?) }
+    # Get all rows from the sheet
+    begin
+      rows = @spreadsheet.sheet(sheet_name).parse
+
+      # Drop the first 15 rows (0-15) to start from row 16
+      # Then create hashes with the correct headers
+      file = rows[14..-1].map do |row|
+        @headers.zip(row).to_h
+      end.delete_if { |row| row.values.all?(&:blank?) }
+    rescue RangeError
+      return nil
+    end
+
+    file
   end
 
   def check_missing_headers(sheet_name, expected_headers, actual_headers)
@@ -83,24 +106,40 @@ class LppiImportService
 
   def extract_batch_data(row)
     {
-      first_name: row["FIRST_NAME"].to_s.squish.upcase,
-      middle_name: row["MIDDLE_NAME"].to_s.squish.upcase,
-      last_name: row["LAST_NAME"].to_s.squish.upcase,
-      # birth_date: row["BIRTHDATE"],
-      birth_date: row["BIRTHDATE"].nil? ? "0001-01-01" : row["BIRTHDATE"],
-      effectivity_date: row["EFFECTIVITY_DATE"].presence,
-      expiry_date: row["EXPIRY_DATE"].presence,
-      release_date: row["RELEASE_DATE"].presence,
-      maturity_date: row["MATURITY_DATE"].presence,
-      loan_amount: row["LOAN_AMOUNT"].to_d,
-      loan_type: row["LOAN_TYPE"].to_s.squish.upcase,
-      premium: @current_user.is_mis? && row["PREMIUM"].present? ? row["PREMIUM"].to_f : nil,
-      unused: @current_user.is_mis? && row["UNUSED"].present? ? row["UNUSED"].to_f : nil,
-      unused_eff_date: row["UNUSED_EFF_DATE"].present? ? row["UNUSED_EFF_DATE"] : nil,
-      unused_loan_amount: row["UNUSED_LOAN_AMOUNT"].present? ? row["UNUSED_LOAN_AMOUNT"].to_f : nil,
-      unused_loan_type: row["UNUSED_LOAN_TYPE"].to_s.squish.upcase,
-      reference_id: @current_user.is_mis? && row["REFERENCE_ID"].present? ? row["REFERENCE_ID"].to_s.squish.upcase : nil
+      # first_name: row["FIRST_NAME"].to_s.squish.upcase,
+      # middle_name: row["MIDDLE_NAME"].to_s.squish.upcase,
+      # last_name: row["LAST_NAME"].to_s.squish.upcase,
+      # # birth_date: row["BIRTHDATE"],
+      # birth_date: row["BIRTHDATE"].nil? ? "0001-01-01" : row["BIRTHDATE"],
+      # effectivity_date: row["EFFECTIVITY_DATE"].presence,
+      # expiry_date: row["EXPIRY_DATE"].presence,
+      # release_date: row["RELEASE_DATE"].presence,
+      # maturity_date: row["MATURITY_DATE"].presence,
+      # loan_amount: row["LOAN_AMOUNT"].to_d,
+      # loan_type: row["LOAN_TYPE"].to_s.squish.upcase,
+      # premium: @current_user.is_mis? && row["PREMIUM"].present? ? row["PREMIUM"].to_f : nil,
+      # unused: @current_user.is_mis? && row["UNUSED"].present? ? row["UNUSED"].to_f : nil,
+      # unused_eff_date: row["UNUSED_EFF_DATE"].present? ? row["UNUSED_EFF_DATE"] : nil,
+      # unused_loan_amount: row["UNUSED_LOAN_AMOUNT"].present? ? row["UNUSED_LOAN_AMOUNT"].to_f : nil,
+      # unused_loan_type: row["UNUSED_LOAN_TYPE"].to_s.squish.upcase,
+      # reference_id: @current_user.is_mis? && row["REFERENCE_ID"].present? ? row["REFERENCE_ID"].to_s.squish.upcase : nil
+
+      certificate_no: capitalize_then_squish(row["Certificate No."]),
+      last_name: capitalize_then_squish(row["Last Name"]),
+      first_name: capitalize_then_squish(row["First Name"]),
+      middle_name: capitalize_then_squish(row["Middle Name"]),
+      marital_status: capitalize_then_squish(row["Marital Status"]),
+      suffix: capitalize_then_squish(row["Suffix"]),
+      birth_date: row["Birthdate"],
+      gender: capitalize_then_squish(row["Gender"]),
+      sum_insured: row["Sum Insured"],
+      effectivity_date: row["Effectivity Date"],
+      expiry_date: row["Expiry Date"]
     }
+  end
+
+  def capitalize_then_squish(value)
+    value.to_s.squish.upcase
   end
 
   def find_or_initialize_member(batch_hash)
@@ -181,7 +220,7 @@ class LppiImportService
                   expiry_date: batch_hash[:expiry_date].presence,
                   date_release: batch_hash[:release_date].presence,
                   date_mature: batch_hash[:maturity_date].presence,
-                  loan_amount: batch_hash[:loan_amount],
+                  loan_amount: batch_hash[:sum_insured],
                   loan: loan_type,
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
@@ -191,7 +230,7 @@ class LppiImportService
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
     elsif result == :no_rate_for_amount
-      create_denied_member(member, "No rate available for members age #{new_batch.age} and loan amount #{number_to_currency(batch_hash[:loan_amount], unit: "")}. Please contact Administrator")
+      create_denied_member(member, "No rate available for members age #{new_batch.age} and loan amount #{number_to_currency(batch_hash[:loan_amount].to_f, unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
@@ -200,7 +239,13 @@ class LppiImportService
         check_member_birth_date(new_batch)
         increment_added_members_counter
       rescue ActiveRecord::RecordInvalid => e
-        create_denied_member(member, e.message)
+        message = if e.message == "Validation failed: Loan amount can't be blank, Rate must exist"
+                    "Sum Insured cannot be blank"
+                  else
+                    e.message
+                  end
+
+        create_denied_member(member, message)
       rescue ActiveRecord::StatementInvalid => e
         create_denied_member(member, e.message.gsub("Mysql2::Error: ", "").gsub(" at row 1", ""))
       end

@@ -27,8 +27,7 @@ class DownloadableInvoicePdf < Prawn::Document
       settlement_table
       invoice_details
       discount_table
-      #signature_block
-      #footer_text
+      footer_text
     end
   end
 
@@ -41,15 +40,15 @@ class DownloadableInvoicePdf < Prawn::Document
     bounding_box([45, bounds.top], width: bounds.width - 50) do
       text "1 COOPERATIVE INSURANCE SYSTEM OF THE PHILIPPINES", size: 10, style: :bold, align: :center
       text "LIFE AND GENERAL INSURANCE (1 CISP)", size: 10, style: :bold, align: :center
-      text "HEAD OFFICE", size: 8, inline_format: true, align: :center
+      text @entry.branch.name.upcase, size: 8, inline_format: true, align: :center
       font_size(7) do
-        text "1CISP Building, 11 Mapagbigay cor. Maunlad St., Brgy. Pinyahan, Quezon City", inline_format: true, align: :center
-        text "Tel. Nos. : 02 8556 2700 * 02 7092 0529", inline_format: true, align: :center
+        text @entry.branch.get_address, inline_format: true, align: :center
+        text "Tel. Nos. : #{@entry.branch.tel_no}", inline_format: true, align: :center
 
         # Get the vatable status from treasury_cashier_entries
         vat_status = @entry.vatable ? "VAT" : "NON-VAT"
 
-        text "#{vat_status} REG. TIN: 000-658-963-000", inline_format: true, align: :center
+        text "#{vat_status} REG. TIN: #{@entry.branch.tin}", inline_format: true, align: :center
       move_down 8
       text "INVOICE", size: 10, inline_format: true, align: :center, style: :bold
       end
@@ -70,20 +69,21 @@ end
 #NON-VAT LAYOUT
 def settlement_table
   bounding_box([20, cursor - 10], width: 160, height: 180) do
+    #stroke_bounds
     # Table Data
     table_data = [
       ["Quantity", "Unit Cost"],
       ["", ""],
       ["", ""],
-      ["Total Sales", ""],
+      ["Total Sales", "#{@entry.amount}"],
       ["Less:", ""],
-      ["    Discount", ""],
+      ["    Discount", "#{@entry.service_fee}"],
       ["    (SC/PWD/NAAC/MOV/SP)", ""],
-      ["    Withholding Tax", ""],
+      ["    Withholding Tax", "#{@entry.withholding_tax}"],
       ["", ""],
-      ["Others", ""],
+      ["Others", "#{@entry.unuse}"],
       ["", ""],
-      ["Total Amount Due", ""],
+      ["Total Amount Due", "#{@entry.deposit}"],
       ["", ""],
       ["", ""],
       ["", ""],
@@ -116,17 +116,19 @@ def settlement_table
       t.rows(11).style(align: :left, font_style: :bold)
     end
 
-    bounding_box([25, cursor + 20], width: 160, height: 20) do
-      draw_text "Cash", size: 8, at: [15, 10]
-      draw_text "Check", size: 8, at: [95, 10]
-      stroke_rectangle [0, 18], 10, 10
-      stroke_rectangle [80, 18], 10, 10
+    bounding_box([0, cursor + 20], width: 160, height: 20) do
+      #stroke_bounds
+      draw_text "Cash", size: 8, at: [30, 10]
+      draw_text "Check", size: 8, at: [100, 10]
+      stroke_rectangle [15, 18], 10, 10
+      stroke_rectangle [85, 18], 10, 10
     end
   end
 end
 
 def discount_table
-  bounding_box([125, cursor + 20], width: 300, height: 170) do
+  bounding_box([200, cursor + 20], width: 170, height: 31) do
+    stroke_bounds
     # Table Data
     table_data = [
       ["Sr. Citizen TIN", ":"],
@@ -151,21 +153,20 @@ end
 
 def invoice_details
   bounding_box([200, cursor + 175], width: 320, height: 150) do
-    #stroke_bounds  # Optional: Draws a border around the box
+    #stroke_bounds
     bounding_box([0, bounds.top], width: 300) do
-      text "Received from", size: 8, align: :left
+      text "Received from #{@entry.payor_name}", size: 8, align: :left
       move_down 10
 
-      text "with TIN                                                and address at", size: 8, align: :left
+      text "with TIN #{@entry.payor_tin} and address at #{@entry.payor_address}", size: 8, align: :left
       move_down 30
 
-      #text "engaged in the business style of", size: 8, align: :left
       move_down 10
 
-      text "the sum of", size: 8, align: :left
+      text "the sum of #{@entry.amount_to_words}", size: 8, align: :left
       move_down 10
 
-      text "pesos (₱                                      )In partial/full payment for", size: 8, align: :left
+      text "pesos (₱ #{@entry.amount}) In partial/full payment for #{@entry.particulars}", size: 8, align: :left
       move_down 20
 
       #text "OSCA/PWD ID No.", size: 8, align: :left
@@ -174,7 +175,8 @@ def invoice_details
     end
 
     bounding_box([190, bounds.bottom + 20], width: 150) do
-      text "By:", size: 8, align: :left
+      #stroke_bounds
+      text "By: #{@entry.employee.get_fullname}", size: 8, align: :left
       move_down 4
       text "Cashier / Authorized Representative", size: 8, align: :center
       move_down 8
@@ -182,7 +184,8 @@ def invoice_details
 
     ## INVOICE NO.
     bounding_box([190, bounds.bottom + -10], width: 150) do
-      text "No.", size: 12, align: :left, style: :bold
+      #stroke_bounds
+      text "No. #{@entry.or_no}", size: 12, align: :left, style: :bold
     end
 
   end
@@ -272,6 +275,15 @@ end
 #     end
 #   end
 # end
+
+def footer_text
+  bounding_box([35, cursor - 70], width: bounds.right - 70) do
+    #stroke_bounds
+    move_down 3
+    text '"<b><u>THIS DOCUMENT IS NOT VALID FOR CLAIMING INPUT TAXES</u></b>"',
+         size: 9, align: :center, inline_format: true
+  end
+end
 
 
 end

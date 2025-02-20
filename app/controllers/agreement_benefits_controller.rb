@@ -28,6 +28,7 @@ class AgreementBenefitsController < ApplicationController
     # @agreement_benefit = AgreementBenefit.new(agreement_benefit_params)
     @agreement = Agreement.find(params[:agreement])
     @agreement_benefit = @agreement.agreement_benefits.build(agreement_benefit_params)
+    @agreement_benefit.insured_type = :principal if @agreement_benefit.principal_id.nil?
 
     if @agreement_benefit.save
       redirect_to @agreement_benefit.agreement, notice: "Plan successfully created"

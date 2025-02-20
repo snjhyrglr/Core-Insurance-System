@@ -159,6 +159,22 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
+  def payor_tin
+    if nonlife? && invoice_request_tracker.present?
+      entriable.tin
+    else
+      coop.tin
+    end
+  end
+
+  def payor_address
+    if nonlife? && invoice_request_tracker.present?
+      entriable.get_address
+    else
+      coop.get_address
+    end
+  end
+
   def show_agent
     agreement.try(:agent) || entriable.try(:payable).try(:agreement).try(:agent) || agent || 'None'
   end
