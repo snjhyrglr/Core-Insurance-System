@@ -1,0 +1,22 @@
+<h1>Cooperative Members</h1>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th>Full Name</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @members.each do |member| %>
+      <tr>
+        <td><%= member.full_name %></td>
+        <td>
+          <%= link_to 'View', member_path(member), class: "btn btn-info btn-sm" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<%= link_to 'Back', agent_cooperative_path(@agent, @cooperative), class: "btn btn-secondary" %>

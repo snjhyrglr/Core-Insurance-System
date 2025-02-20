@@ -10,12 +10,17 @@
           <tr>
             <th scope="col">Address</th>
             <th scope="col">Registration Number</th>
+            <th scope="col">Members</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><%= @cooperative.get_address %></td>
             <td><%= @cooperative.registration_number %></td>
+            <td>
+            <%= link_to 'View All Members', coop_members_agent_cooperative_path, class: "btn btn-primary" %>
+
+            </td>
           </tr>
         </tbody>
       </table>
@@ -54,6 +59,8 @@
         </tbody>
       </table>
     </div>
+
+
 
     <!-- Previous Button -->
     <div class="text-center mt-4">

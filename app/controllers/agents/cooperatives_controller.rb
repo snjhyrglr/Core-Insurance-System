@@ -1,13 +1,36 @@
 class Agents::CooperativesController < ApplicationController
-   
+    before_action :set_agent
+    before_action :authenticate_agent
+
     def index
-        @agent = Agent.find(params[:agent_id])
+      
     end
-   
+
+    def coop_members
+        @cooperative = Cooperative.find(params[:id])
+        @members = @cooperative.coop_members
+    end
+      
+      
     def show
-        @agent = Agent.find(params[:agent_id])
         @cooperative = Cooperative.find(params[:id])
         @agreements = @agent.agreements.where(cooperative: @cooperative)
-      end
+    end
+
+    private 
+
+    def set_agent 
+        @agent = Agent.find(params[:agent_id])
+    end
+    
+    
+    def authenticate_agent 
+        if @agent != current_user.userable 
+            redirect_to authenticated_root_path, alert: "You are unauthorized to access this page"  
+        end
+
+    end
+    
+      
+
   end
-  

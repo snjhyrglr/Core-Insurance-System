@@ -246,6 +246,8 @@ Rails.application.routes.draw do
   resources :agents do 
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements' 
+      
+      get 'coop_members', on: :member
     end
   end
   # resources :coop_users
