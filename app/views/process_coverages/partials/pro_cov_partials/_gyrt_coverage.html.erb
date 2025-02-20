@@ -57,7 +57,7 @@
                 <% end %>
               </div>
               <div class="col-6">
-                <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
+                <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && (process_coverage.processor == current_user.userable || process_coverage.approver == current_user.userable)) %>
                   <div class="text-end">
                     <% if process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).count > 0 %>
                       <div class="dropdown d-inline-block">

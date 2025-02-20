@@ -1,4 +1,7 @@
 :concurrency: 5
+:queues:
+  - ["mailers"]  # Higher priority for mailer jobs
+  - ["default"]
 :scheduler:
   :schedule:
     group_remit_update:
