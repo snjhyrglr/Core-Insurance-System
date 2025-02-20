@@ -617,4 +617,8 @@ Rails.application.routes.draw do
       get :trial_balance, on: :collection
     end
   end
+
+  # if Rails.env.development?
+  #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
+  # end
 end
