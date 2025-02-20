@@ -1,5 +1,4 @@
 class ApplicationController < ActionController::Base
-  # binding.pry
   include Pagy::Backend
 
   add_flash_types :warning

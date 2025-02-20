@@ -303,7 +303,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_17_030848) do
     t.index ["editor_id"], name: "index_agreements_on_editor_id"
     t.index ["plan_id"], name: "index_agreements_on_plan_id"
     t.index ["team_id"], name: "index_agreements_on_team_id"
-    t.check_constraint "json_valid(`masterlists`)", name: "masterlists"
+    t.check_constraint "json_valid(`masterlists`)", name: "agreements_chk_1"
   end
 
   create_table "agreements_coop_members", charset: "utf8mb4", force: :cascade do |t|
@@ -1481,7 +1481,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_17_030848) do
     t.datetime "updated_at", null: false
     t.integer "notifications_count"
     t.index ["record_type", "record_id"], name: "index_noticed_events_on_record"
-    t.check_constraint "json_valid(`params`)", name: "params"
+    t.check_constraint "json_valid(`params`)", name: "noticed_events_chk_1"
   end
 
   create_table "noticed_notifications", charset: "utf8mb4", force: :cascade do |t|

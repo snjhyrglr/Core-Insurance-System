@@ -26,7 +26,7 @@
             </div>
           </div>
         </div>
-        <%= render "pc_buttons", process_coverage: process_coverage %>
+        <%= render "pc_buttons", process_coverage: process_coverage, group_remit: @group_remit, total_net_prem: @total_net_prem, total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem %>
         <% if process_coverage.group_remit.remarks.present? %>
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
@@ -116,7 +116,7 @@
             </div>
           </div>
         </div>
-        <%= render "pc_buttons", process_coverage: process_coverage %>
+        <%= render "pc_buttons", process_coverage: process_coverage, group_remit: @group_remit, total_net_prem: @total_net_prem, total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem %>
         <% if process_coverage.group_remit.remarks.present? %>
           <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
