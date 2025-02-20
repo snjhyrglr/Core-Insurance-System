@@ -45,7 +45,7 @@
             <% end %>
           </div>
           <div class="col-6">
-            <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
+            <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && (process_coverage.processor == current_user.userable || process_coverage.approver == current_user.userable)) %>
               <div class="text-end">
                 <div class="dropdown d-inline-block">
                   <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">
@@ -76,7 +76,6 @@
             <% end %>
           </div>
         </div>
-          
         <table class="table">
           <thead>
             <tr>
@@ -95,7 +94,7 @@
               <% end %>
               <th scope="col" class="text-end">Paid</th>
               <% if process_coverage.group_remit.agreement.unusable? %>
-                  <th scope="col" class="text-end">Unuse</th>
+                <th scope="col" class="text-end">Unuse</th>
               <% end %>
               <th scope="col" class="text-end">Coop SF</th>
               <th scope="col" class="text-end">Net</th>
@@ -105,11 +104,9 @@
           </thead>
           <tbody id="covs_table">
             <% if @filtered_batches.count > 0 %>
-
               <% @filtered_batches.each do |cov| %>
                 <%= render "process_coverages/partials/cov", cov: cov, process_coverage: process_coverage %>
               <% end %>
-
             <% else %>
               <tr class="text-center">
                 <td colspan=<%= process_coverage.group_remit.agreement.unusable? ? 13 : 12 %>>
@@ -117,7 +114,6 @@
                 </td>
               </tr>
             <% end %>
-            
           </tbody>
         </table>
       <% end %>

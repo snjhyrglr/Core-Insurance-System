@@ -1,4 +1,6 @@
 class LoanInsurance::BatchesController < ApplicationController
+  include NotificationHelper
+
   before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify ]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks ]
 
@@ -185,6 +187,12 @@ class LoanInsurance::BatchesController < ApplicationController
     @notification = @batch.coverage_notifications.build(message: "#{@batch.last_name}, #{@batch.first_name} is substandard.", creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative)
 
     if @notification.save
+      notify_coop(
+        "A member has been set as substandard.",
+        "#{@batch.last_name}, #{@batch.first_name} is substandard.\n" \
+        "Please view this <link>.\n",
+        @process_coverage.group_remit.agreement.cooperative
+      )
       redirect_to @process_coverage, notice: "Cooperative is notified."
     end
 

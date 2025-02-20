@@ -96,7 +96,7 @@ Rails.application.configure do
     address:              'smtp.gmail.com',
     port:                 587,
     domain:              'life.1cisp.coop',
-    user_name:           ENV['SMTP_USERNAME'],
+    user_name:           'it@1cisp.coop',
     password:            ENV['SMTP_PASSWORD'],
     authentication:       'plain',
     enable_starttls_auto: true
