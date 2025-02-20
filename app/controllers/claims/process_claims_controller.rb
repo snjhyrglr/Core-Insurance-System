@@ -373,23 +373,20 @@ class Claims::ProcessClaimsController < ApplicationController
           when 1
             @process_claim.update!(claim_route: @claim_track.route_id, status: :filing, claim_filed: 0, processing: 0, approval: 0, payment: 0)
           when 2
-            @process_claim.import_product_benefit if @process_claim.documentation_review?
+            # @process_claim.import_product_benefit if @process_claim.documentation_review?
             @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
             if @process_claim.claim_benefits.empty?
-              @process_claim.get_lppi_benefits
+              @process_claim.get_lppi_benefits if @process_claim.agreement.plan.acronym == "LPPI"
               @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
             end
             # raise "errors"
           when 3
-            # raise "errors"
             return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Please provide your recommendation.' if @process_claim.claim_remarks.empty?
             unless @process_claim.check_claim_amount
               return redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Claim Benefits, Coverage, and Distribution must be equal.'
             else
               @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
-              # @process_claim.update!(user_id: current_user) if @process_claim.user_id.nil?
             end
-            # @process_claim.get_approvers(current_user, @claims_user_authority_level)
           when 8
             @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
             ActiveRecord::Base.transaction do
@@ -416,6 +413,8 @@ class Claims::ProcessClaimsController < ApplicationController
           when 24
             @process_claim.update!(claim_route: @claim_track.route_id, status: :pending)
             return redirect_to edit_ca_claims_process_claim_path(@process_claim)
+          when 30
+            @process_claim.update!(claim_route: @claim_track.route_id, claim_filed: 1, processing: 1, approval: 1, payment: 1)
           else
             @process_claim.update!(claim_route: @claim_track.route_id)
           end
