@@ -39,12 +39,12 @@ class Treasury::CashierEntriesController < ApplicationController
           type: 'application/pdf',
           disposition: 'inline'
 
-      # when 'print'
-      #   pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port, @entry.vatable)
-      #   send_data pdf.render,
-      #     filename: "printable_invoice_#{@entry.id}.pdf",
-      #     type: 'application/pdf',
-      #     disposition: 'inline'
+      when 'print'
+        pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port)
+        send_data pdf.render,
+          filename: "printable_invoice_#{@entry.id}.pdf",
+          type: 'application/pdf',
+          disposition: 'inline'
       end
     end
   end
