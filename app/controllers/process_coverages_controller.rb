@@ -569,7 +569,7 @@ class ProcessCoveragesController < ApplicationController
           format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
         end
       end
-      
+
     @process_coverage.group_remit.set_total_premiums_and_fees
   end
 

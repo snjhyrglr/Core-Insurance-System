@@ -11,7 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -495,10 +495,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.index ["cooperative_id"], name: "index_cf_accounts_on_cooperative_id"
   end
 
-  create_table "cf_availments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "process_claim_id", null: false
-    t.bigint "cf_account_id", null: false
-    t.bigint "user_id", null: false
+  create_table "cf_availments", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "process_claim_id"
+    t.bigint "cf_account_id"
+    t.bigint "user_id"
     t.date "transaction_date"
     t.decimal "amount", precision: 18, scale: 2
     t.string "description"
@@ -510,9 +510,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.index ["user_id"], name: "index_cf_availments_on_user_id"
   end
 
-  create_table "cf_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "ledgerable_type", null: false
-    t.bigint "ledgerable_id", null: false
+  create_table "cf_ledgers", charset: "utf8mb4", force: :cascade do |t|
+    t.string "ledgerable_type"
+    t.bigint "ledgerable_id"
     t.bigint "cf_account_id"
     t.integer "entry_type"
     t.decimal "amount", precision: 18, scale: 2
@@ -538,9 +538,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.index ["user_id"], name: "index_cf_replenishes_on_user_id"
   end
 
-  create_table "check_voucher_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "requestable_type", null: false
-    t.bigint "requestable_id", null: false
+  create_table "check_voucher_requests", charset: "utf8mb4", force: :cascade do |t|
+    t.string "requestable_type"
+    t.bigint "requestable_id"
     t.decimal "amount", precision: 10, scale: 2
     t.integer "status"
     t.string "analyst"
@@ -709,8 +709,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.index ["user_id"], name: "index_claim_remarks_on_user_id"
   end
 
-  create_table "claim_request_for_payments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "process_claim_id", null: false
+  create_table "claim_request_for_payments", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "process_claim_id"
     t.decimal "amount", precision: 15, scale: 2
     t.integer "status", default: 0
     t.string "analyst"
@@ -1042,7 +1042,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.index ["department_id"], name: "index_employees_on_department_id"
   end
 
-  create_table "fiscal_years", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "fiscal_years", charset: "utf8mb4", force: :cascade do |t|
     t.string "name"
     t.date "start_date"
     t.date "end_date"
@@ -1050,9 +1050,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "general_ledgers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "ledgerable_type", null: false
-    t.bigint "ledgerable_id", null: false
+  create_table "general_ledgers", charset: "utf8mb4", force: :cascade do |t|
+    t.string "ledgerable_type"
+    t.bigint "ledgerable_id"
     t.text "description"
     t.integer "ledger_type"
     t.decimal "amount", precision: 15, scale: 2, default: "0.0"
