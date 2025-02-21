@@ -1,5 +1,4 @@
 <h1>Production Report</h1>
-
 <div class="card col-md-6 mb-2">
   <div class="card-body">
     <%= form_with url: or_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
@@ -19,7 +18,7 @@
       <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
       <%= link_to "View All", or_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
       <%# if @cashier_entries.present? %>
-        <%= link_to "Download", download_csv_path(cashier_entries: @cashier_entries&.pluck(:id), branch: @branch, date_from: @date_from, date_to: @date_to), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
+      <%= link_to "Download", download_csv_dashboards_path(cashier_entries: @cashier_entries&.pluck(:id), branch: @branch, date_from: @date_from, date_to: @date_to), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
       <%# end %>
     <% end %>
   </div>

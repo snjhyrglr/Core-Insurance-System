@@ -78,10 +78,10 @@
       <%= to_curr(cov.premium) %>
     <% else %>
       <%= cov.invoice_id.present? ? to_curr(cov.premium + cov.grace_period_prem) : 0 %> <br>
-      <% if cov.under_payment? || cov.over_payment? %>
-        <small><%= check_payment(cov.payment_category) %></small><br>
-        <small>(<%= cov.get_under_over_payment %>)</small>
-      <% end %>
+    <% end %>
+    <% if cov.under_payment? || cov.over_payment? %>
+      <small><%= check_payment(cov.payment_category) %></small><br>
+      <small>(<%= cov.get_under_over_payment %>)</small>
     <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.unusable? %>
