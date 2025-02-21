@@ -504,7 +504,7 @@ class LoanInsurance::Batch < Batch
 
   def get_under_over_payment
     if adjusted_premium_due > 0
-      adjusted_premium_due - system_premium
+       system_premium - adjusted_premium_due
     else
       system_premium - premium
     end

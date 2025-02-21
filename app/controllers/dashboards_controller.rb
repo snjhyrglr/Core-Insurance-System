@@ -328,6 +328,7 @@ class DashboardsController < ApplicationController
     @pagy_per_plan, @filtered_pp = pagy_array(@per_plan, items: 10, page_param: :plans, link_extra: 'data-turbo-frame="pagy_plan"')
   end
 
+
   def download_csv
     # @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])
     @branch = Branch.find(params[:branch]) if params[:branch].present? and params[:branch] != 'all'
