@@ -50,6 +50,8 @@ class CooperativesController < ApplicationController
   # GET /cooperatives/1/edit
   def edit
     # @cooperative = Cooperative.find(params[:id])
+    @coop = Cooperative.find(params[:id])
+
   end
 
   # POST /cooperatives or /cooperatives.json
@@ -70,11 +72,12 @@ class CooperativesController < ApplicationController
 
   # PATCH/PUT /cooperatives/1 or /cooperatives/1.json
   def update
-    # @cooperative = Cooperative.find(params[:id])
     @coop = Cooperative.find(params[:id])
+    @coop.creator = current_user if @coop.creator.nil?
+    
     respond_to do |format|
       if @coop.update!(cooperative_params)
-        format.html { redirect_to request.referer, notice: 'Cooperative was successfully updated.' }
+        format.html { redirect_to @coop, notice: 'Cooperative was successfully updated.' }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }

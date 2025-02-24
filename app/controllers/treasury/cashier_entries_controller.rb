@@ -24,7 +24,7 @@ class Treasury::CashierEntriesController < ApplicationController
   @ledgers = @entry.general_ledgers
   @payments = @entry.payment_receipts
   @bills = @entry.bills
-
+  @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
 
   respond_to do |format|
     format.html  # This will render your regular HTML view

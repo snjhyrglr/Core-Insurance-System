@@ -1,0 +1,150 @@
+<div class="row small">
+  <div class="col-6">
+    <h3 class="mb-3 text-center">LIFE</h3>
+
+    <h6 class="text-muted">COLLECTION RECEIPTS</h6>
+    <table class="table table-striped table-hover table-bordered mb-3">
+      <thead>
+        <tr>
+          <th scope="col">Territory</th>
+          <th scope="col" class="text-center">Overall</th>
+          <th scope="col" class="text-center">Posted</th>
+          <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">Cancelled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td scope="row" class="fw-bold">Luzon</td>
+          <td class="text-center"><%= @payment_receipts.count %></td>
+          <td class="text-center"><%= @payment_receipts.posted.count %></td>
+          <td class="text-center"><%= @payment_receipts.pending.count %></td>
+          <td class="text-center"><%= @payment_receipts.cancelled.count %></td>
+        </tr>
+        <tr>
+          <td scope="row" class="fw-bold">Visayas</td>
+          <td class="text-center"><%= @payment_receipts.count %></td>
+          <td class="text-center"><%= @payment_receipts.posted.count %></td>
+          <td class="text-center"><%= @payment_receipts.pending.count %></td>
+          <td class="text-center"><%= @payment_receipts.cancelled.count %></td>
+        </tr>
+        <tr>
+          <td scope="row" class="fw-bold">Mindanao</td>
+          <td class="text-center"><%= @payment_receipts.count %></td>
+          <td class="text-center"><%= @payment_receipts.posted.count %></td>
+          <td class="text-center"><%= @payment_receipts.pending.count %></td>
+          <td class="text-center"><%= @payment_receipts.cancelled.count %></td>
+        </tr>
+      </tbody>
+    </table>
+    <h6 class="text-muted">INVOICES</h6>
+    <table class="table table-striped table-hover table-bordered">
+    <thead>
+      <tr>
+        <th scope="col">Territory</th>
+        <th scope="col" class="text-center">Overall</th>
+        <th scope="col" class="text-center">Posted</th>
+        <th scope="col" class="text-center">Pending</th>
+        <th scope="col" class="text-center">Cancelled</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td scope="row" class="fw-bold">Luzon</td>
+        <td class="text-center"><%= @encoded_ors.count %></td>
+        <td class="text-center"><%= @encoded_ors.posted.count %></td>
+        <td class="text-center"><%= @encoded_ors.pending.count %></td>
+        <td class="text-center"><%= @encoded_ors.cancelled.count %></td>
+      </tr>
+      <tr>
+        <td scope="row" class="fw-bold">Visayas</td>
+        <td class="text-center"><%= @encoded_ors.count %></td>
+        <td class="text-center"><%= @encoded_ors.posted.count %></td>
+        <td class="text-center"><%= @encoded_ors.pending.count %></td>
+        <td class="text-center"><%= @encoded_ors.cancelled.count %></td>
+      </tr>
+      <tr>
+        <td scope="row" class="fw-bold">Mindanao</td>
+        <td class="text-center"><%= @encoded_ors.count %></td>
+        <td class="text-center"><%= @encoded_ors.posted.count %></td>
+        <td class="text-center"><%= @encoded_ors.pending.count %></td>
+        <td class="text-center"><%= @encoded_ors.cancelled.count %></td>
+      </tr>
+    </tbody>
+    </table>
+  </div>
+  <div class="col-6">
+    <h3 class="mb-3 text-center">NONLIFE</h3>
+        <h6 class="text-muted">COLLECTION RECEIPTS</h6>
+    <table class="table table-striped table-hover table-bordered mb-3">
+      <thead>
+        <tr>
+          <th scope="col">Territory</th>
+          <th scope="col" class="text-center">Overall</th>
+          <th scope="col" class="text-center">Posted</th>
+          <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">Cancelled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td scope="row" class="fw-bold">Luzon</td>
+          <td class="text-center"><%= @nl_payment_receipts.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.posted.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.pending.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.cancelled.count %></td>
+        </tr>
+        <tr>
+          <td scope="row" class="fw-bold">Visayas</td>
+          <td class="text-center"><%= @nl_payment_receipts.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.posted.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.pending.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.cancelled.count %></td>
+        </tr>
+        <tr>
+          <td scope="row" class="fw-bold">Mindanao</td>
+          <td class="text-center"><%= @nl_payment_receipts.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.posted.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.pending.count %></td>
+          <td class="text-center"><%= @nl_payment_receipts.cancelled.count %></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h6 class="text-muted">INVOICES</h6>
+    <table class="table table-striped table-hover table-bordered">
+      <thead>
+        <tr>
+          <th scope="col">Territory</th>
+          <th scope="col" class="text-center">Overall</th>
+          <th scope="col" class="text-center">Posted</th>
+          <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">Cancelled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td scope="row" class="fw-bold">Luzon</td>
+          <td class="text-center"><%= @nl_encoded_ors.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.posted.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.pending.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.cancelled.count %></td>
+        </tr>
+        <tr>
+          <td scope="row" class="fw-bold">Visayas</td>
+          <td class="text-center"><%= @nl_encoded_ors.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.posted.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.pending.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.cancelled.count %></td>
+        </tr>
+        <tr>
+          <td scope="row" class="fw-bold">Mindanao</td>
+          <td class="text-center"><%= @nl_encoded_ors.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.posted.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.pending.count %></td>
+          <td class="text-center"><%= @nl_encoded_ors.cancelled.count %></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
