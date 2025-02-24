@@ -1,13 +1,17 @@
 class AgreementsController < ApplicationController
   load_and_authorize_resource only: %i[ index show new create edit update destroy ]
   before_action :set_paper_trail_whodunnit # paper_trail
-  before_action :check_employee
+  # before_action :check_employee
   before_action :set_agreement, only: %i[ show edit update destroy show_details update_ors import_rates upload_masterlist add_units create_ab masterlist denied_members destroy_denied_members]
 
   # GET /agreements
   def index
     @plans = Plan.all
-    @agreements_x = Agreement.all
+    if current_user.userable_type == "CoopUser"
+      @agreements_x = current_user.userable.cooperative.agreements
+    else
+      @agreements_x = Agreement.all
+    end
 
 
     if params[:search].present?

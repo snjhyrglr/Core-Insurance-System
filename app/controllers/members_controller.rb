@@ -138,13 +138,15 @@ class MembersController < InheritedResources::Base
     @member = Member.find(params[:id])
     @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
     @coop_member.set_full_name
+
     respond_to do |format|
       if @member.update(member_params.except(:denied_enrollee_id))
+
         format.html {
-          if current_user.userable_type == 'CoopUser'
+          if current_user.is_coop_user?
             redirect_to coop_members_path,
             notice: 'Member was successfully updated.'
-          elsif current_user.userable_type == 'Employee'
+          elsif current_user.is_employee?
             redirect_to cooperative_path(@cooperative), notice: 'Member was successfully updated.'
           end
         }

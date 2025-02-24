@@ -1,9 +1,8 @@
 <h1>Processed Report</h1>
-
 <div class="card mb-2">
   <div class="card-body">
     <%= form_with url: prod_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
-        <% analysts = [["All", 0]] + current_user.userable.get_team_members.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
+      <% analysts = [["All", 0]] + current_user.userable.get_team_members.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
       <% process_types = ProcessCoverage::STATUSES.map { |status| [status[0], status[1]] } %>
       <div class="row">
         <%= f.input :emp_id, as: :select, label: "Select UA", collection: analysts, input_html: { class: "form-select" }, wrapper_html: { class: "col-md-3" } %>
@@ -27,7 +26,6 @@
     <% end %>
   </div>
 </div>
-
 <table class="table mt-2">
   <thead>
     <th>#</th>
@@ -42,12 +40,16 @@
   <tbody>
     <% if @process_coverages.present? %>
       <% @process_coverages.each_with_index do |pc, index| %>
-        <% cashier_entry = pc.group_remit.cashier_entries %>
+        <% cashier_entries = pc&.group_remit&.cashier_entries %>
         <tr>
           <td><%= index + 1 %></td>
           <td>
-            O.R. No. : <%= cashier_entry.present? ? cashier_entry&.or_no : pc.group_remit&.official_receipt %> <br>
-            O.R. Date : <%= month_day_year(cashier_entry&.or_date.present? ? cashier_entry&.or_date : pc.group_remit&.or_date) %>
+            <% if cashier_entries.present? %>
+              <% cashier_entries.each do |invoice| %>
+                Invoice No. : <%= invoice.present? ? invoice&.or_no : pc.group_remit&.official_receipt %> <br>
+                Invoice Date : <%= month_day_year(invoice&.or_date.present? ? invoice&.or_date : pc.group_remit&.or_date) %> <br>
+              <% end %>
+            <% end %>
           </td>
           <td><%= pc.group_remit.agreement.cooperative %></td>
           <td><%= pc.group_remit.agreement.plan %></td>

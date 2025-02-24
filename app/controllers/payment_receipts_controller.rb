@@ -4,7 +4,10 @@ class PaymentReceiptsController < ApplicationController
   # GET /payment_receipts
   def index
     @q = PaymentReceipt.ransack(params[:q])
+    @branch = Branch.find(params[:branch_id]) if params[:branch_id].present?
     @payment_receipts = @q.result.order(created_at: :desc)
+                        .by_branch(@branch)
+                        .by_status(params[:status])
 
     @payment_receipts = if params[:life].present?
                           @payment_receipts.life
@@ -66,7 +69,7 @@ end
     @payment_receipt.branch = current_user.userable.branch
     @payment_receipt.product_category = @invoices.first.product_category
     @payment_receipt.vatable = @invoices.first.vatable
-    @payment_receipt.payor = @invoices.first.coop
+    @payment_receipt.payor = @invoices.first.payor_name
     @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 

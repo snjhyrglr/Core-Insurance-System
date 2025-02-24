@@ -90,7 +90,7 @@ class CoopMember < ApplicationRecord
   end
 
   def aggregate_loan
-    loan_batches.where(expiry_date: loans_latest_effectivity..)
+    loan_batches.where(expiry_date: loans_latest_effectivity..).where(insurance_status: :approved)
   end
 
   def loans_latest_effectivity

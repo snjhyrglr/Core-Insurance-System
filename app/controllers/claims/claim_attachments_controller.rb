@@ -2,10 +2,10 @@
 class Claims::ClaimAttachmentsController < ApplicationController
   before_action :set_claim_attachment, only: %i[ edit update destroy ]
 
-  def document_request 
-    
+  def document_request
+
   end
-  
+
   def new
     @process_claim = Claims::ProcessClaim.find(params[:p])
     @claim_type_document = Claims::ClaimTypeDocument.find(params[:d])
@@ -35,9 +35,9 @@ class Claims::ClaimAttachmentsController < ApplicationController
       # raise 'errors'
       if @claim_attachment.save
         if current_user.userable_type == 'Employee'
-          format.html { redirect_to claim_process_process_claim_path(@process_claim.id) , notice: "Document uploaded" } if current_user.userable_type == 'Coop'
+          format.html { redirect_to claim_process_process_claim_path(@process_claim.id) , notice: "Document uploaded" } if current_user.is_coop_user?
         else
-          format.html { redirect_to show_coop_claims_process_claim_path(@process_claim.id) , notice: "Document uploaded" } if current_user.userable_type == 'Coop'
+          format.html { redirect_to show_coop_claims_process_claim_path(@process_claim.id) , notice: "Document uploaded" } if current_user.is_coop_user?
         end
         format.json { render :show, status: :created, location: @claim_benefit }
       else

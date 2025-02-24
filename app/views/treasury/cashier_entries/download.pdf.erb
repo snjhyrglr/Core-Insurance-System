@@ -14,6 +14,7 @@
         <div class="col-8 d-flex align-items-center justify-content-center">
           <p class="fw-bolder mb-0 text-center mb-1">1 COOPERATIVE INSURANCE SYSTEM OF THE PHILIPPINES</p>
           <p class="fw-bolder mb-0 text-center mb-1">LIFE AND GENERAL INSURANCE (1CISP)</p>
+          <p class="fw-bolder mb-0 text-center mb-1"><%= @receipt.branch.name.upcase %></p>
           <p class="mb-0 text-center mb-1">1CISP Building, 11 Mapagbigay St., Brgy. Pinyahan, Quezon City</p>
           <p class="mb-0 text-center mb-1">Tel. Nos. 02 8556 2700, 02 7092 0529</p>
           <p class="mb-3 text-center"><%= 'NON-' unless @receipt.vatable? %>VAT REG. TIN 000-658-963-000</p>
@@ -27,10 +28,9 @@
       </div>
       <div class="row">
         <div class="col-4" style="height: 400px; border: 2px solid black">
-          <div class="text-center p-2 fw-bolder" style="height: 10%; border-bottom: 2px solid black;">In settlement of the following</div>
           <div class="row" style="height: 70%">
             <div class="col-6 p-2" style="border-right: 2px solid black">
-              <p class="text-center mb-5 fw-bold">Invoice No.</p>
+              <p class="text-center mb-5 fw-bold">Quantity</p>
               <% if !@receipt.vatable? %>
                 <p class="small">Total Sales</p>
                 <p class="small">Less: SC/PWD Discount</p>
@@ -39,9 +39,11 @@
                 <p class="small">Payment Due</p>
               <% else %>
                 <p class="small mb-0">Total Sales</p>
-                <p class="small mb-0">Less: SC/PWD Discount</p>
+                <p class="small mb-0">Less:</p>
+                <p class="small mb-0">Discount</p>
+                <p class="small mb-0">(SC/PWD/NAAC/MOV/SP)</p>
                 <p class="small mb-0">Less: Withholding Tax</p>
-                <p class="small mb-3">Total Amount Due</p>
+                <p class="small mb-3">Payment Due</p>
                 <p class="small mb-0 ">VATable Sales</p>
                 <p class="small mb-0">VAT-Exempt Sales</p>
                 <p class="small mb-0">Zero Rated Sales</p>
@@ -50,7 +52,7 @@
               <% end %>
             </div>
             <div class="col-6 p-2">
-              <p class="text-center mb-5 fw-bolder">Amount</p>
+              <p class="text-center mb-5 fw-bolder">Unit Cost</p>
 
               <% if @receipt.for_nonlife? %>
                 <% gross = @receipt.amount %>
@@ -80,7 +82,7 @@
           </div>
         </div>
         <div class="col-8 p-2">
-          <p style="line-height: 3;">Received from <span class="inline-block-centered fw-bolder" style="width: 490px;"><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.policyholder_name : @entry.name %></span> with TIN <span class="inline-block-centered fw-bolder" style="width: 200px; "><%= @entry.has_attribute?(:tin_no) ? @entry.tin_no : '' %></span> and address at<br><span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.sanitize_address : @entry.get_address || @entry.cooperative.get_address %></span> engaged in the business style of <span  class="inline-block-centered fw-bolder" style="width: 390px; "></span> the sum of <span  class="inline-block-centered fw-bolder" style="width: 510px; "><%= @amount_in_words %></span> pesos (P<span class="inline-block-centered fw-bolder" style="width: 200px; "><%= to_curr gross %></span>) in partial/full payment for <span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @payment_type %></span></p>
+          <p style="line-height: 3;">Received from <span class="inline-block-centered fw-bolder" style="width: 490px;"><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.policyholder_name : @entry.name %></span> with TIN <span class="inline-block-centered fw-bolder" style="width: 200px; "><%= @entry.has_attribute?(:tin_no) ? @entry.tin_no : '' %></span> and address at<br><span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @entry.instance_of?(Nonlife::InvoiceRequest) ? @entry.sanitize_address : @entry.get_address || @entry.cooperative.get_address %></span>the sum of <span  class="inline-block-centered fw-bolder" style="width: 510px; "><%= @amount_in_words %></span> pesos (P<span class="inline-block-centered fw-bolder" style="width: 200px; "><%= to_curr gross %></span>) in partial/full payment for <span class="fw-bolder" style="display: inline-block; width: 580px; "><%= @payment_type %></span></p>
           <div class="row mb-3">
             <p class="col-8">Sr. Citizen TIN</p>
             <div class="col-4 row" >
@@ -94,7 +96,7 @@
           <div class="row">
             <p class="col-4">OSCA/PWD ID No.</p>
             <p class="col-4">Signature</p>
-            <p class="col-4 fw-bolder" style="font-size: 1rem">No. <span style="color: maroon"><%= "#{@receipt.branch.branch_code}-#{@receipt.or_no}" %></span></p>
+            <p class="col-4 fw-bolder" style="font-size: 1rem">No. <span style="color: maroon"><%= "#{@receipt.or_no}" %></span></p>
           </div>
         </div>
       </div>

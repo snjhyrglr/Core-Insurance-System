@@ -52,21 +52,18 @@
           <p class="text-primary card-title">CLAIMS FILED</p>
           <h2 class="text-muted"><%= @process_claims.count %></h2>
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_coop_claims_process_claims_url, class: "text-muted" %></small></div>
       </div>
       <div class="card">
         <div class="card-body">
           <p class="text-primary card-title">FOR COMPLIANCE</p>
           <h2 class="text-muted"><%= @process_claims.where(claim_route: 19).count %></h2>
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 19), class: "text-muted" %></small></div>
       </div>
       <div class="card">
         <div class="card-body">
           <p class="text-primary card-title">PAYMENT READY</p>
           <h2 class="text-muted"><%= @process_claims.claimable.count %></h2>
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 12), class: "text-muted" %></small></div>
       </div>
     </div>
   </div>
@@ -145,6 +142,7 @@
     </div>
   </div>
 </div>
+<!--
 <div class="row">
   <div class="col-4">
     <div class="card">
@@ -161,6 +159,7 @@
     </div>
   </div>
 </div>
+-->
 <div class="row mb-2">
   <div class="col-6">
     <%= pie_chart @age_bracket, title: "Age Demographic" %>

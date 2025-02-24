@@ -1,4 +1,6 @@
 class ProcessCoverage < ApplicationRecord
+  include NotificationHelper
+
   attr_accessor :premium, :loan_amount, :payment_type, :particulars, :adjust
 
   belongs_to :group_remit
@@ -42,6 +44,10 @@ class ProcessCoverage < ApplicationRecord
 
   scope :received_team_process_coverages, -> (current_user) {
     where(status: :for_process, processor: nil, team: current_user.userable.teams)
+  }
+
+  scope :for_process_analyst_coverages, -> (current_user) {
+  includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
 
 
@@ -256,7 +262,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_batches_not_denied
-    self.group_remit.batches.where.not(insurance_status: :denied).where.not(substandard: true)
+    if group_remit.type == "LoanInsurance::GroupRemit"
+      self.group_remit.batches.where.not(insurance_status: :denied).where.not(substandard: true)
+    else
+      self.group_remit.batches.where.not(insurance_status: :denied)
+    end
   end
 
   def get_or_number
@@ -302,7 +312,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.team_process_coverages(team)
-    where(team: team)
+    where(team: team).order(created_at: :desc)
   end
 
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)
@@ -414,7 +424,8 @@ class ProcessCoverage < ApplicationRecord
       # where(status: :approved).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
       where(status: :approved, processor: user)
     when "denied"
-      where(status: :denied).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
+      # where(status: :denied).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
+      where(status: :denied).where(processor: user)
     when "pending"
       where(status: :for_process, processor: user)
     when "for_process"
@@ -473,7 +484,7 @@ class ProcessCoverage < ApplicationRecord
   def approval(current_user, net_premium=nil)
     if current_user.analyst?
       if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
-        if group_remit.with_deficiency?
+        if group_remit.with_deficiency? && group_remit.agreement.decorate.is_lppi?
           self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
           :with_deficiency
         else
@@ -482,6 +493,11 @@ class ProcessCoverage < ApplicationRecord
         end
       else
         self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
+        # notify_head(
+        #   "New Processing Sheet for Your Approval",
+        #   "A new remittance from Cooperative: #{group_remit.agreement.cooperative.name}\n" \
+        #   "has been processed.\n",current_user
+        # )
         :for_head_approval
       end
     elsif current_user.head?
@@ -515,6 +531,14 @@ class ProcessCoverage < ApplicationRecord
         self.update(reprocess_status: :reprocess_denied)
         return :denied
       end
+    end
+  end
+
+  def user_checking_action?(current_user)
+    if current_user.analyst?
+      ["for_process", "pending"].include?(status) && processor == current_user.userable
+    elsif current_user.head?
+      for_head_approval? && current_user.head?
     end
   end
 

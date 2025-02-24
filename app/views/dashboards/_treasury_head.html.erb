@@ -1,0 +1,106 @@
+<div class="row small">
+  <div class="col-6">
+    <h3 class="mb-3 text-center">LIFE</h3>
+
+    <h6 class="text-muted">COLLECTION RECEIPTS</h6>
+    <table class="table table-striped table-hover table-bordered mb-3">
+      <thead>
+        <tr>
+          <th scope="col">Branches</th>
+          <th scope="col" class="text-center">Overall</th>
+          <th scope="col" class="text-center">Posted</th>
+          <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">Cancelled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Branch.all.order(:name).each do |branch| %>
+          <% prs = @payment_receipts.where(branch: branch) %>
+          <tr>
+            <td scope="row" class="fw-bold"><%=  branch.name %></td>
+            <td class="text-center"><%= link_to prs.count, payment_receipts_path(branch_id: branch.id, life: true) %></td>
+            <td class="text-center"><%= link_to prs.posted.count, payment_receipts_path(branch_id: branch.id, life: true, status: "posted") %></td>
+            <td class="text-center"><%= link_to prs.pending.count, payment_receipts_path(branch_id: branch.id, life: true, status: "pending") %></td>
+            <td class="text-center"><%= link_to prs.cancelled.count, payment_receipts_path(branch_id: branch.id, life: true, status: "cancelled") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <h6 class="text-muted">INVOICES</h6>
+    <table class="table table-striped table-hover table-bordered">
+    <thead>
+      <tr>
+        <th scope="col">Branches</th>
+        <th scope="col" class="text-center">Overall</th>
+        <th scope="col" class="text-center">Posted</th>
+        <th scope="col" class="text-center">Pending</th>
+        <th scope="col" class="text-center">Cancelled</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% Branch.all.order(:name).each do |branch| %>
+        <% enc_ors = @encoded_ors.where(branch: branch) %>
+        <tr>
+          <td scope="row" class="fw-bold"><%=  branch.name %></td>
+          <td class="text-center"><%= link_to enc_ors.count, treasury_cashier_entries_path(branch_id: branch.id, life: true) %></td>
+          <td class="text-center"><%= link_to enc_ors.posted.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "posted") %></td>
+          <td class="text-center"><%= link_to enc_ors.pending.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "pending") %></td>
+          <td class="text-center"><%= link_to enc_ors.cancelled.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "cancelled") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    </table>
+  </div>
+  <div class="col-6">
+    <h3 class="mb-3 text-center">NONLIFE</h3>
+        <h6 class="text-muted">COLLECTION RECEIPTS</h6>
+    <table class="table table-striped table-hover table-bordered mb-3">
+      <thead>
+        <tr>
+          <th scope="col">Branches</th>
+          <th scope="col" class="text-center">Overall</th>
+          <th scope="col" class="text-center">Posted</th>
+          <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">Cancelled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Branch.all.order(:name).each do |branch| %>
+          <% nl_prs = @nl_payment_receipts.where(branch: branch) %>
+          <tr>
+            <td scope="row" class="fw-bold"><%=  branch.name %></td>
+            <td class="text-center"><%= link_to nl_prs.count, payment_receipts_path(branch_id: branch.id, nonlife: true) %></td>
+            <td class="text-center"><%= link_to nl_prs.posted.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "posted") %></td>
+            <td class="text-center"><%= link_to nl_prs.pending.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "pending") %></td>
+            <td class="text-center"><%= link_to nl_prs.cancelled.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "cancelled") %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <h6 class="text-muted">INVOICES</h6>
+    <table class="table table-striped table-hover table-bordered">
+      <thead>
+        <tr>
+          <th scope="col">Branches</th>
+          <th scope="col" class="text-center">Overall</th>
+          <th scope="col" class="text-center">Posted</th>
+          <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">Cancelled</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Branch.all.order(:name).each do |branch| %>
+        <% nl_enc_ors = @nl_encoded_ors.where(branch: branch) %>
+        <tr>
+          <td scope="row" class="fw-bold"><%=  branch.name %></td>
+          <td class="text-center"><%= link_to nl_enc_ors.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true) %></td>
+          <td class="text-center"><%= link_to nl_enc_ors.posted.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "posted") %></td>
+          <td class="text-center"><%= link_to nl_enc_ors.pending.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "pending") %></td>
+          <td class="text-center"><%= link_to nl_enc_ors.cancelled.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "cancelled") %></td>
+        </tr>
+      <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
