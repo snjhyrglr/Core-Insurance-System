@@ -58,7 +58,7 @@ class DownloadableInvoicePdf < Prawn::Document
 
         vat_status = @entry.vatable ? "VAT" : "NON-VAT"
 
-        text "#{vat_status} REG. TIN: #{@entry.branch.tin}", inline_format: true, align: :center
+        text "#{vat_status} REG. TIN: #{@entry.branch&.tin}", inline_format: true, align: :center
       move_down 8
       text "INVOICE", size: 10, inline_format: true, align: :center, style: :bold
       end
@@ -183,7 +183,7 @@ def invoice_details
 
       bounding_box([40, bounds.top], width: 135, height: 15) do
         #stroke_bounds
-        text "<b> #{@entry.payor_tin}</b>", size: 8, align: :left, inline_format: true
+        text "<b></b>", size: 8, align: :left, inline_format: true
       end
 
       bounding_box([180, bounds.top], width: 140, height: 15) do
