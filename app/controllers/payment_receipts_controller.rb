@@ -4,7 +4,10 @@ class PaymentReceiptsController < ApplicationController
   # GET /payment_receipts
   def index
     @q = PaymentReceipt.ransack(params[:q])
+    @branch = Branch.find(params[:branch_id]) if params[:branch_id].present?
     @payment_receipts = @q.result.order(created_at: :desc)
+                        .by_branch(@branch)
+                        .by_status(params[:status])
 
     @payment_receipts = if params[:life].present?
                           @payment_receipts.life

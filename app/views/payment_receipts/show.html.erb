@@ -50,7 +50,7 @@
           <% if @payment_receipt.pending? %>
               <%= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_payment_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Post Receipt?", turbo_method: :post}%>
             <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'} %>
-          <% elsif @payment_receipt.posted? %>
+          <% elsif @payment_receipt.posted? && current_user.head? %>
             <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, cancel_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Cancel Receipt?", turbo_method: :patch}%>
           <% elsif @payment_receipt.cancelled? %>
             <p class='mb-0'><small><strong>Cancel Date:</strong> <span class='text-danger'><%= to_shortdate @payment_receipt.cancelled_date %></span></small></p>
