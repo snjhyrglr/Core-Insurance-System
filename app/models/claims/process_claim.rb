@@ -227,8 +227,6 @@ class Claims::ProcessClaim < ApplicationRecord
   end
 
   def get_lppi_benefits
-
-    # binding.pry
     coverages = LoanInsurance::Batch.joins(:group_remit).where(group_remit: { agreement: self.agreement }, coop_member: self.insurable, expiry_date: self.date_incident..)
     self.claim_benefits.create!(benefit_id: 1, amount: coverages.sum(:loan_amount)) if coverages.sum(:loan_amount) > 0
     self.claim_distributions.create!(name: self.cooperative.name, relationship: 'Cooperative',

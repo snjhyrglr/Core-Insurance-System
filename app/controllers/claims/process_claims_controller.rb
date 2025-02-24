@@ -95,7 +95,11 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def index_coop
-    @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
+    @q = Claims::ProcessClaim.where(cooperative: @cooperative).ransack(params[:q])
+    @process_claims = @q.result(distinct: true)
+    # @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
+    @pagy, @process_claims = pagy(@process_claims, items: 5)
+    render :index
   end
 
   def index_show

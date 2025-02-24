@@ -20,6 +20,11 @@ Rails.application.routes.draw do
   resources :fiscal_years
   resources :territories
   namespace :pfrs do
+    resources :insurance_contracts do 
+      get "index_cohorts", on: :collection
+      get "select_cohort", on: :member
+    end
+    resources :discount_rates
     resources :ifrs_groups
     resources :ifrs_accounts
   end

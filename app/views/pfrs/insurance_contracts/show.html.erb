@@ -1,0 +1,48 @@
+
+
+
+<div class="card">
+    <div class="card-header"><%= content_tag :h4, @insurance_contract.contractable.coop_member %> 
+        <%= content_tag :small, @insurance_contract.contractable.coop_member.cooperative, class: "text-secondary" %> <br>
+        <%= link_to "Delete", @insurance_contract, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Cohort</dt>
+            <dd class="col-sm-9"><%= @insurance_contract.cohort.year %> - <%= @insurance_contract.cohort.profitability_group.humanize %></dd>
+            <dt class="col-sm-3">Term</dt>
+            <dd class="col-sm-9"><%= to_shortdate(@insurance_contract.start_date) %> - <%= to_shortdate(@insurance_contract.end_date) %> (<%= @insurance_contract.term %>)</dd>
+            <dt class="col-sm-3">Total Premium</dt>
+            <dd class="col-sm-9"><%= @insurance_contract.total_premium %></dd>
+            <dt class="col-sm-3">Discount Rate</dt>
+            <dd class="col-sm-9"><%= @insurance_contract.discount_rate %></dd>
+            <dt class="col-sm-3">Measure Model</dt>
+            <dd class="col-sm-9"><%= @insurance_contract.measure_model.upcase %></dd>
+        </dl>
+
+        <%= content_tag :h4, 'Fulfillment Cash Flow' %>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Cash flow type</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Expected Date</th>
+                    <th scope="col">Present Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% @insurance_contract.fulfillment_cash_flows.each do |fc| %>
+                <tr>
+                    <td><%= fc.cash_flow_type.humanize %></td>
+                    <td><%= to_curr(fc.amount) %></td>
+                    <td><%= to_shortdate(fc.expected_date) %></td>
+                    <td><%= to_curr(fc.present_value) %></td>
+                </tr>
+                <% end %>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer">
+        <%= link_to 'Back', pfrs_insurance_contracts_url, class: "btn btn-light bth-sm" %>
+    </div>
+</div>
