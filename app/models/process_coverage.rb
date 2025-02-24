@@ -493,11 +493,11 @@ class ProcessCoverage < ApplicationRecord
         end
       else
         self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
-        notify_head(
-          "New Processing Sheet for Your Approval",
-          "A new remittance from Cooperative: #{group_remit.agreement.cooperative.name}\n" \
-          "has been processed.\n",current_user
-        )
+        # notify_head(
+        #   "New Processing Sheet for Your Approval",
+        #   "A new remittance from Cooperative: #{group_remit.agreement.cooperative.name}\n" \
+        #   "has been processed.\n",current_user
+        # )
         :for_head_approval
       end
     elsif current_user.head?
