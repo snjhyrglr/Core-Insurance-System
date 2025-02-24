@@ -7,6 +7,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @entry = Treasury::CashierEntry.new
     @q = index_entries.ransack(params[:q])
     @entries = @q.result
+                 .by_branch(@branch)
                  .by_status(@status)
                  .by_employee(@employee)
                  .within_date_range(@date_from, @date_to)
@@ -214,6 +215,7 @@ end
     @date_from = params[:date_from]
     @date_to = params[:date_to]
     @employee = params[:u]
+    @branch = Branch.find(params[:branch_id]) if params[:branch_id].present?
   end
 
   def index_entries

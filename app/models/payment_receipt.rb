@@ -21,6 +21,7 @@ class PaymentReceipt < ApplicationRecord
   enum product_category: { life: 0, nonlife: 1}
 
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
+  scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
 
   private
 

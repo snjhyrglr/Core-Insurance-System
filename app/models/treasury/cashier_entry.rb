@@ -45,7 +45,15 @@ class Treasury::CashierEntry < ApplicationRecord
   ORS = Treasury::CashierEntry.all.to_a
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
-  scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
+  scope :by_employee, ->(employee) {
+    if employee.present?
+      if employee.user.head?
+        all
+      else
+        where(employee: employee)
+      end
+    end
+  }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
   scope :commissionable, ->{ joins(:agent).where.not(agent_com: 0) }
   scope :for_branch_filtered, ->(branch, date_from, date_to) {
