@@ -42,7 +42,7 @@ class DashboardsController < ApplicationController
     @user_levels = current_user.user_levels.where(active: 1) if current_user
 
     # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
-   
+
 
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
@@ -111,7 +111,12 @@ class DashboardsController < ApplicationController
   end
 
   def treasury
-    encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
+    encoded_ors = if current_user.head?
+                   Treasury::CashierEntry.all
+                 else
+                   Treasury::CashierEntry.where(employee: current_user.userable)
+                 end
+
     encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
     # life insurance
@@ -223,7 +228,7 @@ class DashboardsController < ApplicationController
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
 
 
- 
+
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all
 
