@@ -1,0 +1,32 @@
+<%= content_tag :h3, 'Insurance Contracts' %>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Term</th>
+            <th scope="col">Cohort</th>
+            <th scope="col">Premium</th>
+            <th scope="col">DR</th>
+            <th></th>
+
+        </tr>
+    </thead>
+    <tbody>
+        <% @insurance_contracts.each do |ic| %>
+            <tr>
+                <td><%= ic.id %></td>
+                <td>
+                <%= content_tag :strong, ic.contractable.coop_member.full_name %> <br>
+                <%= content_tag :small, ic.contractable.coop_member.cooperative %></td>
+                <td><%= ic.start_date %> - <%= ic.end_date %></td>
+                <td><%= ic.cohort.year %> - <%= ic.cohort.profitability_group.humanize %></td>
+                <td><%= ic.total_premium %></td>
+                <td><%= ic.discount_rate %></td>
+                <td><%= link_to 'View', ic, class: "btn btn-light btn-sm" %></td>
+
+            </tr>
+        <% end %>
+    </tbody>
+</table>

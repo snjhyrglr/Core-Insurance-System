@@ -6,12 +6,18 @@
   <%= link_to "Journals", accounting_journals_path, class: "dropdown-item" %>
 <% end %>
 
+
 <%= render 'layouts/partials/nav_dropdown', title: 'Requests' do %>
   <%= link_to "Check Voucher", accounting_voucher_requests_path(pt: :check_voucher), class: "dropdown-item" %>
   <%= link_to "Debit Advice", accounting_voucher_requests_path(pt: :debit_advice), class: "dropdown-item" %>
   <%= link_to "Journal Voucher", accounting_voucher_requests_path(pt: :journal_voucher), class: "dropdown-item" %>
 <% end %>
-
+<%= render 'layouts/partials/nav_dropdown', title: 'PFRS' do %>
+  <%= link_to "Discount Rates", pfrs_discount_rates_url, class: "dropdown-item" %>
+  <%= link_to "Insurance Contracts", pfrs_insurance_contracts_url, class: "dropdown-item" %>
+  <%= link_to "Cohorts", index_cohorts_pfrs_insurance_contracts_url, class: "dropdown-item" %>
+  
+<% end %>
 
 <%= render 'layouts/partials/nav_dropdown', title: 'Reports' do %>
   <%= link_to "Trial Balance", trial_balance_reports_accounts_path, class: 'dropdown-item' %>
