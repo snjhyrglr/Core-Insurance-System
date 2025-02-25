@@ -1,0 +1,35 @@
+<div class="card-group mb-3">
+    <div class="card bg-primary">
+        <div class="card-body">
+            <p class="text-light card-title">YOUR PROCESS</p>
+            <% your_process = @process_claims.includes(geo_region: :branch)
+                                        .where(user_id: current_user, branches: { id: @my_branch.id })
+                                        .where.not(entry_type: :coop)
+                                        .where.not(claim_route: :released) %>
+            <h2 class="text-light"><%= your_process.count %></h2>
+            <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_user"), class: "text-light" %></small></div>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <p class="card-title">COOP PROCESS</p>
+            <% coop_process = @process_claims.includes(geo_region: :branch)
+                                        .where(user_id: current_user, entry_type: :coop, branches: { id: @my_branch.id })
+                                        .where.not(claim_route: :released) %>
+            <h2 class="text-dark"><%= coop_process.count %></h2>
+            <small class="text-dark"><%= to_currency(coop_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_user_coop"), class: "text-dark" %></small></div>
+    </div>
+    <div class="card bg-info">
+        <div class="card-body">
+            <p class="text-dark card-title">RELEASE</p>
+            <% process_released = @process_claims.includes(geo_region: :branch)
+                                        .where(user_id: current_user, claim_route: :released, branches: { id: @my_branch.id }) %>
+            <h2 class="text-dark"><%= process_released.count %></h2>
+            <small class="text-dark"><%= to_currency(process_released.to_a.sum(&:get_benefit_claim_total)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_user"), class: "text-dark" %></small></div>
+    </div>
+</div>

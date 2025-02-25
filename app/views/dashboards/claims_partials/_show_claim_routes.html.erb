@@ -1,0 +1,66 @@
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">
+        <%= link_to 'Actuarial Verification', claims_claim_coverage_reinsurances_path %>   
+        </h5>
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: <%= (@claim_reinsurances.accomplished.count.to_f / @claim_reinsurances.count) * 100 %>%;" aria-valuenow="<%= @claim_reinsurances.accomplished.count %>" aria-valuemin="0" aria-valuemax="<%= @claim_reinsurances.count %>">
+                <%= @claim_reinsurances.accomplished.count %> / <%= @claim_reinsurances.count %>
+            </div>
+        </div>
+        <p class="card-text mt-2">Actuarial verified have reached <%= @claim_reinsurances.accomplished.count %> out of <%= @claim_reinsurances.count %>.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <table class="table">
+                <thead>
+                    <tr>
+                    <th>Claim Route</th>
+                    <th class="text-center">Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <%= claim_route_row("CA Filed", 17) %>
+                    <%= claim_route_row("Documentation Review", 1) %>
+                    <%= claim_route_row("Retrieval", 24) %>
+                    <%= claim_route_row("Non Compliant", 18) %>
+                    <%= claim_route_row("Claims Filed", 2) %>
+                    <%= claim_route_row("Claims Review", 3) %>
+                    <%= claim_route_row("Head Evaluation", 4) %>
+                    <%= claim_route_row("COSO Evaluation", 5) %>
+                    
+                    
+                </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+        <div class="card-body">
+            <table class="table">
+            <thead>
+                <tr>
+                <th>Claim Route</th>
+                <th class="text-center">Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                <%= claim_route_row("President Evaluation", 6) %>
+                <%= claim_route_row("Head Reconsider", 10) %>
+                <%= claim_route_row("COSO Reconsider", 20) %>
+                <%= claim_route_row("Payment Procedure", 8) %>
+                <%= claim_route_row("Pending Audit", 16) %>
+                <%= claim_route_row("Treasury Processing", 14) %>
+                <%= claim_route_row("Payment Ready", 12) %>
+                <%= claim_route_row("Process Complete", 7) %>
+            </tbody>
+            </table>
+        </div>
+        </div>
+    </div>
+</div>

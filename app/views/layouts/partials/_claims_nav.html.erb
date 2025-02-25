@@ -1,0 +1,20 @@
+<%#= link_to "Dashboard", claims_dashboards_path, class: "nav-link" %>
+<%#= link_to "Cooperative", cooperatives_path, class: "nav-link" %>
+<%= link_to "Analytics", claims_analytics_path, class: "nav-link" %>
+<%= render 'layouts/partials/nav_dropdown', title: 'Claims' do %>
+    <%= link_to "Documents", claims_claim_documents_path, class: "dropdown-item" %>
+    <%= link_to "Claims Message", claims_claim_remarks_path, class: "dropdown-item" %>
+    <%= link_to "Benefits", benefits_path, class: "dropdown-item" %>
+    <%= link_to "Teams", teams_path, class: "dropdown-item" %>
+    <%= link_to "Claim Type", claims_claim_types_path, class: "dropdown-item" %>
+    <%= link_to "Medical Code", claims_causes_path, class: "dropdown-item" %>
+    <%= link_to "Claim Nature", claims_claim_type_natures_path, class: "dropdown-item" %>
+    <%= link_to "Claim Cause", claims_causes_path, class: "dropdown-item" %>
+    <%= link_to "Claim Retrieval", claims_claim_retrievals_path, class: "dropdown-item" %>
+    <%= link_to "Claim Fund - Replenish", claims_cf_replenishes_path, class: "dropdown-item" %>
+    <%= link_to "Claim Fund - Availment", claims_cf_availments_path, class: "dropdown-item" %>
+    <%= link_to "Authority Levels", authority_levels_path, class: "dropdown-item" %>
+    <%#= link_to "Claims Message", claim_remarks_path, class: "dropdown-item" %>
+    <%= link_to "User Levels", user_levels_path, class: "dropdown-item" %>
+    <%= link_to "Claims fund", claims_cf_accounts_path, class: "dropdown-item" %>
+<% end %>

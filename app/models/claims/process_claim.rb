@@ -228,20 +228,19 @@ class Claims::ProcessClaim < ApplicationRecord
 
   def get_lppi_benefits
     coverages = LoanInsurance::Batch.joins(:group_remit).where(group_remit: { agreement: self.agreement }, coop_member: self.insurable, expiry_date: self.date_incident..)
-    self.claim_benefits.create!(benefit_id: 1, amount: coverages.sum(:loan_amount)) if coverages.sum(:loan_amount) > 0
-    self.claim_distributions.create!(name: self.cooperative.name, relationship: 'Cooperative',
-amount: coverages.sum(:loan_amount)) if self.claim_distributions.empty? && coverages.sum(:loan_amount) > 0
     if self.claim_coverages.empty?
-      all_coverages = LoanInsurance::Batch.joins(:group_remit).where(group_remit: { agreement_id: self.agreement_id }, coop_member: self.insurable)
+      all_coverages = LoanInsurance::Batch.joins(:group_remit).where(coop_member: self.insurable, group_remit: { agreement_id: self.agreement_id })
       all_coverages.each do |c|
         if self.date_incident > c.expiry_date
           Claims::ClaimCoverage.create!(process_claim_id: self.id, orno: c.group_remit.official_receipt, effectivity: c.effectivity_date, expiry: c.expiry_date, amount: c.loan_amount,
-amount_cover: 0, coverage_type: 'Previous')
+          amount_cover: 0, coverage_type: 'Previous')
         else
           Claims::ClaimCoverage.create!(process_claim_id: self.id, orno: c.group_remit.official_receipt, effectivity: c.effectivity_date, expiry: c.expiry_date, amount: c.loan_amount,
-amount_cover: c.loan_amount, coverage_type: 'Current')
+          amount_cover: c.loan_amount, coverage_type: 'Current')
         end
       end
+      self.claim_benefits.create!(benefit_id: 1, amount: coverages.sum(:loan_amount)) if coverages.sum(:loan_amount) > 0
+      self.claim_distributions.create!(name: self.cooperative.name, relationship: 'Cooperative', amount: coverages.sum(:loan_amount)) if self.claim_distributions.empty? && coverages.sum(:loan_amount) > 0
     end
   end
 
