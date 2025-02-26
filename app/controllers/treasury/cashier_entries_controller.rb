@@ -9,7 +9,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @entries = @q.result
                  .by_branch(@branch)
                  .by_status(@status)
-                 .by_employee(@employee)
+                #  .by_employee(@employee)
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 

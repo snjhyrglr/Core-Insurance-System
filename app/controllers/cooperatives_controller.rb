@@ -74,7 +74,7 @@ class CooperativesController < ApplicationController
   def update
     @coop = Cooperative.find(params[:id])
     @coop.creator = current_user if @coop.creator.nil?
-    
+
     respond_to do |format|
       if @coop.update!(cooperative_params)
         format.html { redirect_to @coop, notice: 'Cooperative was successfully updated.' }

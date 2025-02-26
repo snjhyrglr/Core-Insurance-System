@@ -79,20 +79,10 @@ class MembersController < InheritedResources::Base
         member_id: @member.id,
         coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
       )
-      coop_member.new_record? ? persisted = false : persisted = true
     end
 
     respond_to do |format|
-      if persisted
-        format.html {
-          if current_user.userable_type == 'CoopUser'
-            redirect_to coop_members_path(cooperative_id: @cooperative.id),
-            alert: "#{'Member already enrolled.'}"
-          elsif current_user.userable_type == 'Employee'
-            redirect_to cooperative_path(@cooperative), alert: "#{'Member already enrolled.'}"
-          end
-        }
-      else
+      if coop_member.new_record?
         @member.assign_attributes(member_params.except(:denied_enrollee_id))
 
         if @member.save
@@ -118,6 +108,15 @@ class MembersController < InheritedResources::Base
         else
           format.html { render :new, status: :unprocessable_entity }
         end
+      else
+        format.html {
+          if current_user.userable_type == 'CoopUser'
+            redirect_to coop_members_path(cooperative_id: @cooperative.id),
+            alert: "#{'Member already enrolled.'}"
+          elsif current_user.userable_type == 'Employee'
+            redirect_to cooperative_path(@cooperative), alert: "#{'Member already enrolled.'}"
+          end
+        }
       end
     end
   end
