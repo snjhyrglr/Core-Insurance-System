@@ -46,8 +46,8 @@
             <td><%= val.transmittable&.official_receipt %></td>
             <td><%= val.transmittable&.get_or_date %></td>
             <td><%= val.transmittable&.cooperative %></td>
-            <td><%= val.transmittable&.agreement.plan %></td>
-            <td><%= val.transmittable&.batches.count %></td>
+            <td><%= val.transmittable&.agreement&.plan %></td>
+            <td><%= val.transmittable&.batches&.count %></td>
             <td>
               <%= link_to remove_or_transmittal_path(or: val), class: "btn btn-outline-danger", onclick: "return confirm('Are you sure?')" do %>
                 <%= bootstrap_icon "x-lg" %>
@@ -60,9 +60,9 @@
               <%= val.transmittable.get_or_number %>
             </td>
             <td><%= val.transmittable.get_or_date %></td>
-            <td><%= val.transmittable.group_remit.cooperative %></td>
-            <td><%= val.transmittable.group_remit.agreement.plan %></td>
-            <td><%= val.transmittable.group_remit.batches.count %></td>
+            <td><%= val.transmittable.group_remit&.cooperative %></td>
+            <td><%= val.transmittable.group_remit&.agreement&.plan %></td>
+            <td><%= val.transmittable.group_remit&.batches&.count %></td>
           </tr>
         <% end %>
       <% end %>

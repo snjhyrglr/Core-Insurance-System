@@ -74,9 +74,11 @@ class MembersController < InheritedResources::Base
     end
 
     @member.middle_name = member_params[:middle_name].squish
-
     if @member.persisted?
-      coop_member = @cooperative.coop_members.find_or_initialize_by(member_id: @member.id)
+      coop_member = @cooperative.coop_members.find_or_initialize_by(
+        member_id: @member.id,
+        coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
+      )
       coop_member.new_record? ? persisted = false : persisted = true
     end
 

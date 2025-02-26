@@ -8,8 +8,8 @@
 # server "db.example.com", user: "deploy", roles: %w{db}
 
 
-# server "139.177.186.220", user: "deploy", roles: %w{app db web}
-server '172.104.190.70', user: 'deploy', roles: %w{app db web}
+server "139.177.186.220", user: "deploy", roles: %w{app db web}
+# server '172.104.190.70', user: 'deploy', roles: %w{app db web}
 
 # role-based syntax
 # ==================
@@ -18,7 +18,7 @@ server '172.104.190.70', user: 'deploy', roles: %w{app db web}
 # group is considered to be the first unless any hosts have the primary
 # property set. Specify the username and a domain or IP for the server.
 # Don't use `:all`, it's a meta role.
-
+c
 # role :app, %w{deploy@example.com}, my_property: :my_value
 # role :web, %w{user1@primary.com user2@additional.com}, other_property: :other_value
 # role :db,  %w{deploy@example.com}
