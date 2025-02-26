@@ -3,22 +3,22 @@
   <div class="btn-group mb-3" role="group" aria-label="Button group with nested dropdown">
   
     <%= link_to 'Overall', claims_dashboards_path(o: "overall"), class:"btn btn-outline-secondary" %>
-    <div class="btn-group" role="group">
-      <button id="btnGroupDrop1" type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-        Year
-      </button>
-      <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-        <% FiscalYear.all.each do |fy| %>
-          <%= link_to fy.name, claims_dashboards_path(fy: fy), class: "dropdown-item" %>
-        <% end %>
-      </ul>
-    </div>
+      <div class="btn-group" role="group">
+        <button id="btnGroupDrop1" type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Year
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+          <% FiscalYear.all.each do |fy| %>
+            <%= link_to fy.name, claims_dashboards_path(fy: fy), class: "dropdown-item" %>
+          <% end %>
+        </ul>
+      </div>
   </div>
   <%= content_tag :strong, "Fiscal Year: #{@fiscal_year}" if @fiscal_year.present? %>
-</div>
+  </div>
 <div class="row">
-  <div class="col-md-4 mb-3">
-    <div class="card text-dark bg-light mb-3 h-100">
+  <div class="col-md-6 mb-3">
+    <div class="card text-dark bg-light mb-3">
       <div class="card-body">
         <small class="text-muted">We’d like to remind you of your current authority level for claims settlement. Here are the details:</small><br>
         <dl class="row">
@@ -34,145 +34,12 @@
         <%= link_to "Authority Level", authority_levels_path, class: "link-primary" %> 
       </small></div>
     </div>
+    <%= render 'dashboards/claims_partials/for_process', process_claims: @process_claims %>
+    <%= render 'dashboards/claims_partials/your_process', process_claims: @process_claims %>
+    <%= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
   </div>
-  <div class="col-md-8 mb-3">
-    <div class="card-group h-100">
-        <div class="card bg-info">
-        <div class="card-body">
-          <p class="text-dark card-title">OVERALL</p>
-          <h2 class="text-dark"><%= number_with_delimiter(@process_claims.count) %></h2>
-          <small class="text-dark"><%= to_currency(@process_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
-        </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path, class: "text-dark" %></small></div>
-      </div>
-      <div class="card bg-warning">
-        <div class="card-body">
-          <p class="text-dark card-title">FOR PROCESS</p>
-          <% for_process = @process_claims.where(user_id: nil) %>
-          <h2 class="text-dark"><%= number_with_delimiter(for_process.count) %></h2>
-          <small class="text-dark"><%= to_currency(for_process.to_a.sum(&:get_benefit_claim_total)) %></small>
-        </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "for_process"), class: "text-dark" %></small></div>
-      </div>
-      <div class="card bg-primary">
-        <div class="card-body">
-          <p class="text-light card-title">YOUR PROCESS</p>
-          <% your_process = @process_claims.includes(geo_region: :branch)
-                                      .where(user_id: current_user, branches: { id: @my_branch.id }) %>
-
-          <h2 class="text-light"><%= your_process.count %></h2>
-          <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
-
-        </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_user"), class: "text-light" %></small></div>
-      </div>
-      <%#<div class="card bg-warning">
-        <div class="card-body">
-          <p class="card-title">PENDING</p>
-          <h2>
-          <%= @process_claims.where(claim_route: :pending_claim).count %>
-          <%#</h2>
-        </div>
-        <%#<div class="card-footer"><small class="text-muted"> 
-          <%#= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 25), class: "text-dark" %>
-         <%#</small></div> %> 
-      </div>
-    </div>
+  <div class="col-md-6">
+    <%= render 'dashboards/claims_partials/for_evaluate' if @claims_user_authority_level.name == "Claims Evaluator"  %>
+    <%= render 'dashboards/claims_partials/show_claim_routes', process_claims: @process_claims %>
   </div>
-</div>
-<div class="row">
-    <div class="col-md-6">
-      <% if @claims_user_authority_level.name == "Claims Evaluator" %>
-        <div class="card text-dark bg-info">
-          <div class="card-body">
-              <% if current_user.userable.employee_teams.nil? %>
-                <h5 class="card-title">Join a team!!!</h5>
-              <% else %> 
-                  <% if @for_evaluation.count == 0 %>
-                      <h5 class="card-title">Great news,</h5>
-                      <small class="text-muted">You currently have no pending claims for evaluation. Keep up the excellent work!</small>
-                  <% else %>
-                      <h5 class="card-title">For Evaluation</h5>
-                      <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
-                      <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, claims_process_claims_path(s: "evaluator"), class: "text-dark" %></h2>
-                  <% end %>
-
-              <% end %>
-          </div>
-          <div class="card-footer">
-              <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "evaluator"), class: "text-dark" %>     
-          </div>
-        </div>
-        <%= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims %>
-      <% end %>
-    </div>
-    <div class="col-md-6">
-        <div class="row">
-            <div class="col-md-12">
-              <div class="card">
-                <div class="card-body">
-                  <h5 class="card-title">
-                    <%= link_to 'Actuarial Verification', claims_claim_coverage_reinsurances_path %>   
-                  </h5>
-                  <div class="progress">
-                    <div class="progress-bar" role="progressbar" style="width: <%= (@claim_reinsurances.accomplished.count.to_f / @claim_reinsurances.count) * 100 %>%;" aria-valuenow="<%= @claim_reinsurances.accomplished.count %>" aria-valuemin="0" aria-valuemax="<%= @claim_reinsurances.count %>">
-                      <%= @claim_reinsurances.accomplished.count %> / <%= @claim_reinsurances.count %>
-                    </div>
-                  </div>
-                  <p class="card-text mt-2">Actuarial verified have reached <%= @claim_reinsurances.accomplished.count %> out of <%= @claim_reinsurances.count %>.</p>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card">
-                <div class="card-body">
-                    <table class="table">
-                    <thead>
-                        <tr>
-                        <th>Claim Route</th>
-                        <th class="text-center">Count</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <%= claim_route_row("CA Filed", 17) %>
-                        <%= claim_route_row("Documentation Review", 1) %>
-                        <%= claim_route_row("Retrieval", 24) %>
-                        <%= claim_route_row("Non Compliant", 18) %>
-                        <%= claim_route_row("Claims Filed", 2) %>
-                        <%= claim_route_row("Claims Review", 3) %>
-                        <%= claim_route_row("Head Evaluation", 4) %>
-                        <%= claim_route_row("COSO Evaluation", 5) %>
-                        
-                        
-                    </tbody>
-                    </table>
-                </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card">
-                <div class="card-body">
-                    <table class="table">
-                    <thead>
-                        <tr>
-                        <th>Claim Route</th>
-                        <th class="text-center">Count</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <%= claim_route_row("President Evaluation", 6) %>
-                        <%= claim_route_row("Head Reconsider", 10) %>
-                        <%= claim_route_row("COSO Reconsider", 20) %>
-                        <%= claim_route_row("Payment Procedure", 8) %>
-                        <%= claim_route_row("Pending Audit", 16) %>
-                        <%= claim_route_row("Treasury Processing", 14) %>
-                        <%= claim_route_row("Payment Ready", 12) %>
-                        <%= claim_route_row("Process Complete", 7) %>
-                    </tbody>
-                    </table>
-                </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>

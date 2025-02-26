@@ -1,0 +1,28 @@
+<%= content_tag :strong, @cohort.year %> <%= content_tag :em, @cohort.profitability_group.upcase, class: "text-primary" %> <br>
+<%= link_to 'Back', index_cohorts_pfrs_insurance_contracts_url, class: "btn btn-secondary btn-sm" %>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Term</th>
+            <th scope="col">Premium</th>
+            <th scope="col">DR</th>
+            <th></th>
+
+        </tr>
+    </thead>
+    <tbody>
+        <% @cohort.insurance_contracts.each do |ic| %>
+            <tr>
+                <td><%= ic.id %></td>
+                <td><%= ic.contractable.coop_member.full_name %></td>
+                <td><%= ic.start_date %> - <%= ic.end_date %></td>
+                <td><%= ic.total_premium %></td>
+                <td><%= ic.discount_rate %></td>
+                <td><%= link_to 'View', ic, class: "btn btn-light btn-sm" %></td>
+
+            </tr>
+        <% end %>
+    </tbody>
+</table>

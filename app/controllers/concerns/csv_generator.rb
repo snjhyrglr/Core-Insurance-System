@@ -53,7 +53,7 @@ module CsvGenerator
       csv << ["O.R. No.", "O.R. Date", "Cooperative", "Marketing", "Plan", "Premium Due", "Service Fee", "Unused Premium", "Premium Paid"]
 
       data.each do |d|
-        d.includes(agreement: :plan)
+        # d.includes(agreement: :plan)
         plan = d.agreement&.plan&.present? ? d&.agreement&.plan : d&.particulars
 
         csv << [

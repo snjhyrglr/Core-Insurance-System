@@ -1,0 +1,27 @@
+<%= content_tag :h3, 'Cohorts' %>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Year</th>
+            <th scope="col">Profitability</th>
+            <th scope="col">Contracts</th>
+
+            <th></th>
+
+        </tr>
+    </thead>
+    <tbody>
+        <% @cohorts.each do |c| %>
+            <tr>
+                <td><%= c.id %></td>
+                <td><%= c.year %></td>
+                <td><%= c.profitability_group.upcase %></td>
+                <td><%= c.insurance_contracts.count %></td>
+                <td><%= link_to 'View', select_cohort_pfrs_insurance_contract_path(c), class: "btn btn-light btn-sm" %></td>
+
+            </tr>
+        <% end %>
+    </tbody>
+</table>

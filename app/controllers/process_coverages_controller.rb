@@ -138,7 +138,14 @@ class ProcessCoveragesController < ApplicationController
       @analysts = @analysts_x.joins(:emp_approver)
     end
 
-    @pagy_pc, @filtered_pc = pagy(@process_coverages.order(@arel_pcs[:processor_id].eq(current_user.userable_id).desc), items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+    @pagy_pc, @filtered_pc = pagy(
+      @process_coverages
+        .order(status: :asc)
+        .order(created_at: :desc),
+      items: 5, 
+      page_param: :process_coverage, 
+      link_extra: 'data-turbo-frame="pro_cov_pagination"'
+    )
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
   end
 
