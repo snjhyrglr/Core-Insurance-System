@@ -68,8 +68,7 @@
               <% end %>
             <% end %>
           </tbody>
-      </table>
-        
+        </table>
         <%= content_tag :p, "LPPI coverages", class: "lead" %>
         <table class="table table-bordered table-hover align-middle">
           <thead>
@@ -89,7 +88,11 @@
                 <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>
                 <td>
                   <%= "#{lppi.group_remit.get_invoice}" %> <br>
-                  <%= "#{month_day_year(lppi.group_remit.get_invoice_date)}" %>
+                  <% if lppi.group_remit.get_invoice_date == "N/A" %>
+                    N/A
+                  <% else %>
+                    <%= "#{month_day_year(lppi.group_remit.get_invoice_date)}" %>
+                  <% end %>
                 </td>
                 <td>
                   <%= lppi.coop_member.cooperative %>
@@ -122,12 +125,11 @@
             <% end %>
           </tbody>
         </table>
-     
-      <div class="card-footer">
-        <% unless @for_modal.present? %>
-          <%= link_to "Back", :back, data: { turbo: false }, class: 'btn btn-secondary' %>
-        <% end %>
+        <div class="card-footer">
+          <% unless @for_modal.present? %>
+            <%= link_to "Back", :back, data: { turbo: false }, class: 'btn btn-secondary' %>
+          <% end %>
+        </div>
       </div>
     </div>
-  </div>
   <% end %>

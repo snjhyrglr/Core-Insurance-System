@@ -86,11 +86,11 @@ class CoopMember < ApplicationRecord
   end
 
   def check_5m_coverages
-    aggregate_loan.sum(:loan_amount) >= 5000000 ? true : false
+    (aggregate_loan.sum(:loan_amount) - 550000) >= 5000000 ? true : false
   end
 
   def aggregate_loan
-    loan_batches.where(expiry_date: loans_latest_effectivity..).where(insurance_status: :approved)
+    loan_batches.where(expiry_date: loans_latest_effectivity..).where(insurance_status: [:approved, :pending, :for_review])
   end
 
   def loans_latest_effectivity

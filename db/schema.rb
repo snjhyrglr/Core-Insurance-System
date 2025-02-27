@@ -877,6 +877,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_18_084846) do
     t.string "creator_type"
     t.bigint "creator_id"
     t.bigint "cooperative_id"
+    t.integer "notif_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["cooperative_id"], name: "index_coverage_notifications_on_cooperative_id"

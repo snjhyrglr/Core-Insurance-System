@@ -314,7 +314,7 @@ class ProcessCoveragesController < ApplicationController
     redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
-      format.html
+      # format.html
       format.turbo_stream
     end
 

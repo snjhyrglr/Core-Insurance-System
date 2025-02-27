@@ -103,6 +103,14 @@ class Employee < ApplicationRecord
     end
   end
 
+  def get_pc_received
+    processor_pcs.where(status: :for_process)
+  end
+
+  def get_pc_processed
+    processor_pcs.where(status: [:approved, :denied, :for_head_approval])
+  end
+
   def self.ransackable_attributes(auth_object = nil)
     ["first_name", "last_name"]
   end

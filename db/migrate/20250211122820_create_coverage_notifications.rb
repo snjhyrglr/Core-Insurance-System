@@ -5,6 +5,7 @@ class CreateCoverageNotifications < ActiveRecord::Migration[7.0]
       t.text :message
       t.references :creator, polymorphic: true#, null: false
       t.references :cooperative
+      t.integer :notif_type
 
 
       t.timestamps

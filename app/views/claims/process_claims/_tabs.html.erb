@@ -11,17 +11,19 @@
         <button class="nav-link" data-bs-toggle="tab" id="confine-tab" type="button" data-bs-target="#confine" role="tab" aria-controls="confine">Confinement</button>
       </li>
     <% end %>
-    <% unless @process_claim.claim_reinsurance.nil? %>
+    <% if current_user.userable_type == "Employee" %>
+      <% unless @process_claim.claim_reinsurance.nil? %>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="tab" id="reinsurance-tab" type="button" data-bs-target="#reinsurance" role="tab" aria-controls="reinsure">Reinsurance</button>
+        </li>
+      <% end %>
       <li class="nav-item" role="presentation">
-        <button class="nav-link" data-bs-toggle="tab" id="reinsurance-tab" type="button" data-bs-target="#reinsurance" role="tab" aria-controls="reinsure">Reinsurance</button>
+        <button class="nav-link" data-bs-toggle="tab" id="beneficiary-tab" type="button" data-bs-target="#beneficiary" role="tab" aria-controls="contact">Benefit Distribution</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" id="approver-tab" type="button" data-bs-target="#approver" role="tab" aria-controls="approver">Approvers</button>
       </li>
     <% end %>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" data-bs-toggle="tab" id="beneficiary-tab" type="button" data-bs-target="#beneficiary" role="tab" aria-controls="contact">Benefit Distribution</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" data-bs-toggle="tab" id="approver-tab" type="button" data-bs-target="#approver" role="tab" aria-controls="approver">Approvers</button>
-    </li>
     <%# <li class="nav-item" role="presentation">
       <button class="nav-link" data-bs-toggle="tab" id="beneficiary-tab" type="button" data-bs-target="#message" role="tab" aria-controls="message">Coop Message %>
     <%# <span class="badge rounded-pill text-bg-warning"><%= @process_claim.claim_remarks.where(coop: 1).count %>
@@ -45,23 +47,24 @@
     <div class="tab-pane fade show" role="tabpanel" id="confine" aria-labelledby="confine-tab">
       <%= render 'claims/claim_confinements/show_confinement' %>
     </div>
-    <% unless @process_claim.claim_reinsurance.nil? %>
-      <div class="tab-pane fade show" role="tabpanel" id="reinsurance" aria-labelledby="reinsurance-tab">
-        <%= render 'claims/claim_coverage_reinsurances/show_coverage_reinsurances' unless @process_claim.claim_reinsurance.nil? %>
+    <% if current_user.userable_type == "Employee" %>
+      <% unless @process_claim.claim_reinsurance.nil? %>
+        <div class="tab-pane fade show" role="tabpanel" id="reinsurance" aria-labelledby="reinsurance-tab">
+          <%= render 'claims/claim_coverage_reinsurances/show_coverage_reinsurances' unless @process_claim.claim_reinsurance.nil? %>
+        </div>
+      <% end %>
+      <div class="tab-pane fade show" role="tabpanel" id="beneficiary" aria-labelledby="beneficiary-tab">
+        <div class="row">
+          <div class="col-md-6">
+            <%= render 'claims/claim_distributions/show_distribution' %>
+          </div>
+          <div class="col-md-6">
+            <%= render 'request_payment' if @process_claim.payment_preparation? && @process_claim.claim_distributions.present? && !current_user.is_coop_user? %>
+            <%= render 'coop_banks/show_coop_banks', cooperative: @process_claim.cooperative %>
+          </div>
+        </div>
       </div>
     <% end %>
-
-    <div class="tab-pane fade show" role="tabpanel" id="beneficiary" aria-labelledby="beneficiary-tab">
-      <div class="row">
-        <div class="col-md-6">
-          <%= render 'claims/claim_distributions/show_distribution' %>
-        </div>
-        <div class="col-md-6">
-          <%= render 'request_payment' if @process_claim.payment_preparation? && @process_claim.claim_distributions.present? && !current_user.is_coop_user? %>
-          <%= render 'coop_banks/show_coop_banks', cooperative: @process_claim.cooperative %>
-        </div>
-      </div>
-    </div>
     <div class="tab-pane fade show" role="tabpanel" id="confine" aria-labelledby="confine-tab">
       <div class="row">
         <h4 class="col-md-6 text-primary">Claim Confinement</h4>

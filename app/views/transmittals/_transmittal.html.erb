@@ -4,19 +4,15 @@
       <strong>Code:</strong>
       <%= transmittal.code %>
     </p>
-
     <p>
       <strong>Description:</strong>
       <%= transmittal.description %>
     </p>
-
     <p>
       <strong>Type:</strong>
       <%= transmittal.transmittal_type %>
     </p>
-
   </div>
-
   <table class="<%= table_sm_hoverable %>">
     <thead>
       <th>OR Number</th>
@@ -24,6 +20,7 @@
       <th>Cooperative</th>
       <th>Plan</th>
       <th>Members Count</th>
+      <th>Premium</th>
       <% unless transmittal.und? %>
         <th></th>
       <% end %>
@@ -48,6 +45,7 @@
             <td><%= val.transmittable&.cooperative %></td>
             <td><%= val.transmittable&.agreement.plan %></td>
             <td><%= val.transmittable&.batches.count %></td>
+            <td><%= val.transmittable&.total_premium_paid("all") %></td>
             <td>
               <%= link_to remove_or_transmittal_path(or: val), class: "btn btn-outline-danger", onclick: "return confirm('Are you sure?')" do %>
                 <%= bootstrap_icon "x-lg" %>
@@ -68,5 +66,4 @@
       <% end %>
     </tbody>
   </table>
-
 </div>

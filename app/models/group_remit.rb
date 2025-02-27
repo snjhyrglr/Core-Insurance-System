@@ -763,22 +763,35 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def total_excess(type)
+    case type
+    when "all"
+      batches.sum(:excess)
+    when "approved"
+      batches.where(insurance_status: :approved).sum(:excess)
+    when "denied"
+      batches.where(insurance_status: :denied).sum(:excess)
+    when "pending"
+      batches.where(insurance_status: :pending).sum(:excess)
+    end
+  end
+
   def total_net_premium(type)
     case type
     when "all"
       batches.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "psheet"
-      batches.where(insurance_status: [:approved, :pending]).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
+      batches.where(insurance_status: [:approved, :pending]).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
     when "approved"
-      batches.where(insurance_status: :approved).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
+      batches.where(insurance_status: :approved).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
     when "denied"
-      batches.where(insurance_status: :denied).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
+      batches.where(insurance_status: :denied).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
     when "pending"
-      batches.where(insurance_status: :pending).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
+      batches.where(insurance_status: :pending).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
     when "over"
-      batches.where(payment_category: :pending).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
+      batches.where(payment_category: :pending).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
     when "under"
-      batches.where(payment_category: :under).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
+      batches.where(payment_category: :under).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
     end
   end
 
