@@ -1,16 +1,18 @@
 <%#= simple_form_for(@coop_branch, url: url, method: meth) do |f| %>
-<%= simple_form_for(@coop_branch) do |f| %>
-
-  <div class="form-inputs mb-3">
-    <%= f.hidden_field :cooperative_id %>
-    <%= f.input :name, error: "*Required" %>
-    <div class="row" data-controller="geography">
-      <%= f.association :geo_region, 
+  <%= simple_form_for(@coop_branch) do |f| %>
+    <div class="form-inputs mb-3">
+      <% unless @cooperative.present? %>
+        <%= f.association :cooperative %>
+      <% end %>
+      <%= f.input :cooperative, as: :hidden, input_html: { value: @cooperative.id } %>
+      <%= f.input :name, error: "*Required" %>
+      <div class="row" data-controller="geography">
+        <%= f.association :geo_region, 
         label: "Region", 
         input_html: { data: { action: "change->geography#search_provinces" } }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
         wrapper_html: { class: "col-6" } %>
-      <%= f.association :geo_province, 
+        <%= f.association :geo_province, 
         collection: @prov, 
         label: "Province", 
         input_html: { 
@@ -19,7 +21,7 @@
         }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
         wrapper_html: { class: "col-6" } %>
-      <%= f.association :geo_municipality, 
+        <%= f.association :geo_municipality, 
         collection: @muni, 
         label: "Municipality", 
         input_html: { 
@@ -28,7 +30,7 @@
         }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
         wrapper_html: { class: "col-6" } %>
-      <%= f.association :geo_barangay, 
+        <%= f.association :geo_barangay, 
         collection: @brgy, 
         label: "Barangay", 
         input_html: { 
@@ -37,13 +39,12 @@
         }, 
         label_html: {class: 'text-secondary sm-secondary-text'}, 
         wrapper_html: { class: "col-6" } %>
+      </div>
+      <%= f.input :street %>
+      <%= f.input :contact_details %>
     </div>
-    <%= f.input :street %>
-    <%= f.input :contact_details %>
-  </div>
-
-  <div class="form-actions text-center">
-    <%= f.button :submit, class: 'btn-primary' %>
-    <%= link_to "Back", :back, class: 'btn btn-secondary' %>
-  </div>
-<% end %>
+    <div class="form-actions text-center">
+      <%= f.button :submit, class: 'btn-primary' %>
+      <%= link_to "Back", :back, class: 'btn btn-secondary' %>
+    </div>
+  <% end %>

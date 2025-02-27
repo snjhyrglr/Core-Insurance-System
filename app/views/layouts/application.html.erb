@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="UTF-8">
     <title>CIS - Core Insurance System</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
@@ -15,7 +16,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <%= javascript_importmap_tags %>
     <%= javascript_include_tag "jquery" %>
-    
     <!-- <%= javascript_include_tag "//www.google.com/jsapi", "chartkick" %> -->
   </head>
   <body class="d-flex flex-column" style=<%="background-color: #f0f2f5;" if current_user %>>
@@ -29,11 +29,11 @@
         <div id="flash" style="width: auto" remote_modal>
           <%= render "layouts/partials/notification" %>
         </div>
-      </div>
-      <%= yield %>
-      <%= turbo_frame_tag "remote_modal", target: "_top" %>
-    </div>
-    <%= render 'layouts/partials/modal' %>
-    <%= render 'layouts/partials/footer' %>
-  </body>
+  </div>
+  <%= yield %>
+  <%= turbo_frame_tag "remote_modal", target: "_top" %>
+</div>
+<%= render 'layouts/partials/modal' %>
+<%= render 'layouts/partials/footer' %>
+</body>
 </html>

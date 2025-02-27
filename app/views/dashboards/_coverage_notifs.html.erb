@@ -12,6 +12,7 @@
           <thead>
             <th>ID</th>
             <th>Insured</th>
+            <th>Message</th>
             <th>Date Created</th>
             <th></th>
           </thead>
@@ -20,6 +21,7 @@
               <tr>
                 <td><%= cov.id %></td>
                 <td><%= cov.coverageable.coop_member %></td>
+                <td><%= cov.message %></td>
                 <td><%= to_shortdate(cov.created_at) %></td>
                 <td>
                   <%= link_to "View", loan_insurance_group_remit_path(cov.coverageable.group_remit, batch_filter: "#{cov.coverageable.last_name}"), class: "btn btn-sm btn-primary" %>
