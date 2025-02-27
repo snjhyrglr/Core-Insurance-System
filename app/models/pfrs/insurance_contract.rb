@@ -34,7 +34,7 @@ class Pfrs::InsuranceContract < ApplicationRecord
     # self.initialize_fulfillment_cash_flows
     profitability = calculate_profitability
     insurance_contract = self
-    cohort = Pfrs::Cohort.find_or_create_by(year: cohort_year, profitability_group: profitability
+    cohort = Pfrs::Cohort.find_or_create_by(year: cohort_year, profitability_group: profitability)
     insurance_contract.update!(cohort: cohort)
     # self.save!
   end
