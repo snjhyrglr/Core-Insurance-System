@@ -31,6 +31,7 @@ class GroupRemit < ApplicationRecord
   validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
+  has_one :cooperative, through: :agreement
   belongs_to :anniversary, optional: true
   belongs_to :coop_branch, optional: true
 

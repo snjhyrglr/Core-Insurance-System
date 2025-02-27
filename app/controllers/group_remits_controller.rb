@@ -9,7 +9,9 @@ class GroupRemitsController < InheritedResources::Base
   before_action :set_members, only: %i[new create edit update]
 
   def renewal
+
     @group_remit = GroupRemit.find_by(id: params[:id])
+    
     renewal_result = @group_remit.renew(current_user)
     new_group_remit = renewal_result[:new_group_remit]
 
@@ -47,6 +49,7 @@ class GroupRemitsController < InheritedResources::Base
 
   def index
     @agreement = Agreement.find_by(id: params[:agreement_id])
+    @cooperative = @agreement.cooperative
     @group_remits = @agreement.group_remits
   end
 

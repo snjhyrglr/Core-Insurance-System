@@ -6,6 +6,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
   def index
+    @agreement = Agreement.find(params[:a])
+    @cooperative = @agreement.cooperative
     loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
     @q = if current_user.is_coop_user? and @agreement.present?
            loan_remittances.where(coop_branch: current_user.userable.coop_branch).ransack(params[:q])
