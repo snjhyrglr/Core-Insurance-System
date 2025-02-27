@@ -8,10 +8,10 @@ class Pfrs::InsuranceContract < ApplicationRecord
   has_one :contractual_service_margin
   has_many :revenue_recognitions
 
-  before_save :assign_cohort
   before_create :assign_discount_rate
   before_create :assign_measurement_model
   after_create :initialize_fulfillment_cash_flows
+  after_save :assign_cohort
 
   enum measure_model: {
     gmm: 0,
@@ -33,7 +33,9 @@ class Pfrs::InsuranceContract < ApplicationRecord
     cohort_year = self.start_date.year
     # self.initialize_fulfillment_cash_flows
     profitability = calculate_profitability
-    self.cohort = Pfrs::Cohort.find_or_create_by(year: cohort_year, profitability_group: profitability)
+    insurance_contract = self
+    cohort = Pfrs::Cohort.find_or_create_by(year: cohort_year, profitability_group: profitability
+    insurance_contract.update!(cohort: cohort)
     # self.save!
   end
   

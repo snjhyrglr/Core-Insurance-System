@@ -34,7 +34,6 @@ reg.amount_cover, pc.claim_type, pc.cause, pc.claim_type_nature, pc.claim_cause.
     years = date_end.year - date_start.year
     months = date_end.month - date_start.month
     days = date_end.day - date_start.day
-    if date_end < date_start
       if days < 0
         months -= 1
         days = (date_end.prev_month.end_of_month.day - date_start.day) + date_end.day
@@ -44,7 +43,6 @@ reg.amount_cover, pc.claim_type, pc.cause, pc.claim_type_nature, pc.claim_cause.
         years -= 1
         months += 12
       end
-    end
     return "#{years} years, #{months} months, #{days} days"
   end
   # belongs_to :coverageable, polymorphic: true
