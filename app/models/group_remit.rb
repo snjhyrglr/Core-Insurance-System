@@ -31,6 +31,7 @@ class GroupRemit < ApplicationRecord
   validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
+  has_one :cooperative, through: :agreement
   belongs_to :anniversary, optional: true
   belongs_to :coop_branch, optional: true
 
@@ -427,7 +428,7 @@ class GroupRemit < ApplicationRecord
 
   def get_coop_commissions
     if self.pending? || self.under_review?
-      batches.where(insurance_status: %i[encoded for_review]).sum(:coop_sf_amount)
+      batches.where(insurance_status: %i[encoded for_review approved]).sum(:coop_sf_amount)
     else
       batches.approved.sum(:coop_sf_amount)
     end

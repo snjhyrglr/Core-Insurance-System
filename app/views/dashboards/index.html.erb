@@ -20,8 +20,8 @@
             <%= render 'actuarial' %>
         <% when 19 %>
             <%= render 'claims' unless @claims_user_authority_level.nil? %>
-        <% when 26 %>
-            <%= render 'treasury' %>
+        <% when 26 %>            
+            <%= render "#{current_user.head? ? 'treasury_head' : 'treasury'}" %>
         <% when 15 %>
             <%= render 'mis' %>
         <% when 11 %>

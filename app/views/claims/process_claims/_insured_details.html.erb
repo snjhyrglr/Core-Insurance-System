@@ -11,8 +11,12 @@
       <dd class="col-sm-8"> <%= to_shortdate(@process_claim.insurable&.member&.birth_date) %>, Age: <%= @process_claim.age %></dd>
       <dt class="col-sm-4">Gender:</dt>
       <dd class="col-sm-8"><%= @process_claim.insurable&.member&.gender %></dd>
-      <dt class="col-sm-4">Occupation:</dt>
-      <dd class="col-sm-8"><%= coop_mem&.member&.occupation %></dd>
+      <dt class="col-sm-4">Plan:</dt>
+      <dd class="col-sm-8"><%= @process_claim.agreement.plan %></dd>
+      <% if @process_claim.agreement_benefit.present? %>
+        <dt class="col-sm-4">Agreement:</dt>
+        <dd class="col-sm-8"><%= @process_claim.agreement_benefit.name %></dd>
+      <% end %>
       <dt class="col-sm-4">Cooperative:</dt>
       <dd class="col-sm-8"><%= @process_claim.cooperative %> </dd>
       <dt class="col-sm-4">Address:</dt>

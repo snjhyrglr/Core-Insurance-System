@@ -6,6 +6,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
   def index
+    @agreement = Agreement.find(params[:a])
+    @cooperative = @agreement.cooperative
     loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
     @q = if current_user.is_coop_user? and @agreement.present?
            loan_remittances.where(coop_branch: current_user.userable.coop_branch).ransack(params[:q])
@@ -102,7 +104,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
     @batch = @group_remit.batches.build(premium: 0)
     @agreement = @group_remit.agreement if @agreement.nil?
-    @coop_members = @cooperative.coop_members
+    @coop_members = @cooperative.coop_members.where(coop_branch: @group_remit.coop_branch)
 
     load_batches
     paginate_batches

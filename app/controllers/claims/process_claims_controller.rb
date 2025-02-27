@@ -61,10 +61,24 @@ class Claims::ProcessClaimsController < ApplicationController
     # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
     if params[:s] == "for_process"
       @q = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: nil, branches: { id: @my_branch.id }).ransack(params[:q])
+                                .where(user_id: nil, branches: { id: @my_branch.id })
+                                .where.not(entry_type: :coop).ransack(params[:q])
+    elsif params[:s] == "coop_process"
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: nil, entry_type: :coop, branches: { id: @my_branch.id }).ransack(params[:q])
     elsif params[:s] == "get_by_user"
       @q = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: current_user, branches: { id: @my_branch.id }).ransack(params[:q])
+                                .where(user_id: current_user, branches: { id: @my_branch.id })
+                                .where.not(entry_type: :coop)
+                                .where.not(claim_route: :released).ransack(params[:q])
+    elsif params[:s] == "get_by_user_coop"
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: current_user, entry_type: :coop, branches: { id: @my_branch.id })
+                                .where.not(claim_route: :released).ransack(params[:q])
+    elsif current_user.userable_type == "CoopUser"
+      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(cooperative_id: @my_coop)
+                                .where.not(claim_route: :released).ransack(params[:q])
     elsif params[:s] == "get_by_set_user"
       @q = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(user_id: params[:u], branches: { id: @my_branch.id }).ransack(params[:q])
@@ -95,7 +109,11 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def index_coop
-    @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
+    @q = Claims::ProcessClaim.where(cooperative: @cooperative).ransack(params[:q])
+    @process_claims = @q.result(distinct: true)
+    # @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
+    @pagy, @process_claims = pagy(@process_claims, items: 5)
+    render :index
   end
 
   def index_show
@@ -226,7 +244,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @rel_css = process_claim_params[:relationship].empty? ? 'is-invalid' : 'is-valid'
     @coop_member = @process_claim.insurable
     @process_claim.date_file = Date.today
-    @process_claim.date_incident = Date.today
+    # @process_claim.date_incident = Date.today
 
     respond_to do |format|
       if @process_claim.save
@@ -377,7 +395,7 @@ class Claims::ProcessClaimsController < ApplicationController
             # @process_claim.import_product_benefit if @process_claim.documentation_review?
             @process_claim.update!(claim_route: @claim_track.route_id, status: :assessment, claim_filed: 1, processing: 0, approval: 0, payment: 0)
             if @process_claim.claim_benefits.empty?
-              @process_claim.get_lppi_benefits if @process_claim.agreement.plan.acronym == "LPPI"
+              @process_claim.get_lppi_benefits if @process_claim.agreement.plan.rated?
               @process_claim.get_group_benefits unless @process_claim.agreement_benefit.nil?
             end
             # raise "errors"

@@ -30,7 +30,7 @@
             <%= link_to entry.decorate.edit_path, class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'}, title: 'Edit receipt' do %> 
               <i class="bi bi-pencil"></i><span> Edit</span>
             <% end %>
-          <% elsif entry.posted? %>
+          <% elsif entry.posted? && current_user.head? %>
             <%= link_to entry.decorate.cancel_path, data: {turbo_confirm: 'NOTICE: Cancel receipt?', turbo_method: :get}, class: 'btn btn-danger btn-sm mt-1', title: 'Cancel invoice?' do %>
               <i class="bi bi-x-circle-fill"></i><span> Cancel</span>
             <% end %>

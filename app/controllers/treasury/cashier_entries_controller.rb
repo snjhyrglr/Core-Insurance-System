@@ -7,8 +7,9 @@ class Treasury::CashierEntriesController < ApplicationController
     @entry = Treasury::CashierEntry.new
     @q = index_entries.ransack(params[:q])
     @entries = @q.result
+                 .by_branch(@branch)
                  .by_status(@status)
-                 .by_employee(@employee)
+                #  .by_employee(@employee)
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 
@@ -24,7 +25,7 @@ class Treasury::CashierEntriesController < ApplicationController
   @ledgers = @entry.general_ledgers
   @payments = @entry.payment_receipts
   @bills = @entry.bills
-
+  @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
 
   respond_to do |format|
     format.html  # This will render your regular HTML view
@@ -39,12 +40,12 @@ class Treasury::CashierEntriesController < ApplicationController
           type: 'application/pdf',
           disposition: 'inline'
 
-      # when 'print'
-      #   pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port, @entry.vatable)
-      #   send_data pdf.render,
-      #     filename: "printable_invoice_#{@entry.id}.pdf",
-      #     type: 'application/pdf',
-      #     disposition: 'inline'
+      when 'print'
+        pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port)
+        send_data pdf.render,
+          filename: "printable_invoice_#{@entry.id}.pdf",
+          type: 'application/pdf',
+          disposition: 'inline'
       end
     end
   end
@@ -214,6 +215,7 @@ end
     @date_from = params[:date_from]
     @date_to = params[:date_to]
     @employee = params[:u]
+    @branch = Branch.find(params[:branch_id]) if params[:branch_id].present?
   end
 
   def index_entries

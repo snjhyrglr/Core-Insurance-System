@@ -1,5 +1,5 @@
 class CooperativesController < ApplicationController
-  # before_action :set_cooperative, only: %i[ show edit update destroy ]
+  before_action :set_cooperative, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
   # GET /cooperatives or /cooperatives.json
@@ -40,7 +40,7 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/new
   def new
-    @coop = Cooperative.new
+    @cooperative = Cooperative.new
     @prov = @muni = @brgy = []
     # if Rails.env.development?
     #   # default_values
@@ -50,17 +50,18 @@ class CooperativesController < ApplicationController
   # GET /cooperatives/1/edit
   def edit
     # @cooperative = Cooperative.find(params[:id])
-    @coop = Cooperative.find(params[:id])
+    @cooperative = Cooperative.find(params[:id])
+
   end
 
   # POST /cooperatives or /cooperatives.json
   def create
-    @coop = Cooperative.new(cooperative_params)
-    @coop.creator = current_user
-    @coop.branch = @coop.geo_region&.branch # region also deleted upon creation of cooperative (bug)
+    @cooperative = Cooperative.new(cooperative_params)
+    @cooperative.creator = current_user
+    @cooperative.branch = @cooperative.geo_region&.branch # region also deleted upon creation of cooperative (bug)
 
     respond_to do |format|
-      if @coop.save
+      if @cooperative.save
         format.html { redirect_to request.referer, notice: 'Cooperative added' }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -71,12 +72,13 @@ class CooperativesController < ApplicationController
 
   # PATCH/PUT /cooperatives/1 or /cooperatives/1.json
   def update
-    # @cooperative = Cooperative.find(params[:id])
-    @coop = Cooperative.find(params[:id])
-    @coop.creator = current_user
+
+    @cooperative = Cooperative.find(params[:id])
+    @cooperative.creator = current_user if @cooperative.creator.nil?
+    
     respond_to do |format|
-      if @coop.update!(cooperative_params)
-        format.html { redirect_to request.referer, notice: 'Cooperative was successfully updated.' }
+      if @cooperative.update!(cooperative_params)
+        format.html { redirect_to @cooperative, notice: 'Cooperative was successfully updated.' }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
@@ -86,8 +88,8 @@ class CooperativesController < ApplicationController
 
   # DELETE /cooperatives/1 or /cooperatives/1.json
   def destroy
-    @coop = Cooperative.find(params[:id])
-    if @coop.destroy!
+    @cooperative = Cooperative.find(params[:id])
+    if @cooperative.destroy!
 
       respond_to do |format|
         format.html { redirect_to cooperatives_url, alert: 'Cooperative was successfully destroyed.' }
@@ -131,9 +133,9 @@ class CooperativesController < ApplicationController
 
   private
 
-  # def set_cooperative
-  #   @cooperative = Cooperative.find(params[:id])
-  # end
+  def set_cooperative
+    @cooperative = Cooperative.find(params[:id])
+  end
   # Only allow a list of trusted parameters through.
   def cooperative_params
     # params.require(:cooperative).permit(:coop_type_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :name, :description, :registration_no, :tin, :acronym, :contact_no, :email)

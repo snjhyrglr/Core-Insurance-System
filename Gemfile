@@ -102,7 +102,6 @@ group :development do
   gem "rubocop-rails"
   gem "reek"
 
-  gem "capistrano-rails-log"
 end
 
 group :test do
