@@ -4,7 +4,7 @@ class LoanInsurance::Batch < Batch
   attr_accessor :encoded_premium, :encoded_unused
   include CoverageStatus
 
-  after_save :pfrs_contract_save
+  # after_save :pfrs_contract_save
 
   # before_validation :check_expiry_date
 

@@ -3,6 +3,7 @@ class BranchesController < ApplicationController
 
   # GET /branches
   def index
+
     @branches = Branch.all
   end
 

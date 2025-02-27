@@ -6,7 +6,7 @@ class CoopBranchesController < ApplicationController
   # GET /coop_branches or /coop_branches.json
   def index
     if current_user.userable_type == "CoopUser"
-      @coop_branches = @cooperative.coop_branches.all
+      @coop_branches = @my_coop.coop_branches.all
     else
       @coop_branches = CoopBranch.all
     end
@@ -22,13 +22,9 @@ class CoopBranchesController < ApplicationController
 
   # GET /coop_branches/new
   def new
-    # @cooperative = Cooperative.find(params[:v])
+    @cooperative = Cooperative.find(params[:v])
+    @coop_branch = @cooperative.coop_branches.build
 
-    if current_user.userable_type == "CoopUser"
-      @coop_branch = @cooperative.coop_branches.build
-    else
-      @coop_branch = CoopBranch.new()
-    end
     # default_values
     @prov = @muni = @brgy = []
 
