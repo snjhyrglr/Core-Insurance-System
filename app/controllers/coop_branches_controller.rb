@@ -42,8 +42,9 @@ class CoopBranchesController < ApplicationController
 
   # POST /coop_branches or /coop_branches.json
   def create
+    binding.pry
     if @cooperative.nil?
-      @cooperative = Cooperative.find_by(id: params[:coop_branch][:cooperative_id])
+      @cooperative = Cooperative.find_by(id: params[:coop_branch][:cooperative])
     end
     # @cooperative = Cooperative.find(params[:cooperative_id])
     # @cooperative = Cooperative.find(params[:v])
