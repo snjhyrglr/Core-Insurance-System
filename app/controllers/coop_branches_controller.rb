@@ -52,6 +52,8 @@ class CoopBranchesController < ApplicationController
     @cooperative = @coop_branch.cooperative
     @coop_branch.geo_region = @cooperative.geo_region if @coop_branch.geo_region.nil?
     @coop_branch.geo_province = @cooperative.geo_province if @coop_branch.geo_province.nil?
+    @coop_branch.geo_municipality = @cooperative.geo_municipality if @coop_branch.geo_municipality.nil? && @cooperative.geo_municipality.present?
+    @coop_branch.geo_barangay = @cooperative.geo_barangay if @coop_branch.geo_province.nil? && @cooperative.geo_barangay.present?
     @coop_branch.street = @cooperative.street if @coop_branch.street.nil?
     
     respond_to do |format|
