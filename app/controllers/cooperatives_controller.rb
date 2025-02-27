@@ -40,7 +40,7 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives/new
   def new
-    @coop = Cooperative.new
+    @cooperative = Cooperative.new
     @prov = @muni = @brgy = []
     # if Rails.env.development?
     #   # default_values
@@ -76,8 +76,8 @@ class CooperativesController < ApplicationController
     @cooperative.creator = current_user if @cooperative.creator.nil?
     
     respond_to do |format|
-      if @coop.update!(cooperative_params)
-        format.html { redirect_to @coop, notice: 'Cooperative was successfully updated.' }
+      if @cooperative.update!(cooperative_params)
+        format.html { redirect_to @cooperative, notice: 'Cooperative was successfully updated.' }
       else
         format.html { render :edit, status: :unprocessable_entity }
         format.turbo_stream { render :form_update, status: :unprocessable_entity }
@@ -132,9 +132,9 @@ class CooperativesController < ApplicationController
 
   private
 
-  # def set_cooperative
-  #   @cooperative = Cooperative.find(params[:id])
-  # end
+  def set_cooperative
+    @cooperative = Cooperative.find(params[:id])
+  end
   # Only allow a list of trusted parameters through.
   def cooperative_params
     # params.require(:cooperative).permit(:coop_type_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :name, :description, :registration_no, :tin, :acronym, :contact_no, :email)
