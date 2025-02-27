@@ -427,7 +427,7 @@ class GroupRemit < ApplicationRecord
 
   def get_coop_commissions
     if self.pending? || self.under_review?
-      batches.where(insurance_status: %i[encoded for_review]).sum(:coop_sf_amount)
+      batches.where(insurance_status: %i[encoded for_review approved]).sum(:coop_sf_amount)
     else
       batches.approved.sum(:coop_sf_amount)
     end

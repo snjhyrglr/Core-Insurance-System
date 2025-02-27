@@ -46,6 +46,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) {
+    employee = Employee.find(employee)
     if employee.present?
       if employee.user.head?
         all
