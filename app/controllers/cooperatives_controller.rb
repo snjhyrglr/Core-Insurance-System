@@ -72,6 +72,7 @@ class CooperativesController < ApplicationController
 
   # PATCH/PUT /cooperatives/1 or /cooperatives/1.json
   def update
+
     @cooperative = Cooperative.find(params[:id])
     @cooperative.creator = current_user if @cooperative.creator.nil?
     

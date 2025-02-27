@@ -410,8 +410,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
   create_table "batch_remarks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.text "remark"
     t.integer "status"
-    t.string "user_type", null: false
-    t.bigint "user_id", null: false
+    t.string "user_type"
+    t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "remarkable_type", null: false
@@ -2203,6 +2203,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2547,6 +2556,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"

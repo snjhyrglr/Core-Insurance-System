@@ -542,21 +542,22 @@ class LoanInsurance::Batch < Batch
   end
 
   def pfrs_contract_save
-    end_date = self.expiry_date.next_month.beginning_of_month - 1
-    start_date = Date.today
-    duration_in_months = (end_date.year * 12 + end_date.month) - (start_date.year * 12 + start_date.month)
+    ## comment due to TOT error
+    # end_date = self.expiry_date.next_month.beginning_of_month - 1
+    # start_date = Date.today
+    # duration_in_months = (end_date.year * 12 + end_date.month) - (start_date.year * 12 + start_date.month)
 
-    begin
-      insurance_contact = self.pfrs_insurance_contract 
-      if insurance_contact.nil?
-        insurance_contract = Pfrs::InsuranceContract.create!(contractable: self, start_date: start_date, end_date: end_date, term: duration_in_months, total_premium: self.premium, coop_sf: self.coop_sf_amount, agent_sf: self.agent_sf_amount)
-      else 
-        insurance_contract.update!(start_date: start_date, end_date: end_date, term: duration_in_months, total_premium: self.premium, coop_sf: self.coop_sf_amount, agent_sf: self.agent_sf_amount)
-      end
-    rescue ActiveRecord::RecordInvalid => e
-      Rails.logger.error "Pfrs::IfrsGroup creation failed: #{e.record.errors.full_messages.join(", ")}"
-      raise
-    end
+    # begin
+    #   insurance_contact = self.pfrs_insurance_contract
+    #   if insurance_contact.nil?
+    #     insurance_contract = Pfrs::InsuranceContract.create!(contractable: self, start_date: start_date, end_date: end_date, term: duration_in_months, total_premium: self.premium, coop_sf: self.coop_sf_amount, agent_sf: self.agent_sf_amount)
+    #   else
+    #     insurance_contract.update!(start_date: start_date, end_date: end_date, term: duration_in_months, total_premium: self.premium, coop_sf: self.coop_sf_amount, agent_sf: self.agent_sf_amount)
+    #   end
+    # rescue ActiveRecord::RecordInvalid => e
+    #   Rails.logger.error "Pfrs::IfrsGroup creation failed: #{e.record.errors.full_messages.join(", ")}"
+    #   raise
+    # end
   end
 
   private
