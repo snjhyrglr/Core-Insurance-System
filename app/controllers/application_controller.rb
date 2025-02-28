@@ -67,7 +67,7 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def set_branch 
+  def set_branch
     if current_user
       if current_user.userable_type == "Employee"
         @my_branch = current_user.userable.branch
