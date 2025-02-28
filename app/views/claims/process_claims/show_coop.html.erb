@@ -46,7 +46,9 @@
             <div class="col-6">
               <% @benefit = Benefit.find_by(name: "Hospital Income Benefit") %>
               <% @hib = ProductBenefit.find_by(agreement_benefit: @process_claim.agreement_benefit, benefit: @benefit) %>
-              <%= @hib.benefit %> - <%= @hib.coverage_amount %>
+              <% if @hib.present? %>
+                <%= @hib.benefit %> - <%= @hib.coverage_amount %>
+              <% end %>
             </div>
             <div class="col-6">
               <div class="text-end">

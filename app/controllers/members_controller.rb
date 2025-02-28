@@ -36,7 +36,7 @@ class MembersController < InheritedResources::Base
     # end
     if current_user.userable_type == "CoopUser"
       @cooperative = @my_coop
-    else 
+    else
       @cooperative = Cooperative.find(params[:c])
     end
     if params[:c_id].present?
@@ -85,13 +85,11 @@ class MembersController < InheritedResources::Base
     end
 
     @member.middle_name = member_params[:middle_name].squish
-    # if @member.persisted?
-      coop_member = @cooperative.coop_members.find_or_initialize_by(
-        member_id: @member.id,
-        coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
-      )
-    # end
 
+    coop_member = @cooperative.coop_members.find_or_initialize_by(
+      member_id: @member&.id,
+      coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
+    )
 
     respond_to do |format|
       # binding.pry
@@ -121,7 +119,7 @@ class MembersController < InheritedResources::Base
         else
           format.html { render :new, status: :unprocessable_entity }
         end
-      else
+      elsif coop_member.persisted?
         format.html {
           if current_user.userable_type == 'CoopUser'
             redirect_to coop_members_path(cooperative_id: @my_coop.id),
