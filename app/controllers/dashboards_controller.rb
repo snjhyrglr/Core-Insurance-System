@@ -28,12 +28,19 @@ class DashboardsController < ApplicationController
     # raise "errors"
     render :index
   end
-
+  
   def agent
     @agent = current_user.userable
     @agreements = @agent.agreements
+    
+    @agent_data = GroupRemit.for_agent_GYRT(@agent.id, 2025)
+    
+    @total_commission = @agent_data[:total_sf] # Get total sum
     render :index
   end
+  
+  
+  
 
   def actuarial
     @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)

@@ -6,10 +6,7 @@ class Agents::Cooperatives::AgreementsController < ApplicationController
       @remittances = @agreement.group_remits
     end
     
-    def coop_members
-        @cooperative = Cooperative.find(params[:cooperative_id])
-        @members = @cooperative.coop_members
-    end
+
     private
   
     def set_agreement

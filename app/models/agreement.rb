@@ -29,7 +29,7 @@ class Agreement < ApplicationRecord
   has_many :claim_type_agreements, class_name: 'Claims::ClaimTypeAgreement', dependent: :destroy
   has_many :anniversaries, dependent: :destroy
   has_many :agreements_coop_members
-  has_many :coop_members, through: :agreements_coop_members
+  has_many :coop_members, through: :cooperative
   has_many :loan_rates, class_name: 'LoanInsurance::Rate', dependent: :destroy
   has_many :special_arrangements, dependent: :destroy
   has_many :denied_members

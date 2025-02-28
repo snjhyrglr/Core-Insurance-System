@@ -743,6 +743,7 @@ class GroupRemit < ApplicationRecord
     scope = scope.send(status) if status.present?
     scope.sum(:premium)
   end
+  
 
   def total_coop_comm(type)
     case type
@@ -828,4 +829,38 @@ class GroupRemit < ApplicationRecord
       save!
     end
   end
+
+  def self.for_agent_GYRT(agent_id, year = Time.current.year)
+    data = joins(:agreement)
+      .joins("INNER JOIN coop_members ON agreements.cooperative_id = coop_members.cooperative_id")
+      .joins("INNER JOIN batches b ON b.coop_member_id = coop_members.id")
+      .where(group_remits: { status: 4 })
+      .where("YEAR(b.effectivity_date) = ?", year)
+      .where(agreements: { agent_id: agent_id })
+      .select(
+        "b.agent_sf_amount AS agent_sf, 
+         b.id AS gyrt_id, 
+         group_remits.id AS group_remit_id, 
+         agreements.id AS agreement_id, 
+         agreements.agent_id AS agent_id"
+      )
+  
+    total_sf = data.sum { |record| record.agent_sf.to_f } # Ensure summation
+  
+    {
+      total_sf: total_sf,
+      records: data.map do |record|
+        {
+          agent_sf: record.agent_sf,
+          gyrt_id: record.gyrt_id,
+          group_remit_id: record.group_remit_id,
+          agreement_id: record.agreement_id,
+          agent_id: record.agent_id
+        }
+      end
+    }
+  end
+  
+
+
 end

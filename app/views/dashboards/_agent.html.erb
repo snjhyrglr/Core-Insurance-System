@@ -1,6 +1,34 @@
-<h1> Agent Dashboard </h1>
+<div class="container mt-4">
+  <h2 class="mb-4">Agent Dashboard</h2>
 
-<h2> <%= @agent.name %> </h2>
+  <!-- Summary Cards -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card text-white bg-primary mb-3">
+        <div class="card-header">Total Commission</div>
+        <div class="card-body">
+          <h3 class="card-title">
+           <%= number_to_currency(@total_commission, unit: "₱") %>
+          </h3>
+          <div class="d-flex justify-content-between">
+            <p class="card-text mb-0">This is the total commission earned in total.</p>
+            <%= link_to "View Details", "#", class: "text-white text-decoration-underline", style: "cursor: pointer;" %>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <div class="col-md-6">
+      <div class="card text-white bg-success mb-3">
+        <div class="card-header">Target Commission</div>
+        <div class="card-body">
+          <h3 class="card-title">₱<%= number_to_currency(@target_commission, unit: "₱") %></h3>
+          <p class="card-text">This is the target commission for the current fiscal year.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
+  <!-- Cooperatives Summary Table -->
 
+</div>

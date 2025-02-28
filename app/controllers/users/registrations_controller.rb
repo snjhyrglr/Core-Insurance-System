@@ -10,6 +10,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
     # initialize forms
     # new agent
+    
     @agent = Agent.new()
     @agent.build_user
 
