@@ -47,7 +47,7 @@ class CoopMembersController < InheritedResources::Base
   end
 
 
-  def edit
+  def edit 
     super
   end
 

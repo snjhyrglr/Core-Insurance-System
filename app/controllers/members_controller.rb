@@ -38,6 +38,7 @@ class MembersController < InheritedResources::Base
       @cooperative = Cooperative.find(params[:c_id])
     end
 
+
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
     denied_enrollee = DeniedEnrollee.find(params[:de]) if params[:de].present?
     @member = if params[:de].present?
@@ -62,8 +63,9 @@ class MembersController < InheritedResources::Base
   end
 
   def create
+    # @cooperative = @my_coop if current_user.userable_type == "CoopUser"
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
-
+    
     begin
       @member = Member.joins(:coop_members)
                       .where(coop_members: { cooperative: @cooperative })
@@ -83,6 +85,7 @@ class MembersController < InheritedResources::Base
         coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
       )
     # end
+
 
     respond_to do |format|
       if coop_member.new_record?
@@ -114,7 +117,7 @@ class MembersController < InheritedResources::Base
       else
         format.html {
           if current_user.userable_type == 'CoopUser'
-            redirect_to coop_members_path(cooperative_id: @cooperative.id),
+            redirect_to coop_members_path(cooperative_id: @my_coop.id),
             alert: "#{'Member already enrolled.'}"
           elsif current_user.userable_type == 'Employee'
             redirect_to cooperative_path(@cooperative), alert: "#{'Member already enrolled.'}"
