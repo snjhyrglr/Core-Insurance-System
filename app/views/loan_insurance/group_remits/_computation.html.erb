@@ -35,7 +35,6 @@
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Coop service fee", style: "font-size: .8rem" %>
               <%= content_tag :small, "(#{to_curr(group_batches.compute_coop_commission)})" %>
-              <% console %>
             </div>     
           <% end %>
           <% unless current_user.is_treasurer? %>
