@@ -538,7 +538,7 @@ class ProcessCoverage < ApplicationRecord
     if current_user.analyst?
       ["for_process", "pending"].include?(status) && processor == current_user.userable
     elsif current_user.head?
-      for_head_approval? && current_user.head?
+      (for_head_approval? && current_user.head?) || processor == current_user.userable
     end
   end
 

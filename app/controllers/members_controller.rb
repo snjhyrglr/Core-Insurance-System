@@ -85,7 +85,6 @@ class MembersController < InheritedResources::Base
     # end
 
     respond_to do |format|
-      binding.pry
       if coop_member.new_record?
         @member.assign_attributes(member_params.except(:denied_enrollee_id))
 
