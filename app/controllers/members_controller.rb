@@ -34,6 +34,11 @@ class MembersController < InheritedResources::Base
     # if params[:coop_id].present?
     #   @cooperative = Cooperative.find(params[:coop_id])
     # end
+    if current_user.userable_type == "CoopUser"
+      @cooperative = @my_coop
+    else 
+      @cooperative = Cooperative.find(params[:c])
+    end
     if params[:c_id].present?
       @cooperative = Cooperative.find(params[:c_id])
     end
@@ -48,6 +53,7 @@ class MembersController < InheritedResources::Base
               end
 
     @coop_member = @member.coop_members.build
+    @coop_member.cooperative = @cooperative
     @prov = @muni = @brgy = []
   end
 
@@ -65,7 +71,7 @@ class MembersController < InheritedResources::Base
   def create
     # @cooperative = @my_coop if current_user.userable_type == "CoopUser"
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
-    
+    @cooperative = Cooperative.find(member_params[:coop_members_attributes]["0"][:cooperative_id])
     begin
       @member = Member.joins(:coop_members)
                       .where(coop_members: { cooperative: @cooperative })
@@ -143,8 +149,9 @@ class MembersController < InheritedResources::Base
   end
 
   def update
+    @cooperative = Cooperative.find(params[:member][:coop_member][:cooperative_id])
     @member = Member.find(params[:id])
-    @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
+    @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative)
     @coop_member.set_full_name
 
     respond_to do |format|
