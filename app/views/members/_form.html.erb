@@ -35,7 +35,7 @@
             <div class="form-group align-items-end coop-member-form">
               <div class="row">
               
-                <%= member.hidden_field :cooperative_id, value: @cooperative.id %>
+                <%= member.hidden_field :cooperative_id %>
                 <%= member.input :coop_branch_id, collection: @cooperative.coop_branches.map {|branch| [branch.name, branch.id]}, error: '*Required', class: "form-select", label: "Branch", wrapper_html: { class: "col-md-6" }  %>
                 <%= member.input :membership_date, as: :string, input_html: {data: {
               controller: "flatpickr",
