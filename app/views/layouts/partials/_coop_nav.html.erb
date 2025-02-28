@@ -1,4 +1,5 @@
 <%= link_to "Members", coop_members_path, class: "nav-link" %>
+<%= link_to "Branches", coop_branches_path, class: "nav-link" %>
 <% @cooperative = current_user.userable.cooperative %>
 <%= render 'layouts/partials/nav_dropdown', title: 'Insurance' do %>
   <%= link_to "Insurance Claims", index_coop_claims_process_claims_url, class: "dropdown-item" %>
@@ -8,7 +9,7 @@
     <% agreement_name = a.moa_name.present? ? a.moa_name.upcase : acronym %>
     <% case acronym %>
     <% when 'LPPI' %>
-    <%= link_to agreement_name, loan_insurance_group_remits_path, class: "dropdown-item" %>
+    <%= link_to agreement_name, loan_insurance_group_remits_path(a: a), class: "dropdown-item" %>
     <% when "SII" %>
     <%= link_to agreement_name, sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
   <% else %>

@@ -91,6 +91,10 @@
       <% else %>
         <%= to_curr(cov.unused) %>
       <% end %>
+      <% if cov.excess > 0 %>
+        <br>
+        <%= content_tag :small, to_curr(cov.excess), class: "text-warning" %>
+      <% end %>
     </td>
   <% end %>
   <td class="text-end"><%= to_curr(cov.coop_sf_amount) %></td>
@@ -143,23 +147,31 @@
     <% else %>
       <small><%= cov.insurance_status.humanize %></small>
     <% end %>
-    <% if cov.batch_health_decs.present? %>
-      <br>
-      <%= link_to health_dec_group_remit_batch_path(process_coverage.group_remit, cov, for_und: true, batch_type: cov.class.name), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
-        <%= bootstrap_icon "file-earmark-medical" %>
-      <% end %>
-    <% end %>
-    <% if cov.coop_member.check_5m_coverages %>
-      <br>
-      <%= link_to show_aggregate_loans_coop_member_path(cov.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
-        <%= bootstrap_icon "eye" %>
-      <% end %>
-    <% end %>
-    <% if cov.adjusted_coverages.present? %>
-      <%= link_to adjustments_loan_insurance_batch_path(cov), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
-        <%= bootstrap_icon "eye" %>
-      <% end %>
-    <% end %>
+    <div class="row">
+      <div class="col">
+        <% if cov.batch_health_decs.present? %>
+          <br>
+          <%= link_to health_dec_group_remit_batch_path(process_coverage.group_remit, cov, for_und: true, batch_type: cov.class.name), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
+            <%= bootstrap_icon "file-earmark-medical" %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="col">
+        <% if cov.coop_member.check_5m_coverages %>
+          <br>
+          <%= link_to show_aggregate_loans_coop_member_path(cov.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+            <%= bootstrap_icon "eye" %>
+          <% end %>
+        <% end %>
+      </div>
+      <div class="col">
+        <% if cov.adjusted_coverages.present? %>
+          <%= link_to adjustments_loan_insurance_batch_path(cov), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
+            <%= bootstrap_icon "eye" %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
   </td>
   <td>
     <% if process_coverage.processor == current_user.userable %>

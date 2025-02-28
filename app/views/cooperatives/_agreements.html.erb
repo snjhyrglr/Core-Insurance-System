@@ -31,8 +31,12 @@
           </small>
         </td>
         <td>
-          <%= link_to agreement.insurance_path, class: 'btn btn-outline-primary btn-sm', title: 'View' do %>
-            <i class="bi bi-eye-fill"></i>
+          <% if agreement.plan.acronym == "LPPI" %>
+            <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, loan_insurance_group_remits_path(a: agreement), class: 'btn btn-outline-primary btn-sm' %>
+          <% else %>
+            <%= link_to agreement.insurance_path, class: 'btn btn-outline-primary btn-sm', title: 'View' do %>
+              <i class="bi bi-eye-fill"></i>
+            <% end %>
           <% end %>
           <%= link_to "MOA", show_details_agreement_path(agreement), data: { turbo_frame: "remote_modal" }, class: 'btn btn-warning btn-sm' %>
         </td>

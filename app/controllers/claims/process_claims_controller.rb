@@ -155,7 +155,8 @@ class Claims::ProcessClaimsController < ApplicationController
     send_data pdf.render,
       filename: "#{@process_claim.insurable.get_fullname}.pdf",
       type: 'application/pdf',
-      disposition: 'inline'
+      disposition: 'inline',
+      encoding: 'UTF-8'
     #   end
     # end
     # pdf = Prawn::Document.new
