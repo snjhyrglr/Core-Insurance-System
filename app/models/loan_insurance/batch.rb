@@ -14,7 +14,7 @@ class LoanInsurance::Batch < Batch
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
   has_one :agreement, through: :group_remit
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
-  belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id"
+  belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
   # has_one :pfrs_coverage, class_name: "Pfrs::Coverage"
   has_one :pfrs_coverage, as: :batchable, class_name: "Pfrs::Coverage"
   has_one :pfrs_insurance_contract, as: :contractable, class_name: "Pfrs::InsuranceContract"

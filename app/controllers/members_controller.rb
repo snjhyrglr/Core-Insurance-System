@@ -31,8 +31,11 @@ class MembersController < InheritedResources::Base
 
   def new
     # byebug
-    if params[:coop_id].present?
-      @cooperative = Cooperative.find(params[:coop_id])
+    # if params[:coop_id].present?
+    #   @cooperative = Cooperative.find(params[:coop_id])
+    # end
+    if params[:c_id].present?
+      @cooperative = Cooperative.find(params[:c_id])
     end
 
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
@@ -74,14 +77,15 @@ class MembersController < InheritedResources::Base
     end
 
     @member.middle_name = member_params[:middle_name].squish
-    if @member.persisted?
+    # if @member.persisted?
       coop_member = @cooperative.coop_members.find_or_initialize_by(
         member_id: @member.id,
         coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
       )
-    end
+    # end
 
     respond_to do |format|
+      binding.pry
       if coop_member.new_record?
         @member.assign_attributes(member_params.except(:denied_enrollee_id))
 
