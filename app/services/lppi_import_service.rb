@@ -9,7 +9,9 @@ class LppiImportService
     @current_user = current_user
     @headers = [
       "No", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender",
-      "Age", "Sum Insured", "Effectivity Date", "Expiry Date"]
+      "Age", "Sum Insured", "Effectivity Date", "Expiry Date", "Loan Type", "Term", "Gross Premium", "Service Fee", "Net Premium", "Unuse Effectivity Date", "Unuse Loan Amount"
+    ]
+
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
 
@@ -132,9 +134,12 @@ class LppiImportService
       suffix: capitalize_then_squish(row["Suffix"]),
       birth_date: row["Birthdate"],
       gender: capitalize_then_squish(row["Gender"]),
-      sum_insured: row["Sum Insured"],
+      sum_insured: row["Sum Insured"].to_f,
       effectivity_date: row["Effectivity Date"],
-      expiry_date: row["Expiry Date"]
+      expiry_date: row["Expiry Date"],
+      loan_type: row["Loan Type"],
+      unused_eff_date: row["Unuse Effectivity Date"],
+      unused_loan_amount: row["Unuse Loan Amount"].to_f
     }
   end
 
@@ -196,20 +201,15 @@ class LppiImportService
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
     active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
 
-    if batch_hash[:reference_id].present?
-      unused = active_loans.find_by(reference_id: batch_hash[:reference_id])
-    end
+    # if batch_hash[:reference_id].present?
+    #   unused = active_loans.find_by(reference_id: batch_hash[:reference_id])
+    # end
 
-    if unused.nil? and (batch_hash[:unused_eff_date].present? or batch_hash[:unused_loan_amount].present? or batch_hash[:unused_loan_type].present?)
-      if batch_hash[:unused_loan_type].present?
-        unused_loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:unused_loan_type])
-        unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date], loan: unused_loan_type)
-      else
-        unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
-      end
+    if batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
+      unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
 
       if unused.nil?
-        create_denied_member(member, "No existing loan with the given unused loan type #{unused_loan_type&.name&.upcase}, amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
+        create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
         return
       end
     end
