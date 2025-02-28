@@ -1,123 +1,164 @@
 module ProcessCoveragesHelper
 
-  def button_show_pc(rank, process_coverage, net_premium, btn_type)
+  def button_show_pc(current_user, process_coverage, net_premium, btn_type, auth_amount=nil)
     total_batches = process_coverage.group_remit.batches.count
     batches_for_review = process_coverage.group_remit.batches.where(insurance_status: :for_review).count
     batches_approved = process_coverage.group_remit.batches.where(insurance_status: :approved).count
     batches_denied = process_coverage.group_remit.batches.where(insurance_status: :denied).count
     batches_pending = process_coverage.group_remit.batches.where(insurance_status: :pending).count
     status = process_coverage.status
+    rank = current_user.rank
 
     case btn_type
     when "approve", "deny"
-      batches_selected = btn_type == "approve" ? batches_approved : batches_denied
-      case rank
-      when "analyst"
-        if status == "for_process" || status == "reprocess_approved" || status == "reassess"
-          if batches_for_review <= 0 && batches_denied == 0 && total_batches != batches_pending#total_batches == batches_selected
-            if (net_premium.to_f <= session[:max_amount])
+      if process_coverage.processor == current_user.userable
+        if status == "for_process" || status == "for_head_approval"
+          if batches_denied == 0 && batches_for_review == 0
+            if net_premium <= auth_amount
               "d-inline"
             else
               "d-none"
             end
           else
-            "d-none"
-          end
-        else
-          "d-none"
-        end
-      when "head"
-        if ["for_process", "approved", "denied", "for_vp_approval", "reassess", "reprocess_request", "reprocess_approved"].include?(status)
-          "d-none"
-        else
-          if batches_for_review > 0
-            "d-none"
-          else
-            if (btn_type == "approve" ? true : total_batches == batches_selected )
-
-              if net_premium.to_f <= session[:max_amount]
-                "d-inline"
-              else
-                "d-none"
-              end
+            if current_user.head?
+              "d-inline"
             else
               "d-none"
             end
           end
         end
-      when "senior_officer"
-        if ["for_process", "approved", "denied", "for_head_approval", "reassess", "reprocess_request", "reprocess_approved"].include?(status)
-          "d-none"
-        else
-          "d-inline"
-        end
       end
-
     when "for_head_review"
-      case rank
-      when "analyst"
+      if process_coverage.processor == current_user.userable && current_user.analyst?
         if status == "for_process"
-          if batches_denied > 0 || net_premium.to_f > session[:max_amount]
+          if batches_denied > 0
             "d-inline"
           else
-            "d-none"
+            if net_premium > auth_amount
+              "d-inline"
+            else
+              "d-none"
+            end
           end
         else
           "d-none"
         end
-      when "head"
+      else
         "d-none"
-      when "senior_officer"
-        if status == "for_vp_approval"
-          "d-inline"
-        else
-          "d-none"
-        end
-      end
-
-    when "for_vp_review"
-      case rank
-      when "analyst", "senior_officer"
-        "d-none"
-      when "head"
-        if process_coverage.approved? or process_coverage.denied?
-          "d-none"
-        else
-          if session[:max_amount] < net_premium.to_f
-            "d-inline"
-          else
-            "d-none"
-          end
-        end
-      end
-
-    when "reassessment"
-      case rank
-      when "analyst"
-        "d-none"
-      when "head"
-        if ["approved", "denied"].include?(status)
-          "d-inline"
-        else
-          "d-none"
-        end
-      when "senior_officer"
-        "d-none"
-      end
-
-    when "re_approve"
-      case rank
-      when "analyst"
-        "d-none"
-      when "head", "senior_officer"
-        if status == "reprocess_request"
-          "d-inline"
-        else
-          "d-none"
-        end
       end
     end
   end
+
+  #   case btn_type
+  #   when "approve", "deny"
+  #     batches_selected = btn_type == "approve" ? batches_approved : batches_denied
+  #     case rank
+  #     when "analyst"
+  #       if status == "for_process" || status == "reprocess_approved" || status == "reassess"
+  #         if batches_for_review <= 0 && batches_denied == 0 && total_batches != batches_pending#total_batches == batches_selected
+  #           if (net_premium.to_f <= session[:max_amount])
+  #             "d-inline"
+  #           else
+  #             "d-none"
+  #           end
+  #         else
+  #           "d-none"
+  #         end
+  #       else
+  #         "d-none"
+  #       end
+  #     when "head"
+  #       if ["for_process", "approved", "denied", "for_vp_approval", "reassess", "reprocess_request", "reprocess_approved"].include?(status)
+  #         "d-none"
+  #       else
+  #         if batches_for_review > 0
+  #           "d-none"
+  #         else
+  #           if (btn_type == "approve" ? true : total_batches == batches_selected )
+
+  #             if net_premium.to_f <= session[:max_amount]
+  #               "d-inline"
+  #             else
+  #               "d-none"
+  #             end
+  #           else
+  #             "d-none"
+  #           end
+  #         end
+  #       end
+  #     when "senior_officer"
+  #       if ["for_process", "approved", "denied", "for_head_approval", "reassess", "reprocess_request", "reprocess_approved"].include?(status)
+  #         "d-none"
+  #       else
+  #         "d-inline"
+  #       end
+  #     end
+
+  #   when "for_head_review"
+  #     case rank
+  #     when "analyst"
+  #       if status == "for_process"
+  #         if batches_denied > 0 || net_premium.to_f > session[:max_amount]
+  #           "d-inline"
+  #         else
+  #           "d-none"
+  #         end
+  #       else
+  #         "d-none"
+  #       end
+  #     when "head"
+  #       "d-none"
+  #     when "senior_officer"
+  #       if status == "for_vp_approval"
+  #         "d-inline"
+  #       else
+  #         "d-none"
+  #       end
+  #     end
+
+  #   when "for_vp_review"
+  #     case rank
+  #     when "analyst", "senior_officer"
+  #       "d-none"
+  #     when "head"
+  #       if process_coverage.approved? or process_coverage.denied?
+  #         "d-none"
+  #       else
+  #         if session[:max_amount] < net_premium.to_f
+  #           "d-inline"
+  #         else
+  #           "d-none"
+  #         end
+  #       end
+  #     end
+
+  #   when "reassessment"
+  #     case rank
+  #     when "analyst"
+  #       "d-none"
+  #     when "head"
+  #       if ["approved", "denied"].include?(status)
+  #         "d-inline"
+  #       else
+  #         "d-none"
+  #       end
+  #     when "senior_officer"
+  #       "d-none"
+  #     end
+
+  #   when "re_approve"
+  #     case rank
+  #     when "analyst"
+  #       "d-none"
+  #     when "head", "senior_officer"
+  #       if status == "reprocess_request"
+  #         "d-inline"
+  #       else
+  #         "d-none"
+  #       end
+  #     end
+  #   end
+  # end
 
   def batch_buttons(rank, type, b_status=nil, p_status=nil)
     case type
