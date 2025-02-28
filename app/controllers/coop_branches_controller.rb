@@ -48,15 +48,18 @@ class CoopBranchesController < ApplicationController
     # @cooperative = Cooperative.find(params[:cooperative_id])
     # @cooperative = Cooperative.find(params[:v])
     
-    @coop_branch = CoopBranch.new(coop_branch_params)
-    @cooperative = @coop_branch.cooperative
+    # @cooperative = @coop_branch.cooperative.present? ? @coop_branch.cooperative.present? : Cooperative.find(params[:coop_branch][:cooperative])
+    @cooperative = Cooperative.find(params[:coop_branch][:cooperative])
+    # @coop_branch = CoopBranch.new(coop_branch_params)
+    @coop_branch = @cooperative.coop_branches.build(coop_branch_params)
     @coop_branch.geo_region = @cooperative.geo_region if @coop_branch.geo_region.nil?
     @coop_branch.geo_province = @cooperative.geo_province if @coop_branch.geo_province.nil?
     @coop_branch.geo_municipality = @cooperative.geo_municipality if @coop_branch.geo_municipality.nil? && @cooperative.geo_municipality.present?
     @coop_branch.geo_barangay = @cooperative.geo_barangay if @coop_branch.geo_province.nil? && @cooperative.geo_barangay.present?
     @coop_branch.street = @cooperative.street if @coop_branch.street.nil?
+
     
-    respond_to do |format|
+    respond_to do |format|      
       if @coop_branch.save
         # format.html { redirect_to cooperative_coop_branches_path, notice: "Coop branch was successfully created." }
         format.html { redirect_back fallback_location: @cooperative, notice: "Branch was successfully added." }

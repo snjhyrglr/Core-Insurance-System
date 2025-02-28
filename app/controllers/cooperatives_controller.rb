@@ -1,5 +1,5 @@
 class CooperativesController < ApplicationController
-  before_action :set_cooperative, only: %i[ show edit update destroy ]
+  # before_action :set_cooperative, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
   # GET /cooperatives or /cooperatives.json
@@ -75,7 +75,7 @@ class CooperativesController < ApplicationController
 
     @cooperative = Cooperative.find(params[:id])
     @cooperative.creator = current_user if @cooperative.creator.nil?
-    
+
     respond_to do |format|
       if @cooperative.update!(cooperative_params)
         format.html { redirect_to @cooperative, notice: 'Cooperative was successfully updated.' }
@@ -133,9 +133,9 @@ class CooperativesController < ApplicationController
 
   private
 
-  def set_cooperative
-    @cooperative = Cooperative.find(params[:id])
-  end
+  # def set_cooperative
+  #   @cooperative = Cooperative.find(params[:id])
+  # end
   # Only allow a list of trusted parameters through.
   def cooperative_params
     # params.require(:cooperative).permit(:coop_type_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :name, :description, :registration_no, :tin, :acronym, :contact_no, :email)

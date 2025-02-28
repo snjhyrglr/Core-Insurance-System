@@ -9,7 +9,7 @@
     <% agreement_name = a.moa_name.present? ? a.moa_name.upcase : acronym %>
     <% case acronym %>
     <% when 'LPPI' %>
-    <%= link_to agreement_name, loan_insurance_group_remits_path, class: "dropdown-item" %>
+    <%= link_to agreement_name, loan_insurance_group_remits_path(a: a), class: "dropdown-item" %>
     <% when "SII" %>
     <%= link_to agreement_name, sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
   <% else %>
