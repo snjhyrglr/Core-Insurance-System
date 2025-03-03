@@ -2,6 +2,7 @@ require 'sidekiq/web'
 
 Rails.application.routes.draw do
   namespace :agents do
+    get 'group_remits/index'
     get 'remittances/index'
   end
   resources :coverage_notifications
@@ -251,6 +252,7 @@ Rails.application.routes.draw do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements' 
       
       get 'coop_members', on: :member
+      resources :group_remits, only: [:index]
     end
   end
   # resources :coop_users

@@ -1,0 +1,36 @@
+<div class="container mt-4">
+  <h2>Group Remits</h2>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Batch ID</th>
+        <th>Insurance Status</th>
+        <th>Group Remit ID</th>
+        <th>Member Name</th>
+        <th>Effectivity Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @batches.each do |batch| %>
+    <tr>
+        <td><%= batch.id %></td>
+        <td>
+        <% if batch.insurance_status = 3 %>
+          <span class="text-warning"><i class="fas fa-exclamation-circle"></i> For Review</span>
+        <% else %>
+          <%= batch.insurance_status %>
+        <% end %>
+      </td>      
+        <td> <%= batch.group_remit_id %> </td>
+        <td><%= batch.coop_member.full_name %></td>
+        <td><%= batch.effectivity_date.strftime('%B %d, %Y') %></td>
+    </tr>
+
+      <% end %>
+    </tbody>
+  </table>
+
+  <!-- Bootstrap Pagy Pagination -->
+  <%== pagy_bootstrap_nav(@pagy) %>
+</div>

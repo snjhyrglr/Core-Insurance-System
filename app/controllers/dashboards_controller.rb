@@ -33,9 +33,9 @@ class DashboardsController < ApplicationController
     @agent = current_user.userable
     @agreements = @agent.agreements
     
-    @agent_data = GroupRemit.for_agent_GYRT(@agent.id, 2025)
+    @agent_data = GroupRemit.GYRT_SF(@agent.id, 2025)
     
-    @total_commission = @agent_data[:total_sf] # Get total sum
+    @total_commission = @agent_data[:total_agent_sf]
     render :index
   end
   
