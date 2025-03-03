@@ -13,7 +13,7 @@ class Treasury::CashierEntry < ApplicationRecord
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
-  enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
+  enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3, for_cancellation: 4 }
   enum product_category: { life: 0, nonlife: 1}
 
   belongs_to :treasury_account, class_name: "Treasury::Account", optional: true
@@ -37,6 +37,7 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :payments, foreign_key: "invoice_id"
   has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt", foreign_key: "invoice_id"
   has_many :payment_receipts, through: :invoice_receipts
+  has_many :remarks, as: :remarkable, dependent: :destroy
 
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
 
@@ -44,7 +45,16 @@ class Treasury::CashierEntry < ApplicationRecord
   ORS = Treasury::CashierEntry.all.to_a
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
-  scope :by_employee, ->(employee) { where(employee: employee) if employee.present? }
+  scope :by_employee, ->(employee) {
+    employee = Employee.find(employee)
+    if employee.present?
+      if employee.user.head?
+        all
+      else
+        where(employee: employee)
+      end
+    end
+  }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
   scope :commissionable, ->{ joins(:agent).where.not(agent_com: 0) }
   scope :for_branch_filtered, ->(branch, date_from, date_to) {
@@ -155,6 +165,22 @@ class Treasury::CashierEntry < ApplicationRecord
       entriable.policyholder_name
     else
       coop.name
+    end
+  end
+
+  def payor_tin
+    if nonlife? && invoice_request_tracker.present?
+      entriable.tin
+    else
+      coop.tin
+    end
+  end
+
+  def payor_address
+    if nonlife? && invoice_request_tracker.present?
+      entriable.get_address
+    else
+      coop.get_address
     end
   end
 

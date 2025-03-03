@@ -11,19 +11,19 @@
     <br>
   </div>
 </div>
-<%= turbo_frame_tag "pc_pagination" do %>
-  <div id="batch_update">
-    <ul class="nav nav-tabs" id="covTab" role="tablist">
+<div id="batch_update">
+  <ul class="nav nav-tabs" id="covTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="3-tab" data-bs-toggle="tab" data-bs-target="#3" type="button" role="tab" aria-controls="3" aria-selected="false">Principal</button>
+    </li>
+    <% if process_coverage.group_remit.agreement.check_dependents? %>
       <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="3-tab" data-bs-toggle="tab" data-bs-target="#3" type="button" role="tab" aria-controls="3" aria-selected="false">Principal</button>
+        <button class="nav-link" id="4-tab" data-bs-toggle="tab" data-bs-target="#4" type="button" role="tab" aria-controls="4" aria-selected="true">Dependents</button>
       </li>
-      <% if process_coverage.group_remit.agreement.check_dependents? %>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="4-tab" data-bs-toggle="tab" data-bs-target="#4" type="button" role="tab" aria-controls="4" aria-selected="true">Dependents</button>
-        </li>
-      <% end %>
-    </ul>
-    <div class="tab-content" id="covTabContent">
+    <% end %>
+  </ul>
+  <div class="tab-content" id="covTabContent">
+    <%= turbo_frame_tag "pc_pagination" do %>
       <div class="tab-pane fade show active" id="3" role="tabpanel" aria-labelledby="3-tab">
         <div data-controller="checkbox-select-all">
           <%= form_tag update_batch_selected_process_coverages_path(p_id: process_coverage, b_ids: []), method: :patch do %>
@@ -57,7 +57,7 @@
                 <% end %>
               </div>
               <div class="col-6">
-                <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && process_coverage.processor == current_user.userable) %>
+                <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && (process_coverage.processor == current_user.userable || process_coverage.approver == current_user.userable)) %>
                   <div class="text-end">
                     <% if process_coverage.group_remit.batches.where(insurance_status: [:pending, :for_review]).count > 0 %>
                       <div class="dropdown d-inline-block">
@@ -126,9 +126,11 @@
           <%= render PaginationComponent.new(results: @pagy_batch) %>
         </div>
       </div>
-      <!-- DEPENDENTS -->
-      <% if process_coverage.group_remit.agreement.check_dependents? %>
-        <div class="tab-pane fade" id="4" role="tabpanel" aria-labelledby="4-tab">
+    <% end %>
+    <!-- DEPENDENTS -->
+    <% if process_coverage.group_remit.agreement.check_dependents? %>
+      <div class="tab-pane fade" id="4" role="tabpanel" aria-labelledby="4-tab">
+        <%= turbo_frame_tag "dep_pagination" do %>
           <div data-controller="checkbox-select-all-dup">
             <%= form_tag update_batch_selected_process_coverages_path(p_id: process_coverage, b_ids: [], type: "dependent"), method: :patch do %>
               <div class="row">
@@ -198,8 +200,8 @@
               </div>
             <% end %>
           </div>
-        </div>
-      <% end %>
-    </div>
+        <% end %>
+      </div>
+    <% end %>
   </div>
-<% end %>
+</div>

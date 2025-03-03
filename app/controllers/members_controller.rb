@@ -31,9 +31,18 @@ class MembersController < InheritedResources::Base
 
   def new
     # byebug
-    if params[:coop_id].present?
-      @cooperative = Cooperative.find(params[:coop_id])
+    # if params[:coop_id].present?
+    #   @cooperative = Cooperative.find(params[:coop_id])
+    # end
+    if current_user.userable_type == "CoopUser"
+      @cooperative = @my_coop
+    else
+      @cooperative = Cooperative.find(params[:c])
     end
+    if params[:c_id].present?
+      @cooperative = Cooperative.find(params[:c_id])
+    end
+
 
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
     denied_enrollee = DeniedEnrollee.find(params[:de]) if params[:de].present?
@@ -44,6 +53,7 @@ class MembersController < InheritedResources::Base
               end
 
     @coop_member = @member.coop_members.build
+    @coop_member.cooperative = @cooperative
     @prov = @muni = @brgy = []
   end
 
@@ -59,8 +69,9 @@ class MembersController < InheritedResources::Base
   end
 
   def create
+    # @cooperative = @my_coop if current_user.userable_type == "CoopUser"
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
-
+    @cooperative = Cooperative.find(member_params[:coop_members_attributes]["0"][:cooperative_id])
     begin
       @member = Member.joins(:coop_members)
                       .where(coop_members: { cooperative: @cooperative })
@@ -75,22 +86,13 @@ class MembersController < InheritedResources::Base
 
     @member.middle_name = member_params[:middle_name].squish
 
-    if @member.persisted?
-      coop_member = @cooperative.coop_members.find_or_initialize_by(member_id: @member.id)
-      coop_member.new_record? ? persisted = false : persisted = true
-    end
+    coop_member = @cooperative.coop_members.find_or_initialize_by(
+      member_id: @member&.id,
+      coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
+    )
 
     respond_to do |format|
-      if persisted
-        format.html {
-          if current_user.userable_type == 'CoopUser'
-            redirect_to coop_members_path(cooperative_id: @cooperative.id),
-            alert: "#{'Member already enrolled.'}"
-          elsif current_user.userable_type == 'Employee'
-            redirect_to cooperative_path(@cooperative), alert: "#{'Member already enrolled.'}"
-          end
-        }
-      else
+      if coop_member.new_record?
         @member.assign_attributes(member_params.except(:denied_enrollee_id))
 
         if @member.save
@@ -116,6 +118,15 @@ class MembersController < InheritedResources::Base
         else
           format.html { render :new, status: :unprocessable_entity }
         end
+      elsif coop_member.persisted?
+        format.html {
+          if current_user.userable_type == 'CoopUser'
+            redirect_to coop_members_path(cooperative_id: @my_coop.id),
+            alert: "#{'Member already enrolled.'}"
+          elsif current_user.userable_type == 'Employee'
+            redirect_to cooperative_path(@cooperative), alert: "#{'Member already enrolled.'}"
+          end
+        }
       end
     end
   end
@@ -135,16 +146,20 @@ class MembersController < InheritedResources::Base
   end
 
   def update
+    @cooperative = Cooperative.find(params[:member][:coop_member][:cooperative_id])
     @member = Member.find(params[:id])
-    @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
-    @coop_member.set_full_name
+    @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative)
+    @coop_member.coop_branch_id = params[:member][:coop_member][:coop_branch_id]
+    @coop_member.save!
+
     respond_to do |format|
       if @member.update(member_params.except(:denied_enrollee_id))
+
         format.html {
-          if current_user.userable_type == 'CoopUser'
+          if current_user.is_coop_user?
             redirect_to coop_members_path,
             notice: 'Member was successfully updated.'
-          elsif current_user.userable_type == 'Employee'
+          elsif current_user.is_employee?
             redirect_to cooperative_path(@cooperative), notice: 'Member was successfully updated.'
           end
         }

@@ -19,7 +19,7 @@ set :branch, 'main'
 
 append :linked_files, 'config/master.key', 'config/database.yml'
 # append :linked_files, 'config/database.yml'
-# append :linked_files, 'config/database.yml'
+# append :linked_files, 'config/database.ycml'
 
 # set :linked_files, fetch(:linked_files, []).push('config/master.key')
 

@@ -1,5 +1,7 @@
 <%= form_tag new_transmittal_path(b_ids: []), method: :get, data: { turbo_frame: "modal" } do %>
   <%= submit_tag 'Transmit selected', name: 'transmit', class: "btn btn-primary mt-3" if @type == "nt" %>
+  <%= check_box_tag 'btncheck1', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all#toggleChildren", checkbox_select_all_target: "parent" } %>
+  <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary mt-3' %>
   <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">
     <thead>
       <%= content_tag :th if @type == "nt" %>
@@ -11,9 +13,7 @@
       <th class="text-center">Plan</th>
       <th class="text-center">Status</th>
     </thead>
-
     <tbody>
-    
       <% if @filtered_ors.count <= 0 %>
         <tr>
           <% if @type == "nt" %>
@@ -45,7 +45,6 @@
           </tr>
         <% end %>
       <% end %>
-
     </tbody>
   </table>
 <% end %>

@@ -21,7 +21,7 @@ class InvoiceSerializer
       particulars: @invoice.particulars,
       post_date: @invoice.post_date,
       cancelled_date: @invoice.cancelled_date,
-      cashier_name: @invoice.employee.name
+      cashier_name: @invoice.employee.get_fullname
     }
   end
 end

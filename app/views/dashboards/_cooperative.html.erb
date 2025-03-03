@@ -5,14 +5,14 @@
         <dl class="row">
           <dt class="col-sm-4">Cooperative:</dt>
           <%# coop_mem = @process_claim.claimable %>
-          <dd class="col-sm-8"><%= content_tag :h6, @cooperative %></dd>
+          <dd class="col-sm-8"><%= content_tag :h6, @my_coop %></dd>
           <dt class="col-sm-4">Branch:</dt>
           <%# coop_mem = @process_claim.claimable %>
           <dd class="col-sm-8"><%= content_tag :h6, current_user.userable.coop_branch %></dd>
           <dt class="col-sm-4">Address:</dt>
-          <dd class="col-sm-8"><%= content_tag :span, @cooperative.get_address == '' ? 'No address' : @cooperative.get_address %></dd>
+          <dd class="col-sm-8"><%= content_tag :span, @my_coop.get_address == '' ? 'No address' : @my_coop.get_address %></dd>
           <dt class="col-sm-4">Contact:</dt>
-          <dd class="col-sm-8"><%= content_tag :span, @cooperative.contact_number.present? ? @cooperative.contact_number : 'No contact number' %></dd>
+          <dd class="col-sm-8"><%= content_tag :span, @my_coop.contact_number.present? ? @my_coop.contact_number : 'No contact number' %></dd>
           <%#= content_tag :strong, 'Benefits', class: "" %>
         </dl>
       </div>
@@ -22,7 +22,7 @@
     <div class="card text-dark bg-warning mb-3 h-100">
       <div class="card-body">
         <h5 class="card-title">Members</h5>
-        <h2 class="text-center mt-3"><%= link_to @coop_members.count, coop_members_path, class: "text-dark" %></h2>
+        <h2 class="text-center mt-3"><%= link_to number_with_delimiter(@coop_members.count), coop_members_path, class: "text-dark" %></h2>
       </div>
       <div class="card-footer">
         <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, coop_members_path, class: "text-dark" %>
@@ -50,23 +50,20 @@
       <div class="card">
         <div class="card-body">
           <p class="text-primary card-title">CLAIMS FILED</p>
-          <h2 class="text-muted"><%= @process_claims.count %></h2>
+          <h2><%= link_to @process_claims.count, claims_process_claims_path(s: "get_by_cooperative") %></h2>
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_coop_claims_process_claims_url, class: "text-muted" %></small></div>
       </div>
       <div class="card">
         <div class="card-body">
           <p class="text-primary card-title">FOR COMPLIANCE</p>
           <h2 class="text-muted"><%= @process_claims.where(claim_route: 19).count %></h2>
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 19), class: "text-muted" %></small></div>
       </div>
       <div class="card">
         <div class="card-body">
           <p class="text-primary card-title">PAYMENT READY</p>
           <h2 class="text-muted"><%= @process_claims.claimable.count %></h2>
         </div>
-        <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 12), class: "text-muted" %></small></div>
       </div>
     </div>
   </div>
@@ -127,7 +124,7 @@
       <% if @coverage_notifications.present? %>
         <div class="card bg-secondary text-light">
           <div class="card-body">
-            <span class="card-title">SUBSTANDARD NOTIFICATIONS</span><br>
+            <span class="card-title">UNDERWRITING NOTIFICATIONS</span><br>
             <br>
             <h2><%= @coverage_notifications.count %></h2>
           </div>
@@ -145,6 +142,7 @@
     </div>
   </div>
 </div>
+<!--
 <div class="row">
   <div class="col-4">
     <div class="card">
@@ -161,6 +159,7 @@
     </div>
   </div>
 </div>
+-->
 <div class="row mb-2">
   <div class="col-6">
     <%= pie_chart @age_bracket, title: "Age Demographic" %>

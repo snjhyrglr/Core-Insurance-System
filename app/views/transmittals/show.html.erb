@@ -1,7 +1,9 @@
-<div class="mb-2">
-  <%= link_to params[:e].present? ? transmittals_path(e: current_user.id) : transmittals_path, class: "btn btn-sm btn-outline-secondary" do %>
-    <%= bootstrap_icon "chevron-left" %>
-  <% end %>
-</div>
-
-<%= render @transmittal %>
+  <%# link_to params[:e].present? ? transmittals_path(e: current_user.id) : transmittals_path, class: "btn btn-sm btn-outline-secondary" do %>
+  <%#= bootstrap_icon "chevron-left" %>
+  <%# end %>
+  <div class="mb-2">
+    <%= link_to request.referer.presence || root_path, class: "btn btn-sm btn-outline-secondary" do %>
+      <%= bootstrap_icon "chevron-left" %>
+    <% end %>
+  </div>
+  <%= render @transmittal %>

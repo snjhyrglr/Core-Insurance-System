@@ -1,4 +1,6 @@
 class LoanInsurance::BatchesController < ApplicationController
+  include NotificationHelper
+
   before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify ]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks ]
 
@@ -182,9 +184,23 @@ class LoanInsurance::BatchesController < ApplicationController
   def notify
 
     @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
-    @notification = @batch.coverage_notifications.build(message: "#{@batch.last_name}, #{@batch.first_name} is substandard.", creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative)
+    @message = case params[:notif_type]
+    when "substandard"
+      "#{@batch.last_name}, #{@batch.first_name} is substandard."
+    when "fme"
+      "#{@batch.last_name}, #{@batch.first_name} is subject For Medical Exam (FME)."
+    end
+    @notification = @batch.coverage_notifications.build(message: @message, creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative, notif_type: params[:notif_type])
 
     if @notification.save
+      if params[:notif_type] == "substandard"
+        notify_coop(
+          "A member has been set as substandard.",
+          "#{@batch.last_name}, #{@batch.first_name} is substandard.\n" \
+          "Please view this <link>.\n",
+          @process_coverage.group_remit.agreement.cooperative
+        )
+      end
       redirect_to @process_coverage, notice: "Cooperative is notified."
     end
 

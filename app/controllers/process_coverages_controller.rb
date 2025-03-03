@@ -89,7 +89,7 @@ class ProcessCoveragesController < ApplicationController
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
       @pending_process_coverages = ProcessCoverage.with_pending_members_analyst(current_user)
 
-      @selected_process_coverages = @process_coverages_team.where(processor: current_user.userable, status: [:pending, :for_process])
+      @selected_process_coverages = ProcessCoverage.for_process_analyst_coverages(current_user)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
@@ -138,7 +138,14 @@ class ProcessCoveragesController < ApplicationController
       @analysts = @analysts_x.joins(:emp_approver)
     end
 
-    @pagy_pc, @filtered_pc = pagy(@process_coverages.order(@arel_pcs[:processor_id].eq(current_user.userable_id).desc), items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+    @pagy_pc, @filtered_pc = pagy(
+      @process_coverages
+        .order(status: :asc)
+        .order(created_at: :desc),
+      items: 5, 
+      page_param: :process_coverage, 
+      link_extra: 'data-turbo-frame="pro_cov_pagination"'
+    )
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
   end
 
@@ -252,7 +259,7 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages
     end
 
-    @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
+    @pagy_pc, @filtered_pc = pagy(@process_coverages.order(created_at: :desc), items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="cov_list_pagination"')
 
     respond_to do |format|
       format.html
@@ -307,7 +314,7 @@ class ProcessCoveragesController < ApplicationController
     redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
-      format.html
+      # format.html
       format.turbo_stream
     end
 
@@ -361,7 +368,7 @@ class ProcessCoveragesController < ApplicationController
 
       @group_remit = @process_coverage.group_remit
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
 
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
@@ -407,7 +414,7 @@ class ProcessCoveragesController < ApplicationController
         "%#{params[:search_member]}%", "%#{params[:search_member]}%")
       end
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 5, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination"')
 
       @process_cov = ProcessCoverage.includes(group_remit: { batches: [:batch_remarks, coop_member: :member ] }).find(params[:id])
 
@@ -441,7 +448,7 @@ class ProcessCoveragesController < ApplicationController
 
       @batch_dependents = BatchDependent.where(batch: @batches_o.pluck(:id))
 
-      @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, items: 10, page_param: :batch, link_extra: 'data-turbo-frame="dep_pagination"')
+      @pagy_dep_batch, @filtered_dep_batches  = pagy(@batch_dependents, limit: 10, page_param: :d_batch, link_extra: 'data-turbo-frame="dep_pagination"')
 
       # @total_net_prem = @principal_net_prem + @batch_dependents_net_prem
     end
@@ -450,7 +457,7 @@ class ProcessCoveragesController < ApplicationController
 
     @process_remarks = @process_coverage.process_remarks
 
-    @pagy_rem, @filtered_remarks = pagy(@process_remarks, items: 3, page_param: :remark, link_extra: 'data-turbo-frame="pagination"')
+    @pagy_rem, @filtered_remarks = pagy(@process_remarks, limit: 3, page_param: :remark, link_extra: 'data-turbo-frame="pagination"')
 
     klass_name = @process_coverage.group_remit.batches.first.class.name
     @total_gross_prem = @process_coverage.sum_batches_gross_prem(klass_name)
@@ -557,7 +564,7 @@ class ProcessCoveragesController < ApplicationController
 
     @process_coverage = ProcessCoverage.find_by(id: params[:id])
     klass_name = @process_coverage.group_remit.batches.first.class.name
-
+    # binding.pry
     result = @process_coverage.approval(current_user, @total_gross_prem)
 
       respond_to do |format|
@@ -569,7 +576,7 @@ class ProcessCoveragesController < ApplicationController
           format.html { redirect_to @process_coverage, notice: "Process Coverage for V.P. Approval" }
         end
       end
-      
+
     @process_coverage.group_remit.set_total_premiums_and_fees
   end
 

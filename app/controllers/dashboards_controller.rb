@@ -51,7 +51,7 @@ class DashboardsController < ApplicationController
     @user_levels = current_user.user_levels.where(active: 1) if current_user
 
     # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
-   
+
 
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
@@ -82,45 +82,49 @@ class DashboardsController < ApplicationController
   end
 
   def coop
-    @cooperative = current_user.userable.cooperative
     @coop_members = if !current_user.head?
-                      @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
+                      @my_coop.coop_members.where(coop_branch: current_user.userable.coop_branch)
                     else
-                      @cooperative.coop_members
+                      @my_coop.coop_members
                     end
 
-    @notifications = @cooperative.notifications
-    @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @cooperative.id })
-    @process_claims = Claims::ProcessClaim.where(cooperative: @cooperative)
-    @coverage_notifications = @cooperative.coverage_notifications
-    @coop_group_remits = @cooperative.group_remits
+    @notifications = @my_coop.notifications
+    @coop_messages = Claims::ClaimRemark.joins(process_claim: :cooperative).where(coop: true, cooperatives: { id: @my_coop.id })
+    @process_claims = Claims::ProcessClaim.where(cooperative: @my_coop)
+    @coverage_notifications = @my_coop.coverage_notifications
+    @coop_group_remits = @my_coop.group_remits
     @pending_lppi = LoanInsurance::Batch.get_pending_lppi(@coop_group_remits)
     @pending_gyrt = Batch.get_pending_gyrt(@coop_group_remits)
 
     @long_term_batches = LoanInsurance::Batch.get_long_term_loan(@coop_group_remits)
 
-    @group_remits_pending = @cooperative.group_remits.where(status: :pending)
+    @group_remits_pending = @my_coop.group_remits.where(status: :pending)
 
 
     # for graphs
     @age_bracket = [
-      ['18-65', @cooperative.get_age_demo('regular')],
-      ['66-70', @cooperative.get_age_demo('66')],
-      ['71-75', @cooperative.get_age_demo('71')],
-      ['76-80', @cooperative.get_age_demo('76')],
-      ['81-85', @cooperative.get_age_demo('81')]
+      ['18-65', @my_coop.get_age_demo('regular')],
+      ['66-70', @my_coop.get_age_demo('66')],
+      ['71-75', @my_coop.get_age_demo('71')],
+      ['76-80', @my_coop.get_age_demo('76')],
+      ['81-85', @my_coop.get_age_demo('81')]
     ]
 
     @gender_counts = [
-      ['Male', @cooperative.coop_members.includes(:member).where(member: { gender: ['Male', 'MALE', 'M'] }).count],
-      ['Female', @cooperative.coop_members.includes(:member).where(member: { gender: ['Female', 'FEMALE', 'F'] }).count],
-      ['Other', @cooperative.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
+      ['Male', @my_coop.coop_members.includes(:member).where(member: { gender: ['Male', 'MALE', 'M'] }).count],
+      ['Female', @my_coop.coop_members.includes(:member).where(member: { gender: ['Female', 'FEMALE', 'F'] }).count],
+      ['Other', @my_coop.coop_members.includes(:member).where(member: { gender: ['-', nil] }).count]
     ]
     render :index
   end
 
   def treasury
-    encoded_ors = Treasury::CashierEntry.where(employee: current_user.userable)
+    encoded_ors = if current_user.head?
+                   Treasury::CashierEntry.all
+                 else
+                   Treasury::CashierEntry.where(employee: current_user.userable)
+                 end
+
     encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
     # life insurance
@@ -232,7 +236,7 @@ class DashboardsController < ApplicationController
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
 
 
- 
+
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all
 
@@ -336,6 +340,7 @@ class DashboardsController < ApplicationController
     @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, page_param: :agents, link_extra: 'data-turbo-frame="pagy_pm"')
     @pagy_per_plan, @filtered_pp = pagy_array(@per_plan, items: 10, page_param: :plans, link_extra: 'data-turbo-frame="pagy_plan"')
   end
+
 
   def download_csv
     # @cashier_entries = Treasury::CashierEntry.where(id: params[:cashier_entries])

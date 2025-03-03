@@ -84,6 +84,7 @@ group :development, :test do
   gem 'factory_bot_rails'
   gem 'rspec-rails'
   gem 'rails-controller-testing'
+  gem 'letter_opener'
 end
 
 group :development do
@@ -101,7 +102,6 @@ group :development do
   gem "rubocop-rails"
   gem "reek"
 
-  gem "capistrano-rails-log"
 end
 
 group :test do
@@ -123,6 +123,7 @@ gem "capistrano-passenger", "~> 0.2.0"
 gem "capistrano-rbenv", "~> 2.1", ">= 2.1.4"
 gem "capistrano-linked-files"
 gem 'capistrano-sidekiq'
+gem 'capistrano-rails-log'
 
 gem "ed25519"
 gem "bcrypt_pbkdf"

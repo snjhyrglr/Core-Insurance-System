@@ -86,11 +86,11 @@ class CoopMember < ApplicationRecord
   end
 
   def check_5m_coverages
-    aggregate_loan.sum(:loan_amount) >= 5000000 ? true : false
+    (aggregate_loan.sum(:loan_amount) - 550000) >= 5000000 ? true : false
   end
 
   def aggregate_loan
-    loan_batches.where(expiry_date: loans_latest_effectivity..)
+    loan_batches.where(expiry_date: loans_latest_effectivity..).where(insurance_status: [:approved, :pending, :for_review])
   end
 
   def loans_latest_effectivity
@@ -103,8 +103,8 @@ class CoopMember < ApplicationRecord
     loan_batches = self.loan_batches
 
     # Retrieve all group_remits associated with the member_batches
-    group_remits = GroupRemit.joins(:batches).where(batches: { id: member_batches }).where(status: ["paid", "expired"]).distinct
-    loan_remits =  GroupRemit.joins(:loan_batches).where(loan_batches: { id: loan_batches }).where(status: ["paid", "expired"]).distinct
+    group_remits = GroupRemit.joins(:batches).where(batches: { id: member_batches })
+    loan_remits =  GroupRemit.joins(:loan_batches).where(loan_batches: { id: loan_batches })
     paid_group_remits = group_remits + loan_remits
     # Filter the group_remits with a status of "paid"
     paid_group_remits.present?

@@ -232,6 +232,10 @@ class ClaimsPdf < Prawn::Document
       @pc.claim_remarks.where(coop: 0).order(created_at: :desc).each do |cr|
         status = ''
         status += "(#{cr.status.titleize})" unless cr.status.nil?
+
+        if cursor < 50  # Adjust this threshold as needed
+          start_new_page
+        end
         bounding_box([10, cursor], width: 280) do
           text "<b>#{cr.user.userable.get_fullname} </b><b>" + status + '</b>' + "<i> #{cr.created_at} </i>" , size: 8, inline_format: true
           text cr.remark, size: 8, align: :justify

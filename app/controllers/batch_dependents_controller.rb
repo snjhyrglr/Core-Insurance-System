@@ -7,9 +7,13 @@ class BatchDependentsController < InheritedResources::Base
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
     respond_to do |format|
-      if @batch_dependent.update_attribute(:insurance_status, 0)
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Dependent Approved!" }
-        format.turbo_stream
+      if @batch_dependent.batch.denied?
+        format.html { redirect_to process_coverage_path(@process_coverage), alert: "Can't approve dependent because principal member is denied!" }
+      else
+        if @batch_dependent.update_attribute(:insurance_status, 0)
+          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Dependent Approved!" }
+          format.turbo_stream
+        end
       end
     end
   end
@@ -18,10 +22,15 @@ class BatchDependentsController < InheritedResources::Base
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
     # @batch = Batch.find(params[:batch])
     respond_to do |format|
-      if @batch_dependent.update_attribute(:insurance_status, 3)
-        format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch reverted back." }
-        format.turbo_stream
+      if @batch_dependent.batch.denied?
+        format.html { redirect_to process_coverage_path(@process_coverage), alert: "Can't pending dependent because principal member is denied!" }
+      else
+        if @batch_dependent.update_attribute(:insurance_status, 3)
+          format.html { redirect_to process_coverage_path(@process_coverage), notice: "Batch reverted back." }
+          format.turbo_stream
+        end
       end
+
     end
   end
 

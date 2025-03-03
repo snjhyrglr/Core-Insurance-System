@@ -37,11 +37,11 @@ class GroupProposal < ApplicationRecord
       moa_name: "#{self.plan.acronym}-#{self.cooperative.acronym}-#{ctr}"
     )
     if self.plan.acronym == "KOOPamilya" #KOOPamilya
-      abs = KoopamilyaAb.all
+      abs = KoopamilyaAb.where(insured_type: :principal)
+
       abs.each do |ab|
         agreement_benefits = agreement.agreement_benefits.build(
           name: ab.name,
-          plan: self.plan,
           min_age: ab.min_age,
           max_age: ab.max_age,
           insured_type: ab.insured_type,
@@ -57,11 +57,34 @@ class GroupProposal < ApplicationRecord
             premium: ab.principal? && ub.benefit.id == 1 ? prem : 0
           )
         end
+
+        dep = KoopamilyaAb.where.not(insured_type: :principal).where(groupings: ab.groupings)
+        dep.each do |db|
+          rel = Relationship.find(db.insured_type_before_type_cast - 1)
+          dep_ben = agreement.agreement_benefits.build(
+            name: rel.name,
+            min_age: db.min_age,
+            max_age: db.max_age,
+            insured_type: db.insured_type,
+            exit_age: db.exit_age,
+            principal: agreement_benefits,
+            relationship: rel
+          )
+          pbs_new = db.koopamilya_pbs.each do |ub_new|
+          # self.plan_unit.unit_benefits.each do |ub|
+            pb_new = dep_ben.product_benefits.build(
+              coverage_amount: ub_new.coverage_amount,
+              benefit: ub_new.benefit,
+              premium: 0
+            )
+          end
+          dep_ben.save!
+        end
       end
     
     #SIP
     elsif self.plan.acronym == "SIP"
-      abs = SipAb.all
+      abs = SipAb.where(insured_type: :principal)
       abs.each do |ab|
         agreement_benefit = agreement.agreement_benefits.build(
           name: ab.name,
@@ -69,13 +92,18 @@ class GroupProposal < ApplicationRecord
           max_age: ab.max_age,
           insured_type: ab.insured_type,
           exit_age: ab.exit_age,
-          with_dependent: ab.principal? ? true : false
+          with_dependent: false
         )
         # ab.sip_pbs.where(plan_unit_id: self.plan_unit_id).each do |pb|
+        prem = case ab.exit_age
+        when 65 then 0
+        else
+          self.plan_unit.total_prem
+        end
         self.plan_unit.unit_benefits.each do |pb|
           prod_benefit = agreement_benefit.product_benefits.build(
             coverage_amount: pb.coverage_amount,
-            premium: pb.benefit_id == 1 ? self.plan_unit.total_prem : 0,
+            premium: pb.benefit_id == 1 ? prem : 0,
             benefit: pb.benefit
           )
 

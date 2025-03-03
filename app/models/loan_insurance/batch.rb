@@ -4,6 +4,8 @@ class LoanInsurance::Batch < Batch
   attr_accessor :encoded_premium, :encoded_unused
   include CoverageStatus
 
+  # after_save :pfrs_contract_save
+
   # before_validation :check_expiry_date
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
@@ -15,6 +17,7 @@ class LoanInsurance::Batch < Batch
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
   # has_one :pfrs_coverage, class_name: "Pfrs::Coverage"
   has_one :pfrs_coverage, as: :batchable, class_name: "Pfrs::Coverage"
+  has_one :pfrs_insurance_contract, as: :contractable, class_name: "Pfrs::InsuranceContract"
 
   belongs_to :invoice, class_name: "Treasury::CashierEntry", optional: true
 
@@ -179,7 +182,7 @@ class LoanInsurance::Batch < Batch
     else
       self.status = :recent
     end
-    
+
     # requires no health declaration if loan amount is less than or equal to agreement's nel
     # if self.loan_amount <= agreement.nel
     if self.rate.nil?
@@ -210,13 +213,14 @@ class LoanInsurance::Batch < Batch
     #! do not add code after this validation as this is the return value of the method
     #! please add them above this comment
     if self.rate.nil?
-      loan_rate
       if group_remit.mis_entry?
         self.premium = encoded_premium
         self.system_premium = 0
         self.coop_sf_amount = 0
         self.agent_sf_amount = 0
       end
+
+      loan_rate
       # calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
     else
       calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
@@ -251,7 +255,7 @@ class LoanInsurance::Batch < Batch
       underpayment: underpayment,
       status: :pending,
     )
-    
+
     if group_remit.mis_entry == true
       if type == true
         self.adjusted_prem = adjusted_premium
@@ -445,7 +449,11 @@ class LoanInsurance::Batch < Batch
     if system_unused
       self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
     else
-      self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      if previous_batch.rate.present?
+        self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      else
+        self.unused = (((previous_batch.premium_due) / previous_batch.terms ) * unused_term)
+      end
     end
   end
 
@@ -499,7 +507,7 @@ class LoanInsurance::Batch < Batch
 
   def get_under_over_payment
     if adjusted_premium_due > 0
-      adjusted_premium_due - system_premium
+       system_premium - adjusted_premium_due
     else
       system_premium - premium
     end
@@ -531,6 +539,25 @@ class LoanInsurance::Batch < Batch
       Rails.logger.error "Pfrs::IfrsGroup creation failed: #{e.record.errors.full_messages.join(", ")}"
       raise
     end
+  end
+
+  def pfrs_contract_save
+    ## comment due to TOT error
+    # end_date = self.expiry_date.next_month.beginning_of_month - 1
+    # start_date = Date.today
+    # duration_in_months = (end_date.year * 12 + end_date.month) - (start_date.year * 12 + start_date.month)
+
+    # begin
+    #   insurance_contact = self.pfrs_insurance_contract
+    #   if insurance_contact.nil?
+    #     insurance_contract = Pfrs::InsuranceContract.create!(contractable: self, start_date: start_date, end_date: end_date, term: duration_in_months, total_premium: self.premium, coop_sf: self.coop_sf_amount, agent_sf: self.agent_sf_amount)
+    #   else
+    #     insurance_contract.update!(start_date: start_date, end_date: end_date, term: duration_in_months, total_premium: self.premium, coop_sf: self.coop_sf_amount, agent_sf: self.agent_sf_amount)
+    #   end
+    # rescue ActiveRecord::RecordInvalid => e
+    #   Rails.logger.error "Pfrs::IfrsGroup creation failed: #{e.record.errors.full_messages.join(", ")}"
+    #   raise
+    # end
   end
 
   private
@@ -573,6 +600,25 @@ class LoanInsurance::Batch < Batch
         return self.rate
       end
     end
+  end
+
+  private
+
+  def skip_validation
+    true
+  end
+
+  def set_terms_and_details
+    self.terms = compute_terms(expiry_date, effectivity_date)
+    self.insurance_status = :encoded unless self.insurance_status == :pending
+    self.age = coop_member.age(effectivity_date)
+    self.first_name = coop_member.member.first_name
+    self.middle_name = coop_member.member&.middle_name
+    self.last_name = coop_member.member.last_name
+    self.birthdate = coop_member.member.birth_date
+    self.civil_status = coop_member.member.civil_status
+    self.date_release = effectivity_date if not self.date_release.present?
+    self.date_mature = expiry_date if not self.date_mature.present?
   end
 
   def calculate_service_fee(service_fee_percentage, premium)

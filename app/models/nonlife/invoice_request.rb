@@ -6,6 +6,10 @@ class Nonlife::InvoiceRequest < LifeInvoiceRequest
   validates_presence_of :policy_id, :policyholder_name, :policyholder_address, :amount, :net_amount, :vat, :plan,
                         :branch_code, :requestor_name, :policy_number
 
+  def to_s
+    policyholder_name
+  end
+
   def sanitize_address
     policyholder_address.gsub("<br>", "")
   end

@@ -1,0 +1,38 @@
+<%= content_tag :h1, "List of Pfrs Discount Rates" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_pfrs_discount_rate_path, class: 'btn btn-primary' do %>
+    New Discount Rate
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Year</th>
+            <th>Rate</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @pfrs_discount_rates.each do |pfrs_discount_rate| %>
+        <tr>
+
+        <th scope="row"><%= pfrs_discount_rate.id %></th>
+        <td><%= pfrs_discount_rate.year %></td>
+        <td><%= pfrs_discount_rate.rate %></td>
+    
+          <td>
+            <%= link_to 'View', pfrs_discount_rate, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_pfrs_discount_rate_path(pfrs_discount_rate), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", pfrs_discount_rate, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

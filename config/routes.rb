@@ -24,6 +24,11 @@ Rails.application.routes.draw do
   resources :fiscal_years
   resources :territories
   namespace :pfrs do
+    resources :insurance_contracts do 
+      get "index_cohorts", on: :collection
+      get "select_cohort", on: :member
+    end
+    resources :discount_rates
     resources :ifrs_groups
     resources :ifrs_accounts
   end
@@ -192,6 +197,7 @@ Rails.application.routes.draw do
       get :prod_report
       get :prod_summary
       get :treasury
+      get :download_csv
     end
   end
 
@@ -486,7 +492,8 @@ Rails.application.routes.draw do
     resources :cashier_entries do
       get :print, on: :member
       get :download, on: :member
-      get :cancel, on: :member
+      patch :cancel, on: :member
+      get :for_cancellation, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member
@@ -579,7 +586,6 @@ Rails.application.routes.draw do
   end
 
   get "product_csv", to: "process_coverages#product_csv"
-  get "download_csv", to: "dashboards#download_csv"
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
 
@@ -627,4 +633,8 @@ Rails.application.routes.draw do
       get :trial_balance, on: :collection
     end
   end
+
+  # if Rails.env.development?
+  #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
+  # end
 end

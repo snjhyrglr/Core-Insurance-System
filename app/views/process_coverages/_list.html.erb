@@ -45,6 +45,8 @@
                   <br>
                   <small>Encoder: <b><%= User.get_encoder(pc.group_remit.mis_user) %></b></small>
                 <% end %>
+                <br>
+                <small>Date Submitted: <b><%= month_day_year(pc.created_at) %></b></small>
               </td>
               <td>
                 <% if pc.for_process? && pc.processor.nil? %>
