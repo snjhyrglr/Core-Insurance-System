@@ -121,9 +121,9 @@ class Agreement < ApplicationRecord
         prem = case ab.exit_age
         when 65 then 0
         else
-          self.plan_unit.total_prem
+          plan_unit.total_prem
         end
-        self.plan_unit.unit_benefits.each do |pb|
+        plan_unit.unit_benefits.each do |pb|
           prod_benefit = agreement_benefit.product_benefits.build(
             coverage_amount: pb.coverage_amount,
             premium: pb.benefit_id == 1 ? prem : 0,
