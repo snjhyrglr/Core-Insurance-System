@@ -681,22 +681,22 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_unused_prem(type)
-    if agreement.plan.acronym == "LPPI"
+    unused_prem = if agreement.plan.acronym == "LPPI"
       case type
       when "all"
-        batches.sum(:unused)
+        batches.sum(:unused) - batches.sum(:excess)
       when "psheet"
-        batches.where(insurance_status: [:approved, :pending]).sum(:unused)
+        batches.where(insurance_status: [:approved, :pending]).sum(:unused) - batches.where(insurance_status: [:approved, :pending]).sum(:excess)
       when "approved"
-        batches.where(insurance_status: :approved).sum(:unused)
+        batches.where(insurance_status: :approved).sum(:unused) - batches.where(insurance_status: :approved).sum(:excess)
       when "denied"
-        batches.where(insurance_status: :denied).sum(:unused)
+        batches.where(insurance_status: :denied).sum(:unused) - batches.where(insurance_status: :denied).sum(:excess)
       when "pending"
-        batches.where(insurance_status: :pending).sum(:unused)
+        batches.where(insurance_status: :pending).sum(:unused) - batches.where(insurance_status: :pending).sum(:excess)
       when "over"
-        batches.where(payment_category: :over_payment).sum(:unused)
+        batches.where(payment_category: :over_payment).sum(:unused) - batches.where(payment_category: :over_payment).sum(:excess)
       when "under"
-        batches.where(payment_category: :under_payment).sum(:unused)
+        batches.where(payment_category: :under_payment).sum(:unused) - batches.where(payment_category: :under_payment).sum(:excess)
       end
     else
       0
@@ -782,17 +782,17 @@ class GroupRemit < ApplicationRecord
     when "all"
       batches.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "psheet"
-      batches.where(insurance_status: [:approved, :pending]).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
+      batches.where(insurance_status: [:approved, :pending]).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "approved"
-      batches.where(insurance_status: :approved).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
+      batches.where(insurance_status: :approved).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "denied"
-      batches.where(insurance_status: :denied).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
+      batches.where(insurance_status: :denied).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "pending"
-      batches.where(insurance_status: :pending).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
+      batches.where(insurance_status: :pending).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "over"
-      batches.where(payment_category: :pending).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
+      batches.where(payment_category: :pending).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     when "under"
-      batches.where(payment_category: :under).select('SUM(premium_due - coop_sf_amount - excess) as total').first.total || 0
+      batches.where(payment_category: :under).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     end
   end
 
