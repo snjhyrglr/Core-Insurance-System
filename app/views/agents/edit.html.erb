@@ -1,5 +1,4 @@
-<h1>Editing agent</h1>
 
-<%= render "form", agent: @agent %>
-
-<br>
+<%= render "layouts/modal/remote_modal", title: "Edit" do %>
+    <%= render "form_edit", agent: @agent %>
+<% end %>

@@ -4,9 +4,12 @@
   <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
 
   <div class="form-inputs">
-    <%= f.input :name %>
-    <%= f.input :acronym %>
-    <%= f.input :description %>
+    <div class="row">
+      <%= f.input :name, wrapper_html: { class: "col-md-8" } %>
+      <%= f.input :acronym, wrapper_html: { class: "col-md-4" } %>
+      <%= f.association :claim_type, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :description, wrapper_html: { class: "col-md-6" } %>
+    </div>
     <%= f.input :hib, label: "Hospital Income Benefit" %>
   </div>
   <br>

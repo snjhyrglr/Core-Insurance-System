@@ -74,7 +74,18 @@ class DashboardsController < ApplicationController
 
   def csa 
     @user_levels = current_user.user_levels.where(active: 1) if current_user
-
+    @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
+    if @fiscal_year.present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+    elsif params[:o].present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(branches: { id: @my_branch.id })
+    else
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+    end
+    render :index
   end
 
   def coop
