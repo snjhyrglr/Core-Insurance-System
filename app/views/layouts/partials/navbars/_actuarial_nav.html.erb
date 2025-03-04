@@ -1,0 +1,5 @@
+<%= render 'layouts/partials/nav_dropdown', title: "A&R" do %>
+    <%= link_to "Reinsurer", reinsurers_path, class: "dropdown-item" %>
+    <%= link_to "Life Reinsurance", reinsurances_path, class: "dropdown-item" %>
+    <%= link_to "Life Reserves", actuarial_reserves_path, class: "dropdown-item" %>
+<% end %>
