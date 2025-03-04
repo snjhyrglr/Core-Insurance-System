@@ -9,7 +9,6 @@ class Team < ApplicationRecord
   has_many :notifications, as: :notifiable, dependent: :destroy
   has_many :process_coverages
   belongs_to :branch
-  belongs_to :coso, class_name: "Employee", optional: true
 
   scope :with_underwriting, -> { where('name LIKE ?', '%Underwriting%') }
 

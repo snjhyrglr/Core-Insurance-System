@@ -22,7 +22,7 @@ class Employee < ApplicationRecord
 
   has_many :group_proposals, as: :creator
   has_many :batch_remarks, as: :user
-  has_many :teams, as: :coso
+  has_one :territory, as: :coso
 
   validates_presence_of :last_name, :first_name, :department_id, :designation
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy

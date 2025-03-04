@@ -7,15 +7,15 @@ class Ability
     if user.is_coso?
       can :read, Agreement
     end
-    
+
     if user.is_mis?
       can :read, Agreement
       can :manage, Cooperative
       can :manage, Member
       can :or_report, :dashboard
     end
-    
-    if user.userable.department_id == 22
+
+    if user.userable == "Employee" && user.userable.department_id == 22
       can :read, Agreement
       can :manage, Cooperative
       can :manage, Member

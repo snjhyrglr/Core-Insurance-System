@@ -323,18 +323,6 @@ class GroupRemit < ApplicationRecord
     end
   end
 
-  def unused_premium_total
-    if self.payment_verification? || self.paid?
-      batches.approved.sum(:unused)
-    else
-      batches.sum(:unused)
-    end
-  end
-
-  def approved_unused_premium_total
-    batches.approved.sum(:unused)
-  end
-
   def compute_agent_commission
     get_agent_commissions + get_dependent_agent_commissions
   end
@@ -428,7 +416,7 @@ class GroupRemit < ApplicationRecord
 
   def get_coop_commissions
     if self.pending? || self.under_review?
-      batches.where(insurance_status: %i[encoded for_review approved]).sum(:coop_sf_amount)
+      batches.where(insurance_status: %i[encoded for_review approved pending]).sum(:coop_sf_amount)
     else
       batches.approved.sum(:coop_sf_amount)
     end

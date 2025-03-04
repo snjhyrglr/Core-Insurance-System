@@ -37,13 +37,25 @@ class LoanInsurance::GroupRemit < GroupRemit
   def compute_net_premium
     net = compute_gross_premium - compute_coop_commission - compute_denied_premium
 
-    if self.paid? || self.for_payment?
-      net -= approved_unused_premium_total
-    else
-      net -= unused_premium_total
-    end
+    # if self.paid? || self.for_payment?
+    #   net -= approved_unused_premium_total
+    # else
+    #   net -= unused_premium_total
+    # end
 
-    net
+    net -= unused_premium_total
+  end
+
+  # def approved_unused_premium_total
+  #   batches.approved.sum(:unused) - batches.approved.sum(:excess)
+  # end
+
+  def unused_premium_total
+    if self.payment_verification? || self.paid? || self.for_payment?
+      batches.approved.sum(:unused) - batches.approved.sum(:excess)
+    else
+      batches.sum(:unused) - batches.sum(:excess)
+    end
   end
 
   def approved_agent_commissions
@@ -60,9 +72,9 @@ class LoanInsurance::GroupRemit < GroupRemit
 
   def get_unused_premiums(current_user = nil)
     if current_user.present? && current_user.is_treasurer?
-      batches.approved.where(invoice_id: nil).sum(:unused)
+      batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
     else
-      batches.sum(:unused)
+      batches.sum(:unused) - batches.sum(:excess)
     end
   end
 

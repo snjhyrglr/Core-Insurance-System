@@ -70,6 +70,6 @@ class TeamsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def team_params
-      params.require(:team).permit(:name, :description, :branch_id, :coso_id)
+      params.require(:team).permit(:name, :description, :branch_id)
     end
 end
