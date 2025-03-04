@@ -1,8 +1,9 @@
 class Agent < ApplicationRecord
-  validates_presence_of :first_name, :last_name, :birthdate
+  validates_presence_of :first_name, :last_name
   before_validation :uppercase_fields
 
   belongs_to :agent_group, optional: true
+  belongs_to :csa, class_name: 'Employee', foreign_key: 'csa_id', optional: true
   # belongs_to :group_proposal
 
   has_one :user, as: :userable, dependent: :destroy
