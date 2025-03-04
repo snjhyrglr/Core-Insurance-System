@@ -22,6 +22,7 @@ class Employee < ApplicationRecord
 
   has_many :group_proposals, as: :creator
   has_many :batch_remarks, as: :user
+  has_many :teams, as: :coso
 
   validates_presence_of :last_name, :first_name, :department_id, :designation
   # has_one :member_import_tracker, as: :trackable, dependent: :destroy
@@ -35,6 +36,10 @@ class Employee < ApplicationRecord
   ANALYSTS = Employee.joins(:user).where(department_id: [17, 23, 21, 20], user: { rank: 1 })
   HEADS = Employee.joins(:user).where(department_id: 17, user: { rank: 2 })
   APPROVER = Employee.where(id: [107, 54, 144, 29, 26])
+
+  def self.get_coso
+    joins(:user).where(user: { rank: :senior_officer })
+  end
 
   def to_s
     get_fullname

@@ -3,12 +3,10 @@
     <strong>Name:</strong>
     <%= team.name %>
   </p>
-
   <p>
     <strong>Description:</strong>
     <%= team.description %>
   </p>
-  
   <div class="row">
     <div class="col-6">
       <div class="card">
@@ -44,11 +42,22 @@
           <% if team.employee_teams.find_by(head: true).present? %>
             <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %></h5>
           <% end %>
-        <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
+          <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
         </div>
       </div>
     </div>
     <div class="col-6">
+      <%= form_with(url: team_path(team), method: :get, data: { turbo: true }) do |f| %>
+        <div class="input-group mb-2">
+          <%= f.text_field :search, placeholder: 'Search Cooperative...', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
+          <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
+            <%= bootstrap_icon "search" %>
+          <% end %>
+          <%= link_to team_path(@team), class: "btn btn-outline-secondary" do %>
+            <%= bootstrap_icon "arrow-counterclockwise" %>
+          <% end %>
+        </div>
+      <% end %>
       <div class="card">
         <div class="card-header">
           <%= content_tag :h3, "List of Agreements".upcase %>
@@ -61,7 +70,6 @@
                 <th>Plan</th>
               </thead>
               <tbody>
-                
                 <% if @agreements.count > 0 %>
                   <% @filtered_agreements.where(active: true).each do |ea| %>
                     <tr>
@@ -72,9 +80,8 @@
                 <% else %>
                   <tr>
                     <td colspan=2 class="text-center lead">NO RECORD(S).</td>
-                  </tr>      
+                  </tr>
                 <% end %>
-                
               </tbody>
             </table>
           </div>
@@ -87,8 +94,6 @@
       </div>
     </div>
   </div>
-
   <%# TEAM DISTRICT %>
   <%= render 'team_districts/show_team_district' %>
-
 </div>
