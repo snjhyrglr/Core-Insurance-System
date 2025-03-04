@@ -323,18 +323,6 @@ class GroupRemit < ApplicationRecord
     end
   end
 
-  def unused_premium_total
-    if self.payment_verification? || self.paid?
-      batches.approved.sum(:unused)
-    else
-      batches.sum(:unused)
-    end
-  end
-
-  def approved_unused_premium_total
-    batches.approved.sum(:unused)
-  end
-
   def compute_agent_commission
     get_agent_commissions + get_dependent_agent_commissions
   end
