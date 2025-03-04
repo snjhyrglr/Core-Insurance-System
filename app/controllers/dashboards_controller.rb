@@ -72,6 +72,11 @@ class DashboardsController < ApplicationController
     render :index
   end
 
+  def csa 
+    @user_levels = current_user.user_levels.where(active: 1) if current_user
+
+  end
+
   def coop
     @coop_members = if !current_user.head?
                       @my_coop.coop_members.where(coop_branch: current_user.userable.coop_branch)
@@ -226,7 +231,7 @@ class DashboardsController < ApplicationController
     @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
 
-
+    
 
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all
