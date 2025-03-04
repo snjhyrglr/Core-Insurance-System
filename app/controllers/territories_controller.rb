@@ -53,6 +53,6 @@ class TerritoriesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def territory_params
-      params.require(:territory).permit(:name)
+      params.require(:territory).permit(:name, :coso_id)
     end
 end
