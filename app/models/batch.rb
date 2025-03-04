@@ -169,8 +169,12 @@ class Batch < ApplicationRecord
     gross_prem
   end
 
-  def self.get_unused_premiums(current_user)
-    sum(:unused)
+  def self.get_unused_premiums(current_user = nil)
+    if current_user.present? && current_user.is_treasurer?
+      self.approved.where(invoice_id: nil).sum(:unused) - self.approved.where(invoice_id: nil).sum(:excess)
+    else
+      self.sum(:unused) - self.sum(:excess)
+    end
   end
 
   def self.compute_coop_commission
