@@ -9,6 +9,8 @@ class AgreementsController < ApplicationController
     @plans = Plan.all
     if current_user.userable_type == "CoopUser"
       @agreements_x = current_user.userable.cooperative.agreements
+    elsif current_user.userable_type == "Agent"
+      @agreements_x = current_user.userable.agreements
     else
       @agreements_x = Agreement.all
     end
