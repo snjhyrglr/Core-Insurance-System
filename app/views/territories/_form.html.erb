@@ -1,12 +1,12 @@
-
 <%= simple_form_for(@territory) do |f| %>
   <%= f.error_notification %>
   <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
-
   <div class="form-inputs mb-3">
     <%= f.input :name %>
+    <% unless @team&.coso&.present? %>
+      <%= f.association :coso, collection: Employee.get_coso %>
+    <% end %>
   </div>
-
   <div class="form-actions text-end">
     <%= link_to "Back", territories_path, class: 'btn btn-secondary' %>
     <%= f.button :submit, class: 'btn-success' %>
