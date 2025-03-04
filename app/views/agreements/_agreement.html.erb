@@ -5,7 +5,7 @@
   <div class="card mb-3">
     <div class="card-body">
       <h4> <%= agreement.cooperative %> </h4>
-      <%= agreement.plan %> <br>
+      <%= "#{agreement.plan} / " %> <span class="text-primary fw-bolder"> <%= agreement.moa_name %> </span> <br>
       <%= agreement.description %> <br>
       <div class="row">
         <div class="col-md-6">

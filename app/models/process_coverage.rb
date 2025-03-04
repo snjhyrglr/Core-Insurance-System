@@ -4,7 +4,6 @@ class ProcessCoverage < ApplicationRecord
   attr_accessor :premium, :loan_amount, :payment_type, :particulars, :adjust
 
   belongs_to :group_remit
-
   belongs_to :agent, optional: true
 
   belongs_to :processor, class_name: "Employee", optional: true
