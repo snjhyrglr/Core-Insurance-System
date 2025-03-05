@@ -127,7 +127,7 @@
           <td><%= psheet_currency(@total_life_cov) %></td>
           <td><%= effectivity.strftime("%m/%d/%Y") %></td>
           <td><%= expiry.strftime("%m/%d/%Y") %></td>
-          <td><%= psheet_currency(@process_coverage.group_remit.total_premium_due("psheet")) %></td>
+          <td><%= psheet_currency(@process_coverage.group_remit.total_premium) %></td>
         </tbody>
       </table>
     </div>
@@ -177,7 +177,7 @@
             <div>Less Service Fee</div>
           </div>
           <div class="col-4">
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium_due("psheet")) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium) %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.get_unused_premiums) %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("psheet")) %></div>
           </div>
