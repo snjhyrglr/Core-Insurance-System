@@ -333,7 +333,7 @@ class GroupRemit < ApplicationRecord
     # batches.sum(:premium)
     prem = 0
     batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
     end
     return prem
   end
@@ -360,7 +360,7 @@ class GroupRemit < ApplicationRecord
     prem = 0
     # prem = approved_batches.sum(:premium)
     approved_batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium .to_s.to_f
     end
 
     if self.instance_of?(Remittance)
@@ -744,8 +744,8 @@ class GroupRemit < ApplicationRecord
     prem = 0
     coop_sf = 0
     filtered_batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
     end
 
     return prem - coop_sf
@@ -756,7 +756,7 @@ class GroupRemit < ApplicationRecord
     scope = scope.send(status) if status.present?
     prem = 0
     scope.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
     end
     prem
     # scope.sum(:premium)
@@ -815,8 +815,8 @@ class GroupRemit < ApplicationRecord
     prem = 0
     coop_sf = 0
     filtered_batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
     end
 
     return prem - coop_sf
