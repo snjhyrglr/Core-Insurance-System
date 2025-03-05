@@ -1,19 +1,20 @@
 class Agents::GroupRemitsController < ApplicationController
   def index
     @agent = current_user.userable
-    @pagy, @batches = pagy(
-                          Batch
-                            .joins(coop_member: { cooperative: { agreements: :group_remits } })
-                            .select(
-                              "batches.*, group_remits.id AS group_remit_id" # Select group_remit_id explicitly
-                            )
-                            .where(group_remits: { status: 4 })  # Ensure only valid group remits
-                            .where(agreements: { agent_id: @agent.id }) 
-                            .where("YEAR(batches.effectivity_date) = ?", Time.current.year), 
-                          items: 10
-                        )
-  end
-end
+    # @batches = GroupRemit.gyrt_remit(@agent.id)
+
+    @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
+    @gyrt_group_remit = GroupRemit.where(agreement: @agent_gyrt_agreements, type: "Remittance")
 
 
+    if params[:status].present?
+      remit_statuses = GroupRemit.statuses.keys # Get all possible statuses
+    
+      if remit_statuses.include?(params[:status])
+        @gyrt_group_remit = @gyrt_group_remit.where(status: params[:status])
+      end
+    end
 
+    @pagy, @filter_group_remits = pagy(@gyrt_group_remit)
+  end  
+end 

@@ -30,6 +30,7 @@ class CoopMember < ApplicationRecord
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "coop_member_id", dependent: :destroy
   has_many :batch_health_decs, through: :loan_batches
   has_many :batches, dependent: :destroy
+  has_many :batch_remits, through: :batches
   has_many :agreements_coop_members
   has_many :agreements, through: :agreements_coop_members
   # has_many :process_claims, class_name: "Claims::ProcessClaim"

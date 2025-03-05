@@ -32,10 +32,20 @@ class DashboardsController < ApplicationController
   def agent
     @agent = current_user.userable
     @agreements = @agent.agreements
+
+    @agreements_by_plan = @agreements.joins(:plan).group("plans.name").count
     
-    @agent_data = GroupRemit.GYRT_SF(@agent.id, 2025)
+    @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
     
-    @total_commission = @agent_data[:total_agent_sf]
+    @lppi_total_premium = @lppi_batches.sum(:premium)
+
+    @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
+    @gyrt_group_remit = GroupRemit.where(agreement: @agent_gyrt_agreements, type: "Remittance")
+
+    @gyrt_total_premium = @gyrt_group_remit.joins(:batches).sum("COALESCE(batches.premium, 0)")
+
+
+    # @total_commission = @agent_data[:total_agent_sf]
     render :index
   end
   

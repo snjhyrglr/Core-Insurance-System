@@ -99,6 +99,10 @@ class LoanInsurance::Batch < Batch
     return ctr
   end
 
+  def self.ransackable_attributes(auth_object = nil)
+    super + ['insurance_status']
+  end
+
   #* SII Methods *#
 
   def sii_skip_validation

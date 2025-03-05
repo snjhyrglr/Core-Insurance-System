@@ -1,30 +1,41 @@
 <div class="container mt-4">
   <h2>Group Remits</h2>
 
+  <%= render 'shared/filter_btn' do %>
+    <%= link_to "All Statuses", agents_group_remits_index_path, class: "dropdown-item" %>
+    <%= link_to "Paid", agents_group_remits_index_path(status: "paid"), class: "dropdown-item" %>
+    <%= link_to "For Payment", agents_group_remits_index_path(status: "for_payment"), class: "dropdown-item" %>
+    <%= link_to "Payment Verification", agents_group_remits_index_path(status: "payment_verification"), class: "dropdown-item" %>
+    <%= link_to "For Renewal",agents_group_remits_index_path(status: "for_renewal"), class: "dropdown-item" %>
+    <%= link_to "Expired", agents_group_remits_index_path(status: "expired"), class: "dropdown-item" %>
+    <%= link_to "With Pending Members", agents_group_remits_index_path(status: "pending"), class: "dropdown-item" %>
+    <%= link_to "With Substandard Members", agents_group_remits_index_path(status: "with_substandard_members"), class: "dropdown-item" %>
+    <%= link_to "Reupload Payment", agents_group_remits_index_path(status: "reupload_payment"), class: "dropdown-item" %>
+    <%= link_to "Under Review", agents_group_remits_index_path(status: "under_review"), class: "dropdown-item" %>
+<% end %>
+
+
+
   <table class="table table-striped">
-    <thead>
+    <thead class = "table-dark">
       <tr>
-        <th>Batch ID</th>
-        <th>Insurance Status</th>
-        <th>Group Remit ID</th>
-        <th>Member Name</th>
-        <th>Effectivity Date</th>
+        <th scope= "col">Group Remit Name</th>
+        <th scope= "col">Cooperative Name</th>
+        <th scope="col">Premium</th>
+        <th scope="col">Status </th>
+        <th scope="col">Member Count</th>
       </tr>
     </thead>
     <tbody>
-      <% @batches.each do |batch| %>
+      <% @filter_group_remits.each do |group_remit| %>
     <tr>
-        <td><%= batch.id %></td>
-        <td>
-        <% if batch.insurance_status = 3 %>
-          <span class="text-warning"><i class="fas fa-exclamation-circle"></i> For Review</span>
-        <% else %>
-          <%= batch.insurance_status %>
-        <% end %>
-      </td>      
-        <td> <%= batch.group_remit_id %> </td>
-        <td><%= batch.coop_member.full_name %></td>
-        <td><%= batch.effectivity_date.strftime('%B %d, %Y') %></td>
+        <td> <%= group_remit.name %> </td>
+        <td><%= group_remit.agreement.cooperative.name %></td>
+        <td> <%= to_currency(group_remit.batches.sum(:premium)) %> </td>
+        <td> <%= group_remit.status.humanize || "No Data" %> </td>
+        <td><%= group_remit.batches.count %></td>
+
+  
     </tr>
 
       <% end %>

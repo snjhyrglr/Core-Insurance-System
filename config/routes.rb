@@ -2,9 +2,18 @@ require 'sidekiq/web'
 
 Rails.application.routes.draw do
   namespace :agents do
+    get 'lppi_group_remits/index'
     get 'group_remits/index'
     get 'remittances/index'
+
+    
+
   end
+
+
+
+
+
   resources :coverage_notifications
   #* API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
@@ -259,8 +268,12 @@ Rails.application.routes.draw do
       
       get 'coop_members', on: :member
       resources :group_remits, only: [:index]
+      resources :lppi_group_remits, only: [:index]
     end
   end
+
+
+
   # resources :coop_users
   # resources :employees
   resources :benefits

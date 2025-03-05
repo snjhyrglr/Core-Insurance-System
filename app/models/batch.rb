@@ -270,6 +270,10 @@ class Batch < ApplicationRecord
     end
   end
 
+  def self.ransackable_attributes(auth_object = nil)
+    ["name", "insurance_status"]
+  end
+
   private
 
   def accept_insurance

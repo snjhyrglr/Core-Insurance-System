@@ -243,6 +243,8 @@ class GroupRemit < ApplicationRecord
     agreement.agent_sf
   end
 
+  
+
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
       if self.process_coverage.status == "approved"
@@ -634,8 +636,13 @@ class GroupRemit < ApplicationRecord
   end
 
   def self.ransackable_attributes(auth_object = nil)
-    ["name", "official_receipt"]
+   super + ["name", "official_receipt", "id"]
   end
+
+  def self.ransackable_associations(auth_object = nil)
+    super + ["loan_batches", "batches"]
+  end
+  
 
   def self.ransackable_associations(auth_object = nil)
     []
@@ -844,17 +851,19 @@ class GroupRemit < ApplicationRecord
     end
   end
 
-    def self.GYRT_SF(id, year = Time.current.year)
+  def self.gyrt_remit(agent)
 
-    total_agent_sf = Batch.joins(coop_member: { cooperative: { agreements: :group_remits } })
-                          .where(agreements: { agent_id: id })
-                          .approved
-                          .where("YEAR(batches.effectivity_date) = ?", year)
-                          .sum(:agent_sf_amount)
-  
-    { total_agent_sf: total_agent_sf.to_f } # Ensure it returns a hash
+    agent_gyrt_agreements = Agreement.gyrts.where(agent: agent)
+    
+    self.where(agreement: @agent_gyrt_agreements, type: "Remittance")
+
   end
  
+  def self.lppi_group_remits(agreement)
+    lppi_group_remits = GroupRemit.loan_remits.where(agreement: agreement)
+    
+    return LoanInsurance::Batch.where(group_remit: lppi_group_remits)
+  end
 
 
   
