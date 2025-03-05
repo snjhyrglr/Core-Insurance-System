@@ -241,6 +241,7 @@ class DashboardsController < ApplicationController
     @approved_pcs = ProcessCoverage.includes(:group_remit).where(status: :approved)
     @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
+    @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
 
     
 

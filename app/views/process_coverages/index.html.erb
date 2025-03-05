@@ -4,9 +4,11 @@
 </div>
 
 <% if current_user.userable_type == "Employee" %>
-  <% if current_user.senior_officer? || current_user.head? %>
-    <%= render "process_coverages/dashboard_head" %>
+  <% if current_user.senior_officer? %>
+    <%= render "dashboards/coso" %>
     <%#= render "process_coverages/analysts_inventory" %>
+  <% elsif current_user.head? %>
+    <%= render "process_coverages/dashboard_head" %>
   <% elsif current_user.analyst? %>
     <%= render "process_coverages/dashboard_analyst" %>
     
