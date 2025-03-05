@@ -73,6 +73,7 @@ class AgentsController < ApplicationController
         format.html { redirect_to agent_url(@agent), notice: "Agent was successfully updated." }
       else
         format.html { render :edit, status: :unprocessable_entity }
+        format.turbo_stream { render :form_update, status: :unprocessable_entity }
       end
     end
   end
@@ -95,7 +96,7 @@ class AgentsController < ApplicationController
   # Only allow a list of trusted parameters through.
   def agent_params
     params.require(:agent)
-          .permit(:last_name, :first_name, :middle_name, :birthdate, :mobile_number, :agent_group_id, :full_name,
+          .permit(:csa_id, :last_name, :first_name, :middle_name, :birthdate, :mobile_number, :agent_group_id, :full_name,
                   user_attributes: [:email, :password, :password_confirmation, :userable_type, :userable_id])
   end
 

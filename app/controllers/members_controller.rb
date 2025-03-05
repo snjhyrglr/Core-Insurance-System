@@ -92,7 +92,6 @@ class MembersController < InheritedResources::Base
     )
 
     respond_to do |format|
-      # binding.pry
       if coop_member.new_record?
         @member.assign_attributes(member_params.except(:denied_enrollee_id))
 
@@ -150,7 +149,8 @@ class MembersController < InheritedResources::Base
     @cooperative = Cooperative.find(params[:member][:coop_member][:cooperative_id])
     @member = Member.find(params[:id])
     @coop_member = @member.coop_members.find_by(cooperative_id: @cooperative)
-    @coop_member.set_full_name
+    @coop_member.coop_branch_id = params[:member][:coop_member][:coop_branch_id]
+    @coop_member.save!
 
     respond_to do |format|
       if @member.update(member_params.except(:denied_enrollee_id))

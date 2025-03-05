@@ -1,0 +1,40 @@
+
+<div class="d-flex align-items-center gap-2">
+  <div class="btn-group mb-3" role="group" aria-label="Button group with nested dropdown">
+  
+    <%= link_to 'Overall', claims_dashboards_path(o: "overall"), class:"btn btn-outline-secondary" %>
+      <div class="btn-group" role="group">
+        <button id="btnGroupDrop1" type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          Year
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+          <% FiscalYear.all.each do |fy| %>
+            <%= link_to fy.name, claims_dashboards_path(fy: fy), class: "dropdown-item" %>
+          <% end %>
+        </ul>
+      </div>
+  </div>
+  <%= content_tag :strong, "Fiscal Year: #{@fiscal_year}" if @fiscal_year.present? %>
+  </div>
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <div class="card text-dark bg-light mb-3">
+      <div class="card-body">
+        <small class="text-muted">We’d like to remind you of your current authority level for claims settlement. Here are the details:</small><br>
+        <dl class="row">
+          <% @user_levels.each do |ul| %>
+            <dt class="col-sm-8"><small><%= ul.authority_level.name %>:</small></dt>
+            <dd class="col-sm-4"><%= to_curr(ul.authority_level.maxAmount) %></dd>
+          <% end %>
+        </dl>
+      </div>
+      <div class="card-footer"><small>
+        <%= link_to "Cooperatives", cooperatives_path, class: "link-primary" %> |
+        <%= link_to "Agreements", agreements_path, class: "link-primary" %> 
+      </small></div>
+    </div>
+    <%= render 'dashboards/claims_partials/for_process', process_claims: @process_claims %>
+    <%= render 'dashboards/claims_partials/your_process', process_claims: @process_claims %>
+    <%#= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
+  </div>
+</div>

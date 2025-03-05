@@ -1,0 +1,25 @@
+
+<%= simple_form_for @agent do |f| %>
+  <div class="form-inputs mb-3">
+    <div class="row">
+      <%= f.input :first_name, wrapper_html: { class: "col-md-8" } %>
+      <%= f.input :middle_name, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :last_name, wrapper_html: { class: "col-md-6" } %>
+      <%= f.input :birthdate, as: :string, input_html: {data: {
+        controller: "flatpickr",
+        flatpickr_max_date: Time.zone.now,
+        flatpickr_next_arrow: "Next",
+        flatpickr_prev_arrow: "Prev"}},
+        wrapper_html: { class: "col-md-6" },
+        label: 'Birthdate',
+        error: '*Required' %>
+      <%= f.input :mobile_number, wrapper_html: { class: "col-md-6" } %>
+      <%= f.association :agent_group, error: '*Required', wrapper_html: { class: "col-md-6" }  %>
+      <%= f.association :csa, label: "Customer Service Associate", collection: Employee.where(department_id: 22), wrapper_html: { class: "col-md-12" }  %>
+    </div>
+  </div>
+
+  <div class="form-actions text-center">
+    <%= f.button :submit, "Sign Up", class: small_btn('success') %>
+  </div>
+<% end %>

@@ -36,6 +36,7 @@ class ApplicationController < ActionController::Base
           when 17 then redirect_to process_coverages_path
             # when 19 then redirect_to claims_dashboard_claims_process_claims_path
           when 19 then redirect_to claims_dashboards_path
+          when 22 then redirect_to csa_dashboards_path
           when 26 then redirect_to treasury_dashboards_path
           # when 27 then redirect_to audit_dashboard_path
           when 27 then redirect_to audit_for_audits_path
@@ -71,6 +72,7 @@ class ApplicationController < ActionController::Base
     if current_user
       if current_user.userable_type == "Employee"
         @my_branch = current_user.userable.branch
+        @my_employee = current_user.userable
       end
     end
   end
