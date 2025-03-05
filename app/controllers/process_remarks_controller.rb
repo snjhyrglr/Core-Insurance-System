@@ -148,7 +148,8 @@ class ProcessRemarksController < ApplicationController
         elsif params[:process_remark][:process_status] == "Reprocess"
           format.html { redirect_to reprocess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "For Head" || params[:process_remark][:process_status] == "For VP"          
-          format.html { redirect_to process_coverage_path(id: params[:process_remark][:process_coverage_id])}
+          # format.html { redirect_to process_coverage_path(id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to approve_process_coverage_path(id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem], status: params[:process_remark][:process_status])}
         else
           format.html { redirect_to process_coverage_url(params[:process_remark][:process_coverage_id]), notice: "Process remark was successfully created." }
           format.json { render :show, status: :created, location: @process_remark }
