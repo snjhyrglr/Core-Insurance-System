@@ -330,7 +330,12 @@ class GroupRemit < ApplicationRecord
   #* PREMIUM GETTERS
 
   def get_principal_premiums
-    batches.sum(:premium)
+    # batches.sum(:premium)
+    prem = 0
+    batches.each do |batch|
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+    end
+    return prem
   end
 
   def get_approved_principal_premiums
@@ -422,7 +427,12 @@ class GroupRemit < ApplicationRecord
     if self.pending? || self.under_review?
       batches.where(insurance_status: %i[encoded for_review approved pending]).sum(:coop_sf_amount)
     else
-      batches.approved.sum(:coop_sf_amount)
+      # batches.approved.sum(:coop_sf_amount)
+      coop_sf = 0
+      batches.approved.each do |batch|
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+      end
+      return coop_sf
     end
   end
 
