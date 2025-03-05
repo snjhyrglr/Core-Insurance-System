@@ -61,6 +61,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
     t.index ["employee_id"], name: "index_accounting_vouchers_on_employee_id"
     t.index ["payable_type", "payable_id"], name: "index_accounting_vouchers_on_payable"
     t.index ["request_id"], name: "index_accounting_vouchers_on_request_id"
+    t.index ["request_id"], name: "index_accounting_vouchers_on_request_id"
     t.index ["treasury_account_id"], name: "index_accounting_vouchers_on_treasury_account_id"
   end
 
@@ -399,8 +400,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
   create_table "batch_remarks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.text "remark"
     t.integer "status"
-    t.string "user_type", null: false
-    t.bigint "user_id", null: false
+    t.string "user_type"
+    t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "remarkable_type", null: false
@@ -1441,6 +1442,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
     t.bigint "geo_barangay_id"
     t.decimal "total_loan_amount", precision: 15, scale: 2, default: "0.0"
     t.boolean "for_reinsurance", default: false
+    t.index ["first_name", "last_name", "birth_date"], name: "idx_member_name_birth"
     t.index ["geo_barangay_id"], name: "index_members_on_geo_barangay_id"
     t.index ["geo_municipality_id"], name: "index_members_on_geo_municipality_id"
     t.index ["geo_province_id"], name: "index_members_on_geo_province_id"
@@ -1969,6 +1971,20 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
     t.index ["agreement_id"], name: "index_special_arrangements_on_agreement_id"
   end
 
+  create_table "targets", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "agent_id", null: false
+    t.bigint "plan_id", null: false
+    t.bigint "geo_region_id", null: false
+    t.bigint "territory_id", null: false
+    t.decimal "amount", precision: 15, scale: 2
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_id"], name: "index_targets_on_agent_id"
+    t.index ["geo_region_id"], name: "index_targets_on_geo_region_id"
+    t.index ["plan_id"], name: "index_targets_on_plan_id"
+    t.index ["territory_id"], name: "index_targets_on_territory_id"
+  end
+
   create_table "team_districts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "team_id", null: false
     t.bigint "cooperative_id", null: false
@@ -2266,6 +2282,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
   add_foreign_key "claim_request_for_payments", "process_claims"
   add_foreign_key "coop_banks", "cooperatives"
   add_foreign_key "coop_branches", "cooperatives"
+  add_foreign_key "coop_member_dependents", "coop_members"
   add_foreign_key "coop_members", "coop_branches"
   add_foreign_key "coop_members", "cooperatives"
   add_foreign_key "coop_members", "members"
@@ -2337,6 +2354,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
   add_foreign_key "read_messages", "claim_remarks"
   add_foreign_key "read_messages", "users"
   add_foreign_key "sip_pbs", "plan_units"
+  add_foreign_key "targets", "agents"
+  add_foreign_key "targets", "geo_regions"
+  add_foreign_key "targets", "plans"
+  add_foreign_key "targets", "territories"
   add_foreign_key "team_districts", "coop_branches"
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
