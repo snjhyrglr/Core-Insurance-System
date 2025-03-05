@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :targets
   resources :coverage_notifications
   #* API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
