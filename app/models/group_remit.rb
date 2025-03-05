@@ -703,32 +703,42 @@ class GroupRemit < ApplicationRecord
 
   def total_premium_due(type)
     filtered_batches = case type
-                        when "all"
-                          # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
-                          # batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
-                          batches
-                        when "psheet"
-                          # batches.where(insurance_status: [:approved, :pending]).pluck(:premium, &:grace_period_prem).map(&:sum).sum
-                          batches.where(insurance_status: [:approved, :pending])
-                        when "approved"
-                          batches.where(insurance_status: [:approved, :reconsidered])
-                        when "denied"
-                          batches.where(insurance_status: :denied)
-                        when "pending"
-                          batches.where(insurance_status: :pending)
-                        when "over"
-                          batches.where(payment_category: :over_payment)
-                        when "under"
-                          batches.where(payment_category: :under_payment)
-                        when "net"
-                          batches.approved
-                       end
-
-    if type == "net"
-      filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
-    else
-      filtered_batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+    when "all"
+      # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
+      # batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+      batches
+    when "psheet"
+      # batches.where(insurance_status: [:approved, :pending]).pluck(:premium, &:grace_period_prem).map(&:sum).sum
+      batches.where(insurance_status: [:approved, :pending])
+    when "approved"
+      batches.where(insurance_status: [:approved, :reconsidered])
+    when "denied"
+      batches.where(insurance_status: :denied)
+    when "pending"
+      batches.where(insurance_status: :pending)
+    when "over"
+      batches.where(payment_category: :over_payment)
+    when "under"
+      batches.where(payment_category: :under_payment)
+    when "net"
+      batches.approved
     end
+
+    # if type == "net"
+    #   filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
+    # else
+    #   filtered_batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+    # end
+
+
+    prem = 0
+    coop_sf = 0
+    filtered_batches.each do |batch|
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+    end
+
+    return prem - coop_sf
   end
 
   def total_premium(status = nil)
@@ -743,22 +753,29 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_coop_comm(type)
-    case type
+    filtered_batches = case type
     when "all"
-      batches.sum(:coop_sf_amount)
+      batches#.sum(:coop_sf_amount)
     when "psheet"
-      batches.where(insurance_status: [:approved, :pending]).sum(:coop_sf_amount)
+      batches.where(insurance_status: [:approved, :pending])#.sum(:coop_sf_amount)
     when "approved"
-      batches.where(insurance_status: :approved).sum(:coop_sf_amount)
+      batches.where(insurance_status: :approved)#.sum(:coop_sf_amount)
     when "denied"
-      batches.where(insurance_status: :denied).sum(:coop_sf_amount)
+      batches.where(insurance_status: :denied)#.sum(:coop_sf_amount)
     when "pending"
-      batches.where(insurance_status: :pending).sum(:coop_sf_amount)
+      batches.where(insurance_status: :pending)#.sum(:coop_sf_amount)
     when "over"
-      batches.where(payment_category: :pending).sum(:coop_sf_amount)
+      batches.where(payment_category: :pending)#.sum(:coop_sf_amount)
     when "under"
-      batches.where(payment_category: :under).sum(:coop_sf_amount)
+      batches.where(payment_category: :under)#.sum(:coop_sf_amount)
     end
+
+    coop_sf = 0
+    filtered_batches.each do |batch|
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+    end
+
+    coop_sf
   end
 
   def total_excess(type)
