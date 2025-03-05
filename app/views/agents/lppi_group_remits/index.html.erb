@@ -20,11 +20,12 @@
     <table class="table table-striped table-hover table-bordered">
       <thead class="table-dark">
         <tr>
-          <th scope="col">Group Remit Name</th>
+          <th scope="col">Group Remit Name  </th>
           <th scope="col">Coop Name</th>
           <th scope="col">Premium</th>
           <th scope="col">Status</th>
           <th scope="col">Member Count</th>
+          <th scope="col">Agent SF</th>
         </tr>
       </thead>
       <tbody>
@@ -35,6 +36,7 @@
             <td><%= number_to_currency(group_remit.loan_batches.sum(:premium), unit: "₱", precision: 2, delimiter: ",") %></td>
             <td><%= group_remit.status.humanize || "No Data" %></td>
             <td><%= group_remit.loan_batches.joins(:coop_member).distinct.count("coop_members.id") %></td>
+            
           </tr>
         <% end %>
       </tbody>

@@ -1,5 +1,55 @@
 <div class="container mt-4">
+
+
+<!-- Summary Cards in a Single Row -->
+<div class="row">
+  <div class="col-md-4">
+    <div class="card text-white bg-primary mb-3">
+      <div class="card-header">Total Commission for GYRT</div>
+      <div class="card-body">
+        <h3 class="card-title">
+          <%= number_to_currency(@total_commission, unit: "₱") %>
+        </h3>
+        <div class="d-flex justify-content-between">
+          <p class="card-text mb-0">This is the total commission earned this year.</p>
+          <%= link_to "View Details", agents_group_remits_index_path, class: "text-white text-decoration-underline", style: "cursor: pointer;" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card text-white bg-warning mb-3">
+      <div class="card-header">Total Commission for LPPI Plan</div>
+      <div class="card-body">
+        <h3 class="card-title">₱<%= number_to_currency(@lppi_commission, unit: "₱") %></h3>
+        <p class="card-text">This is the total commission earned from the LPPI Plan this year.
+        <%= link_to "View Details", agents_lppi_group_remits_index_path, class: "text-white text-decoration-underline", style: "cursor: pointer;" %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card text-white bg-success mb-3">
+      <div class="card-header">Target Commission</div>
+      <div class="card-body">
+        <h3 class="card-title">₱<%= number_to_currency(@target_commission, unit: "₱") %></h3>
+        <p class="card-text">This is the target commission for the current fiscal year.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+
+
+
   <h2 class="mb-4">Agent Dashboard</h2>
+
+  
+
 
   <div class="container mt-4"> 
     <h2 class="mb-4">Total Agreements: <%= @agent.agreements.count %></h2>
@@ -12,6 +62,7 @@
               <th>Agreement Name</th>
               <th class="text-center">Count</th>
               <th>Premium</th>
+              <th>Agent SF</th>
             </tr>
           </thead>
           <tbody>  
@@ -23,7 +74,7 @@
               <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
                 <%= link_to plan_name, agents_group_remits_index_path %>
               <% else %>
-                <%= plan_name %> <!-- No link for other plans -->
+                <%= plan_name %> 
               <% end %>
             </td>
                 <td class="text-center"><%= count %></td>
@@ -36,8 +87,21 @@
                     No Available Data Yet
                   <% end %>
                 </td>
+
+                <td> 
+                <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %> 
+                  <%= number_to_currency(@lppi_agent_sf, unit: "₱", precision: 2, delimiter: ",") %>
+                  <% else %>
+                  No Available Data yet.
+                <% end %>
+              
+              </td>
+
+
               </tr>
             <% end %>
+
+
           </tbody>
         </table>  
       </div>
