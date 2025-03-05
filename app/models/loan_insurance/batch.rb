@@ -34,6 +34,28 @@ class LoanInsurance::Batch < Batch
 
   #* Class Methods *#
 
+  def self.total_premium
+    prem = 0
+    paid_coverages.each do |batch|
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+    end
+
+    prem
+  end
+
+  def self.total_coop_sf
+    coop_sf = 0
+    paid_coverages.each do |batch|
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+    end
+
+    coop_sf
+  end
+
+  def self.total_net
+    total_premium - total_coop_sf
+  end
+
   def self.get_member_lppi_coverages(member)
     joins(coop_member: :member).where(member: { id: member.id })
   end
@@ -514,7 +536,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def net_premium
-    (premium_due + grace_period_prem) - coop_sf_amount
+    (premium_due + grace_period_prem.to_s.to_f) - coop_sf_amount
   end
 
   def pfrs_coverage_save
