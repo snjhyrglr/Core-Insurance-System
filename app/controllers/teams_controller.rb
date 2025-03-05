@@ -11,6 +11,10 @@ class TeamsController < ApplicationController
     @f = params[:f] if params[:f].present?
     @agreements = @team.emp_agreements.where(active: true)
 
+    if params[:search].present?
+      @agreements = @agreements.joins(agreement: :cooperative).where("cooperatives.name LIKE ? ", "%#{params[:search]}%")
+    end
+
     @pagy_agree, @filtered_agreements = pagy(@agreements, items: 5, link_extra: 'data-turbo-frame="pagination"')
   end
 

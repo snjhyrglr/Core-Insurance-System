@@ -5,28 +5,19 @@
       <div class="card-body">
         <div class="row">
           <div class="col-auto">
-            <div class="btn-group">
-              <div class="<%= button_show_pc(current_user, process_coverage, total_net_prem, "approve", session[:max_amount]) %>">
-                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "Approve", class: "btn btn-sm btn-success mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                  <%= bootstrap_icon "check-lg" %> Approve
-                <% end %>
+            <% if process_coverage.group_remit.batches.where(insurance_status: :for_review).count == 0 && process_coverage.user_checking_action?(current_user) %>
+              <div class="dropdown">
+                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                  Action(s)
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                  <%= link_to 'Approve', new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "Approve", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <%= link_to 'Deny', new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <%= link_to 'For Head Review', new_process_remark_path(ref: process_coverage, pro_status: "For Head", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <%= link_to 'For VP Review', new_process_remark_path(ref: process_coverage, pro_status: "For VP", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                </ul>
               </div>
-              <div class="<%= button_show_pc(current_user, process_coverage, total_net_prem, "deny", session[:max_amount]) %>">
-                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "btn btn-sm btn-danger mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                  <%= bootstrap_icon "x-lg" %> Deny
-                <% end %>
-              </div>
-              <div class="<%= button_show_pc(current_user, process_coverage, total_net_prem, "for_head_review", session[:max_amount]) %>">
-                <%= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                  <%= bootstrap_icon "forward-fill" %> For Head Review
-                <% end %>
-              </div>
-              <!-- div class="<%= button_show_pc(current_user, process_coverage, total_net_prem, "for_vp_review", session[:max_amount]) %>">
-                <%#= link_to new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "btn btn-sm btn-secondary mb-2 me-2", data: { turbo_frame: "remote_modal" } do %>
-                  <%#= bootstrap_icon "forward-fill" %> For VP Review
-                  <%# end %>
-                </div-->
-            </div>
+            <% end %>
           </div>
           <%# if current_user.head? && process_coverage.for_head_approval? %>
           <!-- div class="col-auto">

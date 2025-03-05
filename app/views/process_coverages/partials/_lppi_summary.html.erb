@@ -7,7 +7,7 @@
           <th scope="col">Count</th>
           <th scope="col">Coverage</th>
           <th scope="col">Due</th>
-          <% if group_remit.agreement.unusable? %>
+          <% if process_coverage.group_remit.agreement.unusable? %>
             <th scope="col">Unuse</th>
             <th scope="col">Excess</th>
           <% end %>
@@ -96,10 +96,10 @@
       <tbody>
         <tr>
           <td><%= to_curr(group_remit.batches.paid_coverages.sum(:loan_amount)) %></td>
-          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:premium)) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.total_premium) %></td>
           <td><%= to_curr(group_remit.batches.paid_coverages.sum(:unused)) %></td>
-          <td><%= to_curr(group_remit.batches.paid_coverages.sum(:coop_sf_amount)) %></td>
-          <td><%= to_curr(group_remit.batches.paid_coverages.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.total_coop_sf) %></td>
+          <td><%= to_curr(group_remit.batches.paid_coverages.total_net || 0) %></td>
         </tr>
       </tbody>
     </table>

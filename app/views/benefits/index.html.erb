@@ -14,12 +14,12 @@
       </tr>
     </thead>
     <tbody>
-      <% @benefits.each do |benefit| %>
+      <% @benefits.order(:name).each do |benefit| %>
         <tr>
           <th scope="row"><%= benefit.id %></th>
           <td>
             <strong><%= benefit.name %></strong> <small class="text-primary"><%= benefit.acronym %></small> <br>
-              <small><%= benefit.description %></small>
+              <small><%= benefit.claim_type %></small>
           </td>
           <td>
             <%= link_to 'View', benefit, class: 'btn btn-secondary btn-sm' %>

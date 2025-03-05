@@ -9,7 +9,8 @@ class LppiImportService
     @current_user = current_user
     @headers = [
       "No", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender",
-      "Age", "Sum Insured", "Effectivity Date", "Expiry Date", "Loan Type", "Term", "Gross Premium", "Service Fee", "Net Premium", "Unuse Effectivity Date", "Unuse Loan Amount"
+      "Age", "Sum Insured", "Effectivity Date", "Expiry Date", "Loan Type", "Term", "Gross Premium", "Service Fee", "Net Premium",
+      "Unuse Effectivity Date", "Unuse Loan Amount", "Unused Premium"
     ]
 
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
@@ -139,7 +140,8 @@ class LppiImportService
       expiry_date: row["Expiry Date"],
       loan_type: row["Loan Type"],
       unused_eff_date: row["Unuse Effectivity Date"],
-      unused_loan_amount: row["Unuse Loan Amount"].to_f
+      unused_loan_amount: row["Unuse Loan Amount"].to_f,
+      unused_prem: row["Unused Premium"].to_f
     }
   end
 
@@ -205,7 +207,7 @@ class LppiImportService
     #   unused = active_loans.find_by(reference_id: batch_hash[:reference_id])
     # end
 
-    if batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
+    if @agreement.unusable? && batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
       unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
 
       if unused.nil?
@@ -225,7 +227,7 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
-    result = new_batch.process_batch(batch_hash[:premium], @current_user, batch_hash[:unused])
+    result = new_batch.process_batch(nil, @current_user, @current_user.is_mis? ? batch_hash[:unused_prem] : nil)
 
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")

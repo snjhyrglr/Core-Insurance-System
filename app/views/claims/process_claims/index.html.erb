@@ -1,79 +1,77 @@
 <%= content_tag :h4, 'List of Claims', class:"text-primary" %>
 <%= content_tag :h5, @display %>
 <div class="row">
-  
   <% unless current_user.userable_type == "CoopUser" %>
     <div class="col-md-6">
       <div class="card">
-            <div class="card-body">
-                <%#= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
-                <%= form_with url: cps_download_claims_process_claims_path(format: :csv), method: :get, local: true do %>
-                <div class="row">
-                    <div class="col-md-4">
-                        <%= label_tag :start_date, "Start Date", class: "form-label" %>
-                        <%= date_field_tag :start_date, params[:start_date], class: "form-control" %>
-                    </div>
-                    
-                    <div class="col-md-4">
-                        <%= label_tag :end_date, "End Date", class: "form-label" %>
-                        <%= date_field_tag :end_date, params[:end_date], class: "form-control" %>
-                    </div>
-                    
-                    <div class="col-md-3 align-self-end">
-                        <%= submit_tag "Download", class: "btn btn-primary" %>
-                    </div>
+        <div class="card-body">
+          <%#= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
+            <%= form_with url: cps_download_claims_process_claims_path(format: :csv), method: :get, local: true do %>
+              <div class="row">
+                <div class="col-md-4">
+                  <%= label_tag :start_date, "Start Date", class: "form-label" %>
+                  <%= date_field_tag :start_date, params[:start_date], class: "form-control" %>
                 </div>
-                <% end %>
-            </div>
+                <div class="col-md-4">
+                  <%= label_tag :end_date, "End Date", class: "form-label" %>
+                  <%= date_field_tag :end_date, params[:end_date], class: "form-control" %>
+                </div>
+                <div class="col-md-3 align-self-end">
+                  <%= submit_tag "Download", class: "btn btn-primary" %>
+                </div>
+              </div>
+            <% end %>
+          </div>
         </div>
-      <%#= link_to 'Download'.html_safe, claims_process_claims_path(format: :csv), class: 'btn btn-secondary btn-lg'  %>
+        <%#= link_to 'Download'.html_safe, claims_process_claims_path(format: :csv), class: 'btn btn-secondary btn-lg'  %>
+      </div>
+    <% end %>
+    <div class="col-md-6">
+      <div class="text-end mb-3">
+        <%= search_form_for @q do |f| %>
+          <div class="form-group d-flex justify-content-end gap-1">
+            <%= f.text_field :cooperative_name_or_insurable_of_CoopMember_type_full_name_cont, class: 'form-control', placeholder: 'Search name or cooperative' %>
+            <%= button_tag(type: 'submit', class: small_btn('warning'), style: "width: 40px") do %>
+              <i class='bi bi-search'></i>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      <div class="<%= flex_justify_align('end') %>">
+        <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+      </div>
     </div>
-  <% end %>
-  
-  <div class="col-md-6">
-    <div class="text-end mb-3">
-      <%= search_form_for @q do |f| %>
-        <div class="form-group d-flex justify-content-end gap-1">
-          <%= f.text_field :cooperative_name_or_insurable_of_CoopMember_type_full_name_cont, class: 'form-control', placeholder: 'Search name or cooperative' %>
-          <%= button_tag(type: 'submit', class: small_btn('warning'), style: "width: 40px") do %>
-            <i class='bi bi-search'></i>
-          <% end %>
-        </div>
-      <% end %>
-    </div>
-    <div class="<%= flex_justify_align('end') %>">
-     <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
-    </div>
-
   </div>
-</div>
-<div class="<%= flex_justify_align('between', 'center') %> mb-3">
-</div>
-
-<table class="table table-bordered table-hover">
-  <thead>
-    <tr>
-      <th>#</th>
-      <th>Details</th>
-      <th>Insurance</th>
-      <%# <th>Batch</th> %>
-      <%# <th>Date Incident</th>
+  <div class="<%= flex_justify_align('between', 'center') %> mb-3">
+  </div>
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Details</th>
+        <th>Insurance</th>
+        <%# <th>Batch</th> %>
+        <%# <th>Date Incident</th>
         <th>Entry Type</th> %>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr class="table-warning"><td colspan="4"><strong>Microinsurance</strong></td></tr>
-    <% @process_claims.joins(agreement: :plan).where(plans: { micro: 1 }).order(date_file: :asc).each do |process_claim| %>
-      <tr>
-        <%= render 'index_row', process_claim: process_claim %>
+        <th></th>
       </tr>
-    <% end %>
-    <tr class="table-primary"><td colspan="4"><strong>Everything else</strong></td></tr>
-    <% @process_claims.joins(agreement: :plan).where(plans: { micro: 0 }).order(date_file: :asc).each do |process_claim| %>
-      <tr>
-        <%= render 'index_row', process_claim: process_claim %>
+    </thead>
+    <tbody>
+      <tr class="table-warning">
+        <td colspan="4"><strong>Microinsurance</strong></td>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+      <% @process_claims.joins(agreement: :plan).where(plans: { micro: 1 }).order(date_file: :asc).each do |process_claim| %>
+        <tr>
+          <%= render 'index_row', process_claim: process_claim %>
+        </tr>
+      <% end %>
+      <tr class="table-primary">
+        <td colspan="4"><strong>Everything else</strong></td>
+      </tr>
+      <% @process_claims.joins(agreement: :plan).where(plans: { micro: 0 }).order(date_file: :asc).each do |process_claim| %>
+        <tr>
+          <%= render 'index_row', process_claim: process_claim %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

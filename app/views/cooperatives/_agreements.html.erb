@@ -16,7 +16,7 @@
         <th>Comm Type</th>
         <th>Claims Fund</th>
         <th>Entry Age From</th>
-        <th>Entry Age To</th>
+        <th>Entry Age To</th>g
         <th>Exit Age</th>
         <th></th> %>
     </tr>
@@ -26,7 +26,8 @@
       <% agreement = agreement.decorate %>
       <tr>
         <td> 
-          <strong><%= agreement.plan %></strong> <br>
+          <strong><%= agreement.plan %></strong> <span class="text-primary fw-bolder"> / <%= agreement.moa_name %> </span> <br>
+<br>
           <small class="text-muted">Agent: <%= agreement.agent %>
           </small>
         </td>

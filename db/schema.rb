@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -216,9 +216,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
     t.datetime "updated_at", null: false
     t.string "code"
     t.string "full_name"
-    t.virtual "name", type: :string, as: "concat(`first_name`,_utf8mb4' ',`last_name`)"
-    t.string "email"
+    t.bigint "csa_id"
     t.index ["agent_group_id"], name: "index_agents_on_agent_group_id"
+    t.index ["csa_id"], name: "index_agents_on_csa_id"
   end
 
   create_table "agreement_benefits", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -453,6 +453,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
     t.datetime "updated_at", null: false
     t.integer "benefit_type"
     t.boolean "hib"
+    t.bigint "claim_type_id"
+    t.index ["claim_type_id"], name: "index_benefits_on_claim_type_id"
   end
 
   create_table "branches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1991,6 +1993,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "coso_id"
+    t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2232,6 +2236,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
   add_foreign_key "accounts_beginning_balances", "treasury_accounts", column: "account_id"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "agents", "employees", column: "csa_id"
   add_foreign_key "agreements", "teams"
   add_foreign_key "agreements", "users", column: "creator_id"
   add_foreign_key "agreements", "users", column: "editor_id"
@@ -2336,6 +2341,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_02_24_003110) do
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
+  add_foreign_key "territories", "employees", column: "coso_id"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"
