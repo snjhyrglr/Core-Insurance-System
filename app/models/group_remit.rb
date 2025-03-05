@@ -352,7 +352,11 @@ class GroupRemit < ApplicationRecord
 
   def get_approved_premiums_without_ors
     approved_batches = batches.approved.where(invoice_id: nil)
-    prem = approved_batches.sum(:premium)
+    prem = 0
+    # prem = approved_batches.sum(:premium)
+    approved_batches.each do |batch|
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+    end
 
     if self.instance_of?(Remittance)
       prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }

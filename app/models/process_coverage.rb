@@ -480,24 +480,33 @@ class ProcessCoverage < ApplicationRecord
     arel_table
   end
 
-  def approval(current_user, net_premium=nil)
+  def approval(current_user, net_premium=nil, status=nil)
     if current_user.analyst?
-      if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
-        if group_remit.with_deficiency? && group_remit.agreement.decorate.is_lppi?
-          self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
-          :with_deficiency
-        else
-          self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
-          :within_ua_authority_level
+      if status.present?
+        updated_status = case status
+          when "For VP" then :for_vp_approval
+          when "For Head" then :for_head_approval
         end
+        self.update!(status: updated_status, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+        updated_status
       else
-        self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
-        # notify_head(
-        #   "New Processing Sheet for Your Approval",
-        #   "A new remittance from Cooperative: #{group_remit.agreement.cooperative.name}\n" \
-        #   "has been processed.\n",current_user
-        # )
-        :for_head_approval
+        if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
+          if group_remit.with_deficiency? && group_remit.agreement.decorate.is_lppi?
+            self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
+            :with_deficiency
+          else
+            self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+            :within_ua_authority_level
+          end
+        else
+          self.update!(status: :for_head_approval, who_processed: current_user.userable, process_date: Date.today)
+          # notify_head(
+          #   "New Processing Sheet for Your Approval",
+          #   "A new remittance from Cooperative: #{group_remit.agreement.cooperative.name}\n" \
+          #   "has been processed.\n",current_user
+          # )
+          :for_head_approval
+        end
       end
     elsif current_user.head?
       if net_premium <= current_user.get_und_authority_level
@@ -538,6 +547,8 @@ class ProcessCoverage < ApplicationRecord
       ["for_process", "pending"].include?(status) && processor == current_user.userable
     elsif current_user.head?
       (for_head_approval? && current_user.head?) || processor == current_user.userable
+    elsif current_user.senior_officer?
+      (for_vp_approval? && current_user.senior_officer?)
     end
   end
 
