@@ -536,7 +536,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def net_premium
-    (premium_due + grace_period_prem.to_s.to_f) - coop_sf_amount
+    (premium_due.to_s.to_f + grace_period_prem.to_s.to_f) - coop_sf_amount.to_s.to_f
   end
 
   def pfrs_coverage_save
