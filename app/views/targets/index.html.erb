@@ -1,0 +1,41 @@
+<%= content_tag :h1, "List of Targets" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_target_path, class: 'btn btn-primary' do %>
+    New Target
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Agent</th>
+            <th>Amount</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @targets.each do |target| %>
+        <tr>
+
+        <th scope="row"><%= target.id %></th>
+        <td><%= target.agent %> 
+          <%= content_tag :small, target.plan.acronym, class: "text-secondary" %> |
+          <%= content_tag :small, target.geo_region, class: "text-secondary" %>
+        </td>
+        <td><%= to_curr(target.amount) %></td>
+    
+          <td>
+            <%= link_to 'View', target, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_target_path(target), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", target, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
