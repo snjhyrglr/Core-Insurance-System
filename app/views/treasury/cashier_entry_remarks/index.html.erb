@@ -1,0 +1,26 @@
+<%= turbo_frame_tag "reg_form_modal" do %>
+  <div class="modal-header">
+    <div class="<%= flex_justify_align('between') %> gap-1 w-100">
+      <%= content_tag :h5, 'Remarks' %>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+  </div>
+  
+  <div class="modal-body">
+    <% @remarks.each do |remark| %>
+      <div class="mb-3">
+        <%= content_tag :p, class: "mb-1" do %>
+          <%= remark.user.userable.signed_fullname %> 
+          
+          <%= content_tag :small, "- #{time_ago_in_words(remark.created_at)} ago" %> 
+        <% end %>
+        <%= content_tag :p, simple_format(remark.remark), class: "small mb-0 fst-italic" %>
+        <hr>
+      </div>
+    <% end %>
+
+    <%= link_to 'Add Remark', new_treasury_cashier_entry_remark_path(@invoice), 
+    data: {turbo_frame: 'reg_form_modal'}, 
+    class: 'btn btn-warning btn-sm mt-1' unless @invoice.cancelled? %>
+  </div>
+<% end %>

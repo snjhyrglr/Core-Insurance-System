@@ -36,13 +36,16 @@
 
     <% if @group_remit.present? %>
       <%= f.hidden_field :global_entriable, value: @group_remit.to_global_id  %>
-      <%= f.input :dummy_payee, label: 'Payor', input_html: {value: @group_remit.agreement.cooperative}, disabled: true  %>
+      <%= f.input :dummy_payee, label: 'Name', input_html: {value: @group_remit.agreement.cooperative}, disabled: true  %>
+      <%= f.input :address, label: 'Address', input_html: {value: @group_remit.agreement.cooperative.get_address} %>
     <% elsif @nl_request.present? %>
       <%= f.hidden_field :global_entriable, value: @nl_request.to_global_id  %>
-      <%= f.input :dummy_payee, label: 'Payor', input_html: {value: @nl_request.policyholder_name}, disabled: true  %>
+      <%= f.input :dummy_payee, label: 'Name', input_html: {value: @nl_request.policyholder_name}, disabled: true  %>
+      <%= f.input :address, label: 'Address', input_html: {value: @nl_request.policyholder_address} %>
     <% else %>
-      <%= f.input :global_entriable, collection: @entriables, label_method: :to_s, value_method: :to_global_id, label: 'Payor', error: '*Required',
+      <%= f.input :global_entriable, collection: @entriables, label_method: :to_s, value_method: :to_global_id, label: 'Name', error: '*Required',
         input_html: {data: { controller: "ts--select", action: 'change->cashier-entry#setSelectOptions'}} %>
+      <%= f.input :address, label: 'Address' %>
     <% end %>
 
     <div class="row">

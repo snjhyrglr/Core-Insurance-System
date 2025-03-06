@@ -2115,6 +2115,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
     t.date "cancelled_date"
     t.integer "product_category", default: 2
     t.bigint "editor_id"
+    t.string "address"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"

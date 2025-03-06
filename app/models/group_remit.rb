@@ -389,18 +389,10 @@ class GroupRemit < ApplicationRecord
     net_prem -= coop_commission_without_ors
 
     if self.instance_of?(LoanInsurance::GroupRemit)
-      net_prem -= batches.approved.where(invoice_id: nil).sum(:unused)
+      net_prem -= batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
     end
 
     net_prem
-  end
-
-  def unused_premium_without_ors
-    if self.instance_of?(LoanInsurance::GroupRemit)
-      batches.approved.where(invoice_id: nil).sum(:unused)
-    else
-      0.0
-    end
   end
 
   def get_dependent_premiums(treasurer = nil)

@@ -20,6 +20,7 @@ class Treasury::CashierEntryDecorator < ApplicationDecorator
        when "pending", "for_approval" then "badge bg-warning text-dark"
        when "cancelled" then "badge bg-danger"
        when "posted" then "badge bg-success"
+       when "for_cancellation" then "badge bg-danger"
     end
    end
 

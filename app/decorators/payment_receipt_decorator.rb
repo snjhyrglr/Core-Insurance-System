@@ -13,7 +13,7 @@ class PaymentReceiptDecorator < ApplicationDecorator
   def status_badge
     case object.status
       when "pending", "for_renewal", "under_review", "for_payment", "payment_verification", "reupload_payment", "for_review" then "badge bg-warning text-dark"
-      when "expired", "with_pending_members", "rejected", "cancelled" then "badge bg-danger"
+      when "expired", "with_pending_members", "rejected", "cancelled", "for_cancellation" then "badge bg-danger"
       when "paid", "approved", "posted" then "badge bg-success"
     end
   end
