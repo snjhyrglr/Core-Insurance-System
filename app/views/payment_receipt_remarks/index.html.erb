@@ -2,7 +2,7 @@
   <div class="modal-header">
     <div class="<%= flex_justify_align('between') %> gap-1 w-100">
       <%= content_tag :h5, 'Remarks' %>
-      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <%= link_to '', @payment_receipt, class: 'btn-close', data: {turbo: false} %>
     </div>
   </div>
   

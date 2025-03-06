@@ -68,8 +68,8 @@
           <% end %>
 
           <% if @payment_receipt.cancelled? %>
-            <p class='mb-0'><small><strong>Cancel Date:</strong> <span class='text-danger'><%= to_shortdate @payment_receipt.cancelled_date %></span></small></p>
-            <p class='mb-0'><small><strong>By:</strong> <span class='text-danger'><%= @payment_receipt.editor.userable.initials_name %></span></small></p>
+            <p class='mb-0'><small><strong>Cancel Date:</strong> <span class='text-primary'><%= to_shortdate @payment_receipt.cancelled_date %></span></small></p>
+            <p class='mb-0'><small><strong>By:</strong> <span class='text-primary'><%= @payment_receipt.editor.userable.initials_name %></span></small></p>
           <% end %>
         </div>
         <div class="align-self-end mb-3">
