@@ -3,7 +3,7 @@ class LifeInvoiceRequest < ApplicationRecord
 
   has_many :invoice_trackers, as: :trackable, dependent: :destroy, class_name: "InvoiceRequestTracker"
 
-  scope :for_invoice, -> { requested.or(invoice_cancelled).or(invoice_issued) }
+  scope :for_invoice, -> { requested.or(invoice_cancelled) }
 
   enum status: {
     requested: 0,

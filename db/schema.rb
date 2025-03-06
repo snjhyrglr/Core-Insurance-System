@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_03_03_033203) do
+ActiveRecord::Schema[7.0].define(version: 2025_03_06_155449) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -2194,15 +2194,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_03_033203) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "branch_id"
-    t.bigint "coso_id"
     t.index ["branch_id"], name: "index_teams_on_branch_id"
-    t.index ["coso_id"], name: "index_teams_on_coso_id"
   end
 
   create_table "territories", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "coso_id"
+    t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
   create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2316,6 +2316,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_03_033203) do
     t.date "cancelled_date"
     t.integer "product_category", default: 2
     t.bigint "editor_id"
+    t.string "address"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -2558,7 +2559,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_03_033203) do
   add_foreign_key "team_districts", "cooperatives"
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
-  add_foreign_key "teams", "employees", column: "coso_id"
+  add_foreign_key "territories", "employees", column: "coso_id"
   add_foreign_key "transferred_businesses", "agreements"
   add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"

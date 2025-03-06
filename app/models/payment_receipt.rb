@@ -15,13 +15,19 @@ class PaymentReceipt < ApplicationRecord
   # has_many :invoices, class_name: "Treasury::CashierEntries", foreign_key: "invoice_id"
   has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt"
   has_many :invoices, through: :invoice_receipts
+  has_many :general_ledgers, as: :ledgerable, dependent: :destroy
+  has_many :remarks, as: :remarkable, dependent: :destroy
   has_one :payment, as: :payable, dependent: :destroy
 
-  enum status: { pending: 0, posted: 1, cancelled: 2 }
+  enum status: { pending: 0, posted: 1, cancelled: 2, for_cancellation: 3 }
   enum product_category: { life: 0, nonlife: 1}
 
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
+
+  def entry_type
+    'pr'
+  end
 
   private
 

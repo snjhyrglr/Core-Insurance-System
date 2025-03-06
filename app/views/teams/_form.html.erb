@@ -5,9 +5,6 @@
     <%= f.input :name %>
     <%= f.input :description %>
     <%= f.association :branch %>
-    <% unless @team.coso.present? %>
-      <%= f.association :coso, collection: Employee.get_coso %>
-    <% end %>
   </div>
   <div class="form-actions text-end">
     <%= link_to "Back", teams_path, class: 'btn btn-secondary' %>

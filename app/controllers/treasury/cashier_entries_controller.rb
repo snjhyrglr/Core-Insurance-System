@@ -153,6 +153,7 @@ end
     redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice cancelled" if @entry.cancelled!
   end
 
+
   def download
     @receipt = @entry
     set_printout_variables(@receipt)
@@ -198,7 +199,7 @@ end
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address
     )
   end
 
