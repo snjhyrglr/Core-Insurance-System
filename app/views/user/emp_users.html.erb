@@ -16,6 +16,7 @@
     <table class="table">
       <thead>
         <th>Fullname</th>
+        <th>Email</th>
         <th>Department & Branch</th>
         <th>Action</th>
       </thead>
@@ -26,6 +27,7 @@
               <%= content_tag :span, user.userable, class: "lead fw-bold" %> <br>
               <%= content_tag :small, user.userable.designation %>
             </td>
+            <td><%= user.email %></td>
             <td>
               <%= content_tag :span, user.userable.department, class: "lead" %> <br>
               <%= content_tag :small, "(#{user.userable.branch.name})" %>

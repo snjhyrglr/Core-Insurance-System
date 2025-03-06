@@ -71,12 +71,15 @@
               </thead>
               <tbody>
                 <% if @agreements.count > 0 %>
-                  <% @filtered_agreements.where(active: true).each do |ea| %>
+                  <% @filtered_agreements.each do |ea| %>
                     <tr>
-                      <td><%= ea&.agreement&.cooperative %></td>
                       <td>
-                        <%= ea&.agreement&.plan %> <br>
-                        <small>U/A: <%= ea&.employee %></small>
+                        <%#= ea&.agreement&.cooperative %>
+                        <%= ea&.cooperative %>
+                      </td>
+                      <td>
+                        <%= ea&.plan %> <br>
+                        <small>U/A: <%= ea&.emp_agreements&.find_by(active: true)&.employee %></small>
                       </td>
                     </tr>
                   <% end %>
