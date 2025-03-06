@@ -1,110 +1,398 @@
-<div class="container mt-4">
 
 
-<!-- Summary Cards in a Single Row -->
-<div class="row">
-  <div class="col-md-4">
-    <div class="card text-white bg-primary mb-3">
-      <div class="card-header">Total Commission for GYRT</div>
-      <div class="card-body">
-        <h3 class="card-title">
-          <%= number_to_currency(@total_commission, unit: "₱") %>
-        </h3>
-        <div class="d-flex justify-content-between">
-          <p class="card-text mb-0">This is the total commission earned this year.</p>
-          <%= link_to "View Details", agents_group_remits_index_path, class: "text-white text-decoration-underline", style: "cursor: pointer;" %>
+    <!-- Custom fonts for this template-->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+
+<body id="page-top">
+
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800"> Agent Dashboard</h1>
+                    </div>
+
+                    <!-- Content Row -->
+                    <div class="row">
+
+                        <!-- Sales Breakdown -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                                Total Target Premium</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱12,330,252.00 </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                                  <!-- Total Computed Premium -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Total Computed Premium</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱ 10,000,000.00 </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                       
+                             <!-- Total Approved Commissions -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                Total Approved Commissions</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱300,000.00 </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Pending Commissions -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                Pending Commissions </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱200,000.00</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-comments fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Content Row -->
+
+                    <div class="row">
+
+                        <!-- Agent Agreements -->
+                        <div class="col-xl-12 col-lg-7">
+                            <div class="card shadow mb-4">
+                                <div
+                                    class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                    <h6 class="m-0 font-weight-bold text-primary">Agent Agreements</h6>                              
+                                </div>
+                                
+                                <!-- Card Body -->
+                                <div class="card-body">
+                                  <table class="table table-bordered">
+                                    <thead class="table-dark text-white"> 
+                                      <tr> 
+                                        <th>Agreement Name</th>
+                                        <th class="text-center">Count</th>
+                                        <th>Premium</th>
+                                        <th>Agent SF</th>
+                                        <th>Target Premium</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>  
+                                      <% @agreements_by_plan.each do |plan_name, count| %>
+                                        <tr> 
+                                        <td>
+                                        <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
+                                          <%= link_to plan_name, agents_lppi_group_remits_index_path %>
+                                        <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
+                                          <%= link_to plan_name, agents_group_remits_index_path %>
+                                        <% else %>
+                                          <%= plan_name %> 
+                                        <% end %>
+                                      </td>
+                                          <td class="text-center"><%= count %></td>
+                                          <td>
+                                            <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
+                                              <%= number_to_currency(@lppi_total_premium, unit: "₱", precision: 2, delimiter: ",") %>
+                                            <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>  <!-- Fixed the comparison operator -->
+                                              <%= number_to_currency(@gyrt_total_premium, unit: "₱", precision: 2, delimiter: ",") %>
+                                            <% else %>
+                                              No Available Data Yet
+                                            <% end %>
+                                          </td>
+
+                                          <td> 
+                                          <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %> 
+                                            <%= number_to_currency(@lppi_agent_sf, unit: "₱", precision: 2, delimiter: ",") %>
+
+                                          <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
+                                            <%= number_to_currency(@gyrt_total_agent_sf, unit: "₱", precision: 2, delimiter: ",") %>
+
+                                            <% else %>
+                                            No Available Data yet.
+                                          <% end %>
+                                        
+                                        </td>
+                                        
+                                        <td> 
+                                          <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
+                                            <%= number_to_currency(2700000 , unit: "₱", precision: 2, delimiter: ",") %>
+                                          <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
+                                            <%= number_to_currency(3000000, unit: "₱", precision: 2, delimiter: ",") %>
+                                          <% elsif plan_name == "KOOPAMILYA" %> 
+                                            <%= number_to_currency(200000, unit: "₱", precision: 2, delimiter: ",") %>
+                                          <% elsif plan_name == "GROUP BASIC LIFE INSURANCE SECURITY SYSTEM" %>
+                                            <%= number_to_currency(10000, unit: "₱", precision: 2, delimiter: ",") %>
+                                          <% elsif plan_name == "SAVINGS INCENTIVE INSURANCE" %>
+                                            <%= number_to_currency(200000, unit: "₱", precision: 2, delimiter: ",") %>
+                                             <% elsif plan_name == "STUDENT INSURANCE PLAN" %>
+                                            <%= number_to_currency(10000, unit: "₱", precision: 2, delimiter: ",") %>
+                                          <% else %>
+                                            No Available Data yet.
+                                          <% end %>
+                                        </td>
+
+                                        </tr>
+                                      <% end %>
+                                    </tbody>
+                                  </table>  
+                                </div>
+                            </div>
+                        </div>
+
+
+                    <!-- Content Row -->
+                    <div class="row">
+
+                        <!-- Content Column -->
+                        <div class="col-lg-6 mb-4">
+
+                            <!-- Generate MOA -->
+                            <div class="card shadow mb-4">
+                              <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Generate MOA</h6>
+                              </div>
+                              <div class="card-body">
+                                  <p>Generate a Memorandum of Agreement for LPPI and GYRT</p>
+                                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateMoaModal">
+                                    Generate MOA →
+                                  </button>
+                                </div>
+                              </div>
+
+                              <!-- Modal -->
+                              <div class="modal fade" id="generateMoaModal" tabindex="-1" aria-labelledby="generateMoaModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                  <div class="modal-content">
+                                    <div class="modal-header">
+                                      <h5 class="modal-title" id="generateMoaModalLabel">Generate MOA</h5>
+                                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                      <!-- Blank for now -->
+                                    </div>
+                                    <div class="modal-footer">
+                                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                  </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Color System -->
+                            <div class="row">
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-primary text-white shadow">
+                                        <div class="card-body">
+                                            Primary
+                                            <div class="text-white-50 small">#4e73df</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-success text-white shadow">
+                                        <div class="card-body">
+                                            Success
+                                            <div class="text-white-50 small">#1cc88a</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-info text-white shadow">
+                                        <div class="card-body">
+                                            Info
+                                            <div class="text-white-50 small">#36b9cc</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-warning text-white shadow">
+                                        <div class="card-body">
+                                            Warning
+                                            <div class="text-white-50 small">#f6c23e</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-danger text-white shadow">
+                                        <div class="card-body">
+                                            Danger
+                                            <div class="text-white-50 small">#e74a3b</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-secondary text-white shadow">
+                                        <div class="card-body">
+                                            Secondary
+                                            <div class="text-white-50 small">#858796</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-light text-black shadow">
+                                        <div class="card-body">
+                                            Light
+                                            <div class="text-black-50 small">#f8f9fc</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 mb-4">
+                                    <div class="card bg-dark text-white shadow">
+                                        <div class="card-body">
+                                            Dark
+                                            <div class="text-white-50 small">#5a5c69</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-lg-6 mb-4">
+
+                            <!-- Illustrations -->
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">File Claims</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="text-center">
+                                        <p><a href="https://google.com">File a Claim Here... </a></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Approach -->
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Development Approach</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p>SB Admin 2 makes extensive use of Bootstrap 4 utility classes in order to reduce
+                                        CSS bloat and poor page performance. Custom CSS classes are used to create
+                                        custom components and custom utility classes.</p>
+                                    <p class="mb-0">Before working with this theme, you should become familiar with the
+                                        Bootstrap framework, especially the utility classes.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+
         </div>
-      </div>
+        <!-- End of Content Wrapper -->
+
     </div>
-  </div>
+    <!-- End of Page Wrapper -->
 
-  <div class="col-md-4">
-    <div class="card text-white bg-warning mb-3">
-      <div class="card-header">Total Commission for LPPI Plan</div>
-      <div class="card-body">
-        <h3 class="card-title">₱<%= number_to_currency(@lppi_commission, unit: "₱") %></h3>
-        <p class="card-text">This is the total commission earned from the LPPI Plan this year.
-        <%= link_to "View Details", agents_lppi_group_remits_index_path, class: "text-white text-decoration-underline", style: "cursor: pointer;" %>
-        </p>
-      </div>
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <div class="col-md-4">
-    <div class="card text-white bg-success mb-3">
-      <div class="card-header">Target Commission</div>
-      <div class="card-body">
-        <h3 class="card-title">₱<%= number_to_currency(@target_commission, unit: "₱") %></h3>
-        <p class="card-text">This is the target commission for the current fiscal year.</p>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
 
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
 
+    <!-- Page level plugins -->
+    <script src="vendor/chart.js/Chart.min.js"></script>
 
+    <!-- Page level custom scripts -->
+    <script src="js/demo/chart-area-demo.js"></script>
+    <script src="js/demo/chart-pie-demo.js"></script>
 
-  <h2 class="mb-4">Agent Dashboard</h2>
-
-  
+</body>
 
 
-  <div class="container mt-4"> 
-    <h2 class="mb-4">Total Agreements: <%= @agent.agreements.count %></h2>
-
-    <div class="row"> 
-      <div class="col-md-6"> 
-        <table class="table table-bordered">
-          <thead class="table-dark text-white"> 
-            <tr> 
-              <th>Agreement Name</th>
-              <th class="text-center">Count</th>
-              <th>Premium</th>
-              <th>Agent SF</th>
-            </tr>
-          </thead>
-          <tbody>  
-            <% @agreements_by_plan.each do |plan_name, count| %>
-              <tr> 
-              <td>
-              <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
-                <%= link_to plan_name, agents_lppi_group_remits_index_path %>
-              <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
-                <%= link_to plan_name, agents_group_remits_index_path %>
-              <% else %>
-                <%= plan_name %> 
-              <% end %>
-            </td>
-                <td class="text-center"><%= count %></td>
-                <td>
-                  <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
-                    <%= number_to_currency(@lppi_total_premium, unit: "₱", precision: 2, delimiter: ",") %>
-                  <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>  <!-- Fixed the comparison operator -->
-                    <%= number_to_currency(@gyrt_total_premium, unit: "₱", precision: 2, delimiter: ",") %>
-                  <% else %>
-                    No Available Data Yet
-                  <% end %>
-                </td>
-
-                <td> 
-                <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %> 
-                  <%= number_to_currency(@lppi_agent_sf, unit: "₱", precision: 2, delimiter: ",") %>
-                  <% else %>
-                  No Available Data yet.
-                <% end %>
-              
-              </td>
 
 
-              </tr>
-            <% end %>
 
 
-          </tbody>
-        </table>  
-      </div>
-    </div>
-  </div>
-</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2025_03_05_073013) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -60,7 +60,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
     t.index ["branch_id"], name: "index_accounting_vouchers_on_branch_id"
     t.index ["employee_id"], name: "index_accounting_vouchers_on_employee_id"
     t.index ["payable_type", "payable_id"], name: "index_accounting_vouchers_on_payable"
-    t.index ["request_id"], name: "index_accounting_vouchers_on_request_id"
     t.index ["request_id"], name: "index_accounting_vouchers_on_request_id"
     t.index ["treasury_account_id"], name: "index_accounting_vouchers_on_treasury_account_id"
   end
@@ -400,8 +399,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
   create_table "batch_remarks", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.text "remark"
     t.integer "status"
-    t.string "user_type"
-    t.bigint "user_id"
+    t.string "user_type", null: false
+    t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "remarkable_type", null: false
@@ -1442,7 +1441,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
     t.bigint "geo_barangay_id"
     t.decimal "total_loan_amount", precision: 15, scale: 2, default: "0.0"
     t.boolean "for_reinsurance", default: false
-    t.index ["first_name", "last_name", "birth_date"], name: "idx_member_name_birth"
     t.index ["geo_barangay_id"], name: "index_members_on_geo_barangay_id"
     t.index ["geo_municipality_id"], name: "index_members_on_geo_municipality_id"
     t.index ["geo_province_id"], name: "index_members_on_geo_province_id"
@@ -2282,7 +2280,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_04_072745) do
   add_foreign_key "claim_request_for_payments", "process_claims"
   add_foreign_key "coop_banks", "cooperatives"
   add_foreign_key "coop_branches", "cooperatives"
-  add_foreign_key "coop_member_dependents", "coop_members"
   add_foreign_key "coop_members", "coop_branches"
   add_foreign_key "coop_members", "cooperatives"
   add_foreign_key "coop_members", "members"

@@ -42,9 +42,12 @@ class DashboardsController < ApplicationController
     @lppi_agent_sf = @lppi_batches.sum(:agent_sf_amount)
 
     @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
+    
     @gyrt_group_remit = GroupRemit.where(agreement: @agent_gyrt_agreements, type: "Remittance")
 
     @gyrt_total_premium = @gyrt_group_remit.joins(:batches).sum("COALESCE(batches.premium, 0)")
+
+    @gyrt_total_agent_sf = @gyrt_group_remit.joins(:batches).sum("COALESCE(batches.agent_sf_amount, 0)")
 
     # @total_commission = @agent_data[:total_agent_sf]
     render :index
