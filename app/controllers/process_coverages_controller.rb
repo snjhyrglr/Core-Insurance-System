@@ -558,6 +558,7 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def approve
+    @status = params[:status] if params[:status].present?
     @max_amount = params[:max_amount].to_i
     @total_life_cov = params[:total_life_cov].to_i
     @total_gross_prem = params[:total_gross_prem].to_i
@@ -565,7 +566,7 @@ class ProcessCoveragesController < ApplicationController
     @process_coverage = ProcessCoverage.find_by(id: params[:id])
     klass_name = @process_coverage.group_remit.batches.first.class.name
     # binding.pry
-    result = @process_coverage.approval(current_user, @total_gross_prem)
+    result = @process_coverage.approval(current_user, @total_gross_prem, @status)
 
       respond_to do |format|
         if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp

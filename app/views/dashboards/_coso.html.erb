@@ -4,7 +4,6 @@
     <div class="card">
       <div class="card-header lead fw-bolder">AGREEMENTS</div>
       <div class="card-body d-flex gap-2">
-
         <div class="card-group h-100 col-9">
           <div class="card bg-light">
             <div class="card-body">
@@ -43,7 +42,6 @@
             </div>
           </div>
         </div>
-
         <div class="card bg-light col-3">
           <div class="card-body">
             <p class="text-dark card-title">COOPERATIVES</p>
@@ -80,13 +78,11 @@
   </div>
   -->
 </div>
-
 <div class="row">
   <div class="col-md-6 mb-3">
     <div class="card">
       <div class="card-header lead fw-bolder">UNDERWRITING</div>
       <div class="card-body">
-
         <div class="card-group h-100">
           <div class="card bg-info">
             <div class="card-body">
@@ -112,48 +108,53 @@
             </div>
             <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 1), class: "text-light" %></small></div>
           </div>
-          <div class="card bg-warning">
-            <div class="card-body">
-              <p class="card-title">PENDING</p>
-              <h2><%= @pending_pcs.count %></h2>
-            </div>
-            <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Pending", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
+        </div>
+        <div class="card text-light bg-secondary h-100 mt-2">
+          <div class="card-body">
+            <% if current_user.userable.employee_teams.nil? %>
+              <h5 class="card-title">Join a team!!!</h5>
+            <% else %>
+              <% if @for_coso_approval.count == 0 %>
+                <h5 class="card-title">Great news,</h5>
+                <small class="text-light">You currently have no pending processing sheet for evaluation. Keep up the excellent work!</small>
+              <% else %>
+                <h5 class="card-title">For Evaluation</h5>
+                <small>While you were away, the following processing sheet have been assigned to you for evaluation:</small><br>
+                <h2 class="text-center mt-3"><%= link_to @for_coso_approval.count, cov_list_process_coverages_path(cov_type: "vp approval", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-light", data: {turbo_frame: "remote_modal"} %></h2>
+              <% end %>
+            <% end %>
           </div>
         </div>
       </div>
     </div>
   </div>
-
   <div class="col-md-6 mb-3">
     <div class="card">
       <div class="card-header lead fw-bold">CLAIMS</div>
       <div class="card-body">
         <div class="card text-dark bg-info h-100">
           <div class="card-body">
-              <% if current_user.userable.employee_teams.nil? %>
-                <h5 class="card-title">Join a team!!!</h5>
-              <% else %> 
-                  <% if @for_evaluation.count == 0 %>
-                      <h5 class="card-title">Great news,</h5>
-                      <small class="text-muted">You currently have no pending claims for evaluation. Keep up the excellent work!</small>
-                  <% else %>
-                      <h5 class="card-title">For Evaluation</h5>
-                      <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
-                      <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, index_show_claims_process_claims_path(p: 5), class: "text-dark" %></h2>
-                  <% end %>
+            <% if current_user.userable.employee_teams.nil? %>
+              <h5 class="card-title">Join a team!!!</h5>
+            <% else %>
+              <% if @for_evaluation.count == 0 %>
+                <h5 class="card-title">Great news,</h5>
+                <small class="text-muted">You currently have no pending claims for evaluation. Keep up the excellent work!</small>
+              <% else %>
+                <h5 class="card-title">For Evaluation</h5>
+                <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
+                <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, index_show_claims_process_claims_path(p: 5), class: "text-dark" %></h2>
               <% end %>
+            <% end %>
           </div>
           <div class="card-footer">
-              <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 5), class: "text-dark" %>     
+            <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 5), class: "text-dark" %>
           </div>
         </div>
-
       </div>
     </div>
   </div>
 </div>
-
-
 <!--
 <div class="row">
   <div class="col-md-4 mb-3">
@@ -171,4 +172,3 @@
   </div>
 </div>
 -->
-  

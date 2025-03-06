@@ -172,7 +172,8 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def set_members
-    @cooperative = Agreement.find(params[:agreement_id]).cooperative
+    # @cooperative = Agreement.find(params[:agreement_id]).cooperative
+    @cooperative = @group_remit.agreement.cooperative
     @members = Member.coop_member_details(@cooperative.coop_members)
   end
 

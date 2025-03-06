@@ -7,7 +7,7 @@ export default class extends Controller {
   selectMember(e) {
     let member_id = e.target.value;
     let gr_id = this.groupRemitTarget.value;
-
+    console.log(member_id)
 
     get(`/coop_members/${member_id}/find_member?group_remit_id=${gr_id}`, {
       responseKind: "turbo-stream"

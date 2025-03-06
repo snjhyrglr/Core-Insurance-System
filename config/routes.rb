@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :targets
   resources :coverage_notifications
   #* API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
@@ -135,7 +136,7 @@ Rails.application.routes.draw do
       patch :update_ca, to: 'process_claims#update_ca', on: :member
       patch :update_coop, to: 'process_claims#update_coop', on: :member
       get :print_sheet, to: 'process_claims#print_sheet', on: :member
-      get :claims_dashboard, to: 'process_claims#claims_dashboard', on: :collection
+      # get :claims_dashboard, to: 'process_claims#claims_dashboard', on: :collection
       get :approve_claim_debit, on: :member
       get :get_process, on: :member
       get :add_approver, on: :member
@@ -188,6 +189,7 @@ Rails.application.routes.draw do
       get :claims
       get :coop
       get :coso
+      get :csa
       get :mis
       get :or_report
       get :prod_report

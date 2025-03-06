@@ -1,6 +1,7 @@
 class Benefit < ApplicationRecord
   before_save :remove_whitespace
 
+  belongs_to :claim_type, class_name: "Claims::ClaimType", foreign_key: "claim_type_id"
   has_many :product_benefits
   has_many :unit_benefits
   has_many :plan_units, through: :unit_benefits

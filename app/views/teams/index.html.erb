@@ -25,7 +25,7 @@
         </td>
         <td><%= team.description %></td>
         <td><%= team&.branch&.name %></td>
-        <td><%= team.branch.territory&.coso %></td>
+        <td><%= team.branch&.territory&.coso %></td>
         <td>
           <%= link_to 'View', team, class: 'btn btn-secondary btn-sm' %>
           <%= link_to 'Edit', edit_team_path(team), class: 'btn btn-secondary btn-sm' %>

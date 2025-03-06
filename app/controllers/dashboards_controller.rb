@@ -74,7 +74,18 @@ class DashboardsController < ApplicationController
 
   def csa 
     @user_levels = current_user.user_levels.where(active: 1) if current_user
-
+    @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
+    if @fiscal_year.present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+    elsif params[:o].present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(branches: { id: @my_branch.id })
+    else
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+    end
+    render :index
   end
 
   def coop
@@ -230,6 +241,7 @@ class DashboardsController < ApplicationController
     @approved_pcs = ProcessCoverage.includes(:group_remit).where(status: :approved)
     @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
+    @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
 
     
 
