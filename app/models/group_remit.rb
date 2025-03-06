@@ -430,7 +430,7 @@ class GroupRemit < ApplicationRecord
       # batches.approved.sum(:coop_sf_amount)
       coop_sf = 0
       batches.approved.each do |batch|
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
       end
       return coop_sf
     end
@@ -784,7 +784,7 @@ class GroupRemit < ApplicationRecord
 
     coop_sf = 0
     filtered_batches.each do |batch|
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
     end
 
     coop_sf
@@ -816,13 +816,14 @@ class GroupRemit < ApplicationRecord
 
     prem = 0
     coop_sf = 0
+    unused = 0
     filtered_batches.each do |batch|
       prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+      unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
     end
 
-    return prem - coop_sf
-
+    return prem - (coop_sf + unused)
     # case type
     # when "all"
     #   batches.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
