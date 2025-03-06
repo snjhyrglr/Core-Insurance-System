@@ -19,7 +19,9 @@
           <td><%= agent.last_name.upcase %></td>
           <td><%= agent.first_name.upcase %></td>
           <td><%= agent.middle_name&.upcase %></td>
-          <td class="text-center"><%= link_to 'View', agent, class: small_btn('outline-primary') %></td>
+          <td class="text-center"><%= link_to 'View', agent, class: small_btn('outline-primary') %>
+            <%= link_to 'Edit', edit_agent_path(agent), class: "btn btn-outline-primary btn-sm", data: { turbo_frame: "remote_modal" } %>
+          </td>
         </tr>
       <% end %>
     </tbody>

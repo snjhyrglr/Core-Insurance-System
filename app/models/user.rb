@@ -109,7 +109,9 @@ class User < ApplicationRecord
   def is_claims?
     userable_type == 'Employee' && userable.department_id == 19
   end
-
+  def is_csa?
+    userable_type == 'Employee' && userable.department_id == 22
+  end
   def is_und?
     userable_type == 'Employee' && userable.department_id == 17
   end

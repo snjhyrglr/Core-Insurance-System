@@ -88,6 +88,7 @@ class Ability
     if user.is_admin_marketing?
       can :manage, Agreement
       can :manage, Cooperative
+      can :manage, Target
     end
 
     if user.is_treasurer?

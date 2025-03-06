@@ -29,13 +29,12 @@
         </dl>
       </div>
       <div class="card-footer"><small>
-        <%= link_to "Cooperative", cooperatives_path, class: "link-primary" %> |
-        <%= link_to "Claim Type", claims_claim_types_path, class: "link-primary" %> |
-        <%= link_to "Authority Level", authority_levels_path, class: "link-primary" %> 
+        <%= link_to "Cooperatives", cooperatives_path, class: "link-primary" %> |
+        <%= link_to "Agreements", agreements_path, class: "link-primary" %> 
       </small></div>
     </div>
     <%= render 'dashboards/claims_partials/for_process', process_claims: @process_claims %>
     <%= render 'dashboards/claims_partials/your_process', process_claims: @process_claims %>
-    <%= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
+    <%#= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
   </div>
 </div>
