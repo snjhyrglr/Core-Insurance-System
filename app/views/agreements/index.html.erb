@@ -87,8 +87,8 @@
         <th scope="row"><%= agreement.id %></th>
         <td> <strong> <%= agreement.cooperative %> </strong>  <br>
           <%= agreement.plan %> <%= agreement.group_proposal.present? ? "(#{agreement.group_proposal.plan_unit.name})" : "" %> <span class="text-primary fw-bolder"> / <%= agreement.moa_name %> </span> <br>
-          <small class="text-muted"><%= agreement.agent %>
-          </small>
+          <small class="text-muted"><%= agreement.agent %></small> <br>
+          <small class="text-muted">Created: <%= agreement&.creator %> <%= " | Updated: #{agreement&.editor}" if agreement.editor.present? %></small>
         </td>
         <td>
           <%= link_to 'View', agreement, class: 'btn btn-secondary btn-sm' %>
