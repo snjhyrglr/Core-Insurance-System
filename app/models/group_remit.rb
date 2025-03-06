@@ -330,12 +330,15 @@ class GroupRemit < ApplicationRecord
   #* PREMIUM GETTERS
 
   def get_principal_premiums
-    # batches.sum(:premium)
-    prem = 0
-    batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+    if batches.first.class.name = "LoanInsurance::Batch"
+      prem = 0
+      batches.each do |batch|
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      end
+      return prem
+    else
+      batches.sum(:premium)
     end
-    return prem
   end
 
   def get_approved_principal_premiums
