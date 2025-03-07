@@ -60,7 +60,7 @@ end
       @group_remit = @life_invoice_request.invoicable.group_remit
       @amount = @group_remit.get_approved_premiums_without_ors
       @service_fee = @group_remit.coop_commission_without_ors
-      @other_fees = @group_remit.unused_premium_without_ors
+      @other_fees = @group_remit.try(:unused_premium_without_ors) || 0
       @deposit = @group_remit.invoice_form_net_premium
     end
 
@@ -89,7 +89,7 @@ end
       # @entry.payment = Treasury::CashierEntry.payments[@group_remit.plan_acronym.downcase]
       @amount = @group_remit.get_approved_premiums_without_ors
       @service_fee = @group_remit.coop_commission_without_ors
-      @other_fees = @group_remit.unused_premium_without_ors
+      @other_fees = @group_remit.try(:unused_premium_without_ors) || 0
       @deposit = @group_remit.invoice_form_net_premium
     end
 
@@ -153,6 +153,7 @@ end
     redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice cancelled" if @entry.cancelled!
   end
 
+
   def download
     @receipt = @entry
     set_printout_variables(@receipt)
@@ -198,7 +199,7 @@ end
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address
     )
   end
 

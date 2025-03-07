@@ -1,0 +1,26 @@
+<%= turbo_frame_tag "reg_form_modal" do %>
+  <div class="modal-header">
+    <div class="<%= flex_justify_align('between') %> gap-1 w-100">
+      <%= content_tag :h5, 'Remarks' %>
+      <%= link_to '', @payment_receipt, class: 'btn-close', data: {turbo: false} %>
+    </div>
+  </div>
+  
+  <div class="modal-body">
+    <% @remarks.each do |remark| %>
+      <div class="mb-3">
+        <%= content_tag :p, class: "mb-1" do %>
+          <%= remark.user.userable.signed_fullname %> 
+          
+          <%= content_tag :small, "- #{time_ago_in_words(remark.created_at)} ago" %> 
+        <% end %>
+        <%= content_tag :p, simple_format(remark.remark), class: "small mb-0 fst-italic" %>
+        <hr>
+      </div>
+    <% end %>
+
+    <%= link_to 'Add Remark', new_payment_receipt_remark_path(@payment_receipt), 
+    data: {turbo_frame: 'reg_form_modal'}, 
+    class: 'btn btn-warning btn-sm mt-1' unless @payment_receipt.cancelled? %>
+  </div>
+<% end %>

@@ -3,7 +3,7 @@
 lock '~> 3.19.2'
 
 # set :application, "cis_life_main"
-set :application, 'cis_live'
+set :application, 'cis_livec'
 # set :application, 'training'
 set :repo_url, 'git@github.com:AnsellGabriel/cis_life_main.git'
 # set :repo_url, "git@example.com:me/my_repo.git"

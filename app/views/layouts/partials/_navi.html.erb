@@ -49,6 +49,7 @@
                 <% end %>
               <% when 28, 29 %>
                 <%= link_to "Agreements", agreements_path, class: "nav-link" %>
+                <%= link_to "Targets", targets_path, class: "nav-link" %>
             <% else %>
               <% if current_user.senior_officer? %>
                 <%= render 'layouts/partials/nav_dropdown', title: "Dashboard" do %>

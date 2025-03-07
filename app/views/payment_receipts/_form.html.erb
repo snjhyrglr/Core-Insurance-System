@@ -9,6 +9,9 @@
         <%= f.input :check, errors: '' %>
       </div>
     </div>
+    <%= f.input :dummy_payor, label: 'Payor', input_html: {value: @invoices.first.coop}, disabled: true  %>
+    <%= f.input :payor_address, label: 'Address', input_html: {value: @invoices.first.address} %>
+
     <%= f.association :accountable, collection: @bank_accounts, label: "Deposited To", 
         input_html: { data: { controller: "ts--select" }}, error: "*Required"
       %>
@@ -21,9 +24,8 @@
       <p class="mb-1">Invoices: </p>
       <% @invoices.each do |invoice| %>
         <div class="row small">
-          <%= content_tag :span, "(#{invoice.or_no})", class: "col-2" %>
-          <%= content_tag :span, "#{invoice.payor_name}", class: "col-8 d-flex text-start" %>
-          <%= content_tag :span, "#{to_curr invoice.amount}", class: "col-1 d-flex text-end" %>
+          <%= content_tag :span, "(#{invoice.or_no})", class: "col-2 fw-bolder" %>
+          <%= content_tag :span, "#{to_curr invoice.deposit}", class: "col-1 d-flex text-end" %>
         </div>
       <% end %>
     </div>
