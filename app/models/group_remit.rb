@@ -330,7 +330,7 @@ class GroupRemit < ApplicationRecord
   #* PREMIUM GETTERS
 
   def get_principal_premiums
-    if batches&.first&.class&.name = "LoanInsurance::Batch"
+    if type == "LoanInsurance::GroupRemit"
       prem = 0
       batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
@@ -622,8 +622,15 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_or_date
-    official_rec_date = payments&.first&.entries&.find_by(treasury_cashier_entries: { or_no: official_receipt})&.or_date
-    official_rec_date = nil ? "-" : official_rec_date
+    if mis_entry?
+      or_date
+    else
+      official_rec_date = payments&.first&.entries&.find_by(treasury_cashier_entries: { or_no: official_receipt})&.or_date
+      official_rec_date = nil ? "-" : official_rec_date
+    end
+  end
+
+  def or_date_mis
   end
 
   def editable_by_mis?(current_user)
