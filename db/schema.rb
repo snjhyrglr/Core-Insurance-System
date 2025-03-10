@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_03_06_155449) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2025_03_10_005535) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -868,6 +868,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_06_155449) do
     t.string "full_name"
     t.boolean "deceased", default: false
     t.string "old_mem_code"
+    t.integer "created_by"
+    t.string "creator_type"
+    t.integer "updated_by"
+    t.string "updator_type"
+    t.integer "import_type"
     t.index ["coop_branch_id"], name: "index_coop_members_on_coop_branch_id"
     t.index ["cooperative_id"], name: "index_coop_members_on_cooperative_id"
     t.index ["member_id"], name: "index_coop_members_on_member_id"

@@ -73,14 +73,19 @@ class MemberImportService
       if member.persisted?
         # check if member is already a coop member
         coop_member = member.coop_members.find_or_initialize_by(cooperative_id: coop_member_hash[:cooperative_id], coop_branch_id: coop_member_hash[:coop_branch_id])
-        member.update(member_hash)
 
         if coop_member.persisted?
           updated_members_counter += 1
+          coop_member.updated_by = @current_user.id
+          coop_member.updator_type = @current_user.userable_type
         else
           created_members_counter += 1
+          coop_member.created_by = @current_user.id
+          coop_member.creator_type = @current_user.userable_type
         end
 
+        coop_member.import_type = :import
+        member.update(member_hash)
         coop_member.update(coop_member_hash)
       else
         # If a member does not exist, create a new record
@@ -88,7 +93,11 @@ class MemberImportService
 
         begin
           new_coop_member = new_member.coop_members.create(coop_member_hash) if new_member.save!
+          new_coop_member.created_by = @current_user.id
+          new_coop_member.creator_type = @current_user.userable_type
+          new_coop_member.import_type = :import
           created_members_counter += 1 if new_coop_member.save!
+
         rescue ActiveRecord::RecordInvalid => e
           create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"], e.message, :invalid_details)
           denied_enrollees_counter += 1
