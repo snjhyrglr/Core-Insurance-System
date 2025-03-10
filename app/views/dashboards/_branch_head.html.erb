@@ -1,6 +1,6 @@
 <div class="row">
   <div class="col-md-4 mb-3">
-    <div class="card text-dark bg-light mb-3">
+    <div class="card text-dark bg-light mb-3 h-100">
       <div class="card-body">
         <small class="text-muted">We’d like to remind you of your current authority level. Here are the details:</small><br>
         <dl class="row">
@@ -19,7 +19,7 @@
     </div>
   </div>
   <div class="col-md-8 mb-3">
-    <div class="card">
+    <div class="card h-100">
       <div class="card-header lead">UNDERWRITING</div>
       <div class="card-body">
 
@@ -87,8 +87,8 @@
 
 <div class="row">
   <div class="col-md-4 mb-3">
-    <div class="card-group">
-      <div class="card text-light bg-secondary h-100">
+    <div class="card-group h-100">
+      <div class="card text-light bg-secondary">
         <div class="card-body">
           <h5 class="card-title">For Approval</h5>
           <small class="text-light">
@@ -101,7 +101,7 @@
     </div>
   </div>
   <div class="col-md-8 mb-3">
-    <div class="card">
+    <div class="card h-100">
       <div class="card-header lead">CLAIMS</div>
       <div class="card-body">
 
@@ -168,3 +168,26 @@
     </div>
   </div>
 </div>
+
+<% if @request_reprocess_coverages.count > 0 %>
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <div class="card-group">
+        <div class="card text-light bg-secondary h-100">
+          <div class="card-body">
+            <h5 class="card-title">Reprocess For Approval</h5>
+            <small class="text-light">
+              While you were away, the following remittance have been assigned to you for evaluation:
+            </small>
+            <br>
+            <h2 class="text-center mt-3"><%= link_to @request_reprocess_coverages.count, "#", class: "text-white", data: { bs_toggle: "modal", bs_target: "#reprocess" } %></h2>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+
+<%= render "process_coverages/partials/reprocess" %>
+<%= console %>

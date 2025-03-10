@@ -15,7 +15,7 @@ class Ability
       can :or_report, :dashboard
     end
 
-    if user.userable == "Employee" && user.userable.department_id == 22
+    if (user.userable == "Employee" && user.userable.department_id == 22) || user.branch_head? 
       can :read, Agreement
       can :manage, Cooperative
       can :manage, Member

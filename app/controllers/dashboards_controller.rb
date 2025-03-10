@@ -205,14 +205,15 @@ class DashboardsController < ApplicationController
     @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
     # CLAIMS
-    case @claims_user_authority_level.name
+    case @claims_user_authority_level&.name
     when 'Claims Evaluator'
       current_teams = current_user.userable.teams
       @for_evaluation = Claims::ProcessClaim.where(claim_route: 4, user_id: current_teams.includes(employees: :user).pluck('users.id'))
     end
 
     @coop_messages = Claims::ClaimRemark.where(coop: 1)
-    @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
+    # @process_claims = Claims::ProcessClaim.where(date_file: Time.current.beginning_of_year..Time.current.end_of_year)
+    @process_claims = Claims::ProcessClaim.joins(geo_region: :branch).where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
 
     @claim_reinsurances = Claims::ClaimReinsurance.all
     @claims_fund = Claims::CfAccount.all
