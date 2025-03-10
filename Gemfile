@@ -174,3 +174,4 @@ gem "rack-cors"
 
 gem "ffi", "< 1.17.0"
 
+gem "searchkick"

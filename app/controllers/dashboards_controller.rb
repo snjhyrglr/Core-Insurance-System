@@ -36,16 +36,17 @@ class DashboardsController < ApplicationController
     
     @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
 
-    @lppi_total_premium = GroupRemit.lppi_total_premium(@agreements, 2025)  
-    @lppi_agent_sf = GroupRemit.lppi_total_agent_sf_amount(@agreements, 2025)
+    @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements)  
+    @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements)
 
     @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
     @gyrt_group_remit = GroupRemit.where(agreement: @agent_gyrt_agreements, type: "Remittance")
 
-    @gyrt_total_premium = @gyrt_group_remit.joins(:batches).where(status: :paid).sum("COALESCE(batches.premium, 0)")
+    # @gyrt_total_premium = @gyrt_group_remit.joins(:batches).where(status: :paid).sum("COALESCE(batches.premium, 0)")
+    @gyrt_total_premium = Treasury::CashierEntry.compute_gyrt_premium(@agreements)
     @gyrt_total_agent_sf = @gyrt_group_remit.joins(:batches).where(status: :paid).sum("COALESCE(batches.agent_sf_amount, 0)")
  
-    @total_computed_premium = @lppi_total_premium
+    @total_computed_premium = @lppi_total_premium + @gyrt_total_premium
     @total_computed_agent_sf = @lppi_agent_sf
 
     @group_remit_statuses = GroupRemit.where(agreement: @agreements)

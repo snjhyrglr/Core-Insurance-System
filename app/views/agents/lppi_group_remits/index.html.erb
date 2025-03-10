@@ -25,6 +25,7 @@
           <th scope="col">Premium</th>
           <th scope="col">Status</th>
           <th scope="col">Member Count</th>
+          <th scope="col">Processed At:</th>
         </tr>
       </thead>
       <tbody>
@@ -35,6 +36,7 @@
             <td><%= number_to_currency(group_remit.loan_batches.sum(:premium), unit: "₱", precision: 2, delimiter: ",") %></td>
             <td><%= group_remit.status.humanize || "No Data" %></td>
             <td><%= group_remit.loan_batches.joins(:coop_member).distinct.count("coop_members.id") %></td>
+            <td><%= group_remit.created_at.strftime("%B %d, %Y %l:%M%P") %></td>
             
           </tr>
         <% end %>
