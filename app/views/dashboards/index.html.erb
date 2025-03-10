@@ -26,6 +26,8 @@
             <%= render 'actuarial' %>
         <% when 15 %>
             <%= render 'mis' %>
+        <% when 16 %>
+            <%= render 'branch_head' %>
         <% when 19 %>
             <%= render 'claims' unless @claims_user_authority_level.nil? %>
         <% when 22 %>
