@@ -113,6 +113,6 @@ class GroupRemitDecorator < Draper::Decorator
    end
 
   def complete_health_decs?
-    object.batches.where(status: [:recent, :reinstated]).where.missing(:batch_health_decs).where.not(loan_amount: 0..agreement.nel).empty? || object.mis_entry?
+    object.batches_without_health_dec.empty? || object.mis_entry?
    end
 end
