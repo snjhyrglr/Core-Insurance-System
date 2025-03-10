@@ -73,12 +73,10 @@ class MembersController < InheritedResources::Base
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
     @cooperative = Cooperative.find(member_params[:coop_members_attributes]["0"][:cooperative_id])
     begin
-      @member = Member.joins(:coop_members)
-                      .where(coop_members: { cooperative: @cooperative })
-                      .find_or_initialize_by(
-                        first_name: member_params[:first_name].squish,
-                        last_name: member_params[:last_name].squish,
-                        birth_date: member_params[:birth_date]
+      @member = Member.find_or_initialize_by(
+                      first_name: member_params[:first_name].squish,
+                      last_name: member_params[:last_name].squish,
+                      birth_date: member_params[:birth_date]
                       )
     rescue ActiveRecord::StatementInvalid
       return render :new, status: :unprocessable_entity

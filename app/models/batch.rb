@@ -222,7 +222,11 @@ class Batch < ApplicationRecord
   end
 
   def full_name
-    "#{self.last_name}, #{self.first_name} #{self.middle_name}"
+    if last_name.blank? && first_name.blank?
+      coop_member.full_name
+    else
+      "#{self.last_name}, #{self.first_name} #{self.middle_name}"
+    end
   end
 
   def update_valid_health_dec
