@@ -62,6 +62,7 @@
       </ul>
     <% end %>
   </td>
+  <!-- PREMIUM DUE -->
   <td class="text-end">
     <%= to_curr(process_coverage.group_remit.mis_entry? ? cov.system_premium : cov.premium) %>
     <%#= to_curr([:approved, :reconsidered].include?(cov.insurance_status) ? cov.system_premium : 0) %>

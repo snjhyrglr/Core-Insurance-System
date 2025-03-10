@@ -74,9 +74,9 @@ class MembersController < InheritedResources::Base
 
     begin
       @member = Member.find_or_initialize_by(
-                        first_name: member_params[:first_name].squish,
-                        last_name: member_params[:last_name].squish,
-                        birth_date: member_params[:birth_date]
+                      first_name: member_params[:first_name].squish,
+                      last_name: member_params[:last_name].squish,
+                      birth_date: member_params[:birth_date]
                       )
     rescue ActiveRecord::StatementInvalid
       return render :new, status: :unprocessable_entity

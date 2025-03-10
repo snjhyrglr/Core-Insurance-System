@@ -110,7 +110,7 @@ class BatchImportService
 
       duplicate_member = find_duplicate_member(coop_member.id)
 
-      if duplicate_member
+      if duplicate_member && @current_user.is_coop_user?
         # add_duplicate_member(member)
         create_denied_member(member, 'Member already exist in the list.')
         progress_counter += 1
@@ -119,6 +119,7 @@ class BatchImportService
       else
         create_batch(member, batch_hash)
       end
+
 
       progress_counter += 1
       update_progress(total_members, progress_counter)

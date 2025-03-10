@@ -469,7 +469,11 @@ class LoanInsurance::Batch < Batch
     unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
 
     if system_unused
-      self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      if previous_batch.rate.present?
+        self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      else
+        self.system_unused = (((previous_batch.premium_due) / previous_batch.terms ) * unused_term)
+      end
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
