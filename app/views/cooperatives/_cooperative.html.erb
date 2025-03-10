@@ -9,7 +9,7 @@
         title: "Edit", data: { turbo_frame: "remote_modal" } do %>
         <i class="bi bi-pencil-square"></i> Edit
       <% end %>
-      <% end %>
+    <% end %>
   </div>
   <div class="col-md-6">
     <div class="text-end">
@@ -23,9 +23,9 @@
     <div class="col-md-6">
       <div class="card mb-3">
         <div class="card-body">
-          <h4 class="text-primary mb-3">
+          <h6 class="text-primary mb-3">
             <%= cooperative.name %>
-          </h4>
+          </h6>
           <% if cooperative.get_address == '' %>
             <small><i class="bi bi-geo-alt text-primary"></i> No address provided </small> <br>
           <% else %>
@@ -53,7 +53,7 @@
           <% else %>
             <div class="mt-3"><small><span class="text-primary">Registration No.:</span> No registration number provided</small></div>
           <% end %>
-
+          <%= content_tag :small, "Encoded by : #{cooperative.creator}", class: "text-secondary" if cooperative.creator.present? %>
         </div>
       </div>
     </div>
