@@ -15,14 +15,6 @@ SET GLOBAL innodb_buffer_pool_size = 4294967296; -- 4GB if you have enough RAM
 
 START TRANSACTION;
 
--- Create agreement mappings first
-CREATE TEMPORARY TABLE agreement_mappings AS
-SELECT a1.id as old_id, a2.id as new_id
-FROM cis_life_main_development.agreements a1
-JOIN cis_life_main_new.agreements a2 
-ON a1.cooperative_id = a2.cooperative_id 
-AND a1.plan_id = a2.plan_id;
-
 -- Create indexes for faster joins
 CREATE INDEX IF NOT EXISTS idx_lib_id ON cis_life_main_development.loan_insurance_batches(id);
 CREATE INDEX IF NOT EXISTS idx_member_name_birth ON cis_life_main_new.members(first_name, last_name, birth_date);
