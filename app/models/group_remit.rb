@@ -438,7 +438,7 @@ class GroupRemit < ApplicationRecord
       if self.type == "LoanInsurance::GroupRemit"
         coop_sf = 0
         batches.approved.each do |batch|
-          coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
+          coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         end
         return coop_sf
       else
@@ -517,8 +517,11 @@ class GroupRemit < ApplicationRecord
 
   def batches_without_health_dec
     if plan_acronym.include?("LPPI")
-      batches.recent.where.missing(:batch_health_decs).where.not(loan_amount: 0..agreement.nel)
-    else
+      batches.recent
+            .where.missing(:batch_health_decs)
+            .joins(:rate)
+            .where('loan_insurance_batches.loan_amount > loan_insurance_rates.nel')
+   else
       batches.recent.where.missing(:batch_health_decs)
     end
   end
@@ -767,7 +770,7 @@ class GroupRemit < ApplicationRecord
         coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
-  
+
       return prem - (coop_sf + unused)
     else
       filtered_batches.sum(:premium)
@@ -807,9 +810,9 @@ class GroupRemit < ApplicationRecord
     if self.type == "LoanInsurance::GroupRemit"
       coop_sf = 0
       filtered_batches.each do |batch|
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
       end
-  
+
       coop_sf
     else
       filtered_batches.sum(:coop_sf_amount)
@@ -849,7 +852,7 @@ class GroupRemit < ApplicationRecord
         coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
-  
+
       return prem - (coop_sf + unused)
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
