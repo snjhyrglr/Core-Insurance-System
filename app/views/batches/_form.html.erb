@@ -1,49 +1,60 @@
-<%= simple_form_for(@batch, url: group_remit_batches_path) do |f| %>
-  <div class="form-inputs">
-    <div class="d-flex align-items-start gap-1">
-      <div class="d-flex align-items-center gap-1" data-controller="batch" style="height: 38px" >
-        <%= f.association :coop_member, 
-        collection: @allowed_members, 
-        include_blank: "Search member",
-        input_html: { 
-          style: "width: 250px !important; height: 38px !important; border-radius: 6px !important",
-          id: "member_id", 
-          data: {  
-            controller: "ts--select" }  
-          }, label: false,
-          wrapper_html: { style: "height: 38px; margin-bottom: 0 !important" } %>
-      </div>
-      <%= f.input :effectivity_date, as: :string, input_html: {data: {
-          controller: "flatpickr",
-          flatpickr_max_date: Date.today,
-          flatpickr_next_arrow: "Next",
-          flatpickr_prev_arrow: "Prev"}
-          }, label: false,
-          placeholder: "Effectivity Date",
-          error: '*Required'
-        %> 
-      <div class="d-flex gap-1 align-items-center" data-controller="number-formatter">
+<div class="card mt-3">
+  <div class="card-body">
+      <%= simple_form_for(@batch, url: group_remit_batches_path) do |f| %>
+        <div class="form-inputs">
+          <div class="<%= flex_justify_align('', '', true) %> gap-1 mt-3">
+            <%= f.association :coop_member, 
+              collection: @allowed_members, 
+              include_blank: "Search member",
+              input_html: { 
+                style: "height: 38px !important; border-radius: 6px !important",
+                id: "member_id", 
+                data: {  
+                  controller: "ts--select" }  
+                }, label: false %>
+            <%= f.input :effectivity_date, as: :string, input_html: {data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev"}
+                }, label: false,
+                placeholder: "Effectivity Date",
+                error: '*Required'
+              %> 
+            <%= f.input :expiry_date, as: :string, input_html: {data: {
+                controller: "flatpickr",
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev"}
+                }, label: false,
+                placeholder: "Expiry Date",
+                error: '*Required' if @agreement.anniversary_type.downcase == "multiple"
+              %>
+            <div class="d-flex gap-1 align-items-center mb-3" data-controller="number-formatter">
 
-        <% if with_options?(@agreement) %>
-          <%= f.input :rank, collection: @agreement.agreement_benefits.for_principals.map { |benefit| [benefit.name.upcase, benefit.id] }, 
-            input_html: {style: "width: auto !important; font-size: .8rem; height: 38px;", }, 
-            include_blank: @agreement.plan.acronym == "KOOPamilya" ? "Residency" : "OPTIONS", 
-            wrapper_html: {style: 'margin-bottom: 0 !important; '}, 
-            label: false 
-          %>
-        <% end %>
+              <% if with_options?(@agreement) %>
+                <%= f.input :rank, collection: @agreement.agreement_benefits.for_principals.map { |benefit| [benefit.name.upcase, benefit.id] }, 
+                  input_html: {style: "width: auto !important; font-size: .8rem; height: 38px;", }, 
+                  include_blank: @agreement.plan.acronym == "KOOPamilya" ? "Residency" : "OPTIONS", 
+                  wrapper_html: {style: 'margin-bottom: 0 !important; '}, 
+                  label: false 
+                %>
+              <% end %>
 
-        <% if current_user.is_mis? %>
-          <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, 
-            input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, 
-            style: "width: auto !important; font-size: .8rem; height: 38px;"} 
-          %>
-        <% end %>
-
-        <%= f.button :submit, "Add", class: 'btn btn-sm btn-success', data: {turbo: false} %>
-        <%= link_to "Cancel", :back, class: 'btn btn-sm btn-danger' %>
-      </div>
-    </div>
+              <% if current_user.is_mis? %>
+                <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, 
+                  input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, 
+                  style: "width: auto !important; font-size: .8rem; height: 38px;"} 
+                %>
+              <% end %>
+            </div>
+            <div class="">
+              <%= f.button :submit, "Add", class: 'btn btn-sm btn-success', data: {turbo: false} %>
+              <%= link_to "Cancel", :back, class: 'btn btn-sm btn-danger' %>
+            </div>
+          </div>
+        </div>
+      <% end %>
   </div>
-<% end %>
+</div>
+
 

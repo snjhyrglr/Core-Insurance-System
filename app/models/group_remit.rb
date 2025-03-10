@@ -541,7 +541,7 @@ class GroupRemit < ApplicationRecord
       self.terms = 12
       self.effectivity_date = Date.today.beginning_of_month
       self.expiry_date = anniversary_date
-    else
+    elsif anniversary_type.downcase == "single"
       terms = set_terms(anniversary_date)
       self.terms = terms <= 0 ? terms + 12 : terms
       self.effectivity_date = Date.today
@@ -550,7 +550,6 @@ class GroupRemit < ApplicationRecord
       if anniversary_date.day > Date.today.day
         self.terms += 1
       end
-
     end
   end
 

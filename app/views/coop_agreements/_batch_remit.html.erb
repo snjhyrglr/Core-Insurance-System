@@ -19,13 +19,6 @@
 
       <%= render 'submitted_field', group_remit: batch_remit %>
 
-      <% if batch_remit.remaining_days <= 90 && batch_remit.remaining_days > 0 %>
-        <div class="mt-3">
-          <span class="<%= badge("#{batch_remit.countdown_color}") %>">
-              <%= "Expiring in  #{batch_remit.remaining_days} day#{batch_remit.remaining_days == 1 ? '' : 's'}" %>
-          </span>
-        </div>
-      <% end %>
     </div>
   </div>
 <% end %>

@@ -1,5 +1,5 @@
 <div class="card">
-  <div class="card-body <%= flex_justify_align('between', 'center') %>">
+  <div class="card-body <%= flex_justify_align('between', 'start') %>">
     <div class="<%=  flex_justify_align('', 'center') %> gap-2  ">
       <div class="<%= flex_justify_align('between', '', true) %> mt-2">
         <div class="<%=  flex_justify_align('', 'center') %> gap-2 ">
@@ -32,7 +32,7 @@
       <% end %>
       <div class="small">
         <span class="text-primary">Expiry Date: </span>
-        <%= content_tag :span, date_as_month_day_year(@group_remit.expiry_date), class: "text-dark" %>
+        <%= content_tag :span, @group_remit.agreement.anniversary_type.downcase == 'multiple' ? 'Multiple' : date_as_month_day_year(@group_remit.expiry_date), class: "text-dark" %>
       </div>
     </div>
   </div>
