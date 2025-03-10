@@ -1,5 +1,7 @@
 <% unless @group_remit.expired? || @group_remit.for_renewal? %>
-  <% if terms_12_months_and_within_effectivity?(@agreement, @group_remit) or with_anniversary?(@group_remit) %>
+  <% if terms_12_months_and_within_effectivity?(@agreement, @group_remit) or with_anniversary?(@group_remit) && current_user.is_coop_user? %>
+    <%= remittance_form(@group_remit) %>
+  <% else %>
     <%= remittance_form(@group_remit) %>
   <% end %>
 <% end %>
