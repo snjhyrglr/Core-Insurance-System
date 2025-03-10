@@ -9,12 +9,12 @@
             <% else %>
                 <h5 class="card-title">For Claims Evaluation</h5>
                 <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
-                <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, claims_process_claims_path(s: "evaluator"), class: "text-dark" %></h2>
+                <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, claims_process_claims_path(s: "coso_evaluate"), class: "text-dark" %></h2>
             <% end %>
 
         <% end %>
     </div>
     <div class="card-footer">
-        <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "evaluator"), class: "text-dark" %>     
+        <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coso_evaluate"), class: "text-dark" %>     
     </div>
 </div>

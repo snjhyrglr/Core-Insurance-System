@@ -16,36 +16,13 @@ class Ability
       can :read, Cooperative
       can :read, Member
 
-      can :manage, Claims::ClaimCoverage
-      can :manage, Claims::ProcessClaim
-      can :manage, Claims::Cause
-      can :manage, Claims::CfAccount
-      can :manage, Claims::CfAvailment
-      can :manage, Claims::CfLedger
-      can :manage, Claims::CfReplenish
-      can :manage, Claims::ClaimApprover
-      can :manage, Claims::ClaimAttachment
-      can :manage, Claims::ClaimBenefit
-      can :manage, Claims::ClaimCause
-      can :manage, Claims::ClaimConfinement
-      can :manage, Claims::ClaimCoverageReinsurance
-      can :manage, Claims::ClaimCoverage
-      can :manage, Claims::ClaimDistribution
-      can :manage, Claims::ClaimDocumentRequest
-      can :manage, Claims::ClaimDocument
-      can :manage, Claims::ClaimPayment
-      can :manage, Claims::ClaimReinsurance
-      can :manage, Claims::ClaimRemark
-      can :manage, Claims::ClaimRequestForPayment
-      can :manage, Claims::ClaimRetrieval
-      can :manage, Claims::ClaimTypeBenefit
-      can :manage, Claims::ClaimTypeDocument
-      can :manage, Claims::ClaimTypeNature
-      can :manage, Claims::ClaimType
+      claims_access
     end
 
     if user.is_coso?
       can :read, Agreement
+      can :read, Cooperative
+      claims_access
     end
 
     if user.is_mis?
@@ -61,64 +38,13 @@ class Ability
       can :manage, Member
       can :or_report, :dashboard
 
-      can :manage, Claims::ClaimCoverage
-      can :manage, Claims::ProcessClaim
-      can :manage, Claims::Cause
-      can :manage, Claims::CfAccount
-      can :manage, Claims::CfAvailment
-      can :manage, Claims::CfLedger
-      can :manage, Claims::CfReplenish
-      can :manage, Claims::ClaimApprover
-      can :manage, Claims::ClaimAttachment
-      can :manage, Claims::ClaimBenefit
-      can :manage, Claims::ClaimCause
-      can :manage, Claims::ClaimConfinement
-      can :manage, Claims::ClaimCoverageReinsurance
-      can :manage, Claims::ClaimCoverage
-      can :manage, Claims::ClaimDistribution
-      can :manage, Claims::ClaimDocumentRequest
-      can :manage, Claims::ClaimDocument
-      can :manage, Claims::ClaimPayment
-      can :manage, Claims::ClaimReinsurance
-      can :manage, Claims::ClaimRemark
-      can :manage, Claims::ClaimRequestForPayment
-      can :manage, Claims::ClaimRetrieval
-      can :manage, Claims::ClaimTypeBenefit
-      can :manage, Claims::ClaimTypeDocument
-      can :manage, Claims::ClaimTypeNature
-      can :manage, Claims::ClaimType
+      claims_access
     end
 
     if user.is_claims?
       can :read, Agreement
       can :manage, Member
-      can :manage, Claims::ClaimCoverage
-      can :manage, Claims::ProcessClaim
-      can :manage, Claims::Cause
-      can :manage, Claims::CfAccount
-      can :manage, Claims::CfAvailment
-      can :manage, Claims::CfLedger
-      can :manage, Claims::CfReplenish
-      can :manage, Claims::ClaimApprover
-      can :manage, Claims::ClaimAttachment
-      can :manage, Claims::ClaimBenefit
-      can :manage, Claims::ClaimCause
-      can :manage, Claims::ClaimConfinement
-      can :manage, Claims::ClaimCoverageReinsurance
-      can :manage, Claims::ClaimCoverage
-      can :manage, Claims::ClaimDistribution
-      can :manage, Claims::ClaimDocumentRequest
-      can :manage, Claims::ClaimDocument
-      can :manage, Claims::ClaimPayment
-      can :manage, Claims::ClaimReinsurance
-      can :manage, Claims::ClaimRemark
-      can :manage, Claims::ClaimRequestForPayment
-      can :manage, Claims::ClaimRetrieval
-      can :manage, Claims::ClaimTypeBenefit
-      can :manage, Claims::ClaimTypeDocument
-      can :manage, Claims::ClaimTypeNature
-      can :manage, Claims::ClaimType
-      can :manage, UserLevel
+      claims_access
     end
 
     if user.is_auditor?
@@ -153,10 +79,40 @@ class Ability
       can :manage, Transmittal
     end
 
+    
     # if user.is_accountant?
     #   can :manage, Agent
     # end
 
     can :manage, :all if user.admin?
+  end
+  def claims_access 
+    can :manage, Claims::ClaimCoverage
+    can :manage, Claims::ProcessClaim
+    can :manage, Claims::Cause
+    can :manage, Claims::CfAccount
+    can :manage, Claims::CfAvailment
+    can :manage, Claims::CfLedger
+    can :manage, Claims::CfReplenish
+    can :manage, Claims::ClaimApprover
+    can :manage, Claims::ClaimAttachment
+    can :manage, Claims::ClaimBenefit
+    can :manage, Claims::ClaimCause
+    can :manage, Claims::ClaimConfinement
+    can :manage, Claims::ClaimCoverageReinsurance
+    can :manage, Claims::ClaimCoverage
+    can :manage, Claims::ClaimDistribution
+    can :manage, Claims::ClaimDocumentRequest
+    can :manage, Claims::ClaimDocument
+    can :manage, Claims::ClaimPayment
+    can :manage, Claims::ClaimReinsurance
+    can :manage, Claims::ClaimRemark
+    can :manage, Claims::ClaimRequestForPayment
+    can :manage, Claims::ClaimRetrieval
+    can :manage, Claims::ClaimTypeBenefit
+    can :manage, Claims::ClaimTypeDocument
+    can :manage, Claims::ClaimTypeNature
+    can :manage, Claims::ClaimType
+    can :manage, UserLevel
   end
 end

@@ -4,9 +4,18 @@ class CooperativesController < ApplicationController
 
   # GET /cooperatives or /cooperatives.json
   def index
-    @q = Cooperative.ransack(params[:q])
+
+    if current_user.is_coso?
+      @cooperatives = Cooperative.joins(geo_region: :branch)
+        .where(branches: { territory: @my_branch.territory })
+    elsif current_user.is_branch_head?
+      @cooperatives = Cooperative.joins(geo_region: :branch)
+        .where(branches: { id: @my_branch.id })
+    else
+      @cooperatives = Cooperative.all
+    end
+    @q = @cooperatives.ransack(params[:q])
     @cooperatives = @q.result(distinct: true).includes(:geo_region, :geo_province, :geo_municipality, :geo_barangay)
-    @cooperatives = @cooperatives.with_agreements_per_territory(current_user) if current_user.is_coso?
     # use pagy
     @pagy, @cooperatives = pagy(@cooperatives, items: 10, params: {active_tab: 'cooperatives'})
   end

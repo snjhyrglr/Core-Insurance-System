@@ -81,7 +81,7 @@ class User < ApplicationRecord
     userable_type == 'Employee' && userable.department_id == 16
   end
   def is_coso?
-    userable_type == 'Employee' && userable.department_id == 30
+    userable_type == 'Employee' && userable.department_id == 13
   end
 
   def is_accountant?

@@ -19,9 +19,7 @@
         <% when 11 %>
             <%= render 'accounting' %>
         <% when 13 %>
-          <% if current_user.senior_officer? %>
             <%= render 'coso' %>
-          <% end %>
         <% when 14 %>
             <%= render 'actuarial' %>
         <% when 15 %>
