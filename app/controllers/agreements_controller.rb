@@ -11,6 +11,12 @@ class AgreementsController < ApplicationController
       @agreements_x = current_user.userable.cooperative.agreements
     elsif current_user.userable_type == "Agent"
       @agreements_x = current_user.userable.agreements
+    elsif current_user.is_coso? 
+      @agreements_x = Agreement.joins(geo_region: :branch)
+      .where(branches: { territory: @my_branch.territory })
+    elsif current_user.is_branch_head?
+      @agreements_x = Agreement.joins(geo_region: :branch)
+      .where(branches: { id: @my_branch.id })
     else
       @agreements_x = Agreement.all
     end

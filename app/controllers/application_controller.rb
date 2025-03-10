@@ -31,7 +31,9 @@ class ApplicationController < ActionController::Base
           case current_user.userable.department_id
             # when 26 then redirect_to treasury_dashboard_path
           when 11 then redirect_to accounting_dashboards_path
+          when 13 then redirect_to coso_dashboards_path
           when 15 then redirect_to mis_dashboards_path
+          when 16 then redirect_to branch_head_dashboards_path
           when 14 then redirect_to actuarial_dashboards_path
           when 17 then redirect_to process_coverages_path
             # when 19 then redirect_to claims_dashboard_claims_process_claims_path
@@ -41,7 +43,6 @@ class ApplicationController < ActionController::Base
           # when 27 then redirect_to audit_dashboard_path
           when 27 then redirect_to audit_for_audits_path
           when 28 then redirect_to admin_marketing_dashboards_path
-          when 13 then redirect_to coso_dashboards_path
           else redirect_to employees_path
           end
         end
@@ -121,7 +122,7 @@ class ApplicationController < ActionController::Base
   end
 
   def check_emp_department
-    unless (current_user.userable_type == 'Employee' && (current_user.userable.department_id == 17 || current_user.userable.department_id == 28)) || current_user.senior_officer? || current_user.admin? # check if underwriting
+    unless (current_user.userable_type == 'Employee' && (current_user.userable.department_id == 17 || current_user.userable.department_id == 28)) || current_user.senior_officer? || current_user.admin? || current_user.branch_head? # check if underwriting
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end

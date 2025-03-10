@@ -92,6 +92,10 @@ class Cooperative < ApplicationRecord
     name
   end
 
+  def coop_dropdown
+    "#{name} - #{get_address}"
+  end
+
   def get_address
     # unless geo_province_id.nil? && geo_municipality_id.nil? && geo_barangay_id.nil?
     #   "#{street}, #{geo_municipality.name}, #{geo_province.name}, #{geo_region.name}"

@@ -54,12 +54,14 @@ class MembersController < InheritedResources::Base
     @coop_member = @member.coop_members.build
     @coop_member.cooperative = @cooperative
     @prov = @muni = @brgy = []
+    set_dummy_value if Rails.env.development?
+    raise "error"
   end
 
-  def dummy_data
+  def set_dummy_value
     if Rails.env.development?
-      @member.birth_place = FFaker::Address.city
-      @member.address = FFaker::Address.street_address
+      # @member.birth_place = FFaker::Address.city
+      # @member.address = FFaker::Address.street_address
       @member.last_name = FFaker::Name.last_name
       @member.first_name = FFaker::Name.first_name
       @member.middle_name = FFaker::Name.last_name
