@@ -32,27 +32,32 @@ class DashboardsController < ApplicationController
   def agent
     @agent = current_user.userable
     @agreements = @agent.agreements
-
     @agreements_by_plan = @agreements.joins(:plan).group("plans.name").count
     
     @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
-    
-    @lppi_total_premium = @lppi_batches.sum(:premium)
 
-    @lppi_agent_sf = @lppi_batches.sum(:agent_sf_amount)
+    @lppi_total_premium = GroupRemit.lppi_total_premium(@agreements, 2025)  
+    @lppi_agent_sf = GroupRemit.lppi_total_agent_sf_amount(@agreements, 2025)
 
     @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
-    
     @gyrt_group_remit = GroupRemit.where(agreement: @agent_gyrt_agreements, type: "Remittance")
 
-    @gyrt_total_premium = @gyrt_group_remit.joins(:batches).sum("COALESCE(batches.premium, 0)")
+    @gyrt_total_premium = @gyrt_group_remit.joins(:batches).where(status: :paid).sum("COALESCE(batches.premium, 0)")
+    @gyrt_total_agent_sf = @gyrt_group_remit.joins(:batches).where(status: :paid).sum("COALESCE(batches.agent_sf_amount, 0)")
+ 
+    @total_computed_premium = @lppi_total_premium
+    @total_computed_agent_sf = @lppi_agent_sf
 
-    @gyrt_total_agent_sf = @gyrt_group_remit.joins(:batches).sum("COALESCE(batches.agent_sf_amount, 0)")
+    @group_remit_statuses = GroupRemit.where(agreement: @agreements)
+                            .where("YEAR(created_at) = ?", 2025) # Filter by OR Date Year
+                            .group(:status)
+                            .count
+
+
 
     # @total_commission = @agent_data[:total_agent_sf]
     render :index
   end
-  
   
   
 

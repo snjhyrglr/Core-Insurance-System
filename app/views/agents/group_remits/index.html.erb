@@ -24,6 +24,7 @@
         <th scope="col">Premium</th>
         <th scope="col">Status </th>
         <th scope="col">Member Count</th>
+        <th cope="col">OR Date</th>
       </tr>
     </thead>
     <tbody>
@@ -34,7 +35,7 @@
         <td> <%= to_currency(group_remit.batches.sum(:premium)) %> </td>
         <td> <%= group_remit.status.humanize || "No Data" %> </td>
         <td><%= group_remit.batches.count %></td>
-
+        
   
     </tr>
 

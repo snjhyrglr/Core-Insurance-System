@@ -11,6 +11,8 @@
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
 
+                    <h2 class = "text-center">Luzon Territory</h2>
+
                     <!-- Page Heading -->
                     <div class="d-sm-flex align-items-center justify-content-between mb-4">
                         <h1 class="h3 mb-0 text-gray-800"> Agent Dashboard</h1>
@@ -46,7 +48,7 @@
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Total Computed Premium</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱ 10,000,000.00 </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"> <%= number_to_currency(@total_computed_premium, unit: "₱", precision: 2, delimiter: ",") %>  </div>
                                         </div>
                                         <div class="col-auto">
                                             <i class="fas fa-calendar fa-2x text-gray-300"></i>
@@ -64,7 +66,7 @@
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
                                                 Total Approved Commissions</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱300,000.00 </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"><%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",") %> </div>
                                         </div>
                                         <div class="col-auto">
                                             <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
@@ -83,7 +85,7 @@
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
                                                 Pending Commissions </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱200,000.00</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱0.00</div>
                                         </div>
                                         <div class="col-auto">
                                             <i class="fas fa-comments fa-2x text-gray-300"></i>
@@ -113,7 +115,7 @@
                                       <tr> 
                                         <th>Agreement Name</th>
                                         <th class="text-center">Count</th>
-                                        <th>Premium</th>
+                                        <th>Approved Premium</th>
                                         <th>Agent SF</th>
                                         <th>Target Premium</th>
                                       </tr>
@@ -219,74 +221,35 @@
                             </div>
 
 
-                            <!-- Color System -->
+                            <!-- Statuses -->
+                            <h4>All Statuses</h4>
                             <div class="row">
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-primary text-white shadow">
-                                        <div class="card-body">
-                                            Primary
-                                            <div class="text-white-50 small">#4e73df</div>
-                                        </div>
-                                    </div>
+                            <% @group_remit_statuses.each do |status, count| %>
+                              <% card_color = case status.to_s
+                                  when "pending" then "bg-warning"
+                                  when "under_review" then "bg-info"
+                                  when "for_payment" then "bg-secondary"
+                                  when "payment_verification" then "bg-dark"
+                                  when "paid" then "bg-success"
+                                  when "for_renewal" then "bg-primary"
+                                  when "expired" then "bg-danger"
+                                  when "with_pending_members" then "bg-light text-dark"
+                                  when "with_substandard_members" then "bg-danger"
+                                  when "reupload_payment" then "bg-warning"
+                                  else "bg-primary"
+                                end
+                              %>
+                              
+                              <div class="col-lg-6 mb-4">
+                                <div class="card <%= card_color %> text-white shadow">
+                                  <div class="card-body">
+                                    <%= status.to_s.humanize %>  <!-- Convert status symbol to readable format -->
+                                    <div class="text-white-50 small"><%= count %> Remits</div> <!-- Show count -->
+                                  </div>
                                 </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-success text-white shadow">
-                                        <div class="card-body">
-                                            Success
-                                            <div class="text-white-50 small">#1cc88a</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-info text-white shadow">
-                                        <div class="card-body">
-                                            Info
-                                            <div class="text-white-50 small">#36b9cc</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-warning text-white shadow">
-                                        <div class="card-body">
-                                            Warning
-                                            <div class="text-white-50 small">#f6c23e</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-danger text-white shadow">
-                                        <div class="card-body">
-                                            Danger
-                                            <div class="text-white-50 small">#e74a3b</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-secondary text-white shadow">
-                                        <div class="card-body">
-                                            Secondary
-                                            <div class="text-white-50 small">#858796</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-light text-black shadow">
-                                        <div class="card-body">
-                                            Light
-                                            <div class="text-black-50 small">#f8f9fc</div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-6 mb-4">
-                                    <div class="card bg-dark text-white shadow">
-                                        <div class="card-body">
-                                            Dark
-                                            <div class="text-white-50 small">#5a5c69</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
+                              </div>
+                            <% end %>
+                          </div>
                         </div>
 
                         <div class="col-lg-6 mb-4">
@@ -298,7 +261,7 @@
                                 </div>
                                 <div class="card-body">
                                     <div class="text-center">
-                                        <p><a href="https://google.com">File a Claim Here... </a></p>
+                                      <%= link_to "File Claims", agent_cooperatives_path(current_user.userable) %>
                                     </div>
                                 </div>
                             </div>

@@ -903,10 +903,34 @@ class GroupRemit < ApplicationRecord
   end
  
   def self.lppi_group_remits(agreement)
-    lppi_group_remits = GroupRemit.loan_remits.where(agreement: agreement)
-    
-    return LoanInsurance::Batch.where(group_remit: lppi_group_remits)
+    GroupRemit.loan_remits
+              .joins(:loan_batches) 
+              .where(agreement: agreement)
   end
+  
+  def self.lppi_total_premium(agreements, year)
+    lppi_group_remits(agreements) 
+      .where(status: :paid) 
+      .where(date_submitted: Date.new(year)..Date.new(year).end_of_year)
+      .joins(:loan_batches)
+      .where(loan_batches: { insurance_status: :approved }) # 
+      .distinct # Avoid duplicate sums
+      .sum("group_remits.approved_premium") # Sum the approved_premium from GroupRemit
+  end  
+
+
+  
+  def self.lppi_total_agent_sf_amount(agreements, year)
+    lppi_batches = lppi_group_remits(agreements)
+  
+    lppi_batches
+      .where(status: :paid)
+      .where(date_submitted: Date.new(year)..Date.new(year).end_of_year)
+      .joins(:loan_batches)
+      .where(loan_batches: { insurance_status: :approved })
+      .sum(:agent_commission)
+  end
+  
 
 
   
