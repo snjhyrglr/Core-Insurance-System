@@ -163,7 +163,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     gross_prem = 0
     approved_batches.each do |batch|
-      gross_prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -174,8 +174,12 @@ class Batch < ApplicationRecord
     gross_prem
   end
 
-  def self.get_unused_premiums(current_user)
-    sum(:unused)
+  def self.get_unused_premiums(current_user = nil)
+    if current_user.present? && current_user.is_treasurer?
+      self.approved.where(invoice_id: nil).sum(:unused) - self.approved.where(invoice_id: nil).sum(:excess)
+    else
+      self.sum(:unused) - self.sum(:excess)
+    end
   end
 
   def self.compute_coop_commission
@@ -197,7 +201,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     net_prem = 0
     approved_batches.each do |batch|
-      net_prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
     end
     # net_prem = approved_batches.sum(:premium)
     net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch

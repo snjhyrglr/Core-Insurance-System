@@ -22,6 +22,8 @@ class PaymentReceiptsController < ApplicationController
 
   def show
   @payment_receipt = PaymentReceipt.find(params[:id])
+  @ledgers = @payment_receipt.general_ledgers
+
   respond_to do |format|
     format.html
     format.pdf do
@@ -70,7 +72,7 @@ end
     @payment_receipt.product_category = @invoices.first.product_category
     @payment_receipt.vatable = @invoices.first.vatable
     @payment_receipt.payor = @invoices.first.payor_name
-    @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
+    # @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 
     if @payment_receipt.save
@@ -146,16 +148,16 @@ end
     end
   end
 
-  def post_payment
-    return redirect_to @payment_receipt, alert: "Please add an invoice first" if @payment_receipt.invoices.empty?
+  # def post_payment
+  #   return redirect_to @payment_receipt, alert: "Please add an invoice first" if @payment_receipt.invoices.empty?
 
-    if @payment_receipt.update(status: :posted, post_date: Date.today)
-      tracker = @payment_receipt.invoices.first.invoice_request_tracker
-      PaymentService.new(@payment_receipt, current_user).post_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
-    end
+  #   if @payment_receipt.update(status: :posted, post_date: Date.today)
+  #     tracker = @payment_receipt.invoices.first.invoice_request_tracker
+  #     PaymentService.new(@payment_receipt, current_user).post_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
+  #   end
 
-    redirect_to @payment_receipt, notice: "Collection receipt posted!"
-  end
+  #   redirect_to @payment_receipt, notice: "Collection receipt posted!"
+  # end
 
   def new_invoices
     @invoices = Treasury::CashierEntry.posted.without_receipts
@@ -181,7 +183,7 @@ end
   # Only allow a list of trusted parameters through.
   def payment_receipt_params
     params.require(:payment_receipt).permit(
-      :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
+      :payor_address, :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
       :check, :deposit_date, invoice_ids: []
     )
   end

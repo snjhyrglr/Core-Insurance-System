@@ -12,7 +12,7 @@ module BatchRemitHelper
       current_batch_remit = current_batch_remit.where(effectivity_date: Date.today.beginning_of_month)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "New Batch", anniv_id: nil)
 
-      unless current_batch_remit.exists?
+      unless current_batch_remit.exists? && current_user.is_coop_user?
         render_modal_or_batch_btn(agreement, current_user, batch_btn)
       end
 
@@ -38,7 +38,7 @@ module BatchRemitHelper
   def new_batch_btn(current_batch_remit, agreement, form_name, anniv_id: nil)
     anniv_type = agreement.anniversary_type&.downcase
 
-    return if current_batch_remit.exists? and anniv_type != 'multiple'
+    return if current_batch_remit.exists? && anniv_type != 'multiple' && current_user.is_coop_user?
 
     form_with url: group_remits_path, method: :post, data: { turbo: false } do
       hidden_field_tag(:agreement_id, agreement.id) +

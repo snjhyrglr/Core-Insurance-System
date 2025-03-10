@@ -6,7 +6,7 @@ class LoanInsurance::Batch < Batch
 
   # after_save :pfrs_contract_save
 
-  # before_validation :check_expiry_date
+  before_validation :check_expiry_date
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
@@ -473,7 +473,11 @@ class LoanInsurance::Batch < Batch
     unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
 
     if system_unused
-      self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      if previous_batch.rate.present?
+        self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      else
+        self.system_unused = (((previous_batch.premium_due) / previous_batch.terms ) * unused_term)
+      end
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)

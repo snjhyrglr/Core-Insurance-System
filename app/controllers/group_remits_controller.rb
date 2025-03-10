@@ -6,12 +6,12 @@ class GroupRemitsController < InheritedResources::Base
 
   before_action :authenticate_user!
   before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary]
-  before_action :set_members, only: %i[new create edit update]
+  # before_action :set_members, only: %i[new create edit update]
 
   def renewal
 
     @group_remit = GroupRemit.find_by(id: params[:id])
-    
+
     renewal_result = @group_remit.renew(current_user)
     new_group_remit = renewal_result[:new_group_remit]
 
@@ -100,7 +100,10 @@ class GroupRemitsController < InheritedResources::Base
         if params[:type] == "BatchRemit"
           batch_remit = @agreement.group_remits.find_or_initialize_by(type: "BatchRemit", coop_branch: @group_remit.coop_branch, expiry_date: @group_remit.expiry_date)
 
-          if batch_remit.new_record?
+          if batch_remit.new_record? && current_user.is_coop_user?
+            GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
+            batch_remit.set_name
+          elsif current_user.is_mis?
             GroupRemit.process_group_remit(batch_remit, anniversary_date, params[:anniversary_id])
             batch_remit.set_name
           end
@@ -172,7 +175,8 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def set_members
-    @cooperative = Agreement.find(params[:agreement_id]).cooperative
+    # @cooperative = Agreement.find(params[:agreement_id]).cooperative
+    @cooperative = params[:agreement_id].present? ? Agreement.find(params[:agreement_id]).cooperative : @group_remit.agreement.cooperative
     @members = Member.coop_member_details(@cooperative.coop_members)
   end
 

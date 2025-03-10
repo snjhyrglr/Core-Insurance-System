@@ -9,10 +9,11 @@ class TeamsController < ApplicationController
   # GET /teams/1
   def show
     @f = params[:f] if params[:f].present?
-    @agreements = @team.emp_agreements.where(active: true)
+    # @agreements = @team.emp_agreements.where(active: true)
+    @agreements = @team.agreements
 
     if params[:search].present?
-      @agreements = @agreements.joins(agreement: :cooperative).where("cooperatives.name LIKE ? ", "%#{params[:search]}%")
+      @agreements = @agreements.joins(:cooperative).where("cooperatives.name LIKE ? ", "%#{params[:search]}%")
     end
 
     @pagy_agree, @filtered_agreements = pagy(@agreements, items: 5, link_extra: 'data-turbo-frame="pagination"')
