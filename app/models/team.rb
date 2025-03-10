@@ -21,6 +21,8 @@ class Team < ApplicationRecord
       employee_teams.find_by(head: true).employee
     elsif val == "pos"
       employee_teams.find_by(head: true).employee.designation
+    elsif val == "email"
+      employee_teams.find_by(head: true).employee.user.email
     end
   end
 
