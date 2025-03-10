@@ -7,6 +7,8 @@ class Batch < ApplicationRecord
   # validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
   # before_validation :check_eff_and_exp_dates
 
+  before_validation :check_expiry_date
+
   enum status: {
     recent: 0, # change to New
     renewal: 1,
@@ -91,8 +93,12 @@ class Batch < ApplicationRecord
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
-    batch.terms = group_remit.terms
-    batch.expiry_date = group_remit.expiry_date
+    batch.terms = if group_remit.terms.nil?
+                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + (batch.expiry_date.day > batch.effectivity_date.day ? 1 : 0)
+                  else
+                    group_remit.terms
+                  end
+    batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
     batch.last_name = "#{coop_member.member.last_name}#{coop_member.member.suffix.present? ? " #{coop_member.member.suffix}" : ""}"
@@ -305,6 +311,12 @@ class Batch < ApplicationRecord
         errors.add(:effectivity_date, "invalid")
         errors.add(:expiry_date, "invalid")
       end
+    end
+  end
+
+  def check_expiry_date
+    if expiry_date.present? && effectivity_date.present? && expiry_date < effectivity_date
+      errors.add(:expiry_date, "should be greater than effectivity date")
     end
   end
 end
