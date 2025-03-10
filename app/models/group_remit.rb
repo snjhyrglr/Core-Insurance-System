@@ -364,8 +364,12 @@ class GroupRemit < ApplicationRecord
     approved_batches = batches.approved.where(invoice_id: nil)
     prem = 0
     # prem = approved_batches.sum(:premium)
-    approved_batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium .to_s.to_f
+    if self.type == "LoanInsurance::GroupRemit"
+      approved_batches.each do |batch|
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      end
+    else
+      prem = approved_batches.sum(:premium)
     end
 
     if self.instance_of?(Remittance)
@@ -377,7 +381,15 @@ class GroupRemit < ApplicationRecord
 
   def coop_commission_without_ors
     approved_batches = batches.approved.where(invoice_id: nil)
-    coop_prem = approved_batches.sum(:coop_sf_amount)
+    coop_prem = 0
+    # coop_prem = approved_batches.sum(:coop_sf_amount)
+    if self.type == "LoanInsurance::GroupRemit"
+      approved_batches.each do |batch|
+        coop_prem += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+      end
+    else
+      prem = approved_batches.sum(:coop_sf_amount)
+    end
 
     if self.instance_of?(Remittance)
       coop_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
