@@ -21,6 +21,7 @@ class Member < ApplicationRecord
   has_many :member_dependents, dependent: :destroy
   accepts_nested_attributes_for :coop_members
 
+
   def unselected_dependents(selected_dependent_ids)
     member_dependents.where.not(id: selected_dependent_ids)
   end

@@ -35,6 +35,8 @@ class CoopMember < ApplicationRecord
   # has_many :process_claims, class_name: "Claims::ProcessClaim"
   has_many :process_claims, as: :insurable, class_name: "Claims::ProcessClaim"
 
+  enum import_type: { manual: 0, import: 1 }
+
   def self.ransackable_attributes(auth_object = nil)
     ["coop_branch_id", "cooperative_id", "created_at", "deceased", "full_name", "id", "member_id", "membership_date", "old_mem_code", "transferred", "updated_at"]
   end
