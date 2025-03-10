@@ -1,0 +1,30 @@
+<div class="d-flex align-items-center gap-2">
+  <div class="btn-group mb-3" role="group" aria-label="Button group with nested dropdown">
+  
+    <% if current_user.is_branch_head? %>
+      <%= link_to 'Overall', branch_head_dashboards_path(o: "overall"), class: "btn btn-outline-secondary" %>
+    <% elsif current_user.is_coso? %>
+      <%= link_to 'Overall', coso_dashboards_path(o: "overall"), class: "btn btn-outline-secondary" %>
+    <% else %>
+      <%= link_to 'Overall', claims_dashboards_path(o: "overall"), class: "btn btn-outline-secondary" %>
+    <% end %>
+
+    <div class="btn-group" role="group">
+      <button id="btnGroupDrop1" type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        Year
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+        <% FiscalYear.all.each do |fy| %>
+          <% if current_user.is_branch_head? %>
+            <%= link_to fy.name, branch_head_dashboards_path(fy: fy), class: "dropdown-item" %>
+          <% elsif current_user.is_coso? %>
+            <%= link_to fy.name, coso_dashboards_path(fy: fy), class: "dropdown-item" %>
+          <% else %>
+            <%= link_to fy.name, claims_dashboards_path(fy: fy), class: "dropdown-item" %>
+          <% end %>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<%= content_tag :strong, "Fiscal Year: #{@fiscal_year}" if @fiscal_year.present? %>
+</div>

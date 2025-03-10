@@ -77,9 +77,11 @@ class User < ApplicationRecord
   def active_for_authentication?
     super && approved?
   end
-
+  def is_branch_head? 
+    userable_type == 'Employee' && userable.department_id == 16
+  end
   def is_coso?
-    userable_type == 'Employee' && [30, 31, 32].include?(userable.department_id)
+    userable_type == 'Employee' && userable.department_id == 13
   end
 
   def is_accountant?
