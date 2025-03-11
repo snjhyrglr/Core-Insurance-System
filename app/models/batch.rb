@@ -94,9 +94,9 @@ class Batch < ApplicationRecord
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
-                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + (batch.expiry_date.day > batch.effectivity_date.day ? 1 : 0)
+                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + (batch.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
-                    (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + (group_remit.expiry_date.day > batch.effectivity_date.day ? 1 : 0)
+                    (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + (group_remit.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
                   else
                     group_remit.terms
                   end
@@ -145,14 +145,12 @@ class Batch < ApplicationRecord
     acronym = agreement.plan.acronym
 
     case acronym
-    when "GYRT", "GYRTF"
-      batch.set_premium_and_service_fees(:principal, group_remit, premium) # model/concerns/calculate.rb
-    when "GYRTBR", "GYRTFR"
+    when "GYRTBR", "GYRTFR", "GYRT", "GYRTF"
       batch.set_premium_and_service_fees(rank, group_remit, premium) # Determine premium based on rank and batch
-    when "GBLISS", "SIP"
-      batch.set_premium_and_service_fees(:principal, group_remit, premium) # GBLISS Plan
     when "KOOPamilya"
       batch.set_premium_and_service_fees(rank, group_remit, premium)
+    else
+      batch.set_premium_and_service_fees(:principal, group_remit, premium) # GBLISS Plan
     end
   end
 

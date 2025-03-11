@@ -12,10 +12,10 @@ module Calculate
       calculate_premium_and_fees(premium.present? ? premium : total_premium, group_remit)
 
       if premium.present?
-        if group_remit.terms <= group_remit.agreement.minimum_term
+        if self.terms <= group_remit.agreement.minimum_term
           self.system_premium = group_remit.agreement.minimum_premium
         else
-          self.system_premium = calculate_premium(total_premium, group_remit.terms)
+          self.system_premium = calculate_premium(total_premium, self.terms)
         end
 
         if group_remit.agreement.plan.acronym == "LPPI"
