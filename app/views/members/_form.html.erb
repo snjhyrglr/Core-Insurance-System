@@ -10,9 +10,9 @@
           <%= f.input :denied_enrollee_id, as: :hidden, input_html: { value: params[:de] } %>
         <% end %>
         <h6 class="text-primary mt-3"><i class="bi bi-person"></i> Personal</h6>
+        <%= f.input :last_name, error: '*Required', label: "Last name", wrapper_html: { class: "col-md-3" }%>
         <%= f.input :first_name, error: '*Required', label: "First name", wrapper_html: { class: "col-md-3" } %>
         <%= f.input :middle_name, error: '*Required', label: "Middle Name", wrapper_html: { class: "col-md-3" } %>
-        <%= f.input :last_name, error: '*Required', label: "Last name", wrapper_html: { class: "col-md-3" }%>
         <%= f.input :suffix, wrapper_html: { class: "col-md-2" } %>
         <%#= f.input :birth_date, as: :string, error: '*Required', input_html: {data: {
         controller: "flatpickr",

@@ -8,6 +8,7 @@
       <%= f.association :agent, wrapper_html: { class: "col-md-6" }, input_html: { data: { controller: "ts--select" } } %>
       <%= f.association :plan, wrapper_html: { class: "col-md-6" } %>
       <%= f.association :geo_region, label: "Region", wrapper_html: { class: "col-md-6" } %>
+      <%= f.association :fiscal_year, label: "Year", wrapper_html: { class: "col-md-6" } %>
       <%= f.hidden_field :territory %>
       <%= f.input :amount, wrapper_html: { class: "col-md-6" } %>
     </div>

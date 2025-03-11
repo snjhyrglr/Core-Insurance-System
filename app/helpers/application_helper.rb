@@ -321,4 +321,12 @@ module ApplicationHelper
     when "rejected" then content_tag(:small, val.to_s.capitalize, class: "text-danger")
     end
   end
+
+  def amount_color(val) 
+    if val < 0
+      "text-danger"
+    else 
+      "text-success"
+    end
+  end
 end
