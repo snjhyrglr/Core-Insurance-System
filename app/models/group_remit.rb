@@ -542,19 +542,32 @@ class GroupRemit < ApplicationRecord
       self.effectivity_date = Date.today.beginning_of_month
       self.expiry_date = anniversary_date
     elsif anniversary_type.downcase == "single"
-      terms = set_terms(anniversary_date)
+      self.expiry_date = set_expiry_date(anniversary_date)
+      terms = set_terms(self.expiry_date)
       self.terms = terms <= 0 ? terms + 12 : terms
       self.effectivity_date = Date.today
-      self.expiry_date = anniversary_date < Date.today ? anniversary_date + 1.year : anniversary_date
+
 
       if anniversary_date.day > Date.today.day
-        self.terms += 1
+        self.terms += 1 unless self.terms >= 12
       end
     end
   end
 
+  def set_expiry_date(anniversary_date)
+    anniv = anniversary_date
+
+    while anniv < Date.today do
+      anniv += 1.year
+    end
+
+    (anniv.month == Date.today.month && anniv.year == Date.today.year) ? (anniv + 1.year) : anniv
+  end
+
+
+
   def set_terms(anniversary_date)
-    terms = (Date.today.year * 12 + anniversary_date.month) - (Date.today.year * 12 + Date.today.month)
+    terms = (anniversary_date.year * 12 + anniversary_date.month) - (Date.today.year * 12 + Date.today.month)
   end
 
   def self.expiry_dates
