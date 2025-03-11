@@ -54,6 +54,6 @@ class TargetsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def target_params
-      params.require(:target).permit(:agent_id, :plan_id, :geo_region_id, :territory_id, :amount)
+      params.require(:target).permit(:agent_id, :plan_id, :geo_region_id, :territory_id, :fiscal_year_id, :amount)
     end
 end

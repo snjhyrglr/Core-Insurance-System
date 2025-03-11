@@ -73,7 +73,6 @@ class ApplicationController < ActionController::Base
     if current_user
       if current_user.userable_type == "Employee"
         @my_branch = current_user.userable.branch
-        @my_employee = current_user.userable
       end
     end
   end

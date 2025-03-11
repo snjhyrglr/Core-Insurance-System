@@ -140,6 +140,34 @@
     </div>
   </div>
 </div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Region</th>
+          <th scope="col" class="text-end">LPPI <br> <%= content_tag :small, 'Premium' %> </th>
+          <th scope="col" class="text-end">LPPI <br> <%= content_tag :small, 'Target' %> </th>
+         
+        </tr>
+      </thead>
+      <tbody>
+        <% @territory.geo_regions.each do |reg| %>
+          <tr>
+            <td><%= reg.name %></td>
+            <% lppi_premium = reg.get_total_lppi_premium(@fiscal_year&.id) %>
+            <% lppi_target = reg.get_total_target(@fiscal_year&.id, 2) %>
+            <% lppi_diff = lppi_premium - lppi_target %>
+            
+            <td class="text-end"><%= to_curr(lppi_premium) %></td>
+            <td class="text-end"><%= to_curr(lppi_target) %> <br> <%= content_tag :small, to_curr(lppi_diff), class: "#{amount_color(lppi_diff)}" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
 <!--
 <div class="row">
   <div class="col-md-4 mb-3">
