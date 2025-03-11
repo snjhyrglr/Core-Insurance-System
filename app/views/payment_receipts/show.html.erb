@@ -47,14 +47,29 @@
       </div>
       <div class="<%= flex_justify_align('between','', true) %>">
         <div class="">
-          <% if @payment_receipt.pending? %>
-              <%= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_payment_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Post Receipt?", turbo_method: :post}%>
-            <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'} %>
-          <% elsif @payment_receipt.posted? && current_user.head? %>
+          <% if @payment_receipt.for_cancellation? && current_user.head? %>
             <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, cancel_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Cancel Receipt?", turbo_method: :patch}%>
-          <% elsif @payment_receipt.cancelled? %>
-            <p class='mb-0'><small><strong>Cancel Date:</strong> <span class='text-danger'><%= to_shortdate @payment_receipt.cancelled_date %></span></small></p>
-            <p class='mb-0'><small><strong>By:</strong> <span class='text-danger'><%= @payment_receipt.editor.userable.initials_name %></span></small></p>
+          <% end %>
+
+          <% if @payment_receipt.pending? %>
+              <%#= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_payment_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Post Receipt?", turbo_method: :post}%>
+              <%= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_entry_ledgers_path(@payment_receipt, e_t: @payment_receipt.entry_type), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "NOTICE: This process is not reversible. Post collection receipt?", turbo_method: :get}, title: 'Post' %>
+            <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'} %>
+          <% elsif @payment_receipt.posted? %>
+            <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), 
+              class: 'btn btn-outline-primary btn-sm mt-1', 
+              data: {turbo_frame: 'modal-lg'} if @payment_receipt.post_date >= 24.hours.ago 
+            %>
+            <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, new_payment_receipt_remark_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_frame: 'reg_form_modal'} %>
+          <% elsif @payment_receipt.cancelled? || @payment_receipt.for_cancellation? %>
+            <%= link_to 'Remarks</span>'.html_safe, payment_receipt_remarks_path(@payment_receipt), 
+              data: {turbo_frame: 'reg_form_modal'}, 
+              class: 'btn btn-warning btn-sm mt-1' %>
+          <% end %>
+
+          <% if @payment_receipt.cancelled? %>
+            <p class='mb-0'><small><strong>Cancel Date:</strong> <span class='text-primary'><%= to_shortdate @payment_receipt.cancelled_date %></span></small></p>
+            <p class='mb-0'><small><strong>By:</strong> <span class='text-primary'><%= @payment_receipt.editor.userable.initials_name %></span></small></p>
           <% end %>
         </div>
         <div class="align-self-end mb-3">
@@ -92,8 +107,28 @@
         <hr>
       <% end %>
       <div class="row mb-3">
-        <span class="small fw-bold col-2">Particulars: </span>
-        <span class="small col-10"><%= @payment_receipt.particulars %></span>
+        <div class="col-7">
+          <span class="small fw-bold col-2">Particulars: </span>
+          <div class="">
+            <span class="small col-10"><%= @payment_receipt.particulars %></span>
+          </div>
+        </div>
+        <div class="col-5">
+          <div class="row mb-3">
+            <span class="mb-1 fw-bolder small">Invoice(s):</span>
+            <% @payment_receipt.invoices.each do |invoice| %>
+                <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-1">
+                  <div class="">
+                    <%= link_to '<i class="bi bi-x"></i>'.html_safe, remove_invoice_payment_receipt_path(@payment_receipt, invoice_id: invoice.id), class: small_btn('outline-danger'), data: {turbo_method: :delete, turbo_confirm: "Are you sure you want to remove this invoice from the collection receipt?"} if @payment_receipt.pending? %>
+                  </div>
+                  <div class="small <%= flex_justify_align('between') %> w-100">
+                    <span><%= link_to invoice.or_no, invoice %></span>
+                    <span><%= to_curr invoice.deposit %></span>
+                  </div>
+                </div>
+            <% end %>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -120,47 +155,14 @@
 </div>
 
 <div class="card">
-  <div class="card-body bg-light align-items-center">
-    <h5 class="card-title">Invoices</h5>
-  </div>
-  <ul class="list-group list-group-flush">
-    <%= content_tag :li, "No invoice found", class: "list-group-item fw-bolder text-center" if @payment_receipt.invoices.empty? %>
-
-    <% @payment_receipt.invoices.each do |invoice| %>
-        <li class="list-group-item">
-          <div class="row p-3">
-            <div class="<%= flex_justify_align('between', 'center') %>">
-              <div class="<%= flex_justify_align('', 'center') %> gap-2 mb-3">
-                <h5 class="mb-0 ms-3 <%= invoice.decorate.status_badge %> me-3"><%= invoice.status.humanize.upcase %></h5>
-                <p class="mb-0"><%= invoice.coop %></p>
-              </div>
-              <div class="text-end">
-                <span class="text-warning"><%= invoice.branch&.branch_code %></span>
-              </div>
-            </div>
-
-            <div class="col-6 small">
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
-                <span>Invoice No.</span>
-                <span class="text-primary"><%= invoice.or_no %></span>
-              </div>
-              <div class="<%= flex_justify_align("between", "center") %> ps-3 pe-3">
-                <span>Invoice Date</span>
-                <span class="text-end"><%= to_shortdate invoice.or_date %></span>
-              </div>
-            </div>
-            <div class="col-6 small">
-              <div class="row ps-3">
-                <span class="col-3">Amount Due</span>
-                <span class="col-9 text-end fw-bolder"><%= to_curr invoice.amount %></span>
-              </div>
-            </div>
-          </div>
-        </li>
-        <li class="list-group-item bg-light <%= flex_justify_align('end', 'center') %> gap-1">
-          <%= link_to "View", invoice, class: small_btn('primary') %>
-          <%= link_to "Remove", remove_invoice_payment_receipt_path(@payment_receipt, invoice_id: invoice.id), class: small_btn('danger'), data: {turbo_method: :delete, turbo_confirm: "Are you sure you want to remove this invoice from the collection receipt?"} unless @payment_receipt.posted? %>
-        </li>
-    <% end %>
+  <ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="ledger-tab" data-bs-toggle="tab" data-bs-target="#ledger" type="button" role="tab" aria-controls="ledger" aria-selected="true">Entries</button>
+    </li>
   </ul>
+  <div class="tab-content" id="myTabContent">
+    <div class="tab-pane fade show active" id="ledger" role="tabpanel" aria-labelledby="ledger-tab">
+      <%= render "payments/entries/ledger", ledgers: @ledgers, entry: @payment_receipt %>
+    </div>
+  </div>
 </div>

@@ -18,6 +18,9 @@
   <td class="align-middle text-end">
     <%= content_tag :small, "#{to_curr(batch.premium)}" %> <br>
     <%= content_tag :small, "#{to_curr(batch.adjusted_prem)}", class: "text-warning sm-green-text" if batch.adjusted_prem > 0 %>
+    <% if current_user.is_mis? and batch.system_premium != batch.premium and (!batch.system_premium.nil? and batch.system_premium != 0) %>
+        <%= content_tag :small, "Correct premium: #{to_curr(batch.system_unused)}" %>
+    <% end %>
   </td>
   <% if agreement.plan.acronym == "LPPI" and group_remit.agreement.unusable == true %>
     <td class="align-middle text-end">

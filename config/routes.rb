@@ -21,7 +21,7 @@ Rails.application.routes.draw do
   resources :fiscal_years
   resources :territories
   namespace :pfrs do
-    resources :insurance_contracts do 
+    resources :insurance_contracts do
       get "index_cohorts", on: :collection
       get "select_cohort", on: :member
     end
@@ -38,6 +38,7 @@ Rails.application.routes.draw do
     get :new_invoices, on: :member
     get :render_payment_uploader, on: :member
     patch :cancel, on: :member
+    resources :remarks, controller: 'payment_receipt_remarks'
   end
 
   resources :pfrs_general_ledgers
@@ -489,6 +490,7 @@ Rails.application.routes.draw do
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member
       # get :autofill, on: :member
+      resources :remarks, controller: 'cashier_entry_remarks'
     end
 
     resources :accounts do

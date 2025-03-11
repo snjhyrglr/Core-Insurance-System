@@ -1,0 +1,9 @@
+
+<%= simple_form_for(@remark, url: payment_receipt_remarks_path(receipt)) do |f| %>
+  <div class="form-inputs mb-3">
+    <%= f.input :remark, label: 'Remarks' %>
+  </div>
+  <div class="form-actions text-center">
+    <%= f.button :submit, "Add Remark", class: 'btn-warning' %>
+  </div>
+<% end %>

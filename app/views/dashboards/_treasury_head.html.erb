@@ -10,6 +10,7 @@
           <th scope="col" class="text-center">Overall</th>
           <th scope="col" class="text-center">Posted</th>
           <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">For Cancellation</th>
           <th scope="col" class="text-center">Cancelled</th>
         </tr>
       </thead>
@@ -21,7 +22,8 @@
             <td class="text-center"><%= link_to prs.count, payment_receipts_path(branch_id: branch.id, life: true) %></td>
             <td class="text-center"><%= link_to prs.posted.count, payment_receipts_path(branch_id: branch.id, life: true, status: "posted") %></td>
             <td class="text-center"><%= link_to prs.pending.count, payment_receipts_path(branch_id: branch.id, life: true, status: "pending") %></td>
-            <td class="text-center"><%= link_to prs.cancelled.count, payment_receipts_path(branch_id: branch.id, life: true, status: "cancelled") %></td>
+            <td class="text-center"><%= link_to prs.for_cancellation.count, payment_receipts_path(branch_id: branch.id, life: true, status: "for_cancellation"), class: 'text-danger' %></td>
+            <td class="text-center"><%= link_to prs.cancelled.count, payment_receipts_path(branch_id: branch.id, life: true, status: "cancelled"), class: 'text-danger' %></td>
           </tr>
         <% end %>
       </tbody>
@@ -34,6 +36,7 @@
         <th scope="col" class="text-center">Overall</th>
         <th scope="col" class="text-center">Posted</th>
         <th scope="col" class="text-center">Pending</th>
+        <th scope="col" class="text-center">For Cancellation</th>
         <th scope="col" class="text-center">Cancelled</th>
       </tr>
     </thead>
@@ -45,7 +48,8 @@
           <td class="text-center"><%= link_to enc_ors.count, treasury_cashier_entries_path(branch_id: branch.id, life: true) %></td>
           <td class="text-center"><%= link_to enc_ors.posted.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "posted") %></td>
           <td class="text-center"><%= link_to enc_ors.pending.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "pending") %></td>
-          <td class="text-center"><%= link_to enc_ors.cancelled.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "cancelled") %></td>
+          <td class="text-center"><%= link_to enc_ors.for_cancellation.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "for_cancellation"), class: 'text-danger' %></td>
+          <td class="text-center"><%= link_to enc_ors.cancelled.count, treasury_cashier_entries_path(branch_id: branch.id, life: true, status: "cancelled"), class: 'text-danger' %></td>
         </tr>
       <% end %>
     </tbody>
@@ -61,6 +65,7 @@
           <th scope="col" class="text-center">Overall</th>
           <th scope="col" class="text-center">Posted</th>
           <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">For Cancellation</th>
           <th scope="col" class="text-center">Cancelled</th>
         </tr>
       </thead>
@@ -72,7 +77,8 @@
             <td class="text-center"><%= link_to nl_prs.count, payment_receipts_path(branch_id: branch.id, nonlife: true) %></td>
             <td class="text-center"><%= link_to nl_prs.posted.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "posted") %></td>
             <td class="text-center"><%= link_to nl_prs.pending.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "pending") %></td>
-            <td class="text-center"><%= link_to nl_prs.cancelled.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "cancelled") %></td>
+            <td class="text-center"><%= link_to nl_prs.for_cancellation.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "for_cancellation"), class: 'text-danger' %></td>
+            <td class="text-center"><%= link_to nl_prs.cancelled.count, payment_receipts_path(branch_id: branch.id, nonlife: true, status: "cancelled"), class: 'text-danger' %></td>
           </tr>
         <% end %>
       </tbody>
@@ -86,6 +92,7 @@
           <th scope="col" class="text-center">Overall</th>
           <th scope="col" class="text-center">Posted</th>
           <th scope="col" class="text-center">Pending</th>
+          <th scope="col" class="text-center">For Cancellation</th>
           <th scope="col" class="text-center">Cancelled</th>
         </tr>
       </thead>
@@ -97,7 +104,8 @@
           <td class="text-center"><%= link_to nl_enc_ors.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true) %></td>
           <td class="text-center"><%= link_to nl_enc_ors.posted.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "posted") %></td>
           <td class="text-center"><%= link_to nl_enc_ors.pending.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "pending") %></td>
-          <td class="text-center"><%= link_to nl_enc_ors.cancelled.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "cancelled") %></td>
+          <td class="text-center"><%= link_to nl_enc_ors.for_cancellation.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "for_cancellation"), class: 'text-danger' %></td>
+          <td class="text-center"><%= link_to nl_enc_ors.cancelled.count, treasury_cashier_entries_path(branch_id: branch.id, nl: true, status: "cancelled"), class: 'text-danger' %></td>
         </tr>
       <% end %>
       </tbody>

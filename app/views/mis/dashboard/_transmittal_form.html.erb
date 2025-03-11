@@ -7,6 +7,7 @@
       <%= content_tag :th if @type == "nt" %>
       <th class="text-center">Encode Date</th>
       <th class="text-center">Invoice</th>
+      <th class="text-center">Code</th>
       <th class="text-center">Cooperative</th>
       <th class="text-center">Coop Branch</th>
       <th class="text-center">Total</th>
@@ -36,7 +37,14 @@
                   <span>(<%= month_day_year(entry.or_date) %>)</span>
                 </div>
               <% end %>
+              <% if group_remit.official_receipt.present? %>
+                <div>
+                  <span><%= group_remit.official_receipt %></span>
+                  <span>(<%= month_day_year(group_remit.or_date) %>)</span>
+                </div>
+              <% end %>
             </td>
+            <td class="text-start"><%= group_remit.name %></td>
             <td class="text-start"><%= group_remit.agreement.cooperative %></td>
             <td class="text-start"><%= group_remit.coop_branch %></td>
             <td class="text-center"><%= group_remit.count_batches %></td>

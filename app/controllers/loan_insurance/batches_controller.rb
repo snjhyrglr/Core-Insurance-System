@@ -107,7 +107,8 @@ class LoanInsurance::BatchesController < ApplicationController
 
     respond_to do |format|
       if @batch.save
-        @batch.pfrs_coverage_save
+        # comment temporarily for 03/11/25 demo
+        # @batch.pfrs_coverage_save
         if agreement.plan.acronym == "SII"
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
         else
@@ -213,7 +214,8 @@ class LoanInsurance::BatchesController < ApplicationController
     begin
       @batch.transaction do
         @batch.update!(batch_params)
-        @batch.pfrs_coverage_save
+        # comment temporarily for 03/11/25 demo
+        # @batch.pfrs_coverage_save
         @batch.rate = nil
         # result = @batch.process_batch
         birthdate = params.dig(:loan_insurance_batch, :birthdate)

@@ -13,7 +13,6 @@ class GeneralLedgersController < ApplicationController
   # GET /entries/:entry_id/ledger/new
   def new
     @ledger = @ledgers.new
-
   end
 
   def edit
@@ -61,7 +60,13 @@ class GeneralLedgersController < ApplicationController
     begin
       ActiveRecord::Base.transaction do
         if @entry.update!(status: :posted)
-          result = cashier_entry? ? handle_cashier_entry : handle_voucher_entry
+          result = if cashier_entry?
+                    handle_cashier_entry
+                   elsif payment_receipt?
+                    handle_payment_receipt
+                   else
+                    handle_voucher_entry
+                   end
           @entry.general_ledgers.update_all(transaction_date: Date.current)
 
           redirect_to entry_path, notice: result
@@ -85,9 +90,9 @@ class GeneralLedgersController < ApplicationController
         return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? "no entry." : "credit and debit total not equal."}"
       end
 
-      if params[:e_t] != "jv" and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
-        return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
-      end
+      # if params[:e_t] != "jv" and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
+      #   return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
+      # end
     end
 
     if @entry.update(status: :for_approval)
@@ -99,11 +104,12 @@ class GeneralLedgersController < ApplicationController
 
   # Use callbacks to share common setup or constraints between actions.
   def set_entry_and_ledgers
-    case params[:e_t]
-    when "da" then klass = Accounting::DebitAdvice
-    when "ce" then klass = Treasury::CashierEntry
-    when "cv" then klass = Accounting::Check
-    when "jv" then klass = Accounting::Journal
+    klass = case params[:e_t]
+      when "da" then Accounting::DebitAdvice
+      when "ce" then Treasury::CashierEntry
+      when "cv" then Accounting::Check
+      when "jv" then Accounting::Journal
+      when "pr" then PaymentReceipt
     end
 
     @entry = klass.find(params[:entry_id])
@@ -118,6 +124,10 @@ class GeneralLedgersController < ApplicationController
 
   def cashier_entry?
     params[:e_t] == "ce"
+  end
+
+  def payment_receipt?
+    params[:e_t] == "pr"
   end
 
   def journal?
@@ -135,6 +145,7 @@ class GeneralLedgersController < ApplicationController
   def handle_cashier_entry
     raise "Unable to submit Invoice, #{@ledgers.empty? ? "no entries." : "credit and debit total balanced."}" if invalid_ledger_balance?
     raise "Unable to submit Invoice, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
+
     @entry.update(post_date: Date.today)
 
     if @entry.invoice_request_tracker.present?
@@ -147,6 +158,19 @@ class GeneralLedgersController < ApplicationController
     end
 
     "Invoice posted!"
+  end
+
+  def handle_payment_receipt
+    raise "Please add an invoice first" if @entry.invoices.empty?
+    raise "Unable to post receipt, #{@ledgers.empty? ? "no entries." : "credit and debit total balanced."}" if invalid_ledger_balance?
+    raise "Unable to submit receipt, credit and debit total not equal to amount paid" if @ledgers.total_debit != @entry.amount
+
+    if @entry.update(status: :posted, post_date: Date.today)
+      tracker = @entry.invoices.first.invoice_request_tracker
+      PaymentService.new(@entry, current_user).post_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
+    end
+
+    "Collection receipt posted!"
   end
 
   # def post_remittance_payment

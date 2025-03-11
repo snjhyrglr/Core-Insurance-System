@@ -6,7 +6,6 @@ class LoanInsurance::Batch < Batch
 
   # after_save :pfrs_contract_save
 
-  # before_validation :check_expiry_date
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
@@ -37,7 +36,7 @@ class LoanInsurance::Batch < Batch
   def self.total_premium
     prem = 0
     paid_coverages.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
     end
 
     prem
@@ -46,7 +45,7 @@ class LoanInsurance::Batch < Batch
   def self.total_coop_sf
     coop_sf = 0
     paid_coverages.each do |batch|
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
     end
 
     coop_sf
@@ -469,7 +468,11 @@ class LoanInsurance::Batch < Batch
     unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
 
     if system_unused
-      self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      if previous_batch.rate.present?
+        self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+      else
+        self.system_unused = (((previous_batch.premium_due) / previous_batch.terms ) * unused_term)
+      end
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
@@ -660,9 +663,5 @@ class LoanInsurance::Batch < Batch
     # month_difference = ((today - effectivity_date) / 30).to_f.round
   end
 
-  def check_expiry_date
-    if expiry_date.present? && effectivity_date.present? && expiry_date < effectivity_date
-      errors.add(:expiry_date, "should be greater than effectivity date")
-    end
-  end
+
 end

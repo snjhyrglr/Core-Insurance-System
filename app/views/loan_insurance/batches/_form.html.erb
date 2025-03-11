@@ -25,7 +25,7 @@
           <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, label: "Birth date (mm/dd/yyyy)" %>
         </div>
       <% end %>
-      <div class="row">
+      <div class="row" data-controller="date-difference">
         <%#= render 'layouts/partials/flatpickr',
           form: f, 
           attribute: :effectivity_date,
@@ -33,8 +33,9 @@
           placeholder: 'Effectivity',
           css_class: 'col-md-6'
         %>
-        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, value: Date.today}, wrapper_html: { class: 'col-md-6' } %>
-        <%= f.input :expiry_date, as: :string, input_html: { type: 'date', value: Date.today + 1.year }, wrapper_html: { class: 'col-md-6' } %>
+        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, value: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
+        <%= f.input :expiry_date, as: :string, input_html: { type: 'date', value: Date.today + 1.year, data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
+        <%= f.input :terms,input_html: { readonly: true, data: { date_difference_target: "terms"} }, wrapper_html: { class: 'col-md-4' } %>
 
         <% if @group_remit&.agreement&.annualize? %>
           <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
@@ -74,7 +75,8 @@
           <%= f.label :loan_amount, 'Loan amount', class: 'ps-4' %>
         </div>
       </div>
-      <% if current_user.is_mis? && !batch.persisted? %>
+      <%# <% if current_user.is_mis? && (!batch.persisted? || batch.batch_remarks.where(status: :mis_correction).present?) %>
+      <% if current_user.is_mis? %>
         <div class="row">
           <div class="form-floating mb-3 col-md-6" data-controller="number-formatter">
             <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.premium }%>

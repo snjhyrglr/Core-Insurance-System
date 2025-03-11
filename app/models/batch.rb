@@ -7,6 +7,8 @@ class Batch < ApplicationRecord
   # validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
   # before_validation :check_eff_and_exp_dates
 
+  before_validation :check_expiry_date
+
   enum status: {
     recent: 0, # change to New
     renewal: 1,
@@ -91,8 +93,14 @@ class Batch < ApplicationRecord
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
-    batch.terms = group_remit.terms
-    batch.expiry_date = group_remit.expiry_date
+    batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
+                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + (batch.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
+                  elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
+                    (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + (group_remit.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
+                  else
+                    group_remit.terms
+                  end
+    batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
     batch.last_name = "#{coop_member.member.last_name}#{coop_member.member.suffix.present? ? " #{coop_member.member.suffix}" : ""}"
@@ -137,14 +145,12 @@ class Batch < ApplicationRecord
     acronym = agreement.plan.acronym
 
     case acronym
-    when "GYRT", "GYRTF"
-      batch.set_premium_and_service_fees(:principal, group_remit, premium) # model/concerns/calculate.rb
-    when "GYRTBR", "GYRTFR"
+    when "GYRTBR", "GYRTFR", "GYRT", "GYRTF"
       batch.set_premium_and_service_fees(rank, group_remit, premium) # Determine premium based on rank and batch
-    when "GBLISS", "SIP"
-      batch.set_premium_and_service_fees(:principal, group_remit, premium) # GBLISS Plan
     when "KOOPamilya"
       batch.set_premium_and_service_fees(rank, group_remit, premium)
+    else
+      batch.set_premium_and_service_fees(:principal, group_remit, premium) # GBLISS Plan
     end
   end
 
@@ -163,7 +169,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     gross_prem = 0
     approved_batches.each do |batch|
-      gross_prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -174,8 +180,12 @@ class Batch < ApplicationRecord
     gross_prem
   end
 
-  def self.get_unused_premiums(current_user)
-    sum(:unused)
+  def self.get_unused_premiums(current_user = nil)
+    if current_user.present? && current_user.is_treasurer?
+      self.approved.where(invoice_id: nil).sum(:unused) - self.approved.where(invoice_id: nil).sum(:excess)
+    else
+      self.sum(:unused) - self.sum(:excess)
+    end
   end
 
   def self.compute_coop_commission
@@ -197,7 +207,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     net_prem = 0
     approved_batches.each do |batch|
-      net_prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
     end
     # net_prem = approved_batches.sum(:premium)
     net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch
@@ -218,7 +228,11 @@ class Batch < ApplicationRecord
   end
 
   def full_name
-    "#{self.last_name}, #{self.first_name} #{self.middle_name}"
+    if last_name.blank? && first_name.blank?
+      coop_member.full_name
+    else
+      "#{self.last_name}, #{self.first_name} #{self.middle_name}"
+    end
   end
 
   def update_valid_health_dec
@@ -297,6 +311,12 @@ class Batch < ApplicationRecord
         errors.add(:effectivity_date, "invalid")
         errors.add(:expiry_date, "invalid")
       end
+    end
+  end
+
+  def check_expiry_date
+    if expiry_date.present? && effectivity_date.present? && expiry_date < effectivity_date
+      errors.add(:expiry_date, "should be greater than effectivity date")
     end
   end
 end

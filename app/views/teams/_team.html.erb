@@ -40,7 +40,7 @@
         </div>
         <div class="card-footer">
           <% if team.employee_teams.find_by(head: true).present? %>
-            <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %></h5>
+            <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %> (<%= team.get_team_head("email") %>)</h5>
           <% end %>
           <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
         </div>
@@ -71,12 +71,15 @@
               </thead>
               <tbody>
                 <% if @agreements.count > 0 %>
-                  <% @filtered_agreements.where(active: true).each do |ea| %>
+                  <% @filtered_agreements.each do |ea| %>
                     <tr>
-                      <td><%= ea&.agreement&.cooperative %></td>
                       <td>
-                        <%= ea&.agreement&.plan %> <br>
-                        <small>U/A: <%= ea&.employee %></small>
+                        <%#= ea&.agreement&.cooperative %>
+                        <%= ea&.cooperative %>
+                      </td>
+                      <td>
+                        <%= ea&.plan %> <br>
+                        <small>U/A: <%= ea&.emp_agreements&.find_by(active: true)&.employee %></small>
                       </td>
                     </tr>
                   <% end %>
