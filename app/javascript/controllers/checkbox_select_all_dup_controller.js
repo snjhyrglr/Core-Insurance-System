@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["parent2", "child2"]
   connect() {
-    console.log("Connected to checkbox controller")
+    console.log("Connected to checkbox controller 2")
     this.parent2Target.checked = false
     this.child2Targets.map(x => x.checked = false)
 
@@ -13,7 +13,7 @@ export default class extends Controller {
 
   toggleChildren2() {
     const label = this.element.querySelector('label[for="' + this.parent2Target.id + '"]')
-
+    console.log("toggleChildren2 connected")
     if (this.parent2Target.checked) {
       this.child2Targets.map(x => x.checked = true)
       label.innerText = 'Unselect All';

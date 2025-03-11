@@ -55,7 +55,6 @@ class MembersController < InheritedResources::Base
     @coop_member.cooperative = @cooperative
     @prov = @muni = @brgy = []
     set_dummy_value if Rails.env.development?
-    raise "error"
   end
 
   def set_dummy_value

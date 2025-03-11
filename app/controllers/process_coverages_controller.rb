@@ -64,8 +64,10 @@ class ProcessCoveragesController < ApplicationController
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
-        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
+        # "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
+        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
       else
         @process_coverages = @process_coverages_x
       end
@@ -331,7 +333,7 @@ class ProcessCoveragesController < ApplicationController
       if params[:search].present?
         @batches = case params[:search]
         when "regular_new" then @batches_o.where(age: 18..65, status: 0)
-        when "regular_ren" then @batches_o.where(age: 18..65, status: 1..2)
+        when "regular_ren" then @batches_o.where(age: 18..65, status: [1,2,5])
         when "reinstatement" then @batches_o.where(status: 3)
         when "pending" then @batches_o.where(insurance_status: :pending)
         when "denied" then @batches_o.where(insurance_status: :denied)

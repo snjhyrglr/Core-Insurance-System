@@ -1,50 +1,52 @@
 <%= form_tag new_transmittal_path(b_ids: []), method: :get, data: { turbo_frame: "modal" } do %>
-  <%= submit_tag 'Transmit selected', name: 'transmit', class: "btn btn-primary mt-3" if @type == "nt" %>
-  <%= check_box_tag 'btncheck1', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all#toggleChildren", checkbox_select_all_target: "parent" } %>
-  <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary mt-3' %>
-  <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">
-    <thead>
-      <%= content_tag :th if @type == "nt" %>
-      <th class="text-center">Encode Date</th>
-      <th class="text-center">Invoice</th>
-      <th class="text-center">Cooperative</th>
-      <th class="text-center">Coop Branch</th>
-      <th class="text-center">Total</th>
-      <th class="text-center">Plan</th>
-      <th class="text-center">Status</th>
-    </thead>
-    <tbody>
-      <% if @filtered_ors.count <= 0 %>
-        <tr>
-          <% if @type == "nt" %>
-            <td colspan=8 class="lead text-center">NO RECORD(S).</td>
-          <% else %>
-            <td colspan=7 class="lead text-center">NO RECORD(S).</td>
-          <% end %>
-        </tr>
-      <% else %>
-        <% @filtered_ors.order(created_at: :desc).each do |group_remit| %>
-          <tr class="text-center">
+  <div data-controller="checkbox-select-all-dup">
+    <%= submit_tag 'Transmit selected', name: 'transmit', class: "btn btn-primary mt-3" if @type == "nt" %>
+    <%= check_box_tag 'btncheck1', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all-dup#toggleChildren2", checkbox_select_all_dup_target: "parent2" } %>
+    <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary mt-3' %>
+    <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">
+      <thead>
+        <%= content_tag :th if @type == "nt" %>
+        <th class="text-center">Encode Date</th>
+        <th class="text-center">Invoice</th>
+        <th class="text-center">Cooperative</th>
+        <th class="text-center">Coop Branch</th>
+        <th class="text-center">Total</th>
+        <th class="text-center">Plan</th>
+        <th class="text-center">Status</th>
+      </thead>
+      <tbody>
+        <% if @filtered_ors.count <= 0 %>
+          <tr>
             <% if @type == "nt" %>
-              <td><%= check_box_tag "b_ids[]", group_remit.id, false, id: "b_ids[#{group_remit.id}]", data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %></td>
+              <td colspan=8 class="lead text-center">NO RECORD(S).</td>
+            <% else %>
+              <td colspan=7 class="lead text-center">NO RECORD(S).</td>
             <% end %>
-            <td class="text-center"><%= month_day_year(group_remit.created_at) %></td>
-            <td class="text-center <%= flex_justify_align('','',true) %>">
-              <% group_remit.cashier_entries.each do |entry| %>
-                <div>
-                  <span><%= entry.or_no %></span>
-                  <span>(<%= month_day_year(entry.or_date) %>)</span>
-                </div>
-              <% end %>
-            </td>
-            <td class="text-start"><%= group_remit.agreement.cooperative %></td>
-            <td class="text-start"><%= group_remit.coop_branch %></td>
-            <td class="text-center"><%= group_remit.count_batches %></td>
-            <td class="text-center"><%= group_remit.agreement.plan.acronym %></td>
-            <td class="text-start"><%=  group_remit.status.humanize %></td>
           </tr>
+        <% else %>
+          <% @filtered_ors.order(created_at: :desc).each do |group_remit| %>
+            <tr class="text-center">
+              <% if @type == "nt" %>
+                <td><%= check_box_tag "b_ids[]", group_remit.id, false, id: "b_ids[#{group_remit.id}]", data: { checkbox_select_all_dup_target: "child2", action: "change->checkbox-select-all-dup#toggleParent2" } %></td>
+              <% end %>
+              <td class="text-center"><%= month_day_year(group_remit.created_at) %></td>
+              <td class="text-center <%= flex_justify_align('','',true) %>">
+                <% group_remit.cashier_entries.each do |entry| %>
+                  <div>
+                    <span><%= entry.or_no %></span>
+                    <span>(<%= month_day_year(entry.or_date) %>)</span>
+                  </div>
+                <% end %>
+              </td>
+              <td class="text-start"><%= group_remit.agreement.cooperative %></td>
+              <td class="text-start"><%= group_remit.coop_branch %></td>
+              <td class="text-center"><%= group_remit.count_batches %></td>
+              <td class="text-center"><%= group_remit.agreement.plan.acronym %></td>
+              <td class="text-start"><%=  group_remit.status.humanize %></td>
+            </tr>
+          <% end %>
         <% end %>
-      <% end %>
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
 <% end %>
