@@ -20,8 +20,8 @@
             <%= check_box_tag 'btncheck1', '1', false, class: 'btn-check', data: { action: "change->checkbox-select-all#toggleChildren", checkbox_select_all_target: "parent" } %>
             <%= label_tag 'btncheck1', 'Select All', class: 'btn btn-outline-primary' %>
             <%= render 'shared/filter_btn' do %>
-              <li><%= link_to "18-65 New", process_coverage_path(process_coverage, search: "regular_new"), class: "dropdown-item" %></li>
-              <li><%= link_to "18-65 Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "dropdown-item"%></li>
+              <li><%= link_to "New", process_coverage_path(process_coverage, search: "regular_new"), class: "dropdown-item" %></li>
+              <li><%= link_to "Renewal", process_coverage_path(process_coverage, search: "regular_ren"), class: "dropdown-item"%></li>
               <li><%= link_to "Reinstatement", process_coverage_path(process_coverage, search: "reinstatement"), class: "dropdown-item"%></li>
               <li><%= link_to "Overage", process_coverage_path(process_coverage, search: "overage"), class: "dropdown-item" %></li>
               <li><%= link_to "w/ Health Dec", process_coverage_path(process_coverage, search: "health_decs"), class: "dropdown-item" %></li>
