@@ -88,7 +88,7 @@
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
       <% if cov.unused > 0 %>
-        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, cov.unused_loan_id), class: "link-info mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
+        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, unused_id: cov.unused_loan_id), class: "link-info mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
       <% else %>
         <%= to_curr(cov.unused) %>
       <% end %>

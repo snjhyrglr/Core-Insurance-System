@@ -62,6 +62,7 @@ class ProcessCoveragesController < ApplicationController
       @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+      @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
 
       if params[:search].present?
         # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
@@ -93,6 +94,9 @@ class ProcessCoveragesController < ApplicationController
 
       @selected_process_coverages = ProcessCoverage.for_process_analyst_coverages(current_user)
 
+      @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
+
+
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
       @with_voucher_requests = @self_process_coverages.joins(:voucher_request)
@@ -100,6 +104,7 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages_x = @self_process_coverages
 
       @md_reviewed= 0
+
 
       md = User.find_by(rank: :medical_director)
       @for_md_review = 0
