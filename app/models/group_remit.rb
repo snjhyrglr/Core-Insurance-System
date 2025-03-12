@@ -3,6 +3,8 @@ class GroupRemit < ApplicationRecord
 
   before_destroy :delete_associated_batches
   # before_validation :check_if_unique_name
+  
+
 
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
@@ -651,23 +653,34 @@ class GroupRemit < ApplicationRecord
   def or_date_mis
   end
 
+
+
   def editable_by_mis?(current_user)
     (current_user.userable_type == "Employee" && current_user.userable.department_id == 15) && !self.instance_of?(BatchRemit) && self.pending?
   end
 
+
+  ransacker :agreement_cooperative_name do
+    Arel.sql(
+      "(SELECT cooperatives.name FROM cooperatives " \
+      "INNER JOIN agreements ON agreements.cooperative_id = cooperatives.id " \
+      "WHERE agreements.id = group_remits.agreement_id)"
+    )
+  end
+  
   def self.ransackable_attributes(auth_object = nil)
    super + ["name", "official_receipt", "id"]
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    super + ['agreement_cooperative_name']
   end
 
   def self.ransackable_associations(auth_object = nil)
     super + ["loan_batches", "batches"]
   end
+
   
-
-  def self.ransackable_associations(auth_object = nil)
-    []
-  end
-
   def or_number
     self.official_receipt
   end
@@ -814,7 +827,7 @@ class GroupRemit < ApplicationRecord
 
     coop_sf = 0
     filtered_batches.each do |batch|
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
+      coop_sf += batch.class == LoanInsurance::Batch && batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
     end
 
     coop_sf
@@ -933,9 +946,4 @@ class GroupRemit < ApplicationRecord
               .where(agreement: agreement)
   end
   
-
-
-
-  
-
 end

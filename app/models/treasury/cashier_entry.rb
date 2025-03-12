@@ -322,20 +322,31 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
-
-  
-
+  def self.gyrt_payments(agreement)  
+    self.where(agreement: agreement)
+        .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", Date.today.year)
+  end
 
   def self.compute_gyrt_premium(agreement)  
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", Date.today.year)
         .sum(:amount)
+  end
+
+  def self.compute_gyrt_agent_sf(agreement)  
+    self.where(agreement: agreement)
+        .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", Date.today.year)
+        .sum(:agent_com)
   end
 
 
   def self.lppi_payments(agreement)
     self.where(agreement: agreement)
         .where(entriable_type: "LoanInsurance::GroupRemit")
+        .where("YEAR(or_date) = ?", Date.today.year)
   end
   
   def self.compute_lppi_premium(agreement)

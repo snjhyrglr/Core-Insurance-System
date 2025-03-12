@@ -1,6 +1,43 @@
 <div class="container mt-4">
   <h2>Group Remits</h2>
 
+  <div class="card p-4 shadow-sm mb-4">
+  <%= search_form_for @q, url: agents_group_remits_index_path, method: :get do |f| %>
+    <div class="row g-3 align-items-end">
+      
+      <div class="col-md-4">
+        <%= f.label :agreement_cooperative_name_cont, "Search by Coop Name", class: "form-label fw-bold" %>
+        <%= f.search_field :agreement_cooperative_name_cont, class: "form-control", placeholder: "Enter Coop Name" %>
+      </div>
+      <div class="col-md-1 d-grid">
+      <%= link_to agents_lppi_group_remits_index_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-left justify-content-center" do %>
+        <%= bootstrap_icon "arrow-counterclockwise" %> 
+      <% end %>
+    </div>
+    
+
+      <div class="col-md-3">
+        <%= f.label :created_at_gteq, "From Date", class: "form-label fw-bold" %>
+        <%= f.date_field :created_at_gteq, class: "form-control" %>
+    </div>
+    
+    <div class="col-md-3">
+          <%= f.label :created_at_lteq, "To Date", class: "form-label fw-bold" %>
+          <%= f.date_field :created_at_lteq, class: "form-control", id: "date_lteq" %>
+          <%= f.hidden_field :created_at_lteq, id: "hidden_date_lteq" %>
+    </div>
+
+      <div class="col-md-2 d-grid">
+        <%= f.submit "Search", class: "btn btn-primary" %>
+      </div>
+
+  
+    </div>
+  <% end %>
+</div>
+
+
+
   <%= render 'shared/filter_btn' do %>
     <%= link_to "All Statuses", agents_group_remits_index_path, class: "dropdown-item" %>
     <%= link_to "Paid", agents_group_remits_index_path(status: "paid"), class: "dropdown-item" %>
@@ -24,6 +61,7 @@
         <th scope="col">Premium</th>
         <th scope="col">Status </th>
         <th scope="col">Member Count</th>
+        <th scope="col">Processed at:</th>
       </tr>
     </thead>
     <tbody>
@@ -34,6 +72,7 @@
         <td> <%= to_currency(group_remit.batches.sum(:premium)) %> </td>
         <td> <%= group_remit.status.humanize || "No Data" %> </td>
         <td><%= group_remit.batches.count %></td>
+        <td> <%= group_remit.created_at.strftime("%B %d, %Y") %> </td>
         
   
     </tr>

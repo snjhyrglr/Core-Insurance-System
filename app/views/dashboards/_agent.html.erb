@@ -77,24 +77,28 @@
                         </div>
 
 
-                        <!-- Pending Commissions -->
-                        <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-warning shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                                Pending Commissions </div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">₱0.00</div>
-                                        </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-comments fa-2x text-gray-300"></i>
-                                        </div>
-                                    </div>
+            <!-- For Invoice -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    For Invoice
                                 </div>
+                                <div class="h2 mb-0 font-weight-bold text-gray-800">0</div>
+                                <a href="https://google.com" class="text-primary fw-bold text-decoration-none" style="font-size: 0.9rem;">
+                                    See Details
+                                </a>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-comments fa-2x text-gray-300"></i>
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+
 
                     <!-- Content Row -->
 
@@ -187,7 +191,8 @@
                     <div class="row">
 
                         <!-- Content Column -->
-                        <div class="col-lg-6 mb-4">
+                            <div class="col-xl-12 col-lg-7">
+                            <div class="card shadow mb-4">
 
                             <!-- Generate MOA -->
                             <div class="card shadow mb-4">
@@ -221,64 +226,11 @@
                             </div>
 
 
-                            <!-- Statuses -->
-                            <h4>All Statuses</h4>
-                            <div class="row">
-                            <% @group_remit_statuses.each do |status, count| %>
-                              <% card_color = case status.to_s
-                                  when "pending" then "bg-warning"
-                                  when "under_review" then "bg-info"
-                                  when "for_payment" then "bg-secondary"
-                                  when "payment_verification" then "bg-dark"
-                                  when "paid" then "bg-success"
-                                  when "for_renewal" then "bg-primary"
-                                  when "expired" then "bg-danger"
-                                  when "with_pending_members" then "bg-light text-dark"
-                                  when "with_substandard_members" then "bg-danger"
-                                  when "reupload_payment" then "bg-warning"
-                                  else "bg-primary"
-                                end
-                              %>
-                              
-                              <div class="col-lg-6 mb-4">
-                                <div class="card <%= card_color %> text-white shadow">
-                                  <div class="card-body">
-                                    <%= status.to_s.humanize %>  <!-- Convert status symbol to readable format -->
-                                    <div class="text-white-50 small"><%= count %> Remits</div> <!-- Show count -->
-                                  </div>
-                                </div>
-                              </div>
-                            <% end %>
-                          </div>
-                        </div>
+                           
 
-                        <div class="col-lg-6 mb-4">
+                      
 
-                            <!-- Illustrations -->
-                            <div class="card shadow mb-4">
-                                <div class="card-header py-3">
-                                    <h6 class="m-0 font-weight-bold text-primary">File Claims</h6>
-                                </div>
-                                <div class="card-body">
-                                    <div class="text-center">
-                                      <%= link_to "File Claims", agent_cooperatives_path(current_user.userable) %>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Approach -->
-                            <div class="card shadow mb-4">
-                                <div class="card-header py-3">
-                                    <h6 class="m-0 font-weight-bold text-primary">Development Approach</h6>
-                                </div>
-                                <div class="card-body">
-                                    <p>SB Admin 2 makes extensive use of Bootstrap 4 utility classes in order to reduce
-                                        CSS bloat and poor page performance. Custom CSS classes are used to create
-                                        custom components and custom utility classes.</p>
-                                    <p class="mb-0">Before working with this theme, you should become familiar with the
-                                        Bootstrap framework, especially the utility classes.</p>
-                                </div>
-                            </div>
+                         
 
                         </div>
                     </div>

@@ -155,6 +155,6 @@ class Cooperative < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ['vouchers']
+    ['vouchers', 'agreements']
   end
 end

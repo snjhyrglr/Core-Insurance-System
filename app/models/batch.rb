@@ -163,7 +163,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     gross_prem = 0
     approved_batches.each do |batch|
-      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -201,7 +201,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     net_prem = 0
     approved_batches.each do |batch|
-      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
     end
     # net_prem = approved_batches.sum(:premium)
     net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch

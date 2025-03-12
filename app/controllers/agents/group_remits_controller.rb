@@ -1,20 +1,33 @@
 class Agents::GroupRemitsController < ApplicationController
   def index
     @agent = current_user.userable
-    # @batches = GroupRemit.gyrt_remit(@agent.id)
+    # @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
+    
 
-    @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
-    @gyrt_group_remit = GroupRemit.where(agreement: @agent_gyrt_agreements, type: "Remittance")
+    @agreement= @agent.agreements
+    paid_remit_ids = Treasury::CashierEntry.gyrt_payments(@agreement).pluck(:entriable_id) 
 
+    # Get all the remits that are paid in the Treasury Cashier Entry and all other status from Group Remits, except paid
+    base_scope = GroupRemit.where.not(status: "paid").or(GroupRemit.where(id: paid_remit_ids))
+
+    @q = base_scope.ransack(params[:q])
+
+    @gyrt_group_remits = @q.result.remittances
+                         .where(agreement: @agreement)
+                         .where("YEAR(created_at) = ?", 2025)
+                         .order(created_at: :desc)
 
     if params[:status].present?
-      remit_statuses = GroupRemit.statuses.keys # Get all possible statuses
-    
+      remit_statuses = GroupRemit.statuses.keys
       if remit_statuses.include?(params[:status])
-        @gyrt_group_remit = @gyrt_group_remit.where(status: params[:status])
+        @gyrt_group_remits = if params[:status] == "paid"
+                               @gyrt_group_remits.where(id: paid_remit_ids)
+                             else
+                               @gyrt_group_remits.where(status: params[:status])
+                             end
       end
     end
 
-    @pagy, @filter_group_remits = pagy(@gyrt_group_remit)
+    @pagy, @filter_group_remits = pagy(@gyrt_group_remits)
   end  
-end 
+end

@@ -78,6 +78,17 @@ class Agreement < ApplicationRecord
     end
   }
 
+  def self.ransackable_associations(auth_object = nil)
+    super + ['cooperative']
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    super + ['name']
+  end
+
+  ransack_alias :agreement_cooperative_name, :cooperative_name
+
+
   # * Class Methods *#
 
   def self.check_agreement(cooperative, plan)
