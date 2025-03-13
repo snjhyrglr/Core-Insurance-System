@@ -378,7 +378,7 @@ class LoanInsurance::Batch < Batch
     else
       if unused_loan_id and unused_loan_id != 0
         update_prev_batch_and_return_unused_term(unused_loan_id)
-      elsee
+      else
         self.unused = 0
       end
     end
