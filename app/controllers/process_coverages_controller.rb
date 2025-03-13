@@ -149,8 +149,8 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages
         .order(status: :asc)
         .order(created_at: :desc),
-      items: 5, 
-      page_param: :process_coverage, 
+      items: 5,
+      page_param: :process_coverage,
       link_extra: 'data-turbo-frame="pro_cov_pagination"'
     )
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
@@ -352,6 +352,8 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "unused" then @batches_o.where("unused > 0")
+
         # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         when "health_decs" then @batches_o.where(for_md: true)
 
@@ -375,7 +377,7 @@ class ProcessCoveragesController < ApplicationController
 
       @group_remit = @process_coverage.group_remit
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 50, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
 
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
