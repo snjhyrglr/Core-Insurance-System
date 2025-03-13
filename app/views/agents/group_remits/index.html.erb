@@ -69,7 +69,10 @@
     <tr>
         <td> <%= group_remit.name %> </td>
         <td><%= group_remit.agreement.cooperative.name %></td>
-        <td> <%= to_currency(group_remit.batches.sum(:premium)) %> </td>
+        <td>
+          <% premium_amount = group_remit.status == "paid" ? @paid_premiums[group_remit.id] : group_remit.batches.sum(:premium) %>
+          <%= number_to_currency(premium_amount || 0, unit: "₱", precision: 2, delimiter: ",") %>
+       </td>
         <td> <%= group_remit.status.humanize || "No Data" %> </td>
         <td><%= group_remit.batches.count %></td>
         <td> <%= group_remit.created_at.strftime("%B %d, %Y") %> </td>

@@ -1,0 +1,35 @@
+<h1>For Invoice</h1>
+
+<% if @requests.present? %>
+  <div class="table-responsive mt-3">
+    <table class="table table-bordered table-hover table-striped">
+      <thead class="table-primary">
+        <tr>
+          <th>Remittance Name</th>
+          <th>Invoice Status</th>
+          <th>Request Created</th>
+          <th>Processed By</th>
+          <th>Agent</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @requests.each do |req| %>
+          <% pc = req.invoicable %>
+          <% remittance = req.invoicable.group_remit %>
+
+          <% if @agreements.include?(remittance.agreement) %>
+            <tr>
+              <td><%= remittance.name %></td>
+              <td><%= req.status.titleize %></td>
+              <td><%= req.created_at.strftime("%B %d, %Y %I:%M %p") %></td>
+              <td><%= pc.processor.initials_name %></td>
+              <td><%= "#{remittance.agreement.agent.first_name} #{remittance.agreement.agent.last_name}" %></td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <p class="text-muted">No requests available.</p>
+<% end %>

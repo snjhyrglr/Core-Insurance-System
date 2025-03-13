@@ -124,10 +124,13 @@
           <tr>
             <td><%= group_remit.name %></td>
             <td><%= group_remit.agreement.cooperative.name %></td>
-            <td><%= number_to_currency(group_remit.loan_batches.sum(:premium), unit: "₱", precision: 2, delimiter: ",") %></td>
+            <td>
+            <% premium_amount = group_remit.status == "paid" ? @paid_premiums[group_remit.id] : group_remit.loan_batches.sum(:premium) %>
+            <%= number_to_currency(premium_amount || 0, unit: "₱", precision: 2, delimiter: ",") %>
+          </td>
             <td><%= group_remit.status.humanize || "No Data" %></td>
             <td><%= group_remit.loan_batches.joins(:coop_member).distinct.count("coop_members.id") %></td>
-            <td><%= group_remit.created_at.strftime("%B %d, %Y %l:%M%P") %></td>
+            <td><%= group_remit.updated_at.strftime("%B %d, %Y %l:%M%P") %></td>
           </tr>
         <% end %>
       </tbody>

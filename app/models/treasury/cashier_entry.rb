@@ -323,43 +323,55 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def self.gyrt_payments(agreement)  
-    self.where(agreement: agreement)
+    self.joins(:payment_receipts)
+        .where(agreement: agreement)
         .where(entriable_type: "Remittance")
         .where("YEAR(or_date) = ?", Date.today.year)
+        .group("treasury_cashier_entries.id")
+        .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
 
   def self.compute_gyrt_premium(agreement)  
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
-        .where("YEAR(or_date) = ?", Date.today.year)
-        .sum(:amount)
+        .where("YEAR(or_date) = ?", Date.today.year) 
+        .joins(:payment_receipts) 
+        .sum("payment_receipts.amount") 
   end
 
   def self.compute_gyrt_agent_sf(agreement)  
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
-        .where("YEAR(or_date) = ?", Date.today.year)
-        .sum(:agent_com)
+        .where("YEAR(or_date) = ?", Date.today.year) 
+        .joins(:payment_receipts) 
+        .sum(:agent_com) 
   end
 
 
   def self.lppi_payments(agreement)
-    self.where(agreement: agreement)
+    self.joins(:payment_receipts)
+        .where(agreement: agreement)
         .where(entriable_type: "LoanInsurance::GroupRemit")
         .where("YEAR(or_date) = ?", Date.today.year)
+        .group("treasury_cashier_entries.id")
+        .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
+  
   
   def self.compute_lppi_premium(agreement)
     self.where(agreement: agreement)
         .where(entriable_type: "LoanInsurance::GroupRemit")
-        .sum(:amount)
+        .where("YEAR(or_date) = ?", Date.today.year) 
+        .joins(:payment_receipts) 
+        .sum("payment_receipts.amount") 
   end
   
   def self.compute_lppi_agent_sf(agreement)
     self.where(agreement: agreement)
     .where(entriable_type: "LoanInsurance::GroupRemit")
-    .where("YEAR(or_date) = ?", Date.today.year)
-    .sum(:agent_com)
+    .where("YEAR(or_date) = ?", Date.today.year) 
+    .joins(:payment_receipts) 
+    .sum(:agent_com) 
   end
 
 

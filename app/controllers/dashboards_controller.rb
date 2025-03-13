@@ -48,6 +48,9 @@ class DashboardsController < ApplicationController
     @total_computed_premium = @lppi_total_premium + @gyrt_total_premium
     @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
 
+    @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements)
+
+
     @group_remit_statuses = GroupRemit.where(agreement: @agreements)
                             .where("YEAR(created_at) = ?", 2025) # Filter by OR Date Year
                             .group(:status)
