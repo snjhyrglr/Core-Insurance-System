@@ -146,7 +146,7 @@ class Batch < ApplicationRecord
 
     case acronym
     when "GYRTBR", "GYRTFR", "GYRT", "GYRTF"
-      batch.set_premium_and_service_fees(rank, group_remit, premium) # Determine premium based on rank and batch
+      batch.set_premium_and_service_fees(rank.present? ? rank : :principal, group_remit, premium) # Determine premium based on rank and batch
     when "KOOPamilya"
       batch.set_premium_and_service_fees(rank, group_remit, premium)
     else

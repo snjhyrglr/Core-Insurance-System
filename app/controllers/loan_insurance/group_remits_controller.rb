@@ -62,7 +62,6 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       ActiveRecord::Base.transaction do
         @group_remit.set_under_review_status
         @group_remit.date_submitted = Date.today
-        # @group_remit.terminate_unused_batches(current_user)
 
         respond_to do |format|
           if @group_remit.save!
@@ -72,7 +71,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
             @process_coverage.expiry = @group_remit.expiry_date
             # @process_coverage.processor_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee_id
             # @process_coverage.approver_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee.emp_approver.approver_id
-            @process_coverage.team_id = @group_remit.agreement&.team
+            @process_coverage.team_id = @group_remit.agreement&.team.id
+            @process_coverage.status = :for_process
             @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
             # raise 'errors'
             if @group_remit.agreement.plan.acronym == "LPPI"
