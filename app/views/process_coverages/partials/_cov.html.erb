@@ -126,7 +126,7 @@
             <% end %>
           <% end %>
           <% if process_coverage.group_remit.agreement.unusable? %>
-            <% if cov.unused > 0 %>
+            <% if cov.unused.to_f > 0 %>
               <%= link_to "Upload Unuse Doc", "#", class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
             <% end %>
           <% end %>

@@ -5,4 +5,5 @@ class Target < ApplicationRecord
   belongs_to :plan
   belongs_to :geo_region
   belongs_to :territory
+  belongs_to :fiscal_year
 end

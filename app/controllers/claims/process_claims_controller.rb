@@ -13,10 +13,16 @@ class Claims::ProcessClaimsController < ApplicationController
       format.csv do
         start_date = params[:start_date] || Date.today.beginning_of_month
         end_date = params[:end_date] || Date.today.end_of_day
-        claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
-                                              .where(claim_coverages: { coverage_type: 'Current' })
-                                              .where(process_claims: { date_file: start_date..end_date })
-                                              .where(branches: { id: @my_branch.id })
+        if current_user.is_admin?
+          claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
+                                                .where(claim_coverages: { coverage_type: 'Current' })
+                                                .where(process_claims: { date_file: start_date..end_date })
+        else
+          claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
+                                                .where(claim_coverages: { coverage_type: 'Current' })
+                                                .where(process_claims: { date_file: start_date..end_date })
+                                                .where(branches: { id: @my_branch.id })
+        end
         # raise 'eror
 
         send_data claim_coverage.to_csv,

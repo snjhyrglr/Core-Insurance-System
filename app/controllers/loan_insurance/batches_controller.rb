@@ -50,7 +50,8 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def show_unuse_batch
-    @batch = LoanInsurance::Batch.find(params[:id])
+    # @batch = LoanInsurance::Batch.find(params[:id])
+    @batch = LoanInsurance::Batch.find(params[:unused_id])
   end
 
   def modal_remarks
