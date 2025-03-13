@@ -139,6 +139,7 @@ class LppiImportService
       effectivity_date: row["Effectivity Date"],
       expiry_date: row["Expiry Date"],
       loan_type: row["Loan Type"],
+      premium: row["Gross Premium"].to_f,
       unused_eff_date: row["Unuse Effectivity Date"],
       unused_loan_amount: row["Unuse Loan Amount"].to_f,
       unused_prem: row["Unused Premium"].to_f
@@ -210,7 +211,7 @@ class LppiImportService
     if @agreement.unusable? && batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
       unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
 
-      if unused.nil?
+      if unused.nil? && !@current_user.is_mis?
         create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
         return
       end
@@ -227,7 +228,7 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
-    result = new_batch.process_batch(nil, @current_user, @current_user.is_mis? ? batch_hash[:unused_prem] : nil)
+    result = new_batch.process_batch(@current_user.is_mis? ? batch_hash[:premium] : nil, @current_user, @current_user.is_mis? ? batch_hash[:unused_prem] : nil)
 
     if result == :no_rate_for_age
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
