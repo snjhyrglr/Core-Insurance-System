@@ -93,7 +93,6 @@ class AgentsController < ApplicationController
           format.html { redirect_to agents_path }
         else
           puts "\n\n\n\n\n"
-          puts "Error here hey"
           puts "User errors: #{@user.errors.full_messages}"
           puts "Agent errors: #{@agent.errors.full_messages}"
           puts "\n\n\n\n\n"

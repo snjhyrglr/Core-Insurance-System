@@ -33,7 +33,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["journal_id"], name: "index_accounting_journal_entries_on_journal_id"
   end
 
-  create_table "accounting_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "accounting_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -64,7 +64,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["treasury_account_id"], name: "index_accounting_vouchers_on_treasury_account_id"
   end
 
-  create_table "accounts_beginning_balances", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "accounts_beginning_balances", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.decimal "debit", precision: 15, scale: 2
     t.decimal "credit", precision: 15, scale: 2
@@ -74,7 +74,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["account_id"], name: "index_accounts_beginning_balances_on_account_id"
   end
 
-  create_table "action_text_rich_texts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "action_text_rich_texts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.text "body", size: :long
     t.string "record_type", null: false
@@ -84,7 +84,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["record_type", "record_id", "name"], name: "index_action_text_rich_texts_uniqueness", unique: true
   end
 
-  create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "active_admin_comments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "namespace"
     t.text "body"
     t.string "resource_type"
@@ -98,7 +98,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["resource_type", "resource_id"], name: "index_active_admin_comments_on_resource"
   end
 
-  create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "active_storage_attachments", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
     t.bigint "record_id", null: false
@@ -108,7 +108,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
-  create_table "active_storage_blobs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "active_storage_blobs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "key", null: false
     t.string "filename", null: false
     t.string "content_type"
@@ -120,13 +120,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
-  create_table "active_storage_variant_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "active_storage_variant_records", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "actuarial_reserve_batches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "actuarial_reserve_batches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "actuarial_reserve_id"
     t.string "batchable_type"
     t.bigint "batchable_id"
@@ -154,7 +154,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["batchable_type", "batchable_id"], name: "index_actuarial_reserve_batches_on_batchable"
   end
 
-  create_table "actuarial_reserves", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "actuarial_reserves", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "first_term"
     t.date "second_term"
     t.date "third_term"
@@ -423,7 +423,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["user_type", "user_id"], name: "index_batch_remarks_on_user"
   end
 
-  create_table "batches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "batches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "effectivity_date"
     t.date "expiry_date"
     t.boolean "active"
@@ -459,7 +459,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["invoice_id"], name: "index_batches_on_invoice_id"
   end
 
-  create_table "benefits", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "benefits", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.string "acronym"
     t.string "description"
@@ -2231,15 +2231,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
-  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "coop_member_id", null: false
-    t.bigint "agreement_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
-    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
-  end
-
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2591,8 +2582,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
   add_foreign_key "territories", "employees", column: "coso_id"
-  add_foreign_key "transferred_businesses", "agreements"
-  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"
