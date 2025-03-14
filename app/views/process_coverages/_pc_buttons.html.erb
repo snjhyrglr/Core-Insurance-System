@@ -1,6 +1,6 @@
 <div id="pc_buttons">
   <% agreement = process_coverage.group_remit.agreement.decorate %>
-  <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head?) %>
+  <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head? || current_user.branch_head?) %>
     <div class="card">
       <div class="card-body">
         <div class="row">
@@ -13,8 +13,12 @@
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
                   <%= link_to 'Approve', new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "Approve", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
                   <%= link_to 'Deny', new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                  <%= link_to 'For Head Review', new_process_remark_path(ref: process_coverage, pro_status: "For Head", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                  <%= link_to 'For VP Review', new_process_remark_path(ref: process_coverage, pro_status: "For VP", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <% unless current_user.head? || current_user.branch_head? %>
+                    <%= link_to 'For Head Review', new_process_remark_path(ref: process_coverage, pro_status: "For Head", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <% end %>
+                  <% unless current_user.senior_officer? %>
+                    <%= link_to 'For VP Review', new_process_remark_path(ref: process_coverage, pro_status: "For VP", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                  <% end %>
                 </ul>
               </div>
             <% end %>

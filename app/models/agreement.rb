@@ -14,6 +14,8 @@ class Agreement < ApplicationRecord
   belongs_to :plan, optional: true
   belongs_to :agent, optional: true
   belongs_to :cooperative, optional: true
+  has_one :geo_region, through: :cooperative
+  has_one :branch, through: :geo_region
   belongs_to :team, optional: true
   belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
   belongs_to :editor, class_name: 'User', foreign_key: 'editor_id', optional: true

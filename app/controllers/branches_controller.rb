@@ -64,6 +64,6 @@ class BranchesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def branch_params
-      params.require(:branch).permit(:code, :name, :branch_code, :approver, :position, :initials, :territory_id, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id, :street, :tel_no, :tin)
+      params.require(:branch).permit(:code, :name, :branch_code, :approver, :position, :initials, :territory_id, :tel_no, :tin)
     end
 end

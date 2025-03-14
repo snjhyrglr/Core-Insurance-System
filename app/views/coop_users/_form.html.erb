@@ -104,7 +104,7 @@
       <hr>
       <div data-controller='coop'>
         <div class="row">
-          <%= f.association :cooperative, collection: @cooperatives, 
+          <%= f.association :cooperative, collection: Cooperative.all, 
               input_html: { 
                 id: "coop_id", 
                 data: { 
@@ -112,7 +112,7 @@
                   controller: "ts--select" 
                 }
               }, 
-              label: false,
+              label_method: :coop_dropdown,
               prompt: "Select a Cooperative",
               error: '*Required' %>
         </div>

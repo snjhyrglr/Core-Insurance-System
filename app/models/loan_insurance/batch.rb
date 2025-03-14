@@ -6,7 +6,6 @@ class LoanInsurance::Batch < Batch
 
   # after_save :pfrs_contract_save
 
-  before_validation :check_expiry_date
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
@@ -37,7 +36,7 @@ class LoanInsurance::Batch < Batch
   def self.total_premium
     prem = 0
     paid_coverages.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium 
+      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
     end
 
     prem
@@ -46,7 +45,7 @@ class LoanInsurance::Batch < Batch
   def self.total_coop_sf
     coop_sf = 0
     paid_coverages.each do |batch|
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount 
+      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
     end
 
     coop_sf
@@ -240,7 +239,9 @@ class LoanInsurance::Batch < Batch
     #! please add them above this comment
     if self.rate.nil?
       if group_remit.mis_entry?
-        self.premium = encoded_premium
+        self.premium = encoded_premium.to_f
+        self.unused = encoded_unused.to_f
+        self.premium_due = premium - unused
         self.system_premium = 0
         self.coop_sf_amount = 0
         self.agent_sf_amount = 0
@@ -367,9 +368,10 @@ class LoanInsurance::Batch < Batch
   def calculate_values(agreement, loan_rate, encoded_premium = nil, encoded_unused = nil, current_user = nil)
     compute_premium(encoded_premium, agreement, current_user)
 
+
     self.excess = 0 # reset excess value
 
-    if encoded_unused and encoded_unused != 0
+    if encoded_unused and encoded_unused > 0
       self.unused = encoded_unused
 
       if unused_loan_id and unused_loan_id != 0
@@ -385,7 +387,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    self.premium_due = (premium + grace_period_prem) - unused
+    self.premium_due = (premium.to_f + grace_period_prem.to_f) - unused.to_f
 
     if self.premium_due < 0
       self.excess = self.premium_due.abs
@@ -560,7 +562,6 @@ class LoanInsurance::Batch < Batch
       end
       coverage = self.pfrs_coverage
       if coverage.nil?
-        # binding.pry
         coverage = Pfrs::Coverage.create!(batchable: self, pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)
       else
         coverage.update!(pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)
@@ -668,9 +669,5 @@ class LoanInsurance::Batch < Batch
     # month_difference = ((today - effectivity_date) / 30).to_f.round
   end
 
-  def check_expiry_date
-    if expiry_date.present? && effectivity_date.present? && expiry_date < effectivity_date
-      errors.add(:expiry_date, "should be greater than effectivity date")
-    end
-  end
+
 end

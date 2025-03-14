@@ -322,6 +322,11 @@ module ApplicationHelper
     end
   end
 
-
-
+  def amount_color(val) 
+    if val < 0
+      "text-danger"
+    else 
+      "text-success"
+    end
+  end
 end

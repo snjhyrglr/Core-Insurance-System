@@ -90,9 +90,9 @@ class GeneralLedgersController < ApplicationController
         return redirect_to entry_path, alert: "Unable to submit #{entry}, #{@ledgers.empty? ? "no entry." : "credit and debit total not equal."}"
       end
 
-      if params[:e_t] != "jv" and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
-        return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
-      end
+      # if params[:e_t] != "jv" and ((@ledgers.total_debit != @entry.total_amount) || (@ledgers.total_credit != @entry.total_amount))
+      #   return redirect_to entry_path, alert: "Unable to submit #{entry}, credit and debit total not equal to total amount"
+      # end
     end
 
     if @entry.update(status: :for_approval)

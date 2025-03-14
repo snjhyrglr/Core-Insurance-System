@@ -1,4 +1,6 @@
+
 <%= content_tag :h1, "#{@territory.name} Territory" %>
+<%= render 'dashboards/claims_partials/fiscal_year' %>
 <div class="row">
   <div class="col-md-12 mb-3">
     <div class="card">
@@ -48,7 +50,7 @@
             <h2 class="text-primary"><%= num_delimit(@cooperatives.with_agreements_per_territory(current_user).count) %></h2>
           </div>
           <div class="card-footer">
-            <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, cooperatives_path, class: "text-muted small" %>
+            <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, cooperatives_path(s: "coso" ), class: "text-muted small" %>
           </div>
         </div>
       </div>
@@ -132,27 +134,38 @@
     <div class="card">
       <div class="card-header lead fw-bold">CLAIMS</div>
       <div class="card-body">
-        <div class="card text-dark bg-info h-100">
-          <div class="card-body">
-            <% if current_user.userable.employee_teams.nil? %>
-              <h5 class="card-title">Join a team!!!</h5>
-            <% else %>
-              <% if @for_evaluation.count == 0 %>
-                <h5 class="card-title">Great news,</h5>
-                <small class="text-muted">You currently have no pending claims for evaluation. Keep up the excellent work!</small>
-              <% else %>
-                <h5 class="card-title">For Evaluation</h5>
-                <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
-                <h2 class="text-center mt-3"><%= link_to @for_evaluation.count, index_show_claims_process_claims_path(p: 5), class: "text-dark" %></h2>
-              <% end %>
-            <% end %>
-          </div>
-          <div class="card-footer">
-            <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: 5), class: "text-dark" %>
-          </div>
-        </div>
+        <%= render 'dashboards/claims_partials/for_evaluate' %>
+        <%= render 'dashboards/claims_partials/for_process' %>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Region</th>
+          <th scope="col" class="text-end">LPPI <br> <%= content_tag :small, 'Premium' %> </th>
+          <th scope="col" class="text-end">LPPI <br> <%= content_tag :small, 'Target' %> </th>
+         
+        </tr>
+      </thead>
+      <tbody>
+        <% @territory.geo_regions.each do |reg| %>
+          <tr>
+            <td><%= reg.name %></td>
+            <% lppi_premium = reg.get_total_lppi_premium(@fiscal_year&.id) %>
+            <% lppi_target = reg.get_total_target(@fiscal_year&.id, 2) %>
+            <% lppi_diff = lppi_premium - lppi_target %>
+            
+            <td class="text-end"><%= to_curr(lppi_premium) %></td>
+            <td class="text-end"><%= to_curr(lppi_target) %> <br> <%= content_tag :small, to_curr(lppi_diff), class: "#{amount_color(lppi_diff)}" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
   </div>
 </div>
 <!--

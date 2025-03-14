@@ -91,7 +91,7 @@ class GroupRemitsController < InheritedResources::Base
     # binding.pry
 
     return redirect_to coop_agreement_group_remit_path(@agreement, last_pending_remittance), alert: "Please complete the pending list first." if last_pending_remittance.present?
-    return redirect_to coop_agreement_path(@agreement), alert: "Anniversary date can't be blank" if anniversary_date.nil?
+    return redirect_to coop_agreement_path(@agreement), alert: "No anniversary date. Please contact the administrator." if anniversary_date.nil? && @agreement.anniversary_type.downcase == "single"
 
     GroupRemit.process_group_remit(@group_remit, anniversary_date, params[:anniversary_id])
 

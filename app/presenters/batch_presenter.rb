@@ -60,7 +60,7 @@ class BatchPresenter
 
   def require_health_dec?
     if @batch.class.name == "LoanInsurance::Batch"
-      (@batch.recent? || @batch.for_reconsideration? || @batch.reinstated? || @batch.for_md == true) && @batch.batch_health_decs.blank? && @batch.loan_amount > @agreement.nel
+      (@batch.recent? || @batch.for_reconsideration? || @batch.reinstated? || @batch.for_md == true) && @batch.batch_health_decs.blank? && (@batch.rate.present? && @batch.loan_amount > @batch.rate.nel)
     else
       (@batch.recent? || @batch.for_reconsideration? || @batch.reinstated? || @batch.for_md == true) && @batch.batch_health_decs.blank? && @batch.get_batch_main_benefit_coverage > @agreement.nel
     end

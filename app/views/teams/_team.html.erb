@@ -40,7 +40,7 @@
         </div>
         <div class="card-footer">
           <% if team.employee_teams.find_by(head: true).present? %>
-            <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %></h5>
+            <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %> (<%= team.get_team_head("email") %>)</h5>
           <% end %>
           <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
         </div>

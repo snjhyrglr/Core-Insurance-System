@@ -13,10 +13,16 @@ class Claims::ProcessClaimsController < ApplicationController
       format.csv do
         start_date = params[:start_date] || Date.today.beginning_of_month
         end_date = params[:end_date] || Date.today.end_of_day
-        claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
-                                              .where(claim_coverages: { coverage_type: 'Current' })
-                                              .where(process_claims: { date_file: start_date..end_date })
-                                              .where(branches: { id: @my_branch.id })
+        if current_user.admin?
+          claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
+                                                .where(claim_coverages: { coverage_type: 'Current' })
+                                                .where(process_claims: { date_file: start_date..end_date })
+        else
+          claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
+                                                .where(claim_coverages: { coverage_type: 'Current' })
+                                                .where(process_claims: { date_file: start_date..end_date })
+                                                .where(branches: { id: @my_branch.id })
+        end
         # raise 'eror
 
         send_data claim_coverage.to_csv,
@@ -36,7 +42,7 @@ class Claims::ProcessClaimsController < ApplicationController
     return redirect_to claim_process_claims_process_claim_path(@process_claim)
   end
 
-  def destroy_approver 
+  def destroy_approver
     claim_approver = Claims::ClaimApprover.find(params[:ca])
     pc = claim_approver.process_claim
     if claim_approver.present?
@@ -60,36 +66,44 @@ class Claims::ProcessClaimsController < ApplicationController
 
     # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
     if params[:s] == "for_process"
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(user_id: nil, branches: { id: @my_branch.id })
-                                .where.not(entry_type: :coop).ransack(params[:q])
+                                .where.not(entry_type: :coop)
     elsif params[:s] == "coop_process"
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: nil, entry_type: :coop, branches: { id: @my_branch.id }).ransack(params[:q])
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: nil, entry_type: :coop, branches: { id: @my_branch.id })
     elsif params[:s] == "get_by_user"
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(user_id: current_user, branches: { id: @my_branch.id })
                                 .where.not(entry_type: :coop)
-                                .where.not(claim_route: :released).ransack(params[:q])
+                                .where.not(claim_route: :released)
     elsif params[:s] == "get_by_user_coop"
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(user_id: current_user, entry_type: :coop, branches: { id: @my_branch.id })
-                                .where.not(claim_route: :released).ransack(params[:q])
+                                .where.not(claim_route: :released)
     elsif current_user.userable_type == "CoopUser"
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                 .where(cooperative_id: @my_coop)
-                                .where.not(claim_route: :released).ransack(params[:q])
+                                .where.not(claim_route: :released)
     elsif params[:s] == "get_by_set_user"
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: params[:u], branches: { id: @my_branch.id }).ransack(params[:q])
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                .where(user_id: params[:u], branches: { id: @my_branch.id })
     elsif params[:s] == "evaluator"
-      @q = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } ).ransack(params[:q])
+      @process_claims = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } )
+    elsif params[:s] == "coso_evaluate"
+      @process_claims = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user } )
     else
-      @q = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(branches: { id: @my_branch.id }).ransack(params[:q])
+      if current_user.is_coso?
+        @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                  .where(branches: { territory: @my_branch.territory })
+      else
+        @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                  .where(branches: { id: @my_branch.id })
+      end
     end
+    @q = @process_claims.ransack(params[:q])
     @process_claims = @q.result
-    
+
     # use pagy
     @pagy, @process_claims = pagy(@process_claims, items: 5)
 
@@ -349,11 +363,13 @@ class Claims::ProcessClaimsController < ApplicationController
       @claim_track.status = params[:s].to_i
       # @process_claim.get_approvers(current_user, @claims_user_authority_level)
       unless @claim_track.reconsider?
-        @claim_track.route_id = approver_routes(@process_claim,@claims_user_authority_level.maxAmount, @claim_track.status)
+        # @claim_track.route_id = approver_routes(@process_claim,@claims_user_authority_level.maxAmount, @claim_track.status)
+        @claim_track.route_id = 3
         # if @process_claim.check_authority_level(@claims_user_authority_level.maxAmount)
         @process_claim.update(status: :denied) if @claim_track.denied?
         @process_claim.update(status: :approved) if @claim_track.approved?
         @process_claim.update(status: :pending) if @claim_track.pending?
+
         # end
         unless @claims_user_reconsider.nil?
           if @process_claim.check_authority_level(@claims_user_reconsider.maxAmount)
@@ -361,6 +377,7 @@ class Claims::ProcessClaimsController < ApplicationController
             @process_claim.update(status: :reconsider_approved, approval: 1) if @claim_track.reconsider_approved?
           end
         end
+        return redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Status change to #{@claim_track.status.humanize}"
       else
         @claim_track.route_id = 10 if @process_claim.claim_review?
         @process_claim.update!(status: :reconsider)

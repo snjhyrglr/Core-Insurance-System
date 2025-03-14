@@ -33,7 +33,7 @@
         <th scope="row"><%= account.code %></th>
         <td>          
           <%= link_to account.name, account %> <br>
-          <%= content_tag :small, account.pfrs_account, class: "text-secondary" %>
+          <%#= content_tag :small, account&.pfrs_account, class: "text-secondary" %>
         </td>
         <th><%= account.account_type.humanize %></th>
       </tr>

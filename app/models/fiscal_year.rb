@@ -4,6 +4,8 @@ class FiscalYear < ApplicationRecord
     validates :end_date, presence: true
     validate :start_date_before_end_date
     
+    scope :current, -> { where("start_date <= ? AND end_date >= ?", Date.today, Date.today).first }
+    
     def to_s 
         name
     end

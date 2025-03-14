@@ -1,7 +1,6 @@
 
 class MembersController < InheritedResources::Base
   before_action :authenticate_user!
-  before_action :check_userable_type
   before_action :set_member, only: %i[show edit update destroy show_coverages]
 
   def import
@@ -55,12 +54,14 @@ class MembersController < InheritedResources::Base
     @coop_member = @member.coop_members.build
     @coop_member.cooperative = @cooperative
     @prov = @muni = @brgy = []
+    set_dummy_value if Rails.env.development?
+    # raise "error"
   end
 
-  def dummy_data
+  def set_dummy_value
     if Rails.env.development?
-      @member.birth_place = FFaker::Address.city
-      @member.address = FFaker::Address.street_address
+      # @member.birth_place = FFaker::Address.city
+      # @member.address = FFaker::Address.street_address
       @member.last_name = FFaker::Name.last_name
       @member.first_name = FFaker::Name.first_name
       @member.middle_name = FFaker::Name.last_name
@@ -72,6 +73,7 @@ class MembersController < InheritedResources::Base
     # @cooperative = @my_coop if current_user.userable_type == "CoopUser"
     @group_remit = GroupRemit.find(params[:member][:group_remit]) if params[:member][:group_remit].present?
     @cooperative = Cooperative.find(member_params[:coop_members_attributes]["0"][:cooperative_id])
+
     begin
       @member = Member.find_or_initialize_by(
                       first_name: member_params[:first_name].squish,
@@ -83,7 +85,7 @@ class MembersController < InheritedResources::Base
     end
 
     @member.middle_name = member_params[:middle_name].squish
-
+    coop_member_params = enriched_coop_member_params
     coop_member = @cooperative.coop_members.find_or_initialize_by(
       member_id: @member&.id,
       coop_branch_id: member_params[:coop_members_attributes]["0"][:coop_branch_id]
@@ -91,7 +93,7 @@ class MembersController < InheritedResources::Base
 
     respond_to do |format|
       if coop_member.new_record?
-        @member.assign_attributes(member_params.except(:denied_enrollee_id))
+        @member.assign_attributes(member_params.except(:denied_enrollee_id).merge(coop_members_attributes: { "0" => coop_member_params }))
 
         if @member.save
           if member_params[:denied_enrollee_id].present?
@@ -152,6 +154,10 @@ class MembersController < InheritedResources::Base
 
     respond_to do |format|
       if @member.update(member_params.except(:denied_enrollee_id))
+        @coop_member.updated_by = current_user.id
+        @coop_member.updator_type = current_user.userable_type
+        @coop_member.import_type = :manual
+        @coop_member.save!
 
         format.html {
           if current_user.is_coop_user?
@@ -182,13 +188,15 @@ class MembersController < InheritedResources::Base
   end
   def member_params
     params.require(:member).permit(:denied_enrollee_id, :birth_place, :address, :sss_no, :tin_no, :civil_status, :legal_spouse, :height, :weight, :occupation, :employer, :work_address, :work_phone_number, :last_name, :first_name, :middle_name, :suffix, :email, :mobile_number, :birth_date, :gender, :geo_region_id, :geo_province_id, :geo_municipality_id, :geo_barangay_id,
-      coop_members_attributes: [:id, :cooperative_id, :coop_branch_id, :membership_date, :transferred, :_destroy])
+      coop_members_attributes: [:id, :cooperative_id, :coop_branch_id, :membership_date, :created_by, :creator_type, :import_type, :transferred, :_destroy])
   end
 
-  def check_userable_type
-    unless current_user.userable_type == 'CoopUser' || current_user.userable_type == 'Employee'
-      render file: "#{Rails.root}/public/404.html", status: :not_found
-    end
+  def enriched_coop_member_params
+    member_params[:coop_members_attributes]["0"].merge(
+      created_by: current_user.id,
+      creator_type: current_user.userable_type,
+      import_type: :manual
+    )
   end
 
   def import_redirect(path, import_message)

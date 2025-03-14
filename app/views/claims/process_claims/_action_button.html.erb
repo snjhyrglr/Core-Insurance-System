@@ -28,7 +28,7 @@
             <%= link_to '<i class="bi bi-arrow-90deg-left"></i> Return to Claims Filed'.html_safe, claim_route_claims_process_claim_path(p: 2), data: {turbo_confirm: "Do you want to return to Claims Filed?"}, class: "dropdown-item" if @process_claim.claim_review? || @process_claim.incomplete_document? || @process_claim.pending_claim? || @process_claim.payment_procedure? || @process_claim.non_compliant? || @process_claim.process_completed? %>
             <%= link_to '<i class="bi bi-arrow-90deg-left"></i> Return to Claims Analyst'.html_safe, claim_route_claims_process_claim_path(p: 3), data: {turbo_confirm: "Do you want to return to claim analyst?"}, class: "dropdown-item" if @process_claim.evaluator_review? || @process_claim.evaluation_coso? || @process_claim.payment_preparation? || @process_claim.denied_claim? %>
             <%= link_to '<i class="bi bi-arrow-90deg-right"></i> Send to Evaluator'.html_safe, claim_route_claims_process_claim_path(p: 4), data: {turbo_confirm: "Do you want to send to evaluator?"}, class: "dropdown-item" if @process_claim.claim_review? || @process_claim.denied_claim? %>
-            <%= link_to '<i class="bi bi-arrow-90deg-right"></i> Send to COSO'.html_safe, claim_route_claims_process_claim_path(p: 5), data: {turbo_confirm: "Do you want to send to COSO?"}, class: "dropdown-item" if @process_claim.evaluator_review? || @process_claim.denied_claim? %>
+            <%= link_to '<i class="bi bi-arrow-90deg-right"></i> Send to COSO'.html_safe, claim_route_claims_process_claim_path(p: 5), data: {turbo_confirm: "Do you want to send to COSO?"}, class: "dropdown-item" if @process_claim.claim_review? || @process_claim.evaluator_review? || @process_claim.denied_claim? %>
             <%#= link_to '<i class="bi bi-bootstrap-reboot"></i> Reconsider'.html_safe, new_status_claims_claim_remarks_path(v: @process_claim, s: 3), class: "btn btn-warning btn-sm", data: { turbo_frame: "remote_modal", turbo_confirm: "Do you want to reconsider?" } if @process_claim.denied? && @claims_user_authority_level.name == "Evaluators" %>
           </ul>
         </div>
@@ -36,50 +36,48 @@
       
     <% end %>
   </div>
-  <% if current_user.is_claims? %>
-    <div class="col-md-6">
-      <div class="text-end">
-        <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
-          <%= link_to 'Process Claims', get_process_claims_process_claim_path(@process_claim, p: "process"), class: "btn btn-outline-primary", data: { turbo_confirm: "Are you sure?" } if @process_claim.user.nil? %>
-          <%= link_to 'Revert Process', get_process_claims_process_claim_path(@process_claim, p: "unprocess"), class: "btn btn-warning", data: { turbo_confirm: "Are you sure?" } unless @process_claim.user.nil? %>
+  <div class="col-md-6">
+    <div class="text-end">
+      <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
+        <%= link_to 'Process Claims', get_process_claims_process_claim_path(@process_claim, p: "process"), class: "btn btn-outline-primary", data: { turbo_confirm: "Are you sure?" } if @process_claim.user.nil? %>
+        <%= link_to 'Revert Process', get_process_claims_process_claim_path(@process_claim, p: "unprocess"), class: "btn btn-warning", data: { turbo_confirm: "Are you sure?" } unless @process_claim.user.nil? %>
 
-          <% claim_approver = Claims::ClaimApprover.find_by(process_claim: @process_claim, user: current_user) %>
-          <% if @process_claim.processing? && claim_approver.present? %>
-          <div class="btn-group" role="group">
-            <button id="btnGroupDrop1" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-              Change Status
-            </button>
-              <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                <%# if validate_evaluator(@process_claim) %>
-                  <% if @process_claim.reconsider? %>
-                    <%= link_to '<i class="bi bi-check-circle"></i> Approve'.html_safe, claim_route_claims_process_claim_path(s: 2), class: "dropdown-item", data: {turbo_confirm: "Do you want to approve?", turbo_method: :get}  %>
-                    <%= link_to '<i class="bi bi-x-square"></i> Denied'.html_safe, claim_route_claims_process_claim_path(s: 3), class: "dropdown-item", data: {turbo_confirm: "Do you want to denied?", turbo_method: :get}  %>
-                    <%= link_to '<i class="bi bi-x-circle"></i> Reconsider'.html_safe, claim_route_claims_process_claim_path(s: 5), class: "dropdown-item", data: {turbo_confirm: "Do you want to reconsider the claim?", turbo_method: :get }  %>
-                    <%#= link_to '<i class="bi bi-check-circle"></i> Denied'.html_safe, claim_route_claims_process_claim_path(p: path, s: 3), class: "btn btn-danger btn-sm", data: {turbo_confirm: "Do you want to Denied?", turbo_method: :get}  %>
-                  <% else %>
-                    <%= link_to '<i class="bi bi-check-circle"></i> Approve'.html_safe, claim_route_claims_process_claim_path(s: 0), class: "dropdown-item", data: {turbo_confirm: "Do you want to approve the claim?", turbo_method: :get}  %>
-                    <%= link_to '<i class="bi bi-x-square"></i> Denied'.html_safe, claim_route_claims_process_claim_path(s: 1), class: "dropdown-item", data: {turbo_confirm: "Do you want to denied the claim?", turbo_method: :get }  %>
-                    <%= link_to '<i class="bi bi-sign-stop-lights"></i> Pending'.html_safe, claim_route_claims_process_claim_path(s: 4), class: "dropdown-item", data: {turbo_confirm: "Do you want to pending the claim?", turbo_method: :get }  %>
-                    <%= link_to '<i class="bi bi-x-circle"></i> Reconsider'.html_safe, claim_route_claims_process_claim_path(s: 5), class: "dropdown-item", data: {turbo_confirm: "Do you want to reconsider the claim?", turbo_method: :get }  %>
-                    <%= link_to '<i class="bi bi-x-square"></i> DNC'.html_safe, claim_route_claims_process_claim_path(@process_claim, p: 18), class: "dropdown-item", data: { turbo_confirm: "Do you want to Denied due to non compliance?" } %>
-                  <% end %>
-                <%# end %>
-              </ul>
-            </div>
-          <% end %>
-        </div>
-        <%# raise "errors" %>
-        <%= link_to new_claims_claim_remark_path(v: @process_claim, c: 1), class: "btn btn-outline-secondary", data: { turbo_frame: "remote_modal" } do %>
-          <i class="bi bi-chat-left-text"></i> Message
-          <% unread = @process_claim.claim_remarks.where(coop: 1, read: 0).where.not(user: current_user) %>
-          <% unless unread.empty? %>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-              <%= unread.count %>
-              <span class="visually-hidden">unread messages</span>
-            </span>
-          <% end %>
+        <% claim_approver = Claims::ClaimApprover.find_by(process_claim: @process_claim, user: current_user) %>
+        <% if @process_claim.processing? && claim_approver.present? %>
+        <div class="btn-group" role="group">
+          <button id="btnGroupDrop1" type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            Change Status
+          </button>
+            <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
+              <%# if validate_evaluator(@process_claim) %>
+                <% if @process_claim.reconsider? %>
+                  <%= link_to '<i class="bi bi-check-circle"></i> Approve'.html_safe, claim_route_claims_process_claim_path(s: 2), class: "dropdown-item", data: {turbo_confirm: "Do you want to approve?", turbo_method: :get}  %>
+                  <%= link_to '<i class="bi bi-x-square"></i> Denied'.html_safe, claim_route_claims_process_claim_path(s: 3), class: "dropdown-item", data: {turbo_confirm: "Do you want to denied?", turbo_method: :get}  %>
+                  <%= link_to '<i class="bi bi-x-circle"></i> Reconsider'.html_safe, claim_route_claims_process_claim_path(s: 5), class: "dropdown-item", data: {turbo_confirm: "Do you want to reconsider the claim?", turbo_method: :get }  %>
+                  <%#= link_to '<i class="bi bi-check-circle"></i> Denied'.html_safe, claim_route_claims_process_claim_path(p: path, s: 3), class: "btn btn-danger btn-sm", data: {turbo_confirm: "Do you want to Denied?", turbo_method: :get}  %>
+                <% else %>
+                  <%= link_to '<i class="bi bi-check-circle"></i> Approve'.html_safe, claim_route_claims_process_claim_path(s: 0), class: "dropdown-item", data: {turbo_confirm: "Do you want to approve the claim?", turbo_method: :get}  %>
+                  <%= link_to '<i class="bi bi-x-square"></i> Denied'.html_safe, claim_route_claims_process_claim_path(s: 1), class: "dropdown-item", data: {turbo_confirm: "Do you want to denied the claim?", turbo_method: :get }  %>
+                  <%= link_to '<i class="bi bi-sign-stop-lights"></i> Pending'.html_safe, claim_route_claims_process_claim_path(s: 4), class: "dropdown-item", data: {turbo_confirm: "Do you want to pending the claim?", turbo_method: :get }  %>
+                  <%= link_to '<i class="bi bi-x-circle"></i> Reconsider'.html_safe, claim_route_claims_process_claim_path(s: 5), class: "dropdown-item", data: {turbo_confirm: "Do you want to reconsider the claim?", turbo_method: :get }  %>
+                  <%= link_to '<i class="bi bi-x-square"></i> DNC'.html_safe, claim_route_claims_process_claim_path(@process_claim, p: 18), class: "dropdown-item", data: { turbo_confirm: "Do you want to Denied due to non compliance?" } %>
+                <% end %>
+              <%# end %>
+            </ul>
+          </div>
         <% end %>
       </div>
+      <%# raise "errors" %>
+      <%= link_to new_claims_claim_remark_path(v: @process_claim, c: 1), class: "btn btn-outline-secondary", data: { turbo_frame: "remote_modal" } do %>
+        <i class="bi bi-chat-left-text"></i> Message
+        <% unread = @process_claim.claim_remarks.where(coop: 1, read: 0).where.not(user: current_user) %>
+        <% unless unread.empty? %>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            <%= unread.count %>
+            <span class="visually-hidden">unread messages</span>
+          </span>
+        <% end %>
+      <% end %>
     </div>
-  <% end %>
+  </div>
 </div>

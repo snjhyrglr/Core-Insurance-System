@@ -15,16 +15,13 @@ class BatchImportService
 
     @principal_headers = [
       "No.", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate",
-      "Gender", "Age", "Effectivity Date", "Expiry Date", "Terms", "Benefit Type"
+      "Gender", "Age", "Effectivity Date", "Expiry Date", "Terms", "Benefit Type", "Premium"
     ]
     @dependent_headers = [
       "No.", "Certificate No.", "Principal Last Name", "Principal First Name", "Principal Birthdate",
       "Dependent Last Name", "Dependent First Name", "Dependent Middle Name", "Dependent Suffix", "Dependent Birthdate",
-      "Age", "Effectivity Date", "Expiry Date", "Terms", "Relationship"
+      "Age", "Effectivity Date", "Expiry Date", "Terms", "Relationship", "Premium"
     ]
-
-    # @principal_headers << 'Rank' if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
-    # @dependent_headers << 'Dependent?' if @agreement.plan.dependable?
 
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
@@ -99,25 +96,26 @@ class BatchImportService
         end
       end
 
-      principal_benefit = find_agreement_benefit(benefit_type: batch_hash[:benefit_type])
+      # principal_benefit = find_agreement_benefit(benefit_type: batch_hash[:benefit_type])
 
-      if principal_benefit.nil?
-        create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement")
-        progress_counter += 1
-        update_progress(total_members, progress_counter)
-        next
-      end
+      # if principal_benefit.nil?
+      #   create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement")
+      #   progress_counter += 1
+      #   update_progress(total_members, progress_counter)
+      #   next
+      # end
 
       duplicate_member = find_duplicate_member(coop_member.id)
 
       if duplicate_member && @current_user.is_coop_user?
         # add_duplicate_member(member)
         create_denied_member(member, 'Member already exist in the list.')
-        progress_counter += 1
-        update_progress(total_members, progress_counter)
-        next
       else
-        create_batch(member, batch_hash)
+        begin
+          create_batch(member, batch_hash)
+        rescue ActiveRecord::RecordNotFound
+          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.map(&:name).join(', ')}")
+        end
       end
 
 
@@ -148,7 +146,7 @@ class BatchImportService
           relationship: row['Relationship'].to_s.upcase.strip,
           # beneficiary: row['Beneficiary?'],
           # dependent: row['Dependent?'],
-          premium: mis_user? && row['Premium'].present? ? row['Premium'].to_f : nil
+          premium: @current_user.is_mis? && row['Premium'].present? ? row['Premium'].to_f : nil
         }
 
         next if member.first_name.blank? && member.last_name.blank?
@@ -214,7 +212,7 @@ class BatchImportService
             next
           end
 
-          batch_dependent.set_premium_and_service_fees(dependent_benefit, @group_remit, mis_user? ? dependent_hash[:premium] : nil)
+          batch_dependent.set_premium_and_service_fees(dependent_benefit, @group_remit, @current_user.is_mis? ? dependent_hash[:premium] : nil)
 
           if batch_dependent.save!
             increment_dependents_counter
@@ -322,16 +320,6 @@ class BatchImportService
 
   def extract_batch_data(row)
     {
-      # first_name: row['First Name'].to_s.squish.upcase,
-      # middle_name: row['Middle Name'].to_s.squish.upcase,
-      # last_name: row['Last Name'].to_s.squish.upcase,
-      # suffix: row['Suffix'].to_s.squish.upcase,
-      # birth_date: row['Birthdate'],
-      # effectivity_date: row['Effectivity Date'],
-      # rank: row['Rank'].to_s.present? ? row['Rank'].to_s.squish.upcase : nil,
-      # terms: row['Terms'].to_i.present? ? row['Terms'].to_i : nil,
-      # premium: row['Premium'].to_f.present? && mis_user? ? row['Premium'].to_f : nil,
-
       certificate_no: capitalize_then_squish(row["Certificate No."]),
       last_name: capitalize_then_squish(row["Last Name"]),
       first_name: capitalize_then_squish(row["First Name"]),
@@ -341,7 +329,9 @@ class BatchImportService
       birth_date: row["Birthdate"],
       gender: capitalize_then_squish(row["Gender"]),
       effectivity_date: row["Effectivity Date"],
-      benefit_type: capitalize_then_squish(row["Benefit Type"])
+      expiry_date_date: row["Expiry Date"],
+      benefit_type: capitalize_then_squish(row["Benefit Type"]),
+      premium: @current_user.is_mis? && row["Premium"].present? ? row["Premium"].to_f : nil
     }
   end
 
@@ -380,14 +370,14 @@ class BatchImportService
 
   def create_batch(member, batch_hash)
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
-    new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: batch_hash[:effectivity_date])
+    new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: batch_hash[:effectivity_date], expiry_date: batch_hash[:expiry_date_date])
     b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:benefit_type])
 
     Batch.process_batch(
       new_batch,
       @group_remit,
       b_rank,
-      mis_user? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) ? batch_hash[:premium] : nil
+      @current_user.is_mis? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) ? batch_hash[:premium] : nil
     )
 
     if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age
@@ -407,9 +397,5 @@ class BatchImportService
     new_batch.save!
 
     new_batch.denied? ? @denied_members_counter += 1 : @added_members_counter += 1
-  end
-
-  def mis_user?
-    @current_user.userable_type == 'Employee' && @current_user.userable.department_id == 15
   end
 end

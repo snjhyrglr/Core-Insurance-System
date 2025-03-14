@@ -1,6 +1,8 @@
 class Treasury::Account < ApplicationRecord
+  before_save :set_code
+
   validates_presence_of :name, :account_type#, :code
-  # validates :code, uniqueness: true
+  validates :code, uniqueness: true
 
   enum account_type: {
     assets: 1,
@@ -17,7 +19,7 @@ class Treasury::Account < ApplicationRecord
     bank: 2,
   }
 
-  belongs_to :pfrs_account, class_name: "Pfrs::IfrsAccount", foreign_key: "pfrs_ifrs_account_id"
+  # belongs_to :pfrs_account, class_name: "Pfrs::IfrsAccount", foreign_key: "pfrs_ifrs_account_id"
   has_many :check_vouchers, class_name: "Accounting::CheckVoucher"
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   # has_many :general_ledgers
