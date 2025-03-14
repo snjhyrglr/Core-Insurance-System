@@ -15,7 +15,7 @@ class Agents::GroupRemitsController < ApplicationController
     @gyrt_group_remits = @q.result.remittances
                          .where(agreement: @agreement)
                          .where("YEAR(created_at) = ?", 2025)
-                         .order(created_at: :desc)
+                        .order(created_at: :desc)
 
     if params[:status].present?
       remit_statuses = GroupRemit.statuses.keys
@@ -31,3 +31,6 @@ class Agents::GroupRemitsController < ApplicationController
     @pagy, @filter_group_remits = pagy(@gyrt_group_remits)
   end  
 end
+
+
+

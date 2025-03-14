@@ -325,7 +325,7 @@ class Treasury::CashierEntry < ApplicationRecord
   def self.gyrt_payments(agreement)  
     self.joins(:payment_receipts)
         .where(agreement: agreement)
-        .where(entriable_type: "LoanInsurance::GroupRemit")
+        .where(entriable_type: "Remittance")
         .where("YEAR(or_date) = ?", Date.today.year)
         .group("treasury_cashier_entries.id")
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
