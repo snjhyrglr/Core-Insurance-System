@@ -6,8 +6,10 @@ module Calculate
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
       # if savings_amount.nil?
       agreement_benefit = set_agreement_benefit(insured_type, group_remit)
+      raise ActiveRecord::RecordNotFound if agreement_benefit.nil?
 
       self.agreement_benefit_id = agreement_benefit.id
+
       calculate_premium_and_fees(premium.present? ? premium : total_premium, group_remit, encoded_prem: premium.present? ? true : false)
 
       if premium.present?
