@@ -55,6 +55,9 @@ class DashboardsController < ApplicationController
   
       @or_without_pr = encoded_ors.life.without_receipts.posted
       
+      @for_receipts_count = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements).size
+
+
       render :index
     else
       raise ActionController::RoutingError.new('Forbidden') # Move this inside else block

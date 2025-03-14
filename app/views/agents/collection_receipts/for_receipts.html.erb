@@ -1,0 +1,26 @@
+<h1>For Receipts</h1>
+
+
+<table class="table table-striped table-bordered">
+  <thead class="thead-dark">
+    <tr>
+      <th>Invoice No.</th>
+      <th>Invoice Date</th>
+      <th>Amount</th>
+      <th>Particulars</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @collection_receipts.each do |pr_entry| %>
+      <tr>
+        <td><%= pr_entry.or_no %></td>
+        <td><%= pr_entry.or_date.strftime("%A, %B %d, %Y") %></td>
+        <td><%= number_to_currency(pr_entry.amount, unit: "₱") %></td>
+        <td><%= pr_entry.particulars %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+
+<%= console %>

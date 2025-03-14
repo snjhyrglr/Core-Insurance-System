@@ -3,6 +3,7 @@ require 'sidekiq/web'
 Rails.application.routes.draw do
   namespace :agents do
     get 'collection_receipts/index'
+    get 'collection_receipts/for_receipts'
     get 'remits_for_ors/index'
     get 'lppi_group_remits/index'
     get 'group_remits/index'
