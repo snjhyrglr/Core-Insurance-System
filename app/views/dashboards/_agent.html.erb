@@ -48,10 +48,15 @@
                                         <div class="col mr-2">
                                             <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                                 Total Computed Premium</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800"> <%= number_to_currency(@total_computed_premium, unit: "₱", precision: 2, delimiter: ",") %>  </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800"> <%= number_to_currency(@total_computed_premium, unit: "₱", precision: 2, delimiter: ",") %> 
+                                               <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "btn btn-primary" %>
+                                            </div>
+                                             
+                                            
                                         </div>
                                         <div class="col-auto">
                                             <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                                            
                                         </div>
                                     </div>
                                 </div>
@@ -67,7 +72,8 @@
                                             <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
                                                 Total Approved Commissions</div>
                                             <div class="h5 mb-0 font-weight-bold text-gray-800"><%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",") %> </div>
-                                        </div>
+                                            
+                                            </div>
                                         <div class="col-auto">
                                             <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
                                         </div>
