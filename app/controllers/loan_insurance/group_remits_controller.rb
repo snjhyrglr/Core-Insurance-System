@@ -103,7 +103,11 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
     @batch = @group_remit.batches.build(premium: 0)
     @agreement = @group_remit.agreement if @agreement.nil?
-    @coop_members = @cooperative.coop_members#.where(coop_branch: @group_remit.coop_branch)
+    @coop_members = if current_user.is_coop_user?
+                      @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
+                    else
+                      @cooperative.coop_members
+                    end
 
     load_batches
     paginate_batches
