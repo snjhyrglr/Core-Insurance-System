@@ -3,7 +3,7 @@
     <%= f.hidden_field :group_remit_id, value: group_remit_id, data: {loan_form_target: 'groupRemit'} %>
     <% unless batch.persisted? %>
       <%= f.association :coop_member, 
-          collection: coop_members, 
+          collection: coop_members.map { |member| ["#{member.get_fullname} - #{member.coop_branch.name}", member.id] },
           include_blank: "Search member",
           wrapper_html: {class: '', style: 'margin-bottom: 0!important;'},
           input_html: { 
@@ -33,8 +33,8 @@
           placeholder: 'Effectivity',
           css_class: 'col-md-6'
         %>
-        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, value: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
-        <%= f.input :expiry_date, as: :string, input_html: { type: 'date', value: Date.today + 1.year, data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
+        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
+        <%= f.input :expiry_date, as: :string, input_html: { type: 'date', data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
         <%= f.input :terms,input_html: { readonly: true, data: { date_difference_target: "terms"} }, wrapper_html: { class: 'col-md-4' } %>
 
         <% if @group_remit&.agreement&.annualize? %>

@@ -12,7 +12,6 @@ class Ability
       can :manage, ProcessRemark
       can :lppi_summary, GroupRemit
       can :manage, Transmittal
-
       can :read, Cooperative
       can :read, Member
 
@@ -32,7 +31,7 @@ class Ability
       can :or_report, :dashboard
     end
 
-    if (user.userable == "Employee" && user.userable.department_id == 22) || user.branch_head? 
+    if (user.userable == "Employee" && user.userable.department_id == 22) || user.branch_head?
       can :read, Agreement
       can :manage, Cooperative
       can :manage, Member
@@ -79,14 +78,14 @@ class Ability
       can :manage, Transmittal
     end
 
-    
+
     # if user.is_accountant?
     #   can :manage, Agent
     # end
 
     can :manage, :all if user.admin?
   end
-  def claims_access 
+  def claims_access
     can :manage, Claims::ClaimCoverage
     can :manage, Claims::ProcessClaim
     can :manage, Claims::Cause
