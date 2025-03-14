@@ -13,7 +13,7 @@ class Claims::ProcessClaimsController < ApplicationController
       format.csv do
         start_date = params[:start_date] || Date.today.beginning_of_month
         end_date = params[:end_date] || Date.today.end_of_day
-        if current_user.is_admin?
+        if current_user.admin?
           claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
                                                 .where(claim_coverages: { coverage_type: 'Current' })
                                                 .where(process_claims: { date_file: start_date..end_date })
@@ -42,7 +42,7 @@ class Claims::ProcessClaimsController < ApplicationController
     return redirect_to claim_process_claims_process_claim_path(@process_claim)
   end
 
-  def destroy_approver 
+  def destroy_approver
     claim_approver = Claims::ClaimApprover.find(params[:ca])
     pc = claim_approver.process_claim
     if claim_approver.present?
@@ -103,7 +103,7 @@ class Claims::ProcessClaimsController < ApplicationController
     end
     @q = @process_claims.ransack(params[:q])
     @process_claims = @q.result
-    
+
     # use pagy
     @pagy, @process_claims = pagy(@process_claims, items: 5)
 
