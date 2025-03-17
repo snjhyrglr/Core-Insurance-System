@@ -840,11 +840,6 @@ class GroupRemit < ApplicationRecord
       batches.where(payment_category: :under)#.sum(:coop_sf_amount)
     end
 
-<<<<<<< HEAD
-    coop_sf = 0
-    filtered_batches.each do |batch|
-      coop_sf += batch.class == LoanInsurance::Batch && batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f 
-=======
     if self.type == "LoanInsurance::GroupRemit"
       coop_sf = 0
       filtered_batches.each do |batch|
@@ -854,10 +849,7 @@ class GroupRemit < ApplicationRecord
       coop_sf
     else
       filtered_batches.sum(:coop_sf_amount)
->>>>>>> main
     end
-
-    coop_sf
   end
 
   def total_excess(type)
@@ -884,15 +876,6 @@ class GroupRemit < ApplicationRecord
     when "under" then batches.where(payment_category: :under)
     end
 
-<<<<<<< HEAD
-    prem = 0
-    coop_sf = 0
-    unused = 0
-    filtered_batches.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
-      coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-      unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
-=======
     if self.type == "LoanInsurance::GroupRemit"
       prem = 0
       coop_sf = 0
@@ -906,10 +889,7 @@ class GroupRemit < ApplicationRecord
       return prem - (coop_sf + unused)
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
->>>>>>> main
     end
-
-    return prem - (coop_sf + unused)
     # case type
     # when "all"
     #   batches.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0

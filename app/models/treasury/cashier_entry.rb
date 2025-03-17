@@ -339,6 +339,7 @@ class Treasury::CashierEntry < ApplicationRecord
         .sum("payment_receipts.amount") 
   end
 
+  
   def self.compute_gyrt_agent_sf(agreement)  
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
@@ -401,10 +402,6 @@ class Treasury::CashierEntry < ApplicationRecord
       .left_joins(:invoice_receipts, :payment_receipts)
       .where("COALESCE(payment_receipts.status, 0) = 0")
       .select("treasury_cashier_entries.*, invoice_receipts.id AS invoice_id, payment_receipts.id AS payment_id, payment_receipts.status AS payment_status")
-
-
-
-
  
 
   end
