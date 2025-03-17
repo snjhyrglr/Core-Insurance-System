@@ -114,7 +114,7 @@ class BatchImportService
         begin
           create_batch(member, batch_hash)
         rescue ActiveRecord::RecordNotFound
-          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.map(&:name).join(', ')}")
+          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.where(principal_id: nil).map(&:name).join(', ')}")
         end
       end
 
@@ -372,7 +372,7 @@ class BatchImportService
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: batch_hash[:effectivity_date], expiry_date: batch_hash[:expiry_date_date])
     b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:benefit_type])
-
+    binding.pry
     Batch.process_batch(
       new_batch,
       @group_remit,

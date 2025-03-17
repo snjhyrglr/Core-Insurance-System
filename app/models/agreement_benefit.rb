@@ -1,7 +1,8 @@
 class AgreementBenefit < ApplicationRecord
-  # before_save :upcase_name
+  before_save :upcase_name
 
   validates_presence_of :name, :min_age, :max_age, :exit_age #, :insured_type, :with_dependent
+
 
 
   has_many :dependents, class_name: 'AgreementBenefit', foreign_key: 'principal_id'
@@ -43,9 +44,9 @@ class AgreementBenefit < ApplicationRecord
     ranking_option_1: 9
   }
 
-  # def upcase_name
-  #   self.name = self.name.upcase
-  # end
+  def upcase_name
+    self.name = self.name.squish.upcase
+  end
 
   def get_product_benefits
     self.product_benefits
