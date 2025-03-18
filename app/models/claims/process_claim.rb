@@ -16,6 +16,19 @@ class Claims::ProcessClaim < ApplicationRecord
     .group('benefits.name')
   }
 
+  scope :for_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, branches: { id: branch_id }).where.not(entry_type: :coop) }
+  scope :coop_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { id: branch_id }) }
+  scope :get_by_user, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, branches: { id: branch_id }).where.not(entry_type: :coop, claim_route: :released) }
+  scope :get_by_user_coop, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
+  scope :by_coop, ->(cooperative_id) { joins(geo_region: :branch).where(cooperative_id: cooperative_id).where.not(claim_route: :released) }
+  scope :get_by_set_user, ->(user_id, branch_id) { joins(geo_region: :branch).where(user_id: user_id, branches: { id: branch_id }) }
+  scope :evaluator, ->(user) { joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: user }) }
+  scope :evaluator_view, ->(user) { joins(:claim_approvers).where(claim_approvers: { user: user }) }
+  scope :coso_evaluate, ->(user) { joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: user }) }
+  scope :by_coso, ->(territory) { joins(geo_region: :branch).where(branches: { territory: territory }) }
+  scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
+
+
   enum nature_of_claim: {
     LIFE: 0, # Life
     HIB: 1, # Hospital Income Benefit

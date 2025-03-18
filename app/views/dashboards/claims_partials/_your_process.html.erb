@@ -1,16 +1,29 @@
 <div class="card-group mb-3">
-    <div class="card bg-primary">
-        <div class="card-body">
-            <p class="text-light card-title">YOUR PROCESS</p>
-            <% your_process = @process_claims.includes(geo_region: :branch)
-                                        .where(user_id: current_user, branches: { id: @my_branch.id })
-                                        .where.not(entry_type: :coop)
-                                        .where.not(claim_route: :released) %>
-            <h2 class="text-light"><%= your_process.count %></h2>
-            <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+   
+    <% if current_user.is_branch_head? %>
+        <div class="card bg-primary">
+            <div class="card-body">
+                <p class="text-light card-title">YOUR PROCESS</p>
+                <% your_process = @process_claims.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } ) %>
+                <h2 class="text-light"><%= your_process.count %></h2>
+                <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+            </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "evaluator_view"), class: "text-light" %></small></div>
         </div>
+    <% else %>
+        <div class="card bg-primary">
+            <div class="card-body">
+                <p class="text-light card-title">YOUR PROCESS</p>
+                <% your_process = @process_claims.includes(geo_region: :branch)
+                                            .where(user_id: current_user, branches: { id: @my_branch.id })
+                                            .where.not(entry_type: :coop)
+                                            .where.not(claim_route: :released) %>
+                <h2 class="text-light"><%= your_process.count %></h2>
+                <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+            </div>
         <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_user"), class: "text-light" %></small></div>
-    </div>
+        </div>
+    <% end %>
     <div class="card">
         <div class="card-body">
             <p class="card-title">COOP PROCESS</p>
