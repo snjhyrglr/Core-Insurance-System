@@ -98,7 +98,7 @@ module Calculate
         agreement_benefit = group_remit.agreement.agreement_benefits.find_by(id: insured_type)
       end
 
-      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
+      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type) if agreement_benefit.nil?
       agreement_benefit
     end
   end
