@@ -34,15 +34,11 @@ manipulateData(data) {
 
  */
   connect() {
-  this.options.searching = false; // Ensure it's disabled before initialization
+
   super.connect();
   
   this.dataTable.on('init', () => {
     this.dataTable.order([5, 'desc']).draw();
-    console.log(this.dataTable.settings()[0].oInit);
-
-    document.querySelectorAll(".dt-search").forEach(el => el.remove());
-    document.querySelectorAll(".dataTables_filter").forEach(el => el.remove());
 
   });
 }
@@ -52,17 +48,6 @@ manipulateData(data) {
 
   //blow funcation will map the value in columns of datatables that will automatically past in the body of table <tbody></tbody> in 1-section
   //or this is the order of the columns in the table
-  get options() {
-    return {
-      paging: true, // Keep other settings explicit
-      ordering: true,
-      info: true,
-      searching: false, // Ensure search box is disabled
-      order: [[5, "desc"]],
-      columns: this.columns
-    };
-  }
-  
 
   get columns () {
     return [
