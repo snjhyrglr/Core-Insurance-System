@@ -1,8 +1,6 @@
+
 <div class="container mt-4">
   <h2>Group Remits</h2>
-
-  
-
 
   <%= render 'shared/filter_btn' do %>
     <%= link_to "All Statuses", agents_group_remits_index_path, class: "dropdown-item" %>
@@ -16,7 +14,6 @@
     <%= link_to "Reupload Payment", agents_group_remits_index_path(status: "reupload_payment"), class: "dropdown-item" %>
     <%= link_to "Under Review", agents_group_remits_index_path(status: "under_review"), class: "dropdown-item" %>
 <% end %>
-
 
 
 <table id="group-remit-datatable"
