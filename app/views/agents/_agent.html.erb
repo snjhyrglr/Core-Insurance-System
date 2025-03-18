@@ -59,7 +59,6 @@
         <th class="text-center">Unused</th>
         <th class="text-center">Commissionable Premium</th>
         <th class="text-center">Commission Type</th>
-        <th class="text-center">Rate</th>
         <th class="text-end">Commission</th>
         <th>Status</th>
       </tr>
@@ -70,7 +69,7 @@
           <td class="align-bottom"><%= i.or_no %></td>
           <td class="align-bottom"><%= i.or_date %></td>
           <th class="text-start align-bottom"><%= i.coop %></th>
-          <th class="text-start align-bottom"><%= i.plan_acronym %></th>
+          <th class="text-start align-bottom"><%= i.agreement.plan_acronym %></th>
           <td class="text-end align-bottom"><%= to_curr(i.amount) %></td>
           <td class="text-end align-bottom"><%= to_curr(i.service_fee) %></td>
           <td class="text-end align-bottom"><%= to_curr(i.unuse) %></td>
@@ -82,8 +81,7 @@
             <% end %>
           </td>
           <td class="text-center align-bottom"><strong><%= i.comm_type %></strong></td>
-          <td class="text-center align-bottom"><%= show_commission_rate(i) %></td>
-          <td class="text-end align-bottom"><%= show_commission_breakdown(i) %></td>
+          <td class="text-end align-bottom"><%= link_to to_curr(i.agent_com), commission_breakdown_treasury_cashier_entry_path(i), data: {turbo_frame: 'modal'} %></td>
           <td class="align-bottom"><span class="<%= i.decorate.status_badge %>"><%= i.status.humanize %></span></td>
         </tr>
       <% end %>

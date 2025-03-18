@@ -3,7 +3,7 @@
     <%= f.hidden_field :group_remit_id, value: group_remit_id, data: {loan_form_target: 'groupRemit'} %>
     <% unless batch.persisted? %>
       <%= f.association :coop_member, 
-          collection: coop_members.map { |member| ["#{member.get_fullname} - #{member.coop_branch.present? ? member.coop_branch.name : 'No Coop Branch'}", member.id] },
+          collection: coop_members_select_options,
           include_blank: "Search member",
           wrapper_html: {class: '', style: 'margin-bottom: 0!important;'},
           input_html: { 

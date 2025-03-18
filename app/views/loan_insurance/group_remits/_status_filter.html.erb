@@ -41,3 +41,13 @@
       </span>
   <% end %>
 <% end %>
+
+<% if current_user.is_mis? && @batch_without_rates.present? %>
+  <%= link_to loan_insurance_group_remit_path(@group_remit, without_prem: true), class: "mb-3 #{ps_relative_btn("danger")}" do %>
+      Without Premium
+
+      <span class="<%= rounded_fixed_badge('warning') %>">
+        <%= @batch_without_rates.size >= 100 ? '99+' :  @batch_without_rates.size %>
+      </span>
+  <% end %>
+<% end %>
