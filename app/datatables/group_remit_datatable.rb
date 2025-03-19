@@ -45,6 +45,13 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
                 )
                 .group("group_remits.id") # Group results by GroupRemit ID to allow aggregates
   
+
+  # Status Filter
+  if params[:status].present?
+    base_scope = base_scope.where(status: params[:status])
+  end
+
+
     # Date Range Filter
     if params[:start_date].present? && params[:end_date].present?
         start_date = Date.parse(params[:start_date]) rescue nil
