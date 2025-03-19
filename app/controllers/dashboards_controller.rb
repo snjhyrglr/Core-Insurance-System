@@ -218,7 +218,6 @@ class DashboardsController < ApplicationController
                                             .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
     end
     @for_evaluation = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review,claim_approvers: { user: current_user } )
-
     render :index
   end
 
@@ -282,7 +281,8 @@ class DashboardsController < ApplicationController
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
       .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory: @my_branch.territory })
     end
-    @for_evaluation = @process_claims.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
+    @pc = Claims::ProcessClaim.all
+    @for_evaluation = @pc.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
     render :index
   end
 
