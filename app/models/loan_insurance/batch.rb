@@ -196,7 +196,7 @@ class LoanInsurance::Batch < Batch
       if month_difference > 24
         self.status = :reinstated
       else
-        self.status = :reloan
+        self.status = :renewal
       end
     elsif transferred_member.present?
       self.status = :transferred

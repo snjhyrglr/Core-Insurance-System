@@ -230,15 +230,17 @@ class LppiImportService
 
     result = new_batch.process_batch(@current_user.is_mis? ? batch_hash[:premium] : nil, @current_user, @current_user.is_mis? ? batch_hash[:unused_prem] : nil)
 
-    if result == :no_rate_for_age
+    if result == :no_rate_for_age && !@current_user.is_mis?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
-    elsif result == :no_rate_for_amount
+    elsif result == :no_rate_for_amount && !@current_user.is_mis?
       create_denied_member(member, "No rate available for members age #{new_batch.age} and sum insured #{number_to_currency(batch_hash[:sum_insured].to_f, unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
       begin
         new_batch.save!
+        new_batch.batch_remarks.create!(remark: "No rate available for this coverage", user: @current_user.userable) if result != true
+
         check_member_birth_date(new_batch)
         increment_added_members_counter
       rescue ActiveRecord::RecordInvalid => e

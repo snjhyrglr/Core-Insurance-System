@@ -191,6 +191,10 @@ end
   end
 
   def commission_breakdown
+    @entry = Treasury::CashierEntry.find(params[:id])
+    @group_remit = @entry.entriable
+    @batches = @group_remit.batches
+    @loan_batches = @group_remit.loan_batches.where(invoice_id: @entry.id)
   end
 
   private

@@ -45,7 +45,7 @@
       <i class="bi bi-file-earmark-medical"></i>
     <% end %>
   <% end %>
-  <% unless batch.renewal? || batch.terminated? %>
+  <% unless batch.terminated? %>
     <%= link_to edit_loan_insurance_batch_path(batch, group_remit_id: group_remit.id, edit: true),
 				data: {turbo_frame: "modal"}, 
 				class: small_btn('outline-primary'), 

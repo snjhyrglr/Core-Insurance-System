@@ -396,6 +396,17 @@ class GroupRemit < ApplicationRecord
     coop_prem
   end
 
+  def agent_commission_without_ors
+    approved_batches = batches.approved.where(invoice_id: nil)
+    agent_prem = approved_batches.sum(:agent_sf_amount)
+
+    if self.instance_of?(Remittance)
+      agent_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:agent_sf_amount) }
+    end
+
+    agent_prem
+  end
+
   def get_net_premiums_without_ors
     net_prem = get_approved_premiums_without_ors
     net_prem -= coop_commission_without_ors

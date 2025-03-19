@@ -119,7 +119,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def plan_acronym
-    self.plan.try(:acronym) || '-'
+    self.agreement.plan.try(:acronym) || '-'
   end
 
   def comm_type
@@ -210,38 +210,30 @@ class Treasury::CashierEntry < ApplicationRecord
       self.agreement = entriable.agreement
       self.agent = agreement.agent
 
-      if is_for_lppi?
-        compute_lppi_commission
-      elsif is_for_gyrt?
-        compute_gyrt_commission
-      end
+      compute_agent_commission
     end
   end
 
-  def compute_gyrt_commission
-    self.agent_com = if self.agreement.comm_type == 'Net Commission'
-                      (self.net_amount * self.agreement.agent_sf) / 100
-                    else
-                      (self.amount * self.agreement.agent_sf) / 100
-                    end
+  # def compute_gyrt_commission
+  #   self.agent_com = if self.agreement.comm_type == 'Net Commission'
+  #                     (self.net_amount * self.agreement.agent_sf) / 100
+  #                   else
+  #                     (self.amount * self.agreement.agent_sf) / 100
+  #                   end
 
-    self.commission_rate = self.agreement.agent_sf
-  end
+  #   self.commission_rate = self.agreement.agent_sf
+  # end
 
-  def compute_lppi_commission
-    agent_com_percentage = if self.overage_premium?
-                            self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
-                          else
-                            self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
-                          end
+  def compute_agent_commission
+    # agent_com_percentage = if self.overage_premium?
+    #                         self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
+    #                       else
+    #                         self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
+    #                       end
 
-    self.agent_com = if self.agreement.comm_type == 'Net Commission'
-                      (self.net_amount * agent_com_percentage) / 100
-                    else
-                      ((self.amount - self.unuse) * agent_com_percentage) / 100
-                    end
+    self.agent_com = self.entriable.agent_commission_without_ors
 
-    self.commission_rate = agent_com_percentage
+    # self.commission_rate = agent_com_percentage
   end
 
   def amount_to_words
