@@ -78,10 +78,9 @@ class Ability
       can :manage, Transmittal
     end
 
-
-    # if user.is_accountant?
-    #   can :manage, Agent
-    # end
+    if user.is_accountant?
+      view_claims
+    end
 
     can :manage, :all if user.admin?
   end
@@ -113,5 +112,34 @@ class Ability
     can :manage, Claims::ClaimTypeNature
     can :manage, Claims::ClaimType
     can :manage, UserLevel
+  end
+
+  def view_claims
+    can :read, Claims::ClaimCoverage
+    can :read, Claims::ProcessClaim
+    can :read, Claims::Cause
+    can :read, Claims::CfAccount
+    can :read, Claims::CfAvailment
+    can :read, Claims::CfLedger
+    can :read, Claims::CfReplenish
+    can :read, Claims::ClaimApprover
+    can :read, Claims::ClaimAttachment
+    can :read, Claims::ClaimBenefit
+    can :read, Claims::ClaimCause
+    can :read, Claims::ClaimConfinement
+    can :read, Claims::ClaimCoverageReinsurance
+    can :read, Claims::ClaimCoverage
+    can :read, Claims::ClaimDistribution
+    can :read, Claims::ClaimDocumentRequest
+    can :read, Claims::ClaimDocument
+    can :read, Claims::ClaimPayment
+    can :read, Claims::ClaimReinsurance
+    can :read, Claims::ClaimRemark
+    can :read, Claims::ClaimRequestForPayment
+    can :read, Claims::ClaimRetrieval
+    can :read, Claims::ClaimTypeBenefit
+    can :read, Claims::ClaimTypeDocument
+    can :read, Claims::ClaimTypeNature
+    can :read, Claims::ClaimType
   end
 end

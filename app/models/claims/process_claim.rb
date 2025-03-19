@@ -87,7 +87,8 @@ class Claims::ProcessClaim < ApplicationRecord
     reinsurance_verified: 27,
     claims_fund_preparation: 28,
     claims_fund_head_approval: 29,
-    released: 30
+    released: 30,
+    payment_ready: 31
   }
 
   belongs_to :insurable, polymorphic: true
@@ -315,7 +316,7 @@ reg.get_claim_amount('cover'), reg.claim_type, reg.cause, reg.claim_type_nature,
 
 
 
- 
+
 
 
   # scope :by_user_team, ->(user) {

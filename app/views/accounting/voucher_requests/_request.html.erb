@@ -16,16 +16,28 @@
   </div>
   <div class="card-body">
     <div class="row mb-3">
-      <span class="small fw-bold col-2">Payee: </span>
-      <span class="small col-10"><%= request.payee %></span>
+      <span class="small fw-bold col-3">Payee: </span>
+      <span class="small col-9"><%= request.payee %></span>
     </div>
     <div class="row mb-3">
-      <span class="small fw-bold col-2">Amount: </span>
-      <span class="small col-10"><%= to_curr request.amount %></span>
+      <span class="small fw-bold col-3">Account Name: </span>
+      <span class="small col-9"><%= request.account %></span>
     </div>
     <div class="row mb-3">
-      <span class="small fw-bold col-2">Particulars: </span>
-      <span class="small col-10"><%= request.particulars %></span>
+      <span class="small fw-bold col-3">Account Number: </span>
+      <span class="small col-9"><%= request.account.account_number %></span>
+    </div>
+    <div class="row mb-3">
+      <span class="small fw-bold col-3">Bank: </span>
+      <span class="small col-9"><%= "#{request.account.bank.name.upcase} | #{request.account.branch}" %></span>
+    </div>
+    <div class="row mb-3">
+      <span class="small fw-bold col-3">Amount: </span>
+      <span class="small col-9"><%= to_curr request.amount %></span>
+    </div>
+    <div class="row mb-3">
+      <span class="small fw-bold col-3">Particulars: </span>
+      <span class="small col-9"><%= request.particulars %></span>
     </div>
   </div>
 </div>

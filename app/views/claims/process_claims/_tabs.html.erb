@@ -59,7 +59,35 @@
             <%= render 'claims/claim_distributions/show_distribution' %>
           </div>
           <div class="col-md-6">
-            <%= render 'request_payment' if @process_claim.payment_preparation? && @process_claim.claim_distributions.present? && !current_user.is_coop_user? %>
+            <% if @payment_request.present? %>
+              <div class="card small">
+                <div class="card-body">
+                  <h6 class="text-primary mb-3">Payment Request:</h6>
+                  <div class="<%= flex_justify_align('between') %>">
+                    <p>Account Name: </p>
+                    <p class="fw-bolder"><%= @payment_request.account %></p>
+                  </div>
+                  <div class="<%= flex_justify_align('between') %>">
+                    <p>Account Number: </p>
+                    <span class="fw-bolder"><%= @payment_request.account.account_number %></span>
+                  </div>
+                  <div class="<%= flex_justify_align('between') %>">
+                    <p>Bank: </p>
+                    <span class="fw-bolder"><%= "#{@payment_request.account.bank.name.upcase} | #{@payment_request.account.branch}" %></span>
+                  </div>
+                  <div class="<%= flex_justify_align('between') %>">
+                    <p>Amount: </p>
+                    <span class="fw-bolder"><%= to_curr @payment_request.amount %></span>
+                  </div>
+                  <div class="<%= flex_justify_align('between') %>">
+                    <p>Payment Type: </p>
+                    <span class="fw-bolder"><%= @payment_request.debit_advice? ? "Bank Transfer" : @payment_request.payment_type.titleize %></span>
+                  </div>
+                </div>
+              </div>
+            <% else %>
+              <%= render 'request_payment' if @process_claim.payment_preparation? && @process_claim.claim_distributions.present? && !current_user.is_coop_user? %>
+            <% end %>
             <%= render 'coop_banks/show_coop_banks', cooperative: @process_claim.cooperative %>
           </div>
         </div>
