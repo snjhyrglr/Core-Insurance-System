@@ -1,4 +1,5 @@
 class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
+
   def view_columns
     @view_columns ||= {
       name: { source: "GroupRemit.name", cond: :like },
@@ -44,7 +45,18 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
                 )
                 .group("group_remits.id") # Group results by GroupRemit ID to allow aggregates
   
-    # ✅ Apply Global Search if search[value] is present
+    # Date Range Filter
+    if params[:start_date].present? && params[:end_date].present?
+        start_date = Date.parse(params[:start_date]) rescue nil
+        end_date = Date.parse(params[:end_date]) rescue nil
+
+        if start_date && end_date
+          base_scope = base_scope.where(group_remits: { created_at: start_date.beginning_of_day..end_date.end_of_day })
+        end
+    end                  
+    
+
+    # Search Filter
     if params[:search].present? && params[:search][:value].present?
       search_value = "%#{params[:search][:value]}%"
   
