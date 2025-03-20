@@ -9,7 +9,8 @@ module ApplicationHelper
   end
 
   def psheet_currency(amount)
-    number_with_delimiter(amount, precision: 2)
+    number_with_delimiter(number_with_precision(amount, precision: 2), delimiter: ",")
+    # number_with_delimiter(amount, precision: 2)
   end
 
   def to_curr(amount)

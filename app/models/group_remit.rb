@@ -28,6 +28,10 @@ class GroupRemit < ApplicationRecord
       .where(mis_entry: true, process_coverage: { status: :approved, for_invoice: true })
   }
 
+  scope :migrated_group_remits, -> {
+    where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
+  }
+
   validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
@@ -810,6 +814,22 @@ class GroupRemit < ApplicationRecord
     end
     prem
     # scope.sum(:premium)
+  end
+
+  def summary_prem_paid(status = nil)
+    if is_old_process?
+      scope = batches
+      scope = scope.send(status) if status.present?
+      scope.sum(:premium)
+    end
+  end
+
+  def summary_prem_due(status = nil)
+    if is_old_process?
+      scope = batches
+      scope = scope.send(status) if status.present?
+      scope.sum(:system_premium)
+    end
   end
 
   def total_coop_comm(type)

@@ -1,0 +1,54 @@
+<%= content_tag :h1, "List of Lppi Rate Matrices" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_lppi_rate_matrix_path, class: 'btn btn-primary' do %>
+    New Lppi Rate Matrix
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Min Age</th>
+            <th>Max Age</th>
+            <th>Min Coverage</th>
+            <th>Max Coverage</th>
+            <th>Min Annual Rate</th>
+            <th>Max Annual Rate</th>
+            <th>Max Allowed Comm</th>
+            <th>Annual Rate Tpd</th>
+            <th>Annual Rate Add</th>
+            <th>Annual Rate Adb</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @lppi_rate_matrices.each do |lppi_rate_matrix| %>
+        <tr>
+
+        <th scope="row"><%= lppi_rate_matrix.id %></th>
+        <td><%= lppi_rate_matrix.min_age %></td>
+        <td><%= lppi_rate_matrix.max_age %></td>
+        <td><%= lppi_rate_matrix.min_coverage %></td>
+        <td><%= lppi_rate_matrix.max_coverage %></td>
+        <td><%= lppi_rate_matrix.min_annual_rate %></td>
+        <td><%= lppi_rate_matrix.max_annual_rate %></td>
+        <td><%= lppi_rate_matrix.max_allowed_comm %></td>
+        <td><%= lppi_rate_matrix.annual_rate_tpd %></td>
+        <td><%= lppi_rate_matrix.annual_rate_add %></td>
+        <td><%= lppi_rate_matrix.annual_rate_adb %></td>
+    
+          <td>
+            <%= link_to 'View', lppi_rate_matrix, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_lppi_rate_matrix_path(lppi_rate_matrix), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", lppi_rate_matrix, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

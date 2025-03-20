@@ -28,3 +28,5 @@ pin "Chart.bundle", to: "Chart.bundle.js"
 pin "@rails/actioncable", to: "actioncable.esm.js"
 pin_all_from "app/javascript/channels", under: "channels"
 pin "datatables.net" # @2.0.7
+
+pin "tabulator-tables" # @6.3.1

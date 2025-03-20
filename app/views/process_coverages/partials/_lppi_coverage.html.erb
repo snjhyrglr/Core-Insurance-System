@@ -35,14 +35,31 @@
               <li><%= link_to "View All", process_coverage_path(process_coverage), class: "dropdown-item" %></li>
               <li><%= link_to "With Unused", process_coverage_path(process_coverage, search: "unused"), class: "dropdown-item" %></li>
               <hr>
-              <li><%= link_to "Loan Amount", process_coverage_path(process_coverage, f_sort: "amount"), class: "dropdown-item" %></li>
-              <li><%= link_to "Age", process_coverage_path(process_coverage, f_sort: "age"), class: "dropdown-item" %></li>
-              <li><%= link_to "Premium", process_coverage_path(process_coverage, f_sort: "premium"), class: "dropdown-item" %></li>
-              <hr>
+              
               <li><%= link_to "For Review", process_coverage_path(process_coverage, search: "fr"), class: "dropdown-item" %></li>
               <li><%= link_to "Approved", process_coverage_path(process_coverage, search: "app"), class: "dropdown-item" %></li>
               <li><%= link_to "Denied", process_coverage_path(process_coverage, search: "denied"), class: "dropdown-item" %></li>
               <li><%= link_to "Pending", process_coverage_path(process_coverage, search: "pending"), class: "dropdown-item" %></li>
+            <% end %>
+            <%= render 'shared/filter_btn', title: "Age" do %>
+              <li><%= link_to "Age (min)", process_coverage_path(process_coverage, f_sort: "age_low"), class: "dropdown-item" %></li>
+              <li><%= link_to "Age (max)", process_coverage_path(process_coverage, f_sort: "age_high"), class: "dropdown-item" %></li>
+            <% end %>
+            <%= render 'shared/filter_btn', title: "Premium" do %>
+              <li><%= link_to "Premium (min)", process_coverage_path(process_coverage, f_sort: "premium_low"), class: "dropdown-item" %></li>
+              <li><%= link_to "Premium (max)", process_coverage_path(process_coverage, f_sort: "premium_high"), class: "dropdown-item" %></li>
+            <% end %>
+            <%= render 'shared/filter_btn', title: "Effectivity" do %>
+              <li><%= link_to "Effectivity (min)", process_coverage_path(process_coverage, f_sort: "effect_low"), class: "dropdown-item" %></li>
+              <li><%= link_to "Effectivity (max)", process_coverage_path(process_coverage, f_sort: "effect_high"), class: "dropdown-item" %></li>
+            <% end %>
+            <%= render 'shared/filter_btn', title: "Expiry" do %>
+              <li><%= link_to "Expiry (min)", process_coverage_path(process_coverage, f_sort: "expire_low"), class: "dropdown-item" %></li>
+              <li><%= link_to "Expiry (max)", process_coverage_path(process_coverage, f_sort: "expire_high"), class: "dropdown-item" %></li>
+            <% end %>
+            <%= render 'shared/filter_btn', title: "Loan Amount" do %>
+              <li><%= link_to "Loan Amount (min)", process_coverage_path(process_coverage, f_sort: "amount_low"), class: "dropdown-item" %></li>
+              <li><%= link_to "Loan Amount (max)", process_coverage_path(process_coverage, f_sort: "amount_high"), class: "dropdown-item" %></li>
             <% end %>
           </div>
           <div class="col-6">
@@ -81,6 +98,7 @@
           <thead>
             <tr>
               <th></th>
+              <th>#</th>
               <th scope="col">Member</th>
               <th scope="col"></th>
               <th scope="col">Invoice</th>
@@ -103,8 +121,9 @@
           </thead>
           <tbody id="covs_table">
             <% if @filtered_batches.count > 0 %>
-              <% @filtered_batches.each do |cov| %>
-                <%= render "process_coverages/partials/cov", cov: cov, process_coverage: process_coverage %>
+              <% @filtered_batches.each_with_index do |cov, index| %>
+                <% absolute_index = (@pagy_batch.page - 1) * @pagy_batch.limit + index %>
+                <%= render "process_coverages/partials/cov", cov: cov, index: absolute_index, process_coverage: process_coverage %>
               <% end %>
             <% else %>
               <tr class="text-center">
