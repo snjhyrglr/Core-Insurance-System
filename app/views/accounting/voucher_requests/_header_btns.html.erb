@@ -24,7 +24,7 @@
 
   <% if @request.debit_advice? %>
     <% if @request.requestable.is_a?(Claims::ProcessClaim) %>
-      <%= link_to "See Claims", claim_process_claims_process_claim_path(@request.requestable), class: "btn btn-outline-primary btn-sm position-relative", data: { turbo_frame: "reg_form_modal" }%>
+      <%= link_to "Claim", claim_process_claims_process_claim_path(@request.requestable), class: "btn btn-outline-primary btn-sm position-relative", target: "_blank" %>
       
       <% if @request.requestable.remarks.present? %>
         <%= link_to claims_process_claim_remarks_path(@request.requestable), class: "btn btn-outline-primary btn-sm position-relative", data: { turbo_frame: "reg_form_modal" } do %>

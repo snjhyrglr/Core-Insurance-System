@@ -33,11 +33,13 @@
                   <% end %>
                 <% end %>
               <% end %>
+
               <% if debit_advice.cancelled? or debit_advice.pending_audit? %>
                 <%= link_to accounting_check_remarks_path(debit_advice, e_t: debit_advice.entry_type), class: 'btn btn-sm btn-danger mt-1', data: {turbo_frame: 'reg_form_modal'} do %>
                   <i class="bi bi-card-list"></i> Remarks
                 <% end %>
               <% end%>
+              
               <% if debit_advice.journal_entries.present? %>
                 <%= link_to "JV No.: #{debit_advice.journal_entries.last.journal.voucher}", accounting_journal_path(debit_advice.journal_entries.last.journal) %>
               <% end %>
