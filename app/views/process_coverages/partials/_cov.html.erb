@@ -7,6 +7,7 @@
       <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
     <% end %>
   </td>
+  <td><%= index + 1 %></td>
   <td>
     <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
     <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>

@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2025_03_19_070014) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -1216,30 +1216,26 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["official_receipt", "or_date"], name: "idx_gr_receipt_date"
   end
 
-  create_table "gyrt_loadings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.string "name"
-    t.decimal "rate", precision: 5, scale: 4
+  create_table "gyrt_proposals", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "cooperative_id"
+    t.decimal "ave_age", precision: 10, scale: 3
+    t.decimal "member_count", precision: 10
+    t.integer "age_range"
+    t.decimal "coop_comm", precision: 10, scale: 3
+    t.decimal "agent_comm", precision: 10, scale: 3
+    t.decimal "total_prem", precision: 10, scale: 3
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["cooperative_id"], name: "index_gyrt_proposals_on_cooperative_id"
   end
 
-  create_table "gyrt_rate_multipliers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "benefit_id"
-    t.integer "min_count"
-    t.integer "max_count"
-    t.decimal "rate", precision: 6, scale: 3
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rate_multipliers_on_benefit_id"
-  end
-
-  create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "benefit_id"
+  create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
     t.integer "age"
-    t.decimal "rate", precision: 10, scale: 6
+    t.decimal "life_rate", precision: 12, scale: 6
+    t.decimal "add_rate", precision: 12, scale: 6
+    t.decimal "tpd_rate", precision: 12, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1502,7 +1498,34 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["rate_id"], name: "index_loan_insurance_riders_on_rate_id"
   end
 
-  create_table "member_dependents", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "lppi_rate_matrices", charset: "utf8mb4", force: :cascade do |t|
+    t.integer "min_age"
+    t.integer "max_age"
+    t.decimal "min_coverage", precision: 20, scale: 2
+    t.decimal "max_coverage", precision: 20, scale: 2
+    t.decimal "min_annual_rate", precision: 10, scale: 4
+    t.decimal "max_annual_rate", precision: 10, scale: 4
+    t.decimal "max_allowed_comm", precision: 10, scale: 4
+    t.decimal "annual_rate_tpd", precision: 10, scale: 4
+    t.decimal "annual_rate_add", precision: 10, scale: 4
+    t.decimal "annual_rate_adb", precision: 10, scale: 4
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "member_age_distributions", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "gyrt_proposal_id"
+    t.bigint "gyrt_rate_id"
+    t.integer "member_count"
+    t.integer "age"
+    t.decimal "distri_rate", precision: 10, scale: 5
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["gyrt_proposal_id"], name: "index_member_age_distributions_on_gyrt_proposal_id"
+    t.index ["gyrt_rate_id"], name: "index_member_age_distributions_on_gyrt_rate_id"
+  end
+
+  create_table "member_dependents", charset: "utf8mb4", force: :cascade do |t|
     t.string "last_name"
     t.string "first_name"
     t.string "middle_name"
@@ -2000,7 +2023,19 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_11_055410) do
     t.index ["proposal_id"], name: "index_proposal_annivs_on_proposal_id"
   end
 
-  create_table "proposal_contestables", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "proposal_benefits", charset: "utf8mb4", force: :cascade do |t|
+    t.string "proposal_type"
+    t.bigint "proposal_id"
+    t.bigint "benefit_id"
+    t.decimal "cov_amount", precision: 15, scale: 3
+    t.decimal "prem", precision: 15, scale: 3
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["benefit_id"], name: "index_proposal_benefits_on_benefit_id"
+    t.index ["proposal_type", "proposal_id"], name: "index_proposal_benefits_on_proposal"
+  end
+
+  create_table "proposal_contestables", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "proposal_id"
     t.bigint "contestability_id"
     t.datetime "created_at", null: false

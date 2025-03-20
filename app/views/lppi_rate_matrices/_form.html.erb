@@ -1,0 +1,23 @@
+
+<%= simple_form_for(@lppi_rate_matrix) do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+
+  <div class="form-inputs mb-3">
+    <%= f.input :min_age %>
+    <%= f.input :max_age %>
+    <%= f.input :min_coverage %>
+    <%= f.input :max_coverage %>
+    <%= f.input :min_annual_rate %>
+    <%= f.input :max_annual_rate %>
+    <%= f.input :max_allowed_comm %>
+    <%= f.input :annual_rate_tpd %>
+    <%= f.input :annual_rate_add %>
+    <%= f.input :annual_rate_adb %>
+  </div>
+
+  <div class="form-actions text-end">
+    <%= link_to "Back", lppi_rate_matrices_path, class: 'btn btn-secondary' %>
+    <%= f.button :submit, class: 'btn-success' %>
+  </div>
+<% end %>

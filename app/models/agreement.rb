@@ -307,6 +307,6 @@ class Agreement < ApplicationRecord
   end
 
   def check_dependents?
-    agreement_benefits.find_by(insured_type: :principal).with_dependent?
+    agreement_benefits.find_by(insured_type: :principal)&.with_dependent?
   end
 end
