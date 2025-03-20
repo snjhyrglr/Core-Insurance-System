@@ -335,8 +335,7 @@ class Treasury::CashierEntry < ApplicationRecord
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
         .where("YEAR(or_date) = ?", Date.today.year) 
-        .joins(:payment_receipts) 
-        .sum("payment_receipts.amount") 
+        .sum("amount") 
   end
 
   
@@ -363,8 +362,7 @@ class Treasury::CashierEntry < ApplicationRecord
     self.where(agreement: agreement)
         .where(entriable_type: "LoanInsurance::GroupRemit")
         .where("YEAR(or_date) = ?", Date.today.year) 
-        .joins(:payment_receipts) 
-        .sum("payment_receipts.amount") 
+        .sum("amount") 
   end
   
   def self.compute_lppi_agent_sf(agreement)
