@@ -196,7 +196,7 @@ class LoanInsurance::Batch < Batch
       if month_difference > 24
         self.status = :reinstated
       else
-        self.status = :reloan
+        self.status = :renewal
       end
     elsif transferred_member.present?
       self.status = :transferred
@@ -235,7 +235,9 @@ class LoanInsurance::Batch < Batch
     #! please add them above this comment
     if self.rate.nil?
       if group_remit.mis_entry?
-        self.premium = encoded_premium
+        self.premium = encoded_premium.to_f
+        self.unused = encoded_unused.to_f
+        self.premium_due = premium - unused
         self.system_premium = 0
         self.coop_sf_amount = 0
         self.agent_sf_amount = 0
@@ -365,9 +367,10 @@ class LoanInsurance::Batch < Batch
   def calculate_values(agreement, loan_rate, encoded_premium = nil, encoded_unused = nil, current_user = nil)
     compute_premium(encoded_premium, agreement, current_user)
 
+
     self.excess = 0 # reset excess value
 
-    if encoded_unused and encoded_unused != 0
+    if encoded_unused and encoded_unused > 0
       self.unused = encoded_unused
 
       if unused_loan_id and unused_loan_id != 0
@@ -383,7 +386,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    self.premium_due = (premium + grace_period_prem) - unused
+    self.premium_due = (premium.to_f + grace_period_prem.to_f) - unused.to_f
 
     if self.premium_due < 0
       self.excess = self.premium_due.abs
@@ -558,7 +561,6 @@ class LoanInsurance::Batch < Batch
       end
       coverage = self.pfrs_coverage
       if coverage.nil?
-        # binding.pry
         coverage = Pfrs::Coverage.create!(batchable: self, pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)
       else
         coverage.update!(pfrs_group: pfrs_group, start_date: start_date, end_date: end_date, premium: self.premium, monthly_rate: self.premium/12, service_fee: self.coop_sf_amount, sf_monthly: self.coop_sf_amount/12, pfrs_type: pfrs_type)

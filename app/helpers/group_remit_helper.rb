@@ -24,7 +24,13 @@ module GroupRemitHelper
   #** LPPI **#
 
   def render_lppi_submit_btn(group_remit)
-    if group_remit.complete_health_decs?
+    if current_user.is_mis? and group_remit.batches.where(premium: 0).exists?
+      content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please complete coverages without premium", style: "cursor: pointer" do
+        content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
+          "Submit"
+        end
+      end
+    elsif group_remit.complete_health_decs?
       button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit this batch?' } do
         "<i class='bi bi-send-fill'></i> Submit".html_safe
       end
@@ -51,13 +57,13 @@ module GroupRemitHelper
       data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
   end
 
-  def render_lppi_form(group_remit, batch, coop_members)
+  def render_lppi_form(group_remit, batch, coop_members_select_options)
     plan = group_remit.agreement.plan.acronym
 
     if plan == "LPPI"
-      render "loan_insurance/batches/form", batch: batch, coop_members: coop_members, group_remit_id: group_remit.id
+      render "loan_insurance/batches/form", batch: batch, coop_members_select_options: coop_members_select_options, group_remit_id: group_remit.id
     else
-      render "loan_insurance/batches/sii_form", batch: batch, coop_members: coop_members, group_remit_id: group_remit.id
+      render "loan_insurance/batches/sii_form", batch: batch, coop_members_select_options: coop_members_select_options, group_remit_id: group_remit.id
     end
   end
 

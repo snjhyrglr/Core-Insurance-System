@@ -141,12 +141,14 @@ Rails.application.routes.draw do
       patch :update_coop, to: 'process_claims#update_coop', on: :member
       get :print_sheet, to: 'process_claims#print_sheet', on: :member
       # get :claims_dashboard, to: 'process_claims#claims_dashboard', on: :collection
-      get :approve_claim_debit, on: :member
       get :get_process, on: :member
       get :add_approver, on: :member
       get :destroy_approver, on: :collection
       # get :claimable, on: :collection
       resources :remarks
+      # payment_procedures
+      get :approve_claim_debit, on: :member
+      post :request_payment, on: :member
     end
 
     resources :claim_remarks do

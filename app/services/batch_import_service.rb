@@ -96,25 +96,26 @@ class BatchImportService
         end
       end
 
-      principal_benefit = find_agreement_benefit(benefit_type: batch_hash[:benefit_type])
+      # principal_benefit = find_agreement_benefit(benefit_type: batch_hash[:benefit_type])
 
-      if principal_benefit.nil?
-        create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement")
-        progress_counter += 1
-        update_progress(total_members, progress_counter)
-        next
-      end
+      # if principal_benefit.nil?
+      #   create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement")
+      #   progress_counter += 1
+      #   update_progress(total_members, progress_counter)
+      #   next
+      # end
 
       duplicate_member = find_duplicate_member(coop_member.id)
 
       if duplicate_member && @current_user.is_coop_user?
         # add_duplicate_member(member)
         create_denied_member(member, 'Member already exist in the list.')
-        progress_counter += 1
-        update_progress(total_members, progress_counter)
-        next
       else
-        create_batch(member, batch_hash)
+        begin
+          create_batch(member, batch_hash)
+        rescue ActiveRecord::RecordNotFound
+          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.where(principal_id: nil).map(&:name).join(', ')}")
+        end
       end
 
 

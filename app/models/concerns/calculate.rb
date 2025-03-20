@@ -5,11 +5,13 @@ module Calculate
     def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil)
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
       # if savings_amount.nil?
-
       agreement_benefit = set_agreement_benefit(insured_type, group_remit)
 
+      raise ActiveRecord::RecordNotFound if agreement_benefit.nil?
+
       self.agreement_benefit_id = agreement_benefit.id
-      calculate_premium_and_fees(premium.present? ? premium : total_premium, group_remit)
+
+      calculate_premium_and_fees(premium.present? ? premium : total_premium, group_remit, encoded_prem: premium.present? ? true : false)
 
       if premium.present?
         if self.terms <= group_remit.agreement.minimum_term
@@ -40,12 +42,15 @@ module Calculate
       set_agent_service(group_remit)
     end
 
-    def calculate_premium_and_fees(premium, group_remit)
-      if self.terms <= group_remit.agreement.minimum_term
+    def calculate_premium_and_fees(premium, group_remit, encoded_prem: false)
+      if encoded_prem
+        self.premium = premium
+      elsif self.terms <= group_remit.agreement.minimum_term
         self.premium = group_remit.agreement.minimum_premium
       else
         self.premium = calculate_premium(premium, terms)
       end
+
       self.coop_sf_amount = calculate_service_fee(group_remit.get_coop_sf, self.premium)
 
       set_agent_service(group_remit)
@@ -93,10 +98,7 @@ module Calculate
         agreement_benefit = group_remit.agreement.agreement_benefits.find_by(id: insured_type)
       end
 
-      if agreement_benefit.nil?
-        agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
-      end
-
+      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type) if agreement_benefit.nil?
       agreement_benefit
     end
   end

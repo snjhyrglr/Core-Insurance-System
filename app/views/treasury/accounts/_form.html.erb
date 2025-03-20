@@ -3,7 +3,7 @@
   <div class="form-inputs mb-3">
     <%= f.input :name %>
     <%= f.input :account_type, as: :select, collection: Treasury::Account.account_types.map { |k, v| [k.humanize.capitalize, k.to_s] } %>
-    <%= f.association :pfrs_account, label: "PFRS Account" %>
+    <%#= f.association :pfrs_account, label: "PFRS Account" %>
   </div>
 
   <div class="form-actions text-center">

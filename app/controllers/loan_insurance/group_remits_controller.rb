@@ -6,14 +6,18 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
   def index
-    @agreement = Agreement.find(params[:a])
+    agreement_id = params[:q]&.[](:a).present? ? params[:q][:a] : params[:a]
+    @agreement ||= Agreement.find(agreement_id)
     @cooperative = @agreement.cooperative
     loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
+
     @q = if current_user.is_coop_user? and @agreement.present?
            loan_remittances.where(coop_branch: current_user.userable.coop_branch).ransack(params[:q])
          else
            loan_remittances.ransack(params[:q])
          end
+
+
     @group_remits = @q.result(distinct: true)
     @group_remit_size = @group_remits.size
     @pagy, @group_remits = pagy(@group_remits, items: 10)
@@ -62,7 +66,6 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       ActiveRecord::Base.transaction do
         @group_remit.set_under_review_status
         @group_remit.date_submitted = Date.today
-        # @group_remit.terminate_unused_batches(current_user)
 
         respond_to do |format|
           if @group_remit.save!
@@ -72,7 +75,8 @@ class LoanInsurance::GroupRemitsController < ApplicationController
             @process_coverage.expiry = @group_remit.expiry_date
             # @process_coverage.processor_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee_id
             # @process_coverage.approver_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee.emp_approver.approver_id
-            @process_coverage.team_id = @group_remit.agreement&.team
+            @process_coverage.team_id = @group_remit.agreement&.team.id
+            @process_coverage.status = :for_process
             @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
             # raise 'errors'
             if @group_remit.agreement.plan.acronym == "LPPI"
@@ -103,13 +107,26 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
     @batch = @group_remit.batches.build(premium: 0)
     @agreement = @group_remit.agreement if @agreement.nil?
-    @coop_members = @cooperative.coop_members#.where(coop_branch: @group_remit.coop_branch)
+
+    # Memoize @coop_members_select_options to avoid repeated computation
+    @coop_members_select_options ||= begin
+      @coop_members = if current_user.is_coop_user?
+                        @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
+                      else
+                        @cooperative.coop_members
+                      end
+
+      @coop_members.includes(:coop_branch).map { |member|
+        ["#{member} - #{member.coop_branch.present? ? member.coop_branch.name : 'No Coop Branch'}", member.id]
+      }
+    end
 
     load_batches
     paginate_batches
 
     @batch_with_health_dec = @group_remit.batches_without_health_dec
     @batch_with_incorrect_prem = @group_remit.batches_with_incorrect_prem
+    @batch_without_rates = @group_remit.batches.where(premium: 0)
   end
 
   def new

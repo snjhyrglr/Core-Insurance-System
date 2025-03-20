@@ -78,6 +78,41 @@ class ProcessCoveragesController < ApplicationController
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
       end
+    elsif current_user.admin?
+      teams = EmployeeTeam.all
+
+      @overall_coverages = ProcessCoverage.where(team: teams)
+      @approved_coverages = @overall_coverages.where(status: :approved)
+      @denied_coverages = @overall_coverages.where(status: :denied)
+      @on_process_coverages = @overall_coverages.where(status: :for_process)
+
+      @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
+      @for_process_coverages = @process_coverages_x.where(status: :for_process)
+      @approved_process_coverages = @process_coverages_x.where(status: :approved)
+      # @pending_process_coverages = ProcessCoverage.where(status: :pending)
+      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
+      # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
+      @reassess_coverages = @process_coverages_x.where(status: :reassess)
+      @denied_process_coverages = @process_coverages_x.where(status: :denied)
+      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
+
+      @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+      @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
+
+      if params[:search].present?
+        # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
+        # "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
+        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+      else
+        @process_coverages = @process_coverages_x
+      end
+
+      if params[:emp_id].present?
+        date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+        date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+        @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
+      end
 
     elsif current_user.analyst?
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
@@ -133,7 +168,6 @@ class ProcessCoveragesController < ApplicationController
          date_to = Date.strptime(params[:date_to], "%Y-%m-%d")
         @process_coverages = @process_coverages_x.where(status: params[:process_type], created_at: params[:date_from]..params[:date_to])
       end
-
     else
       @process_coverages_x = ProcessCoverage.all
     end
@@ -149,8 +183,8 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages
         .order(status: :asc)
         .order(created_at: :desc),
-      items: 5, 
-      page_param: :process_coverage, 
+      items: 5,
+      page_param: :process_coverage,
       link_extra: 'data-turbo-frame="pro_cov_pagination"'
     )
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
@@ -352,6 +386,8 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
+        when "unused" then @batches_o.where("unused > 0")
+
         # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         when "health_decs" then @batches_o.where(for_md: true)
 
@@ -382,7 +418,7 @@ class ProcessCoveragesController < ApplicationController
 
       @group_remit = @process_coverage.group_remit
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 10, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 50, page_param: :p_batch, link_extra: 'data-turbo-frame="pc_pagination1"')
 
       @transmittal = TransmittalOr.get_or_transmittal(@group_remit)
 
@@ -428,7 +464,7 @@ class ProcessCoveragesController < ApplicationController
         "%#{params[:search_member]}%", "%#{params[:search_member]}%")
       end
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 5, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 50, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination"')
 
       @process_cov = ProcessCoverage.includes(group_remit: { batches: [:batch_remarks, coop_member: :member ] }).find(params[:id])
 
