@@ -62,7 +62,7 @@ class ProcessCoveragesController < ApplicationController
       @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
-      @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
+      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
 
       if params[:search].present?
         # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
@@ -367,9 +367,16 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:f_sort].present?
         @batches = case params[:f_sort]
-        when "amount" then @batches_o.order(loan_amount: :desc)
-        when "age" then @batches_o.order(age: :desc)
-        when "premium" then @batches_o.order(premium: :desc)
+        when "amount_low" then @batches_o.order(loan_amount: :asc)
+        when "amount_high" then @batches_o.order(loan_amount: :desc)
+        when "age_low" then @batches_o.order(age: :asc)
+        when "age_high" then @batches_o.order(age: :desc)
+        when "premium_low" then @batches_o.order(premium: :asc)
+        when "premium_high" then @batches_o.order(premium: :desc)
+        when "effect_low" then @batches_o.order(effectivity_date: :asc)
+        when "effect_high" then @batches_o.order(effectivity_date: :desc)
+        when "expire_low" then @batches_o.order(expiry_date: :asc)
+        when "expire_high" then @batches_o.order(expiry_date: :desc)
         end
       end
 

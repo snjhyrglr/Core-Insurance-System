@@ -1,0 +1,9 @@
+
+<%= render @lppi_rate_matrix %>
+
+<div>
+  <%= link_to "Edit", edit_lppi_rate_matrix_path(@lppi_rate_matrix), class: 'btn btn-primary' %> |
+  <%= link_to "Back", lppi_rate_matrices_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @lppi_rate_matrix, method: :delete, class: 'btn btn-danger' %>
+</div>

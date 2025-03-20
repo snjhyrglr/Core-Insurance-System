@@ -381,6 +381,8 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, [:pending, :for_process], team)
       end
+    when "Migrated"
+      where(group_remit: GroupRemit.migrated_group_remits)
     when "Pending Mem"
       if current_user.analyst?
         with_pending_members_analyst(current_user)

@@ -297,16 +297,19 @@ class LoanInsurance::Batch < Batch
     case type
     when "accept"
       self.adjusted_prem = adjusted.adjusted_premium
-      if unused_loan_id
-        previous_batch = LoanInsurance::Batch.find(unused_loan_id)
-        previous_batch.update(status: :terminated, terminate_date: self.effectivity_date)
-        unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
-        self.adjusted_unuse = (previous_batch.loan_amount / 1000) * (rate.monthly_rate * unused_term)
-        self.adjusted_premium_due = self.adjusted_prem - adjusted_unuse
-      else
-        self.adjusted_unuse = 0
-        self.adjusted_premium_due = self.adjusted_prem
-      end
+      # if unused_loan_id && unused_loan_id <> 0
+      #   previous_batch = LoanInsurance::Batch.find(unused_loan_id)
+      #   previous_batch.update(status: :terminated, terminate_date: self.effectivity_date)
+      #   unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
+      #   self.adjusted_unuse = (previous_batch.loan_amount / 1000) * (rate.monthly_rate * unused_term)
+      #   self.adjusted_premium_due = self.adjusted_prem - adjusted_unuse
+      # elsif unused_loan_id == 0
+
+      # else
+      #   self.adjusted_unuse = 0
+      #   self.adjusted_premium_due = self.adjusted_prem
+      # end
+      self.adjusted_unuse = unused
 
       self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem)
 

@@ -43,6 +43,24 @@
         </div>
       </div>
     </div>
+    <div class="row mt-2">
+      <div class="card-group h-100">
+        <div class="card bg-secondary text-light">
+          <div class="card-body">
+            <p class="card-title">MIGRATED</p>
+            <h2><%= @group_remit_migrated.count %></h2>
+          </div>
+          <div class="card-footer">
+            <small>
+              <%= link_to cov_list_process_coverages_path(cov_type: "Migrated", current_date: @current_date, date_type: "yearly", title: "MIGRATED"), class: "text-light", data: {turbo_frame: "remote_modal"}, class: "text-light", data: { turbo_frame: "modal-xl" } do %>
+                See Details <%= bootstrap_icon "box-arrow-right" %>
+              <% end %>
+            </small>
+          </div>
+        </div>
+       
+      </div>
+    </div>
     <div class="row">
       <div class="col">
         <div class="card mt-2">

@@ -11,6 +11,7 @@ import "chartkick"
 import "Chart.bundle"
 import "./channels"
 import 'datatables.net'
+import {TabulatorFull as Tabulator} from 'tabulator-tables';
 
 Turbo.session.drive = true
 window.bootstrap = bootstrap
