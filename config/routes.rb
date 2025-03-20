@@ -279,6 +279,19 @@ Rails.application.routes.draw do
   end
 
 
+ # API FOR AGENTS 
+
+ namespace :api do
+  namespace :life do
+    resources :agent_sales, only: [] do
+      collection do
+        get :monthly_sales
+      end
+    end
+  end
+end
+
+
 
   # resources :coop_users
   # resources :employees
