@@ -1,5 +1,7 @@
 <div class="mb-3">
-  <%= render 'action_button' if can? :manage, Claims::ProcessClaim && current_user.is_claims? %>
+  <% if current_user.is_claims? %>
+    <%= render 'action_button' if can? :manage, Claims::ProcessClaim %>
+  <% end %>
 </div>
 <div class="row">
   <div class="col-md-6">

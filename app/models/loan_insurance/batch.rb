@@ -629,32 +629,13 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  private
-
-  def skip_validation
-    true
-  end
-
-  def set_terms_and_details
-    self.terms = compute_terms(expiry_date, effectivity_date)
-    self.insurance_status = :encoded unless self.insurance_status == :pending
-    self.age = coop_member.age(effectivity_date)
-    self.first_name = coop_member.member.first_name
-    self.middle_name = coop_member.member&.middle_name
-    self.last_name = coop_member.member.last_name
-    self.birthdate = coop_member.member.birth_date
-    self.civil_status = coop_member.member.civil_status
-    self.date_release = effectivity_date if not self.date_release.present?
-    self.date_mature = expiry_date if not self.date_mature.present?
-  end
-
   def calculate_service_fee(service_fee_percentage, premium)
     (service_fee_percentage / 100.to_d) * premium
   end
 
   def compute_terms(expiry_date, effectivity_date)
     # ! revert the formula to the original formula due to incorrect terms computation
-    (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + (expiry_date.day > effectivity_date.day ? 1 : 0)
+    (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
     # ((expiry_date - effectivity_date) / 30).to_f.round
   end
 
@@ -664,6 +645,4 @@ class LoanInsurance::Batch < Batch
     month_difference = ((today.year * 12 + today.month) - (expiry_date.year * 12 + expiry_date.month)) + (expiry_date.day > today.day ? 1 : 0)
     # month_difference = ((today - effectivity_date) / 30).to_f.round
   end
-
-
 end
