@@ -17,7 +17,7 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
       {
         name: record.name,
         cooperative_name: record.agreement.cooperative.name,
-        premium: calculate_premium(record), # Compute premium instead of fetching total_premium
+        premium: record.loan_batches.sum(:premium) || 0, # Compute premium instead of fetching total_premium
         status: record.status.humanize,
         member_count: record.loan_batches.count,
         processed_at: record.created_at.strftime("%B %d, %Y")
@@ -79,16 +79,5 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
   end
   
 
-  private
 
-  def calculate_premium(record)
-          # If the remit is paid, fetch the total payment recorded in Treasury
-    if record.status == "paid"
-      Treasury::CashierEntry.joins(:payment_receipts)
-        .where(entriable_id: record.id)
-        .sum("payment_receipts.amount") || 0
-    else
-      record.loan_batches.sum(:premium) || 0  # Use :loan_batches
-    end
-  end
 end
