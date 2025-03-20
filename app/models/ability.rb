@@ -48,6 +48,7 @@ class Ability
 
     if user.is_auditor?
       can :read, Agreement
+      claims_access
     end
 
     if user.is_admin_marketing?
@@ -78,40 +79,49 @@ class Ability
       can :manage, Transmittal
     end
 
-
-    # if user.is_accountant?
-    #   can :manage, Agent
-    # end
+    if user.is_accountant?
+      claims_access
+    end
 
     can :manage, :all if user.admin?
   end
+
   def claims_access
-    can :manage, Claims::ClaimCoverage
-    can :manage, Claims::ProcessClaim
-    can :manage, Claims::Cause
-    can :manage, Claims::CfAccount
-    can :manage, Claims::CfAvailment
-    can :manage, Claims::CfLedger
-    can :manage, Claims::CfReplenish
-    can :manage, Claims::ClaimApprover
-    can :manage, Claims::ClaimAttachment
-    can :manage, Claims::ClaimBenefit
-    can :manage, Claims::ClaimCause
-    can :manage, Claims::ClaimConfinement
-    can :manage, Claims::ClaimCoverageReinsurance
-    can :manage, Claims::ClaimCoverage
-    can :manage, Claims::ClaimDistribution
-    can :manage, Claims::ClaimDocumentRequest
-    can :manage, Claims::ClaimDocument
-    can :manage, Claims::ClaimPayment
-    can :manage, Claims::ClaimReinsurance
-    can :manage, Claims::ClaimRemark
-    can :manage, Claims::ClaimRequestForPayment
-    can :manage, Claims::ClaimRetrieval
-    can :manage, Claims::ClaimTypeBenefit
-    can :manage, Claims::ClaimTypeDocument
-    can :manage, Claims::ClaimTypeNature
-    can :manage, Claims::ClaimType
-    can :manage, UserLevel
+    can :manage, claims_models
+  end
+
+  def view_claims
+    can :read, claims_models
+  end
+
+  def claims_models
+    [
+      Claims::ClaimCoverage,
+      Claims::ProcessClaim,
+      Claims::Cause,
+      Claims::CfAccount,
+      Claims::CfAvailment,
+      Claims::CfLedger,
+      Claims::CfReplenish,
+      Claims::ClaimApprover,
+      Claims::ClaimAttachment,
+      Claims::ClaimBenefit,
+      Claims::ClaimCause,
+      Claims::ClaimConfinement,
+      Claims::ClaimCoverageReinsurance,
+      Claims::ClaimCoverage,
+      Claims::ClaimDistribution,
+      Claims::ClaimDocumentRequest,
+      Claims::ClaimDocument,
+      Claims::ClaimPayment,
+      Claims::ClaimReinsurance,
+      Claims::ClaimRemark,
+      Claims::ClaimRequestForPayment,
+      Claims::ClaimRetrieval,
+      Claims::ClaimTypeBenefit,
+      Claims::ClaimTypeDocument,
+      Claims::ClaimTypeNature,
+      Claims::ClaimType
+    ]
   end
 end

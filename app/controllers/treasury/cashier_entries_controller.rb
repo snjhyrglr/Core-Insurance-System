@@ -195,6 +195,9 @@ end
     @group_remit = @entry.entriable
     @batches = @group_remit.batches
     @loan_batches = @group_remit.loan_batches.where(invoice_id: @entry.id)
+
+    @grouped_and_summed_batches = @loan_batches
+                                .group_by { |batch| batch.rate.agent_sf }  # Group by `agent_sf`
   end
 
   private

@@ -457,7 +457,7 @@ class ProcessCoveragesController < ApplicationController
         "%#{params[:search_member]}%", "%#{params[:search_member]}%")
       end
 
-      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 5, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination"')
+      @pagy_batch, @filtered_batches  = pagy(@batches, limit: 50, page_param: :batch, link_extra: 'data-turbo-frame="pc_pagination"')
 
       @process_cov = ProcessCoverage.includes(group_remit: { batches: [:batch_remarks, coop_member: :member ] }).find(params[:id])
 
