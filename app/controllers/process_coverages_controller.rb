@@ -59,7 +59,7 @@ class ProcessCoveragesController < ApplicationController
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
+      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
@@ -96,6 +96,8 @@ class ProcessCoveragesController < ApplicationController
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
       @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
 
+      @other_members_pcs = @overall_coverages.where.not(processor: current_user.userable)
+
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
 
@@ -128,6 +130,8 @@ class ProcessCoveragesController < ApplicationController
       @pending_process_coverages = ProcessCoverage.with_pending_members_analyst(current_user)
 
       @selected_process_coverages = ProcessCoverage.for_process_analyst_coverages(current_user)
+
+      @other_members_pcs = ProcessCoverage.other_members_selected(current_user)
 
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
 
@@ -352,10 +356,10 @@ class ProcessCoveragesController < ApplicationController
       end
 
     end
-    redirect_to @pro_cov, notice: @notif
+    # redirect_to @pro_cov, notice: @notif
 
     respond_to do |format|
-      # format.html
+      format.html { redirect_to @pro_cov, notice: @notif }
       format.turbo_stream
     end
 
