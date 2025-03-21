@@ -7,7 +7,8 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
       premium: { source: "premium", cond: :eq, formatter: ->(value) { value.to_f } }, # Ensure numeric type
       status: { source: "GroupRemit.status", cond: :eq },
       member_count: { source: "member_count", cond: :eq, formatter: ->(value) {value.to_i} },
-      processed_at: { source: "GroupRemit.created_at", cond: :date_range }
+      processed_at: { source: "GroupRemit.created_at", cond: :date_range },
+
     }
   end
   
@@ -20,14 +21,26 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
         premium: record.loan_batches.sum(:premium) || 0, # Compute premium instead of fetching total_premium
         status: record.status.humanize,
         member_count: record.loan_batches.count,
-        processed_at: record.created_at.strftime("%B %d, %Y")
+        processed_at: record.created_at.strftime("%B %d, %Y"),
       }
     end
   end
 
   def get_raw_records
     agent = options[:current_user].userable
-    agreements = agent.agreements
+
+    target_region = Target.where(agent: agent).pluck(:geo_region_id).uniq
+      
+    # Default to the first region if none is selected
+    region = options[:session][:region] || target_region.first
+    
+
+    agreements = agent.agreements.joins(:cooperative, :targets)
+                                   .where(agent: agent)
+                                   .where(cooperatives: { geo_region_id: region })
+                                   .distinct
+    # agreements = agent.agreements
+    
   
     paid_remit_ids = Treasury::CashierEntry.lppi_payments(agreements).pluck(:entriable_id)
   
@@ -75,6 +88,7 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
       )
     end
   
+    # binding.irb
     base_scope.loan_remits
   end
   

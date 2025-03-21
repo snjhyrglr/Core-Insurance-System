@@ -32,12 +32,22 @@ class DashboardsController < ApplicationController
   def agent
     if current_user.userable.is_a?(Agent)
       @agent = current_user.userable
-      @agreements = @agent.agreements
-      @agreements_by_plan = @agreements.joins(:plan).group("plans.name").count
-      
-      @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
+      @target_region = Target.where(agent: @agent).pluck(:geo_region_id).uniq
+
+      # Default to the first region if none is selected
+      session[:region] = params[:region] if params[:region].present?
+
+      region = session[:region] || @target_region.first
   
-      @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements)  
+      @agreements = @agent.agreements.joins(:cooperative, :targets)
+                                     .where(agent: @agent)
+                                     .where(cooperatives: { geo_region_id: region })
+                                     .distinct
+  
+      @agreements_by_plan = @agreements.joins(:plan).group("plans.name").count
+  
+      @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
+      @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements)
       @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements)
   
       @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
@@ -45,25 +55,23 @@ class DashboardsController < ApplicationController
   
       @gyrt_total_premium = Treasury::CashierEntry.compute_gyrt_premium(@agreements)
       @gyrt_total_agent_sf = Treasury::CashierEntry.compute_gyrt_agent_sf(@agreements)
-   
+  
       @total_computed_premium = @lppi_total_premium + @gyrt_total_premium
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
   
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements)
   
       encoded_ors = Treasury::CashierEntry.where(agreement: @agreements)
-  
       @or_without_pr = encoded_ors.life.without_receipts.posted
-      
+  
       @for_receipts_count = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements).size
-
-
+  
       render :index
     else
-      raise ActionController::RoutingError.new('Forbidden') # Move this inside else block
+      raise ActionController::RoutingError.new('Forbidden')
     end
   end
-  
+
   
   
 

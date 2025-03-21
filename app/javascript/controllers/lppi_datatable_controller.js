@@ -34,19 +34,18 @@ manipulateData(data) {
 }
 
  */
-  connect() {
-
+connect() {
   super.connect();
-  
-  this.dataTable.on('init', () => {
-    this.dataTable.order([5, 'desc']).draw();
+
+  this.dataTable.on("init", () => {
+    this.dataTable.order([5, "desc"]).draw();
 
     document.getElementById("filter").addEventListener("click", () => {
       this.dataTable.ajax.reload();
     });
   });
 
-  document.querySelectorAll(".status-filter").forEach(link => {
+  document.querySelectorAll(".status-filter").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       document.getElementById("selected_status").value = event.target.dataset.status;
@@ -55,10 +54,13 @@ manipulateData(data) {
   });
 }
 
+
  manipulateData(data) {
     data.start_date = document.getElementById("start_date").value;
     data.end_date = document.getElementById("end_date").value;
     data.status = document.getElementById("selected_status").value; // Include status in request
+
+
 
     return data;
   }
@@ -73,7 +75,7 @@ manipulateData(data) {
       { data: "premium", render: $.fn.dataTable.render.number(",", ".", 2, "₱") },
       { data: "status" },
       { data: "member_count" },
-      { data: "processed_at" }
+      { data: "processed_at" },
     ]
   }
 
