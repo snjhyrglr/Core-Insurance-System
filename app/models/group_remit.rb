@@ -850,8 +850,6 @@ class GroupRemit < ApplicationRecord
     else
       filtered_batches.sum(:coop_sf_amount)
     end
-
-    coop_sf
   end
 
   def total_excess(type)
@@ -892,8 +890,6 @@ class GroupRemit < ApplicationRecord
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
-
-    return prem - (coop_sf + unused)
     # case type
     # when "all"
     #   batches.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0

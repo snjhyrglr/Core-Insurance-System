@@ -1,89 +1,164 @@
-<div class="container mt-4">
-  <h2>Group Remits</h2>
+<style> 
 
-  <div class="card p-4 shadow-sm mb-4">
-  <%= search_form_for @q, url: agents_group_remits_index_path, method: :get do |f| %>
-    <div class="row g-3 align-items-end">
+.dt-layout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.dt-length label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-right: 8px;
+  color: #333;
+}
+
+.dt-length select {
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+  background: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.dt-length select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+.dt-search {
+  display: flex;
+  align-items: center;
+}
+
+.dt-search label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-right: 8px;
+  color: #333;
+}
+
+.dt-search input {
+  font-size: 0.9rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+  background: white;
+  outline: none;
+  transition: 0.3s;
+}
+
+.dt-search input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+@media (max-width: 768px) {
+  .dt-layout-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dt-layout-cell {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+}
+</style>
+
+
+
+
+<div class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">GYRT Group Remits</h2>
+    </div>
+
+    <div class="card-body">
+
+
+    <div class="mb-3 bg-light p-2 rounded shadow-sm">
+    <div class="row g-2 align-items-center">
+      <div class="col-auto">
+        <label for="start_date" class="form-label fw-semibold mb-0">Start Date:</label>
+      </div>
+      <div class="col-auto">
+        <input type="date" id="start_date" class="form-control form-control-sm" style="max-width: 180px;">
+      </div>
+  
+      <div class="col-auto">
+        <label for="end_date" class="form-label fw-semibold mb-0">End Date:</label>
+      </div>
+      <div class="col-auto">
+        <input type="date" id="end_date" class="form-control form-control-sm" style="max-width: 180px;">
+      </div>
+  
+      <div class="col-auto">
+        <button id="filter" class="btn btn-sm btn-primary">Filter</button>
+      </div>
+  
+      <div class="col-auto">
+        <%= link_to agents_group_remits_index_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" do %>
+          <%= bootstrap_icon "arrow-counterclockwise" %> 
+        <% end %>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+      <p class="mb-0 fw-semibold text-secondary fs-6">Status:</p>
+      <%= render 'shared/filter_btn' do %>
+        <%= link_to "All Statuses", "#", class: "dropdown-item status-filter", data: { status: "" } %>
+        <%= link_to "Paid", "#", class: "dropdown-item status-filter", data: { status: "paid" } %>
+        <%= link_to "For Payment", "#", class: "dropdown-item status-filter", data: { status: "for_payment" } %>
+        <%= link_to "Payment Verification", "#", class: "dropdown-item status-filter", data: { status: "payment_verification" } %>
+        <%= link_to "For Renewal", "#", class: "dropdown-item status-filter", data: { status: "for_renewal" } %>
+        <%= link_to "Expired", "#", class: "dropdown-item status-filter", data: { status: "expired" } %>
+        <%= link_to "With Pending Members", "#", class: "dropdown-item status-filter", data: { status: "pending" } %>
+        <%= link_to "With Substandard Members", "#", class: "dropdown-item status-filter", data: { status: "with_substandard_members" } %>
+        <%= link_to "Reupload Payment", "#", class: "dropdown-item status-filter", data: { status: "reupload_payment" } %>
+        <%= link_to "Under Review", "#", class: "dropdown-item status-filter", data: { status: "under_review" } %>
+      <% end %>
+    </div>
+    
       
-      <div class="col-md-4">
-        <%= f.label :agreement_cooperative_name_cont, "Search by Coop Name", class: "form-label fw-bold" %>
-        <%= f.search_field :agreement_cooperative_name_cont, class: "form-control", placeholder: "Enter Coop Name" %>
-      </div>
-      <div class="col-md-1 d-grid">
-      <%= link_to agents_lppi_group_remits_index_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-left justify-content-center" do %>
-        <%= bootstrap_icon "arrow-counterclockwise" %> 
-      <% end %>
-    </div>
-    
+      <input type="hidden" id="selected_status">
+      
 
-      <div class="col-md-3">
-        <%= f.label :created_at_gteq, "From Date", class: "form-label fw-bold" %>
-        <%= f.date_field :created_at_gteq, class: "form-control" %>
     </div>
-    
-    <div class="col-md-3">
-          <%= f.label :created_at_lteq, "To Date", class: "form-label fw-bold" %>
-          <%= f.date_field :created_at_lteq, class: "form-control", id: "date_lteq" %>
-          <%= f.hidden_field :created_at_lteq, id: "hidden_date_lteq" %>
-    </div>
-
-      <div class="col-md-2 d-grid">
-        <%= f.submit "Search", class: "btn btn-primary" %>
-      </div>
-
+  </div>
   
-    </div>
-  <% end %>
-</div>
-
-
-
-  <%= render 'shared/filter_btn' do %>
-    <%= link_to "All Statuses", agents_group_remits_index_path, class: "dropdown-item" %>
-    <%= link_to "Paid", agents_group_remits_index_path(status: "paid"), class: "dropdown-item" %>
-    <%= link_to "For Payment", agents_group_remits_index_path(status: "for_payment"), class: "dropdown-item" %>
-    <%= link_to "Payment Verification", agents_group_remits_index_path(status: "payment_verification"), class: "dropdown-item" %>
-    <%= link_to "For Renewal",agents_group_remits_index_path(status: "for_renewal"), class: "dropdown-item" %>
-    <%= link_to "Expired", agents_group_remits_index_path(status: "expired"), class: "dropdown-item" %>
-    <%= link_to "With Pending Members", agents_group_remits_index_path(status: "pending"), class: "dropdown-item" %>
-    <%= link_to "With Substandard Members", agents_group_remits_index_path(status: "with_substandard_members"), class: "dropdown-item" %>
-    <%= link_to "Reupload Payment", agents_group_remits_index_path(status: "reupload_payment"), class: "dropdown-item" %>
-    <%= link_to "Under Review", agents_group_remits_index_path(status: "under_review"), class: "dropdown-item" %>
-<% end %>
-
-
-
-  <table class="table table-striped">
-    <thead class = "table-dark">
-      <tr>
-        <th scope= "col">Group Remit Name</th>
-        <th scope= "col">Cooperative Name</th>
-        <th scope="col">Premium</th>
-        <th scope="col">Status </th>
-        <th scope="col">Member Count</th>
-        <th scope="col">Processed at:</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @filter_group_remits.each do |group_remit| %>
-    <tr>
-        <td> <%= group_remit.name %> </td>
-        <td><%= group_remit.agreement.cooperative.name %></td>
-        <td>
-          <% premium_amount = group_remit.status == "paid" ? @paid_premiums[group_remit.id] : group_remit.batches.sum(:premium) %>
-          <%= number_to_currency(premium_amount || 0, unit: "₱", precision: 2, delimiter: ",") %>
-       </td>
-        <td> <%= group_remit.status.humanize || "No Data" %> </td>
-        <td><%= group_remit.batches.count %></td>
-        <td> <%= group_remit.created_at.strftime("%B %d, %Y") %> </td>
-        
   
-    </tr>
 
-      <% end %>
-    </tbody>
-  </table>
+  </div>
 
-  <!-- Bootstrap Pagy Pagination -->
-  <%== pagy_bootstrap_nav(@pagy) %>
-</div>
+
+
+    <div class="table-responsive">
+    <table id="group-remit-datatable"
+           data-controller="group-remit-datatable"
+           data-group-remit-datatable-target="table"
+           data-group-remit-datatable-source="/agents/group_remits/index.json"
+           class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Remittance Name</th>
+          <th>Coop Name</th>
+          <th>Premium</th>
+          <th>Status</th>
+          <th>Member Count</th>
+          <th>Processed At</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  
+
+
+            

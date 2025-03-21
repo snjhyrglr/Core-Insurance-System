@@ -2,6 +2,7 @@
 <table class="table table-striped table-bordered">
   <thead class="thead-dark">
     <tr>
+      <th>Plan</th>
       <th>Receipt No.</th>
       <th>Receipt Date</th>
       <th>Amount</th>
@@ -13,6 +14,7 @@
   <tbody>
     <% @collection_receipts.each do |pr_entry| %>
       <tr>
+        <td> <%= pr_entry.agreement.plan.name %> </td>
         <td><%= pr_entry.receipt_no %></td>
         <td><%= pr_entry.receipt_date.strftime("%A, %B %d, %Y") %></td>
         <td><%= number_to_currency(pr_entry.amount, unit: "₱") %></td>
@@ -22,3 +24,6 @@
     <% end %>
   </tbody>
 </table>
+
+
+<%= console %>
