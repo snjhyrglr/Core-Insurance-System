@@ -17,9 +17,12 @@ class LifeInvoiceRequest < ApplicationRecord
   }
 
   def self.latest_per_group_remit
-    latest_for_invoice.group_by { |req| req.invoicable.group_remit.id }
-                      .transform_values { |reqs| reqs.max_by(&:created_at) }
-                      .values
+    latest_for_invoice
+                    .reject { |req| req.invoicable.nil? }  # Skip records where invoicable is nil
+                    .group_by { |req| req.invoicable.group_remit.id }
+                    .transform_values { |reqs| reqs.max_by(&:created_at) }
+                    .values
+
   end
 
 
