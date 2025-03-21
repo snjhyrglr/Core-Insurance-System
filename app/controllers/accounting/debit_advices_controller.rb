@@ -6,7 +6,9 @@ class Accounting::DebitAdvicesController < ApplicationController
 
   # GET /accounting/debit_advices
   def index
-    @q = Accounting::DebitAdvice.ransack(params[:q])
+    debit_advices = current_user.is_treasurer? ? Accounting::DebitAdvice.where.not(status: :for_approval) : Accounting::DebitAdvice.all
+    @q = debit_advices.ransack(params[:q])
+
     filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
 

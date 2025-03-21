@@ -1,7 +1,7 @@
 <%= turbo_frame_tag "reg_form_modal_xl" do %>
   <div class="modal-header">
     <div class="d-flex gap-1">
-      <%= content_tag :h5, "#{params[:bank_transfer] ? 'Bank Transfer' : 'Debit Advice'}", class: "modal-title", id: "staticBackdropLabel" %>
+      <%= content_tag :h5, "Request Payment - #{params[:pt] == "debit_advice" ? 'Bank Transfer' : 'Check'}", class: "modal-title", id: "staticBackdropLabel" %>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
@@ -9,7 +9,7 @@
   <div class="modal-body">
     <% if @cooperative.coop_banks.present? %>
       <%= simple_form_for(@process_claim, url: request_payment_claims_process_claim_path(@process_claim), method: :post) do |f| %>
-        <%= hidden_field_tag :pt, "debit_advice" %>
+        <%= hidden_field_tag :pt, params[:pt] %>
 
         <div class="field <%= flex_justify_align('center', 'center', true) %>">
           <% @cooperative.coop_banks.each do |cb| %>

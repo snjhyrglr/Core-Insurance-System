@@ -81,7 +81,7 @@
                   </div>
                   <div class="<%= flex_justify_align('between') %>">
                     <p>Payment Type: </p>
-                    <span class="fw-bolder"><%= @payment_request.debit_advice? ? "Bank Transfer" : @payment_request.payment_type.titleize %></span>
+                    <span class="fw-bolder"><%= @payment_request.debit_advice? ? "Bank Transfer" : "Check" %></span>
                   </div>
                 </div>
               </div>

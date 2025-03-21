@@ -19,7 +19,6 @@
       <span class="small fw-bold col-3">Payee: </span>
       <span class="small col-9"><%= request.payee %></span>
     </div>
-    <% if request.debit_advice? %>
       <div class="row mb-3">
         <span class="small fw-bold col-3">Account Name: </span>
         <span class="small col-9"><%= request.account %></span>
@@ -32,7 +31,6 @@
         <span class="small fw-bold col-3">Bank: </span>
         <span class="small col-9"><%= "#{request.account.bank.name.upcase} | #{request.account.branch}" %></span>
       </div>
-    <% end %>
     <div class="row mb-3">
       <span class="small fw-bold col-3">Amount: </span>
       <span class="small col-9"><%= to_curr request.amount %></span>
