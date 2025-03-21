@@ -55,13 +55,13 @@ class Accounting::ChecksController < ApplicationController
       @check.update!(claimable: true)
 
       if requestable.is_a?(Claims::ProcessClaim)
-        requestable.update!(claim_route: 12, payment: 1)
+        requestable.update!(claim_route: 31, payment: 1)
         claim_track = requestable.process_tracks.build
-        claim_track.route_id = 12
+        claim_track.route_id = 31
         claim_track.user_id = current_user.id
         claim_track.save!
         coop = requestable.insurable.cooperative
-        Notification.create(notifiable: coop, message: "Claim for #{requestable.insurable.full_name} is claimable")
+        Notification.create(notifiable: coop, message: "Claim for #{requestable.insurable.full_name} is ready")
       elsif requestable.is_a?(ProcessCoverage)
         requestable.group_remit.ready_for_refund!
       end
@@ -108,9 +108,10 @@ class Accounting::ChecksController < ApplicationController
 
     if params[:rid].present?
       request = Accounting::VoucherRequest.find(params[:rid])
+      @bank = request.account
       @amount = request.amount
       @coop = request.requestable.cooperative
-      @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), payable: @coop, amount: @amount, date_voucher: Date.today, particulars: request.particulars)
+      @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), payable: @coop, amount: @amount, date_voucher: Date.today, particulars: "#{request.particulars} \n\nBank: #{@bank.bank.name.upcase}\nBranch: #{@bank.branch}\nAccount Name: #{@bank.name.upcase}\nAccount Number: #{@bank.account_number}")
     else
       @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), date_voucher: Date.today)
     end

@@ -1,5 +1,5 @@
 <div class="mb-3">
-  <% if current_user.is_claims? %>
+  <% if current_user.is_claims? || current_user.is_branch_head? || current_user.is_coso? %>
     <%= render 'action_button' if can? :manage, Claims::ProcessClaim %>
   <% end %>
 </div>
