@@ -37,6 +37,8 @@ class Agreement < ApplicationRecord
   has_many :denied_members
   has_one :agreement_proposal, dependent: :destroy
   has_one :group_proposal, through: :agreement_proposal
+  has_many :targets, through: :agent
+  has_many :plans
 
 
   accepts_nested_attributes_for :agreement_benefits, reject_if: :all_blank, allow_destroy: true
