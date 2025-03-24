@@ -313,7 +313,7 @@ class LoanInsurance::Batch < Batch
       # end
       self.adjusted_unuse = unused
 
-      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem)
+      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem, self.unused)
 
       if self.group_remit.agreement.comm_type == "Net Commission"
         self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem - self.adjusted_coop_sf)
@@ -619,7 +619,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_coverage
-    if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count > 1
+    if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
       adjusted_cov
     else 
       loan_amount
@@ -627,7 +627,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_coop_sf
-    if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count > 1
+    if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
       adjusted_coop_sf
     else
       coop_sf_amount
@@ -688,8 +688,12 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def calculate_service_fee(service_fee_percentage, premium)
-    (service_fee_percentage / 100.to_d) * premium
+  def calculate_service_fee(service_fee_percentage, premium, unused=nil)
+    if unused.nil?
+      (service_fee_percentage / 100.to_d) * premium
+    else
+      (service_fee_percentage / 100.to_d) * (premium - unused)
+    end
   end
 
   def compute_terms(expiry_date, effectivity_date)
