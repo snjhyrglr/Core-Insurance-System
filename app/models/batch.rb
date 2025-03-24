@@ -225,7 +225,7 @@ class Batch < ApplicationRecord
   #* Instance Methods *#
 
   def get_batch_main_benefit_coverage
-    agreement_benefit.product_benefits.find_by(product_benefits: {main: true}).coverage_amount
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true})&.coverage_amount.to_s.to_f
   end
 
   def full_name
