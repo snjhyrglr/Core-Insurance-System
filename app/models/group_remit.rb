@@ -806,14 +806,19 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium(status = nil)
-    scope = batches
-    scope = scope.send(status) if status.present?
-    prem = 0
-    scope.each do |batch|
-      prem += batch.adjusted_premium_due.to_s.to_f > 0 ? batch.adjusted_premium_due.to_s.to_f : batch.premium.to_s.to_f
+    if type == "LoanInsurance::GroupRemit"
+      scope = batches
+      scope = scope.send(status) if status.present?
+      prem = 0
+      scope.each do |batch|
+        prem += batch.adjusted_premium_due.to_s.to_f > 0 ? batch.adjusted_premium_due.to_s.to_f : batch.premium.to_s.to_f
+      end
+      prem
+    else
+      scope = batches
+      scope = scope.send(status) if status.present?
+      scope.sum(:premium)
     end
-    prem
-    # scope.sum(:premium)
   end
 
   def summary_prem_paid(status = nil)
