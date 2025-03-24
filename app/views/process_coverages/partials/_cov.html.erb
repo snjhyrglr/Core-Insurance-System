@@ -76,8 +76,8 @@
       <% end %>
     </td>
   <% end %>
-  <td class="text-end"><%= to_curr(cov.substandard? ? cov.adjusted_coop_sf : cov.coop_sf_amount) %></td>
-  <td class="text-end"><%= to_curr(cov.net_premium) %></td>
+  <td class="text-end"><%= to_curr(cov.lppi_coop_sf) %></td>
+  <td class="text-end"><%= to_curr(cov.lppi_net_prem) %></td>
   <td>
     <% if (!cov.invoice_id.present?) && process_coverage.user_checking_action?(current_user) %>
       <%# if !process_coverage.approved? and process_coverage.processor == current_user.userable && !cov.invoice_id.present? %>

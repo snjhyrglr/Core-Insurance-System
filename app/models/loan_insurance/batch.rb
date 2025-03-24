@@ -626,6 +626,26 @@ class LoanInsurance::Batch < Batch
     end
   end
 
+  def lppi_coop_sf
+    if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count > 1
+      adjusted_coop_sf
+    else
+      coop_sf_amount
+    end
+  end
+
+  def lppi_net_prem
+    prem = 0
+    coop_sf = 0
+    unused = 0
+
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount
+    unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused
+
+    return prem - (coop_sf + unused)
+  end
+
   private
 
   def skip_validation
