@@ -1,0 +1,61 @@
+<div class="d-flex mb-3">
+  <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, deposits_summary_treasury_reports_path, class: "#{small_btn('secondary')}" %>
+  <%= link_to'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, bank_deposit_treasury_report_path(@bank, format: :xlsx, date_from: params[:date_from], date_to: params[:date_to]), class: small_btn("outline-primary ms-2") %>
+</div>
+
+<h3 class="text-primary"><%= @bank %></h3>
+
+<div class="<%= flex_justify_align("between", "end") %> gap-3 mb-3"> 
+  <div class="card text-dark bg-warning mb-1" style="min-width: 15rem;">
+    <div class="card-body">
+      <p class="card-title">Total Deposits</p>
+      <p class="card-text"><%= to_curr @invoices.sum('payment_receipts.amount') %></p>
+    </div>
+  </div>
+
+  <div class="d-flex mb-1 gap-1">
+    <%= render "accounting/shared/date_filter", url: bank_deposit_treasury_report_path(@bank), req_type: nil %>
+    <%= link_to "Reload", bank_deposit_treasury_report_path(@bank), class: "#{small_btn('secondary')} filter_btn", title: "Reload" %>
+  </div>
+</div>
+
+<table class="<%= table_sm_hoverable %>">
+  <thead class="table-dark">
+    <tr>
+      <th>Customer Name</th>
+      <th>Invoice No.</th>
+      <th>Invoice Date</th>
+      <th>CR No.</th>
+      <th>CR Date</th>
+      <th>Nature of Service</th>
+      <th>Amount Deposited</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% if @invoices.present? %>
+      <% @invoices.each do |i| %>
+        <% pr = i.payment_receipts.last %>
+        <tr>
+          <td><%= i.coop %></td>
+          <td><%= i.or_no %></td>
+          <td><%= i.or_date %></td>
+          <td><%= pr.receipt_no %></td>
+          <td><%= pr.receipt_date %></td>
+          <td></td>
+          <td><%= to_curr pr.amount %></td>
+        </tr>
+      <% end %>
+    <% else %>
+      <tr>
+        <td colspan="7" class="text-center">No deposits found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="<%= flex_justify_align("end") %> mb-3">
+  <% if @pagy.pages > 1 %>
+    <%== pagy_bootstrap_nav(@pagy) %>
+  <% end %>
+</div>

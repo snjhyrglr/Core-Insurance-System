@@ -30,6 +30,7 @@ class Treasury::Account < ApplicationRecord
   has_many :beginning_balances, class_name: "Accounting::AccountBeginningBalance"
   has_many :linked_accounts, class_name: "LinkedPfrsAccount", dependent: :destroy
   has_many :pfrs_accounts, class_name: "Treasury::PfrsAccount", through: :linked_accounts
+  has_many :payment_receipts, as: :accountable
 
 
   scope :child_accounts, -> { where.not(code: ["A-1", "L-1", "S-1", "E-1", "I-1", "M-1", "A-1-2", "A-1-1"]).order(:name) }
@@ -68,6 +69,16 @@ class Treasury::Account < ApplicationRecord
     last_account = Treasury::Account.where(account_type: self.account_type).last
     last_code = last_account.nil? ? 0001 : last_account.code.slice(2..-1).to_i + 1
     self.code = "#{code_initials}-#{sprintf("%04d", last_code)}"
+  end
+
+  def deposits(date_from, date_to)
+    posted_receipts(date_from, date_to).sum(:amount)
+  end
+
+  def posted_receipts(date_from, date_to)
+    self.payment_receipts
+        .posted
+        .where(deposit_date: date_from..date_to)
   end
 
   private

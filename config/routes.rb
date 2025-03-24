@@ -507,6 +507,11 @@ Rails.application.routes.draw do
     get 'for_approval', to: 'dashboard#for_approval'
 
     resources :debit_advices, only: %i[index]
+
+    resources :reports do
+      get :deposits_summary, on: :collection
+      get :bank_deposit, on: :member
+    end
   end
 
   resources :payments, only: %i[index create show] do
