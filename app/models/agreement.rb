@@ -253,9 +253,9 @@ class Agreement < ApplicationRecord
     ["GYRTBR", "GYRTFR"].include?(plan.acronym.upcase)
   end
 
-  def is_lppi?
-    plan.acronym == "LPPI"
-  end
+  # def is_lppi?
+  #   plan.acronym == "LPPI"
+  # end
 
   # * Getter Methods *#
 
