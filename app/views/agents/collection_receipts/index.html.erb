@@ -15,11 +15,12 @@
     <% @collection_receipts.each do |pr_entry| %>
       <tr>
         <td> <%= pr_entry.agreement.plan.name %> </td>
-        <td><%= pr_entry.receipt_no %></td>
-        <td><%= pr_entry.receipt_date.strftime("%A, %B %d, %Y") %></td>
+        <td><%= pr_entry.payment_receipts.first.receipt_no %></td>  
+        <td><%= pr_entry.payment_receipts.first.receipt_date.strftime("%A, %B %d, %Y") if pr_entry.payment_receipts.any? %></td>
         <td><%= number_to_currency(pr_entry.amount, unit: "₱") %></td>
         <td><%= pr_entry.particulars %></td>
-        <td> <%= pr_entry.payor %> </td>
+        <td> <%= pr_entry.payment_receipts.first.payor %> </td>
+  
       </tr>
     <% end %>
   </tbody>

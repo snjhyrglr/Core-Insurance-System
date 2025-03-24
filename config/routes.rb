@@ -288,8 +288,11 @@ Rails.application.routes.draw do
         get :monthly_sales
       end
     end
+
+    get "agent_targets", to: "agent_targets#show"
   end
 end
+
 
 
 

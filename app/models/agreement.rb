@@ -19,6 +19,7 @@ class Agreement < ApplicationRecord
   belongs_to :team, optional: true
   belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
   belongs_to :editor, class_name: 'User', foreign_key: 'editor_id', optional: true
+  
 
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits

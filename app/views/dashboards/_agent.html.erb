@@ -14,66 +14,102 @@
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
 
-                    <h2 class = "text-center">Luzon Territory</h2>
+                    <h2 class = "text-center"><%=@territory%> Territory</h2>
 
                     <!-- Content Row -->
                      <div class="container-fluid px-4">
               <h1 class="mt-4">Agent Dashboard</h1>
             <div class="mt-2">
                 <%= render 'shared/filter_btn' do %>
-                  <% @target_region.each do |region| %> 
-                    <%= link_to "Region #{region}", agent_dashboards_path(region: region), class: "dropdown-item status-filter", data: { turbo: false } %>
-                  <% end %>
+                 <% GeoRegion.where(id: @target_region).each do |region| %>
+  <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
+<% end %>
+
                 <% end %>
             </div>
 
 
-                        <div class="row">
-                            <div class="col-xl-3 col-md-6">
-                                <div class="card bg-primary text-white mb-4">
-                                    <div class="card-body">Total Target Premium</div>
-                                    <div class="card-footer d-flex align-items-center justify-content-between">
-                                        <a class="small text-white stretched-link" href="#">View Details</a>
-                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                                    </div>
-                                </div>
-                            </div>
+            <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-danger text-white mb-3 shadow-sm" style="min-height: 100px;">
+                    <div class="card-body p-2">
+                        <div class="fw-semibold" style="font-size: 0.9rem;">Total Target Premium:</div>
+                        <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                        <%= number_to_currency(@targets.sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                      </p>
+                                              </div>
+                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                        <a class="small text-white text-decoration-none fw-semibold" href="#">View Details</a>
+                        <i class="fas fa-angle-right"></i>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-primary text-white mb-3 shadow-sm" style="min-height: 100px;">
+                    <div class="card-body p-2">
+                        <div class="fw-semibold" style="font-size: 0.9rem;">Total Gross Premium</div>
+                          <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                            <%= number_to_currency(@total_gross_premium, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                          </p>
+                    </div>
+                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                        <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+                        <i class="fas fa-angle-right"></i>
+                    </div>
+                </div>
+            </div>
 
-                            <div class="col-xl-3 col-md-6">
-                            <div class="card bg-success text-white mb-4">
-                                <div class="card-body">Total Gross Premium</div>
-                                <div class="card-footer d-flex align-items-center justify-content-between">
-                                <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white stretched-link" %>
-                                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- For Receipts -->
-                            <div class="col-xl-3 col-md-6">
-                                <div class="card bg-warning text-white mb-4">
-                                    <div class="card-body">For Receipts</div>
-                                    <div class="card-footer d-flex align-items-center justify-content-between">
-                                    <%= link_to "View", agents_collection_receipts_for_receipts_path, class: "small text-white stretched-link" %>
-
-                                        
-                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                                    </div>
-                                </div>
-                            </div>
-                     
-                            <!-- For Invoice -->
-                            <div class="col-xl-3 col-md-6">
-                                <div class="card bg-info text-white mb-4">
-                                    <div class="card-body">For Invoice</div>
-                                    <div class="card-footer d-flex align-items-center justify-content-between">
-                                    <%= link_to "View Details", agents_remits_for_ors_index_path, class: "small text-white stretched-link" %>
-                                        <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
+            <div class="col-xl-3 col-md-6">
+            <div class="card text-white bg-success mb-3 shadow-sm" style="min-height: 100px;">  <%# Green for Total Commission %>
+                <div class="card-body p-2">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">Total Agent Commission:</div>
+                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                        <%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6">
+            <div class="card text-white" style="background-color: #fd7e14; min-height: 100px;"> <%# Orange for Pending Commission %>
+                <div class="card-body p-2">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">Pending Agent Commission:</div>
+                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                        <%= number_to_currency(@for_receipts.sum(:agent_com), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-warning text-white mb-3 shadow-sm" style="min-height: 100px;">
+                    <div class="card-body p-2">
+                        <div class="fw-semibold" style="font-size: 0.9rem;">For Receipts</div>
+                      <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@for_receipts.size %> </p>
+                    </div>
+                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                        <%= link_to "View", agents_collection_receipts_for_receipts_path, class: "small text-white text-decoration-none fw-semibold" %>
+                        <i class="fas fa-angle-right"></i>
+                    </div>
+                </div>
+            </div>
+        
+            <div class="col-xl-3 col-md-6">
+                <div class="card bg-info text-white mb-3 shadow-sm" style="min-height: 100px;">
+                    <div class="card-body p-2">
+                        <div class="fw-semibold" style="font-size: 0.9rem;">For Invoice</div>                      
+                        <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@total_invoices %> </p>  
+                    </div>
+                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                        <%= link_to "View Details", agents_remits_for_ors_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+                        <i class="fas fa-angle-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
                         <div class="container mt-4">
                         <div class="d-flex justify-content-between align-items-center">
                           <h5 class="mb-0">Select Year:</h5>
@@ -124,11 +160,7 @@
                         </div>
                       </div>
 
-                     
-                      
-
-
-
+                                           
                     <!-- Content Row -->
 
                     <div class="row">
@@ -153,46 +185,21 @@
                                       </tr>
                                     </thead>
                                     <tbody>  
-                                      <% @agreements_by_plan.each do |plan_name, count| %>
+                                      <% @full_plans_data.each do |plan_name, count| %>
                                         <tr> 
                                         <td>
                                         <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
                                           <%= link_to plan_name, agents_lppi_group_remits_index_path(region: session[:region]) %>
                                         <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
-                                          <%= link_to plan_name, agents_group_remits_index_path(region: params[:region]) %>
+                                          <%= link_to plan_name, agents_group_remits_index_path(region: session[:region]) %>
                                         <% else %>
                                           <%= plan_name %> 
                                         <% end %>
                                       </td>
                                           <td class="text-center"><%= count %></td>
-                                          <td>
-                                            <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
-                                              <%= number_to_currency(@lppi_total_premium, unit: "₱", precision: 2, delimiter: ",") %>
-                                            <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>  <!-- Fixed the comparison operator -->
-                                              <%= number_to_currency(@gyrt_total_premium, unit: "₱", precision: 2, delimiter: ",") %>
-                                            <% else %>
-                                              No Available Data Yet
-                                            <% end %>
-                                          </td>
-
-                                        
-                                        <td> 
-                                          <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
-                                            <%= number_to_currency(2700000 , unit: "₱", precision: 2, delimiter: ",") %>
-                                          <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
-                                            <%= number_to_currency(3000000, unit: "₱", precision: 2, delimiter: ",") %>
-                                          <% elsif plan_name == "KOOPAMILYA" %> 
-                                            <%= number_to_currency(200000, unit: "₱", precision: 2, delimiter: ",") %>
-                                          <% elsif plan_name == "GROUP BASIC LIFE INSURANCE SECURITY SYSTEM" %>
-                                            <%= number_to_currency(10000, unit: "₱", precision: 2, delimiter: ",") %>
-                                          <% elsif plan_name == "SAVINGS INCENTIVE INSURANCE" %>
-                                            <%= number_to_currency(200000, unit: "₱", precision: 2, delimiter: ",") %>
-                                             <% elsif plan_name == "STUDENT INSURANCE PLAN" %>
-                                            <%= number_to_currency(10000, unit: "₱", precision: 2, delimiter: ",") %>
-                                          <% else %>
-                                            No Available Data yet.
-                                          <% end %>
-                                        </td>
+                                      
+                                        <td><%= formatted_premium(plan_name, @lppi_total_premium, @gyrt_total_premium) %></td>  
+                                        <td><%= formatted_plan_total(plan_name, @targets) %></td>
 
                                         </tr>
                                       <% end %>
@@ -262,169 +269,7 @@
 
 </body>
 
-<script>  
 
-                                      
-
-
-// Function to format numbers with commas
-const formatCurrency = (num) => `₱${num.toLocaleString()}`;
-
-const manualTargetSales = {
-  "January": 70000, "February": 80000, "March": 90000, "April": 100000,
-  "May": 110000, "June": 120000, "July": 130000, "August": 140000,
-  "September": 150000, "October": 160000, "November": 170000, "December": 180000
-};
-
-let salesChart, totalSalesChart; // Declare chart variables globally
-
-// Fetch and initialize sales data
-async function fetchSalesData(year) {
-  try {
-    const response = await fetch(`/api/life/agent_sales/monthly_sales?year=${year}`);
-    if (!response.ok) throw new Error("Failed to fetch data");
-
-    const data = await response.json();
-    const salesData = initializeSalesData(data);
-
-    // Reset month selector to January when year changes
-    const monthSelector = document.getElementById('monthSelector');
-    monthSelector.innerHTML = ''; // Clear old options
-
-    Object.keys(manualTargetSales).forEach(month => {
-      const option = document.createElement('option');
-      option.value = month;
-      option.textContent = month;
-      monthSelector.appendChild(option);
-    });
-
-    monthSelector.value = "January"; // Set default month
-
-    initializeCharts(salesData, "January"); // Reinitialize charts with default month
-
-    monthSelector.addEventListener('change', function () {
-      updateSalesChart(salesData, this.value);
-    });
-
-  } catch (error) {
-    console.error("Error fetching sales data:", error);
-  }
-}
-
-// Initialize sales data with actual sales from API
-function initializeSalesData(data) {
-  const salesData = {};
-
-  Object.keys(manualTargetSales).forEach(month => {
-    salesData[month] = { actual: 0, target: manualTargetSales[month] };
-  });
-
-  data.forEach(({ month, total_sales }) => {
-    if (salesData[month]) {
-      salesData[month].actual = total_sales;
-    }
-  });
-
-  return salesData;
-}
-
-// Initialize and update charts
-function initializeCharts(salesData, selectedMonth) {
-  const months = Object.keys(salesData);
-
-  // Destroy existing charts before creating new ones
-  if (salesChart) salesChart.destroy();
-  if (totalSalesChart) totalSalesChart.destroy();
-
-  const ctx = document.getElementById('salesChart').getContext('2d');
-  salesChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: ["Total Income", "Target Income"],
-      datasets: [{
-        label: `${selectedMonth} Sales (Actual: ${formatCurrency(salesData[selectedMonth].actual)}, Target: ${formatCurrency(salesData[selectedMonth].target)})`,
-        data: [salesData[selectedMonth].actual, salesData[selectedMonth].target],
-        backgroundColor: ["#28a745", "#ffc107"],
-        borderWidth: 1
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true } }
-    }
-  });
-
-  const totalSalesCtx = document.getElementById('totalSalesChart').getContext('2d');
-
-  let totalActual = 0, totalTarget = 0;
-  const cumulativeActual = months.map(month => {
-    totalActual += salesData[month].actual;
-    return totalActual;
-  });
-
-  const cumulativeTarget = months.map(month => {
-    totalTarget += salesData[month].target;
-    return totalTarget;
-  });
-
-  const actualPerMonth = months.map(month => salesData[month].actual);
-
-  totalSalesChart = new Chart(totalSalesCtx, {
-    type: 'line',
-    data: {
-      labels: months,
-      datasets: [
-        {
-          label: "Total Actual Sales",
-          data: cumulativeActual,
-          borderColor: "#28a745",
-          backgroundColor: "rgba(40, 167, 69, 0.2)",
-          fill: true,
-          tension: 0.3
-        },
-        {
-          label: "Total Target Sales",
-          data: cumulativeTarget,
-          borderColor: "#ffc107",
-          backgroundColor: "rgba(255, 193, 7, 0.2)",
-          fill: true,
-          tension: 0.3
-        },
-        {
-          label: "Actual Sales per Month",
-          data: actualPerMonth,
-          borderColor: "#007bff",
-          backgroundColor: "rgba(0, 123, 255, 0.2)",
-          fill: false,
-          borderDash: [5, 5],
-          tension: 0.3
-        }
-      ]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: { y: { beginAtZero: true } }
-    }
-  });
-}
-
-// Function to update sales chart when month changes
-function updateSalesChart(salesData, selectedMonth) {
-  salesChart.data.datasets[0].label = `${selectedMonth} Sales (Actual: ${formatCurrency(salesData[selectedMonth].actual)}, Target: ${formatCurrency(salesData[selectedMonth].target)})`;
-  salesChart.data.datasets[0].data = [salesData[selectedMonth].actual, salesData[selectedMonth].target];
-  salesChart.update();
-}
-
-// Listen for year selection changes and fetch new data
-document.getElementById('yearSelector').addEventListener('change', function () {
-  const selectedYear = this.value;
-  fetchSalesData(selectedYear);
-});
-
-// Fetch initial data with the default year
-fetchSalesData(new Date().getFullYear());
+<script src="<%= asset_path 'sales-chart.js' %>"></script>
 
 
-</script>

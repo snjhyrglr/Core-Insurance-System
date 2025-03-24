@@ -28,7 +28,7 @@ class LifeInvoiceRequest < ApplicationRecord
 
   def self.agent_invoices_count(agreement)
     requests = self.latest_per_group_remit
-  
+
     requests.sum do |request|
       remittance = request.invoicable.group_remit
   

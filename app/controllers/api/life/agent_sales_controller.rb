@@ -1,10 +1,22 @@
 class Api::Life::AgentSalesController < ApplicationController
     def monthly_sales
       agent = current_user.userable
-      agreements = agent.agreements
+
+      region = session[:region]
+      
+      agreements = agent.agreements.joins(:cooperative, :targets)
+                                    .where(agent: agent)
+                                    .where(cooperatives: { geo_region_id: region })
+                                    .distinct
+
       year = params[:year].to_i
+
   
       # Fetch GYRT Sales (filtered by year)
+
+      # gyrt_sales = Treasury::CashierEntry.compute_gyrt_premium(agreements)
+
+
       gyrt_sales = Treasury::CashierEntry
                     .gyrt_payments(agreements)
                     .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
@@ -17,6 +29,11 @@ class Api::Life::AgentSalesController < ApplicationController
                     .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
                     .group(Arel.sql("MONTH(treasury_cashier_entries.or_date)"))
                     .pluck(Arel.sql("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales"))
+
+      # lppi_sales = Treasury::CashierEntry.compute_lppi_premium(agreements)
+
+
+
   
       # Combine both sales into a hash
       monthly_sales = Hash.new(0) # Default to 0 if a month is missing

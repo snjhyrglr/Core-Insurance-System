@@ -1,77 +1,6 @@
-<style> 
 
-.dt-layout-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 15px;
-  padding: 10px;
-  background: #f8f9fa;
-  border-radius: 8px;
-}
 
-.dt-length label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin-right: 8px;
-  color: #333;
-}
-
-.dt-length select {
-  font-size: 0.9rem;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #ced4da;
-  background: white;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.dt-length select:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-}
-
-.dt-search {
-  display: flex;
-  align-items: center;
-}
-
-.dt-search label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin-right: 8px;
-  color: #333;
-}
-
-.dt-search input {
-  font-size: 0.9rem;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #ced4da;
-  background: white;
-  outline: none;
-  transition: 0.3s;
-}
-
-.dt-search input:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-}
-
-@media (max-width: 768px) {
-  .dt-layout-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .dt-layout-cell {
-    width: 100%;
-    margin-bottom: 10px;
-  }
-}
-</style>
-
+<%= stylesheet_link_tag "data_tables", "data-turbo-track": "reload" %>
 
 
 
@@ -136,7 +65,6 @@
   
 
   </div>
-
 
 
     <div class="table-responsive">

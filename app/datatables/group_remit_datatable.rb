@@ -27,25 +27,32 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
 
   def get_raw_records
     agent = options[:current_user].userable
-    agreements = agent.agreements
+
+    target_region = Target.where(agent: agent).pluck(:geo_region_id).uniq
+      
+    region = options[:session][:region] || target_region.first
+
+    agreements = agent.agreements.joins(:cooperative, :targets)
+                      .where(agent: agent)
+                      .where(cooperatives: { geo_region_id: region })
+                      .distinct
   
     paid_remit_ids = Treasury::CashierEntry.gyrt_payments(agreements).pluck(:entriable_id)
   
     base_scope = GroupRemit
                 .joins(agreement: :cooperative)
                 .left_joins(:batches)
-                .where.not(status: "paid")
-                .or(GroupRemit.where(id: paid_remit_ids))
                 .where(agreement: agreements)
                 .where("YEAR(group_remits.created_at) = ?", 2025)
+                .where.not(status: "paid")
+                .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
                 .select(
                   "group_remits.*",
-                  "COUNT(batches.id) AS member_count",
+                  "COUNT(DISTINCT batches.id) AS member_count",
                   "COALESCE(SUM(batches.premium), 0) AS premium"  # Sum up premiums, ensuring NULL values become 0
                 )
                 .group("group_remits.id") # Group results by GroupRemit ID to allow aggregates
   
-
   # Status Filter
   if params[:status].present?
     base_scope = base_scope.where(status: params[:status])

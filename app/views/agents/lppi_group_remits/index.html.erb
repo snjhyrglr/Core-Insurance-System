@@ -1,3 +1,7 @@
+
+<%= stylesheet_link_tag "data_tables", "data-turbo-track": "reload" %>
+
+
 <div class="container-fluid mt-5">
   <div class="card shadow-lg">
     <div class="card-header bg-primary text-white">
@@ -56,15 +60,15 @@
              data-controller="lppi-datatable"
              data-lppi-datatable-target="table"
              data-lppi-datatable-source="/agents/lppi_group_remits/index.json"
-             class="table table-bordered">
-        <thead>
+             class="table table-striped table-hover align-middle">
+        <thead class="table-dark">
           <tr>
-            <th scope="col">Remittance Name</th>
-            <th scope="col">Coop Name</th>
-            <th scope="col">Premium</th>
-            <th scope="col">Status</th>
-            <th scope="col">Member Count</th>
-            <th scope="col">Processed At</th>
+            <th>Remittance Name</th>
+            <th>Coop Name</th>
+            <th>Premium</th>
+            <th>Status</th>
+            <th>Member Count</th>
+            <th>Processed At</th>
           </tr>
         </thead>
         <tbody>

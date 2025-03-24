@@ -335,6 +335,7 @@ class Treasury::CashierEntry < ApplicationRecord
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
         .where("YEAR(or_date) = ?", Date.today.year) 
+        .joins(:payment_receipts) 
         .sum("amount") 
   end
 
@@ -375,33 +376,18 @@ class Treasury::CashierEntry < ApplicationRecord
 
 
   def self.total_life_collection_receipts(agreement)
-      self.where(agreement: agreement)
-          .joins(:invoice_receipts)
-          .joins(:payment_receipts)
-          .select("treasury_cashier_entries.*, payment_receipts.id AS payment_receipt_id, payment_receipts.*")
-          .where("payment_receipts.status = ?", "1")
+      joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("payment_receipts.status = ?", "1")
   end
+  
+  
 
   def self.total_life_collection_receipts_pending(agreement)
-    # self.where(agreement: agreement)
-    #     .left_joins(:invoice_receipts)
-    #     .left_joins(:payment_receipts)
-    #     .where("payment_receipts.status = 0 OR payment_receipts.id IS NULL")
-    #     .select("treasury_cashier_entries.*, invoice_receipts.*, payment_receipts.*")
-
-    # self.where(agreement: agreement)
-    # .left_joins(:invoice_receipts, :payment_receipts)
-    # .where("COALESCE(payment_receipts.status, 0) = 0")
-    # .select("treasury_cashier_entries.*, invoice_receipts.id AS invoice_id, payment_receipts.id AS payment_id")
-
-
     self.where(agreement: agreement)
       .includes(:invoice_receipts, :payment_receipts)
       .left_joins(:invoice_receipts, :payment_receipts)
       .where("COALESCE(payment_receipts.status, 0) = 0")
-      .select("treasury_cashier_entries.*, invoice_receipts.id AS invoice_id, payment_receipts.id AS payment_id, payment_receipts.status AS payment_status")
- 
-
   end
   
 
