@@ -25,8 +25,8 @@ class Treasury::BusinessChecksController < ApplicationController
   def update_status
     @check.update!(status: params[:status])
     @voucher = @check.voucher
-    total_business_checks = @voucher.business_checks.issued.sum(:amount)
-    @voucher.amount == total_business_checks ? @voucher.update!(claimable: true) : @voucher.update!(claimable: false)
+    # total_business_checks = @voucher.business_checks.issued.sum(:amount)
+    # @voucher.amount == total_business_checks ? @voucher.update!(claimable: true) : @voucher.update!(claimable: false)
 
     @voucher.notify_creator("Business check for Check Voucher #{@voucher.voucher} #{params[:status]}.")
 

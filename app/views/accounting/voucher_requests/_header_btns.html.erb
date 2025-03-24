@@ -22,7 +22,7 @@
     <i class="bi bi-paperclip"></i> Attachments
   <% end %>
 
-  <% if @request.debit_advice? %>
+  <% if @request.debit_advice? || @request.check_voucher? %>
     <% if @request.requestable.is_a?(Claims::ProcessClaim) %>
       <%= link_to "Claim", claim_process_claims_process_claim_path(@request.requestable), class: "btn btn-outline-primary btn-sm position-relative", target: "_blank" %>
       

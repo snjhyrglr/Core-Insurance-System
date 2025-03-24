@@ -376,7 +376,7 @@ class Claims::ProcessClaimsController < ApplicationController
           # * put the check voucher to pending here
           @process_claim.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
         else
-          account_id = process_claim_params[:coop_bank] if params[:pt] == 'debit_advice'
+          account_id = process_claim_params[:coop_bank]
           request = VoucherRequestService.new(@process_claim, @process_claim.get_benefit_claim_total, :claims_payment, current_user, params[:pt].to_sym, account_id)
 
           if request.create_request

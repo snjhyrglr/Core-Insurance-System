@@ -42,7 +42,43 @@
         url: treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
       %>
     </div>
+
+    <h5>BUSINESS CHECKS</h5>
     <div class="card-group mb-3">
+      <%= render 'treasury_card_2', title: 'OVERALL', count: @checks.count, amount: to_currency(@checks.sum(:amount)), 
+        url: treasury_checks_path(u: current_user.userable.id, life: true), header_color: 'primary' 
+      %>
+      <%= render 'treasury_card_2', title: 'ISSUED', count: @issued_checks.count, amount: to_currency(@issued_checks.sum(:amount)), 
+        url: treasury_checks_path(status: :issued, u: current_user.userable.id, life: true), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'PENDING', count: @pending_checks.count, amount: to_currency(@pending_checks.sum(:amount)), 
+        url: treasury_checks_path(status: :pending, u: current_user.userable.id, life: true), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'CANCELLED', count: @cancelled_checks.count, amount: to_currency(@cancelled_checks.sum(:amount)), 
+        url: treasury_checks_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
+      %>
+    </div>
+
+    <h5>DEBIT ADVICES</h5>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_2', title: 'OVERALL', count: @debit_advices.count, amount: to_currency(@debit_advices.sum(:amount)), 
+        url: accounting_debit_advices_path(u: current_user.userable.id, life: true), header_color: 'primary' 
+      %>
+      <%= render 'treasury_card_2', title: 'POSTED', count: @posted_da.count, amount: to_currency(@posted_da.sum(:amount)), 
+        url: accounting_debit_advices_path(status: :posted, u: current_user.userable.id, life: true), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'PENDING', count: @pending_da.count, amount: to_currency(@pending_da.sum(:amount)), 
+        url: accounting_debit_advices_path(status: :pending, u: current_user.userable.id, life: true), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'CANCELLED', count: @cancelled_da.count, amount: to_currency(@cancelled_da.sum(:amount)), 
+        url: accounting_debit_advices_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
+      %>
+    </div>
+
+  </div>
+  <div class="col-6">
+    <h3 class="text-center text-muted">NONLIFE</h3>
+     <div class="card-group mb-3">
       <div class="card bg-secondary">
         <div class="card-body">
           <p class="text-muted card-title">DISBURSEMENT - CHECK</p>
@@ -62,13 +98,7 @@
         </div>
       </div>
     </div>
-    <h5>BUSINESS CHECKS</h5>
-    <%= render 'disabled_card_group_2' %>
-    <h5>DEBIT ADVICES</h5>
-    <%= render 'disabled_card_group_2' %>
-  </div>
-  <div class="col-6">
-    <h3 class="text-center text-muted">NONLIFE</h3>
+
     <div class="card-group mb-3">
       <%= render 'treasury_card_1', title: 'FOR RECEIPT', count: @nl_or_without_pr.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true, nl: true) %> 
       <%= render 'treasury_card_1', title: 'FOR INVOICE', count: @nonlife_requests.count, url: nonlife_invoice_requests_path %>
@@ -104,26 +134,7 @@
         url: treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id, nl: true), header_color: 'danger'
       %>
     </div>
-     <div class="card-group mb-3">
-      <div class="card bg-secondary">
-        <div class="card-body">
-          <p class="text-muted card-title">DISBURSEMENT - CHECK</p>
-          <h2 class="text-muted">0</h2>
-        </div>
-        <div class="card-footer">
-          <small class="text-muted">See Details <i class="bi bi-box-arrow-right"></i></small>
-        </div>
-      </div>
-      <div class="card bg-secondary">
-        <div class="card-body">
-          <p class="text-muted card-title">DISBURSEMENT - DA</p>
-          <h2 class="text-muted">0</h2>
-        </div>
-        <div class="card-footer">
-          <small class="text-muted">See Details <i class="bi bi-box-arrow-right"></i></small>
-        </div>
-      </div>
-    </div>
+    
     <h5>BUSINESS CHECKS</h5>
     <%= render 'disabled_card_group_2' %>
     <h5>DEBIT ADVICES</h5>
