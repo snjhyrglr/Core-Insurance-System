@@ -590,6 +590,42 @@ class LoanInsurance::Batch < Batch
     # end
   end
 
+  def lppi_premium_paid
+    if group_remit.is_old_process?
+      premium + group_remit.agreement.grace_period? ? group_remit.grace_period_prem.to_s.to_f : 0
+    else
+      if invoice_id.present?
+        if adjusted_prem > 0 && !adjusted_prem.nil?
+          adjusted_prem.to_s.to_f
+        else
+          prem
+        end
+      else
+        0
+      end
+    end
+  end
+
+  def lppi_premium_due
+    if group_remit.is_old_process?
+      system_premium
+    else
+      if adjusted_prem > 0
+        adjusted_prem
+      else
+        premium
+      end
+    end
+  end
+
+  def lppi_coverage
+    if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count > 1
+      adjusted_cov
+    else 
+      loan_amount
+    end
+  end
+
   private
 
   def skip_validation

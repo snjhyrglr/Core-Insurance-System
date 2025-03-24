@@ -178,7 +178,7 @@
           </div>
           <div class="col-4">
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium) %></div>
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.get_unused_premiums) %></div>
+            <div class="text-end"><%= @process_coverage.group_remit.type == "LoanInsurance::GroupRemit" ? psheet_currency(@process_coverage.group_remit.get_unused_premiums) : 0 %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("psheet")) %></div>
           </div>
         </div>

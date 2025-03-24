@@ -13,9 +13,13 @@
         <th>Terms</th>
         <th>Original Sum Insured</th>
         <th>Adjusted Sum Insured</th>
-        <th>Premium Paid</th>
+        <% if batch.group_remit.is_old_process? %>
+          <th>Premium Paid</th>
+        <% end %>
         <th>Correct Premium Due</th>
-        <th>Underpayment</th>
+        <% if batch.group_remit.is_old_process? %>
+          <th>Underpayment</th>
+        <% end %>
         <th>Status</th>
         <th></th>
       </thead>
@@ -28,9 +32,13 @@
             <td><%= batch.terms %></td>
             <td><%= to_currency(batch.loan_amount) %></td>
             <td><%= to_currency(ac.adjusted_coverage) %></td>
-            <td><%= to_currency(batch.premium) %></td>
+            <% if batch.group_remit.is_old_process? %>
+              <td><%= to_currency(batch.premium) %></td>
+            <% end %>
             <td><%= to_currency(ac.adjusted_premium )%></td>
-            <td><%= to_currency(ac.underpayment) %></td>
+            <% if batch.group_remit.is_old_process? %>
+              <td><%= to_currency(ac.underpayment) %></td>
+            <% end %>
             <td><%= adjustment_status(ac.status) %></td>
             <% unless batch.adjusted_coverages.where(status: :approved).present? %>
               <td>
