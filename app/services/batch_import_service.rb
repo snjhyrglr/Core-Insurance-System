@@ -114,7 +114,7 @@ class BatchImportService
         begin
           create_batch(member, batch_hash)
         rescue ActiveRecord::RecordNotFound
-          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.map(&:name).join(', ')}")
+          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.where(principal_id: nil).map(&:name).join(', ')}")
         end
       end
 

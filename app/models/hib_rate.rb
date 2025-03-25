@@ -1,0 +1,2 @@
+class HibRate < ApplicationRecord
+end

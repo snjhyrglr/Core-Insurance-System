@@ -2,6 +2,7 @@ import $ from "jquery";
 window.$ = window.jQuery = $;
 
 import 'datatables.net'
+import {TabulatorFull as Tabulator} from 'tabulator-tables';
 
 import { Turbo } from "@hotwired/turbo-rails";
 import "@popperjs/core";

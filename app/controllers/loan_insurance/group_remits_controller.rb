@@ -107,17 +107,26 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
     @batch = @group_remit.batches.build(premium: 0)
     @agreement = @group_remit.agreement if @agreement.nil?
-    @coop_members = if current_user.is_coop_user?
-                      @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
-                    else
-                      @cooperative.coop_members
-                    end
+
+    # Memoize @coop_members_select_options to avoid repeated computation
+    @coop_members_select_options ||= begin
+      @coop_members = if current_user.is_coop_user?
+                        @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
+                      else
+                        @cooperative.coop_members
+                      end
+
+      @coop_members.includes(:coop_branch).map { |member|
+        ["#{member} - #{member.coop_branch.present? ? member.coop_branch.name : 'No Coop Branch'}", member.id]
+      }
+    end
 
     load_batches
     paginate_batches
 
     @batch_with_health_dec = @group_remit.batches_without_health_dec
     @batch_with_incorrect_prem = @group_remit.batches_with_incorrect_prem
+    @batch_without_rates = @group_remit.batches.where(premium: 0)
   end
 
   def new

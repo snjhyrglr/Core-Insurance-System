@@ -94,12 +94,13 @@ class Batch < ApplicationRecord
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
-                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + (batch.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
+                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + ((batch.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
-                    (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + (group_remit.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
+                    (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + ((group_remit.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
                   else
                     group_remit.terms
                   end
+
     batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
@@ -224,7 +225,7 @@ class Batch < ApplicationRecord
   #* Instance Methods *#
 
   def get_batch_main_benefit_coverage
-    agreement_benefit.product_benefits.find_by(product_benefits: {main: true}).coverage_amount
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true})&.coverage_amount.to_s.to_f
   end
 
   def full_name

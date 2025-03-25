@@ -30,6 +30,10 @@ class GroupRemit < ApplicationRecord
       .where(mis_entry: true, process_coverage: { status: :approved, for_invoice: true })
   }
 
+  scope :migrated_group_remits, -> {
+    where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
+  }
+
   validates :coop_branch, presence: true, if: :new_record?
 
   belongs_to :agreement, optional: true
@@ -398,6 +402,17 @@ class GroupRemit < ApplicationRecord
     end
 
     coop_prem
+  end
+
+  def agent_commission_without_ors
+    approved_batches = batches.approved.where(invoice_id: nil)
+    agent_prem = approved_batches.sum(:agent_sf_amount)
+
+    if self.instance_of?(Remittance)
+      agent_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:agent_sf_amount) }
+    end
+
+    agent_prem
   end
 
   def get_net_premiums_without_ors
@@ -811,14 +826,35 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium(status = nil)
-    scope = batches
-    scope = scope.send(status) if status.present?
-    prem = 0
-    scope.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+    if type == "LoanInsurance::GroupRemit"
+      scope = batches
+      scope = scope.send(status) if status.present?
+      prem = 0
+      scope.each do |batch|
+        prem += batch.adjusted_premium_due.to_s.to_f > 0 ? batch.adjusted_premium_due.to_s.to_f : batch.premium.to_s.to_f
+      end
+      prem
+    else
+      scope = batches
+      scope = scope.send(status) if status.present?
+      scope.sum(:premium)
     end
-    prem
-    # scope.sum(:premium)
+  end
+
+  def summary_prem_paid(status = nil)
+    if is_old_process?
+      scope = batches
+      scope = scope.send(status) if status.present?
+      scope.sum(:premium)
+    end
+  end
+
+  def summary_prem_due(status = nil)
+    if is_old_process?
+      scope = batches
+      scope = scope.send(status) if status.present?
+      scope.sum(:system_premium)
+    end
   end
   
 

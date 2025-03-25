@@ -1,0 +1,28 @@
+<table class="table">
+    <thead>
+    <tr>
+        <th scope="col">Region</th>
+        <th scope="col" class="text-end">LPPI</th>
+        <th scope="col" class="text-end">GYRT</th>
+        <th scope="col" class="text-end">GBLISS</th>
+        <th scope="col" class="text-end">SIP</th>
+        <th scope="col" class="text-end">KOOPAMILYA</th>
+       
+        
+    </tr>
+    </thead>
+    <tbody>
+    <% @territory.geo_regions.each do |reg| %>
+        <tr>
+        <td><%= reg.name %></td>
+        
+        <td class="text-end"><%= to_curr(reg.get_claims_amount(2)) %></td>
+        <td class="text-end"><%= to_curr(reg.get_claims_amount(3)) %></td>
+        <td class="text-end"><%= to_curr(reg.get_claims_amount(7)) %></td>
+        <td class="text-end"><%= to_curr(reg.get_claims_amount(8)) %></td>
+        <td class="text-end"><%= to_curr(reg.get_claims_amount(10)) %></td>
+
+        </tr>
+    <% end %>
+    </tbody>
+</table>

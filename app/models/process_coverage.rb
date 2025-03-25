@@ -49,6 +49,10 @@ class ProcessCoverage < ApplicationRecord
   includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
 
+  scope :other_members_selected, -> (current_user) {
+    where.not(processor: current_user.userable).where(team: current_user.userable.teams)
+  }
+
 
   # audited
   # has_associated_audits
@@ -321,6 +325,8 @@ class ProcessCoverage < ApplicationRecord
       if current_user.senior_officer?
         all
       end
+    when "Others"
+      other_members_selected(current_user)
     when "Overall"
       where(team: team)
     when "For Process"
@@ -381,6 +387,8 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, [:pending, :for_process], team)
       end
+    when "Migrated"
+      where(group_remit: GroupRemit.migrated_group_remits)
     when "Pending Mem"
       if current_user.analyst?
         with_pending_members_analyst(current_user)

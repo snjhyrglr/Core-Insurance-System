@@ -12,7 +12,7 @@
                     <% user_count = process_claims.where(user: e.user).count %>
                     <% if user_count > 0 %>
                         <tr>
-                            <td><%= link_to e.get_fullname, claims_process_claims_path(s: "get_by_set_user", u: e.user.id) %></td>
+                            <td><%= link_to e.get_fullname, claims_process_claims_path(s: "get_by_set_user", u: e.user&.id) %></td>
                             <td class="text-end"><%= user_count %></td>
                         </tr>
                     <% end %>

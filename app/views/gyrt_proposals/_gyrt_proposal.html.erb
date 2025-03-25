@@ -1,0 +1,79 @@
+<div id="<%= dom_id gyrt_proposal %>">
+  <p>
+    <strong>Cooperative:</strong>
+    <%= gyrt_proposal.cooperative_id %>
+  </p>
+
+
+  <p>
+    <strong>Ave age:</strong>
+    <%= gyrt_proposal.ave_age %>
+  </p>
+
+  <p>
+    <strong>Member count:</strong>
+    <%= gyrt_proposal.member_count %>
+  </p>
+
+  <p>
+    <strong>Age range:</strong>
+    <%= gyrt_proposal.age_range %>
+  </p>
+
+  <p>
+    <strong>Coop comm:</strong>
+    <%= gyrt_proposal.coop_comm %>
+  </p>
+
+  <p>
+    <strong>Agent comm:</strong>
+    <%= gyrt_proposal.agent_comm %>
+  </p>
+
+  <p>
+    <strong>Total prem:</strong>
+    <%= gyrt_proposal.total_prem %>
+  </p>
+  
+  <div class="row">
+    <div class="col-6">
+      <table class="table">
+        <thead>
+          <th>Benefit</th>
+          <th>Amount</th>
+          <th>Prem</th>
+        </thead>
+        <tbody>
+          <% gyrt_proposal.proposal_benefits.each do |pb| %>
+            <tr>
+              <td><%= pb.benefit.name %></td>
+              <td><%= to_currency(pb.cov_amount) %></td>
+              <td><%= to_currency(pb.prem) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <table class="table">
+    <thead>
+      <th>Age</th>
+      <th>Count</th>
+      <th>Rate</th>
+      <th>x * qx</th>
+    </thead>
+    <tbody>
+      <% gyrt_proposal.member_age_distributions.each do |mad| %>
+        <tr>
+          <td><%= mad.age %></td>
+          <td><%= mad.member_count %></td>
+          <td><%= mad.gyrt_rate.life_rate * 1000 %></td>
+          <td><%= mad.distri_rate %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>  
+
+
+</div>

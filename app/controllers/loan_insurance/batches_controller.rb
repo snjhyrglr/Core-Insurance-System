@@ -107,7 +107,12 @@ class LoanInsurance::BatchesController < ApplicationController
     end
 
     respond_to do |format|
-      if @batch.save
+      if current_user.is_mis? && @batch.save
+        if result != true
+          @batch.batch_remarks.create!(remark: "No rate available for this coverage.",
+            status: :pending,
+            user: current_user.userable)
+        end
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         if agreement.plan.acronym == "SII"
@@ -115,7 +120,13 @@ class LoanInsurance::BatchesController < ApplicationController
         else
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id]), notice: "Member added" }
         end
-      elsif result == :no_rate_for_age
+      elsif current_user.is_coop_user? && result == true && @batch.save
+        if agreement.plan.acronym == "SII"
+          format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
+        else
+          format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id]), notice: "Member added" }
+        end
+      elsif current_user.is_coop_user? && result == :no_rate_for_age
         if agreement.plan.acronym == "SII"
           format.html {
             redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"),
@@ -127,7 +138,8 @@ class LoanInsurance::BatchesController < ApplicationController
                         alert: "No available rate for member's age: #{@batch.age}"
           }
         end
-      elsif result == :no_rate_for_amount
+
+      elsif current_user.is_coop_user? && result == :no_rate_for_amount
         if agreement.plan.acronym == "SII"
           format.html {
             redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"),

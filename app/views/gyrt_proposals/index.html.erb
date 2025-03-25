@@ -1,0 +1,46 @@
+<%= content_tag :h1, "List of Gyrt Proposals" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_gyrt_proposal_path, class: 'btn btn-primary' do %>
+    New Gyrt Proposal
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Cooperative</th>
+            <th>Ave Age</th>
+            <th>Member Count</th>
+            <th>Coop Comm</th>
+            <th>Agent Comm</th>
+            <th>Premium</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @gyrt_proposals.each do |gyrt_proposal| %>
+        <tr>
+
+        <th scope="row"><%= gyrt_proposal.id %></th>
+        <td><%= gyrt_proposal.cooperative %></td>
+        <td><%= gyrt_proposal.ave_age %></td>
+        <td><%= gyrt_proposal.member_count %></td>
+        <td><%= gyrt_proposal.coop_comm %></td>
+        <td><%= gyrt_proposal.agent_comm %></td>
+        <td><%= gyrt_proposal.total_prem %></td>
+    
+          <td>
+            <%= link_to 'View', gyrt_proposal, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_gyrt_proposal_path(gyrt_proposal), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", gyrt_proposal, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

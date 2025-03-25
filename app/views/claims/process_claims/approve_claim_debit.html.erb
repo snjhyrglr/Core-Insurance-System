@@ -1,31 +1,27 @@
-<%= turbo_frame_tag "reg_form_modal" do %>
+<%= turbo_frame_tag "reg_form_modal_xl" do %>
   <div class="modal-header">
     <div class="d-flex gap-1">
-      <%= content_tag :h5, "#{params[:bank_transfer] ? 'Bank Transfer' : 'Debit Advice'}", class: "modal-title", id: "staticBackdropLabel" %>
-      <%= link_to new_cooperative_coop_bank_path(@cooperative, pc_id: @process_claim.id), class: small_btn('success') do %>
-        <i class="bi bi-plus-lg"></i> Add Bank
-      <% end %>
+      <%= content_tag :h5, "Request Payment - #{params[:pt] == "debit_advice" ? 'Bank Transfer' : 'Check'}", class: "modal-title", id: "staticBackdropLabel" %>
     </div>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
   
   <div class="modal-body">
     <% if @cooperative.coop_banks.present? %>
-      <%= simple_form_for(@process_claim, url: claim_route_claims_process_claim_path, method: :get) do |f| %>
-        <%= hidden_field_tag :p, 8 %>
-        <%= hidden_field_tag :pt, "debit_advice" %>
-        <%= hidden_field_tag :bank_transfer, params[:bank_transfer] %>
+      <%= simple_form_for(@process_claim, url: request_payment_claims_process_claim_path(@process_claim), method: :post) do |f| %>
+        <%= hidden_field_tag :pt, params[:pt] %>
+
         <div class="field <%= flex_justify_align('center', 'center', true) %>">
-          <% @cooperative.coop_banks.each do |bank| %>
+          <% @cooperative.coop_banks.each do |cb| %>
             <div class="d-flex gap-3">
-              <%= f.radio_button :coop_bank, bank.id %>
-              <%= f.label "coop_bank_#{bank.id}" do %>
-                <div class="card" style="width: 350px">
+              <%= f.radio_button :coop_bank, cb.id %>
+              <%= f.label "coop_bank_#{cb.id}" do %>
+                <div class="card" style="width: 500px">
                   <div class="card-body">
                     <div class="d-flex gap-1">
                       <div>
-                        <h5 class="card-title"><%= "#{bank.name} - #{bank.branch}" %></h5>
-                        <p class="card-text"><%= bank.account_number %></p>
+                        <h5 class="card-title"><%= cb.name %></h5>
+                        <p class="card-text"><%= "#{cb.account_number} | #{cb.bank}" %></p>
                       </div>
                     </div>
                   </div>
@@ -35,7 +31,7 @@
           <% end %>
         </div>
         <div class="text-center mt-3">
-          <%= f.submit "Submit", class: "btn btn-primary", id: "submit-button", data: {turbo: false} %>
+          <%= f.submit "Request Payment", class: "btn btn-success", id: "submit-button", data: {turbo: false} %>
         </div>
       <% end %>
     <% else %>

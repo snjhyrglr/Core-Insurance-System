@@ -267,6 +267,10 @@ class Agreement < ApplicationRecord
     ["GYRTBR", "GYRTFR"].include?(plan.acronym.upcase)
   end
 
+  # def is_lppi?
+  #   plan.acronym == "LPPI"
+  # end
+
   # * Getter Methods *#
 
   def get_rate_min_age
@@ -321,6 +325,6 @@ class Agreement < ApplicationRecord
   end
 
   def check_dependents?
-    agreement_benefits.find_by(insured_type: :principal).with_dependent?
+    agreement_benefits.find_by(insured_type: :principal)&.with_dependent?
   end
 end

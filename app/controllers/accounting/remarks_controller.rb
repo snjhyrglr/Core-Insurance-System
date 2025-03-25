@@ -48,10 +48,18 @@ class Accounting::RemarksController < ApplicationController
             @voucher.voucher_request.pending! if @voucher&.voucher_request&.present?
           end
         end
-
       elsif current_user.is_treasurer?
         ActiveRecord::Base.transaction do
           @voucher.paid!
+
+          process_claim = @voucher.voucher_request.requestable
+          claim_track = process_claim.process_tracks.build
+          claim_track.route_id = 31
+          claim_track.user_id = current_user.id
+          process_claim.update!(claim_route: claim_track.route_id, payment: 1, approval: 1)
+          coop = process_claim.insurable.cooperative
+          Notification.create(notifiable: coop, message: "Claim for #{process_claim.insurable.full_name} is ready")
+
           jv_request = VoucherRequestService.new(@voucher, @voucher.amount, :claims_payment, current_user, :journal_voucher)
           jv_request.create_request
         end

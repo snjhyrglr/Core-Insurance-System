@@ -6,7 +6,9 @@ class Accounting::DebitAdvicesController < ApplicationController
 
   # GET /accounting/debit_advices
   def index
-    @q = Accounting::DebitAdvice.ransack(params[:q])
+    debit_advices = current_user.is_treasurer? ? Accounting::DebitAdvice.where.not(status: :for_approval) : Accounting::DebitAdvice.all
+    @q = debit_advices.ransack(params[:q])
+
     filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
 
@@ -28,7 +30,7 @@ class Accounting::DebitAdvicesController < ApplicationController
       @request = Accounting::VoucherRequest.find(params[:rid])
       @bank = @request.account
       @coop = @request.requestable.payable
-      @debit_advice = Accounting::DebitAdvice.new(voucher: Accounting::DebitAdvice.generate_series, payable: @coop, amount: @request.amount, date_voucher: Date.today, particulars: "#{@request.particulars} \n\nBank: #{@bank.name}\nBranch: #{@bank.branch}\nAccount Number: #{@bank.account_number}")
+      @debit_advice = Accounting::DebitAdvice.new(voucher: Accounting::DebitAdvice.generate_series, payable: @coop, amount: @request.amount, date_voucher: Date.today, particulars: "#{@request.particulars} \n\nBank: #{@bank.bank.name.upcase}\nBranch: #{@bank.branch}\nAccount Name: #{@bank.name.upcase}\nAccount Number: #{@bank.account_number}")
 
     else
       @debit_advice = Accounting::DebitAdvice.new(voucher: Accounting::DebitAdvice.generate_series, date_voucher: Date.today)

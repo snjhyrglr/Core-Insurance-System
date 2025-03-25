@@ -200,7 +200,7 @@ class LoanInsurance::Batch < Batch
       if month_difference > 24
         self.status = :reinstated
       else
-        self.status = :reloan
+        self.status = :renewal
       end
     elsif transferred_member.present?
       self.status = :transferred
@@ -303,18 +303,21 @@ class LoanInsurance::Batch < Batch
     case type
     when "accept"
       self.adjusted_prem = adjusted.adjusted_premium
-      if unused_loan_id
-        previous_batch = LoanInsurance::Batch.find(unused_loan_id)
-        previous_batch.update(status: :terminated, terminate_date: self.effectivity_date)
-        unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
-        self.adjusted_unuse = (previous_batch.loan_amount / 1000) * (rate.monthly_rate * unused_term)
-        self.adjusted_premium_due = self.adjusted_prem - adjusted_unuse
-      else
-        self.adjusted_unuse = 0
-        self.adjusted_premium_due = self.adjusted_prem
-      end
+      # if unused_loan_id && unused_loan_id <> 0
+      #   previous_batch = LoanInsurance::Batch.find(unused_loan_id)
+      #   previous_batch.update(status: :terminated, terminate_date: self.effectivity_date)
+      #   unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
+      #   self.adjusted_unuse = (previous_batch.loan_amount / 1000) * (rate.monthly_rate * unused_term)
+      #   self.adjusted_premium_due = self.adjusted_prem - adjusted_unuse
+      # elsif unused_loan_id == 0
 
-      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem)
+      # else
+      #   self.adjusted_unuse = 0
+      #   self.adjusted_premium_due = self.adjusted_prem
+      # end
+      self.adjusted_unuse = unused
+
+      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem, self.unused)
 
       if self.group_remit.agreement.comm_type == "Net Commission"
         self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem - self.adjusted_coop_sf)
@@ -591,6 +594,59 @@ class LoanInsurance::Batch < Batch
     # end
   end
 
+  def lppi_premium_paid
+    if group_remit.is_old_process?
+      premium = group_remit.agreement.grace_period? ? group_remit.grace_period_prem.to_s.to_f : 0
+    else
+      if invoice_id.present?
+        if adjusted_prem > 0 && !adjusted_prem.nil?
+          adjusted_prem.to_s.to_f
+        else
+          prem
+        end
+      else
+        0
+      end
+    end
+  end
+
+  def lppi_premium_due
+    if group_remit.is_old_process?
+      system_premium
+    else
+      if adjusted_prem > 0
+        adjusted_prem
+      else
+        premium
+      end
+    end
+  end
+
+  def lppi_coverage
+    if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
+      adjusted_cov
+    else 
+      loan_amount
+    end
+  end
+
+  def lppi_coop_sf
+    if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
+      adjusted_coop_sf
+    else
+      coop_sf_amount
+    end
+  end
+
+  def lppi_net_prem
+
+    prem = adjusted_prem > 0 ? adjusted_prem.to_s.to_f : premium.to_s.to_f
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
+    unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
+
+    return prem - (coop_sf + unused)
+  end
+
   private
 
   def skip_validation
@@ -633,32 +689,17 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  private
-
-  def skip_validation
-    true
-  end
-
-  def set_terms_and_details
-    self.terms = compute_terms(expiry_date, effectivity_date)
-    self.insurance_status = :encoded unless self.insurance_status == :pending
-    self.age = coop_member.age(effectivity_date)
-    self.first_name = coop_member.member.first_name
-    self.middle_name = coop_member.member&.middle_name
-    self.last_name = coop_member.member.last_name
-    self.birthdate = coop_member.member.birth_date
-    self.civil_status = coop_member.member.civil_status
-    self.date_release = effectivity_date if not self.date_release.present?
-    self.date_mature = expiry_date if not self.date_mature.present?
-  end
-
-  def calculate_service_fee(service_fee_percentage, premium)
-    (service_fee_percentage / 100.to_d) * premium
+  def calculate_service_fee(service_fee_percentage, premium, unused=nil)
+    if unused.nil?
+      (service_fee_percentage / 100.to_d) * premium
+    else
+      (service_fee_percentage / 100.to_d) * (premium - unused)
+    end
   end
 
   def compute_terms(expiry_date, effectivity_date)
     # ! revert the formula to the original formula due to incorrect terms computation
-    (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + (expiry_date.day > effectivity_date.day ? 1 : 0)
+    (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
     # ((expiry_date - effectivity_date) / 30).to_f.round
   end
 
@@ -668,6 +709,4 @@ class LoanInsurance::Batch < Batch
     month_difference = ((today.year * 12 + today.month) - (expiry_date.year * 12 + expiry_date.month)) + (expiry_date.day > today.day ? 1 : 0)
     # month_difference = ((today - effectivity_date) / 30).to_f.round
   end
-
-
 end

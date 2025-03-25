@@ -6,7 +6,7 @@ class Claims::ProcessClaimsController < ApplicationController
   load_and_authorize_resource
   before_action :set_process_claim, only: %i[ show edit update destroy show_coop show_ca claim_route claims_file
                                               claim_process update_status edit_ca update_ca print_sheet edit_coop
-                                              update_coop approve_claim_debit get_process add_claim_approver ]
+                                              update_coop approve_claim_debit get_process add_claim_approver request_payment]
 
   def cps_download
     respond_to do |format|
@@ -59,46 +59,58 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def index
-    # @process_claims = Claims::ProcessClaim.all
-    # @q = Claims::ProcessClaim.ransack(params[:q])
-    # @pagy, @process_claims = @q.result(distinct: true)
-    # @pagy, @cooperatives = pagy(@q, items: 10 )
-
-    # @q = Claims::ProcessClaim.for_team(current_user.userable.team).ransack(params[:q])
-    if params[:s] == "for_process"
-      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: nil, branches: { id: @my_branch.id })
-                                .where.not(entry_type: :coop)
-    elsif params[:s] == "coop_process"
-      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: nil, entry_type: :coop, branches: { id: @my_branch.id })
-    elsif params[:s] == "get_by_user"
-      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: current_user, branches: { id: @my_branch.id })
-                                .where.not(entry_type: :coop)
-                                .where.not(claim_route: :released)
-    elsif params[:s] == "get_by_user_coop"
-      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: current_user, entry_type: :coop, branches: { id: @my_branch.id })
-                                .where.not(claim_route: :released)
-    elsif current_user.userable_type == "CoopUser"
-      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(cooperative_id: @my_coop)
-                                .where.not(claim_route: :released)
-    elsif params[:s] == "get_by_set_user"
-      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                .where(user_id: params[:u], branches: { id: @my_branch.id })
-    elsif params[:s] == "evaluator"
-      @process_claims = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } )
-    elsif params[:s] == "coso_evaluate"
-      @process_claims = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user } )
+    # if params[:s] == "for_process"
+    #   @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                             .where(user_id: nil, branches: { id: @my_branch.id })
+    #                             .where.not(entry_type: :coop)
+    # elsif params[:s] == "coop_process"
+    #   @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                             .where(user_id: nil, entry_type: :coop, branches: { id: @my_branch.id })
+    # elsif params[:s] == "get_by_user"
+    #   @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                             .where(user_id: current_user, branches: { id: @my_branch.id })
+    #                             .where.not(entry_type: :coop)
+    #                             .where.not(claim_route: :released)
+    # elsif params[:s] == "get_by_user_coop"
+    #   @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                             .where(user_id: current_user, entry_type: :coop, branches: { id: @my_branch.id })
+    #                             .where.not(claim_route: :released)
+    # elsif current_user.userable_type == "CoopUser"
+    #   @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                             .where(cooperative_id: @my_coop)
+    #                             .where.not(claim_route: :released)
+    # elsif params[:s] == "get_by_set_user"
+    #   @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                             .where(user_id: params[:u], branches: { id: @my_branch.id })
+    # elsif params[:s] == "evaluator"
+    #   @process_claims = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } )
+    # elsif params[:s] == "coso_evaluate"
+    #   @process_claims = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user } )
+    # else
+    #   if current_user.is_coso?
+    #     @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                               .where(branches: { territory: @my_branch.territory })
+    #   else
+    #     @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+    #                               .where(branches: { id: @my_branch.id })
+    #   end
+    # end
+    @process_claims = case params[:s]
+    when "for_process" then Claims::ProcessClaim.for_process(@my_branch.id)
+    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch.id)
+    when "get_by_user" then Claims::ProcessClaim.get_by_user(current_user, @my_branch.id)
+    when "get_by_user_coop" then Claims::ProcessClaim.get_by_user_coop(current_user, @my_branch.id)
+    when "get_by_set_user" then Claims::ProcessClaim.get_by_set_user(params[:u], @my_branch.id)
+    when "evaluator" then Claims::ProcessClaim.evaluator(current_user)
+    when "evaluator_view" then Claims::ProcessClaim.evaluator_view(current_user)
+    when "coso_evaluate" then Claims::ProcessClaim.coso_evaluate(current_user)
     else
-      if current_user.is_coso?
-        @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                  .where(branches: { territory: @my_branch.territory })
+      if current_user.userable_type == "CoopUser"
+        Claims::ProcessClaim.by_coop(@my_coop)
+      elsif current_user.is_coso?
+        Claims::ProcessClaim.by_coso(@my_branch.territory)
       else
-        @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                  .where(branches: { id: @my_branch.id })
+        Claims::ProcessClaim.by_branch(@my_branch.id)
       end
     end
     @q = @process_claims.ransack(params[:q])
@@ -334,7 +346,8 @@ class Claims::ProcessClaimsController < ApplicationController
   end
 
   def claim_process
-    @voucher = @process_claim.voucher_requests&.last&.vouchers&.where(audit: [:pending_audit, :for_audit])&.last
+    # @voucher = @process_claim.voucher_requests&.last&.vouchers&.where(audit: [:pending_audit, :for_audit])&.last
+    @payment_request = @process_claim.voucher_requests&.last
     @audit_remarks = @voucher&.remarks
     @cooperative = @process_claim.cooperative
     # @payout_type = @process_claim.voucher_requests&.last&.vouchers&.where(audit: [:pending_audit, :for_audit])&.last
@@ -351,6 +364,31 @@ class Claims::ProcessClaimsController < ApplicationController
 
   def approve_claim_debit
     @cooperative  = @process_claim.cooperative
+  end
+
+  def request_payment
+    # @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
+    begin
+      ActiveRecord::Base.transaction do
+        # @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, approval: 1)
+
+        if @process_claim.voucher_requests&.last&.vouchers&.pending_audit.present?
+          # * put the check voucher to pending here
+          @process_claim.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
+        else
+          account_id = process_claim_params[:coop_bank]
+          request = VoucherRequestService.new(@process_claim, @process_claim.get_benefit_claim_total, :claims_payment, current_user, params[:pt].to_sym, account_id)
+
+          if request.create_request
+            redirect_to claim_process_claims_process_claim_path(@process_claim), notice: "Request for payment sent!"
+          else
+            redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Something went wrong'
+          end
+        end
+      end
+    rescue ActionController::ParameterMissing
+      redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Please choose a bank'
+    end
   end
 
   def claim_route
@@ -424,24 +462,24 @@ class Claims::ProcessClaimsController < ApplicationController
               @process_claim.update!(claim_route: @claim_track.route_id, status: :evaluation, processing: 1)
             end
           when 8
-            @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
-            ActiveRecord::Base.transaction do
-              @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, approval: 1)
+            # @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, payment: 1)
+            # ActiveRecord::Base.transaction do
+            #   @process_claim.update!(claim_route: @claim_track.route_id, status: :approved, approval: 1)
 
-              if @process_claim.voucher_requests&.last&.vouchers&.pending_audit.present?
-                # * put the check voucher to pending here
-                @process_claim.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
-              else
-                account_id = process_claim_params[:coop_bank] if params[:pt] == 'debit_advice'
-                request = VoucherRequestService.new(@process_claim, @process_claim.get_benefit_claim_total, :claims_payment, current_user, params[:pt].to_sym, account_id)
+            #   if @process_claim.voucher_requests&.last&.vouchers&.pending_audit.present?
+            #     # * put the check voucher to pending here
+            #     @process_claim.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
+            #   else
+            #     account_id = process_claim_params[:coop_bank] if params[:pt] == 'debit_advice'
+            #     request = VoucherRequestService.new(@process_claim, @process_claim.get_benefit_claim_total, :claims_payment, current_user, params[:pt].to_sym, account_id)
 
-                if request.create_request
-                  format.html { redirect_to claims_process_claims_path(@process_claim), notice: "#{@process_claim.claim_route.to_s.humanize.titleize} status"  }
-                else
-                  format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Something went wrong' }
-                end
-              end
-            end
+            #     if request.create_request
+            #       format.html { redirect_to claims_process_claims_path(@process_claim), notice: "#{@process_claim.claim_route.to_s.humanize.titleize} status"  }
+            #     else
+            #       format.html { redirect_to claim_process_claims_process_claim_path(@process_claim), alert: 'Something went wrong' }
+            #     end
+            #   end
+            # end
           when 18
             @process_claim.update!(claim_route: @claim_track.route_id, status: :denied_due_to_non_compliance)
           when 19

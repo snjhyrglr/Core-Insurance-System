@@ -144,7 +144,7 @@ class DashboardsController < ApplicationController
     render :index
   end
 
-  def csa 
+  def csa
     @user_levels = current_user.user_levels.where(active: 1) if current_user
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
     if @fiscal_year.present?
@@ -221,7 +221,11 @@ class DashboardsController < ApplicationController
     @pending_checks = encoded_checks.pending
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
-    @nonlife_requests = Nonlife::InvoiceRequest.for_invoice
+
+    @debit_advices = Accounting::DebitAdvice.where.not(status: :for_approval)
+    @posted_da = @debit_advices.posted
+    @pending_da = @debit_advices.pending
+    @cancelled_da = @debit_advices.cancelled
 
     # non life insurance
     @nl_or_without_pr = encoded_ors.nonlife.without_receipts.posted # Keep only those without payment_receipts
@@ -290,7 +294,6 @@ class DashboardsController < ApplicationController
                                             .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
     end
     @for_evaluation = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review,claim_approvers: { user: current_user } )
-
     render :index
   end
 
@@ -317,14 +320,14 @@ class DashboardsController < ApplicationController
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
     @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
 
-    
+
 
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all
 
     @cooperatives = Cooperative.joins(geo_region: :branch)
     .where(branches: { territory: @territory })
-    
+
     @agreements = Agreement.joins(geo_region: :branch)
     .where(branches: { territory: @territory })
 
@@ -343,7 +346,7 @@ class DashboardsController < ApplicationController
     # @total_pending_gross_premium = @pending_pcs.to_a.sum { |pc| pc.group_remit.gross_premium }
 
     # CLAIMS
-    
+
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
       .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory: @my_branch.territory })
@@ -354,7 +357,8 @@ class DashboardsController < ApplicationController
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
       .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory: @my_branch.territory })
     end
-    @for_evaluation = @process_claims.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
+    @pc = Claims::ProcessClaim.all
+    @for_evaluation = @pc.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
     render :index
   end
 

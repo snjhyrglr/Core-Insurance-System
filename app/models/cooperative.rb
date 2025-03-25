@@ -117,7 +117,8 @@ class Cooperative < ApplicationRecord
   end
 
   def coop_dropdown
-    "#{name} - #{get_address}"
+    # "#{name} - #{get_address}"
+    "#{name}}"
   end
 
   def get_address
