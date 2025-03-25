@@ -438,7 +438,7 @@ class LoanInsurance::Batch < Batch
       #   self.system_premium += self.grace_period_prem
       # end
 
-      if self.group_remit.mis_entry?
+      if self.group_remit.mis_entry? && self.group_remit.is_old_process?
         prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
 
         if self.system_premium.present? && self.system_premium != self.premium
@@ -592,7 +592,7 @@ class LoanInsurance::Batch < Batch
 
   def lppi_premium_paid
     if group_remit.is_old_process?
-      premium = group_remit.agreement.grace_period? ? group_remit.grace_period_prem.to_s.to_f : 0
+      premium = group_remit.agreement.grace_period? ? premium + grace_period_prem.to_s.to_f : premium
     else
       if invoice_id.present?
         if adjusted_prem > 0 && !adjusted_prem.nil?
