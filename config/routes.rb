@@ -293,6 +293,7 @@ Rails.application.routes.draw do
   end
 end
 
+post "/update_selected_year", to: "dashboards#update_selected_year"
 
 
 

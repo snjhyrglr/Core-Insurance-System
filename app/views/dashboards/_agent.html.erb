@@ -10,7 +10,6 @@
         rel="stylesheet">
 
     <body id="page-top">
-
                 <!-- Begin Page Content -->
                 <div class="container-fluid">
 
@@ -22,9 +21,8 @@
             <div class="mt-2">
                 <%= render 'shared/filter_btn' do %>
                  <% GeoRegion.where(id: @target_region).each do |region| %>
-  <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
-<% end %>
-
+                    <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
+                  <% end %>
                 <% end %>
             </div>
 
@@ -35,9 +33,11 @@
                     <div class="card-body p-2">
                         <div class="fw-semibold" style="font-size: 0.9rem;">Total Target Premium:</div>
                         <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                        <%= number_to_currency(@targets.sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                        <%= number_to_currency(@targets.where(fiscal_year: @selected_fiscal_year).sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
                       </p>
-                                              </div>
+                    </div>
+
+   
                     <div class="card-footer py-1 d-flex align-items-center justify-content-between">
                         <a class="small text-white text-decoration-none fw-semibold" href="#">View Details</a>
                         <i class="fas fa-angle-right"></i>
@@ -122,17 +122,16 @@
     </div>
 
     <!-- Right Section: Year Dropdown -->
-    <select id="yearSelector" class="form-select w-auto">
-      <% current_year = Time.now.year %>
-      <% (2024..2025).each do |year| %>
-        <option value="<%= year %>" <%= "selected" if year == current_year %>><%= year %></option>
-      <% end %>
-    </select>
+ <select id="yearSelector" class="form-select w-auto">
+  <% @fiscal_years.each do |year| %>
+    <option value="<%= year.name %>" <%= "selected" if year.name.to_i == @selected_year.to_i %>>
+      <%= year.name %>
+    </option>
+  <% end %>
+</select>
 
   </div>
 </div>
-
-
 
                         <div class="container mt-4">
                           <div class="card shadow-sm">
@@ -281,6 +280,35 @@
 </body>
 
 
-<script src="<%= asset_path 'sales-chart.js' %>"></script>
+<script> 
+document.addEventListener("DOMContentLoaded", function () {
+    const yearSelector = document.getElementById("yearSelector");
 
+    yearSelector.addEventListener("change", function () {
+        const selectedYear = this.value;
+        const url = new URL(window.location.href);
+        url.searchParams.set("selected_year", selectedYear); // Update URL in browser
+        window.history.pushState({}, "", url); // Change URL without reload
+
+        // Send an AJAX request to update the session
+        fetch("/update_selected_year", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": document.querySelector("meta[name='csrf-token']").content
+            },
+            body: JSON.stringify({ selected_year: selectedYear })
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("Session updated:", data);
+            // Redirect to agent_dashboards_path
+            window.location.href = "<%= agent_dashboards_path %>";  
+        })
+        .catch(error => console.error("Error updating session:", error));
+    });
+});
+
+</script>
+<script src="<%= asset_path 'sales-chart.js' %>"></script>
 

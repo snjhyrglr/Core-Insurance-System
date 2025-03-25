@@ -9,7 +9,7 @@ class Api::Life::AgentSalesController < ApplicationController
                                     .where(cooperatives: { geo_region_id: region })
                                     .distinct
 
-      year = params[:year].to_i
+      year = session[:selected_year].to_i
 
   
       # Fetch GYRT Sales (filtered by year)

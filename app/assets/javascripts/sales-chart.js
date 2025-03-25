@@ -178,5 +178,6 @@ document.getElementById('yearSelector').addEventListener('change', function () {
     fetchSalesData(selectedYear);
 });
 
+
 // Fetch target data first, then sales data
 fetchTarget();

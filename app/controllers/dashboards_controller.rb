@@ -36,19 +36,23 @@ class DashboardsController < ApplicationController
 
       # Default to the first region if none is selected
       session[:region] = params[:region] if params[:region].present?
-
       session[:region] ||= @target_region.first
-
       region = session[:region]
-      
+
       @targets = Target.where(agent: @agent, geo_region_id: region)
+
+
+      @fiscal_years = FiscalYear.all
+      session[:selected_year] = params[:selected_year] if params[:selected_year].present?
+      session[:selected_year] ||= Time.now.year
+      @selected_year = session[:selected_year]
+      @selected_fiscal_year = FiscalYear.find_by(name: session[:selected_year].to_i)
 
 
       # Get the territory name. Ex. -> ["Luzon"] to "Luzon"
       @territory = @targets.map { |t| t.territory.name }
                           .uniq
                           .join(", ")
-
 
       @agreements = @agent.agreements.joins(:cooperative, :targets)
                                      .where(agent: @agent)
@@ -71,22 +75,18 @@ class DashboardsController < ApplicationController
       @full_plans_data = target_plans.index_with { |plan| agreements_by_plan[plan] || "No Available Data Yet" }
 
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
-      @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements)
-      @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements)
+      @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements, @selected_year)
+      @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements, @selected_year)
   
       @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
   
-      @gyrt_total_premium = Treasury::CashierEntry.compute_gyrt_premium(@agreements)
-      @gyrt_total_agent_sf = Treasury::CashierEntry.compute_gyrt_agent_sf(@agreements)
+      @gyrt_total_premium = Treasury::CashierEntry.compute_gyrt_premium(@agreements, @selected_year)
+      @gyrt_total_agent_sf = Treasury::CashierEntry.compute_gyrt_agent_sf(@agreements, @selected_year)
   
       @total_gross_premium = @lppi_total_premium + @gyrt_total_premium
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
   
-      @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements)
-  
-      encoded_ors = Treasury::CashierEntry.where(agreement: @agreements)
-      @or_without_pr = encoded_ors.life.without_receipts.posted
-        
+      @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements)      
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements)
       # binding.irb
 
@@ -97,6 +97,11 @@ class DashboardsController < ApplicationController
     end
   end
 
+  def update_selected_year
+    session[:selected_year] = params[:selected_year] if params[:selected_year].present?
+    
+    render json: { message: "Session updated", selected_year: session[:selected_year] }
+  end
   
   
 
