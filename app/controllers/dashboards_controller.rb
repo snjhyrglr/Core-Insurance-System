@@ -45,10 +45,10 @@ class DashboardsController < ApplicationController
 
 
       # Get the territory name. Ex. -> ["Luzon"] to "Luzon"
-      @territory = @targets.select{ |t| [1, 2].include?(t.geo_region_id) }
-                            .map { |t| t.territory.name }
-                            .uniq
-                            .join(", ")
+      @territory = @targets.map { |t| t.territory.name }
+                          .uniq
+                          .join(", ")
+
 
       @agreements = @agent.agreements.joins(:cooperative, :targets)
                                      .where(agent: @agent)
@@ -56,10 +56,19 @@ class DashboardsController < ApplicationController
                                      .distinct
   
 
-      all_plans = Plan.pluck(:name)                                    
-      agreements_by_plan = @agreements.joins(:plan).group("plans.name").count
-      @full_plans_data = all_plans.index_with { |plan| agreements_by_plan[plan] || "No Available Data Yet" }
+   
 
+        # Get only plans that are in agent_targets
+        target_plans = Plan.joins(:targets).where(targets: { agent: @agent }).distinct.pluck(:name)
+
+        # Get agreement counts only for these plans
+        agreements_by_plan = @agreements.joins(:plan)
+                                    .where(plans: { name: target_plans })
+                                    .group("plans.name")
+                                    .count
+
+        # Fill missing plans with "No Available Data Yet"
+      @full_plans_data = target_plans.index_with { |plan| agreements_by_plan[plan] || "No Available Data Yet" }
 
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
       @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements)
