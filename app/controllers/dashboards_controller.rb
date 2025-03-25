@@ -87,9 +87,8 @@ class DashboardsController < ApplicationController
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
   
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements)      
-      @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements)
+      @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
       # binding.irb
-
 
       render :index
     else

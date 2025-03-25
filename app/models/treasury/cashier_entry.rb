@@ -377,12 +377,14 @@ class Treasury::CashierEntry < ApplicationRecord
   
   
 
-  def self.total_life_collection_receipts_pending(agreement)
-    self.where(agreement: agreement)
-      .includes(:invoice_receipts, :payment_receipts)
-      .left_joins(:invoice_receipts, :payment_receipts)
+  def self.total_life_collection_receipts_pending(agreement, year)
+    left_joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
+  
+  
   
 
 end
