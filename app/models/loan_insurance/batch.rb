@@ -313,7 +313,7 @@ class LoanInsurance::Batch < Batch
       # end
       self.adjusted_unuse = unused
 
-      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem)
+      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem, self.unused)
 
       if self.group_remit.agreement.comm_type == "Net Commission"
         self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem - self.adjusted_coop_sf)
@@ -590,6 +590,62 @@ class LoanInsurance::Batch < Batch
     # end
   end
 
+  def lppi_premium_paid
+    if group_remit.is_old_process?
+      premium = group_remit.agreement.grace_period? ? self.grace_period_prem.to_s.to_f : 0
+    else
+      if invoice_id.present?
+        if adjusted_prem > 0 && !adjusted_prem.nil?
+          adjusted_prem.to_s.to_f
+        else
+          prem
+        end
+      else
+        0
+      end
+    end
+  end
+
+  def lppi_premium_due
+    if group_remit.is_old_process?
+      system_premium
+    else
+      if adjusted_prem > 0
+        adjusted_prem
+      else
+        premium
+      end
+    end
+  end
+
+  def lppi_coverage
+    if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
+      adjusted_cov
+    else
+      loan_amount
+    end
+  end
+
+  def lppi_coop_sf
+    if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
+      adjusted_coop_sf
+    else
+      coop_sf_amount
+    end
+  end
+
+  def lppi_net_prem
+    prem = 0
+    coop_sf = 0
+    unused = 0
+
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount
+    unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused
+
+    return prem - (coop_sf + unused)
+  end
+
   private
 
   def skip_validation
@@ -632,8 +688,12 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def calculate_service_fee(service_fee_percentage, premium)
-    (service_fee_percentage / 100.to_d) * premium
+  def calculate_service_fee(service_fee_percentage, premium, unused=nil)
+    if unused.nil?
+      (service_fee_percentage / 100.to_d) * premium
+    else
+      (service_fee_percentage / 100.to_d) * (premium - unused)
+    end
   end
 
   def compute_terms(expiry_date, effectivity_date)

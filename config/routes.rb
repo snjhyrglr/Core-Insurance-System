@@ -511,6 +511,7 @@ Rails.application.routes.draw do
     resources :reports do
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
+      get :collection_index, on: :collection
     end
   end
 

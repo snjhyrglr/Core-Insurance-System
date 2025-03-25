@@ -17,6 +17,7 @@
       <thead>
         <th>Fullname</th>
         <th>Email</th>
+        <th>Role</th>
         <th>Department & Branch</th>
         <th>Action</th>
       </thead>
@@ -28,13 +29,14 @@
               <%= content_tag :small, user.userable.designation %>
             </td>
             <td><%= user.email %></td>
+            <td><%= user.rank %></td>
             <td>
               <%= content_tag :span, user.userable.department, class: "lead" %> <br>
               <%= content_tag :small, "(#{user.userable.branch.name})" %>
             </td>
-            <% unless user.rank.present? %>
-              <td><%= link_to "Set Role", set_role_user_path(user), onclick: "return confirm('do you want to set role for #{user.userable}?')", data: { turbo_frame: "modal-xl" }, class: "btn btn-sm btn-success" %></td>
-            <% end %>
+            <%# unless user.rank.present? %>
+            <td><%= link_to user.rank.present? ? "Set Role" : "Edit Role", set_role_user_path(user), onclick: "return confirm('do you want to set role for #{user.userable}?')", data: { turbo_frame: "modal-xl" }, class: user.rank.present? ? "btn btn-sm btn-success" : "btn btn-sm btn-primary" %></td>
+            <%# end %>
           </tr>
         <% end %>
       </tbody>

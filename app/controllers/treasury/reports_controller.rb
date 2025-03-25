@@ -29,4 +29,24 @@ class Treasury::ReportsController < ApplicationController
 
     @pagy, @invoices = pagy(@invoices, items: 50)
   end
+
+  def collection_index
+    @invoices = Treasury::CashierEntry
+                .with_payment_receipts(params[:date_from], params[:date_to])
+                .by_plan(params[:product])
+                .by_agent(params[:agent])
+
+    @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
+    @plans = Plan.where.not(plan_type: :gyrt).map {|p| [p.name, p.id]} << ["GROUP YEARLY RENEWABLE TERM", "gyrt"]
+
+    @pagy, @invoices = pagy(@invoices, items: 50)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        filename = "COLLECTION_REPORT_#{params[:type].upcase}.xlsx"
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
 end

@@ -810,7 +810,7 @@ class GroupRemit < ApplicationRecord
     scope = scope.send(status) if status.present?
     prem = 0
     scope.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      prem += batch.adjusted_premium_due.to_s.to_f > 0 ? batch.adjusted_premium_due.to_s.to_f : batch.premium.to_s.to_f
     end
     prem
     # scope.sum(:premium)

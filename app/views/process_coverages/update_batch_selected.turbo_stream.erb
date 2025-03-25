@@ -1,4 +1,5 @@
 <% unless @type == "dependent"  %>
-  <%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @pro_cov } %>
+  <%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @pro_cov, group_remit: @pro_cov.group_remit } %>
 <% end %>
-<%= turbo_stream.replace "pc_buttons", partial: "process_coverages/pc_buttons", locals: { process_coverage: @pro_cov, group_remit: @pro_cov.group_remit, total_net_prem: @pro_cov.sum_batches_net_premium, total_life_cov: 0, total_gross_prem: @pro_cov.sum_batches_gross_prem(@batch.class.name) } %>
+
+<%= turbo_stream.replace "pc_buttons", partial: "process_coverages/pc_buttons", locals: { process_coverage: @pro_cov, group_remit: @pro_cov.group_remit, total_net_prem: @pro_cov.sum_batches_net_premium, total_life_cov: 0, total_gross_prem: @pro_cov.sum_batches_gross_prem(@pro_cov.group_remit.batches.first.class.name) } %>

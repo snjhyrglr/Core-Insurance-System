@@ -1,4 +1,4 @@
-<h3 class="text-primary">BANK DEPOSIT SUMMARY</h3>
+<h3 class="text-primary">BANK DEPOSITS</h3>
 
 <div class="<%= flex_justify_align('between') %>">
   <div class="card text-dark bg-warning mb-3" style="min-width: 15rem;">
@@ -24,7 +24,7 @@
       <%= render "accounting/shared/date_filter", url: deposits_summary_treasury_reports_path, req_type: nil %>
       <div class="">
         <%= link_to'Summary <i class="bi bi-filetype-xlsx"></i>'.html_safe, deposits_summary_treasury_reports_path(format: :xlsx, date_from: params[:date_from], date_to: params[:date_to], type: :summary), class: small_btn("outline-primary mb-1") %>
-        <%= link_to'Report <i class="bi bi-filetype-xlsx"></i>'.html_safe, deposits_summary_treasury_reports_path(format: :xlsx, date_from: params[:date_from], date_to: params[:date_to], type: :report), class: small_btn("outline-primary mb-1") %>
+        <%= link_to'Per Bank <i class="bi bi-filetype-xlsx"></i>'.html_safe, deposits_summary_treasury_reports_path(format: :xlsx, date_from: params[:date_from], date_to: params[:date_to], type: :report), class: small_btn("outline-primary mb-1") %>
       </div>
     </div>
   </div>

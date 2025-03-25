@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_03_19_070014) do
+ActiveRecord::Schema[7.0].define(version: 2025_03_21_011541) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1284,6 +1284,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_19_070014) do
     t.boolean "with_details"
     t.boolean "valid_answer"
     t.integer "question_sort"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "hib_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.integer "min_age"
+    t.integer "max_age"
+    t.decimal "natural_rate", precision: 10, scale: 4
+    t.decimal "accident_rate", precision: 10, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
