@@ -11,6 +11,10 @@
   <td>
     <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
     <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>
+    <% if cov.under_payment? || cov.over_payment? %>
+      <br>
+      <%= content_tag :small, cov.payment_category.classify, class: "fw-bold text-danger"  %>
+    <% end %>
   </td>
   <td>
     <small>
