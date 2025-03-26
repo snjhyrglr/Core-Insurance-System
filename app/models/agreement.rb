@@ -253,6 +253,10 @@ class Agreement < ApplicationRecord
     ["GYRTBR", "GYRTFR"].include?(plan.acronym.upcase)
   end
 
+  # def is_lppi?
+  #   plan.acronym == "LPPI"
+  # end
+
   # * Getter Methods *#
 
   def get_rate_min_age

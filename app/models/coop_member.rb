@@ -25,7 +25,7 @@ class CoopMember < ApplicationRecord
   delegate :age, to: :member
 
   belongs_to :cooperative
-  belongs_to :coop_branch
+  belongs_to :coop_branch, optional: true
   belongs_to :member
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "coop_member_id", dependent: :destroy
   has_many :batch_health_decs, through: :loan_batches
@@ -35,7 +35,7 @@ class CoopMember < ApplicationRecord
   # has_many :process_claims, class_name: "Claims::ProcessClaim"
   has_many :process_claims, as: :insurable, class_name: "Claims::ProcessClaim"
 
-  enum import_type: { manual: 0, import: 1 }
+  enum import_type: { manual: 0, import: 1, migrate: 2 }
 
   def self.ransackable_attributes(auth_object = nil)
     ["coop_branch_id", "cooperative_id", "created_at", "deceased", "full_name", "id", "member_id", "membership_date", "old_mem_code", "transferred", "updated_at"]

@@ -51,6 +51,8 @@ class Batch < ApplicationRecord
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
   belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
+  belongs_to :creator, polymorphic: true, optional: true
+  belongs_to :editor, polymorphic: true, optional: true
 
 
   has_one :cooperative, through: :coop_member
@@ -225,7 +227,7 @@ class Batch < ApplicationRecord
   #* Instance Methods *#
 
   def get_batch_main_benefit_coverage
-    agreement_benefit.product_benefits.find_by(product_benefits: {main: true}).coverage_amount
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true})&.coverage_amount.to_s.to_f
   end
 
   def full_name
