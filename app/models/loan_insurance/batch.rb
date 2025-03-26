@@ -621,7 +621,7 @@ class LoanInsurance::Batch < Batch
   def lppi_coverage
     if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
       adjusted_cov
-    else 
+    else
       loan_amount
     end
   end

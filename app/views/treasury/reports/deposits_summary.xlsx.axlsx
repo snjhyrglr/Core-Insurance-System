@@ -1,0 +1,96 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+bank_name = styles.add_style(
+  b: true,
+  indent: 2,  # Indent text by 2 spaces
+  alignment: { horizontal: :left }  # Align text to the left
+)
+
+bank_headers = styles.add_style(
+  b: true,
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center }, # Center text
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center }, # Center text
+)
+
+currency_style = styles.add_style(
+  num_fmt: 8, # This is the built-in currency format (it shows currency with two decimal places)
+  alignment: { horizontal: :right } # Right-align the currency values
+)
+
+bordered_currency = styles.add_style(
+  b: true,
+  num_fmt: 8, # This is the built-in currency format (it shows currency with two decimal places)
+  alignment: { horizontal: :right }, # Right-align the currency values
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+if params[:type] == "summary"
+  wb.add_worksheet(name: "SUMMARY") do |sheet|
+    sheet.add_row [ "BANK", "AMOUNT DEPOSITED"], style: header_style
+
+    @banks.sort_by { |b| b.name }.each do |b|
+      sheet.add_row [
+        b.name,
+        b.deposits(params[:date_from], params[:date_to])
+      ], style: [nil, currency_style] # Apply the currency style to the second column
+    end
+
+    sheet.add_row [ "TOTAL", @banks.sum('payment_receipts.amount')], style: [header_style, bordered_currency]
+  end
+elsif params[:type] == "report"
+   wb.add_worksheet(name: "REPORT") do |sheet|
+    @banks.sort_by { |b| b.name }.each do |b|
+      sheet.add_row [ b.name.upcase.gsub("CASH IN BANK - ", '') ], style: bank_name
+      sheet.add_row [ "Customer Names", "Invoice No.", "Invoice Date", "CR No.", "CR Date", "Nature of Service", "Amount Deposited" ], style: bank_headers
+
+      invoices = Treasury::CashierEntry
+                .joins(:payment_receipts)
+                .where(payment_receipts: {
+                  accountable: b,
+                  deposit_date: params[:date_from]..params[:date_to]
+                })
+
+      invoices.each do |i|
+        pr = i.payment_receipts.last
+
+        sheet.add_row [ i.coop, i.or_no, i.or_date, pr.receipt_no, pr.receipt_date, nil, pr.amount ],
+          style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_currency]
+      end
+
+      sheet.add_row [ nil, nil, nil, nil, nil, "TOTAL", invoices.sum('payment_receipts.amount') ] ,
+          style: [ nil, nil, nil, nil, nil, bank_headers, bordered_currency]
+    end
+  end
+end

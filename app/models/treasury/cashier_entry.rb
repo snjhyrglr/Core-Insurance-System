@@ -79,6 +79,30 @@ class Treasury::CashierEntry < ApplicationRecord
     .where(invoice_receipts: { id: nil })
   }
 
+  scope :with_payment_receipts, -> (date_from, date_to) {
+    return joins(:payment_receipts).where(payment_receipts: {status: :posted}) if (date_from.nil? || date_to.nil?) || (date_from.empty? || date_to.empty?)
+
+    joins(:payment_receipts)
+    .where(payment_receipts: {deposit_date: date_from..date_to, status: :posted})
+  }
+
+  scope :by_plan, ->(plan_id) {
+    return if plan_id.blank?
+
+    if plan_id == "gyrt"
+      joins(agreement: :plan).where(plans: { plan_type: :gyrt })
+    else
+      joins(agreement: :plan).where(plans: { id: plan_id })
+    end
+  }
+
+
+  scope :by_agent, -> (agent_id) {
+    return if agent_id.nil? || agent_id.empty?
+
+    where(agent: Agent.find(agent_id))
+  }
+
   #* Class Methods *#
 
   def self.last_or_series(branch)
@@ -263,6 +287,10 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def self.ransackable_attributes(auth_object = nil)
     ["or_no"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["agent", "agreement", "payment_receipt", "plan", "remarks"]
   end
 
   def check_computation

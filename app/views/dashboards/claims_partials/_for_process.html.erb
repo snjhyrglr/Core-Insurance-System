@@ -26,5 +26,14 @@
         </div>
         <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "for_process"), class: "text-dark" %></small></div>
       </div>
+
+      <div class="card bg-secondary">
+        <div class="card-body">
+          <p class="text-light card-title">FOR EVALUATION</p>
+          <h2 class="text-light"><%= number_with_delimiter(@for_evaluation.count) %></h2>
+          <small class="text-light"><%= to_currency(@for_evaluation.to_a.sum(&:get_benefit_claim_total)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coso_evaluate"), class: "text-light" %></small></div>
+      </div>
       
     </div>
