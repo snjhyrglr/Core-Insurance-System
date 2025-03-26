@@ -41,12 +41,13 @@ class DashboardsController < ApplicationController
 
       @targets = Target.where(agent: @agent, geo_region_id: region)
 
-
       @fiscal_years = FiscalYear.all
       session[:selected_year] = params[:selected_year] if params[:selected_year].present?
       session[:selected_year] ||= Time.now.year
       @selected_year = session[:selected_year]
       @selected_fiscal_year = FiscalYear.find_by(name: session[:selected_year].to_i)
+
+      @targets = Target.where(agent: @agent, geo_region_id: region, fiscal_year_id: @selected_fiscal_year&.id)
 
 
       # Get the territory name. Ex. -> ["Luzon"] to "Luzon"
