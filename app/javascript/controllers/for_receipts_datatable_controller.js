@@ -37,10 +37,13 @@ manipulateData(data) {
   //or this is the order of the columns in the table
   get columns () {
     return [
+     
+      {data: 'remittance_name'},
       { data: 'or_no' },
       { data: 'or_date'},
       { data: 'amount'},
-      { data: 'particulars'}
+      { data: 'particulars'},
+      {data: 'coop_name'}
     ]
   }
   

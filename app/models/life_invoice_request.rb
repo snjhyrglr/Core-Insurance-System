@@ -26,17 +26,16 @@ class LifeInvoiceRequest < ApplicationRecord
   end
 
 
-  def self.agent_invoices_count(agreement)
+  def self.agent_invoices_count(agreement, year)
     requests = self.latest_per_group_remit
-
-    requests.sum do |request|
-      remittance = request.invoicable.group_remit
   
-      Agreement.where(id: agreement.ids)
-               .joins(:group_remits)
-               .where(group_remits: { id: remittance.id })
-               .count
-    end
+    remittance_ids = requests.map { |request| request.invoicable.group_remit.id }
+  
+    Agreement.where(id: agreement.ids)
+             .joins(:group_remits)
+             .where(group_remits: { id: remittance_ids })
+             .where("YEAR(group_remits.created_at) = ?", year) # ✅ Use the correct table name
+             .count
   end
   
 

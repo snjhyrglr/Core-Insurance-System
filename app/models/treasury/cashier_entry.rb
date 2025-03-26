@@ -355,6 +355,7 @@ class Treasury::CashierEntry < ApplicationRecord
     self.where(agreement: agreement)
         .where(entriable_type: "LoanInsurance::GroupRemit")
         .where("YEAR(or_date) = ?", year) 
+        .joins(:payment_receipts)
         .sum("amount") 
   end
   
@@ -363,7 +364,7 @@ class Treasury::CashierEntry < ApplicationRecord
     .where(entriable_type: "LoanInsurance::GroupRemit")
     .where("YEAR(or_date) = ?", year) 
     .joins(:payment_receipts) 
-    .sum(:agent_com) 
+    .sum("agent_com") 
   end
 
 
@@ -384,7 +385,7 @@ class Treasury::CashierEntry < ApplicationRecord
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
   
-  
+
   
 
 end
