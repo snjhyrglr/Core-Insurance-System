@@ -64,7 +64,7 @@
     <%= to_curr(cov.lppi_premium_paid) %>
     <% if cov.under_payment? || cov.over_payment? %>
       <br>
-      <%= content_tag :small, to_curr(cov.get_under_over_payment) %>
+      <%= content_tag :small, to_curr(cov.get_under_over_payment), class: "text-danger" %>
     <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.unusable? %>
