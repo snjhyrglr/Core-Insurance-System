@@ -11,6 +11,7 @@
           </h2>
           <div id="panelsStayOpen-collapse<%= coop_member.id %>" class="accordion-collapse collapse" aria-labelledby="panelsStayOpen-heading<%= coop_member.id %>">
             <div class="accordion-body">
+              <%= coop_member.id %>
               <% if coop_member.agreements.present? %>
                 <h6 class="text-primary">Coverages</h6>
                 <% coop_member.agreements.each do |agreement| %>

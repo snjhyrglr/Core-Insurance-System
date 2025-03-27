@@ -835,7 +835,7 @@ class ProcessCoveragesController < ApplicationController
       format.pdf do
         pdf = case params[:letter_type]
         when "under_payment" then UnderpaymentPdf.new(@process_coverage, @batches, view_context)
-        when "no_bday" then NobdayPdf.new(@process_coverage, @batches, view_context)
+        when "no_bday" then NoBdayPdf.new(@process_coverage, @batches, view_context)
         when "reconsider" then ReconsiderPdf.new(@process_coverage, @batches, view_context)
         when "denied" then DeniedPdf.new(@process_coverage, @batches, view_context)
         when "fme" then DeniedPdf.new(@process_coverage, @batches, view_context)
