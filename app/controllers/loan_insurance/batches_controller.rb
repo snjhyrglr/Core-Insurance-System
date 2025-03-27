@@ -392,41 +392,19 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def approve_all
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.group_remit.batches
-    approved_count = 0
-    for_approved_count = 0
 
-    @batches.each do |batch|
-      if batch.insurance_status == "for_review" || batch.insurance_status == "pending"
-        for_approved_count += 1
-        # if (18..65).include?(batch.age)
-        # if (batch.agreement_benefit.min_age..batch.agreement_benefit.max_age).include?(batch.age)
-        if batch.get_rate_age_range
-          if batch.valid_health_dec && batch.regular?
-            batch.update_attribute(:insurance_status, "approved") if batch.valid_health_dec
-            approved_count += 1
-          end
-          # @process_coverage.increment!(:approved_count)
+    UndProcess::ApproveAllJob.perform_async(@process_coverage.id)
 
-        end
-      end
-    end
-
-    # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
-    if approved_count == for_approved_count
-      redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
-    elsif approved_count < for_approved_count && approved_count > 0
-      redirect_to process_coverage_path(@process_coverage), notice: "#{approved_count} batch(es) have been approved!"
-    else
-      redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
-    end
+    redirect_to process_coverage_path(@process_coverage), notice: "Approval process started in the background. Refresh later to see results."
   end
 
   def approve_all_without_checking
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.get_batches_not_denied
+    # @batches = @process_coverage.get_batches_not_denied
 
-    @batches.update!(insurance_status: :approved)
+    # @batches.update!(insurance_status: :approved)
+    UndProcess::ApproveNoCheckJob.perform_async(@process_coverage.id)
+
     redirect_to @process_coverage, notice: "All batches have been approved!"
   end
 
