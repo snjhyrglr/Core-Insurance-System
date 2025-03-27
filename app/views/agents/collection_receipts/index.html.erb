@@ -1,32 +1,43 @@
+<%= stylesheet_link_tag "data_tables", "data-turbo-track": "reload" %>
 
-<table class="table table-striped table-bordered">
-  <thead class="thead-dark">
-    <tr>
-      <th>Plan</th>
-      <th>Receipt No.</th>
-      <th>Agent Commission</th>
-      <th>Receipt Date</th>
-      <th>Amount</th>
-      <th>Particulars</th>
-      <th>Payor</th>
+<div class="container-fluid mt-5">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">For Receipts</h2>
+    </div>
 
-    </tr>
-  </thead>
-  <tbody>
-    <% @collection_receipts.each do |pr_entry| %>
-      <tr>
-        <td> <%= pr_entry.agreement.plan.name %> </td>
-        <td><%= pr_entry.payment_receipts.first.receipt_no %></td>  
-        <td><%=pr_entry.agent_com %></td>
-        <td><%= pr_entry.payment_receipts.first.receipt_date.strftime("%A, %B %d, %Y") if pr_entry.payment_receipts.any? %></td>
-        <td><%= number_to_currency(pr_entry.amount, unit: "₱") %></td>
-        <td><%= pr_entry.particulars %></td>
-        <td> <%= pr_entry.payment_receipts.first.payor %> </td>
-  
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+    <div class="card-body">
+      <div class="d-flex justify-content-between mb-3">
+        <div>
+          <%= link_to agents_collection_receipts_for_receipts_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" do %>
+            <%= bootstrap_icon "arrow-counterclockwise" %> 
+          <% end %>
+        </div>
+      </div>
 
-
-<%= console %>
+      <!-- Table Section -->
+      <div class="table-responsive">
+        <table id="collection-receipts-datatable"
+               data-controller="collection-receipts-datatable"
+               data-collection-receipts-datatable-target="table"
+               data-collection-receipts-source="/agents/collection_receipts/index.json"
+               class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+            
+              <th>Remittance Name</th>
+              <th>Receipt No</th>
+              <th>Receipt Date</th>
+              <th>Premium</th>
+              <th>Particulars</th>
+                <th>Payor </th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rows will be added dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
