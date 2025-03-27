@@ -55,6 +55,12 @@ class Employee < ApplicationRecord
     end
   end
 
+  def heads_team
+    if user.head?
+      teams.first
+    end
+  end
+
   def get_approver
     teams.first.employee_teams.find_by(head: true).employee
   end
