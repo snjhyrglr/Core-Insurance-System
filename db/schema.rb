@@ -10,7 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+<<<<<<< HEAD
 ActiveRecord::Schema[7.0].define(version: 2025_03_21_011541) do
+=======
+ActiveRecord::Schema[7.0].define(version: 2025_03_25_061225) do
+>>>>>>> origin/main
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -454,8 +458,14 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_21_011541) do
     t.decimal "system_premium", precision: 10, scale: 2, default: "0.0"
     t.integer "payment_category", default: 0
     t.bigint "invoice_id"
+    t.string "creator_type"
+    t.bigint "creator_id"
+    t.string "editor_type"
+    t.bigint "editor_id"
     t.index ["agreement_benefit_id"], name: "index_batches_on_agreement_benefit_id"
     t.index ["coop_member_id"], name: "index_batches_on_coop_member_id"
+    t.index ["creator_type", "creator_id"], name: "index_batches_on_creator"
+    t.index ["editor_type", "editor_id"], name: "index_batches_on_editor"
     t.index ["invoice_id"], name: "index_batches_on_invoice_id"
   end
 
@@ -1426,7 +1436,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_21_011541) do
     t.integer "re_entry"
     t.integer "re_entry_batch_id"
     t.bigint "invoice_id"
+    t.string "creator_type"
+    t.bigint "creator_id"
+    t.string "editor_type"
+    t.bigint "editor_id"
     t.index ["coop_member_id"], name: "index_loan_insurance_batches_on_coop_member_id"
+    t.index ["creator_type", "creator_id"], name: "index_loan_insurance_batches_on_creator"
+    t.index ["editor_type", "editor_id"], name: "index_loan_insurance_batches_on_editor"
     t.index ["group_remit_id"], name: "index_loan_insurance_batches_on_group_remit_id"
     t.index ["invoice_id"], name: "index_loan_insurance_batches_on_invoice_id"
     t.index ["loan_insurance_loan_id"], name: "index_loan_insurance_batches_on_loan_insurance_loan_id"
@@ -2292,6 +2308,18 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_21_011541) do
     t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
+<<<<<<< HEAD
+=======
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
+>>>>>>> origin/main
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2643,6 +2671,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_21_011541) do
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
   add_foreign_key "territories", "employees", column: "coso_id"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"

@@ -11,6 +11,7 @@ module DateHelper
 
   # "Jan 01, 2020"
   def short_month_day_year(date)
+    date = date&.to_date
     date.present? ? date.strftime('%b %d, %Y') : "-"
   end
 
@@ -19,6 +20,8 @@ module DateHelper
   end
 
   def month_day_year(date)
+    date = date&.to_date
+
     if date == "-"
       date
     else

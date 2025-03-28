@@ -429,10 +429,18 @@ class ProcessCoverage < ApplicationRecord
       end
     when "approved"
       # where(status: :approved).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
-      where(status: :approved, processor: user)
+      if user.user.analyst?
+        where(status: :approved, processor: user)
+      else
+        where(status: :approved, team: user.heads_team)
+      end
     when "denied"
       # where(status: :denied).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
-      where(status: :denied).where(processor: user)
+      if user.user.analyst?
+        where(status: :denied).where(processor: user)
+      else
+        where(status: :denied).where(team: user.heads_team)
+      end
     when "pending"
       where(status: :for_process, processor: user)
     when "for_process"

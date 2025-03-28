@@ -11,6 +11,10 @@
   <td>
     <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
     <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>
+    <% if cov.under_payment? || cov.over_payment? %>
+      <br>
+      <%= content_tag :small, cov.payment_category.classify, class: "fw-bold text-danger"  %>
+    <% end %>
   </td>
   <td>
     <small>
@@ -62,6 +66,10 @@
   <!-- PREMIUM PAID -->
   <td class="text-end">
     <%= to_curr(cov.lppi_premium_paid) %>
+    <% if cov.under_payment? || cov.over_payment? %>
+      <br>
+      <%= content_tag :small, to_curr(cov.get_under_over_payment), class: "text-danger" %>
+    <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
@@ -163,19 +171,13 @@
     </div>
   </td>
   <td>
-    <% if process_coverage.processor == current_user.userable %>
+    <% if process_coverage.processor == current_user.userable || current_user.head? || current_user.senior_officer? %>
       <% if cov.batch_remarks.count == 0 %>
-        <%= content_tag :small do %>
-          <% if cov.insurance_status == "approved" %>
-            <i class="bi bi-chat-left"></i>
-          <% else %>
-            <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
-          <% end %>
-        <% end %>
+        <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
       <% else %>
         <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
-        <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, batch: batch), data: { turbo_frame: "reg_form_modal" } %>
       <% end %>
     <% end %>
+    
   </td>
 </tr>

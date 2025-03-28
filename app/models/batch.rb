@@ -51,6 +51,8 @@ class Batch < ApplicationRecord
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
   belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
+  belongs_to :creator, polymorphic: true, optional: true
+  belongs_to :editor, polymorphic: true, optional: true
 
 
   has_one :cooperative, through: :coop_member

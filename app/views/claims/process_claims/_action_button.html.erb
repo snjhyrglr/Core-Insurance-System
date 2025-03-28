@@ -40,8 +40,8 @@
   <div class="col-md-6">
     <div class="text-end">
       <div class="btn-group" role="group" aria-label="Button group with nested dropdown">
-        <%= link_to 'Process Claims', get_process_claims_process_claim_path(@process_claim, p: "process"), class: "btn btn-outline-primary", data: { turbo_confirm: "Are you sure?" } if @process_claim.user.nil? %>
-        <%= link_to 'Revert Process', get_process_claims_process_claim_path(@process_claim, p: "unprocess"), class: "btn btn-warning", data: { turbo_confirm: "Are you sure?" } unless @process_claim.user.nil? %>
+        <%= link_to 'Process Claims', get_process_claims_process_claim_path(@process_claim, p: "process"), class: "btn btn-outline-primary", data: { turbo_confirm: "Are you sure?" } if @process_claim.user.nil? && !current_user.is_coop_user? %>
+        <%= link_to 'Revert Process', get_process_claims_process_claim_path(@process_claim, p: "unprocess"), class: "btn btn-warning", data: { turbo_confirm: "Are you sure?" } unless @process_claim.user.nil? || current_user.is_coop_user? %>
 
         <% claim_approver = Claims::ClaimApprover.find_by(process_claim: @process_claim, user: current_user) %>
         <% if @process_claim.processing? && claim_approver.present? %>

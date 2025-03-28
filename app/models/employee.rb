@@ -17,6 +17,8 @@ class Employee < ApplicationRecord
   has_many :processor_pcs, class_name: "ProcessCoverage", foreign_key: 'processor_id'
   has_many :approver_pcs, class_name: "ProcessCoverage", foreign_key: 'approver_id'
   has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: 'employee_id'
+  has_many :batches, as: :creator
+  has_many :batches, as: :editor
 
   has_many :coverage_notifications, as: :creator
 
@@ -50,6 +52,12 @@ class Employee < ApplicationRecord
       "#{first_name} #{middle_name[0]} #{last_name}".titleize
     else
       "#{last_name}".titleize
+    end
+  end
+
+  def heads_team
+    if user.head?
+      teams.first
     end
   end
 
