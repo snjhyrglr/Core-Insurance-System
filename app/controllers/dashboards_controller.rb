@@ -39,7 +39,7 @@ class DashboardsController < ApplicationController
       session[:region] ||= @target_region.first
       region = session[:region]
 
-      @targets = Target.where(agent: @agent, geo_region_id: region)
+      # @targets = Target.where(agent: @agent, geo_region_id: region)
 
       @fiscal_years = FiscalYear.all
       session[:selected_year] = params[:selected_year] if params[:selected_year].present?

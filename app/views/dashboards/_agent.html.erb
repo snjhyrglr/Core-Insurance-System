@@ -1,295 +1,310 @@
 
 
-    <!-- Custom fonts for this template-->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script> <!-- Data Labels Plugin -->
+<!-- Custom fonts for this template-->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script> <!-- Data Labels Plugin -->
 
-    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-    <link
-        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
-        rel="stylesheet">
+<link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+<link
+    href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+    rel="stylesheet">
 
-    <body id="page-top">
-                <!-- Begin Page Content -->
-                <div class="container-fluid">
+<body id="page-top">
+            <!-- Begin Page Content -->
+            <div class="container-fluid">
 
-                    <h2 class = "text-center"><%=@territory%> Territory</h2>
+          <h2 class="text-center"><%= @territory.present? ? "#{@territory} Territory" : "#{@territory} Territory" %></h2>
 
-                    <!-- Content Row -->
-                     <div class="container-fluid px-4">
-              <h1 class="mt-4">Agent Dashboard</h1>
-            <div class="mt-2">
-                <%= render 'shared/filter_btn' do %>
-                 <% GeoRegion.where(id: @target_region).each do |region| %>
-                    <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
-                  <% end %>
-                <% end %>
-            </div>
-
-
-            <div class="row">
-            <div class="col-xl-3 col-md-6">
-                <div class="card bg-danger text-white mb-3 shadow-sm" style="min-height: 100px;">
-                    <div class="card-body p-2">
-                        <div class="fw-semibold" style="font-size: 0.9rem;">Total Target Premium:</div>
-                        <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                        <%= number_to_currency(@targets.where(fiscal_year: @selected_fiscal_year).sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                      </p>
-                    </div>
-
-   
-                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                        <a class="small text-white text-decoration-none fw-semibold" href="#">View Details</a>
-                        <i class="fas fa-angle-right"></i>
-                    </div>
-                </div>
-            </div>
-        
-            <div class="col-xl-3 col-md-6">
-                <div class="card bg-primary text-white mb-3 shadow-sm" style="min-height: 100px;">
-                    <div class="card-body p-2">
-                        <div class="fw-semibold" style="font-size: 0.9rem;">Total Gross Premium</div>
-                          <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                            <%= number_to_currency(@total_gross_premium, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                          </p>
-                    </div>
-                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                        <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
-                        <i class="fas fa-angle-right"></i>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-xl-3 col-md-6">
-            <div class="card text-white bg-success mb-3 shadow-sm" style="min-height: 100px;">  <%# Green for Total Commission %>
-                <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">Total Agent Commission:</div>
-                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                        <%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                    </p>
-                </div>
-            </div>
+                <!-- Content Row -->
+                 <div class="container-fluid px-4">
+          <h1 class="mt-4">Agent Dashboard</h1>
+        <div class="mt-2">
+            <%= render 'shared/filter_btn' do %>
+             <% GeoRegion.where(id: @target_region).each do |region| %>
+                <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
+              <% end %>
+            <% end %>
         </div>
-        
+
+
+        <div class="row">
         <div class="col-xl-3 col-md-6">
-            <div class="card text-white" style="background-color: #fd7e14; min-height: 100px;"> <%# Orange for Pending Commission %>
+            <div class="card bg-danger text-white mb-3 shadow-sm" style="min-height: 100px;">
                 <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">Pending Agent Commission:</div>
+                    <div class="fw-semibold" style="font-size: 0.9rem;">Total Target Premium:</div>
                     <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                        <%= number_to_currency(@for_receipts.sum(:agent_com), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                    </p>
+                    <%= number_to_currency(@targets.where(fiscal_year: @selected_fiscal_year).sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                  </p>
                 </div>
-            </div>
-        </div>
-        
-        
-            <div class="col-xl-3 col-md-6">
-                <div class="card bg-warning text-white mb-3 shadow-sm" style="min-height: 100px;">
-                    <div class="card-body p-2">
-                        <div class="fw-semibold" style="font-size: 0.9rem;">For Receipts</div>
-                      <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@for_receipts.size %> </p>
-                    </div>
 
-                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                        <%= link_to "View", agents_collection_receipts_for_receipts_path, class: "small text-white text-decoration-none fw-semibold" %>
-                        <i class="fas fa-angle-right"></i>
-                    </div>
-                </div>
-            </div>
-        
-            <div class="col-xl-3 col-md-6">
-                <div class="card bg-info text-white mb-3 shadow-sm" style="min-height: 100px;">
-                    <div class="card-body p-2">
-                        <div class="fw-semibold" style="font-size: 0.9rem;">For Invoice</div>                      
-                        <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@total_invoices %> </p>  
-                    </div>
-                    <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                        <%= link_to "View Details", agents_remits_for_ors_index_path, class: "small text-white text-decoration-none fw-semibold" %>
-                        <i class="fas fa-angle-right"></i>
-                    </div>
+
+                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                    <a class="small text-white text-decoration-none fw-semibold" href="#">View Details</a>
+                    <i class="fas fa-angle-right"></i>
                 </div>
             </div>
         </div>
-      <div class="container mt-4">
-  <div class="d-flex justify-content-between align-items-center">
     
-    <!-- Left Section: Title + Button -->
-    <div class="d-flex align-items-center gap-2">
-      <h5 class="mb-0">Select Year:</h5>
-   <%= link_to agent_dashboards_path, class: "btn", style: "background-color: yellow; color: black;", data: { turbo: false } do %>
-  <%= bootstrap_icon "arrow-counterclockwise" %>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-3 shadow-sm" style="min-height: 100px;">
+                <div class="card-body p-2">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">Total Gross Premium</div>
+                      <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                        <%= number_to_currency(@total_gross_premium, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                      </p>
+                </div>
+                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                    <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+        <div class="card text-white bg-success mb-3 shadow-sm" style="min-height: 100px;">  <%# Green for Total Commission %>
+            <div class="card-body p-2">
+                <div class="fw-semibold" style="font-size: 0.9rem;">Total Agent Commission:</div>
+                <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                    <%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card text-white" style="background-color: #fd7e14; min-height: 100px;"> <%# Orange for Pending Commission %>
+            <div class="card-body p-2">
+                <div class="fw-semibold" style="font-size: 0.9rem;">Pending Agent Commission:</div>
+                <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+                    <%= number_to_currency(@for_receipts.sum(:agent_com), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-white mb-3 shadow-sm" style="min-height: 100px;">
+                <div class="card-body p-2">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">For Receipts</div>
+                  <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@for_receipts.size %> </p>
+                </div>
+                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                    <%= link_to "View", agents_collection_receipts_for_receipts_path, class: "small text-white text-decoration-none fw-semibold" %>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+    
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white mb-3 shadow-sm" style="min-height: 100px;">
+                <div class="card-body p-2">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">For Invoice</div>                      
+                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@total_invoices %> </p>  
+                </div>
+                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                    <%= link_to "View Details", agents_remits_for_ors_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="container mt-4">
+<div class="d-flex justify-content-between align-items-center">
+
+<!-- Left Section: Title + Button -->
+<div class="d-flex align-items-center gap-2">
+  <h5 class="mb-0">Select Year:</h5>
+<%= link_to agent_dashboards_path, class: "btn", style: "background-color: yellow; color: black;", data: { turbo: false } do %>
+<%= bootstrap_icon "arrow-counterclockwise" %>
 <% end %>
 
-    </div>
-
-    <!-- Right Section: Year Dropdown -->
- <select id="yearSelector" class="form-select w-auto">
-  <% @fiscal_years.each do |year| %>
-    <option value="<%= year.name %>" <%= "selected" if year.name.to_i == @selected_year.to_i %>>
-      <%= year.name %>
-    </option>
-  <% end %>
-</select>
-
-  </div>
 </div>
 
-                        <div class="container mt-4">
-                          <div class="card shadow-sm">
-                            <div class="card-header bg-dark text-white">
-                              <h5 class="mb-0">Total Sales Breakdown</h5>
-                            </div>
-                            <div class="card-body">
-                              <canvas id="totalSalesChart" height="250"></canvas>
-                            </div>
-                          </div>
+<!-- Right Section: Year Dropdown -->
+<select id="yearSelector" class="form-select w-auto">
+<% @fiscal_years.each do |year| %>
+<option value="<%= year.name %>" <%= "selected" if year.name.to_i == @selected_year.to_i %>>
+  <%= year.name %>
+</option>
+<% end %>
+</select>
+
+</div>
+</div>
+
+                    <div class="container mt-4">
+                      <div class="card shadow-sm">
+                        <div class="card-header bg-dark text-white">
+                          <h5 class="mb-0">Total Sales Breakdown</h5>
                         </div>
-
-
-                        <div class="container mt-4">
-                        <div class="card shadow-sm">
-                          <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">Monthly Sales Breakdown</h5>
-                            <select id="monthSelector" class="form-select w-auto">
-                              <option value="January">January</option>
-                              <option value="February">February</option>
-                              <option value="March">March</option>
-                              <option value="April">April</option>
-                              <option value="May">May</option>
-                              <option value="June">June</option>
-                              <option value="July">July</option>
-                              <option value="August">August</option>
-                              <option value="September">September</option>
-                              <option value="October">October</option>
-                              <option value="November">November</option>
-                              <option value="December">December</option>
-                            </select>
-                          </div>
-                          <div class="card-body">
-                            <canvas id="salesChart" height="250"></canvas>
-                          </div>
+                        <div class="card-body">
+                          <canvas id="totalSalesChart" height="250"></canvas>
                         </div>
                       </div>
+                    </div>
 
-                                           
-                    <!-- Content Row -->
 
-                    <div class="row">
+                    <div class="container mt-4">
+                    <div class="card shadow-sm">
+                      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Monthly Sales Breakdown</h5>
+                        <select id="monthSelector" class="form-select w-auto">
+                          <option value="January">January</option>
+                          <option value="February">February</option>
+                          <option value="March">March</option>
+                          <option value="April">April</option>
+                          <option value="May">May</option>
+                          <option value="June">June</option>
+                          <option value="July">July</option>
+                          <option value="August">August</option>
+                          <option value="September">September</option>
+                          <option value="October">October</option>
+                          <option value="November">November</option>
+                          <option value="December">December</option>
+                        </select>
+                      </div>
+                      <div class="card-body">
+                      
+                        <canvas id="salesChart" height="250"></canvas>
+                      </div>
+                    </div>
+                  </div>
 
-                        <!-- Agent Agreements -->
-                        <div class="col-xl-12 col-lg-7">
-                            <div class="card shadow mb-4">
-                                <div
-                                    class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                    <h6 class="m-0 font-weight-bold text-primary">Agent Agreements</h6>                              
-                                </div>
-                                
-                                <!-- Card Body -->
-                                <div class="card-body">
-                                  <table class="table table-bordered">
-                                    <thead class="table-dark text-white"> 
-                                      <tr> 
-                                        <th>Agreement Name</th>
-                                        <th class="text-center">Count</th>
-                                        <th>Approved Premium</th>
-                                        <th>Target Premium</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody>  
-                                      <% @full_plans_data.each do |plan_name, count| %>
-                                        <tr> 
-                                        <td>
-                                        <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
-                                          <%= link_to plan_name, agents_lppi_group_remits_index_path(region: session[:region]) %>
-                                        <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
-                                          <%= link_to plan_name, agents_group_remits_index_path(region: session[:region]) %>
-                                        <% else %>
-                                          <%= plan_name %> 
-                                        <% end %>
-                                      </td>
-                                          <td class="text-center"><%= count %></td>
-                                      
-                                        <td><%= formatted_premium(plan_name, @lppi_total_premium, @gyrt_total_premium) %></td>  
-                                        <td><%= formatted_plan_total(plan_name, @targets) %></td>
+                                       
+                <!-- Content Row -->
 
-                                        </tr>
-                                      <% end %>
-                                    </tbody>
-                                  </table>  
-                                </div>
+                <div class="row">
+
+                    <!-- Agent Agreements -->
+                    <div class="col-xl-12 col-lg-7">
+                        <div class="card shadow mb-4">
+                            <div
+                                class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                                <h6 class="m-0 font-weight-bold text-primary">Agent Agreements</h6>                              
                             </div>
-                        </div>
+                            
+                            <!-- Card Body -->
+                            <div class="card-body">
+                              <table class="table table-bordered">
+                                <thead class="table-dark text-white"> 
+                                  <tr> 
+                                    <th>Agreement Name</th>
+                                    <th class="text-center">Count</th>
+                                    <th>Approved Premium</th>
+                                    <th>Target Premium</th>
+                                  </tr>
+                                </thead>
+                                <tbody>  
+                                  <% @full_plans_data.each do |plan_name, count| %>
+                                    <tr> 
+                                    <td>
+                                    <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
+                                      <%= link_to plan_name, agents_lppi_group_remits_index_path(region: session[:region]) %>
+                                    <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
+                                      <%= link_to plan_name, agents_group_remits_index_path(region: session[:region]) %>
+                                    <% else %>
+                                      <%= plan_name %> 
+                                    <% end %>
+                                  </td>
+                                      <td class="text-center"><%= count %></td>
+                                  
+                                    <td><%= formatted_premium(plan_name, @lppi_total_premium, @gyrt_total_premium) %></td>  
+                                    <td><%= formatted_plan_total(plan_name, @targets) %></td>
 
-
-                    <!-- Content Row -->
-                    <div class="row">
-
-                        <!-- Content Column -->
-                            <div class="col-xl-12 col-lg-7">
-                            <div class="card shadow mb-4">
-
-                            <!-- Generate MOA -->
-                            <div class="card shadow mb-4">
-                              <div class="card-header py-3">
-                                <h6 class="m-0 font-weight-bold text-primary">Generate MOA</h6>
-                              </div>
-                              <div class="card-body">
-                                  <p>Generate a Memorandum of Agreement for LPPI and GYRT</p>
-                                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateMoaModal">
-                                    Generate MOA →
-                                  </button>
-                                </div>
-                              </div>
-
-                              <!-- Modal -->
-                              <div class="modal fade" id="generateMoaModal" tabindex="-1" aria-labelledby="generateMoaModalLabel" aria-hidden="true">
-                                <div class="modal-dialog">
-                                  <div class="modal-content">
-                                    <div class="modal-header">
-                                      <h5 class="modal-title" id="generateMoaModalLabel">Generate MOA</h5>
-                                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                      <!-- Blank for now -->
-                                    </div>
-                                    <div class="modal-footer">
-                                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                    </div>
-                                  </div>
-                                </div>
+                                    </tr>
+                                  <% end %>
+                                </tbody>
+                              </table>  
                             </div>
                         </div>
                     </div>
 
+
+                <!-- Content Row -->
+                <div class="row">
+
+                    <!-- Content Column -->
+                        <div class="col-xl-12 col-lg-7">
+                        <div class="card shadow mb-4">
+
+                        <!-- Generate MOA -->
+                        <div class="card shadow mb-4">
+                          <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Generate MOA</h6>
+                          </div>
+                          <div class="card-body">
+                              <p>Generate a Memorandum of Agreement for LPPI and GYRT</p>
+                              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateMoaModal">
+                                Generate MOA →
+                              </button>
+                            </div>
+                          </div>
+
+                          <!-- Modal -->
+                          <div class="modal fade" id="generateMoaModal" tabindex="-1" aria-labelledby="generateMoaModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                              <div class="modal-content">
+                                <div class="modal-header">
+                                  <h5 class="modal-title" id="generateMoaModalLabel">Generate MOA</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <!-- Blank for now -->
+                                </div>
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <!-- /.container-fluid -->
 
             </div>
-            <!-- End of Main Content -->
+            <!-- /.container-fluid -->
 
         </div>
-        <!-- End of Content Wrapper -->
+        <!-- End of Main Content -->
 
     </div>
-    <!-- End of Page Wrapper -->
+    <!-- End of Content Wrapper -->
 
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
-    </a>
+</div>
+<!-- End of Page Wrapper -->
+
+<!-- Scroll to Top Button-->
+<a class="scroll-to-top rounded" href="#page-top">
+    <i class="fas fa-angle-up"></i>
+</a>
 
 </body>
 
 
 <script> 
-document.addEventListener("DOMContentLoaded", function () {
+
+document.addEventListener("turbo:load", function () {
     const yearSelector = document.getElementById("yearSelector");
+
+    if (!yearSelector) return; // Prevent errors if the element doesn't exist on some pages
+
+    // Get the selected year from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const storedYear = urlParams.get("selected_year");
+
+    // If a year is stored in the URL, set it as the selected value
+    if (storedYear) {
+        yearSelector.value = storedYear;
+    }
 
     yearSelector.addEventListener("change", function () {
         const selectedYear = this.value;
         const url = new URL(window.location.href);
-        url.searchParams.set("selected_year", selectedYear); // Update URL in browser
-        window.history.pushState({}, "", url); // Change URL without reload
+        url.searchParams.set("selected_year", selectedYear); // Update URL
+
+        // Change the URL without reloading
+        window.history.pushState({}, "", url);
 
         // Send an AJAX request to update the session
         fetch("/update_selected_year", {
@@ -303,17 +318,18 @@ document.addEventListener("DOMContentLoaded", function () {
         .then(response => response.json())
         .then(data => {
             console.log("Session updated:", data);
-            // Redirect to agent_dashboards_path
-            window.location.href = "<%= agent_dashboards_path %>";  
+            // Reload the page to reflect the changes
+            location.reload();
         })
         .catch(error => console.error("Error updating session:", error));
     });
+
+    // Fetch and reinitialize charts when navigating back to this page
+    if (document.getElementById("salesChart") && document.getElementById("totalSalesChart")) {
+        fetchTarget(); 
+    }
 });
+
 
 </script>
 <script src="<%= asset_path 'sales-chart.js' %>"></script>
-
-
-
-
-<%= console %>

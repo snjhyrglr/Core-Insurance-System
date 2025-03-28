@@ -23,9 +23,6 @@ async function fetchTarget() {
             "September": monthlyTarget, "October": monthlyTarget, "November": monthlyTarget, "December": monthlyTarget
         };
 
-        // Log result (for debugging)
-        console.log("Monthly Target Sales:", monthlyTargetSales);
-
         // Fetch sales data after setting monthly targets
         fetchSalesData(new Date().getFullYear());
 
@@ -45,21 +42,23 @@ async function fetchSalesData(year) {
 
         // Reset month selector to January when year changes
         const monthSelector = document.getElementById('monthSelector');
-        monthSelector.innerHTML = ''; // Clear old options
+        if (monthSelector) {
+            monthSelector.innerHTML = ''; // Clear old options
 
-        Object.keys(monthlyTargetSales).forEach(month => {
-            const option = document.createElement('option');
-            option.value = month;
-            option.textContent = month;
-            monthSelector.appendChild(option);
-        });
+            Object.keys(monthlyTargetSales).forEach(month => {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = month;
+                monthSelector.appendChild(option);
+            });
 
-        monthSelector.value = "January"; // Set default month
-        initializeCharts(salesData, "January"); // Reinitialize charts with default month
+            monthSelector.value = "January"; // Set default month
+            initializeCharts(salesData, "January"); // Reinitialize charts with default month
 
-        monthSelector.addEventListener('change', function () {
-            updateSalesChart(salesData, this.value);
-        });
+            monthSelector.addEventListener('change', function () {
+                updateSalesChart(salesData, this.value);
+            });
+        }
 
     } catch (error) {
         console.error("Error fetching sales data:", error);
@@ -87,11 +86,16 @@ function initializeSalesData(data) {
 function initializeCharts(salesData, selectedMonth) {
     const months = Object.keys(salesData);
 
+    const salesChartElement = document.getElementById('salesChart');
+    const totalSalesChartElement = document.getElementById('totalSalesChart');
+
+    if (!salesChartElement || !totalSalesChartElement) return; // Exit if elements are missing
+
     // Destroy existing charts before creating new ones
     if (salesChart) salesChart.destroy();
     if (totalSalesChart) totalSalesChart.destroy();
 
-    const ctx = document.getElementById('salesChart').getContext('2d');
+    const ctx = salesChartElement.getContext('2d');
     salesChart = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -110,7 +114,7 @@ function initializeCharts(salesData, selectedMonth) {
         }
     });
 
-    const totalSalesCtx = document.getElementById('totalSalesChart').getContext('2d');
+    const totalSalesCtx = totalSalesChartElement.getContext('2d');
 
     let totalActual = 0, totalTarget = 0;
     const cumulativeActual = months.map(month => {
@@ -167,17 +171,26 @@ function initializeCharts(salesData, selectedMonth) {
 
 // Function to update sales chart when month changes
 function updateSalesChart(salesData, selectedMonth) {
-    salesChart.data.datasets[0].label = `${selectedMonth} Sales (Actual: ${formatCurrency(salesData[selectedMonth].actual)}, Target: ${formatCurrency(salesData[selectedMonth].target)})`;
-    salesChart.data.datasets[0].data = [salesData[selectedMonth].actual, salesData[selectedMonth].target];
-    salesChart.update();
+    if (salesChart) {
+        salesChart.data.datasets[0].label = `${selectedMonth} Sales (Actual: ${formatCurrency(salesData[selectedMonth].actual)}, Target: ${formatCurrency(salesData[selectedMonth].target)})`;
+        salesChart.data.datasets[0].data = [salesData[selectedMonth].actual, salesData[selectedMonth].target];
+        salesChart.update();
+    }
 }
 
 // Listen for year selection changes and fetch new data
-document.getElementById('yearSelector').addEventListener('change', function () {
-    const selectedYear = this.value;
-    fetchSalesData(selectedYear);
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById('yearSelector')?.addEventListener('change', function () {
+        const selectedYear = this.value;
+        fetchSalesData(selectedYear);
+    });
 });
 
+// Ensure the charts load correctly with Turbo
+document.addEventListener("turbo:load", function () {
+    fetchTarget();
+});
 
-// Fetch target data first, then sales data
-fetchTarget();
+document.addEventListener("turbo:render", function () {
+    fetchTarget();
+});
