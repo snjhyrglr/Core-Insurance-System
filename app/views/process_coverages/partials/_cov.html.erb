@@ -172,9 +172,11 @@
   </td>
   <td>
     <% if process_coverage.processor == current_user.userable || current_user.head? || current_user.senior_officer? %>
-      <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
-    <% else %>
-      <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
+      <% if cov.batch_remarks.count == 0 %>
+        <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+      <% else %>
+        <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
+      <% end %>
     <% end %>
     
   </td>
