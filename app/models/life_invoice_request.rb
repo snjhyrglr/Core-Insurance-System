@@ -17,13 +17,15 @@ class LifeInvoiceRequest < ApplicationRecord
   }
 
   def self.latest_per_group_remit
-    latest_for_invoice
-                    .reject { |req| req.invoicable.nil? }  # Skip records where invoicable is nil
-                    .group_by { |req| req.invoicable.group_remit.id }
-                    .transform_values { |reqs| reqs.max_by(&:created_at) }
-                    .values
-
+    latest = LifeInvoiceRequest
+               .select("MAX(id) AS id")  # Get the latest ID per invoicable_id
+               .where(status: [statuses[:requested], statuses[:invoice_cancelled]])
+               .where.not(invoicable_id: nil)
+               .group(:invoicable_id)
+  
+    LifeInvoiceRequest.where(id: latest.map(&:id))  # Fetch the full records
   end
+  
 
 
   def self.agent_invoices_count(agreement, year)

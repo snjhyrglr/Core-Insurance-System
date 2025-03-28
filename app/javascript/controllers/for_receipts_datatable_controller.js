@@ -43,7 +43,7 @@ manipulateData(data) {
       { data: 'or_date'},
       { data: 'amount'},
       { data: 'particulars'},
-      {data: 'coop_name'}
+      {data: 'coop_name'},
     ]
   }
   

@@ -1,12 +1,12 @@
 class Agents::RemitsForOrsController < ApplicationController
   def index
     @agent = current_user.userable
-    region = session[:region]
-    @agreements = @agent.agreements.joins(:cooperative, :targets)
-                                     .where(agent: @agent)
-                                     .where(cooperatives: { geo_region_id: region })
-                                     .distinct
-  
-    @requests = LifeInvoiceRequest.latest_per_group_remit
+    session[:region] = params[:region] if params[:region].present?
+    session[:selected_year] ||= Time.now.year
+
+    respond_to do |format|
+      format.html
+      format.json { render json: ForInvoiceDatatable.new(params, view_context: view_context, current_user: current_user, session: session) }
+    end
   end
 end

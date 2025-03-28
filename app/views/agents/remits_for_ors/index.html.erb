@@ -1,39 +1,42 @@
-<h1>For Invoice</h1>
+<%= stylesheet_link_tag "data_tables", "data-turbo-track": "reload" %>
 
-<% if @requests.present? %>
-  <div class="table-responsive mt-3">
-    <table class="table table-bordered table-hover table-striped">
-      <thead class="table-primary">
-        <tr>
-          <th>Remittance Name</th>
-          <th>Request Created</th>
-          <th>Coop Name</th>
-          <th>Processed By</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @requests.each do |req| %>
-          <% pc = req.invoicable %>
-          <% remittance = req.invoicable.group_remit %>
-            
-         
-          <% if @agreements.include?(remittance.agreement) %>
-            <tr>
-              <td><%= remittance.name %></td>
-              <td><%= req.created_at.strftime("%B %d, %Y %I:%M %p") %></td>
-              <td> <%= remittance.agreement.cooperative.name %> </td>
-              <td><%= pc.processor.initials_name %></td>
-  
+<div class="container-fluid mt-5">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">For Invoice</h2>
+    </div>
 
-            </tr>
+    <div class="card-body">
+      <div class="d-flex justify-content-between mb-3">
+        <div>
+          <%= link_to agents_remits_for_ors_index_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" do %>
+            <%= bootstrap_icon "arrow-counterclockwise" %> 
           <% end %>
-        <% end %>
-      </tbody>
-    </table>
+        </div>
+      </div>
+
+      <!-- Table Section -->
+      <div class="table-responsive">
+        <table id="for-invoice-datatable"
+               data-controller="for-invoice-datatable"
+               data-for-invoice-datatable-target="table"
+               data-for-invoice-source="/agents/remits_for_ors/index.json"
+               class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+            
+              <th>Remittance Name</th>
+              <th>Created At</th>
+              <th>Coop Name</th>
+              <th>Processor Name</th>
+         
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rows will be added dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
-<% else %>
-  <p class="text-muted">No requests available.</p>
-<% end %>
-
-
-
+</div>
