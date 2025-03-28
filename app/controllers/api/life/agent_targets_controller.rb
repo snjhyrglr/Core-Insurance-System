@@ -1,4 +1,7 @@
 class Api::Life::AgentTargetsController < ApplicationController
+  before_action :authenticate_user!  # Ensure user is logged in
+  before_action :authorize_agent!
+
     def show
       agent = current_user.userable
       region = session[:region]
@@ -8,4 +11,14 @@ class Api::Life::AgentTargetsController < ApplicationController
   
       render json: { target_premium: target_premium }
     end
+
+
+    private
+
+    def authorize_agent!
+      unless current_user.userable_type == "Agent" || current_user.admin?
+        render json: { error: "Unauthorized" }, status: :unauthorized
+      end
+    end
+  
   end
