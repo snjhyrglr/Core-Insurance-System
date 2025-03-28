@@ -1,15 +1,21 @@
-<% batch_remarks.order(created_at: :desc).each do |rem| %>
-  <%= content_tag :div, class: "d-flex justify-content-between align-items-center" do %>
-    <%= content_tag :p, class: "mb-1" do %>
-      <%= rem.denied? && rem.user_type == 'CoopUser' ? 'System' : rem.user %>
-      <%= content_tag :small, "- #{time_ago_in_words(rem.created_at)} ago" %>
-      <%= batch_rem_status(rem.status) %>
+<% if batch_remarks.count > 0 %>
+  <% batch_remarks.order(created_at: :desc).each do |rem| %>
+    <%= content_tag :div, class: "d-flex justify-content-between align-items-center" do %>
+      <%= content_tag :p, class: "mb-1" do %>
+        <%= rem.denied? && rem.user_type == 'CoopUser' ? 'System' : rem.user %>
+        <%= content_tag :small, "- #{time_ago_in_words(rem.created_at)} ago" %>
+        <%= batch_rem_status(rem.status) %>
+      <% end %>
     <% end %>
+    <%= content_tag :p, rem.remark, class: "small mb-0 fst-italic" %>
+    <%= content_tag :hr %>
   <% end %>
-  <%= content_tag :p, rem.remark, class: "small mb-0 fst-italic" %>
-  <%= content_tag :hr %>
+  <div class="mb-2">
+    <%= render PaginationComponent.new(results: @pagy_br) %>
+  </div>
+  <% if process_coverage.processor == current_user.userable || current_user.head? || current_user.senior_officer? %>
+    <%= link_to "New Remark", new_batch_remark_path(ref: @batch, pro_cov: process_coverage, batch_status: "New", batch_type: @batch.class.name), class: "btn btn-sm btn-primary", data: { turbo_frame: "reg_form_modal" } %>
+  <% end %>
+  <% else %>
+  <%= content_tag :h5, "No Remark(s)." %>
 <% end %>
-<div class="mb-2">
-  <%= render PaginationComponent.new(results: @pagy_br) %>
-</div>
-<%= link_to "New Remark", new_batch_remark_path(ref: @batch, pro_cov: process_coverage, batch_status: "New", batch_type: @batch.class.name), class: "btn btn-sm btn-primary", data: { turbo_frame: "reg_form_modal" } %>

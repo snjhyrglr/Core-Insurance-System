@@ -171,19 +171,11 @@
     </div>
   </td>
   <td>
-    <% if process_coverage.processor == current_user.userable %>
-      <% if cov.batch_remarks.count == 0 %>
-        <%= content_tag :small do %>
-          <% if cov.insurance_status == "approved" %>
-            <i class="bi bi-chat-left"></i>
-          <% else %>
-            <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
-          <% end %>
-        <% end %>
-      <% else %>
-        <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
-        <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, batch: batch), data: { turbo_frame: "reg_form_modal" } %>
-      <% end %>
+    <% if process_coverage.processor == current_user.userable || current_user.head? || current_user.senior_officer? %>
+      <%= link_to '<i class="bi bi-chat-left"></i>'.html_safe, new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "New", batch_type: cov.class.name), class: "text-dark", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+    <% else %>
+      <%= link_to '<i class="bi bi-chat-left-text"></i>'.html_safe, modal_remarks_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %>
     <% end %>
+    
   </td>
 </tr>
