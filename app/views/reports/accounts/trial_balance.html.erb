@@ -1,1 +1,111 @@
-<%= render 'accounting/shared/search_form', title: "TRIAL BALANCE", url: trial_balance_reports_accounts_path %>
+<%#= render 'accounting/shared/search_form', title: "TRIAL BALANCE", url: trial_balance_reports_accounts_path %>
+
+<h3 class="text-primary">TRIAL BALANCE</h3>
+
+<div class="<%= flex_justify_align('', 'end') %> gap-3">
+  <div class="card">
+    <div class="card-body <%= flex_justify_align("between", "end", true) %> gap-3"> 
+      <div class="d-flex gap-1">
+        <%= form_with url: trial_balance_reports_accounts_path, method: :get do |form| %>
+          <div class="<%= flex_justify_align('center', 'center') %> gap-1 mb-2">
+            <%= form.text_field :date_from, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date From',
+                error: '*Required',
+                class: 'form-control text-center',
+                value: params[:date_from].present? ? params[:date_from] : Date.today.beginning_of_year
+              %> 
+            <span>-</span>
+            <%= form.text_field :date_to, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date To',
+                error: '*Required',
+                class: 'form-control text-center',
+                value: params[:date_to].present? ? params[:date_to] : Date.today
+              %> 
+          </div>
+          <div class="<%= flex_justify_align('between') %> mt-3">
+            <div class="">
+              <%= form.submit "Search", class: "#{small_btn('warning')}" %>
+              <%= link_to 'Reload', trial_balance_reports_accounts_path, class: small_btn("secondary") %>
+            </div>
+
+            <%= link_to'Generate <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
+            trial_balance_reports_accounts_path(
+              format: :xlsx, 
+              date_from: params[:date_from], 
+              date_to: params[:date_to]),
+            class: small_btn("outline-primary") 
+          %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<table class="<%= table_sm_hoverable %>">
+  <thead class="table-dark">
+    <tr>
+      <th>Code</th>
+      <th>Title</th>
+      <th class="text-end">Debit</th>
+      <th class="text-end">Credit</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% if @accounts.present? %>
+      <% @accounts.each do |a| %>
+        <% case a.code %>  
+          <% when "A-0222" %>
+            <tr class="table-dark">
+              <td class="fw-bolder" colspan="4">ASSETS</td>
+            </tr>
+          <% when "L-1-2-1" %>
+            <tr class="table-dark">
+              <td class="fw-bolder" colspan="4">LIABILITIES</td>
+            </tr>
+          <% when "M-1-1" %>
+            <tr class="table-dark">
+              <td class="fw-bolder" colspan="4">EQUITY</td>
+            </tr>
+          <% when "I-0036" %>
+            <tr class="table-dark">
+              <td class="fw-bolder" colspan="4">INCOME</td>
+            </tr>
+          <% when "E-1-2-2" %>
+            <tr class="table-dark">
+              <td class="fw-bolder" colspan="4">EXPENSE</td>
+            </tr>
+          <% when "S-1-1" %>
+            <tr class="table-dark">
+              <td class="fw-bolder" colspan="4">STATUTORY RESERVE</td>
+            </tr>
+        <% end %>
+        <tr>
+          <td><%= a.code %></td>
+          <td><%= a.name %></td>
+          <td class="text-end"><%= to_curr a.total_debit if a.total_debit != 0 %></td>
+          <td class="text-end"><%= to_curr a.total_credit if a.total_credit != 0 %></td>
+        </tr>
+      <% end %>
+        <tr>
+          <td class="fw-bolder text-end" colspan="2">Total</td>
+          <td class="text-end fw-bolder"><%= to_curr @total_debit %></td>
+          <td class="text-end fw-bolder"><%= to_curr @total_credit %></td>
+        </tr>
+    <% else %>
+      <tr>
+        <td colspan="4" class="text-center">No records found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
