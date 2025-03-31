@@ -83,6 +83,13 @@
           <div class="col-2">:</div>
           <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
         </div>
+        <% if @process_coverage.group_remit.mis_entry? %>
+          <div class="row">
+            <div class="col-3">ENCODER</div>
+            <div class="col-2">:</div>
+            <div class="col-6"><%= User.get_encoder(@process_coverage.group_remit.mis_user).get_fullname.upcase %></div>
+          </div>
+        <% end %>
         <% if process_coverage.approved? || process_coverage.denied? %>
           <hr>
           <div class="row">

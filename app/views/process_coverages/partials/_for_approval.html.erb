@@ -15,16 +15,18 @@
             <th>Plan</th>
             <th>O.R.</th>
             <th class="col-2">O.R. Date</th>
+            <th>Date Processed</th>
             <th></th>
           </thead>
           <tbody>
-            <% @for_approval_pcs.each do |pc| %>
+            <% @for_approval_pcs.order(process_date: :asc).each do |pc| %>
               <tr>
                 <td><%= pc.id %></td>
                 <td><%= pc.cooperative %></td>
                 <td><%= pc.group_remit.agreement.plan %></td>
                 <td><%= pc.group_remit&.official_receipt %></td>
                 <td><%= month_day_year(pc.group_remit&.or_date) %></td>
+                <td><%= month_day_year(pc&.process_date) %></td>
                 <td><%= link_to "View", pc %></td>
               </tr>
             <% end %>

@@ -53,13 +53,13 @@ class ProcessCoveragesController < ApplicationController
 
       @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
-      @approved_process_coverages = @process_coverages_x.where(status: :approved)
+      @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
       # @pending_process_coverages = ProcessCoverage.where(status: :pending)
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
@@ -94,7 +94,7 @@ class ProcessCoveragesController < ApplicationController
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
 
       @other_members_pcs = @overall_coverages.where.not(processor: current_user.userable)
 
