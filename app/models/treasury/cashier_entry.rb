@@ -230,7 +230,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_agreement
-    if remittance?
+    if remittance? && !self.posted?
       self.agreement = entriable.agreement
       self.agent = agreement.agent
 
