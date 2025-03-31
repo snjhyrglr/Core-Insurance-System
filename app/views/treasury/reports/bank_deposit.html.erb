@@ -41,7 +41,7 @@
           <td><%= i.or_date %></td>
           <td><%= pr.receipt_no %></td>
           <td><%= pr.receipt_date %></td>
-          <td></td>
+          <td><%= i.agreement.plan %></td>
           <td><%= to_curr pr.amount %></td>
         </tr>
       <% end %>

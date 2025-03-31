@@ -512,6 +512,7 @@ Rails.application.routes.draw do
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
       get :collection_index, on: :collection
+      get :receivables, on: :collection
     end
   end
 

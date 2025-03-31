@@ -37,7 +37,7 @@ bordered_currency = styles.add_style(
 
 wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
   sheet.add_row [ 
-    "NAME OF CUSTOMER", "INVOICE NO.", "INVOICE DATE", "CR NO.", "CR DATE", "NATURE OF SERVICE",
+    "NAME OF CUSTOMER", "INVOICE NO.", "INVOICE DATE", "CR NO.", "CR DATE", "NATURE OF SERVICE", "AGENT",
     "TOTAL SALES", "VAT", "SERVICE FEE/DISCOUNT", "WITHHOLDING TAX", "OTHERS", "AMOUNT DUE", "AMOUNT COLLECTED",
     "VATABLES SALES", "0-RATED SALES", "VAT-EXEMPT SALES"
   ], style: header_style
@@ -52,6 +52,7 @@ wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
       pr.receipt_no,
       pr.receipt_date,
       i.agreement.plan,
+      i.agent.present? ? i.agent : "-",
       i.amount,
       i.vat,
       i.service_fee,
@@ -62,11 +63,11 @@ wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
       i.vatable_amount,
       i.zero_rated,
       i.vat_exempt
-    ], style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
+    ], style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
   end
 
   sheet.add_row [ 
-    nil, nil, nil, nil, nil,
+    nil, nil, nil, nil, nil, nil,
     "TOTAL",
     @invoices.sum(:amount),
     @invoices.sum(:vat),
@@ -78,5 +79,5 @@ wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
     @invoices.sum(:vatable_amount),
     @invoices.sum(:zero_rated),
     @invoices.sum(:vat_exempt)
-    ], style: [ nil, nil, nil, nil, nil, header_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
+    ], style: [ nil, nil, nil, nil, nil, nil, header_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
 end
