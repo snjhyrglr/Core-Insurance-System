@@ -56,7 +56,7 @@ bordered_currency = styles.add_style(
   }
 )
 
-if params[:type] == "summary"
+if @banks.size > 1
   wb.add_worksheet(name: "SUMMARY") do |sheet|
     sheet.add_row [ "BANK", "AMOUNT DEPOSITED"], style: header_style
 
@@ -69,7 +69,7 @@ if params[:type] == "summary"
 
     sheet.add_row [ "TOTAL", @banks.sum('payment_receipts.amount')], style: [header_style, bordered_currency]
   end
-elsif params[:type] == "report"
+else
    wb.add_worksheet(name: "REPORT") do |sheet|
     @banks.sort_by { |b| b.name }.each do |b|
       sheet.add_row [ b.name.upcase.gsub("CASH IN BANK - ", '') ], style: bank_name

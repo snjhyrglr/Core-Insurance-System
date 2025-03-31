@@ -1,6 +1,6 @@
-<h3 class="text-primary">COLLECTIONS REPORT</h3>
+<h3 class="text-primary">COLLECTIONS</h3>
 
-<div class="<%= flex_justify_align('between', 'end') %>">
+<div class="<%= flex_justify_align('', 'end') %> gap-3">
   <div class="card">
     <div class="card-body <%= flex_justify_align("between", "end", true) %> gap-3"> 
       <div class="d-flex gap-1">
@@ -30,9 +30,12 @@
           </div>
           <%= form.select :product, @plans.sort, { prompt: 'Product', selected: params[:product] }, { class: "form-select mb-2" } %>
           <%= form.select :agent, @agents, { prompt: 'Agent', selected: params[:agent]}, { class: "form-select mb-2" } %>
-          <div>
-            <%= form.submit "Filter", class: "#{small_btn('warning')}" %>
-            <%= link_to 'Reload', collection_index_treasury_reports_path, class: small_btn("secondary") %>
+          <div class="<%= flex_justify_align('between') %> mt-3">
+            <div class="">
+              <%= form.submit "Filter", class: "#{small_btn('warning')}" %>
+              <%= link_to 'Reload', collection_index_treasury_reports_path, class: small_btn("secondary") %>
+            </div>
+
             <%= link_to'Report <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
             collection_index_treasury_reports_path(
               format: :xlsx, 
@@ -49,29 +52,9 @@
     </div>
   </div>
 
-  <div class="card text-dark bg-light mb-3" style="min-width: 15rem; max-height: 200px">
+  <div class="card text-dark bg-light" style="min-width: 15rem; max-height: 200px">
     <div class="card-body">
-      <p class="card-title small">Total Collection: <span class="text-primary"><%= to_curr @invoices.sum('payment_receipts.amount') %></span></p>
-      <%= link_to'Per Agent <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
-        collection_index_treasury_reports_path(
-          format: :xlsx, 
-          date_from: params[:date_from], 
-          date_to: params[:date_to], 
-          product: params[:product],
-          agent: params[:agent],
-          type: :filtered), 
-        class: small_btn("outline-primary mb-1") 
-      %>
-      <%= link_to'Per Product <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
-        collection_index_treasury_reports_path(
-          format: :xlsx, 
-          date_from: params[:date_from], 
-          date_to: params[:date_to], 
-          product: params[:product],
-          agent: params[:agent],
-          type: :filtered), 
-        class: small_btn("outline-primary mb-1") 
-      %>
+      <p class="card-title small mb-0">Total Collection: <span class="text-primary"><%= to_curr @invoices.sum('payment_receipts.amount') %></span></p>
     </div>
   </div>
 </div>
@@ -85,6 +68,7 @@
       <th>CR No.</th>
       <th class="text-center" style="min-width: 100px">CR Date</th>
       <th>Nature of Service</th>
+      <th>Agent</th>
       <th class="text-end">Total Sales</th>
       <th class="text-end">VAT</th>
       <th class="text-end">Service Fee/Discount</th>
@@ -109,6 +93,7 @@
           <td><%= pr.receipt_no %></td>
           <td class="text-center"><%= month_day_year pr.receipt_date %></td>
           <td style="font-size: .7rem"><%= i.agreement.plan %></td>
+          <td style="font-size: .7rem"><%= i.agent.present? ? i.agent : "-" %></td>
           <td class="text-end"><%= to_curr i.amount %></td>
           <td class="text-end"><%= to_curr i.vat %></td>
           <td class="text-end"><%= to_curr i.service_fee %></td>
@@ -122,7 +107,7 @@
         </tr>
       <% end %>
         <tr>
-          <td class="fw-bolder" colspan="6">Total</td>
+          <td class="fw-bolder" colspan="7">Total</td>
           <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:amount) %></td>
           <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:vat) %></td>
           <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:service_fee) %></td>

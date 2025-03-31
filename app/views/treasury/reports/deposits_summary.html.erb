@@ -1,31 +1,57 @@
 <h3 class="text-primary">BANK DEPOSITS</h3>
 
-<div class="<%= flex_justify_align('between') %>">
-  <div class="card text-dark bg-warning mb-3" style="min-width: 15rem;">
-    <div class="card-body">
-      <p class="card-title">Total Deposits</p>
-      <p class="card-text"><%= to_curr @banks.sum('payment_receipts.amount') %></p>
+<div class="<%= flex_justify_align('between', 'end') %>">
+  <div class="card" style="max-width: 400px">
+    <div class="card-body gap-3">
+      <div class="d-flex gap-1">
+        <%= form_with url: deposits_summary_treasury_reports_path, method: :get do |form| %>
+          <div class="<%= flex_justify_align('center', 'center') %> gap-1 mb-2">
+            <%= form.text_field :date_from, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date From',
+                error: '*Required',
+                class: 'form-control text-center',
+                value: params[:date_from].present? ? params[:date_from] : Date.today.beginning_of_year
+              %> 
+            <span>-</span>
+            <%= form.text_field :date_to, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date To',
+                error: '*Required',
+                class: 'form-control text-center',
+                value: params[:date_to].present? ? params[:date_to] : Date.today
+              %> 
+          </div>
+          <%= form.select :bank, Treasury::Account.bank_accounts, { prompt: 'Bank name', selected: params[:bank] }, { class: "form-select mb-3", data: {controller: 'ts--select'} } %>
+          <div class="<%= flex_justify_align('between') %>">
+            <div class="">
+            <%= form.submit "Search", class: "#{small_btn('warning')}" %>
+            <%= link_to 'Reload', deposits_summary_treasury_reports_path, class: small_btn("secondary") %>
+            </div>
+            <%= link_to'Report <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
+            deposits_summary_treasury_reports_path(
+              format: :xlsx, 
+              date_from: params[:date_from], 
+              date_to: params[:date_to], 
+              bank: params[:bank]
+            ),
+            class: small_btn("outline-primary") 
+          %>
+          </div>
+        <% end %>
+      </div>
     </div>
   </div>
 
-  <div class="<%= flex_justify_align("between", "end", true) %> gap-3 mb-3"> 
-    <%= search_form_for @q, url: deposits_summary_treasury_reports_path do |f| %>
-      <div class="<%= flex_justify_align("", "center") %> gap-1">
-        <%= f.search_field :name_cont, class: "form-control", placeholder: "Bank Name" %>
-        <%= button_tag(type: "submit", class: "btn btn-warning text-dark") do %>
-          <i class="bi bi-search"></i>
-        <% end %>
-        <%= link_to deposits_summary_treasury_reports_path, class: "btn btn-secondary", title: "Reload" do %>
-          <i class="bi bi-arrow-clockwise"></i>
-        <% end %>
-      </div>
-    <% end %>
-    <div class="d-flex gap-1">
-      <%= render "accounting/shared/date_filter", url: deposits_summary_treasury_reports_path, req_type: nil %>
-      <div class="">
-        <%= link_to'Summary <i class="bi bi-filetype-xlsx"></i>'.html_safe, deposits_summary_treasury_reports_path(format: :xlsx, date_from: params[:date_from], date_to: params[:date_to], type: :summary), class: small_btn("outline-primary mb-1") %>
-        <%= link_to'Per Bank <i class="bi bi-filetype-xlsx"></i>'.html_safe, deposits_summary_treasury_reports_path(format: :xlsx, date_from: params[:date_from], date_to: params[:date_to], type: :report), class: small_btn("outline-primary mb-1") %>
-      </div>
+  <div class="card">
+    <div class="card-body">
+      <span>Total Deposits: <%= to_curr @banks.sum('payment_receipts.amount') %></span>
     </div>
   </div>
 </div>
@@ -42,7 +68,7 @@
     <% if @banks.present? %>
       <% @banks.each do |bank| %>
         <tr>
-          <td><%= link_to bank.name, bank_deposit_treasury_report_path(bank) %></td>
+          <td><%= bank.name %></td>
           <td class="text-end"><%= to_curr bank.deposits(params[:date_from], params[:date_to]) %></td>
         </tr>
       <% end %>

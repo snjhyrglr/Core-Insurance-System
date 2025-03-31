@@ -1,0 +1,74 @@
+<h3 class="text-primary">RECEIVABLES</h3>
+
+<div class="d-flex mb-1 gap-1">
+  <%= render "accounting/shared/date_filter", url: receivables_treasury_reports_path, req_type: nil %>
+  <%= link_to "Reload", receivables_treasury_reports_path, class: "#{small_btn('secondary')} filter_btn", title: "Reload" %>
+</div>
+
+<table class="<%= table_sm_hoverable %>">
+  <thead class="table-dark">
+    <tr>
+      <th style="min-width: 200px">Name of Customer</th>
+      <th style="min-width: 100px">Invoice No.</th>
+      <th class="text-center" style="min-width: 100px">Invoice Date</th>
+      <th>Due Date</th>
+      <th>Days Overdue</th>
+      <th style="min-width: 200px">Nature of Service</th>
+      <th class="text-end">Total Sales</th>
+      <th class="text-end">VAT</th>
+      <th class="text-end">Service Fee/Discount</th>
+      <th class="text-end">Withholding Tax</th>
+      <th class="text-end">Others</th>
+      <th class="text-end">Amount Due</th>
+      <th class="text-end">VATable Sales</th>
+      <th class="text-end">0-Rated Sales</th>
+      <th class="text-end">VAT-Exempt Sales</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% if @invoices.present? %>
+      <% @invoices.each do |i| %>
+        <tr>
+          <td style="font-size: .7rem"><%= i.coop %></td>
+          <td><%= i.or_no %></td>
+          <td class="text-center"><%= month_day_year i.or_date %></td>
+          <td></td>
+          <td></td>
+          <td style="font-size: .7rem"><%= i.agreement&.plan %></td>
+          <td class="text-end"><%= to_curr i.amount %></td>
+          <td class="text-end"><%= to_curr i.vat %></td>
+          <td class="text-end"><%= to_curr i.service_fee %></td>
+          <td class="text-end"><%= to_curr i.withholding_tax %></td>
+          <td class="text-end"><%= to_curr i.unuse %></td>
+          <td class="text-end"><%= to_curr i.deposit %></td>
+          <td class="text-end"><%= to_curr i.vatable_amount %></td>
+          <td class="text-end"><%= to_curr i.zero_rated %></td>
+          <td class="text-end"><%= to_curr i.vat_exempt %></td>
+        </tr>
+      <% end %>
+        <tr>
+          <td class="fw-bolder" colspan="6">Total</td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:amount) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:vat) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:service_fee) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:withholding_tax) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:unuse) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:deposit) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:vatable_amount) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:zero_rated) %></td>
+          <td class="text-end fw-bolder"><%= to_curr @invoices.sum(:vat_exempt) %></td>
+        </tr>
+    <% else %>
+      <tr>
+        <td colspan="15" class="text-center">No records found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="<%= flex_justify_align("end") %> mb-3">
+  <% if @pagy.pages > 1 %>
+    <%== pagy_bootstrap_nav(@pagy) %>
+  <% end %>
+</div>

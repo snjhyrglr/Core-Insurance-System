@@ -556,6 +556,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
       get :collection_index, on: :collection
+      get :receivables, on: :collection
     end
   end
 
