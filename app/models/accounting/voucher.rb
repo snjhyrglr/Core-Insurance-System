@@ -17,7 +17,33 @@ class Accounting::Voucher < ApplicationRecord
   scope :checks, -> { where(type: "Accounting::Check") }
   scope :journals, -> { where(type: "Accounting::Journal") }
   scope :debit_advices, -> { where(type: "Accounting::DebitAdvice") }
+  scope :within_date_debit_and_credit_total, -> (range) {
+    start_date = range.nil? ? Date.today.beginning_of_year : range.min
+    end_date = range.nil? ? Date.today : range.max
 
+    left_joins(:general_ledgers)
+      .select("accounting_vouchers.*,
+               COALESCE(SUM(CASE WHEN general_ledgers.ledger_type = 0 THEN general_ledgers.amount ELSE 0 END), 0) AS total_debit,
+               COALESCE(SUM(CASE WHEN general_ledgers.ledger_type = 1 THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
+      .where(date_voucher: start_date..end_date)
+      .group("accounting_vouchers.id")
+      .preload(:payable, general_ledgers: :accountable)
+  }
+
+
+  # def self.with_total_debit_and_credit(range)
+  #   start_date = range.nil? ? Date.today.beginning_of_year : range.min
+  #   end_date = range.nil? ? Date.today : range.max
+  #   binding.pry
+  #   preload(:payable)
+  #   .joins(:general_ledgers)
+  #   .select("accounting_vouchers.*,
+  #           COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 0 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
+  #                             THEN general_ledgers.amount ELSE 0 END), 0) AS total_debit,
+  #           COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 1 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
+  #                             THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
+  #   .group("accounting_vouchers.id")
+  # end
 
   def to_s
     self.voucher
