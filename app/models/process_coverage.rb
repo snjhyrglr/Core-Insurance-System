@@ -317,6 +317,10 @@ class ProcessCoverage < ApplicationRecord
   def self.team_process_coverages(team)
     where(team: team).order(created_at: :desc)
   end
+  
+  def self.team_pc_for_approval(team)
+    where(team: team, status: :for_head_approval).order(process_date: :asc)
+  end
 
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)
     team = current_user.userable.teams
