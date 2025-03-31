@@ -90,6 +90,7 @@
         <br>
         <table class="table table-bordered table-hover align-middle mt-1">
           <thead>
+            <th>#</th>
             <th>Batch Name</th>
             <th>Loan Details</th>
             <th>Effectivity</th>
@@ -101,6 +102,7 @@
           <tbody>
             <% @batch_lppi.order(created_at: :desc).each do |lppi| %>
               <tr>
+                <td><small><%= lppi.id %></small></td>
                 <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>
                 <td><%= lppi.loan&.name %></td>
                 <td><%= short_month_day_year(lppi.effectivity_date) %></td>
