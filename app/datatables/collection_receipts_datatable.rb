@@ -5,6 +5,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       receipt_no: { source: "PaymentReceipt.receipt_no", cond: :eq, orderable: true },
       receipt_date: { source: "PaymentReceipt.receipt_date", cond: :date_range, orderable: true }, # ✅ Use correct model name
       amount: { source: "Treasury::CashierEntry.amount", orderable: true },
+      agent_sf: {source: "Treasury::CashierEntry.agent_com", orderable: true},
       particulars: { source: "Treasury::CashierEntry.particulars", orderable: false },
       payor: { source: "PaymentReceipt.payor", orderable: true }
     }
@@ -22,6 +23,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         receipt_no: first_payment_receipt.receipt_no,
         receipt_date: first_payment_receipt.receipt_date.strftime("%A, %B %d, %Y"),
         amount: ActionController::Base.helpers.number_to_currency(record.amount, unit: "₱", precision: 2, delimiter: ","),
+        agent_sf: ActionController::Base.helpers.number_to_currency(record.agent_com, unit: "₱", precision: 2, delimiter: ","),
         particulars: record.particulars,
         payor: first_payment_receipt.payor
       }
@@ -47,6 +49,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                .select(
                  "treasury_cashier_entries.*, 
                  treasury_cashier_entries.amount as premium,
+                 treasury_cashier_entries.agent_com as agent_sf,
                   group_remits.name AS remittance_name, 
                   payment_receipts.receipt_no AS receipt_no, 
                   payment_receipts.receipt_date AS receipt_date, 
@@ -74,6 +77,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                 column_alias = case column_name
                                when "GroupRemit.name" then "remittance_name"
                                when "Treasury::CashierEntry.amount" then "premium"
+                               when "Treasury::CashierEntry.agent_com" then "agent_sf" # ✅ Fix agent_com alias
                                when "PaymentReceipt.receipt_date" then "receipt_date"
                                when "PaymentReceipt.payor" then "payor"
                                else column_name

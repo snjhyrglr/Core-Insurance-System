@@ -42,6 +42,7 @@ manipulateData(data) {
       { data: 'receipt_no' },
       { data: 'receipt_date'},
       { data: 'amount'},
+      {data: 'agent_sf'},
       { data: 'particulars'},
       {data: 'payor'}
     ]
