@@ -1,8 +1,52 @@
 <h3 class="text-primary">RECEIVABLES</h3>
 
 <div class="d-flex mb-1 gap-1">
-  <%= render "accounting/shared/date_filter", url: receivables_treasury_reports_path, req_type: nil %>
-  <%= link_to "Reload", receivables_treasury_reports_path, class: "#{small_btn('secondary')} filter_btn", title: "Reload" %>
+  <div class="card" style="max-width: 400px">
+    <div class="card-body gap-3">
+      <div class="d-flex gap-1">
+        <%= form_with url: receivables_treasury_reports_path, method: :get do |form| %>
+          <div class="<%= flex_justify_align('center', 'center') %> gap-1 mb-2">
+            <%= form.text_field :date_from, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date From',
+                error: '*Required',
+                class: 'form-control text-center',
+                value: params[:date_from].present? ? params[:date_from] : Date.today.beginning_of_year
+              %> 
+            <span>-</span>
+            <%= form.text_field :date_to, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date To',
+                error: '*Required',
+                class: 'form-control text-center',
+                value: params[:date_to].present? ? params[:date_to] : Date.today
+              %> 
+          </div>
+          <div class="<%= flex_justify_align('between') %>">
+            <div class="">
+            <%= form.submit "Search", class: "#{small_btn('warning')}" %>
+            <%= link_to 'Reload', receivables_treasury_reports_path, class: small_btn("secondary") %>
+            </div>
+            <%= link_to'Report <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
+            receivables_treasury_reports_path(
+              format: :xlsx, 
+              date_from: params[:date_from], 
+              date_to: params[:date_to], 
+              bank: params[:bank]
+            ),
+            class: small_btn("outline-primary") 
+          %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
 </div>
 
 <table class="<%= table_sm_hoverable %>">
@@ -27,8 +71,8 @@
   </thead>
 
   <tbody>
-    <% if @invoices.present? %>
-      <% @invoices.each do |i| %>
+    <% if @pagy_invoices.present? %>
+      <% @pagy_invoices.each do |i| %>
         <tr>
           <td style="font-size: .7rem"><%= i.coop %></td>
           <td><%= i.or_no %></td>

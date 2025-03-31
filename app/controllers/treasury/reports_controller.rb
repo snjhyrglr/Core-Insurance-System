@@ -49,7 +49,7 @@ class Treasury::ReportsController < ApplicationController
     respond_to do |format|
       format.html
       format.xlsx {
-        filename = "COLLECTION_REPORT_#{params[:type].upcase}.xlsx"
+        filename = "COLLECTION_REPORT.xlsx"
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end
@@ -62,6 +62,14 @@ class Treasury::ReportsController < ApplicationController
                 .within_or_date(params[:date_from], params[:date_to])
                 .order(or_date: :desc)
 
-    @pagy, @invoices = pagy(@invoices, items: 50)
+    @pagy, @pagy_invoices = pagy(@invoices, items: 50)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        filename = "RECEIVABLES_REPORT.xlsx"
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
   end
 end

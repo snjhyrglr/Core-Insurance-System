@@ -14,7 +14,7 @@
                 placeholder: 'Date From',
                 error: '*Required',
                 class: 'form-control text-center',
-                value: params[:date_from]
+                value: params[:date_from].present? ? params[:date_from] : Date.today.beginning_of_year
               %> 
             <span>-</span>
             <%= form.text_field :date_to, as: :string, data: {
@@ -25,7 +25,7 @@
                 placeholder: 'Date To',
                 error: '*Required',
                 class: 'form-control text-center',
-                value: params[:date_to]
+                value: params[:date_to].present? ? params[:date_to] : Date.today
               %> 
           </div>
           <%= form.select :product, @plans.sort, { prompt: 'Product', selected: params[:product] }, { class: "form-select mb-2" } %>
