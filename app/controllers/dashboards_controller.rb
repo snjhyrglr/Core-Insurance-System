@@ -38,6 +38,8 @@ class DashboardsController < ApplicationController
       session[:region] = params[:region] if params[:region].present?
       session[:region] ||= @target_region.first
       region = session[:region]
+      @region_name = GeoRegion.find_by(id: session[:region])&.name
+
 
       # @targets = Target.where(agent: @agent, geo_region_id: region)
 
