@@ -1,0 +1,83 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center }, # Center text
+)
+
+bordered_currency = styles.add_style(
+  b: true,
+  num_fmt: 8, # This is the built-in currency format (it shows currency with two decimal places)
+  alignment: { horizontal: :right }, # Right-align the currency values
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+
+wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
+  sheet.add_row [ 
+    "NAME OF CUSTOMER", "INVOICE NO.", "INVOICE DATE", "CR NO.", "CR DATE", "NATURE OF SERVICE", "AGENT",
+    "TOTAL SALES", "VAT", "SERVICE FEE/DISCOUNT", "WITHHOLDING TAX", "OTHERS", "AMOUNT DUE", "AMOUNT COLLECTED",
+    "VATABLES SALES", "0-RATED SALES", "VAT-EXEMPT SALES"
+  ], style: header_style
+
+  @invoices.order(or_date: :desc).each do |i|
+    pr = i.payment_receipts.last
+
+    sheet.add_row [
+      i.coop,
+      i.or_no,
+      i.or_date,
+      pr.receipt_no,
+      pr.receipt_date,
+      i.agreement.plan,
+      i.agent.present? ? i.agent : "-",
+      i.amount,
+      i.vat,
+      i.service_fee,
+      i.withholding_tax,
+      i.unuse,
+      i.deposit,
+      pr.amount,
+      i.vatable_amount,
+      i.zero_rated,
+      i.vat_exempt
+    ], style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
+  end
+
+  sheet.add_row [ 
+    nil, nil, nil, nil, nil, nil,
+    "TOTAL",
+    @invoices.sum(:amount),
+    @invoices.sum(:vat),
+    @invoices.sum(:service_fee),
+    @invoices.sum(:withholding_tax),
+    @invoices.sum(:unuse),
+    @invoices.sum(:deposit),
+    @invoices.sum('payment_receipts.amount'),
+    @invoices.sum(:vatable_amount),
+    @invoices.sum(:zero_rated),
+    @invoices.sum(:vat_exempt)
+    ], style: [ nil, nil, nil, nil, nil, nil, header_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
+end

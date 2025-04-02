@@ -5,6 +5,7 @@ class LoanInsurance::Batch < Batch
   include CoverageStatus
 
   # after_save :pfrs_contract_save
+  before_destroy :remove_unused_loan
 
 
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
@@ -523,8 +524,10 @@ class LoanInsurance::Batch < Batch
   end
 
   def remove_unused_loan
-    unused_loan = LoanInsurance::Batch.find(self.unused_loan_id)
-    unused_loan.update!(status: :recent, terminate_date: nil)
+    if self.unused_loan_id.present?
+      unused_loan = LoanInsurance::Batch.find(self.unused_loan_id)
+      unused_loan.update!(status: :recent, terminate_date: nil)
+    end
   end
 
   def remarks_correction(type)
@@ -621,7 +624,7 @@ class LoanInsurance::Batch < Batch
   def lppi_coverage
     if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
       adjusted_cov
-    else 
+    else
       loan_amount
     end
   end

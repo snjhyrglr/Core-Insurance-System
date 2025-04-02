@@ -397,6 +397,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @claim_track.route_id = params[:p]
     @claim_track.user_id = current_user.id
     # CHANGE STATUS SET ROUTE
+
     unless params[:s].nil?
       @claim_track.status = params[:s].to_i
       # @process_claim.get_approvers(current_user, @claims_user_authority_level)

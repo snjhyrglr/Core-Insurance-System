@@ -38,7 +38,6 @@
     <% if params[:rid].present? %>
       <%= f.label 'Account Name', class: 'mb-1' %>
       <%= f.select :treasury_account_id, [[@bank.name, @bank.id]], {}, { class: 'form-control mb-3', readonly: true } %>
-      <%# console %>
     <% else %>
       <%= f.association :treasury_account, collection: Treasury::Account.bank_accounts, label: 'Bank', error: '*Required', input_html: {data: {controller: 'ts--select'}} %>
     <% end %>
