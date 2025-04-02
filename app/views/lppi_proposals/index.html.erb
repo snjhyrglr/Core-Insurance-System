@@ -1,0 +1,52 @@
+<%= content_tag :h1, "List of Lppi Proposals" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_lppi_proposal_path, class: 'btn btn-primary' do %>
+    New Lppi Proposal
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Cooperative</th>
+            <th>With Overage</th>
+            <th>With Tpd</th>
+            <th>With Adb</th>
+            <th>With Add</th>
+            <th>Life Rate</th>
+            <th>Total Rate</th>
+            <th>Creator</th>
+            <th>Editor</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @lppi_proposals.each do |lppi_proposal| %>
+        <tr>
+
+        <th scope="row"><%= lppi_proposal.id %></th>
+        <td><%= lppi_proposal.cooperative %></td>
+        <td><%= lppi_proposal.with_overage %></td>
+        <td><%= lppi_proposal.with_tpd %></td>
+        <td><%= lppi_proposal.with_adb %></td>
+        <td><%= lppi_proposal.with_add %></td>
+        <td><%= lppi_proposal.life_rate %></td>
+        <td><%= lppi_proposal.total_rate %></td>
+        <td><%= lppi_proposal.creator %></td>
+        <td><%= lppi_proposal.editor %></td>
+    
+          <td>
+            <%= link_to 'View', lppi_proposal, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_lppi_proposal_path(lppi_proposal), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", lppi_proposal, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
