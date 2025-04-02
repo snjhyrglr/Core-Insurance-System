@@ -33,6 +33,25 @@ manipulateData(data) {
 
  */
 
+connect() {
+  super.connect();
+
+  this.dataTable.on("init", () => {
+    this.dataTable.order([2, "desc"]).draw();
+    
+    document.getElementById("filter").addEventListener("click", () => {
+      this.dataTable.ajax.reload();
+    });
+
+  });
+}
+
+manipulateData(data) {
+  data.start_date = document.getElementById("start_date").value;
+  data.end_date = document.getElementById("end_date").value;
+  return data;
+}
+
   //blow funcation will map the value in columns of datatables that will automatically past in the body of table <tbody></tbody> in 1-section
   //or this is the order of the columns in the table
   get columns () {

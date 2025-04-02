@@ -74,7 +74,7 @@ function initializeSalesData(data) {
     });
 
     data.forEach(({ month, total_sales }) => {
-        if (salesData[month]) {
+        if (salesData[month] !== undefined) {
             salesData[month].actual = total_sales;
         }
     });
@@ -127,7 +127,6 @@ function initializeCharts(salesData, selectedMonth) {
         return totalTarget;
     });
 
-    const actualPerMonth = months.map(month => salesData[month].actual);
 
     totalSalesChart = new Chart(totalSalesCtx, {
         type: 'line',
@@ -148,15 +147,6 @@ function initializeCharts(salesData, selectedMonth) {
                     borderColor: "#ffc107",
                     backgroundColor: "rgba(255, 193, 7, 0.2)",
                     fill: true,
-                    tension: 0.3
-                },
-                {
-                    label: "Actual Sales per Month",
-                    data: actualPerMonth,
-                    borderColor: "#007bff",
-                    backgroundColor: "rgba(0, 123, 255, 0.2)",
-                    fill: false,
-                    borderDash: [5, 5],
                     tension: 0.3
                 }
             ]

@@ -56,6 +56,16 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                   payment_receipts.payor AS payor"
                )
                
+                     # Date Range Filter
+                  if params[:start_date].present? && params[:end_date].present?
+                    start_date = Date.parse(params[:start_date]) rescue nil
+                    end_date = Date.parse(params[:end_date]) rescue nil
+            
+                    if start_date && end_date
+                      base_scope = base_scope.where(payment_receipts: { receipt_date: start_date.beginning_of_day..end_date.end_of_day })
+                    end
+                end                  
+               
 
                if params[:search].present? && params[:search][:value].present?
                 search_value = "%#{params[:search][:value]}%"
@@ -66,6 +76,8 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                   search: search_value
                 )
               end
+              
+              
 
               if params[:order].present?
                 column_index = params.dig("order", "0", "column").to_i
@@ -86,6 +98,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                 base_scope = base_scope.reorder(Arel.sql("#{column_alias} #{order_dir}"))
               end
               
+   
               
 
 
