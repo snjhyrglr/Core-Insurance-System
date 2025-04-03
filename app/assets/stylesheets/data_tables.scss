@@ -22,6 +22,70 @@
     white-space: nowrap;
   }
   
+  /* General Pagination Container */
+.dt-paging.paging_full_numbers {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+/* Styling the individual pagination buttons */
+.dt-paging-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #007bff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Highlighting the active page */
+.dt-paging-button.current {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+/* Hover effect for buttons */
+.dt-paging-button:hover:not(.disabled) {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+/* Disabled button styles */
+.dt-paging-button.disabled {
+  background-color: #f1f1f1;
+  color: #ccc;
+  cursor: not-allowed;
+  border-color: #ddd;
+}
+
+/* Specific styles for First, Previous, Next, and Last buttons */
+.dt-paging-button.first, .dt-paging-button.previous, .dt-paging-button.next, .dt-paging-button.last {
+  background-color: #f8f9fa;
+  color: #007bff;
+  border: 1px solid #ddd;
+}
+
+.dt-paging-button.first:hover, .dt-paging-button.previous:hover, .dt-paging-button.next:hover, .dt-paging-button.last:hover {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+  
+
+  
   /* Mobile-Friendly */
   @media (max-width: 768px) {
     .dt-layout-row {
