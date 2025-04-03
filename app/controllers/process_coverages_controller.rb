@@ -53,13 +53,13 @@ class ProcessCoveragesController < ApplicationController
 
       @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
-      @approved_process_coverages = @process_coverages_x.where(status: :approved)
+      @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
       # @pending_process_coverages = ProcessCoverage.where(status: :pending)
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
@@ -94,7 +94,7 @@ class ProcessCoveragesController < ApplicationController
       # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
 
       @other_members_pcs = @overall_coverages.where.not(processor: current_user.userable)
 
@@ -102,9 +102,9 @@ class ProcessCoveragesController < ApplicationController
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
 
       if params[:search].present?
-        # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
+        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
         # "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
-        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
+        # @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
         "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
       else
         @process_coverages = @process_coverages_x
@@ -232,7 +232,20 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def product_csv
-
+    if params[:emp].present?
+      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
+      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
+      case params[:emp_id]
+      when '0' then
+        @emp = 'PROCESS COVERAGES'
+        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
+      else
+        @emp = Employee.find(params[:emp_id])
+        @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
+      end
+    else
+      @process_coverages = ProcessCoverage.all
+    end
     # date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
     # date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
 
@@ -244,11 +257,12 @@ class ProcessCoveragesController < ApplicationController
     #   emp = Employee.find(params[:emp_id])
     #   @process_coverages = ProcessCoverage.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to).order(:created_at)
     # end
-    @process_coverages = ProcessCoverage.where(id: params[:process_coverages])
+    # @process_coverages = ProcessCoverage.where(id: params[:process_coverages])
 
     if @process_coverages.nil? || @process_coverages.empty?
       redirect_back fallback_location: process_coverages_path, alert: "No record(s) found."
     else
+      # @process_coverages.to_csv
       @title = params[:emp].present? ?  "#{params[:emp]} - #{params[:date_from]} to #{params[:date_to]}" : "Underwriting Report as of #{Date.today}"
       generate_csv(@process_coverages, @title)
       # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
@@ -835,7 +849,7 @@ class ProcessCoveragesController < ApplicationController
       format.pdf do
         pdf = case params[:letter_type]
         when "under_payment" then UnderpaymentPdf.new(@process_coverage, @batches, view_context)
-        when "no_bday" then NobdayPdf.new(@process_coverage, @batches, view_context)
+        when "no_bday" then NoBdayPdf.new(@process_coverage, @batches, view_context)
         when "reconsider" then ReconsiderPdf.new(@process_coverage, @batches, view_context)
         when "denied" then DeniedPdf.new(@process_coverage, @batches, view_context)
         when "fme" then DeniedPdf.new(@process_coverage, @batches, view_context)

@@ -17,52 +17,56 @@
             flatpickr_prev_arrow: "Prev",
             flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-3" } %>
         <%= f.input :process_type, as: :select, collection: process_types, wrapper_html: { class: "col-md-3" } %>
+        <%= f.hidden_field :to_csv, value: 0, id: "to_csv_input" %>
       </div>
       <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
+      <%= f.submit "Download as CSV", class: "btn btn-outline-success", onclick: "document.getElementById('to_csv_input').value = 1;" %>
+
       <%= link_to "View All", prod_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
       <% if @process_coverages.present? %>
-        <%= link_to "Download", product_csv_path(process_coverages: @process_coverages&.pluck(:id), emp: @emp, date_to: @date_to, date_from: @date_from), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
+        <%#= link_to "Download", prod_report_dashboards_path(to_csv: 1, date_from: ), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
       <% end %>
     <% end %>
   </div>
 </div>
-<table class="table mt-2">
-  <thead>
-    <th>#</th>
-    <th>O.R. Details</th>
-    <th>Cooperative</th>
-    <th>Plan</th>
-    <th>Count</th>
-    <th>Processor</th>
-    <th>Status</th>
-    <th>Created at</th>
-  </thead>
-  <tbody>
-    <% if @process_coverages.present? %>
-      <% @process_coverages.each_with_index do |pc, index| %>
-        <% cashier_entries = pc&.group_remit&.cashier_entries %>
+<%= turbo_frame_tag "pagination" do %>
+  <table class="table mt-2">
+    <thead>
+      <th>#</th>
+      <th>O.R. Details</th>
+      <th>Cooperative</th>
+      <th>Plan</th>
+      <th>Count</th>
+      <th>Processor</th>
+      <th>Status</th>
+      <th>Created at</th>
+    </thead>
+    <tbody>
+      <% if @process_coverages.present? %>
+        <% @pagy_pc.each_with_index do |pc, index| %>
+        <% absolute_index = (@pagy.page - 1) * @pagy.limit + index %>
+          <tr>
+            <td><%= absolute_index + 1 %></td>
+            <td>
+              OR No. : <%= pc.group_remit&.official_receipt %> <br>
+              OR Date : <%= month_day_year(pc.group_remit&.or_date) %>
+            </td>
+            <td><%= pc.group_remit.agreement.cooperative %></td>
+            <td><%= pc.group_remit.agreement.plan %></td>
+            <td><%= pc.group_remit.batches.count %></td>
+            <td><%= pc.processor.present? ? pc.processor : "-" %></td>
+            <td><%= process_status(pc.status) %></td>
+            <td><%= month_day_year(pc.created_at) %></td>
+          </tr>
+        <% end %>
+      <% else %>
         <tr>
-          <td><%= index + 1 %></td>
-          <td>
-            <% if cashier_entries.present? %>
-              <% cashier_entries.each do |invoice| %>
-                Invoice No. : <%= invoice.present? ? invoice&.or_no : pc.group_remit&.official_receipt %> <br>
-                Invoice Date : <%= month_day_year(invoice&.or_date.present? ? invoice&.or_date : pc.group_remit&.or_date) %> <br>
-              <% end %>
-            <% end %>
-          </td>
-          <td><%= pc.group_remit.agreement.cooperative %></td>
-          <td><%= pc.group_remit.agreement.plan %></td>
-          <td><%= pc.group_remit.batches.count %></td>
-          <td><%= pc.processor.present? ? pc.processor : "-" %></td>
-          <td><%= process_status(pc.status) %></td>
-          <td><%= month_day_year(pc.created_at) %></td>
+          <td colspan=8 class="lead text-center"> NO RECORD(S). </td>
         </tr>
       <% end %>
-    <% else %>
-      <tr>
-        <td colspan=8 class="lead text-center"> NO RECORD(S). </td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+    </tbody>
+  </table>
+  <div class="mb-2 ms-2">
+    <%= render PaginationComponent.new(results: @pagy) %>
+  </div>
+<% end %>

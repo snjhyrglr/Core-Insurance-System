@@ -21,7 +21,11 @@
   </td>
   <td>
     <% if cov.invoice.present? %>
-      <%= content_tag :small, cov.invoice.or_no %>
+      <%= content_tag :small, cov.invoice.or_no %> <br>
+      <%= content_tag :small, month_day_year(cov.invoice.or_date) %>
+    <% elsif remittance.is_old_process? && remittance.official_receipt.present? %>
+      <%= content_tag :small, remittance&.official_receipt %> <br>
+      <%= content_tag :small, month_day_year(remittance&.or_date) %>
     <% end %>
   </td>
   <td>

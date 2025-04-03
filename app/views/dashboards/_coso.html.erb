@@ -90,7 +90,6 @@
             <div class="card-body">
               <p class="text-dark card-title">OVERALL</p>
               <h2 class="text-dark"><%= @process_coverages.count %></h2>
-              <small class="text-dark"><%= to_currency(@total_gross_premium) %></small>
             </div>
             <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "All", current_date: @current_date, date_type: "yearly", title: "OVERALL"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
           </div>
@@ -98,17 +97,15 @@
             <div class="card-body">
               <p class="text-light card-title">APPROVED</p>
               <h2 class="text-light"><%= @approved_pcs.count %></h2>
-              <small class="text-light"><%= to_currency(@total_approved_gross_premium) %></small>
             </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 0), class: "text-light" %></small></div>
+            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Approved", current_date: @current_date, date_type: "yearly", title: "APPROVED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
           </div>
           <div class="card bg-danger">
             <div class="card-body">
               <p class="text-light card-title">DENIED</p>
               <h2 class="text-light"><%= @denied_pcs.count %></h2>
-              <small class="text-light"><%= to_currency(@total_denied_gross_premium) %></small>
             </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 1), class: "text-light" %></small></div>
+            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Denied", current_date: @current_date, date_type: "yearly", title: "DENIED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
           </div>
         </div>
         <div class="card text-light bg-secondary h-100 mt-2">
