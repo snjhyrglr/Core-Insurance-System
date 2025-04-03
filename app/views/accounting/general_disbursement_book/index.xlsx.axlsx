@@ -1,0 +1,89 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :left } # Center text
+)
+
+header_text_end_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :right } # Center text
+)
+
+header_date = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  num_fmt: 14,
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_text_end_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :right } # Center text
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center } # Center text
+)
+
+wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
+  @vouchers.each do |v|
+    sheet.add_row [
+      v.voucher,
+      v.date_voucher,
+      v.payable,
+      nil,
+      nil
+    ], style: [header_style, header_date, header_style, header_style, header_style]
+
+    v.general_ledgers.each do |l|
+      sheet.add_row [
+        l.debit? ? l.accountable&.code : '',
+        l.credit? ? l.accountable&.code : '',
+        l.accountable,
+        l.debit? ? to_curr(l.amount.to_f) : to_curr(0.00),
+        l.credit? ? to_curr(l.amount.to_f) : to_curr(0.00)
+      ], style: [ bordered_style, bordered_style, bordered_style, bordered_text_end_style, bordered_text_end_style ]
+    end
+
+    sheet.add_row [
+      nil,
+      nil,
+      nil,
+      to_curr(v.total_debit),
+      to_curr(v.total_credit)
+    ], style: [nil, nil, nil, header_text_end_style, header_text_end_style]
+
+    sheet.add_row
+    sheet.add_row
+  end
+
+  sheet.add_row [
+      "TOTAL",
+      nil,
+      nil,
+      to_curr(@total_debit),
+      to_curr(@total_credit)
+    ], style: [header_style, header_style, header_style, header_text_end_style, header_text_end_style]
+end

@@ -90,6 +90,7 @@
         <br>
         <table class="table table-bordered table-hover align-middle mt-1">
           <thead>
+            <th>#</th>
             <th>Batch Name</th>
             <th>Loan Details</th>
             <th>Effectivity</th>
@@ -97,10 +98,14 @@
             <th>Terms</th>
             <th>Loan</th>
             <th>Premium</th>
+            <% if batch.group_remit.agreement.unusable? %>
+              <th>Unused Loan</TH>
+            <% end %>
           </thead>
           <tbody>
-            <% @batch_lppi.order(created_at: :desc).each do |lppi| %>
+            <% @batch_lppi.order(effectivity_date: :desc).each do |lppi| %>
               <tr>
+                <td><small><%= lppi.id %></small></td>
                 <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>
                 <td><%= lppi.loan&.name %></td>
                 <td><%= short_month_day_year(lppi.effectivity_date) %></td>
@@ -112,6 +117,9 @@
                   <%= to_curr(lppi.loan_amount) %>
                 </td>
                 <td><%= to_curr(lppi.premium) %></td>
+                <% if lppi.group_remit.agreement.unusable? %>
+                  <td><%= lppi.unused_loan_id %></td>
+                <% end %>
                 <% unless current_user.is_mis? %>
                   <% if lppi.remarks.exists? %>
                     <td class="text-center">

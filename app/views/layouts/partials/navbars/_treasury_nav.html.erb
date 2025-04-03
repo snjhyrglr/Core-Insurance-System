@@ -7,3 +7,9 @@
   <%= link_to "For Business Checks", requests_treasury_checks_path	, class: "dropdown-item" %>
   <%= link_to "For Debit Advices", treasury_debit_advices_path	, class: "dropdown-item" %>
 <% end %>
+
+<%= render 'layouts/partials/nav_dropdown', title: 'Reports' do %>
+  <%= link_to "Bank Deposits", deposits_summary_treasury_reports_path, class: "dropdown-item" %>
+  <%= link_to "Collections", collection_index_treasury_reports_path, class: "dropdown-item" %>
+  <%= link_to "Receivables", receivables_treasury_reports_path, class: "dropdown-item" %>
+<% end %>
