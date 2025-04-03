@@ -70,6 +70,10 @@ class Ability
       can :manage, Claims::ProcessClaim
     end
 
+    if user.is_agent?
+      can :manage, GroupRemit
+    end
+
     if user.is_und?
       can :manage, ProcessCoverage
       can [:read, :show_details], Agreement
