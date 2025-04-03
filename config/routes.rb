@@ -1,7 +1,6 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
-<<<<<<< HEAD
   namespace :agents do
     get 'collection_receipts/index'
     get 'collection_receipts/for_receipts'
@@ -18,9 +17,7 @@ Rails.application.routes.draw do
 
 
 
-=======
   resources :lppi_proposals
->>>>>>> origin
   resources :gyrt_rates
   resources :gyrt_proposals
   resources :lppi_rate_matrices
@@ -221,7 +218,6 @@ Rails.application.routes.draw do
       get :prod_report
       get :prod_summary
       get :treasury
-      get :download_csv
     end
   end
 
@@ -537,8 +533,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :cashier_entries do
       get :print, on: :member
       get :download, on: :member
-      patch :cancel, on: :member
-      get :for_cancellation, on: :member
+      get :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member
@@ -560,7 +555,6 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
       get :collection_index, on: :collection
-      get :receivables, on: :collection
     end
   end
 
@@ -639,6 +633,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
   end
 
   get "product_csv", to: "process_coverages#product_csv"
+  get "download_csv", to: "dashboards#download_csv"
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
 
@@ -686,8 +681,4 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       get :trial_balance, on: :collection
     end
   end
-
-  # if Rails.env.development?
-  #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
-  # end
 end
