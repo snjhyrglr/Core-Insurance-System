@@ -4,7 +4,9 @@ Rails.application.routes.draw do
   resources :lppi_proposals
   resources :gyrt_rates
   resources :gyrt_proposals
-  resources :lppi_rate_matrices
+  resources :lppi_rate_matrices do 
+    get :selected_comm, on: :collection
+  end
   resources :targets
   resources :coverage_notifications
   #* API routes *#

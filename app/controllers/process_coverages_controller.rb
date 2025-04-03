@@ -102,9 +102,9 @@ class ProcessCoveragesController < ApplicationController
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
 
       if params[:search].present?
-        # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
+        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
         # "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
-        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
+        # @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
         "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
       else
         @process_coverages = @process_coverages_x
@@ -232,7 +232,20 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def product_csv
-
+    if params[:emp].present?
+      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
+      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
+      case params[:emp_id]
+      when '0' then
+        @emp = 'PROCESS COVERAGES'
+        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
+      else
+        @emp = Employee.find(params[:emp_id])
+        @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
+      end
+    else
+      @process_coverages = ProcessCoverage.all
+    end
     # date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
     # date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
 
@@ -244,11 +257,12 @@ class ProcessCoveragesController < ApplicationController
     #   emp = Employee.find(params[:emp_id])
     #   @process_coverages = ProcessCoverage.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to).order(:created_at)
     # end
-    @process_coverages = ProcessCoverage.where(id: params[:process_coverages])
+    # @process_coverages = ProcessCoverage.where(id: params[:process_coverages])
 
     if @process_coverages.nil? || @process_coverages.empty?
       redirect_back fallback_location: process_coverages_path, alert: "No record(s) found."
     else
+      # @process_coverages.to_csv
       @title = params[:emp].present? ?  "#{params[:emp]} - #{params[:date_from]} to #{params[:date_to]}" : "Underwriting Report as of #{Date.today}"
       generate_csv(@process_coverages, @title)
       # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"

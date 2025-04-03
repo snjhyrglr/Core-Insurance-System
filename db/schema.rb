@@ -1253,12 +1253,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
-    t.bigint "benefit_id"
     t.integer "age"
-    t.decimal "rate", precision: 10, scale: 6
+    t.decimal "life_rate", precision: 12, scale: 6
+    t.decimal "add_rate", precision: 12, scale: 6
+    t.decimal "tpd_rate", precision: 12, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", force: :cascade do |t|
@@ -1542,8 +1542,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
     t.boolean "with_tpd"
     t.boolean "with_adb"
     t.boolean "with_add"
-    t.decimal "life_rate", precision: 10
-    t.decimal "total_rate", precision: 10
+    t.decimal "regular_rate", precision: 10
+    t.decimal "total_regular_rate", precision: 10
+    t.integer "overage_min_age"
+    t.integer "overage_max_age"
     t.string "creator_type"
     t.bigint "creator_id"
     t.string "editor_type"
