@@ -1,13 +1,12 @@
 class CoopAgreementsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_agreement, only: %i[ show edit update destroy ]
+  before_action :set_agreement, only: %i[ show edit update destroy migrate]
 
   def index
     @agreements = @cooperative.filtered_agreements(params[:agreement_filter])
   end
 
   def show
-
     @group_remits_eager = @agreement.group_remits.joins(:anniversary).decorate
     @coop_sf = @agreement.coop_sf
     @cooperative = @agreement.cooperative
@@ -17,6 +16,8 @@ class CoopAgreementsController < ApplicationController
                     elsif current_user.is_coop_user?
                       @agreement.group_remits.where(type: 'BatchRemit', coop_branch_id: current_user.userable.coop_branch_id)
                     end
+
+    # @batch_remmittance = @batch_remits.last
   end
 
   # GET /agreements/new
@@ -59,6 +60,38 @@ class CoopAgreementsController < ApplicationController
     @agreement.destroy
     redirect_to agreements_url, notice: "Agreement was successfully destroyed."
   end
+
+  # def migrate
+  #   return redirect_to coop_agreement_path(@agreement), alert: "Please upload the migration file." if params[:file].nil?
+
+  #   import_service = CsvImportService.new(
+  #     :gyrt_migration,
+  #     params[:file],
+  #     @cooperative,
+  #     nil,
+  #     current_user,
+  #     agreement: @agreement
+  #   )
+
+  #   @import_result = import_service.import
+
+  #   if @import_result.is_a?(Hash)
+  #     added_members_count = @import_result[:added_members_counter]
+  #     denied_members_count = @import_result[:denied_members_counter]
+  #     added_dependents_count = @import_result[:added_dependents_counter]
+  #     denied_dependents_count = @import_result[:denied_dependents_counter]
+
+  #     added_members_message = "<li>#{added_members_count} members added</li>" if added_members_count > 0
+  #     denied_members_message = "<li>#{denied_members_count} members denied</li>" if denied_members_count > 0
+  #     added_dependents_message = "<li>#{added_dependents_count} dependents added</li>" if added_dependents_count > 0
+  #     denied_dependents_message = "<li>#{denied_dependents_count} dependents denied</li>" if denied_dependents_count > 0
+
+  #     notice = [added_members_message, added_dependents_message, denied_members_message, denied_dependents_message].compact.join("")
+  #     redirect_to group_remit_path(@group_remit), notice: notice
+  #   else
+  #     redirect_to group_remit_path(@group_remit), alert: @import_result
+  #   end
+  # end
 
   private
   # Use callbacks to share common setup or constraints between actions.
