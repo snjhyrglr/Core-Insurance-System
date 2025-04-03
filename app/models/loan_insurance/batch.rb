@@ -524,7 +524,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def remove_unused_loan
-    if self.unused_loan_id.present?
+    if self.unused_loan_id.present? && self.unused_loan_id != 0
       unused_loan = LoanInsurance::Batch.find(self.unused_loan_id)
       unused_loan.update!(status: :recent, terminate_date: nil)
     end

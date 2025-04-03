@@ -309,6 +309,7 @@ Rails.application.routes.draw do
   end
 
   resources :coop_agreements do
+    post :migrate, on: :member
     resources :group_remits do
 
       resources :remittances, only: [:index]
