@@ -6,8 +6,10 @@ class CreateLppiProposals < ActiveRecord::Migration[7.0]
       t.boolean :with_tpd
       t.boolean :with_adb
       t.boolean :with_add
-      t.decimal :life_rate
-      t.decimal :total_rate
+      t.decimal :regular_rate
+      t.decimal :total_regular_rate
+      t.integer :overage_min_age
+      t.integer :overage_max_age
       t.references :creator, polymorphic: true#, null: false
       t.references :editor, polymorphic: true#, null: false
 

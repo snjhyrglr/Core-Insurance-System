@@ -13,10 +13,11 @@
     </div>
     <div class="row">
       <div class="col-6">
-        <%= f.input :life_rate %>
+        <%= f.input :regular_rate, input_html: { data: { action: "change->toggle-overage#updateComm", toggle_overage_target: "rate" } } %>
+        <strong>Commission:</strong> <input type="number" id="commission-value"> <span id="commission-value"></span>
       </div>
       <div class="col-6">
-        <%= f.input :total_rate %>
+        <%= f.input :total_regular_rate %>
       </div>
     </div>
     <%#= f.association :creator %>
