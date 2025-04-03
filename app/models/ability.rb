@@ -71,7 +71,10 @@ class Ability
     end
 
     if user.is_agent?
+      can :read, Agreement
       can :manage, GroupRemit
+      can :manage, Member
+
     end
 
     if user.is_und?
