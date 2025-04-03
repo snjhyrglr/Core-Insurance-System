@@ -1536,7 +1536,26 @@ ActiveRecord::Schema[7.0].define(version: 2025_03_25_061225) do
     t.index ["rate_id"], name: "index_loan_insurance_riders_on_rate_id"
   end
 
-  create_table "lppi_rate_matrices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "lppi_proposals", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "cooperative_id"
+    t.boolean "with_overage"
+    t.boolean "with_tpd"
+    t.boolean "with_adb"
+    t.boolean "with_add"
+    t.decimal "life_rate", precision: 10
+    t.decimal "total_rate", precision: 10
+    t.string "creator_type"
+    t.bigint "creator_id"
+    t.string "editor_type"
+    t.bigint "editor_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cooperative_id"], name: "index_lppi_proposals_on_cooperative_id"
+    t.index ["creator_type", "creator_id"], name: "index_lppi_proposals_on_creator"
+    t.index ["editor_type", "editor_id"], name: "index_lppi_proposals_on_editor"
+  end
+
+  create_table "lppi_rate_matrices", charset: "utf8mb4", force: :cascade do |t|
     t.integer "min_age"
     t.integer "max_age"
     t.decimal "min_coverage", precision: 20, scale: 2

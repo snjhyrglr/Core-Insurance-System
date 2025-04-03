@@ -1,6 +1,6 @@
 class LoanInsurance::GroupRemit < GroupRemit
-  before_destroy :remove_unused_batches
-  
+  # before_destroy :remove_unused_batches
+
   validates :type, inclusion: { in: ["LoanInsurance::GroupRemit"], message: "is not valid" }
 
   has_many :batches, class_name: "LoanInsurance::Batch", foreign_key: "group_remit_id", dependent: :destroy
@@ -136,13 +136,13 @@ class LoanInsurance::GroupRemit < GroupRemit
            .where("system_premium > 0")
   end
 
-  def remove_unused_batches
-    batches.each do |batch|
-      if batch.unused_loan_id.present?
-        batch.remove_unused_loan
-      end
-    end
-  end
+  # def remove_unused_batches
+  #   batches.each do |batch|
+  #     if batch.unused_loan_id.present?
+  #       batch.remove_unused_loan
+  #     end
+  #   end
+  # end
 
   def get_for_nmls
     batches.joins(:coop_member).select do |batch|

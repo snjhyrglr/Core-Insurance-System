@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+<<<<<<< HEAD
   namespace :agents do
     get 'collection_receipts/index'
     get 'collection_receipts/for_receipts'
@@ -17,6 +18,9 @@ Rails.application.routes.draw do
 
 
 
+=======
+  resources :lppi_proposals
+>>>>>>> origin
   resources :gyrt_rates
   resources :gyrt_proposals
   resources :lppi_rate_matrices

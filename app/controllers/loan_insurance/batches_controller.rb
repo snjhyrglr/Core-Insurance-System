@@ -198,16 +198,16 @@ class LoanInsurance::BatchesController < ApplicationController
   def notify
 
     @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
-    @message = case params[:notif_type]
+    @message = case params[:type]
     when "substandard"
       "#{@batch.last_name}, #{@batch.first_name} is substandard."
     when "fme"
       "#{@batch.last_name}, #{@batch.first_name} is subject For Medical Exam (FME)."
     end
-    @notification = @batch.coverage_notifications.build(message: @message, creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative, notif_type: params[:notif_type])
+    @notification = @batch.coverage_notifications.build(message: @message, creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative, notif_type: params[:type])
 
     if @notification.save
-      if params[:notif_type] == "substandard"
+      if params[:type] == "substandard"
         notify_coop(
           "A member has been set as substandard.",
           "#{@batch.last_name}, #{@batch.first_name} is substandard.\n" \

@@ -33,7 +33,7 @@ class Treasury::Account < ApplicationRecord
   has_many :payment_receipts, as: :accountable
 
 
-  scope :child_accounts, -> { where.not(code: ["A-1", "L-1", "S-1", "E-1", "I-1", "M-1", "A-1-2", "A-1-1"]).order(:name) }
+  scope :child_accounts, -> { where.not(code: ["A-1", "L-1", "S-1", "E-1", "I-1", "M-1", "A-1-2", "A-1-1"]).order(:account_type, :name) }
   scope :bank_accounts, -> { where("name LIKE ?", "Cash in Bank%").where.not(code: "A-1-2").order(:name) }
 
   def to_s
@@ -44,9 +44,31 @@ class Treasury::Account < ApplicationRecord
     Reports::TrialBalancePdfJob.perform_async(employee_id, date_from, date_to)
   end
 
-  def total_debit
-    self.general_ledgers.debits.sum(:amount)
+  def self.with_total_debit_and_credit(range)
+    start_date = range.nil? ? Date.today.beginning_of_year : range.min
+    end_date = range.nil? ? Date.today : range.max
+
+    # sum all debit and credit then store it for faster query
+    left_joins(:general_ledgers)
+      .select("treasury_accounts.*,
+              COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 0 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
+                                THEN general_ledgers.amount ELSE 0 END), 0) AS total_debit,
+              COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 1 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
+                                THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
+      .group("treasury_accounts.id")
   end
+
+
+  # def total_ledger_sum(range, transaction_type)
+  #   self.general_ledgers
+  #       .send(transaction_type) # general_ledgers.debit or general_ledgers.credit
+  #       .where(transaction_date: range)
+  #       .sum(:amount)
+  # end
+
+  # def total_debit
+  #   self.general_ledgers.debits.sum(:amount)
+  # end
 
   def add_bank(name, address)
     self.name = name
@@ -83,9 +105,9 @@ class Treasury::Account < ApplicationRecord
 
   private
 
-  def total_credit
-    self.general_ledgers.credits.sum(:amount)
-  end
+  # def total_credit
+  #   self.general_ledgers.credits.sum(:amount)
+  # end
 
   def self.ransackable_attributes(auth_object = nil)
     ["name", "code"]
