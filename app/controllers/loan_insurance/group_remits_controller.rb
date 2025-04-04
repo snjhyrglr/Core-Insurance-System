@@ -167,6 +167,9 @@
       elsif current_user.is_agent?
         @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
         @group_remit.is_old_process = false
+        @group_remit.ref_no = params[:ref_no]
+        @group_remit.ref_amount = params[:ref_amount]
+        @group_remit.ref_date = params[:ref_date]
       else
         @group_remit.coop_branch = current_user.userable.coop_branch
         @group_remit.is_old_process = false
@@ -242,7 +245,7 @@
     private
     # create a secure params
     def group_remit_params
-      params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt, :or_date)
+      params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt, :or_date, :ref_no, :ref_amount, :ref_date)
     end
 
     def set_agreement

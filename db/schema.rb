@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
+ActiveRecord::Schema[7.0].define(version: 2025_04_04_075439) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1216,6 +1216,9 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
     t.date "or_date"
     t.decimal "approved_premium", precision: 15, scale: 2
     t.boolean "is_old_process", default: true
+    t.string "ref_no"
+    t.date "ref_date"
+    t.decimal "ref_amount", precision: 10
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"
@@ -1542,10 +1545,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
     t.boolean "with_tpd"
     t.boolean "with_adb"
     t.boolean "with_add"
-    t.decimal "regular_rate", precision: 10
-    t.decimal "total_regular_rate", precision: 10
-    t.integer "overage_min_age"
-    t.integer "overage_max_age"
+    t.decimal "life_rate", precision: 10
+    t.decimal "total_rate", precision: 10
     t.string "creator_type"
     t.bigint "creator_id"
     t.string "editor_type"
