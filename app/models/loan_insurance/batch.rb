@@ -541,11 +541,12 @@ class LoanInsurance::Batch < Batch
 
   def get_under_over_payment
     if adjusted_premium_due > 0
-       system_premium - adjusted_premium_due
+      (system_premium - adjusted_premium_due).abs
     else
-      system_premium - premium
+      (system_premium - premium).abs
     end
   end
+  
 
   def net_premium
     (premium_due.to_s.to_f + grace_period_prem.to_s.to_f) - coop_sf_amount.to_s.to_f
