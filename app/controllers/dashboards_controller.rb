@@ -319,11 +319,19 @@ class DashboardsController < ApplicationController
       @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
     end
 
-    if params[:to_csv].present?
-      Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
-    end
+    # if params[:to_csv].present?
+    #   Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
+    # end
 
     @pagy, @pagy_pc = pagy(@process_coverages, limit: 50, page_param: :pcs, link_extra: 'data-turbo-frame="pagination"')
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        filename = "PROCESSED_REPORT.xlsx"
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
   end
 
   def or_report
