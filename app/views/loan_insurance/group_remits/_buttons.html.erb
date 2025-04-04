@@ -3,7 +3,7 @@
   
   <% if group_remit_by_mis?(@group_remit) || group_remit_by_coop?(@group_remit) || current_user.admin? || current_user.is_agent? %>
     <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
-
+  
       <% if @group_remit.is_pending_or_renewal? %>
         <%= render_lppi_submit_btn(@group_remit) %>
 
