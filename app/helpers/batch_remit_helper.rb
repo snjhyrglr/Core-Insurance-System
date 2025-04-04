@@ -76,7 +76,7 @@ module BatchRemitHelper
   end
 
   def terms_12_months_and_within_effectivity?(agreement, group_remit)
-    (agreement.anniversary_type == '12 Months' or agreement.anniversary_type.nil?) and group_remit.effectivity_date.strftime('%B') == Date.today.strftime('%B')
+    (agreement.anniversary_type == '12 Months' or agreement.anniversary_type.nil?) and group_remit.effectivity_date&.strftime('%B') == Date.today.strftime('%B')
   end
 
   def with_anniversary?(group_remit)

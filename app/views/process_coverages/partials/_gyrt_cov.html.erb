@@ -1,4 +1,5 @@
 <% batch_presenter = BatchPresenter.new(cov, process_coverage.group_remit.agreement) %>
+<% remittance = process_coverage.group_remit %>
 <tr id="covx_<%= cov.id %>" class="<%= check_md_reco(cov) %>">
   <% birth_date = cov.coop_member.member.birth_date %>
   <td>
