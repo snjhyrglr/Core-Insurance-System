@@ -305,8 +305,8 @@ class DashboardsController < ApplicationController
 
   def prod_report
     if params[:emp_id].present?
-      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
-      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
+      @date_from = params[:date_from]
+      @date_to = params[:date_to]
       case params[:emp_id]
       when '0' then
         @emp = 'PROCESS COVERAGES'
@@ -320,7 +320,7 @@ class DashboardsController < ApplicationController
     end
 
     if params[:to_csv].present?
-      Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from.to_s, @date_to.to_s, params[:process_type].to_i, current_user.id)
+      Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
     end
 
     @pagy, @pagy_pc = pagy(@process_coverages, limit: 50, page_param: :pcs, link_extra: 'data-turbo-frame="pagination"')
