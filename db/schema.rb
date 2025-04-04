@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
+ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -437,7 +437,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
     t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
-    t.bigint "agreement_benefit_id", null: false
+    t.bigint "agreement_benefit_id"
     t.boolean "valid_health_dec", default: false
     t.boolean "below_nel", default: false
     t.integer "duration"
@@ -2249,6 +2249,18 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
     t.index ["user_id"], name: "index_remarks_on_user_id"
   end
 
+  create_table "reports", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "status"
+    t.integer "report_type"
+    t.string "job_id"
+    t.timestamp "job_done_at"
+    t.string "file_path"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_reports_on_user_id"
+  end
+
   create_table "sip_abs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "name"
     t.integer "min_age"
@@ -2675,6 +2687,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
   add_foreign_key "proposals", "cooperatives"
   add_foreign_key "read_messages", "claim_remarks"
   add_foreign_key "read_messages", "users"
+  add_foreign_key "reports", "users"
   add_foreign_key "sip_pbs", "plan_units"
   add_foreign_key "targets", "agents"
   add_foreign_key "targets", "geo_regions"

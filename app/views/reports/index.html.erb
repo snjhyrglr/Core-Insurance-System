@@ -1,0 +1,23 @@
+<%# app/views/reports/index.html.erb %>
+<h1>Your Reports</h1>
+<div class="reports-list">
+  <% @reports.each do |report| %>
+    <div class="report-item">
+      <%= report.job_id %> - 
+      <% if report.in_progress? %>
+        <div 
+          data-controller="report-progress"
+          data-job-id="<%= report.job_id %>"
+          data-report-id="<%= report.id %>"
+        >
+          <div class="progress">
+            <div data-report-progress-target="progressBar" class="progress-bar" style="width: 0%"></div>
+          </div>
+          <span data-report-progress-target="percentage">0%</span>
+        </div>
+      <% elsif report.completed? %>
+        <a href="<%= report.file_path %>">Download</a>
+      <% end %>
+    </div>
+  <% end %>
+</div>
