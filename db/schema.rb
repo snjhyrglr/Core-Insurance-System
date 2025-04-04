@@ -1542,8 +1542,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_02_012449) do
     t.boolean "with_tpd"
     t.boolean "with_adb"
     t.boolean "with_add"
-    t.decimal "life_rate", precision: 10
-    t.decimal "total_rate", precision: 10
+    t.decimal "regular_rate", precision: 10
+    t.decimal "total_regular_rate", precision: 10
+    t.integer "overage_min_age"
+    t.integer "overage_max_age"
     t.string "creator_type"
     t.bigint "creator_id"
     t.string "editor_type"

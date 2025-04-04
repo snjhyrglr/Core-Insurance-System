@@ -38,5 +38,6 @@ module Reports::Concerns::Downloadable
     def set_ri_members
       @ri_members = @ri.reinsurance_members 
     end
+
   end
 end

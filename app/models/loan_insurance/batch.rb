@@ -482,13 +482,13 @@ class LoanInsurance::Batch < Batch
       if previous_batch.rate.present?
         self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
       else
-        self.system_unused = (((previous_batch.premium_due) / previous_batch.terms ) * unused_term)
+        self.system_unused = (((previous_batch.premium) / previous_batch.terms ) * unused_term)
       end
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
       else
-        self.unused = (((previous_batch.premium_due) / previous_batch.terms ) * unused_term)
+        self.unused = (((previous_batch.premium) / previous_batch.terms ) * unused_term)
       end
     end
   end
@@ -528,7 +528,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def remove_unused_loan
-    if self.unused_loan_id.present?
+    if self.unused_loan_id.present? && self.unused_loan_id != 0
       unused_loan = LoanInsurance::Batch.find(self.unused_loan_id)
       unused_loan.update!(status: :recent, terminate_date: nil)
     end

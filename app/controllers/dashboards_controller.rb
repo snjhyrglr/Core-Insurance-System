@@ -315,10 +315,10 @@ class DashboardsController < ApplicationController
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
 
     # UNDERWRITING
-    @process_coverages = ProcessCoverage.includes(:group_remit).where.not(group_remit: { gross_premium: nil })
+    @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })#.where.not(group_remit: { gross_premium: nil })
     @for_approval_pcs = ProcessCoverage.includes(:group_remit).where(status: :for_vp_approval)
-    @approved_pcs = ProcessCoverage.includes(:group_remit).where(status: :approved)
-    @denied_pcs = ProcessCoverage.includes(:group_remit).where(status: :denied)
+    @approved_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :approved).where(territory: { id: current_user.userable.branch.territory.id })
+    @denied_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
     @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
 
@@ -384,14 +384,20 @@ class DashboardsController < ApplicationController
       case params[:emp_id]
       when '0' then
         @emp = 'PROCESS COVERAGES'
-        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to)
+        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to, current_user)
       else
         @emp = Employee.find(params[:emp_id])
         @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
       end
     else
-      @process_coverages = ProcessCoverage.all
+      @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
     end
+
+    if params[:to_csv].present?
+      Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from.to_s, @date_to.to_s, params[:process_type].to_i, current_user.id)
+    end
+
+    @pagy, @pagy_pc = pagy(@process_coverages, limit: 50, page_param: :pcs, link_extra: 'data-turbo-frame="pagination"')
   end
 
   def or_report

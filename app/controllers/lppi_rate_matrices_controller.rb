@@ -45,6 +45,17 @@ class LppiRateMatricesController < ApplicationController
     redirect_to lppi_rate_matrices_url, notice: "Lppi rate matrix was successfully destroyed.", status: :see_other
   end
 
+  def selected_comm
+    @rate = params[:rate].to_f
+    @target = params[:target]
+
+    @selected_rate = LppiRateMatrix.find_by(min_annual_rate: ..@rate, max_annual_rate: @rate..)
+    binding.pry
+    respond_to do |format|
+      format.turbo_stream
+    end
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_lppi_rate_matrix

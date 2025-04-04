@@ -327,7 +327,7 @@ class ProcessCoverage < ApplicationRecord
     case cov_type
     when "All"
       if current_user.senior_officer?
-        all
+        includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
       end
     when "Others"
       other_members_selected(current_user)
@@ -337,7 +337,7 @@ class ProcessCoverage < ApplicationRecord
       if current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :for_process, team)
       elsif current_user.senior_officer?
-        where(status: :for_process, created_at: start_date..end_date)
+        where(status: :for_process)
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, :for_process)
       end
@@ -358,12 +358,15 @@ class ProcessCoverage < ApplicationRecord
         cov_list_analyst(current_user.userable, "", "denied")
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :denied, team)
+      elsif current_user.senior_officer?
+        # includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied, created_at: start_date..end_date).where(territory: { id: current_user.userable.branch.territory.id })
+        includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
       end
     when "Approved"
       if current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :approved, team)
       elsif current_user.senior_officer?
-        where(status: :approved, created_at: start_date..end_date)
+        includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :approved).where(territory: { id: current_user.userable.branch.territory.id })
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, "", "approved")
       end
@@ -371,19 +374,13 @@ class ProcessCoverage < ApplicationRecord
       if current_user.head?
         index_cov_list(current_user.userable_id, :reprocess, team)
       elsif current_user.senior_officer?
-        where(status: :reprocess, created_at: start_date..end_date)
+        where(status: :reprocess)
       end
     when "Reassess"
       if current_user.head?
         index_cov_list(current_user.userable_id, :reassess, team)
       elsif current_user.senior_officer?
-        where(status: :reassess, created_at: start_date..end_date)
-      end
-    when "Denied"
-      if current_user.head?
-        index_cov_list(current_user.userable_id, :denied, team)
-      elsif current_user.senior_officer?
-        where(status: :denied, created_at: start_date..end_date)
+        where(status: :reassess)
       end
     when "Pending"
       if current_user.senior_officer?
@@ -458,7 +455,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.for_vp_approvals(user)
-    where(status: :for_vp_approval)
+    # where(status: :for_vp_approval)
+    includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: user.userable.branch.territory.id })
   end
 
   def check_approver
@@ -472,26 +470,27 @@ class ProcessCoverage < ApplicationRecord
   # end
 
 
-  def self.to_csv
-    attributes = %w{id cooperative plan marketing gross_premium coop_service_fee agent_commission net_premium region processor}
+  def self.to_csv(employee_id, date_from, date_to, type, user_id=nil)
+    # attributes = %w{id cooperative plan marketing gross_premium coop_service_fee agent_commission net_premium region processor}
 
-    CSV.generate(headers: true) do |csv|
-      csv << attributes
+    # CSV.generate(headers: true) do |csv|
+    #   csv << attributes
 
-      all.each do |pc|
-        csv << attributes.map{ |attr| pc.send(attr) }
-      end
-    end
+    #   all.each do |pc|
+    #     csv << attributes.map{ |attr| pc.send(attr) }
+    #   end
+    # end
+    Reports::UndProcessedCsvJob.perform_async(employee_id, date_from, date_to, type, user_id)
   end
 
-  def self.get_reports(type, date_from, date_to, user_id=nil)
+  def self.get_reports(type, date_from, date_to, current_user)
     case type
     when 0 # ALL status
-      where(created_at: date_from..date_to).order(:created_at)
+      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(created_at: date_from..date_to).order(:created_at)
     when 1 # UNPROCESSED
-      where(status: :for_process, created_at: date_from..date_to).order(:created_at)
+      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: :for_process, created_at: date_from..date_to).order(:created_at)
     when 2 # PROCESSED
-      where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
+      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
     end
 
   end
