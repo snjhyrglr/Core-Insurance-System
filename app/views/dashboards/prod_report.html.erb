@@ -39,7 +39,7 @@
     <%#= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, "#",class: "btn btn-sm btn-outline-success", onclick: "document.getElementById('to_csv_input').value = 1;" %>
 
     <%= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
-      prod_report_dashboards_path(emp_id: params[:emp_id], date_from: params[:date_from], date_to: params[:date_to], process_type: params[:process_type], format: :xlsx),
+      prod_report_dashboards_path(emp_id: params[:emp_id], date_from: params[:date_from], date_to: params[:date_to], process_type: params[:process_type], format: :csv),
       class: "btn btn-sm btn-outline-success" 
     %>
     <%= link_to "View All", prod_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>

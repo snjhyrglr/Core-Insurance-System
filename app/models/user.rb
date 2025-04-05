@@ -20,6 +20,7 @@ class User < ApplicationRecord
   has_many :batch_remarks, as: :user
   has_many :created_agreements, class_name: 'Agreement', foreign_key: 'creator_id'
   has_many :edited_agreements, class_name: 'Agreement', foreign_key: 'editor_id'
+  has_many :reports
 
   # has_many :employee_teams
   # accepts_nested_attributes_for :ff
@@ -77,7 +78,7 @@ class User < ApplicationRecord
   def active_for_authentication?
     super && approved?
   end
-  def is_branch_head? 
+  def is_branch_head?
     userable_type == 'Employee' && userable.department_id == 16
   end
   def is_coso?

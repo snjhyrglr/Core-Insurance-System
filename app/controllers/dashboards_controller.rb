@@ -327,9 +327,14 @@ class DashboardsController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.xlsx {
-        filename = "PROCESSED_REPORT.xlsx"
-        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      format.csv {
+        if @process_coverages.empty?
+          return redirect_to prod_report_dashboards_path, alert: "No records found."
+        end
+
+        Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
+
+        redirect_to prod_report_dashboards_path, notice: "Report generation started. You'll be notified when it's ready."
       }
     end
   end
