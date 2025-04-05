@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_04_075439) do
+ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1216,13 +1216,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_075439) do
     t.date "or_date"
     t.decimal "approved_premium", precision: 15, scale: 2
     t.boolean "is_old_process", default: true
-    t.string "ref_no"
-    t.date "ref_date"
-    t.decimal "ref_amount", precision: 10
+    t.bigint "reference_receipt_id"
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"
     t.index ["official_receipt", "or_date"], name: "idx_gr_receipt_date"
+    t.index ["reference_receipt_id"], name: "index_group_remits_on_reference_receipt_id"
   end
 
   create_table "gyrt_loadings", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2180,6 +2179,18 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_075439) do
     t.index ["user_id"], name: "index_read_messages_on_user_id"
   end
 
+  create_table "reference_receipts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "ref_no"
+    t.date "ref_date"
+    t.decimal "amount", precision: 10
+    t.bigint "created_by_id"
+    t.bigint "group_remit_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_reference_receipts_on_created_by_id"
+    t.index ["group_remit_id"], name: "index_reference_receipts_on_group_remit_id"
+  end
+
   create_table "reinsurance_batches", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "batch_id"
     t.datetime "created_at", null: false
@@ -2618,6 +2629,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_075439) do
   add_foreign_key "general_ledgers", "treasury_sub_accounts", column: "sub_account_id"
   add_foreign_key "group_remits", "agreements"
   add_foreign_key "group_remits", "coop_branches"
+  add_foreign_key "group_remits", "reference_receipts"
   add_foreign_key "health_dec_subquestions", "health_decs"
   add_foreign_key "invoice_receipts", "payment_receipts"
   add_foreign_key "invoice_receipts", "treasury_cashier_entries", column: "invoice_id"
@@ -2667,6 +2679,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_075439) do
   add_foreign_key "proposals", "cooperatives"
   add_foreign_key "read_messages", "claim_remarks"
   add_foreign_key "read_messages", "users"
+  add_foreign_key "reference_receipts", "group_remits"
+  add_foreign_key "reference_receipts", "users", column: "created_by_id"
   add_foreign_key "sip_pbs", "plan_units"
   add_foreign_key "targets", "agents"
   add_foreign_key "targets", "geo_regions"

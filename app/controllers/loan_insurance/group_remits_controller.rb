@@ -148,8 +148,9 @@
           return redirect_to mis_view_ors_path(t: 'ne'), alert: "OR already encoded by #{encoder}"
         end
       end
-
+      
       @group_remit = @agreement.group_remits.new
+      @reference_receipt = ReferenceReceipt.new
 
       if official_receipt.present?
         @group_remit.official_receipt = official_receipt.or_no
@@ -167,19 +168,28 @@
       elsif current_user.is_agent?
         @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
         @group_remit.is_old_process = false
-        @group_remit.ref_no = params[:ref_no]
-        @group_remit.ref_amount = params[:ref_amount]
-        @group_remit.ref_date = params[:ref_date]
+        @reference_receipt.ref_no = params[:ref_no]
+        @reference_receipt.amount = params[:ref_amount]
+        @reference_receipt.ref_date = params[:ref_date]
+        @reference_receipt.group_remit = @group_remit # Associate the ReferenceReceipt with the GroupRemit
+        @reference_receipt.created_by = current_user.userable.user
+        
       else
         @group_remit.coop_branch = current_user.userable.coop_branch
         @group_remit.is_old_process = false
       end
 
       begin
+        @reference_receipt.save! 
+
         if @group_remit.save!
           gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_month).count
           @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{@group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
+          @group_remit.reference_receipt_id = @reference_receipt.id
           @group_remit.save!
+
+     
+
 
           Treasury::CashierEntry.find_by(or_no: @group_remit.official_receipt).update!(group_remit: @group_remit) if @group_remit.official_receipt.present?
           if @group_remit.agreement.plan.acronym == "LPPI"

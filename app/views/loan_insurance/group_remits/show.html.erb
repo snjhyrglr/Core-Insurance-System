@@ -21,9 +21,7 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
-          <div class="<%= flex_justify_align('center', '') %> mt-2">
-            <%= content_tag :p, "Reference No: #{@group_remit.ref_no}", class: 'text-muted mb-0' %>
-          </div>
+
 
 
           <% if group_remit_is_payable?(@group_remit) %>
