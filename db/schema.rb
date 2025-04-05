@@ -2251,11 +2251,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
 
   create_table "reports", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "user_id", null: false
+    t.string "name"
     t.integer "status"
     t.integer "report_type"
     t.string "job_id"
-    t.timestamp "job_done_at"
     t.string "file_path"
+    t.timestamp "job_done_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_reports_on_user_id"

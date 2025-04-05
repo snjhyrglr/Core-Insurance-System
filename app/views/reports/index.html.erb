@@ -1,23 +1,41 @@
-<%# app/views/reports/index.html.erb %>
-<h1>Your Reports</h1>
-<div class="reports-list">
-  <% @reports.each do |report| %>
-    <div class="report-item">
-      <%= report.job_id %> - 
-      <% if report.in_progress? %>
-        <div 
-          data-controller="report-progress"
-          data-job-id="<%= report.job_id %>"
-          data-report-id="<%= report.id %>"
-        >
-          <div class="progress">
-            <div data-report-progress-target="progressBar" class="progress-bar" style="width: 0%"></div>
-          </div>
-          <span data-report-progress-target="percentage">0%</span>
-        </div>
-      <% elsif report.completed? %>
-        <a href="<%= report.file_path %>">Download</a>
+<h3 class="text-primary">Reports</h3>
+<table class="<%= table_sm_hoverable %>">
+  <thead class="table-dark">
+    <tr>
+      <th>#</th>
+      <th class="text-center">Name</th>
+      <th class="text-center" style="width: 8%; min-width: 110px">Status</th>
+      <th></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% if @reports.present? %>
+      <% @reports.each do |r| %>
+        <tr>
+          <td><%= r.id %></td>
+          <td><%= r.name %></td>
+          <td class="text-center" id="status_<%= r.id %>"><%= r.status.humanize %></td>
+          <td>
+            <% if r.in_progress? %>
+              <div 
+                data-controller="report-progress"
+                data-job-id="<%= r.job_id %>"
+                data-report-id="<%= r.id %>"
+              >
+                <div class="progress d-flex gap-1" id="progress_<%= r.id %>" style="min-width: 100px">
+                  <div data-report-progress-target="progressBar" class="progress-bar" style="width: 0%"></div><div data-report-progress-target="percentage"></div>
+                </div>
+              </div>
+            <% end %>
+            <a href="<%= r.file_path %>" class="<%= "hidden" unless r.completed?%>" id="link_<%= r.id %>">Download</a>
+          </td>
+        </tr>
       <% end %>
-    </div>
-  <% end %>
-</div>
+    <% else %>
+      <tr>
+        <td colspan="7" class="text-center">No reports found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
