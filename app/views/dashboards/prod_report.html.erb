@@ -83,6 +83,6 @@
     </tbody>
   </table>
   <div class="mb-2 ms-2">
-    <%= render PaginationComponent.new(results: @pagy) %>
+    <%= render PaginationComponent.new(results: @pagy) if @process_coverages.present? %>
   </div>
 <% end %>
