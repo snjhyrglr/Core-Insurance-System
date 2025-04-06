@@ -25,6 +25,7 @@ class Reports::UndProcessedCsvJob
       @total_count = process_coverages.count
 
       generate_csv(process_coverages)
+      cleanup_resources
       mark_job_as_completed
     rescue StandardError => e
       handle_error(e)
@@ -137,6 +138,7 @@ class Reports::UndProcessedCsvJob
 
   def cleanup_resources
     @redis.del("progress:#{@jid}") if @redis
+    GC.start(full_mark: true, immediate_sweep: true) # clean memory
   end
 
   def final_path
