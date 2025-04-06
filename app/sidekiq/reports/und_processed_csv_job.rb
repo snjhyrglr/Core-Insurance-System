@@ -56,15 +56,13 @@ class Reports::UndProcessedCsvJob
             record.status
           ]
 
-          # Update progress (as percentage)
-          progress = ((i + 1).to_f / process_coverages.size * 100).round
-          redis.set("progress:#{self.jid}", progress)
+          # Update progress (as percentage) && optimized actiona cable broadcasting
+          if (i % 50).zero? || i + 1 == process_coverages.size
+            progress = ((i + 1).to_f / process_coverages.size * 100).round
 
-          # Rails.logger.error(redis.get("progress:#{self.jid}"))
-          ActionCable.server.broadcast(
-            "job_status_#{self.jid}",
-            { progress: progress }
-          )
+            redis.set("progress:#{self.jid}", progress)
+            ActionCable.server.broadcast("job_status_#{self.jid}", { progress: progress })
+          end
         end
       end
 
