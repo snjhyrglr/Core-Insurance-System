@@ -2256,6 +2256,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.integer "report_type"
     t.string "job_id"
     t.string "file_path"
+    t.string "error_message"
     t.timestamp "job_done_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
