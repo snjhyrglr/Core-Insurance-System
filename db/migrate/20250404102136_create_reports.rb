@@ -7,6 +7,7 @@ class CreateReports < ActiveRecord::Migration[7.0]
       t.integer :report_type
       t.string :job_id
       t.string :file_path
+      t.string :error_message
       t.timestamp :job_done_at
 
       t.timestamps
