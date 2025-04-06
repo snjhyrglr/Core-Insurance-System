@@ -13,12 +13,20 @@
           <% end %>
         <% end %>
 
+  <% if current_user.is_agent? && @group_remit.or_number.blank? %>
+  <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-success", data: { turbo_frame: 'modal' } do %>
+    <i class="bi bi-pencil-square"></i> <%= "Add Deposit Slip" %>
+  <% end %>
+<% end %>
+
+
+
         <div class="d-flex gap-1">
           <%= content_tag :button, class: "btn btn-sm btn-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} do %> 
             <i class="bi bi-upload"></i> Import
           <% end %>
           <%= link_to "<i class='bi bi-megaphone-fill'></i> Remarks".html_safe, group_remit_remarks_path(@group_remit), class: small_btn('warning me-3'), data: {turbo_frame: 'reg_form_modal'} if current_user.is_mis? %>
-
+          
           <%= remove_lppi_members_btn(@group_remit) %>
           <%= render_lppi_delete_btn(@group_remit) %>
           <%= render_denied_members_btn(@group_remit) %>
@@ -31,6 +39,14 @@
     <%= link_to lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') do %>
       <i class="bi bi-download"></i> Summary Report
     <% end %>
+
+      <% if current_user.is_agent? && @group_remit.or_number.blank? %>
+  <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-success", data: { turbo_frame: 'modal' } do %>
+    <i class="bi bi-pencil-square"></i> <%= "Add Deposit Slip" %>
+  <% end %>
+<% end %>
+
+
   <% end %>
 
   <% if @group_remit.process_coverage&.for_invoice? && current_user.is_treasurer? && !@group_remit.cashier_entries.pending.present? %>

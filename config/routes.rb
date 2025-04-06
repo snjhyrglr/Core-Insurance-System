@@ -453,11 +453,19 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :group_remits do
       get :submit, on: :member
       get :edit_or, on: :member
+ 
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
       post :deny_selected, on: :member
       get :destroy_batches, on: :member
+
+      get :new_deposit, on: :member
+      post :create_deposit, on: :member
+      get :show_deposits, on: :member
+      delete :destroy_deposit, on: :member
+      
+
     end
 
     resources :rates do

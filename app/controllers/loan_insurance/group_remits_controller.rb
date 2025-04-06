@@ -54,6 +54,7 @@
       # generate_csv(data, filename, balance = nil)
 
     end
+    
 
     def submit
       if @group_remit.batches.empty?
@@ -108,6 +109,7 @@
       @batch = @group_remit.batches.build(premium: 0)
       @agreement = @group_remit.agreement if @agreement.nil?
 
+
       # Memoize @coop_members_select_options to avoid repeated computation
       @coop_members_select_options ||= begin
         @coop_members = if current_user.is_coop_user?
@@ -151,6 +153,7 @@
       
       @group_remit = @agreement.group_remits.new
       @reference_receipt = ReferenceReceipt.new
+      
 
       if official_receipt.present?
         @group_remit.official_receipt = official_receipt.or_no
@@ -164,6 +167,8 @@
         @group_remit.mis_entry = true
         @group_remit.mis_user = current_user.id
         @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
+        @reference_receipt = nil
+        @group_remit.reference_receipt_id = nil
 
       elsif current_user.is_agent?
         @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
@@ -177,15 +182,19 @@
       else
         @group_remit.coop_branch = current_user.userable.coop_branch
         @group_remit.is_old_process = false
+        @reference_receipt = nil  # Skip ReferenceReceipt creation for non-agent users
+        @group_remit.reference_receipt_id = nil
       end
 
       begin
-        @reference_receipt.save! 
+        @reference_receipt.save! if @reference_receipt.present?
+
 
         if @group_remit.save!
           gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_month).count
           @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{@group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
-          @group_remit.reference_receipt_id = @reference_receipt.id
+          @group_remit.reference_receipt_id = @reference_receipt.id if @reference_receipt.present?
+          
           @group_remit.save!
 
      
@@ -205,6 +214,51 @@
       end
     end
 
+    def new_deposit
+      @group_remit = LoanInsurance::GroupRemit.find(params[:id])
+      @deposit = Deposit.new(reference_receipt_id: @group_remit.reference_receipt.id)
+
+      @deposits = @group_remit.reference_receipt.deposits
+    end
+    def create_deposit
+      # Ensure the correct group_remit is found using the ID
+      @group_remit = LoanInsurance::GroupRemit.find(params[:id])
+    
+      # Find or create the ReferenceReceipt associated with the GroupRemit
+      @reference_receipt = ReferenceReceipt.find_or_create_by(group_remit_id: @group_remit.id)
+    
+      # Create the deposit and associate it with the found ReferenceReceipt
+      @deposit = Deposit.new(deposit_params)
+      @deposit.reference_receipt = @reference_receipt
+    
+      if @deposit.save
+        redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'Deposit slip uploaded successfully.'
+      else
+        # Generate a string with bullet points
+        error_message = @deposit.errors.full_messages.map { |msg| "• #{msg}" }.join("<br>").html_safe
+    
+        redirect_to loan_insurance_group_remit_path(@group_remit), alert: error_message
+      end
+    end
+    
+    
+    
+    
+
+    def show_deposits
+      @group_remit = LoanInsurance::GroupRemit.find(params[:id])
+
+      @deposits = @group_remit.reference_receipt.deposits
+    end
+  
+    # Delete a specific deposit slip
+    def destroy_deposit
+      @deposit = Deposit.find(params[:deposit_id])
+      @deposit.destroy
+      redirect_to loan_insurance_group_remit_path(params[:id]), notice: 'Deposit slip deleted successfully.'
+    end
+    
+    
     def edit_or
       @group_remit = LoanInsurance::GroupRemit.find(params[:id])
     end
@@ -256,6 +310,10 @@
     # create a secure params
     def group_remit_params
       params.require(:loan_insurance_group_remit).permit(:name, :type, :official_receipt, :or_date, :ref_no, :ref_amount, :ref_date)
+    end
+
+    def deposit_params
+      params.require(:deposit).permit(:reference_receipt_id, :deposit_attachment)
     end
 
     def set_agreement

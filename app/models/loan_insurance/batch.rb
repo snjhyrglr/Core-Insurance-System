@@ -12,6 +12,7 @@ class LoanInsurance::Batch < Batch
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
+  belongs_to :reference_receipt, class_name: 'ReferenceReceipt', foreign_key: 'reference_receipt_id', optional: true
   has_one :agreement, through: :group_remit
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true

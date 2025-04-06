@@ -7,6 +7,7 @@
 <%#= render "payments" %>
 <%= render "invoices" if @group_remit.cashier_entries.present? %>
 
+
 <div class="mb-1 d-flex gap-1">
   <%= render 'buttons' %>
 </div>
@@ -21,6 +22,11 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
+<% if @group_remit.reference_receipt&.ref_no.present? %>
+  <div class="<%= flex_justify_align('center', '') %> mt-2">
+    <%= content_tag :p, "Reference No: #{@group_remit.reference_receipt.ref_no}", class: 'text-muted mb-0' %>
+  </div>
+<% end %>
 
 
 
@@ -125,3 +131,5 @@
 
 
 
+
+<%= console %>
