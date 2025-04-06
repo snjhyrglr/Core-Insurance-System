@@ -57,7 +57,7 @@ class Reports::UndProcessedCsvJob
           ]
 
           # Update progress (as percentage) && optimized actiona cable broadcasting
-          if (i % 50).zero? || i + 1 == process_coverages.size
+          if (i % 100).zero? || i + 1 == process_coverages.size
             progress = ((i + 1).to_f / process_coverages.size * 100).round
 
             redis.set("progress:#{self.jid}", progress)
