@@ -38,6 +38,7 @@ class GroupRemit < ApplicationRecord
 
   belongs_to :agreement, optional: true
   belongs_to :reference_receipt, optional: true
+
   has_one :cooperative, through: :agreement
   belongs_to :anniversary, optional: true
   belongs_to :coop_branch, optional: true
@@ -698,6 +699,10 @@ class GroupRemit < ApplicationRecord
       "INNER JOIN agreements ON agreements.cooperative_id = cooperatives.id " \
       "WHERE agreements.id = group_remits.agreement_id)"
     )
+  end
+
+  def self.authorizable_ransackable_associations
+    ["reference_receipt"]
   end
   
   def self.ransackable_attributes(auth_object = nil)

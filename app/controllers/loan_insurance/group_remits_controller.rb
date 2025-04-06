@@ -6,22 +6,40 @@
     before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
     def index
+      # Ensure an agreement ID is present in the search parameters
       agreement_id = params[:q]&.[](:a).present? ? params[:q][:a] : params[:a]
+    
+      # Find the agreement and its associated cooperative
       @agreement ||= Agreement.find(agreement_id)
       @cooperative = @agreement.cooperative
+    
+      # Get loan remittances for the agreement, ordered by creation date
       loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
-
-      @q = if current_user.is_coop_user? and @agreement.present?
-            loan_remittances.where(coop_branch: current_user.userable.coop_branch).ransack(params[:q])
-          else
-            loan_remittances.ransack(params[:q])
-          end
-
-
-      @group_remits = @q.result(distinct: true)
+    
+      # Apply the search query with proper includes (eager load reference_receipt)
+      @q = if current_user.is_coop_user? && @agreement.present?
+             loan_remittances.where(coop_branch: current_user.userable.coop_branch)
+                             .includes(:reference_receipt)  # Eager load reference_receipt
+                             .ransack(params[:q])
+           else
+             loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
+                             .ransack(params[:q])
+           end
+    
+      # Get the results of the search query with distinct values
+      @group_remits = @q.result(distinct: true).presence || []
+    
+      # Get the count of the group remits
       @group_remit_size = @group_remits.size
+    
+      # Paginate the group remits for the current page
       @pagy, @group_remits = pagy(@group_remits, items: 10)
     end
+    
+    
+    
+
+    
 
     def sii_index
       @group_remits = @agreement.group_remits.loan_remits.order(created_at: :desc)
@@ -220,27 +238,27 @@
 
       @deposits = @group_remit.reference_receipt.deposits
     end
-    def create_deposit
-      # Ensure the correct group_remit is found using the ID
-      @group_remit = LoanInsurance::GroupRemit.find(params[:id])
-    
-      # Find or create the ReferenceReceipt associated with the GroupRemit
-      @reference_receipt = ReferenceReceipt.find_or_create_by(group_remit_id: @group_remit.id)
-    
-      # Create the deposit and associate it with the found ReferenceReceipt
-      @deposit = Deposit.new(deposit_params)
-      @deposit.reference_receipt = @reference_receipt
-    
-      if @deposit.save
-        redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'Deposit slip uploaded successfully.'
-      else
-        # Generate a string with bullet points
-        error_message = @deposit.errors.full_messages.map { |msg| "• #{msg}" }.join("<br>").html_safe
-    
-        redirect_to loan_insurance_group_remit_path(@group_remit), alert: error_message
-      end
-    end
-    
+def create_deposit
+  # Ensure the correct group_remit is found using the ID
+  @group_remit = LoanInsurance::GroupRemit.find(params[:id])
+
+  # Find or create the ReferenceReceipt associated with the GroupRemit
+  @reference_receipt = ReferenceReceipt.find_or_create_by(group_remit_id: @group_remit.id)
+
+  # Create the deposit and associate it with the found ReferenceReceipt
+  @deposit = Deposit.new(deposit_params)
+  @deposit.reference_receipt = @reference_receipt
+
+  if @deposit.save
+    redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'Deposit slip uploaded successfully.'
+  else
+    # Generate a string with bullet points
+    error_message = @deposit.errors.full_messages.map { |msg| "• #{msg}" }.join("<br>").html_safe
+
+    redirect_to loan_insurance_group_remit_path(@group_remit), alert: error_message
+  end
+end
+
     
     
     

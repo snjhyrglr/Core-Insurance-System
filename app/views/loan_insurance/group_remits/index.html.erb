@@ -29,15 +29,19 @@
 <div class="<%= flex_justify_align('between') %> mb-1">
   <div class="d-flex gap-1">
 
-    <%= search_form_for @q, url: loan_insurance_group_remits_path do |f| %>
-      <div class="form-group d-flex gap-1">
-        <%= f.search_field :name_or_official_receipt_cont, placeholder: "Search OR# or Name", class: "form-control" %>
-        <%= f.hidden_field :a, value: params[:a]  %>
-        <%= button_tag(type: 'submit', class: small_btn('warning text-dark'), style: 'width: 40px') do %>
-          <i class='bi bi-search'></i>
-        <% end %>
-      </div>
-    <% end %>
+  <%= search_form_for @q, url: loan_insurance_group_remits_path do |f| %>
+    <div class="form-group d-flex gap-1">
+      <%= f.search_field :name_or_official_receipt_or_reference_receipt_ref_no_cont, placeholder: "Search OR# or Name or Reference No.", class: "form-control" %>
+      <%= f.hidden_field :a, value: params[:a]  %>
+      <%= button_tag(type: 'submit', class: small_btn('warning text-dark'), style: 'width: 40px') do %>
+        <i class='bi bi-search'></i>
+      <% end %>
+    </div>
+  <% end %>
+  
+  
+  
+  
 
     <%= link_to loan_insurance_group_remits_path(a: params[:a]), class: "btn btn-secondary mb-1", title: "Reload" do %>
       <i class="bi bi-arrow-clockwise"></i>
@@ -55,6 +59,7 @@
     <thead>
       <tr class="table-dark">
         <th class="text-start" scope="col">Name</th>
+        <th class="text-start" scope="col">Reference No.</th>
         <th class="text-start" scope="col">OR #</th>
         <th class="text-start" scope="col">Date Submitted</th>
         <th class="text-start" scope="col">Branch</th>
