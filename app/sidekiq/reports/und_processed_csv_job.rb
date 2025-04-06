@@ -16,11 +16,13 @@ class Reports::UndProcessedCsvJob
     @report_identifier = "processed_coverages_#{Date.today}_#{Time.now.to_i}".gsub("-", "_")
     @jid = self.jid
 
+
     initialize_progress_tracker
     @report_job = create_report_job
 
     begin
       process_coverages = fetch_process_coverages_with_associations
+      @total_count = process_coverages.count
 
       generate_csv(process_coverages)
       mark_job_as_completed
@@ -58,17 +60,19 @@ class Reports::UndProcessedCsvJob
   end
 
   def generate_csv(process_coverages)
-    file_path = final_path
-    FileUtils.mkdir_p(File.dirname(file_path))
+    FileUtils.mkdir_p(File.dirname(final_path))
 
-    CSV.open(file_path, "w", headers: true) do |csv|
-      csv << csv_headers
+    # Open file in write mode and stream output
+    File.open(final_path, 'w') do |file|
+      file.write(CSV.generate_line(csv_headers))
 
-      total_records = process_coverages.size
+      process_coverages.find_each(batch_size: 100).with_index do |record, i|
+        processed = i + 1
 
-      process_coverages.find_each(batch_size: 500).with_index do |record, i|
-        csv << build_csv_row(record)
-        update_progress(i + 1, total_records)
+        file.write(CSV.generate_line(build_csv_row(record)))
+        update_progress(processed, @total_count)
+        # Force garbage collection occasionally
+        GC.start if (processed % 5000).zero?
       end
     end
   end
