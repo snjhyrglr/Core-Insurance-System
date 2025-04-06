@@ -14,7 +14,7 @@ module CisLifeMain
     config.active_job.queue_name_delimiter = "_"
 
     Sidekiq.configure_client do |config|
-      config.redis = { url: 'redis://localhost:6379/0' }
+      config.redis = { url: 'redis://localhost:6379/0', size: 10, timeout: 30 }
       Sidekiq::Status.configure_client_middleware config, expiration: 30.minutes.to_i
     end
 

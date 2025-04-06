@@ -18,7 +18,7 @@ class Reports::UndProcessedCsvJob
 
     FileUtils.mkdir_p(final_dir)
 
-    redis = Redis.new
+    redis = Rails.env.production? ? Redis.current : Redis.new
     redis.set("progress:#{self.jid}", 0)
     redis.expire("progress:#{self.jid}", 1.day.to_i)
 
@@ -33,11 +33,13 @@ class Reports::UndProcessedCsvJob
         file_path: public_path
       )
 
+      last_update_time = Time.now
+
       Tempfile.create(["report_tmp", ".csv"]) do |temp_file|
         CSV.open(temp_file.path, "w", headers: true) do |csv|
           csv << ["Code", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing", "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium", "Region", "Date", "Processor", "Status"]
 
-          process_coverages.each_with_index do |record, i|
+          process_coverages.find_each.with_index do |record, i|
             agreement = record.group_remit&.agreement
 
             csv << [
@@ -57,16 +59,20 @@ class Reports::UndProcessedCsvJob
               record.status
             ]
 
-            # Update progress every 100 or on last record
-            if (i % 100).zero? || i + 1 == process_coverages.size
+            # Update progress every 2 seconds or on last record
+            if i + 1 == process_coverages.size || Time.now - last_update_time > 2
               progress = ((i + 1).to_f / process_coverages.size * 100).round
               redis.set("progress:#{self.jid}", progress)
               ActionCable.server.broadcast("job_status_#{self.jid}", { progress: progress })
+              last_update_time = Time.now
             end
+
+            Rails.logger.info "Memory Usage: #{`ps -o rss= -p #{Process.pid}`.to_i / 1024}MB"
           end
         end
 
         # Move finished file to final destination
+        temp_file.close
         FileUtils.mv(temp_file.path, final_path)
       end
 
@@ -74,6 +80,7 @@ class Reports::UndProcessedCsvJob
       report_job.update!(status: :completed, job_done_at: Time.now)
     rescue => e
       Rails.logger.error("Error generating CSV: #{e.message}")
+      Rails.logger.error(e.backtrace.join("\n")) # Add this for debugging
       report_job.update!(status: :failed) if report_job.present?
     end
   end
