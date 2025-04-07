@@ -47,6 +47,16 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                             group_remits.name AS remittance_name, 
                             cooperatives.name AS coop_name") # ✅ Correct alias for cooperative name
 
+
+     if params[:start_date].present? && params[:end_date].present?
+      start_date = Date.parse(params[:start_date]) rescue nil
+      end_date = Date.parse(params[:end_date]) rescue nil
+      
+      if start_date && end_date
+        base_scope = base_scope.where(or_date: start_date.beginning_of_day..end_date.end_of_day)
+      end
+    end
+
     if params[:search].present? && params[:search][:value].present?
       search_value = "%#{params[:search][:value]}%"
 
@@ -56,6 +66,8 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         search: search_value
       )
     end
+
+   
 
     base_scope
   end

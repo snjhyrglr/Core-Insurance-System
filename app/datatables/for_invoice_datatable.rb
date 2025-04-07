@@ -46,6 +46,17 @@ class ForInvoiceDatatable < AjaxDatatablesRails::ActiveRecord
                       .joins("INNER JOIN employees ON employees.id = process_coverages.processor_id") # Ensure Users is joined
                       .where(agreements: { id: agreements.select(:id) })
 
+
+                      if params[:start_date].present? && params[:end_date].present?
+                        start_date = Date.parse(params[:start_date]) rescue nil
+                        end_date = Date.parse(params[:end_date]) rescue nil
+                        
+                        if start_date && end_date
+                          base_scope = base_scope.where(created_at: start_date.beginning_of_day..end_date.end_of_day)
+                        end
+                      end
+                                       
+                  
     # Apply search filter
     if params[:search].present? && params[:search][:value].present?
       search_value = "%#{params[:search][:value]}%"

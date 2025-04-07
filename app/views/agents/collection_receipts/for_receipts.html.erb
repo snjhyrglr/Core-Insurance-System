@@ -7,13 +7,32 @@
     </div>
 
     <div class="card-body">
-      <div class="d-flex justify-content-between mb-3">
-        <div>
-          <%= link_to agents_collection_receipts_for_receipts_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" do %>
+    <!-- Filter Section -->
+    <div class="mb-3 bg-light p-2 rounded shadow-sm">
+      <div class="row g-2 align-items-center">
+        <div class="col-auto">
+          <label for="start_date" class="form-label fw-semibold mb-0">Start Date:</label>
+        </div>
+        <div class="col-auto">
+          <input type="date" id="start_date" class="form-control form-control-sm" style="max-width: 180px;">
+        </div>
+
+        <div class="col-auto">
+          <label for="end_date" class="form-label fw-semibold mb-0">End Date:</label>
+        </div>
+        <div class="col-auto">
+          <input type="date" id="end_date" class="form-control form-control-sm" style="max-width: 180px;">
+        </div>
+
+        <div class="col-auto">
+          <button id="filter" class="btn btn-sm btn-primary">Filter</button>
+        </div>
+
+        <div class="col-auto">
+          <%= link_to agents_collection_receipts_for_receipts_path		, class: "btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" do %>
             <%= bootstrap_icon "arrow-counterclockwise" %> 
           <% end %>
         </div>
-      </div>
 
       <!-- Table Section -->
       <div class="table-responsive">

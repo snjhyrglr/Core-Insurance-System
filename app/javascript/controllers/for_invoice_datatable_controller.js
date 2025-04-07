@@ -3,6 +3,25 @@ import Datatable from "./datatable_controller";
 
 // Connects to data-controller="users-datatable"
 export default class extends Datatable {
+
+  connect() {
+    super.connect();
+  
+    this.dataTable.on("init", () => {
+      this.dataTable.order([1, "desc"]).draw();
+      
+      document.getElementById("filter").addEventListener("click", () => {
+        this.dataTable.ajax.reload();
+      });
+  
+    });
+  }
+  
+  manipulateData(data) {
+    data.start_date = document.getElementById("start_date").value;
+    data.end_date = document.getElementById("end_date").value;
+    return data;
+  }
 /*
   static get targets() {
     return ['filter', 'search']
@@ -30,6 +49,13 @@ manipulateData(data) {
   })
   return data
 }
+
+manipulateData(data) {
+  data.start_date = document.getElementById("start_date").value;
+  data.end_date = document.getElementById("end_date").value;
+  return data;
+}
+
 
  */
 
