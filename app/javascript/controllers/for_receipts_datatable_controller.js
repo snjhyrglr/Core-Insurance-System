@@ -61,7 +61,7 @@ manipulateData(data) {
       { data: 'or_no' },
       { data: 'or_date'},
       { data: 'amount'},
-      { data: 'particulars'},
+      {data: "agent_com"},
       {data: 'coop_name'},
     ]
   }

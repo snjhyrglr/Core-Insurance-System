@@ -7,8 +7,7 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       or_no: { source: "Treasury::CashierEntry.or_no", cond: :eq },
       or_date: { source: "Treasury::CashierEntry.or_date", cond: :date_range },
       amount: { source: "Treasury::CashierEntry.amount" },
-      particulars: { source: "Treasury::CashierEntry.particulars" }
-    }
+      agent_com: {source: "Treasury::CashierEntry.agent_com"}    }
   end
 
   def data
@@ -19,8 +18,7 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         or_no: record.or_no,
         or_date: record.or_date.strftime("%A, %B %d, %Y"),
         amount: ActionController::Base.helpers.number_to_currency(record.amount, unit: "₱", precision: 2, delimiter: ","),
-        particulars: record.particulars
-      }
+        agent_com: record.agent_com      }
     end
   end
 
