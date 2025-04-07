@@ -36,8 +36,11 @@ manipulateData(data) {
 connect() {
   super.connect();
 
+
+
   this.dataTable.on("init", () => {
     this.dataTable.order([2, "desc"]).draw();
+    
     
     document.getElementById("filter").addEventListener("click", () => {
       this.dataTable.ajax.reload();

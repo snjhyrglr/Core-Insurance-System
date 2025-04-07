@@ -210,12 +210,12 @@
                                   <tr> 
                                     <th>Agreement Name</th>
                                     <th class="text-center">Count</th>
-                                    <th>Approved Premium</th>
+                                    <th>Premium</th>
                                     <th>Target Premium</th>
                                   </tr>
                                 </thead>
                                 <tbody>  
-                                  <% @full_plans_data.each do |plan_name, count| %>
+                                  <% @sorted_plans.each do |plan_name, count| %>
                                     <tr> 
                                     <td>
                                     <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>

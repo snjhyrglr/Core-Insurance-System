@@ -77,6 +77,8 @@ class DashboardsController < ApplicationController
         # Fill missing plans with "No Available Data Yet"
       @full_plans_data = target_plans.index_with { |plan| agreements_by_plan[plan] || "No Available Data Yet" }
 
+
+      
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
       @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements, @selected_year)
       @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements, @selected_year)
@@ -93,6 +95,20 @@ class DashboardsController < ApplicationController
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)      
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
       # binding.irb
+
+      @sorted_plans = @full_plans_data.sort_by do |plan_name, count|
+        premium_value = case plan_name
+                        when "LOAN PAYMENT PROTECTION INSURANCE"
+                          @lppi_total_premium
+                        when "GROUP YEARLY RENEWABLE TERM"
+                          @gyrt_total_premium
+                        else
+                          0
+                        end
+  
+        # If there's no premium, treat as the lowest value
+        premium_value.zero? ? Float::INFINITY : -premium_value
+      end
 
       render :index
     else
