@@ -62,6 +62,7 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
 
       base_scope = base_scope.where(
         "group_remits.name LIKE :search OR 
+        treasury_cashier_entries.or_no LIKE :search OR
          cooperatives.name LIKE :search",
         search: search_value
       )

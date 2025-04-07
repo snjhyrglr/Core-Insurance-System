@@ -2,7 +2,8 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
   def view_columns
     @view_columns ||= {
       remittance_name: { source: "GroupRemit.name", cond: :like, orderable: true }, # ✅ Use correct model name
-      receipt_no: { source: "PaymentReceipt.receipt_no", cond: :eq, orderable: true },
+      receipt_no: { source: "PaymentReceipt.receipt_no", cond: :like, orderable: true },
+      invoice_no: {source: "Treasury::CashierEntry.or_no", cond: :like, orderable: true},
       receipt_date: { source: "PaymentReceipt.receipt_date", cond: :date_range, orderable: true }, # ✅ Use correct model name
       amount: { source: "Treasury::CashierEntry.amount", orderable: true },
       agent_sf: {source: "Treasury::CashierEntry.agent_com", orderable: true},
@@ -21,6 +22,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       {
         remittance_name: record.remittance_name || "N/A", # ✅ Directly from SQL selection
         receipt_no: first_payment_receipt.receipt_no,
+        invoice_no: record.or_no,
         receipt_date: first_payment_receipt.receipt_date,
         amount: ActionController::Base.helpers.number_to_currency(record.amount, unit: "₱", precision: 2, delimiter: ","),
         agent_sf: ActionController::Base.helpers.number_to_currency(record.agent_com, unit: "₱", precision: 2, delimiter: ","),
@@ -50,6 +52,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                  "treasury_cashier_entries.*, 
                  treasury_cashier_entries.amount as premium,
                  treasury_cashier_entries.agent_com as agent_sf,
+                 treasury_cashier_entries.or_no as or_no,
                   group_remits.name AS remittance_name, 
                   payment_receipts.receipt_no AS receipt_no, 
                   payment_receipts.receipt_date AS receipt_date, 
@@ -72,6 +75,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
           
                 base_scope = base_scope.where(
                   "group_remits.name LIKE :search OR 
+                   payment_receipts.receipt_no LIKE :search OR
                    payment_receipts.payor LIKE :search",
                   search: search_value
                 )
@@ -89,6 +93,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
                 column_alias = case column_name
                                when "GroupRemit.name" then "remittance_name"
                                when "Treasury::CashierEntry.amount" then "premium"
+                               when "Treasury::CashierEntry.or_no" then "or_no"
                                when "Treasury::CashierEntry.agent_com" then "agent_sf" # ✅ Fix agent_com alias
                                when "PaymentReceipt.receipt_date" then "receipt_date"
                                when "PaymentReceipt.payor" then "payor"

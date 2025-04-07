@@ -59,6 +59,7 @@ manipulateData(data) {
      
       {data: 'remittance_name'},
       { data: 'receipt_no' },
+      {data: 'invoice_no'},
       { data: 'receipt_date'},
       { data: 'amount'},
       {data: 'agent_sf'},
