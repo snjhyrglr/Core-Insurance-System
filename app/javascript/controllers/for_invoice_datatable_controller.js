@@ -41,6 +41,7 @@ manipulateData(data) {
       {data: 'remittance_name'},
       { data: 'created_at' },
       { data: 'cooperative_name'},
+      {data: "premium"},
       { data: 'processor_name'}
     ]
   }
