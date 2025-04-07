@@ -7,7 +7,6 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       receipt_date: { source: "PaymentReceipt.receipt_date", cond: :date_range, orderable: true }, # ✅ Use correct model name
       amount: { source: "Treasury::CashierEntry.amount", orderable: true },
       agent_sf: {source: "Treasury::CashierEntry.agent_com", orderable: true},
-      particulars: { source: "Treasury::CashierEntry.particulars", orderable: false },
       payor: { source: "PaymentReceipt.payor", orderable: true }
     }
   end
@@ -26,7 +25,6 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         receipt_date: first_payment_receipt.receipt_date,
         amount: ActionController::Base.helpers.number_to_currency(record.amount, unit: "₱", precision: 2, delimiter: ","),
         agent_sf: ActionController::Base.helpers.number_to_currency(record.agent_com, unit: "₱", precision: 2, delimiter: ","),
-        particulars: record.particulars,
         payor: first_payment_receipt.payor
       }
     end
