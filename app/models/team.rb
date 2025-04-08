@@ -66,4 +66,21 @@ class Team < ApplicationRecord
       end
     end
   end
+
+  def p_sheet_coso(branch_id, type)
+    case type
+    when "name"
+      case branch_id
+      when 1,6 then "Cecilia M. Laguna"
+      when 2 then "Sylvia Quinesio"
+      when 3,4,5 then "Jackelyn P. Ballena"
+      end
+    when "designation"
+      case branch_id
+      when 1,6 then "COSO for Mindanao"
+      when 2 then "COSO for Visayas"
+      when 3,4,5 then "COSO For Luzon"
+      end
+    end
+  end
 end
