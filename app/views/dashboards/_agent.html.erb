@@ -40,8 +40,8 @@
 
 
                 <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                    <a class="small text-white text-decoration-none fw-semibold" href="#">View Details</a>
-                    <i class="fas fa-angle-right"></i>
+                <a class="small text-white text-decoration-none fw-semibold" href="#sales_breakdown">View Details</a>
+                <i class="fas fa-angle-right"></i>
                 </div>
             </div>
         </div>
@@ -55,8 +55,7 @@
                       </p>
                 </div>
                 <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                    <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
-                    <i class="fas fa-angle-right"></i>
+                <a class="small text-white text-decoration-none fw-semibold" href="#sales_chart">View Details</a>
                 </div>
             </div>
         </div>
@@ -152,7 +151,7 @@
 </div>
 </div>
               <!-- CHART -->
-                    <div class="container mt-4">
+                    <div class="container mt-4" id = "sales_chart">
                       <div class="card shadow-sm">
                         <div class="card-header bg-dark text-white">
                           <h5 class="mb-0">Total Sales Breakdown</h5>
@@ -196,8 +195,8 @@
                 <div class="row">
 
                     <!-- Agent Agreements -->
-                    <div class="col-xl-12 col-lg-7">
-                        <div class="card shadow mb-4">
+                    <div class="col-xl-12 col-lg-7" id="sales_breakdown">
+                    <div class="card shadow mb-4">
                             <div
                                 class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                                 <h6 class="m-0 font-weight-bold text-primary">Agent Agreements</h6>                              
@@ -240,49 +239,7 @@
                     </div>
 
 
-                <!-- Content Row -->
-                <div class="row">
-
-                    <!-- Content Column -->
-                        <div class="col-xl-12 col-lg-7">
-                        <div class="card shadow mb-4">
-
-                        <!-- Generate MOA -->
-                        <div class="card shadow mb-4">
-                          <div class="card-header py-3">
-                            <h6 class="m-0 font-weight-bold text-primary">Generate MOA</h6>
-                          </div>
-                          <div class="card-body">
-                              <p>Generate a Memorandum of Agreement for LPPI and GYRT</p>
-                              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#generateMoaModal">
-                                Generate MOA →
-                              </button>
-                            </div>
-                          </div>
-
-                          <!-- Modal -->
-                          <div class="modal fade" id="generateMoaModal" tabindex="-1" aria-labelledby="generateMoaModalLabel" aria-hidden="true">
-                            <div class="modal-dialog">
-                              <div class="modal-content">
-                                <div class="modal-header">
-                                  <h5 class="modal-title" id="generateMoaModalLabel">Generate MOA</h5>
-                                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body">
-                                  <!-- Blank for now -->
-                                </div>
-                                <div class="modal-footer">
-                                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                </div>
-                              </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            <!-- /.container-fluid -->
-
+              
         </div>
         <!-- End of Main Content -->
 

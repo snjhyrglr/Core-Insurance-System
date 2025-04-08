@@ -78,8 +78,17 @@ class GroupRemitsController < InheritedResources::Base
   def create
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @group_remit = @agreement.group_remits.build(type: "Remittance")
-    @group_remit.coop_branch = current_user.is_mis? ? @cooperative.coop_branches.find_by(id: params[:coop_branch_id]) : current_user.userable.coop_branch
-    @group_remit.is_old_process = false
+    if current_user.is_mis?
+      @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
+    elsif current_user.is_agent?
+      agent = current_user.userable
+      agreement = agent.agreements.where(id: @agreement).first 
+      @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: agreement.cooperative_id)
+
+    else
+      @group_remit.coop_branch = current_user.userable.coop_branch
+    end
+        @group_remit.is_old_process = false
     pending_remittances = @agreement.group_remits.for_renewal_or_pending_remittances(current_user)
     anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
     last_pending_remittance = if params[:anniversary_id].present?

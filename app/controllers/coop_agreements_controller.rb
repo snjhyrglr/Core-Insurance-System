@@ -15,6 +15,15 @@ class CoopAgreementsController < ApplicationController
                       @agreement.group_remits.where(type: 'BatchRemit')
                     elsif current_user.is_coop_user?
                       @agreement.group_remits.where(type: 'BatchRemit', coop_branch_id: current_user.userable.coop_branch_id)
+                    elsif current_user.is_agent?                    
+                      agent = current_user.userable                      
+                      agreements = agent.agreements
+                      @batch_remits = GroupRemit.where(
+                        agreement_id: agreements.select(:id),
+                        type: 'BatchRemit',
+                        coop_branch_id: @cooperative
+                      )    
+                                
                     end
 
     # @batch_remmittance = @batch_remits.last
