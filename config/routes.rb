@@ -4,7 +4,7 @@ Rails.application.routes.draw do
   resources :lppi_proposals
   resources :gyrt_rates
   resources :gyrt_proposals
-  resources :lppi_rate_matrices do 
+  resources :lppi_rate_matrices do
     get :selected_comm, on: :collection
   end
   resources :targets
@@ -312,6 +312,7 @@ Rails.application.routes.draw do
   end
 
   resources :coop_agreements do
+    post :migrate, on: :member
     resources :group_remits do
 
       resources :remittances, only: [:index]
@@ -645,4 +646,8 @@ Rails.application.routes.draw do
   # if Rails.env.development?
   #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
   # end
+
+  resources :reports, only: [:index] do
+    get :status, on: :member
+  end
 end

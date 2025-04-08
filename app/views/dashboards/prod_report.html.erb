@@ -5,28 +5,44 @@
       <% analysts = [["All", 0]] + current_user.userable.get_team_members.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
       <% process_types = ProcessCoverage::STATUSES.map { |status| [status[0], status[1]] } %>
       <div class="row">
-        <%= f.input :emp_id, as: :select, label: "Select UA", collection: analysts, input_html: { class: "form-select" }, wrapper_html: { class: "col-md-3" } %>
-        <%= f.input :date_from, as: :string, label: "From", input_html: { data: { controller: "flatpickr",
-            flatpickr_max_date: Time.zone.now,
-            flatpickr_next_arrow: "Next",
-            flatpickr_prev_arrow: "Prev",
-            flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-3" } %>
-        <%= f.input :date_to, as: :string, label: "To", input_html: { data: { controller: "flatpickr",
-            flatpickr_max_date: Time.zone.now,
-            flatpickr_next_arrow: "Next",
-            flatpickr_prev_arrow: "Prev",
-            flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-3" } %>
-        <%= f.input :process_type, as: :select, collection: process_types, wrapper_html: { class: "col-md-3" } %>
-        <%= f.hidden_field :to_csv, value: 0, id: "to_csv_input" %>
+        <%= f.input :emp_id, as: :select, collection: analysts, 
+          label: "Select UA",
+          input_html: { class: "form-select" }, 
+          wrapper_html: { class: "col-md-3" }, 
+          selected: params[:emp_id] %>
+        <div class="col-md-4 row">
+          <%= f.input :date_from, as: :string, label: "From", input_html: { 
+              value: params[:date_from],
+              data: { controller: "flatpickr",
+              flatpickr_max_date: Time.zone.now,
+              flatpickr_next_arrow: "Next",
+              flatpickr_prev_arrow: "Prev",
+              flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-6" } %>
+          <%= f.input :date_to, as: :string, label: "To", input_html: { 
+              value: params[:date_to],
+              data: { controller: "flatpickr",
+              flatpickr_max_date: Time.zone.now,
+              flatpickr_next_arrow: "Next",
+              flatpickr_prev_arrow: "Prev",
+              flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-6" } %>
+        </div>
+        <%= f.input :process_type, as: :select, collection: process_types, wrapper_html: { class: "col-md-3" }, selected: params[:process_type] %>
+        <%#= f.hidden_field :to_csv, value: 0, id: "to_csv_input" %>
+        <div class="col-md-1 <%= flex_justify_align('center', 'end') %> p-1">
+          <%= f.submit "Generate", class: small_btn('primary mb-3') %>
+        </div>
       </div>
-      <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
-      <%= f.submit "Download as CSV", class: "btn btn-outline-success", onclick: "document.getElementById('to_csv_input').value = 1;" %>
-
-      <%= link_to "View All", prod_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
       <% if @process_coverages.present? %>
         <%#= link_to "Download", prod_report_dashboards_path(to_csv: 1, date_from: ), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
       <% end %>
     <% end %>
+    <%#= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, "#",class: "btn btn-sm btn-outline-success", onclick: "document.getElementById('to_csv_input').value = 1;" %>
+
+    <%= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
+      prod_report_dashboards_path(emp_id: params[:emp_id], date_from: params[:date_from], date_to: params[:date_to], process_type: params[:process_type], format: :csv),
+      class: "btn btn-sm btn-outline-success" 
+    %>
+    <%= link_to "View All", prod_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
   </div>
 </div>
 <%= turbo_frame_tag "pagination" do %>
@@ -37,7 +53,7 @@
       <th>Cooperative</th>
       <th>Plan</th>
       <th>Count</th>
-      <th>Processor</th>
+      <th>Analyst</th>
       <th>Status</th>
       <th>Created at</th>
     </thead>
@@ -67,6 +83,6 @@
     </tbody>
   </table>
   <div class="mb-2 ms-2">
-    <%= render PaginationComponent.new(results: @pagy) %>
+    <%= render PaginationComponent.new(results: @pagy) if @process_coverages.present? %>
   </div>
 <% end %>

@@ -187,6 +187,7 @@
         <%= render "process_coverages/agreement_benefits", process_coverage: process_coverage %>
       </div>
     <% end %>
+    
     <% col = process_coverage.group_remit.batches.where(insurance_status: "for_review").count == 0 ? "4" : "3" %>
     <div class="row mb-3 mt-3">
       <%#= render "process_coverages/partials/pro_cov_partials/gyrt_accordion", process_coverage: process_coverage, insured_types2: @insured_types2 %>
@@ -194,3 +195,4 @@
     <%= render "process_coverages/partials/pro_cov_partials/gyrt_coverage", process_coverage: @process_coverage, group_remit: @group_remit, filtered_batches: @filtered_batches %>
   <% end %>
 </div>
+
