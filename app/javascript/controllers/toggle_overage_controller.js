@@ -5,7 +5,7 @@ export default class extends Controller {
   static targets = ['overAge', 'overagediv', 'rate', 'comm']
 
   connect() {
-
+    console.log("connected to toggle-overage")
     let overage_val = this.overAgeTarget.checked
 
     if (overage_val == true) {

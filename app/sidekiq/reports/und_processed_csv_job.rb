@@ -9,7 +9,7 @@ class Reports::UndProcessedCsvJob
     date_to = Date.parse(date_to)
     current_user = User.find(user_id)
     process_coverages = ProcessCoverage.get_reports(type, date_from, date_to, current_user)
-    save_path = Rails.root.join("public/uploads/employee/report/#{employee_id}", "#{type}.csv")
+    save_path = Rails.root.join("public/uploads/employee/report/#{employee_id}", "PROCESSED #{date_from} to #{date_to}.csv")
 
     # if File.exist?(save_path)
     #   broadcast_download(employee)
