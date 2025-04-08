@@ -108,6 +108,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
     respond_to do |format|
       if current_user.is_mis? && @batch.save
+        @batch.check_fme(current_user)
         if result != true
           @batch.batch_remarks.create!(remark: "No rate available for this coverage.",
             status: :pending,
@@ -121,6 +122,7 @@ class LoanInsurance::BatchesController < ApplicationController
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id]), notice: "Member added" }
         end
       elsif current_user.is_coop_user? && result == true && @batch.save
+        @batch.check_fme(current_user)
         if agreement.plan.acronym == "SII"
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
         else
@@ -196,15 +198,15 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def notify
-
+    binding.pry
     @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
-    @message = case params[:type]
+    @message = case params[:notif_type]
     when "substandard"
       "#{@batch.last_name}, #{@batch.first_name} is substandard."
     when "fme"
       "#{@batch.last_name}, #{@batch.first_name} is subject For Medical Exam (FME)."
     end
-    @notification = @batch.coverage_notifications.build(message: @message, creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative, notif_type: params[:type])
+    @notification = @batch.coverage_notifications.build(message: @message, creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative, notif_type: params[:notif_type])
 
     if @notification.save
       if params[:type] == "substandard"

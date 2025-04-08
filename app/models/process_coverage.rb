@@ -490,11 +490,7 @@ class ProcessCoverage < ApplicationRecord
     when 1 # UNPROCESSED
       includes(group_remit: {agreement: { cooperative: {}, team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: :for_process, created_at: date_from..date_to).order(:created_at)
     when 2 # PROCESSED
-<<<<<<< HEAD
       includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: [:approved, :denied], process_date: date_from..date_to).order(:process_date)
-=======
-      includes(group_remit: {agreement: { cooperative: {}, team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
->>>>>>> e4bf710e0f317da74356953f7d9a2beeda28dd16
     end
 
   end

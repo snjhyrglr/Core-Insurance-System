@@ -145,9 +145,9 @@
         <% end %>
       </div>
       <div class="col">
-        <% if cov.coop_member.check_5m_coverages %>
+        <% if cov.batch_remarks.where(status: :fme).present? %>
           <br>
-          <%= link_to show_aggregate_loans_coop_member_path(cov.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+          <%= link_to show_aggregate_loans_member_path(cov.coop_member.member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
             <%= bootstrap_icon "eye" %>
           <% end %>
         <% end %>

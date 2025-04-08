@@ -11,7 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -420,7 +420,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
-    t.bigint "agreement_benefit_id"
+    t.bigint "agreement_benefit_id", null: false
     t.boolean "valid_health_dec", default: false
     t.boolean "below_nel", default: false
     t.integer "duration"
@@ -1182,10 +1182,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
 
   create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
     t.integer "age"
-    t.decimal "rate", precision: 10, scale: 6
+    t.decimal "life_rate", precision: 12, scale: 6
+    t.decimal "add_rate", precision: 12, scale: 6
+    t.decimal "tpd_rate", precision: 12, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_subquestions", charset: "utf8mb4", force: :cascade do |t|
@@ -1441,7 +1442,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.index ["rate_id"], name: "index_loan_insurance_riders_on_rate_id"
   end
 
-  create_table "lppi_proposals", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "lppi_proposals", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "cooperative_id"
     t.boolean "with_overage"
     t.boolean "with_tpd"
@@ -1462,7 +1463,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.index ["editor_type", "editor_id"], name: "index_lppi_proposals_on_editor"
   end
 
-  create_table "lppi_rate_matrices", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "lppi_rate_matrices", charset: "utf8mb4", force: :cascade do |t|
     t.integer "min_age"
     t.integer "max_age"
     t.decimal "min_coverage", precision: 20, scale: 2
@@ -2042,7 +2043,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.index ["user_id"], name: "index_remarks_on_user_id"
   end
 
-  create_table "reports", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "reports", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "name"
     t.integer "status"
@@ -2056,7 +2057,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.index ["user_id"], name: "index_reports_on_user_id"
   end
 
-  create_table "sip_abs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "sip_abs", charset: "utf8mb4", force: :cascade do |t|
     t.string "name"
     t.integer "min_age"
     t.integer "max_age"

@@ -296,6 +296,7 @@ Rails.application.routes.draw do
       post :import
     end
     get :show_coverages, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :coop_members do
