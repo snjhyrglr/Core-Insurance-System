@@ -7,7 +7,6 @@ class LoanInsurance::Batch < Batch
   # after_save :pfrs_contract_save
   before_destroy :remove_unused_loan
 
-
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
@@ -645,6 +644,12 @@ class LoanInsurance::Batch < Batch
     unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
 
     return prem - (coop_sf + unused)
+  end
+
+  def check_fme(current_user)
+    total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount
+
+    batch_remarks.create!(remark: "Member is subject For Medical Exam. Total Loan Amount: #{total_loan_amount}.", user: current_user.userable, status: :fme) if total_loan_amount >= 5000000
   end
 
   private

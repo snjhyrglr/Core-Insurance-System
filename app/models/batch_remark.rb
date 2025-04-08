@@ -17,7 +17,8 @@ class BatchRemark < ApplicationRecord
     cov_adjust: 6,
     mis_correction: 7,
     corrected: 8,
-    reconsidered: 9
+    reconsidered: 9,
+    fme: 10
   }
 
   def to_s
