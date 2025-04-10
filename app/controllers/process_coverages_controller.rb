@@ -19,137 +19,136 @@ class ProcessCoveragesController < ApplicationController
   def index
     @arel_pcs = ProcessCoverage.arel_table
     if current_user.rank == "senior_officer"
-
       @process_coverages_x = ProcessCoverage.all
       @for_process_coverages = ProcessCoverage.where(status: :for_process)
       @approved_process_coverages = ProcessCoverage.where(status: :approved)
       @reprocess_coverages = ProcessCoverage.where(status: :reprocess)
       @reassess_coverages = ProcessCoverage.where(status: :reassess)
       @denied_process_coverages = ProcessCoverage.where(status: :denied)
-
+  
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
-
+  
       if params[:search].present?
-        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: :cooperative}).where(
-        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x
+        .joins(:group_remit)
+        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+               search: "%#{params[:search]}%")      
       else
         @process_coverages = @process_coverages_x
       end
-
+  
       if params[:emp_id].present?
-        # raise 'errors'
         date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: :for_process, created_at: date_from..date_to)
       end
-
+  
     elsif current_user.rank == "head"
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
-
+  
       @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
       @approved_coverages = @overall_coverages.where(status: :approved)
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
-
+  
       @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
-      # @pending_process_coverages = ProcessCoverage.where(status: :pending)
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
-      # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
-
+  
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
-
+  
       if params[:search].present?
-        # @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
-        # "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
-        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
-        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x
+        .joins(:group_remit)
+        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+               search: "%#{params[:search]}%")
+      
       else
         @process_coverages = @process_coverages_x
       end
-
+  
       if params[:emp_id].present?
         date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
       end
+  
     elsif current_user.admin?
       teams = EmployeeTeam.all
-
+  
       @overall_coverages = ProcessCoverage.where(team: teams)
       @approved_coverages = @overall_coverages.where(status: :approved)
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
-
+  
       @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @approved_process_coverages = @process_coverages_x.where(status: :approved)
-      # @pending_process_coverages = ProcessCoverage.where(status: :pending)
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
-      # @approval_reprocess_coverages = @process_coverages_x.where(, reprocess: true)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
-
+  
       @other_members_pcs = @overall_coverages.where.not(processor: current_user.userable)
-
+  
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
-
+  
       if params[:search].present?
-        @process_coverages = @process_coverages_x.joins(group_remit: {agreement: [:cooperative, :agent]}).where(
-        # "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR cooperatives.acronym LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
-        # @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
-        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x
+        .joins(:group_remit)
+        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+               search: "%#{params[:search]}%")
+      
       else
         @process_coverages = @process_coverages_x
       end
-
+  
       if params[:emp_id].present?
         date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
       end
-
+  
     elsif current_user.analyst?
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
-      @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)#ProcessCoverage.joins(group_remit: { agreement: :plan }).where(team: teams)
+      @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team
-      @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)#@process_coverages_team.where(status: :approved, processor: current_user.userable)#.where(@arel_pcs[:who_approved_id].eq(current_user.userable_id).or(@arel_pcs[:who_processed_id].eq(current_user.userable_id).and(@arel_pcs[:who_approved_id].not_eq(nil))))
+      @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)
       @denied_process_coverages = ProcessCoverage.denied_process_coverage_analyst(current_user)
       @reprocess_coverages = @process_coverages_team.where(status: :reprocess)
       @reassess_coverages = @process_coverages_team.where(status: :reassess)
       @self_for_approvals_pcs = @self_process_coverages.where(status: [:for_head_approval, :for_vp_approval])
       @evaluated_process_coverages = @process_coverages_team.where(status: [:for_head_approval, :for_vp_approval])
       @pending_process_coverages = ProcessCoverage.with_pending_members_analyst(current_user)
-
+  
       @selected_process_coverages = ProcessCoverage.for_process_analyst_coverages(current_user)
-
+  
       @other_members_pcs = ProcessCoverage.other_members_selected(current_user)
-
+  
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
-
-
+  
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
-
+  
       @with_voucher_requests = @self_process_coverages.joins(:voucher_request)
-
+  
       @process_coverages_x = @self_process_coverages
-
-      @md_reviewed= 0
-
-
+  
+      @md_reviewed = 0
       md = User.find_by(rank: :medical_director)
       @for_md_review = 0
       @reviewed_batch = []
       @for_review_batch = []
-      @lppi_batches = LoanInsurance::Batch.includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams]}, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).sort_by do |batch|
+      @lppi_batches = LoanInsurance::Batch.includes(:batch_remarks).includes(group_remit: :process_coverage).where(process_coverages: { team: [current_user.userable.teams] }, substandard: true, for_md: true).where(batch_remarks: { user: md.userable }).sort_by do |batch|
         if batch.batch_remarks.where(user: md.userable).count > 0
           @md_reviewed += 1
           @reviewed_batch << batch
@@ -158,31 +157,33 @@ class ProcessCoveragesController < ApplicationController
           @for_review_batch << batch
         end
       end
-
-
+  
       if params[:search].present?
-        @process_coverages = @process_coverages_x.joins("INNER JOIN cooperatives ON cooperatives.id = agreements.cooperative_id").joins("INNER JOIN agents ON agents.id = agreements.agent_id").where(
-        "group_remits.name LIKE ? OR group_remits.description LIKE ? OR agreements.moa_no LIKE ? OR cooperatives.name LIKE ? OR agreements.description LIKE ? OR plans.name LIKE ? OR plans.acronym LIKE ? OR cooperatives.acronym LIKE ? OR group_remits.official_receipt LIKE ? OR agents.first_name LIKE ? OR agents.last_name LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%", "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x
+        .joins(:group_remit)
+        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+               search: "%#{params[:search]}%")
+        
       else
         @process_coverages = @process_coverages_x
       end
-
+  
       if params[:emp_id].present?
-         date_from = Date.strptime(params[:date_from], "%Y-%m-%d")
-         date_to = Date.strptime(params[:date_to], "%Y-%m-%d")
+        date_from = Date.strptime(params[:date_from], "%Y-%m-%d")
+        date_to = Date.strptime(params[:date_to], "%Y-%m-%d")
         @process_coverages = @process_coverages_x.where(status: params[:process_type], created_at: params[:date_from]..params[:date_to])
       end
     else
       @process_coverages_x = ProcessCoverage.all
     end
-
+  
+    # Analyst or Senior Officer logic
     @analysts_x = Employee::ANALYSTS
-    if current_user.senior_officer?
-      @analysts = @analysts_x.joins(:emp_approver)
-    elsif current_user.head?
+    if current_user.senior_officer? || current_user.head?
       @analysts = @analysts_x.joins(:emp_approver)
     end
-
+  
     @pagy_pc, @filtered_pc = pagy(
       @process_coverages
         .order(status: :asc)
@@ -191,9 +192,10 @@ class ProcessCoveragesController < ApplicationController
       page_param: :process_coverage,
       link_extra: 'data-turbo-frame="pro_cov_pagination"'
     )
+  
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
   end
-
+  
   def substandard_batches
     @md_reviewed = 0
     @for_md_review = 0
