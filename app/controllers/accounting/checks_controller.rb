@@ -118,7 +118,7 @@ class Accounting::ChecksController < ApplicationController
       @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), date_voucher: Date.today)
     end
 
-    @banks = params[:category] == "life" ? Treasury::Account.bank_accounts : 
+    @banks = params[:category] == "life" ? Treasury::Account.bank_accounts : Nonlife::Treasury::Account.bank_accounts
   end
 
   # GET /accounting/checks/1/edit
