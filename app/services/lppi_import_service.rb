@@ -238,7 +238,7 @@ class LppiImportService
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
       begin
-        new_batch.save!
+        new_batch.check_fme(@current_user) if new_batch.save!
         new_batch.batch_remarks.create!(remark: "No rate available for this coverage", user: @current_user.userable) if result != true
 
         check_member_birth_date(new_batch)
