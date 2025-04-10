@@ -204,7 +204,7 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def check_userable_type
-    unless current_user.userable_type == "CoopUser"
+    unless current_user.userable_type == "CoopUser" or current_user.userable_type == "Agent"
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end

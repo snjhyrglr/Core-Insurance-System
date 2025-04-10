@@ -12,7 +12,7 @@ module BatchRemitHelper
       current_batch_remit = current_batch_remit.where(effectivity_date: Date.today.beginning_of_month)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "New Batch", anniv_id: nil)
 
-      unless current_batch_remit.exists? && current_user.is_coop_user?
+      unless current_batch_remit.exists? && current_user.is_coop_user
         render_modal_or_batch_btn(agreement, current_user, batch_btn)
       end
 
@@ -20,7 +20,7 @@ module BatchRemitHelper
       batch_btn = new_batch_btn(current_batch_remit, agreement, "Enroll Members", anniv_id: agreement.anniversaries.first&.id)
 
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
-    elsif anniv_type == 'multiple' and current_user.is_mis?
+    elsif anniv_type == 'multiple' and (current_user.is_mis? || current_user.is_agent?)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "Enroll Members", anniv_id: nil)
 
       render_modal_or_batch_btn(agreement, current_user, batch_btn)
@@ -28,7 +28,7 @@ module BatchRemitHelper
   end
 
   def render_modal_or_batch_btn(agreement, current_user, batch_btn)
-    if current_user.is_mis?
+    if current_user.is_mis? || current_user.is_agent?
       render_modal_and_button(agreement, current_user, batch_btn)
     else
       batch_btn
