@@ -1,0 +1,102 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal-header">
+    <h5 class="modal-title">Upload Deposit Slip</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+
+  <div class="modal-body">
+    <!-- Display existing deposits -->
+    <% if @deposits.any? %>
+      <h6>Uploaded Deposit Slips:</h6>
+      <ul>
+        <% @deposits.each do |deposit| %>
+          <li>
+            <%= deposit.deposit_attachment.filename %> <!-- Display the filename -->
+            <!-- Show the image directly in the modal if it's an image file -->
+            <% if deposit.deposit_attachment&.content_type&.starts_with?('image/') %>
+              <a href="<%= deposit.deposit_attachment.url %>" target="_blank">
+                <img src="<%= deposit.deposit_attachment.url %>" alt="<%= deposit.deposit_attachment.filename %>" style="max-width: 100%; height: auto; border: 1px solid #ddd; padding: 5px; border-radius: 5px; cursor: pointer;">
+              </a>
+            <% else %>
+              <!-- If it's not an image, show a link to view or download it -->
+              <%= link_to 'View', deposit.deposit_attachment.url, target: '_blank' %>
+            <% end %>
+            <!-- Optionally, provide an option to delete the deposit -->
+            <%= button_to 'Delete',
+            destroy_deposit_loan_insurance_group_remit_path(@group_remit, deposit_id: deposit.id),
+            method: :delete,
+            data: { turbo_confirm: "Are you sure you want to delete this deposit slip?" },
+            class: "btn btn-sm btn-danger" %>
+        
+        
+              
+        
+                  </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>No deposit slips uploaded yet.</p>
+    <% end %>
+
+    <!-- Deposit upload form -->
+    <%= simple_form_for(@deposit, url: create_deposit_loan_insurance_group_remit_path(@group_remit), html: { multipart: true, id: 'deposit-form' }) do |f| %>
+      <!-- Hidden field to pass the group_remit_id -->
+      <%= f.hidden_field :group_remit_id, value: @group_remit.id %>
+
+      <!-- File input for deposit attachment -->
+      <%= f.input :deposit_attachment, as: :file, label: "Choose Deposit Slip", input_html: { required: true, id: 'deposit-attachment' } %>
+
+      <!-- Preview Section for Selected Deposit Slip -->
+      <div id="file-preview-container" style="display: none;">
+        <h6>Selected File Preview:</h6>
+        <div id="file-preview">
+          <!-- Preview content will be injected here -->
+        </div>
+      </div>
+
+      <!-- Submit button with custom class -->
+      <%= f.button :submit, 'Upload Deposit', class: "#{small_btn('success')}" %>
+    <% end %>
+  </div>
+
+  <!-- Modal footer with close button -->
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+  </div>
+<% end %>
+
+<script>
+  // JavaScript to handle file preview immediately upon selection
+  document.getElementById('deposit-attachment').addEventListener('change', function(event) {
+    var file = event.target.files[0];
+    var previewContainer = document.getElementById('file-preview-container');
+    var preview = document.getElementById('file-preview');
+
+    // Clear previous preview
+    preview.innerHTML = '';
+
+    if (file) {
+      previewContainer.style.display = 'block'; // Show the preview container
+
+      // Check if the file is an image
+      if (file.type.startsWith('image/')) {
+        var img = document.createElement('img');
+        img.src = URL.createObjectURL(file); // Create a temporary URL for the selected file
+        img.style.maxWidth = '100%'; // Set max width to prevent large images
+        img.style.maxHeight = '300px'; // Set max height to prevent large images
+        preview.appendChild(img);
+      } else if (file.type === 'application/pdf') {
+        // If it's a PDF, show a link to download or view
+        var pdfLink = document.createElement('a');
+        pdfLink.href = URL.createObjectURL(file);
+        pdfLink.target = '_blank';
+        pdfLink.textContent = 'View PDF';
+        preview.appendChild(pdfLink);
+      } else {
+        preview.textContent = 'File preview not available for this type.';
+      }
+    } else {
+      previewContainer.style.display = 'none'; // Hide preview if no file selected
+    }
+  });
+</script>

@@ -4,6 +4,8 @@ class ApplicationController < ActionController::Base
   add_flash_types :warning
   before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!,
                 :set_agreement_team, :set_branch
+  before_action :clear_stored_location, only: [:new]
+                
 
   # authorize_resource unless: :devise_controller?
 
@@ -151,13 +153,23 @@ class ApplicationController < ActionController::Base
   #   @retention_limit = Retention.find_by(active: true)
   # end
 
+  private
+
+  def clear_stored_location
+    session.delete(:user_return_to)
+  end
+
   protected
   # Overwriting the sign_out redirect path method for unapproved users
   def after_sign_in_path_for(resource)
     if resource.is_a?(User) && !resource.approved?
       sign_out resource
       root_path
+  # Temporary fix when agent logs in to ensure correct redirection.
+    elsif resource.userable_type == "Agent"
+      agent_dashboards_path
     else
+      
       super
     end
   end

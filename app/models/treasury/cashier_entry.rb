@@ -341,4 +341,79 @@ class Treasury::CashierEntry < ApplicationRecord
       self.coop_branch = nil
     end
   end
+
+  def self.gyrt_payments(agreement)  
+    self.joins(:payment_receipts)
+        .where(agreement: agreement)
+        .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", Date.today.year)
+        .group("treasury_cashier_entries.id")
+        .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
+  end
+
+  def self.compute_gyrt_premium(agreement, year)  
+    self.where(agreement: agreement)
+        .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", year) 
+        .joins(:payment_receipts) 
+        .sum("amount") 
+  end
+
+  
+  def self.compute_gyrt_agent_sf(agreement, year)  
+    self.where(agreement: agreement)
+        .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", year) 
+        .joins(:payment_receipts) 
+        .sum(:agent_com) 
+  end
+
+
+  def self.lppi_payments(agreement)
+    self.joins(:payment_receipts)
+        .where(agreement: agreement)
+        .where(entriable_type: "LoanInsurance::GroupRemit")
+        .where("YEAR(or_date) = ?", Date.today.year)
+        .group("treasury_cashier_entries.id")
+        .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
+  end
+  
+  
+  def self.compute_lppi_premium(agreement, year)
+    self.where(agreement: agreement)
+        .where(entriable_type: "LoanInsurance::GroupRemit")
+        .where("YEAR(or_date) = ?", year) 
+        .joins(:payment_receipts)
+        .sum("amount") 
+  end
+  
+  def self.compute_lppi_agent_sf(agreement, year)
+    self.where(agreement: agreement)
+    .where(entriable_type: "LoanInsurance::GroupRemit")
+    .where("YEAR(or_date) = ?", year) 
+    .joins(:payment_receipts) 
+    .sum("agent_com") 
+  end
+
+
+  def self.total_life_collection_receipts(agreement, year)
+      joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("payment_receipts.status = ?", "1")
+      .where("YEAR(payment_receipts.receipt_date) = ?", year)
+      .order("payment_receipts.receipt_date")
+  end
+  
+  
+
+  def self.total_life_collection_receipts_pending(agreement, year)
+    left_joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
+      .where("COALESCE(payment_receipts.status, 0) = 0")
+  end
+  
+
+  
+
 end

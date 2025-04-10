@@ -103,3 +103,5 @@ application.register("ts--select", Ts__SelectController)
 
 import ViewBenefitsController from "./view_benefits_controller"
 application.register("view-benefits", ViewBenefitsController)
+
+

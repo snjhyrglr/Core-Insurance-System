@@ -38,33 +38,87 @@ class AgentsController < ApplicationController
   end
 
   # POST /agents or /agents.json
+  # POST /agents or /agents.json
   def create
     @form = :agent
     @agent = Agent.new(agent_params)
-
+  
     # initialize other forms
-    # new coop_user
     @coop_user = CoopUser.new()
     @coop_user.build_user
-
+  
     # new employee
     @employee = Employee.new()
     @employee.build_user
+  
+    first_name = params[:agent][:first_name].strip.downcase
+    last_name = params[:agent][:last_name].strip.downcase
+  
+    # Find the existing agent by first_name and last_name (case-insensitive)
+    existing_agent = Agent.where('LOWER(first_name) = ? AND LOWER(last_name) = ?', first_name, last_name).first
+  
     respond_to do |format|
-      if @agent.save
-        format.html {
-          if current_user.present?
-            redirect_to agents_path, notice: "Agent created successfully."
+      if existing_agent
+        @agent = existing_agent
+        @user = @agent.user # Check if agent already has an associated user
+  
+        if @user.nil?
+          # If the agent has no associated user, create one
+          @user = User.new(user_params)
+          @user.userable = @agent # Associate user with the agent
+  
+          if @user.save
+            flash[:notice] = "Agent email updated successfully. Wait for the admin to approve your account."
+            format.html { redirect_to authenticated_root_path }
           else
-            redirect_to unauthenticated_root_path,
-            notice: "Account created successfully. Please wait for the admin to approve your account."
+            flash[:alert] = "There was an error updating the agent email."
+            format.html { render 'devise/registrations/new', status: :unprocessable_entity }
           end
-        }
+        else
+          flash[:alert] = "Agent already exists with an email."
+          format.html { redirect_to authenticated_root_path }
+        end
       else
-        format.html { render 'devise/registrations/new', status: :unprocessable_entity }
+        # If agent does not exist, create a new agent and associate with a user
+        @user = User.new(user_params)
+        @user.userable = @agent
+        
+        if @agent.save
+          puts "\n\n\n\n\n"
+          puts "User Successfully Saved"
+          puts @user.errors.full_messages
+          puts @agent.errors.full_messages
+          puts "\n\n\n\n\n"
+          flash[:notice] = "Agent created successfully."
+          format.html { redirect_to agents_path }
+        else
+          puts "\n\n\n\n\n"
+          puts "User errors: #{@user.errors.full_messages}"
+          puts "Agent errors: #{@agent.errors.full_messages}"
+          puts "\n\n\n\n\n"
+          flash[:alert] = "There was an error creating the agent."
+          format.html { render 'devise/registrations/new', status: :unprocessable_entity }
+        end
       end
     end
   end
+    
+  
+    #  respond_to do |format|
+    #   if @agent.save
+    #     format.html {
+    #       if current_user.present?
+    #         redirect_to agents_path, notice: "Agent created successfully."
+    #       else
+    #         redirect_to unauthenticated_root_path,
+    #         notice: "Account created successfully. Please wait for the admin to approve your account."
+    #       end
+    #     }
+    #   else
+    #     format.html { render 'devise/registrations/new', status: :unprocessable_entity }
+    #   end
+    # end
+
 
   # PATCH/PUT /agents/1 or /agents/1.json
   def update
@@ -100,6 +154,11 @@ class AgentsController < ApplicationController
                   user_attributes: [:email, :password, :password_confirmation, :userable_type, :userable_id])
   end
 
+  def user_params
+    params.require(:agent).require(:user_attributes)
+          .permit(:email, :password, :password_confirmation, :userable_type, :userable_id)
+  end
+
   def pagy_calendar_filter(collection, from, to)
     collection.where(or_date: from...to)
   end
@@ -107,7 +166,6 @@ class AgentsController < ApplicationController
   def pagy_calendar_period(collection)
     starting = collection.minimum(:or_date) || Date.current.beginning_of_month
     ending   = collection.maximum(:or_date) || Date.current.end_of_month
-
     [starting.in_time_zone, ending.in_time_zone]
   end
 
