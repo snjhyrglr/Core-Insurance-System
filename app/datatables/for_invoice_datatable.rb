@@ -20,7 +20,8 @@ class ForInvoiceDatatable < AjaxDatatablesRails::ActiveRecord
         created_at: record.created_at.strftime("%m-%d-%y"),
         cooperative_name: remittance.agreement.cooperative.name,
         processor_name: processor.initials_name,
-        premium: premium
+        premium: ActionController::Base.helpers.number_to_currency(premium, unit: "₱", precision: 2, delimiter: ","),
+
       }
     end
   end

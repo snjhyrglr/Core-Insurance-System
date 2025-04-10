@@ -5,7 +5,7 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       coop_name: { source: "Cooperative.name", cond: :like }, # ✅ Correct table reference
       remittance_name: { source: "GroupRemit.name", cond: :like },
       or_no: { source: "Treasury::CashierEntry.or_no", cond: :eq },
-      or_date: { source: "Treasury::CashierEntry.or_date", cond: :date_range },
+      or_date: { source: "Treasury::CashierEntry.or_date", cond: :eq },
       amount: { source: "Treasury::CashierEntry.amount" },
       agent_com: {source: "Treasury::CashierEntry.agent_com"}    }
   end

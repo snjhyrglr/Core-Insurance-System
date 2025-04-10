@@ -4,7 +4,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       remittance_name: { source: "GroupRemit.name", cond: :like, orderable: true }, # ✅ Use correct model name
       receipt_no: { source: "PaymentReceipt.receipt_no", cond: :like, orderable: true },
       invoice_no: {source: "Treasury::CashierEntry.or_no", cond: :like, orderable: true},
-      receipt_date: { source: "PaymentReceipt.receipt_date", cond: :date_range, orderable: true }, # ✅ Use correct model name
+      receipt_date: { source: "PaymentReceipt.receipt_date", cond: :eq }, # ✅ Use correct model name
       amount: { source: "Treasury::CashierEntry.amount", orderable: true },
       agent_sf: {source: "Treasury::CashierEntry.agent_com", orderable: true},
       payor: { source: "PaymentReceipt.payor", orderable: true }
