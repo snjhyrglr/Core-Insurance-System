@@ -3,7 +3,8 @@
   <div class="form-inputs mb-3">
     <div class="row">
       <div class="col-7">
-        <%= f.hidden_field :product_category, value: params[:category] %>
+        <%= f.hidden_field :product_category, value: params[:category] if check.new_record? %>
+        <%= f.hidden_field :treasury_account_type, value: @banks.first.class.name %>
         <%= f.input :date_voucher, as: :string, input_html: {data: {
           controller: "flatpickr",
           flatpickr_max_date: Date.today,

@@ -7,7 +7,7 @@
           <p class="badge bg-primary"><%= journal.branch.name.upcase %></p>
           <p class="badge bg-<%= journal.decorate.status_badge %>"><%= journal.status.humanize.upcase %></p>
         </div>
-        <h3 class="text-primary"><%= "#{journal.voucher}" %></h3>
+        <h3 class="text-primary"><%= "#{journal.voucher} (#{journal.product_category.upcase})" %></h3>
         <%= small_strong_p('Voucher date', month_day_year(journal.date_voucher)) %>
         <% if journal.post_date? %>
           <%= small_strong_p('Post date', month_day_year(journal.post_date)) %>

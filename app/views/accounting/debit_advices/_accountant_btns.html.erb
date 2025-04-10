@@ -9,7 +9,7 @@
       <% end %>
     <% end %>
   <% else %>
-    <%= render 'back_btn', link: accounting_debit_advices_path %>
+    <%= render 'back_btn', link: accounting_debit_advices_path(category: @debit_advice.product_category) %>
   <% end %>
 
   <% if @debit_advice.posted? %>

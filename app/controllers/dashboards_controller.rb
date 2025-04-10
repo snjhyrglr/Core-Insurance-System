@@ -137,10 +137,9 @@ class DashboardsController < ApplicationController
     # life insurance
     @or_without_pr = encoded_ors.life.without_receipts.posted # Keep only those without payment_receipts
     @for_ors_mis = LifeInvoiceRequest.for_invoice
-    @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
-    @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
+    @for_business_checks = Accounting::Check.approved.posted.life.where(claimable: false)
+    @for_debit_advice = Accounting::DebitAdvice.approved.life.pending_payout
     @payment_receipts = PaymentReceipt.life
-
     @encoded_ors = encoded_ors.life
     @posted_ors = @encoded_ors.posted
     @cancelled_ors = @encoded_ors.cancelled
@@ -149,8 +148,7 @@ class DashboardsController < ApplicationController
     @pending_checks = encoded_checks.pending
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
-
-    @debit_advices = Accounting::DebitAdvice.where.not(status: :for_approval)
+    @debit_advices = Accounting::DebitAdvice.life.where.not(status: :for_approval)
     @posted_da = @debit_advices.posted
     @pending_da = @debit_advices.pending
     @cancelled_da = @debit_advices.cancelled
@@ -163,11 +161,16 @@ class DashboardsController < ApplicationController
     @nl_posted_ors = @nl_encoded_ors.posted
     @nl_cancelled_ors = @nl_encoded_ors.cancelled
     @nl_pending_ors = @nl_encoded_ors.pending
-
-    # @checks = encoded_checks
-    # @pending_checks = encoded_checks.pending
-    # @issued_checks = encoded_checks.issued
-    # @cancelled_checks = encoded_checks.cancelled
+    @nl_for_business_checks = Accounting::Check.approved.posted.nonlife.where(claimable: false)
+    @nl_for_debit_advice = Accounting::DebitAdvice.approved.nonlife.pending_payout
+    @nl_checks = encoded_checks.joins(:voucher).where(voucher: {product_category: :nonlife})
+    @nl_pending_checks = @nl_checks.pending
+    @nl_issued_checks = @nl_checks.issued
+    @nl_cancelled_checks = @nl_checks.cancelled
+    @nl_debit_advices = Accounting::DebitAdvice.nonlife.where.not(status: :for_approval)
+    @nl_posted_da = @nl_debit_advices.posted
+    @nl_pending_da = @nl_debit_advices.pending
+    @nl_cancelled_da = @nl_debit_advices.cancelled
 
     render :index
   end

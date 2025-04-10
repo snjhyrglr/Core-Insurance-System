@@ -1,6 +1,6 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3">
-  <%= content_tag :h4, "Debit Advices", class: 'text-primary mb-0' %>
-  <%= link_to new_accounting_debit_advice_path, class: 'btn btn-sm btn-outline-primary', data: {turbo_frame: 'modal'} do %>
+  <%= content_tag :h4, "#{@category.to_s.titleize} Debit Advices", class: 'text-primary mb-0' %>
+  <%= link_to new_accounting_debit_advice_path(category: @category), class: 'btn btn-sm btn-outline-primary', data: {turbo_frame: 'modal'} do %>
     <i class="bi bi-plus-lg"></i>
   <% end %>
 </div>
@@ -8,6 +8,7 @@
 <div class="<%= flex_justify_align('between','center') %> gap-3 mb-3">   
   <div class="d-flex gap-1">
     <%= search_form_for @q do |f| %>
+      <%= f.hidden_field :category, value: @category %>
       <div class="d-flex gap-1">
         <%= f.text_field :payable_of_Cooperative_type_name_or_voucher_cont, class: 'form-control filter_field', placeholder: 'Search voucher or payee' %>
         <%= button_tag(type: 'submit', class: "#{small_btn('warning text-dark')} filter_btn", value: 'branches', style: 'width: 40px') do %>
@@ -16,19 +17,22 @@
       </div>
     <% end %>
 
-    <%= link_to accounting_debit_advices_path, class: "btn btn-sm btn-secondary", title: "Reload" do %>
+    <%= link_to accounting_debit_advices_path(category: @category), class: "btn btn-sm btn-secondary", title: "Reload" do %>
       <i class="bi bi-arrow-clockwise"></i>
     <% end %>
   </div>
 
   <div class="d-flex gap-1">
-    <%= render 'accounting/shared/date_filter', url: accounting_debit_advices_path, req_type: nil %>
+    <%= render 'accounting/shared/date_filter', url: accounting_debit_advices_path, req_type: nil do %>
+      <input value="<%= @category %>" autocomplete="off" type="hidden" name="q[category]" id="q_category">
+    <% end %>
+
     <%= render 'shared/filter_btn' do %>
-      <li><%= link_to "All", accounting_debit_advices_path, class: "dropdown-item" %></li>
-      <li><%= link_to "Posted", accounting_debit_advices_path(status: "posted", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "For Approval", accounting_debit_advices_path(status: "for_approval", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "Pending", accounting_debit_advices_path(status: "pending", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "Cancelled", accounting_debit_advices_path(status: "cancelled", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "All", accounting_debit_advices_path(category: @category), class: "dropdown-item" %></li>
+      <li><%= link_to "Posted", accounting_debit_advices_path(category: @category, status: "posted", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "For Approval", accounting_debit_advices_path(category: @category, status: "for_approval", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Pending", accounting_debit_advices_path(category: @category, status: "pending", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Cancelled", accounting_debit_advices_path(category: @category, status: "cancelled", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
     <% end %>
   </div>
 </div>
@@ -37,6 +41,7 @@
 <table class="<%= table_sm_hoverable %>">
   <thead class="table-dark">
     <tr>
+      <th>Type</th>
       <th class="text-center" style="min-width: 100px">DA No.</th>
       <th class="text-center" style="min-width: 100px">Date</th>
       <th class="text-center">Payee</th>
@@ -50,6 +55,7 @@
     <% if @vouchers.present? %>
       <% @vouchers.each do |da| %>
         <tr>
+          <td><%= da.product_category.titleize %></td>
           <td class="<%= centered_cell %>">
             <%= link_to da.voucher, da %>
           </td>
