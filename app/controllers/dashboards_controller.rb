@@ -226,10 +226,12 @@ class DashboardsController < ApplicationController
   end
 
   def accounting
-    service = AccountingDashboardService.new(params, current_user)
+    service = AccountingDashboardService.new(params, current_user, :life)
+    nonlife_service = AccountingDashboardService.new(params, current_user, :nonlife)
 
     @requests = service.requests
     @vouchers = service.vouchers
+    @nonlife_vouchers = nonlife_service.vouchers
 
     render :index
   end

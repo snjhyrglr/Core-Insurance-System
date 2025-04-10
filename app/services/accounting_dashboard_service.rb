@@ -1,12 +1,11 @@
 class AccountingDashboardService
-  def initialize(params, current_user)
+  def initialize(params, current_user, category)
     @params = params
     @current_user = current_user
+    @category = category
   end
 
   def requests
-    pending_requests = Accounting::VoucherRequest.pending
-
     [
       { collection: pending_requests.check_voucher, type: :check_voucher },
       { collection: pending_requests.journal_voucher, type: :journal_voucher },
@@ -27,5 +26,10 @@ class AccountingDashboardService
   def query_vouchers(model)
     model.within_date_voucher(@params[:date_from], @params[:date_to])
          .by_employee(@current_user.userable)
+         .send(@category)
+  end
+
+  def pending_requests
+    Accounting::VoucherRequest.pending
   end
 end

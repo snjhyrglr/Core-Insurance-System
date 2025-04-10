@@ -1,6 +1,6 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-3">
-  <%= content_tag :h4, "Check Vouchers", class: 'text-primary mb-0' %>
-  <%= link_to new_accounting_check_path, class: 'btn btn-sm btn-outline-primary', data: {turbo_frame: 'modal'} do %>
+  <%= content_tag :h4, "#{@category.to_s.titleize} Check Vouchers", class: 'text-primary mb-0' %>
+  <%= link_to new_accounting_check_path(category: @category), class: 'btn btn-sm btn-outline-primary', data: {turbo_frame: 'modal'} do %>
     <i class="bi bi-plus-lg"></i>
   <% end %>
 </div>
@@ -9,6 +9,7 @@
   <div class="d-flex gap-1">
     <%= search_form_for @q do |f| %>
       <div class="d-flex gap-1">
+        <%= f.hidden_field :category, value: @category %>
         <%= f.text_field :payable_of_Cooperative_type_name_or_voucher_cont, class: 'form-control filter_field', placeholder: 'Search voucher or payee' %>
         <%= button_tag(type: 'submit', class: "#{small_btn('warning text-dark')} filter_btn", value: 'branches', style: 'width: 40px') do %>
           <i class='bi bi-search'></i>
@@ -16,26 +17,30 @@
       </div>
     <% end %>
 
-    <%= link_to accounting_checks_path, class: "btn-sm btn btn-secondary filter_btn", title: "Reload" do %>
+    <%= link_to accounting_checks_path(category: @category), class: "btn-sm btn btn-secondary filter_btn", title: "Reload" do %>
       <i class="bi bi-arrow-clockwise"></i>
     <% end %>
 
     
   </div>
   <div class="d-flex gap-1">
-    <%= render 'accounting/shared/date_filter', url: accounting_checks_path, req_type: nil %>
+    <%= render 'accounting/shared/date_filter', url: accounting_checks_path, req_type: nil do %>
+      <input value="nonlife" autocomplete="off" type="hidden" name="q[category]" id="q_category">
+    <% end %>
+    
     <%= render 'shared/filter_btn' do %>
-      <li><%= link_to "All", accounting_checks_path, class: "dropdown-item" %></li>
-      <li><%= link_to "Posted", accounting_checks_path(status: "posted", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "For Approval", accounting_checks_path(status: "for_approval", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "Pending", accounting_checks_path(status: "pending", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
-      <li><%= link_to "Cancelled", accounting_checks_path(status: "cancelled", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "All", accounting_checks_path(category: @category), class: "dropdown-item" %></li>
+      <li><%= link_to "Posted", accounting_checks_path(category: @category, status: "posted", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "For Approval", accounting_checks_path(category: @category, status: "for_approval", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Pending", accounting_checks_path(category: @category, status: "pending", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
+      <li><%= link_to "Cancelled", accounting_checks_path(category: @category, status: "cancelled", date_from: params[:date_from], date_to: params[:date_to]), class: "dropdown-item" %></li>
     <% end %>
   </div>
 </div>
 <table class="<%= table_sm_hoverable %>">
   <thead class="table-dark">
     <tr>
+      <th>Type</th>
       <th class="text-center" style="min-width: 50px">Voucher</th>
       <th class="text-center" style="min-width: 100px">Date</th>
       <th>Payee</th>
@@ -48,6 +53,7 @@
     <% if @vouchers.present? %>
       <% @vouchers.each do |check| %>
         <tr>
+          <td><%= check.product_category.humanize %></td>
           <td class="">
             <%= link_to "#{check.voucher}", check, class: 'text-primary', title: 'View'%>
           </td>

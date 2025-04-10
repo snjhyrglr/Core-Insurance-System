@@ -78,13 +78,15 @@ class Accounting::ChecksController < ApplicationController
 
   # GET /accounting/checks
   def index
+    @category = (params[:category] || params[:q][:category]).to_sym
+
     if params[:e].present?
       @checks = Accounting::Check.where(employee: params[:e])
     else
       @checks = Accounting::Check.all
     end
 
-    @q = @checks.ransack(params[:q])
+    @q = @checks.send(@category).ransack(params[:q])
 
     filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
@@ -115,6 +117,8 @@ class Accounting::ChecksController < ApplicationController
     else
       @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), date_voucher: Date.today)
     end
+
+    @banks = params[:category] == "life" ? Treasury::Account.bank_accounts : 
   end
 
   # GET /accounting/checks/1/edit
@@ -175,7 +179,7 @@ class Accounting::ChecksController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def check_params
-    params.require(:accounting_check).permit(:date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id)
+    params.require(:accounting_check).permit(:date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id, :product_category)
   end
 
   # convert the string amount to float
