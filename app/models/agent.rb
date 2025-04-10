@@ -8,8 +8,12 @@ class Agent < ApplicationRecord
 
   has_one :user, as: :userable, dependent: :destroy
   has_many :agreements
+  has_many :targets
+  has_many :group_remits, through: :agreements
+  has_many :cooperatives, through: :agreements
   has_many :group_proposals, as: :creator
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
+  
 
   accepts_nested_attributes_for :user
 

@@ -25,7 +25,14 @@ class CooperativesController < ApplicationController
     @member = Member.new
     @member.coop_members.build
 
-    @agreements = @cooperative&.agreements
+    if current_user.userable_type == "Agent"
+      agent = current_user.userable
+      cooperative = Cooperative.find(params[:id])
+      @agreements = agent.agreements.where(cooperative: cooperative)
+    else
+      @agreements = @cooperative&.agreements
+    end
+    
     coop_members = @cooperative&.coop_members
 
     @q = Member.coop_member_details(coop_members).ransack(params[:q])

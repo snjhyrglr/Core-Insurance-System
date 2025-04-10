@@ -14,9 +14,11 @@ class Cooperative < ApplicationRecord
   has_many :loan_batches, class_name: 'LoanInsurance::Batch', through: :coop_members
 
   has_many :agreements, dependent: :destroy
+  has_many :agents, through: :agreements
   has_many :plans, through: :agreements, dependent: :destroy
   # has_many :agreements
   has_many :group_remits, through: :agreements
+  has_many :batches_through_members, through: :coop_members
   has_many :batches, through: :group_remits
   has_many :process_claims, class_name: 'Claims::ProcessClaim', dependent: :destroy
   has_many :claim_coverages, through: :process_claims
@@ -51,6 +53,28 @@ class Cooperative < ApplicationRecord
       when 32 then base_query.where(teams: { name: ['Underwriting Life - Davao', 'Underwriting Life - Cagayan de Oro'] })
     end
   }
+  def self.with_agent_totals(agent_id)
+    joins(:coop_members)
+      .joins("INNER JOIN batches ON batches.coop_member_id = coop_members.id")
+      .joins("INNER JOIN agreements ON agreements.cooperative_id = cooperatives.id")
+      .joins("INNER JOIN agents ON agreements.agent_id = agents.id")
+      .where(agreements: { agent_id: agent_id })  # Filters by agent_id
+      .select(
+        "cooperatives.id AS cooperative_id, 
+         cooperatives.name AS cooperative_name, 
+         agents.id AS agent_id, 
+         agents.name AS agent_name, 
+         COALESCE(SUM(batches.coop_sf_amount), 0) AS total_coop_sf_amount, 
+         COALESCE(SUM(batches.agent_sf_amount), 0) AS total_agent_sf_amount"
+      )
+      .group("cooperatives.id, cooperatives.name, agents.id, agents.name")
+      .order("cooperatives.id ASC, total_coop_sf_amount DESC")
+  end
+
+  def self.total_agent_commission(agent_id)
+    with_agent_totals(agent_id).sum(&:total_agent_sf_amount)
+  end
+
 
   def get_claims_per_benefit
     process_claims.includes(claim_benefits: :benefit).where(claim_filed: :true).group(:name).sum(:amount).to_a
@@ -136,6 +160,6 @@ class Cooperative < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ['vouchers']
+    ['vouchers', 'agreements']
   end
 end

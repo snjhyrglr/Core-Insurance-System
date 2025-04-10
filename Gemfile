@@ -173,4 +173,3 @@ gem "dotenv-rails"
 gem "rack-cors"
 
 gem "ffi", "< 1.17.0"
-

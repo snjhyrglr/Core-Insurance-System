@@ -10,7 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+<<<<<<< HEAD
 ActiveRecord::Schema[7.0].define(version: 2025_04_08_073403) do
+=======
+ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
+>>>>>>> dev/josephbeltran
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -2706,7 +2710,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_08_073403) do
   add_foreign_key "read_messages", "users"
   add_foreign_key "reference_receipts", "group_remits"
   add_foreign_key "reference_receipts", "users", column: "created_by_id"
+<<<<<<< HEAD
   add_foreign_key "reports", "users"
+=======
+>>>>>>> dev/josephbeltran
   add_foreign_key "sip_pbs", "plan_units"
   add_foreign_key "targets", "agents"
   add_foreign_key "targets", "geo_regions"

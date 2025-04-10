@@ -186,7 +186,7 @@ class ProcessCoveragesController < ApplicationController
   
     @pagy_pc, @filtered_pc = pagy(
       @process_coverages
-        .order(status: :asc)
+        .order(status: :desc)
         .order(created_at: :desc),
       items: 5,
       page_param: :process_coverage,

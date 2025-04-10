@@ -338,7 +338,7 @@ class BatchesController < ApplicationController
   # end
 
   def check_userable_type
-    unless current_user.userable_type == "CoopUser" || current_user.userable_type == "Employee"
+    unless current_user.userable_type == "CoopUser" || current_user.userable_type == "Employee" || current_user.userable_type == "Agent"
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end

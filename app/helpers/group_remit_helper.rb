@@ -76,12 +76,16 @@ module GroupRemitHelper
     (current_user.is_coop_user? and !group_remit.mis_entry?)
   end
 
+  def group_remit_by_agent?(group_remit)
+    (current_user.is_agent?)
+  end
+
   def group_remit_is_payable?(group_remit)
     ((group_remit.is_for_payment? or group_remit.reupload_payment?) && (group_remit.process_coverage&.approved?)) and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
   end
 
   def group_remit_is_enrollable?(group_remit)
-    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
+    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit) or group_remit_by_agent?(group_remit))
   end
 
   def expired_batch_remit?(group_remit)

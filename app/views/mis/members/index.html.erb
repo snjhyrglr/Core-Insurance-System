@@ -38,7 +38,7 @@
 
   <tbody>
     <% if @members.present? %>
-      <% @members.each do |member| %>
+      <% @members.uniq { |m| [m.first_name, m.last_name, m.middle_name] }.each do |member| %>
         <tr>
           <td class="align-middle"><%= member.last_name %></td>
           <td class="align-middle"><%= member.first_name %></td>
