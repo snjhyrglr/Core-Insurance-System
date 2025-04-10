@@ -17,7 +17,7 @@ class ForInvoiceDatatable < AjaxDatatablesRails::ActiveRecord
   
       {
         remittance_name: remittance.name,
-        created_at: record.created_at.strftime("%B %d, %Y %I:%M %p"),
+        created_at: record.created_at.strftime("%m-%d-%y"),
         cooperative_name: remittance.agreement.cooperative.name,
         processor_name: processor.initials_name,
         premium: premium

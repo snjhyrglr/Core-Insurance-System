@@ -16,9 +16,9 @@ class ForReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         coop_name: record.try(:coop_name), # ✅ Ensuring safety with `try`
         remittance_name: record.try(:remittance_name) || "N/A",
         or_no: record.or_no,
-        or_date: record.or_date.strftime("%A, %B %d, %Y"),
+        or_date: record.or_date.strftime("%m-%d-%y"),
         amount: ActionController::Base.helpers.number_to_currency(record.amount, unit: "₱", precision: 2, delimiter: ","),
-        agent_com: record.agent_com      }
+        agent_com: ActionController::Base.helpers.number_to_currency(record.agent_com, unit: "₱", precision: 2, delimiter: ",")      }
     end
   end
 

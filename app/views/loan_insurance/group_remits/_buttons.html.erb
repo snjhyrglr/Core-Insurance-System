@@ -13,11 +13,13 @@
           <% end %>
         <% end %>
 
-  <% if current_user.is_agent? && @group_remit.or_number.blank? %>
-  <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-success", data: { turbo_frame: 'modal' } do %>
-    <i class="bi bi-pencil-square"></i> <%= "Add Deposit Slip" %>
+<% if current_user.is_agent? && @group_remit.or_number.blank? %>
+  <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-sm btn-success", data: { turbo_frame: 'modal' } do %>
+    <i class="bi bi-credit-card"></i> <%= "Upload Deposit" %>
   <% end %>
 <% end %>
+
+
 
 
 

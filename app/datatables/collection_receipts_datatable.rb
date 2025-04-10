@@ -22,7 +22,7 @@ class CollectionReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         remittance_name: record.remittance_name || "N/A", # ✅ Directly from SQL selection
         receipt_no: first_payment_receipt.receipt_no,
         invoice_no: record.or_no,
-        receipt_date: first_payment_receipt.receipt_date,
+        receipt_date: first_payment_receipt.receipt_date.strftime("%m-%d-%y"),
         amount: ActionController::Base.helpers.number_to_currency(record.amount, unit: "₱", precision: 2, delimiter: ","),
         agent_sf: ActionController::Base.helpers.number_to_currency(record.agent_com, unit: "₱", precision: 2, delimiter: ","),
         payor: first_payment_receipt.payor
