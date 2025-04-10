@@ -1,12 +1,13 @@
 module AccountingDashboardHelper
   include Rails.application.routes.url_helpers
 
-  def accounting_dashboard_link(voucher_type, status=nil)
+  def accounting_dashboard_link(voucher_type, status=nil, category)
     link_params = {
       e: current_user.userable.id,
       date_from: params[:date_from],
       date_to: params[:date_to],
-      status: status
+      status: status,
+      category: category
     }
 
     case voucher_type

@@ -22,6 +22,7 @@ class Treasury::Account < ApplicationRecord
   # belongs_to :pfrs_account, class_name: "Pfrs::IfrsAccount", foreign_key: "pfrs_ifrs_account_id"
   has_many :check_vouchers, class_name: "Accounting::CheckVoucher"
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
+  has_many :vouchers, class_name: "Accounting::Voucher"
   # has_many :general_ledgers
   has_many :general_ledgers, as: :accountable, dependent: :destroy
 
@@ -57,7 +58,6 @@ class Treasury::Account < ApplicationRecord
                                 THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
       .group("treasury_accounts.id")
   end
-
 
   # def total_ledger_sum(range, transaction_type)
   #   self.general_ledgers

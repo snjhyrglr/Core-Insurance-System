@@ -28,7 +28,7 @@
             <tr>
               <td class="text-center align-middle"><%= short_month_day_year(v.date_voucher) %></td>
               <td class="text-center align-middle">
-                <%= (@request.check_voucher? ? 'CV' : '') + v.voucher %>
+                <%= v.voucher %>
               </td>
               <td class="text-center align-middle">
                 <span class="text-center <%= v.decorate.status_badge %>"><%= v.status.titleize %></span>
