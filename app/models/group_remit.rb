@@ -587,7 +587,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def self.expiry_dates
-    pluck(:expiry_date).map { |date| date.strftime("%m-%d") }
+    pluck(:expiry_date).map { |date| date&.strftime("%m-%d") }
   end
 
   def batches_all_renewal?
