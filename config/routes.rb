@@ -9,7 +9,7 @@ Rails.application.routes.draw do
     get 'group_remits/index'
     get 'remittances/index'
 
-    
+
 
   end
 
@@ -275,10 +275,10 @@ Rails.application.routes.draw do
   # resources :agent_groups
   # resources :departments
   # /agents/1/cooperatives
-  resources :agents do 
+  resources :agents do
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
-      resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements' 
-      
+      resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
+
       get 'coop_members', on: :member
       resources :group_remits, only: [:index]
       resources :lppi_group_remits, only: [:index]
@@ -286,7 +286,7 @@ Rails.application.routes.draw do
   end
 
 
- # API FOR AGENTS 
+ # API FOR AGENTS
 
  namespace :api do
   namespace :life do
@@ -454,7 +454,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :group_remits do
       get :submit, on: :member
       get :edit_or, on: :member
- 
+
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
@@ -465,7 +465,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       post :create_deposit, on: :member
       get :show_deposits, on: :member
       delete :destroy_deposit, on: :member
-      
+
 
     end
 
@@ -693,7 +693,6 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       get :trial_balance, on: :collection
     end
   end
-<<<<<<< HEAD
 
   # if Rails.env.development?
   #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
@@ -702,6 +701,4 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
   resources :reports, only: [:index] do
     get :status, on: :member
   end
-=======
->>>>>>> dev/josephbeltran
 end

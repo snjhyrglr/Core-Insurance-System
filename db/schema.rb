@@ -10,11 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-<<<<<<< HEAD
 ActiveRecord::Schema[7.0].define(version: 2025_04_08_073403) do
-=======
-ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
->>>>>>> dev/josephbeltran
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -43,6 +39,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
     t.string "payable_type", null: false
     t.bigint "payable_id", null: false
     t.bigint "treasury_account_id"
+    t.string "treasury_account_type"
     t.decimal "amount", precision: 15, scale: 2
     t.text "particulars"
     t.datetime "created_at", null: false
@@ -61,7 +58,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
     t.string "code"
     t.bigint "branch_id"
     t.integer "product_category", default: 2
-    t.string "treasury_account_type"
     t.index ["branch_id"], name: "index_accounting_vouchers_on_branch_id"
     t.index ["employee_id"], name: "index_accounting_vouchers_on_employee_id"
     t.index ["payable_type", "payable_id"], name: "index_accounting_vouchers_on_payable"
@@ -442,7 +438,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
     t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
-    t.bigint "agreement_benefit_id", null: false
+    t.bigint "agreement_benefit_id"
     t.boolean "valid_health_dec", default: false
     t.boolean "below_nel", default: false
     t.integer "duration"
@@ -1068,7 +1064,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
     t.string "deposit_attachment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "uploader_id"
     t.index ["reference_receipt_id"], name: "index_deposits_on_reference_receipt_id"
   end
 
@@ -1558,8 +1553,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
     t.boolean "with_tpd"
     t.boolean "with_adb"
     t.boolean "with_add"
-    t.decimal "life_rate", precision: 10
-    t.decimal "total_rate", precision: 10
+    t.decimal "regular_rate", precision: 10
+    t.decimal "total_regular_rate", precision: 10
+    t.integer "overage_min_age"
+    t.integer "overage_max_age"
     t.string "creator_type"
     t.bigint "creator_id"
     t.string "editor_type"
@@ -2365,6 +2362,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
     t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2710,10 +2716,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
   add_foreign_key "read_messages", "users"
   add_foreign_key "reference_receipts", "group_remits"
   add_foreign_key "reference_receipts", "users", column: "created_by_id"
-<<<<<<< HEAD
   add_foreign_key "reports", "users"
-=======
->>>>>>> dev/josephbeltran
   add_foreign_key "sip_pbs", "plan_units"
   add_foreign_key "targets", "agents"
   add_foreign_key "targets", "geo_regions"
@@ -2724,6 +2727,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_05_100204) do
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
   add_foreign_key "territories", "employees", column: "coso_id"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"
