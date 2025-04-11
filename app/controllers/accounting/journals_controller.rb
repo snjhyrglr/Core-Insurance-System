@@ -26,13 +26,15 @@ class Accounting::JournalsController < ApplicationController
 
   # GET /accounting/journals
   def index
+    @category = (params[:category] || params[:q][:category]).to_sym
+
     if params[:e].present?
       @journals = Accounting::Journal.where(employee: params[:e])
     else
       @journals = Accounting::Journal.all
     end
 
-    @q = @journals.ransack(params[:q])
+    @q = @journals.send(@category).ransack(params[:q])
     filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
 
@@ -123,6 +125,6 @@ class Accounting::JournalsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def journal_params
-    params.require(:accounting_journal).permit(:date_voucher, :voucher, :global_payable, :particulars, :amount, :branch_id)
+    params.require(:accounting_journal).permit(:date_voucher, :voucher, :global_payable, :particulars, :amount, :branch_id, :product_category)
   end
 end

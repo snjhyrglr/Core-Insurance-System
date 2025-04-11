@@ -123,7 +123,7 @@ class Accounting::ChecksController < ApplicationController
 
   # GET /accounting/checks/1/edit
   def edit
-
+    @banks = @check.life? ? Treasury::Account.bank_accounts : Nonlife::Treasury::Account.bank_accounts
   end
 
   # POST /accounting/checks
@@ -179,7 +179,10 @@ class Accounting::ChecksController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def check_params
-    params.require(:accounting_check).permit(:date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id, :product_category)
+    params.require(:accounting_check).permit(
+      :date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id,
+      :product_category, :treasury_account_type
+    )
   end
 
   # convert the string amount to float

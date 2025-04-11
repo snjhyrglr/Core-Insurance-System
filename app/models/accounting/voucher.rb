@@ -50,6 +50,11 @@ class Accounting::Voucher < ApplicationRecord
     self.voucher
   end
 
+  def bank_account
+    self.treasury_account_type&.constantize&.find(self.treasury_account_id)
+  end
+
+
   def for_nonlife?
     payable_type == "Nonlife::InvoiceRequest"
   end

@@ -40,7 +40,7 @@
             <% end %>
           </div>
         </div>
-        <h3 class="text-primary"><%= "#{check.voucher}" %></h3>
+        <h3 class="text-primary"><%= "#{check.voucher} (#{check.product_category.upcase})" %></h3>
         <div class="<%= flex_justify_align('between', 'start') %>">
           <div class="">
             <p><small><strong>Voucher date:</strong> <span><%= month_day_year(check.date_voucher) %></span></small></p>
@@ -76,7 +76,7 @@
 
       <div class="row mb-3">
         <span class="small fw-bold col-2">Bank: </span>
-        <span class="small col-10"><%= check.treasury_account %></span>
+        <span class="small col-10"><%= check.bank_account %></span>
       </div>
 
       <div class="row mb-3">
