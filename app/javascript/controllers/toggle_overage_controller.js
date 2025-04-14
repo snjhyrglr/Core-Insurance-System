@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { get } from "@rails/request.js"
 
 export default class extends Controller {
-  static targets = ['overAge', 'overagediv', 'rate', 'comm']
+  static targets = ['overAge', 'overagediv', 'rate', 'comm', "allowedComm"]
 
   connect() {
     console.log("connected to toggle-overage")
@@ -24,12 +24,5 @@ export default class extends Controller {
       this.overagedivTarget.hidden = true
      }
 
-  }
-
-  updateComm(event) {
-    let prem_rate = this.rateTarget.value
-    
-    fetch(`/lppi_rate_matrices/selected_comm?rate=${prem_rate}&target=commission-value`)
-    console.log(prem_rate)
   }
 }

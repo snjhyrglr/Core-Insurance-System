@@ -48,9 +48,8 @@ class LppiRateMatricesController < ApplicationController
   def selected_comm
     @rate = params[:rate].to_f
     @target = params[:target]
-
+    
     @selected_rate = LppiRateMatrix.find_by(min_annual_rate: ..@rate, max_annual_rate: @rate..)
-    binding.pry
     respond_to do |format|
       format.turbo_stream
     end

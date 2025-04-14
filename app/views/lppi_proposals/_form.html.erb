@@ -5,20 +5,21 @@
 
   <div class="form-inputs mb-3" data-controller="toggle-overage">
     <%= f.association :cooperative, input_html: { data: { controller: "ts--select" } } %>
+    <div class="row">
+      <div class="col-6">
+        <strong>Gross Premium Rate(18-65)</strong>
+        <%= f.input :total_regular_rate, label: false %>
+      </div>
+      <div class="col-6">
+        <strong>Coop Comm</strong>
+        <%= f.input :coop_comm_regular, label: false %>
+      </div>
+    </div>
     <div class="form-check form-switch">
       <%= f.input :with_overage, label: "With Overage?", input_html: { data: { action: "change->toggle-overage#toggleTargets", toggle_overage_target: "overAge" } } %>
       <%= f.input :with_tpd %>
       <%= f.input :with_adb %>
       <%= f.input :with_add %>
-    </div>
-    <div class="row">
-      <div class="col-6">
-        <%= f.input :life_rate, input_html: { data: { action: "change->toggle-overage#updateComm", toggle_overage_target: "rate" } } %>
-        <strong>Commission:</strong> <input type="number" id="commission-value"> <span id="commission-value"></span>
-      </div>
-      <div class="col-6">
-        <%= f.input :total_rate %>
-      </div>
     </div>
     <%#= f.association :creator %>
     <%#= f.association :editor %>

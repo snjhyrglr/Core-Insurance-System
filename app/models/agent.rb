@@ -10,6 +10,8 @@ class Agent < ApplicationRecord
   has_many :agreements
   has_many :group_proposals, as: :creator
   has_many :cashier_entries, class_name: "Treasury::CashierEntry"
+  has_many :lppi_proposals, as: :creator
+  has_many :lppi_proposals, as: :editor
 
   accepts_nested_attributes_for :user
 

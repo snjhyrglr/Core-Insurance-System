@@ -14,11 +14,10 @@
       <th>#</th>
             <th>Cooperative</th>
             <th>With Overage</th>
-            <th>With Tpd</th>
-            <th>With Adb</th>
-            <th>With Add</th>
-            <th>Life Rate</th>
-            <th>Total Rate</th>
+            <th style="width: 150px;">Rider</th>
+            <th>Gross Premium Rate (18-65)</th>
+            <th>Net Premium Rate (18-65)</th>
+            <th>Commission</th>
             <th>Creator</th>
             <th>Editor</th>
             <th></th>
@@ -32,13 +31,21 @@
         <th scope="row"><%= lppi_proposal.id %></th>
         <td><%= lppi_proposal.cooperative %></td>
         <td><%= lppi_proposal.with_overage %></td>
-        <td><%= lppi_proposal.with_tpd %></td>
-        <td><%= lppi_proposal.with_adb %></td>
-        <td><%= lppi_proposal.with_add %></td>
-        <td><%= lppi_proposal.life_rate %></td>
-        <td><%= lppi_proposal.total_rate %></td>
-        <td><%= lppi_proposal.creator %></td>
-        <td><%= lppi_proposal.editor %></td>
+        <td>
+          TPD: <%= badge_pill(lppi_proposal.with_tpd) %> <br>
+          ADB: <%= badge_pill(lppi_proposal.with_adb) %> <br>
+          ADD: <%= badge_pill(lppi_proposal.with_add) %>
+        </td>
+        <td><%= lppi_proposal.total_regular_rate %></td>
+        <td><%= lppi_proposal.regular_rate %></td>
+        <td>
+          Agent Comm: <%= lppi_proposal.agent_comm_regular %>
+          <% if lppi_proposal.coop_comm_regular > 0 %>
+            Coop Comm: <%= lppi_proposal.coop_comm_regular %>
+          <% end %>
+        </td>
+        <td><%= lppi_proposal&.creator %></td>
+        <td><%= lppi_proposal&.editor %></td>
     
           <td>
             <%= link_to 'View', lppi_proposal, class: 'btn btn-secondary btn-sm' %>

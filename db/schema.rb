@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
+ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -57,6 +57,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.string "code"
     t.bigint "branch_id"
     t.integer "product_category", default: 2
+    t.string "treasury_account_type"
     t.index ["branch_id"], name: "index_accounting_vouchers_on_branch_id"
     t.index ["employee_id"], name: "index_accounting_vouchers_on_employee_id"
     t.index ["payable_type", "payable_id"], name: "index_accounting_vouchers_on_payable"
@@ -1542,14 +1543,18 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_04_102136) do
     t.boolean "with_tpd"
     t.boolean "with_adb"
     t.boolean "with_add"
-    t.decimal "life_rate", precision: 10
-    t.decimal "total_rate", precision: 10
+    t.decimal "regular_rate", precision: 10, scale: 4
+    t.decimal "total_regular_rate", precision: 10, scale: 4
+    t.integer "overage_min_age"
+    t.integer "overage_max_age"
     t.string "creator_type"
     t.bigint "creator_id"
     t.string "editor_type"
     t.bigint "editor_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "agent_comm_regular", precision: 10, scale: 4
+    t.decimal "coop_comm_regular", precision: 10, scale: 4
     t.index ["cooperative_id"], name: "index_lppi_proposals_on_cooperative_id"
     t.index ["creator_type", "creator_id"], name: "index_lppi_proposals_on_creator"
     t.index ["editor_type", "editor_id"], name: "index_lppi_proposals_on_editor"
