@@ -8,14 +8,14 @@
     def index
       # Ensure an agreement ID is present in the search parameters
       agreement_id = params[:q]&.[](:a).present? ? params[:q][:a] : params[:a]
-    
+
       # Find the agreement and its associated cooperative
       @agreement ||= Agreement.find(agreement_id)
       @cooperative = @agreement.cooperative
-    
+
       # Get loan remittances for the agreement, ordered by creation date
       loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
-    
+
       # Apply the search query with proper includes (eager load reference_receipt)
       @q = if current_user.is_coop_user? && @agreement.present?
              loan_remittances.where(coop_branch: current_user.userable.coop_branch)
@@ -25,21 +25,21 @@
              loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
                              .ransack(params[:q])
            end
-    
+
       # Get the results of the search query with distinct values
-      @group_remits = @q.result(distinct: true).presence || []
-    
+      @group_remits = @q.result(distinct: true)
+
       # Get the count of the group remits
       @group_remit_size = @group_remits.size
-    
+
       # Paginate the group remits for the current page
       @pagy, @group_remits = pagy(@group_remits, items: 10)
     end
-    
-    
-    
 
-    
+
+
+
+
 
     def sii_index
       @group_remits = @agreement.group_remits.loan_remits.order(created_at: :desc)
@@ -72,7 +72,7 @@
       # generate_csv(data, filename, balance = nil)
 
     end
-    
+
 
     def submit
       if @group_remit.batches.empty?
@@ -168,10 +168,10 @@
           return redirect_to mis_view_ors_path(t: 'ne'), alert: "OR already encoded by #{encoder}"
         end
       end
-      
+
       @group_remit = @agreement.group_remits.new
       @reference_receipt = ReferenceReceipt.new
-      
+
 
       if official_receipt.present?
         @group_remit.official_receipt = official_receipt.or_no
@@ -196,7 +196,7 @@
         @reference_receipt.ref_date = params[:ref_date]
         @reference_receipt.group_remit = @group_remit # Associate the ReferenceReceipt with the GroupRemit
         @reference_receipt.created_by = current_user.userable.user
-        
+
       else
         @group_remit.coop_branch = current_user.userable.coop_branch
         @group_remit.is_old_process = false
@@ -212,10 +212,10 @@
           gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_month).count
           @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{@group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
           @group_remit.reference_receipt_id = @reference_receipt.id if @reference_receipt.present?
-          
+
           @group_remit.save!
 
-     
+
 
 
           Treasury::CashierEntry.find_by(or_no: @group_remit.official_receipt).update!(group_remit: @group_remit) if @group_remit.official_receipt.present?
@@ -259,24 +259,24 @@ def create_deposit
   end
 end
 
-    
-    
-    
+
+
+
 
     def show_deposits
       @group_remit = LoanInsurance::GroupRemit.find(params[:id])
 
       @deposits = @group_remit.reference_receipt.deposits
     end
-  
+
     # Delete a specific deposit slip
     def destroy_deposit
       @deposit = Deposit.find(params[:deposit_id])
       @deposit.destroy
       redirect_to loan_insurance_group_remit_path(params[:id]), notice: 'Deposit slip deleted successfully.'
     end
-    
-    
+
+
     def edit_or
       @group_remit = LoanInsurance::GroupRemit.find(params[:id])
     end
