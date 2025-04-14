@@ -195,12 +195,12 @@ class LoanInsurance::Batch < Batch
     previous_coverage = agreement.agreements_coop_members
                           .where.not(status: "transferred")
                           .where(coop_member_id: coop_member.id)
-                          .order(effectivity_date: :desc)
+                          .order(agreement_coop_members: { effectivity_date: :desc })
                           .first
     transferred_member = agreement.agreements_coop_members
                           .where(status: "transferred")
                           .where(coop_member_id: coop_member.id)
-                          .order(effectivity_date: :desc)
+                          .order(agreement_coop_members: { effectivity_date: :desc })
                           .first
 
     if previous_coverage.present?
