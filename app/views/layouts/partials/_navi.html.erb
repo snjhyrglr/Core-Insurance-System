@@ -61,7 +61,7 @@
                 <% end %>
               <% end %>
             <% end %>
-            
+          <%= link_to "My Reports", reports_path, class: "nav-link" if current_user.is_employee? %>
         <% end %>
         <% if current_user.admin? %>
           <%= render 'layouts/partials/navbars/admin_nav' %>

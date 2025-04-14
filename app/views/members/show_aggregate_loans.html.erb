@@ -1,0 +1,36 @@
+<%= turbo_frame_tag "modal-xl" do %>
+  <div class="modal-header">
+    <%= content_tag :h5, class: 'modal-title text-primary' do %>
+      <%= @title %>
+    <% end %>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body sm-secondary-text">
+    <table class="table">
+      <thead>
+        <th>Cooperative</th>
+        <th>Loan_amount</th>
+        <th>Effectivity</th>
+        <th>Expiry</th>
+        <th>Terms</th>
+        <th>Premium</th>
+        <th></th>
+      </thead>
+      <tbody>
+        <% @batches.each do |batch| %>
+          <tr>
+            <td><%= batch.coop_member.cooperative %></td>
+            <td><%= to_currency(batch.loan_amount) %></td>
+            <td><%= month_day_year(batch.effectivity_date) %></td>
+            <td><%= month_day_year(batch.expiry_date) %></td>
+            <td><%= batch.terms %></td>
+            <td><%= to_currency(batch.premium) %></td>
+            <td>
+              <%= button_to "Notify", notify_loan_insurance_batch_path(batch, process_coverage: batch.group_remit.process_coverage, notif_type: "fme"), data: { turbo: false }, method: :post , onclick: "return confirm('Are you sure?')", class: "btn btn-sm btn-primary" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

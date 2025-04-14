@@ -2,8 +2,8 @@
   <div class="col-6">
     <h3 class="text-center text-muted">LIFE</h3>
     <div class="card-group mb-3">
-      <%= render 'treasury_card_1', title: 'PAYMENT - BUSINESS CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path %> 
-      <%= render 'treasury_card_1', title: 'PAYMENT - DEBIT ADVICE', count: @for_debit_advice.count, url: treasury_debit_advices_path %>
+      <%= render 'treasury_card_1', title: 'PAYMENT - BUSINESS CHECK', count: @for_business_checks.count, url: requests_treasury_checks_path(category: :life) %> 
+      <%= render 'treasury_card_1', title: 'PAYMENT - DEBIT ADVICE', count: @for_debit_advice.count, url: treasury_debit_advices_path(category: :life, status: :pending_payout) %>
     </div>
     <div class="card-group mb-3">
       <%= render 'treasury_card_1', title: 'FOR RECEIPT', count: @or_without_pr.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true, life: true) %> 
@@ -46,57 +46,41 @@
     <h5>BUSINESS CHECKS</h5>
     <div class="card-group mb-3">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @checks.count, amount: to_currency(@checks.sum(:amount)), 
-        url: treasury_checks_path(u: current_user.userable.id, life: true), header_color: 'primary' 
+        url: treasury_checks_path(u: current_user.userable.id, category: :life), header_color: 'primary' 
       %>
       <%= render 'treasury_card_2', title: 'ISSUED', count: @issued_checks.count, amount: to_currency(@issued_checks.sum(:amount)), 
-        url: treasury_checks_path(status: :issued, u: current_user.userable.id, life: true), header_color: 'muted'
+        url: treasury_checks_path(status: :issued, u: current_user.userable.id, category: :life), header_color: 'muted'
       %>
       <%= render 'treasury_card_2', title: 'PENDING', count: @pending_checks.count, amount: to_currency(@pending_checks.sum(:amount)), 
-        url: treasury_checks_path(status: :pending, u: current_user.userable.id, life: true), header_color: 'muted'
+        url: treasury_checks_path(status: :pending, u: current_user.userable.id, category: :life), header_color: 'muted'
       %>
       <%= render 'treasury_card_2', title: 'CANCELLED', count: @cancelled_checks.count, amount: to_currency(@cancelled_checks.sum(:amount)), 
-        url: treasury_checks_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
+        url: treasury_checks_path(status: :cancelled, u: current_user.userable.id, category: :life), header_color: 'danger'
       %>
     </div>
 
     <h5>DEBIT ADVICES</h5>
     <div class="card-group mb-3">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @debit_advices.count, amount: to_currency(@debit_advices.sum(:amount)), 
-        url: accounting_debit_advices_path(u: current_user.userable.id, life: true), header_color: 'primary' 
+        url: accounting_debit_advices_path(u: current_user.userable.id, category: :life), header_color: 'primary' 
       %>
       <%= render 'treasury_card_2', title: 'POSTED', count: @posted_da.count, amount: to_currency(@posted_da.sum(:amount)), 
-        url: accounting_debit_advices_path(status: :posted, u: current_user.userable.id, life: true), header_color: 'muted'
+        url: accounting_debit_advices_path(status: :posted, u: current_user.userable.id, category: :life), header_color: 'muted'
       %>
       <%= render 'treasury_card_2', title: 'PENDING', count: @pending_da.count, amount: to_currency(@pending_da.sum(:amount)), 
-        url: accounting_debit_advices_path(status: :pending, u: current_user.userable.id, life: true), header_color: 'muted'
+        url: accounting_debit_advices_path(status: :pending, u: current_user.userable.id, category: :life), header_color: 'muted'
       %>
       <%= render 'treasury_card_2', title: 'CANCELLED', count: @cancelled_da.count, amount: to_currency(@cancelled_da.sum(:amount)), 
-        url: accounting_debit_advices_path(status: :cancelled, u: current_user.userable.id, life: true), header_color: 'danger'
+        url: accounting_debit_advices_path(status: :cancelled, u: current_user.userable.id, category: :life), header_color: 'danger'
       %>
     </div>
 
   </div>
   <div class="col-6">
     <h3 class="text-center text-muted">NONLIFE</h3>
-     <div class="card-group mb-3">
-      <div class="card bg-secondary">
-        <div class="card-body">
-          <p class="text-muted card-title">DISBURSEMENT - CHECK</p>
-          <h2 class="text-muted">0</h2>
-        </div>
-        <div class="card-footer">
-          <small class="text-muted">See Details <i class="bi bi-box-arrow-right"></i></small>
-        </div>
-      </div>
-      <div class="card bg-secondary">
-        <div class="card-body">
-          <p class="text-muted card-title">DISBURSEMENT - DA</p>
-          <h2 class="text-muted">0</h2>
-        </div>
-        <div class="card-footer">
-          <small class="text-muted">See Details <i class="bi bi-box-arrow-right"></i></small>
-        </div>
-      </div>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_1', title: 'PAYMENT - BUSINESS CHECK', count: @nl_for_business_checks.count, url: requests_treasury_checks_path(category: :nonlife) %> 
+      <%= render 'treasury_card_1', title: 'PAYMENT - DEBIT ADVICE', count: @nl_for_debit_advice.count, url: treasury_debit_advices_path(category: :nonlife, status: :pending_payout) %>
     </div>
 
     <div class="card-group mb-3">
@@ -136,9 +120,36 @@
     </div>
     
     <h5>BUSINESS CHECKS</h5>
-    <%= render 'disabled_card_group_2' %>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_2', title: 'OVERALL', count: @nl_checks.count, amount: to_currency(@nl_checks.sum(:amount)), 
+        url: treasury_checks_path(u: current_user.userable.id, category: :nonlife), header_color: 'primary' 
+      %>
+      <%= render 'treasury_card_2', title: 'ISSUED', count: @nl_issued_checks.count, amount: to_currency(@nl_issued_checks.sum(:amount)), 
+        url: treasury_checks_path(status: :issued, u: current_user.userable.id, category: :nonlife), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'PENDING', count: @nl_pending_checks.count, amount: to_currency(@nl_pending_checks.sum(:amount)), 
+        url: treasury_checks_path(status: :pending, u: current_user.userable.id, category: :nonlife), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'CANCELLED', count: @nl_cancelled_checks.count, amount: to_currency(@nl_cancelled_checks.sum(:amount)), 
+        url: treasury_checks_path(status: :cancelled, u: current_user.userable.id, category: :nonlife), header_color: 'danger'
+      %>
+    </div>
+
     <h5>DEBIT ADVICES</h5>
-    <%= render 'disabled_card_group_2' %>
+    <div class="card-group mb-3">
+      <%= render 'treasury_card_2', title: 'OVERALL', count: @nl_debit_advices.count, amount: to_currency(@nl_debit_advices.sum(:amount)), 
+        url: accounting_debit_advices_path(u: current_user.userable.id, category: :nonlife), header_color: 'primary' 
+      %>
+      <%= render 'treasury_card_2', title: 'POSTED', count: @nl_posted_da.count, amount: to_currency(@nl_posted_da.sum(:amount)), 
+        url: accounting_debit_advices_path(status: :posted, u: current_user.userable.id, category: :nonlife), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'PENDING', count: @nl_pending_da.count, amount: to_currency(@nl_pending_da.sum(:amount)), 
+        url: accounting_debit_advices_path(status: :pending, u: current_user.userable.id, category: :nonlife), header_color: 'muted'
+      %>
+      <%= render 'treasury_card_2', title: 'CANCELLED', count: @nl_cancelled_da.count, amount: to_currency(@nl_cancelled_da.sum(:amount)), 
+        url: accounting_debit_advices_path(status: :cancelled, u: current_user.userable.id, category: :nonlife), header_color: 'danger'
+      %>
+    </div>
   </div>
 </div>
 

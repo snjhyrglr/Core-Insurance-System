@@ -228,10 +228,9 @@ class DashboardsController < ApplicationController
     # life insurance
     @or_without_pr = encoded_ors.life.without_receipts.posted # Keep only those without payment_receipts
     @for_ors_mis = LifeInvoiceRequest.for_invoice
-    @for_business_checks = Accounting::Check.approved.posted.where(claimable: false)
-    @for_debit_advice = Accounting::DebitAdvice.approved.pending_payout
+    @for_business_checks = Accounting::Check.approved.posted.life.where(claimable: false)
+    @for_debit_advice = Accounting::DebitAdvice.approved.life.pending_payout
     @payment_receipts = PaymentReceipt.life
-
     @encoded_ors = encoded_ors.life
     @posted_ors = @encoded_ors.posted
     @cancelled_ors = @encoded_ors.cancelled
@@ -240,8 +239,7 @@ class DashboardsController < ApplicationController
     @pending_checks = encoded_checks.pending
     @issued_checks = encoded_checks.issued
     @cancelled_checks = encoded_checks.cancelled
-
-    @debit_advices = Accounting::DebitAdvice.where.not(status: :for_approval)
+    @debit_advices = Accounting::DebitAdvice.life.where.not(status: :for_approval)
     @posted_da = @debit_advices.posted
     @pending_da = @debit_advices.pending
     @cancelled_da = @debit_advices.cancelled
@@ -254,11 +252,16 @@ class DashboardsController < ApplicationController
     @nl_posted_ors = @nl_encoded_ors.posted
     @nl_cancelled_ors = @nl_encoded_ors.cancelled
     @nl_pending_ors = @nl_encoded_ors.pending
-
-    # @checks = encoded_checks
-    # @pending_checks = encoded_checks.pending
-    # @issued_checks = encoded_checks.issued
-    # @cancelled_checks = encoded_checks.cancelled
+    @nl_for_business_checks = Accounting::Check.approved.posted.nonlife.where(claimable: false)
+    @nl_for_debit_advice = Accounting::DebitAdvice.approved.nonlife.pending_payout
+    @nl_checks = encoded_checks.joins(:voucher).where(voucher: {product_category: :nonlife})
+    @nl_pending_checks = @nl_checks.pending
+    @nl_issued_checks = @nl_checks.issued
+    @nl_cancelled_checks = @nl_checks.cancelled
+    @nl_debit_advices = Accounting::DebitAdvice.nonlife.where.not(status: :for_approval)
+    @nl_posted_da = @nl_debit_advices.posted
+    @nl_pending_da = @nl_debit_advices.pending
+    @nl_cancelled_da = @nl_debit_advices.cancelled
 
     render :index
   end
@@ -317,10 +320,12 @@ class DashboardsController < ApplicationController
   end
 
   def accounting
-    service = AccountingDashboardService.new(params, current_user)
+    service = AccountingDashboardService.new(params, current_user, :life)
+    nonlife_service = AccountingDashboardService.new(params, current_user, :nonlife)
 
     @requests = service.requests
     @vouchers = service.vouchers
+    @nonlife_vouchers = nonlife_service.vouchers
 
     render :index
   end
@@ -395,26 +400,40 @@ class DashboardsController < ApplicationController
   end
 
   def prod_report
-    if params[:emp_id].present?
-      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
-      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
-      case params[:emp_id]
-      when '0' then
-        @emp = 'PROCESS COVERAGES'
-        @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to, current_user)
+    if params[:date_from].present? && params[:date_to].present?
+      if params[:emp_id].present?
+        @date_from = params[:date_from]
+        @date_to = params[:date_to]
+        case params[:emp_id]
+        when '0' then
+          @emp = 'PROCESS COVERAGES'
+          @process_coverages = ProcessCoverage.get_reports(params[:process_type].to_i, @date_from, @date_to, current_user)
+        else
+          @emp = Employee.find(params[:emp_id])
+          @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
+        end
       else
-        @emp = Employee.find(params[:emp_id])
-        @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
+        @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
+                            .where(created_at: @date_from..@date_tom, territory: { id: current_user.userable.branch.territory.id })
       end
-    else
-      @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
+
+    # if params[:to_csv].present?
+    #   Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
+    # end
+
+      @pagy, @pagy_pc = pagy(@process_coverages, limit: 50, page_param: :pcs, link_extra: 'data-turbo-frame="pagination"')
     end
 
-    if params[:to_csv].present?
-      Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from.to_s, @date_to.to_s, params[:process_type].to_i, current_user.id)
-    end
+    respond_to do |format|
+      format.html
+      format.csv {
+        return redirect_to prod_report_dashboards_path, alert: "No records found." unless @process_coverages.present?
 
-    @pagy, @pagy_pc = pagy(@process_coverages, limit: 50, page_param: :pcs, link_extra: 'data-turbo-frame="pagination"')
+        Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
+
+        redirect_to request.referrer, notice: "Report generation started. You'll be notified when it's ready."
+      }
+    end
   end
 
   def or_report

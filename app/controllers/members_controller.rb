@@ -1,7 +1,7 @@
 
 class MembersController < InheritedResources::Base
   before_action :authenticate_user!
-  before_action :set_member, only: %i[show edit update destroy show_coverages]
+  before_action :set_member, only: %i[show edit update destroy show_coverages show_aggregate_loans]
 
   def import
     import_service = CsvImportService.new(
@@ -26,6 +26,12 @@ class MembersController < InheritedResources::Base
     @lppi_batches = LoanInsurance::Batch.get_member_lppi_coverages(@member)
     @gyrt_batches = Batch.get_member_gyrt_coverages(@member)
 
+  end
+
+  def show_aggregate_loans
+    @title = "Aggregate Loans of #{@member}"
+
+    @batches = @member.aggregate_loan
   end
 
   def new

@@ -1,63 +1,151 @@
+require 'csv'
+
 class Reports::UndProcessedCsvJob
   include Sidekiq::Job
   include ActionView::Helpers::NumberHelper
   include Reports::Concerns::Downloadable
 
-  def perform(employee_id, date_from, date_to, type, user_id=nil)
-    employee = Employee.find(employee_id)
-    date_from = Date.parse(date_from)
-    date_to = Date.parse(date_to)
-    current_user = User.find(user_id)
-    process_coverages = ProcessCoverage.get_reports(type, date_from, date_to, current_user)
-    save_path = Rails.root.join("public/uploads/employee/report/#{employee_id}", "#{type}.csv")
+  sidekiq_options retry: 3
 
-    # if File.exist?(save_path)
-    #   broadcast_download(employee)
-    #   return
-    # else
-    #   employee.delete_uploaded_report
-    #   FileUtils.mkdir_p(File.dirname(save_path))
-    # end
+  def perform(employee_id, date_from, date_to, type, user_id = nil)
+    @employee = Employee.find(employee_id)
+    @current_user = User.find(user_id) if user_id.present?
+    @date_from = date_from
+    @date_to = date_to
+    @type = type
+    @report_identifier = "processed_coverages_#{Date.today}_#{Time.now.to_i}".gsub("-", "_")
+    @jid = self.jid
 
-    delete_file_and_create_path(employee, save_path)
+
+    initialize_progress_tracker
+    @report_job = create_report_job
 
     begin
+      process_coverages = fetch_process_coverages_with_associations
+      @total_count = process_coverages.count
 
-      report = CSV.generate(headers: true) do |csv|
-        csv << ["Code", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing", "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium", "Region", "Date", "Processor", "Status"]
-  
-        process_coverages.each do |record|
-  
-          agreement = record.group_remit&.agreement
-  
-          csv << [
-            record.id,
-            record.group_remit&.official_receipt,
-            record.group_remit&.or_date,
-            record.group_remit&.cooperative,
-            agreement&.plan,
-            agreement&.agent,
-            record.group_remit&.count_batches,
-            record.group_remit&.total_premium_paid("all"),
-            record.group_remit&.total_coop_comm("all"),
-            record.group_remit&.total_premium_due("all"),
-            agreement&.cooperative&.geo_region,
-            record.created_at,
-            record&.processor,
-            record.status
-          ]
-        end
-      end
-  
-      File.open(save_path, 'wb') { |file|
-        file << report
-        employee.update!(report: file)
-      }
-
-      sleep 2 # wait for the file to be saved before broadcasting
-      broadcast_download(employee)
-    rescue => e
-      Rails.logger.error("Error generating CSV: #{e.message}")
+      generate_csv(process_coverages)
+      cleanup_resources
+      mark_job_as_completed
+    rescue StandardError => e
+      handle_error(e)
+    ensure
+      cleanup_resources
     end
+  end
+
+  private
+
+  def initialize_progress_tracker
+    @redis = Redis.new
+    @redis.set("progress:#{@jid}", 0)
+    @redis.expire("progress:#{@jid}", 1.day.to_i)
+    @last_update_time = Time.now
+  end
+
+  def create_report_job
+    return nil unless @current_user
+
+    @current_user.reports.create!(
+      name: @report_identifier,
+      job_id: @jid,
+      report_type: :ua_processed,
+      status: :in_progress,
+      file_path: public_path
+    )
+  end
+
+  def fetch_process_coverages_with_associations
+    # Eagerly load associations to prevent N+1 queries
+    ProcessCoverage.get_reports(@type, @date_from, @date_to, @current_user)
+  end
+
+  def generate_csv(process_coverages)
+    FileUtils.mkdir_p(File.dirname(final_path))
+
+    # Open file in write mode and stream output
+    File.open(final_path, 'w') do |file|
+      file.write(CSV.generate_line(csv_headers))
+
+      process_coverages.find_each(batch_size: 100).with_index do |record, i|
+        processed = i + 1
+
+        file.write(CSV.generate_line(build_csv_row(record)))
+        update_progress(processed, @total_count)
+        # Force garbage collection occasionally
+        GC.start if (processed % 5000).zero?
+      end
+    end
+  end
+
+  def csv_headers
+    ["Code", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing",
+     "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium",
+     "Region", "Date", "Processor", "Status"]
+  end
+
+  def build_csv_row(record)
+    group_remit = record.group_remit
+    agreement = group_remit&.agreement
+
+    [
+      record.id,
+      group_remit&.official_receipt,
+      group_remit&.or_date,
+      group_remit&.cooperative,
+      agreement&.plan,
+      agreement&.agent,
+      group_remit&.count_batches,
+      group_remit&.total_premium_paid("all"),
+      group_remit&.total_coop_comm("all"),
+      group_remit&.total_premium_due("all"),
+      agreement&.cooperative&.geo_region,
+      record.created_at,
+      record&.processor,
+      record.status
+    ]
+  end
+
+  def update_progress(current, total)
+    return unless should_update_progress?(current, total)
+
+    progress = (current.to_f / total * 100).round
+    @redis.set("progress:#{@jid}", progress)
+    ActionCable.server.broadcast("job_status_#{@jid}", { progress: progress })
+    @last_update_time = Time.now
+
+    log_memory_usage if (current % 500).zero?
+  end
+
+  def should_update_progress?(current, total)
+    current == total || Time.now - @last_update_time > 2
+  end
+
+  def log_memory_usage
+    memory_mb = `ps -o rss= -p #{Process.pid}`.to_i / 1024
+    Rails.logger.info "Memory Usage: #{memory_mb}MB"
+  end
+
+  def mark_job_as_completed
+    @report_job&.update!(status: :completed, job_done_at: Time.now)
+  end
+
+  def handle_error(exception)
+    Rails.logger.error("Error generating CSV: #{exception.message}")
+    Rails.logger.error(exception.backtrace.join("\n"))
+    @report_job&.update!(status: :failed, error_message: exception.message)
+  end
+
+  def cleanup_resources
+    @redis.del("progress:#{@jid}") if @redis
+    GC.start(full_mark: true, immediate_sweep: true) # clean memory
+  end
+
+  def final_path
+    Rails.root.join("public/uploads/employee/report/#{@employee.id}/#{@report_identifier}.csv")
+  end
+
+  def public_path
+    "/uploads/employee/report/#{@employee.id}/#{@report_identifier}.csv"
   end
 end

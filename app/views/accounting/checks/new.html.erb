@@ -1,6 +1,6 @@
 <%= turbo_frame_tag "modal" do %>
   <div class="modal-header">
-    <%= content_tag :h5, 'New Check Voucher', class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <%= content_tag :h5, "New #{params[:category].titleize} Check Voucher", class: "modal-title text-center", id: "staticBackdropLabel" %>
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
   

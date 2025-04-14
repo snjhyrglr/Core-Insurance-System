@@ -25,11 +25,11 @@
       </div>
       <div class="row mb-3">
         <span class="small fw-bold col-3">Account Number: </span>
-        <span class="small col-9"><%= request.account.account_number %></span>
+        <span class="small col-9"><%= request.account&.account_number %></span>
       </div>
       <div class="row mb-3">
         <span class="small fw-bold col-3">Bank: </span>
-        <span class="small col-9"><%= "#{request.account.bank.name.upcase} | #{request.account.branch}" %></span>
+        <span class="small col-9"><%= "#{request.account&.bank&.name&.upcase} | #{request.account&.branch}" %></span>
       </div>
     <div class="row mb-3">
       <span class="small fw-bold col-3">Amount: </span>

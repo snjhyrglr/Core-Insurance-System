@@ -9,7 +9,7 @@ Rails.application.routes.draw do
     get 'group_remits/index'
     get 'remittances/index'
 
-    
+
 
   end
 
@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   resources :lppi_proposals
   resources :gyrt_rates
   resources :gyrt_proposals
-  resources :lppi_rate_matrices do 
+  resources :lppi_rate_matrices do
     get :selected_comm, on: :collection
   end
   resources :targets
@@ -275,10 +275,10 @@ Rails.application.routes.draw do
   # resources :agent_groups
   # resources :departments
   # /agents/1/cooperatives
-  resources :agents do 
+  resources :agents do
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
-      resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements' 
-      
+      resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
+
       get 'coop_members', on: :member
       resources :group_remits, only: [:index]
       resources :lppi_group_remits, only: [:index]
@@ -286,7 +286,7 @@ Rails.application.routes.draw do
   end
 
 
- # API FOR AGENTS 
+ # API FOR AGENTS
 
  namespace :api do
   namespace :life do
@@ -340,6 +340,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       post :import
     end
     get :show_coverages, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :coop_members do
@@ -453,7 +454,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :group_remits do
       get :submit, on: :member
       get :edit_or, on: :member
- 
+
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
@@ -464,7 +465,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       post :create_deposit, on: :member
       get :show_deposits, on: :member
       delete :destroy_deposit, on: :member
-      
+
 
     end
 
@@ -691,5 +692,13 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :accounts, only: [:index, :show] do
       get :trial_balance, on: :collection
     end
+  end
+
+  # if Rails.env.development?
+  #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
+  # end
+
+  resources :reports, only: [:index] do
+    get :status, on: :member
   end
 end

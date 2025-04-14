@@ -1,9 +1,15 @@
 <%= link_to "For Approvals", accounting_for_approval_path, class: "nav-link" if current_user.head? %>
 
 <%= render 'layouts/partials/nav_dropdown', title: 'Vouchers' do %>
-  <%= link_to "Checks", accounting_checks_path, class: "dropdown-item" %>
-  <%= link_to "Debit Advices", accounting_debit_advices_path, class: "dropdown-item" %>
-  <%= link_to "Journals", accounting_journals_path, class: "dropdown-item" %>
+  <li><h6 class="dropdown-header">Life</h6></li>
+  <%= link_to "Checks", accounting_checks_path(category: :life), class: "dropdown-item" %>
+  <%= link_to "Debit Advices", accounting_debit_advices_path(category: :life), class: "dropdown-item" %>
+  <%= link_to "Journals", accounting_journals_path(category: :life), class: "dropdown-item" %>
+  <li><hr class="dropdown-divider"></li>
+  <li><h6 class="dropdown-header">Nonlife</h6></li>
+  <%= link_to "Checks", accounting_checks_path(category: :nonlife), class: "dropdown-item" %>
+  <%= link_to "Debit Advices", accounting_debit_advices_path(category: :nonlife), class: "dropdown-item" %>
+  <%= link_to "Journals", accounting_journals_path(category: :nonlife), class: "dropdown-item" %>
 <% end %>
 
 

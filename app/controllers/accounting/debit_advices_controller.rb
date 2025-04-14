@@ -6,8 +6,10 @@ class Accounting::DebitAdvicesController < ApplicationController
 
   # GET /accounting/debit_advices
   def index
+    @category = (params[:category] || params[:q][:category]).to_sym
+
     debit_advices = current_user.is_treasurer? ? Accounting::DebitAdvice.where.not(status: :for_approval) : Accounting::DebitAdvice.all
-    @q = debit_advices.ransack(params[:q])
+    @q = debit_advices.send(@category).ransack(params[:q])
 
     filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
@@ -15,7 +17,6 @@ class Accounting::DebitAdvicesController < ApplicationController
   # GET /accounting/debit_advices/1
   def show
     @ledgers = @debit_advice.general_ledgers
-    @bank = @debit_advice.treasury_account
     @request = @debit_advice.voucher_request
 
     if @request&.requestable.present? && @request&.requestable.is_a?(Claims::ProcessClaim)
@@ -127,7 +128,10 @@ class Accounting::DebitAdvicesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def da_params
-    params.require(:accounting_debit_advice).permit(:treasury_account, :date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id, :branch_id)
+    params.require(:accounting_debit_advice).permit(
+      :treasury_account, :date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount,
+      :payable_id, :branch_id, :product_category
+    )
   end
 
   # def modified_da_params

@@ -12,9 +12,9 @@
     <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
     <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>
     <% if cov.under_payment? || cov.over_payment? %>
-      <br>
-      <%= content_tag :small, cov.payment_category.classify, class: "fw-bold text-danger"  %>
-    <% end %>
+    <br>
+    <%= content_tag :small, cov.payment_category.classify, class: "fw-bold #{cov.under_payment? ? 'text-danger' : 'text-success'}" %>
+  <% end %>
   </td>
   <td>
     <small>
@@ -65,12 +65,13 @@
   <% end %>
   <!-- PREMIUM PAID -->
   <td class="text-end">
-    <%= to_curr(cov.lppi_premium_paid) %>
-    <% if cov.under_payment? || cov.over_payment? %>
-      <br>
-      <%= content_tag :small, to_curr(cov.get_under_over_payment), class: "text-danger" %>
-    <% end %>
-  </td>
+  <%= to_curr(cov.lppi_premium_paid) %>
+  <% if cov.under_payment? || cov.over_payment? %>
+    <br>
+    <%= content_tag :small, to_curr(cov.get_under_over_payment), class: cov.under_payment? ? "text-danger" : "text-success" %>
+  <% end %>
+</td>
+
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
       <% if cov.unused.to_f > 0 %>
@@ -144,9 +145,9 @@
         <% end %>
       </div>
       <div class="col">
-        <% if cov.coop_member.check_5m_coverages %>
+        <% if cov.batch_remarks.where(status: :fme).present? %>
           <br>
-          <%= link_to show_aggregate_loans_coop_member_path(cov.coop_member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
+          <%= link_to show_aggregate_loans_member_path(cov.coop_member.member), title: "View Aggregate Loans", data: { turbo_frame: "modal-xl", turbo: true }, class: "btn btn-sm btn-secondary" do %>
             <%= bootstrap_icon "eye" %>
           <% end %>
         <% end %>

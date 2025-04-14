@@ -3,7 +3,8 @@ class Accounting::Voucher < ApplicationRecord
 
   belongs_to :payable, polymorphic: true
   belongs_to :voucher_request, class_name: "Accounting::VoucherRequest", foreign_key: :request_id, optional: true
-  belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id, optional: true
+  # belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id, optional: true
+  belongs_to :accountable, polymorphic: true, optional: true
   belongs_to :employee, optional: true
   belongs_to :branch
 
@@ -48,6 +49,11 @@ class Accounting::Voucher < ApplicationRecord
   def to_s
     self.voucher
   end
+
+  def bank_account
+    self.treasury_account_type&.constantize&.find(self.treasury_account_id)
+  end
+
 
   def for_nonlife?
     payable_type == "Nonlife::InvoiceRequest"

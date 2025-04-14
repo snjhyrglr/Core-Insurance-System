@@ -1,4 +1,7 @@
-:concurrency: 5
+# In sidekiq.yml
+:concurrency: 5  # For large reports, run only one job at a time
+:max_retries: 3
+:timeout: 900   # For large reports, increase timeout
 :queues:
   - ["mailers"]  # Higher priority for mailer jobs
   - ["default"]

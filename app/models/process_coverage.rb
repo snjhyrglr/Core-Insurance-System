@@ -317,7 +317,7 @@ class ProcessCoverage < ApplicationRecord
   def self.team_process_coverages(team)
     where(team: team).order(created_at: :desc)
   end
-  
+
   def self.team_pc_for_approval(team)
     where(team: team, status: :for_head_approval).order(process_date: :asc)
   end
@@ -486,11 +486,11 @@ class ProcessCoverage < ApplicationRecord
   def self.get_reports(type, date_from, date_to, current_user)
     case type
     when 0 # ALL status
-      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(created_at: date_from..date_to).order(:created_at)
+      includes(group_remit: {agreement: { cooperative: {}, team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(created_at: date_from..date_to).order(:created_at)
     when 1 # UNPROCESSED
-      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: :for_process, created_at: date_from..date_to).order(:created_at)
+      includes(group_remit: {agreement: { cooperative: {}, team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: :for_process, created_at: date_from..date_to).order(:created_at)
     when 2 # PROCESSED
-      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
+      includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(status: [:approved, :denied], process_date: date_from..date_to).order(:process_date)
     end
 
   end
