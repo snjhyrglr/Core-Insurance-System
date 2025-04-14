@@ -1,0 +1,32 @@
+<div class="container mt-5">
+  <div class="card shadow-lg p-4">
+    <!-- Agreement Details Header -->
+    <h1 class="text-center text-primary mb-4">Agreement Details</h1>
+
+    <!-- Remittances Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+          <tr>
+            <th scope="col">Remittance</th>
+            <th scope="col">Remittance Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @remittances.each do |remittance| %>
+            <tr>
+              <td>
+                <% if remittance.name.present? %>
+                  <%= remittance.name %>
+                <% else %>
+                  <%= remittance.official_receipt %>
+                <% end %>
+              </td>
+              <td><%= remittance.type %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -5,10 +5,40 @@ class LifeInvoiceRequest < ApplicationRecord
 
   scope :for_invoice, -> { requested.or(invoice_cancelled) }
 
+  scope :latest_for_invoice, -> {
+    includes(:invoicable).for_invoice.order(created_at: :desc)
+  }
+
   enum status: {
     requested: 0,
     invoice_issued: 1,
     invoice_posted: 2,
     invoice_cancelled: 3
   }
+
+  def self.latest_per_group_remit
+    latest = LifeInvoiceRequest
+               .select("MAX(id) AS id")  # Get the latest ID per invoicable_id
+               .where(status: [statuses[:requested], statuses[:invoice_cancelled]])
+               .where.not(invoicable_id: nil)
+               .group(:invoicable_id)
+  
+    LifeInvoiceRequest.where(id: latest.map(&:id))  # Fetch the full records
+  end
+  
+
+
+  def self.agent_invoices_count(agreement, year)
+    requests = self.latest_per_group_remit
+  
+    remittance_ids = requests.map { |request| request.invoicable.group_remit.id }
+  
+    Agreement.where(id: agreement.ids)
+             .joins(:group_remits)
+             .where(group_remits: { id: remittance_ids })
+             .where("YEAR(group_remits.created_at) = ?", year) # ✅ Use the correct table name
+             .count
+  end
+  
+
 end

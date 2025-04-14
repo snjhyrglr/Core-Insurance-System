@@ -20,6 +20,8 @@ class Accounting::DebitAdvice < Accounting::Voucher
     paid: 1
   }
 
+  scope :by_status, -> (status) { send(status) if status.present? }
+
   def entry_type
     'da'
   end

@@ -1,5 +1,6 @@
 <tr>
   <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
+  <td class="align-middle text-start"><%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %></td>
   <td class="align-middle text-start"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
   <td class="align-middle text-start"><%= short_month_day_year group_remit.date_submitted %></td>
   <td class="align-middle text-start"><%= group_remit.coop_branch %></td>

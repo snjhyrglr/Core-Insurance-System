@@ -191,6 +191,24 @@ module ApplicationHelper
     end
   end
 
+  def formatted_plan_total(plan_name, targets)
+    total_amount = targets.joins(:plan).where("plans.name = ?", plan_name).sum(:amount)
+
+    total_amount.positive? ? number_to_currency(total_amount, unit: "₱", precision: 2, delimiter: ",") : "No Available Data Yet"
+  end
+
+  def formatted_premium(plan_name, lppi_total_premium, gyrt_total_premium)
+    case plan_name
+    when "LOAN PAYMENT PROTECTION INSURANCE"
+      number_to_currency(lppi_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    when "GROUP YEARLY RENEWABLE TERM"
+      number_to_currency(gyrt_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    else
+      "No Available Data Yet"
+    end
+  end
+
+
   def aria_sel(index)
     if index == 0 then
       "true"

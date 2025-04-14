@@ -1,13 +1,21 @@
-<div class="">
-  <h3 class="mb-3">REQUEST MONITORING</h3>
-  <div class="card-group mb-5">
-    <%= render partial: "dashboards/accounting_partials/request_monitoring", collection: @requests, as: :request %>
-  </div>
+<h3 class="mb-3">REQUEST MONITORING</h3>
+<div class="row">
+    <h3 class="text-primary text-center">Life</h3>
+    <div class="card-group mb-5">
+      <%= render partial: "dashboards/accounting_partials/request_monitoring", collection: @requests, as: :request %>
+    </div>
 </div>
 <div class="<%= flex_justify_align('between','center') %> mb-2">
   <h3>DISBURSEMENT MONITORING</h3>
   <%= render "accounting/shared/date_filter", url: accounting_dashboards_path, req_type: nil %>
 </div>
-<div class="mb-3 d-flex gap-3">
-  <%= render partial: "dashboards/accounting_partials/disbursement_table", collection: @vouchers, as: :voucher %>
+<div class="row">
+  <div class="col-6">
+    <h3 class="text-primary text-center">Life</h3>
+    <%= render partial: "dashboards/accounting_partials/disbursement_table", collection: @vouchers, as: :voucher, locals: {category: :life} %>
+  </div>
+  <div class="col-6">
+    <h3 class="text-primary text-center">Non-Life</h3>
+    <%= render partial: "dashboards/accounting_partials/disbursement_table", collection: @nonlife_vouchers, as: :voucher, locals: {category: :nonlife} %>
+  </div>
 </div>

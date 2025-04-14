@@ -8,6 +8,7 @@
 <table class="<%= table_sm_hoverable %>">
     <thead class="table-dark">
       <tr>
+        <th class="text-center" scope="col">Type</th>
         <th class="text-center" scope="col">Voucher</th>
         <th class="text-center" scope="col">Date</th>
         <th class="text-center" scope="col">Payee</th>
@@ -22,6 +23,7 @@
       <% if @vouchers.present? %> 
         <% @vouchers.each do |voucher| %>
           <tr>
+            <td><%= voucher.product_category.titleize %></td>
             <td class="align-middle" style="min-width: 100px">
               <% if voucher.type == "Accounting::Check" %>
                 <%= link_to accounting_check_path(voucher), title: 'Show' do %>
