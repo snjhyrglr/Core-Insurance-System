@@ -18,27 +18,23 @@ class LifeInvoiceRequest < ApplicationRecord
 
   def self.latest_per_group_remit
     latest = LifeInvoiceRequest
-               .select("MAX(id) AS id")  # Get the latest ID per invoicable_id
+               .select("MAX(id) AS id")
                .where(status: [statuses[:requested], statuses[:invoice_cancelled]])
                .where.not(invoicable_id: nil)
                .group(:invoicable_id)
-  
-    LifeInvoiceRequest.where(id: latest.map(&:id))  # Fetch the full records
-  end
-  
 
+    LifeInvoiceRequest.where(id: latest.map(&:id))
+  end
 
   def self.agent_invoices_count(agreement, year)
     requests = self.latest_per_group_remit
-  
-    remittance_ids = requests.map { |request| request.invoicable.group_remit.id }
-  
+
+    remittance_ids = requests.map { |request| request.invoicable&.group_remit&.id }.compact
+
     Agreement.where(id: agreement.ids)
              .joins(:group_remits)
              .where(group_remits: { id: remittance_ids })
-             .where("YEAR(group_remits.created_at) = ?", year) # ✅ Use the correct table name
+             .where("YEAR(group_remits.created_at) = ?", year)
              .count
   end
-  
-
 end
