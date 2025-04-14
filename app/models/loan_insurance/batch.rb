@@ -192,8 +192,16 @@ class LoanInsurance::Batch < Batch
     set_terms_and_details
     loan_rate = find_loan_rate(agreement)
 
-    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
-    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
+    previous_coverage = agreement.agreements_coop_members
+                          .where.not(status: "transferred")
+                          .where(coop_member_id: coop_member.id)
+                          .order(effectivity_date: :desc)
+                          .first
+    transferred_member = agreement.agreements_coop_members
+                          .where(status: "transferred")
+                          .where(coop_member_id: coop_member.id)
+                          .order(effectivity_date: :desc)
+                          .first
 
     if previous_coverage.present?
       month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
@@ -550,7 +558,7 @@ class LoanInsurance::Batch < Batch
       (system_premium - premium).abs
     end
   end
-  
+
 
   def net_premium
     (premium_due.to_s.to_f + grace_period_prem.to_s.to_f) - coop_sf_amount.to_s.to_f
