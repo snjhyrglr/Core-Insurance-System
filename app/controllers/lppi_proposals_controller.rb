@@ -23,6 +23,9 @@ class LppiProposalsController < ApplicationController
   def create
     @lppi_proposal = LppiProposal.new(lppi_proposal_params)
 
+    @lppi_proposal.get_life_net_rate
+    @lppi_proposal.creator = current_user.userable
+    binding.pry
     if @lppi_proposal.save
       redirect_to @lppi_proposal, notice: "Lppi proposal was successfully created."
     else
@@ -53,6 +56,6 @@ class LppiProposalsController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def lppi_proposal_params
-      params.require(:lppi_proposal).permit(:cooperative_id, :with_overage, :with_tpd, :with_adb, :with_add, :life_rate, :total_rate, :creator_id, :creator_type, :editor_id, :editor_type)
+      params.require(:lppi_proposal).permit(:cooperative_id, :with_overage, :with_tpd, :with_adb, :with_add, :regular_rate, :total_regular_rate, :creator_id, :creator_type, :editor_id, :editor_type, :coop_comm_regular)
     end
 end

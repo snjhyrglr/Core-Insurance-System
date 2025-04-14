@@ -104,4 +104,5 @@ application.register("ts--select", Ts__SelectController)
 import ViewBenefitsController from "./view_benefits_controller"
 application.register("view-benefits", ViewBenefitsController)
 
-
+import ToggleOverageController from "./toggle_overage_controller"
+application.register("toggle_overage", ToggleOverageController)
