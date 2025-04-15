@@ -11,7 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
+  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -2281,7 +2281,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
     t.integer "report_type"
     t.string "job_id"
     t.string "file_path"
-    t.string "error_message"
     t.timestamp "job_done_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

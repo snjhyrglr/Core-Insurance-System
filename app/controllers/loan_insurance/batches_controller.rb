@@ -123,7 +123,7 @@ class LoanInsurance::BatchesController < ApplicationController
         end
       elsif (current_user.is_coop_user? || current_user.is_agent?)  && result == true && @batch.save
         @batch.check_fme(current_user)
-        
+
         if agreement.plan.acronym == "SII"
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
         else
@@ -233,12 +233,21 @@ class LoanInsurance::BatchesController < ApplicationController
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         @batch.rate = nil
-        # result = @batch.process_batch
         birthdate = params.dig(:loan_insurance_batch, :birthdate)
+        last_name = params.dig(:loan_insurance_batch, :last_name)
+        first_name = params.dig(:loan_insurance_batch, :first_name)
+        middle_name = params.dig(:loan_insurance_batch, :middle_name)
 
-        if birthdate.present?
-          @batch.coop_member.member.update!(birth_date: birthdate)
-        end
+        new_details = {
+          birthdate: [@batch.birthdate, birthdate],
+          last_name: [@batch.last_name, last_name],
+          first_name: [@batch.first_name, first_name],
+          middle_name: [@batch.middle_name, middle_name],
+        }
+
+
+
+        @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
 
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
@@ -251,7 +260,9 @@ class LoanInsurance::BatchesController < ApplicationController
           raise ActiveRecord::RecordInvalid
         end
 
-        @batch.save!
+        if @batch.save!
+          
+        end
 
         redirect_to loan_insurance_group_remit_path(batch_params[:group_remit_id]), notice: "Loan details updated"
       end
@@ -474,7 +485,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def batch_params
-    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem)
+    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem, :last_name, :first_name, :middle_name, :birthdate)
   end
 
   # Use callbacks to share common setup or constraints between actions.
