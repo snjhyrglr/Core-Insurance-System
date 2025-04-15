@@ -199,7 +199,7 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def notify
-    binding.pry
+    # binding.pry
     @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
     @message = case params[:notif_type]
     when "substandard"
@@ -229,10 +229,6 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
-        @batch.update!(batch_params)
-        # comment temporarily for 03/11/25 demo
-        # @batch.pfrs_coverage_save
-        @batch.rate = nil
         birthdate = params.dig(:loan_insurance_batch, :birthdate)
         last_name = params.dig(:loan_insurance_batch, :last_name)
         first_name = params.dig(:loan_insurance_batch, :first_name)
@@ -245,6 +241,10 @@ class LoanInsurance::BatchesController < ApplicationController
           middle_name: [@batch.middle_name, middle_name],
         }
 
+        @batch.update!(batch_params)
+        # comment temporarily for 03/11/25 demo
+        # @batch.pfrs_coverage_save
+        @batch.rate = nil
 
 
         @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
@@ -261,7 +261,17 @@ class LoanInsurance::BatchesController < ApplicationController
         end
 
         if @batch.save!
-          
+          changed_details = new_details.map do |key, (old_val, new_val)|
+                              # binding.pry
+                              new_val = new_val.to_date if key == :birthdate
+                              next if old_val == new_val
+                              "#{key.to_s.humanize}: #{old_val} -> #{new_val}"
+                            end.compact
+
+          if changed_details.present?
+            updated_details = changed_details.join(', ')
+            @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user)
+          end
         end
 
         redirect_to loan_insurance_group_remit_path(batch_params[:group_remit_id]), notice: "Loan details updated"
