@@ -11,7 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
+  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -39,7 +39,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
     t.string "payable_type", null: false
     t.bigint "payable_id", null: false
     t.bigint "treasury_account_id"
-    t.string "treasury_account_type"
     t.decimal "amount", precision: 15, scale: 2
     t.text "particulars"
     t.datetime "created_at", null: false
@@ -439,7 +438,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
     t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
-    t.bigint "agreement_benefit_id"
+    t.bigint "agreement_benefit_id", null: false
     t.boolean "valid_health_dec", default: false
     t.boolean "below_nel", default: false
     t.integer "duration"
@@ -1554,9 +1553,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
     t.boolean "with_tpd"
     t.boolean "with_adb"
     t.boolean "with_add"
-    t.decimal "regular_rate", precision: 10, scale: 4
-    t.decimal "total_regular_rate", precision: 10, scale: 4
-    t.integer "overage_min_age"
+    t.decimal "life_rate", precision: 10
+    t.decimal "total_rate", precision: 10
+    t.string "creator_type"
+    t.bigint "creator_id"
+    t.string "editor_type"
     t.bigint "editor_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -2278,7 +2279,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
     t.integer "report_type"
     t.string "job_id"
     t.string "file_path"
-    t.string "error_message"
     t.timestamp "job_done_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

@@ -22,6 +22,9 @@
     <div class="form-inputs mb-3  "  >
       <% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
         <div class="row">
+          <%= f.input :last_name, label: "Last Name" %>
+          <%= f.input :first_name, label: "First Name" %>
+          <%= f.input :middle_name, label: "Middle Name" %>
           <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, label: "Birth date (mm/dd/yyyy)" %>
         </div>
       <% end %>
@@ -82,10 +85,12 @@
             <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.premium }%>
             <%= f.label :encoded_premium, 'Premium', class: 'ps-4' %>
           </div>
-          <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
-            <%= f.input :encoded_unused, as: :text, label: false, placeholder: 'Unused Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.unused }%>
-            <%= f.label :encoded_unused, 'Unused Premium', class: 'ps-4' %>
-          </div>
+          <% if batch.group_remit.agreement.unusable? %>
+            <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
+              <%= f.input :encoded_unused, as: :text, label: false, placeholder: 'Unused Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.unused }%>
+              <%= f.label :encoded_unused, 'Unused Premium', class: 'ps-4' %>
+            </div>
+          <% end %>
         </div>
       <% end %>
       <% if batch.group_remit.agreement.grace_period? %>
