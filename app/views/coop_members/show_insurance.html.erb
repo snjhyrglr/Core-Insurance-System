@@ -103,7 +103,7 @@
             <% end %>
           </thead>
           <tbody>
-            <% @batch_lppi.order(effectivity_date: :desc).each do |lppi| %>
+            <% @batch_lppi.each do |lppi| %>
               <tr>
                 <td><small><%= lppi.id %></small></td>
                 <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>

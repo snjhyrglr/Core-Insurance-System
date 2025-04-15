@@ -23,9 +23,8 @@ class MembersController < InheritedResources::Base
 
   def show_coverages
     @for_modal = params[:pro_cov].present? ? true : false
-    @lppi_batches = LoanInsurance::Batch.get_member_lppi_coverages(@member)
-    @gyrt_batches = Batch.get_member_gyrt_coverages(@member)
-
+    @lppi_batches = LoanInsurance::Batch.get_member_lppi_coverages(@member).order(effectivity_date: :desc)
+    @gyrt_batches = Batch.get_member_gyrt_coverages(@member).order(effectivity_date: :desc)
   end
 
   def show_aggregate_loans
