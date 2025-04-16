@@ -47,15 +47,15 @@ wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
 
   @accounts.each do |a|
     case a.code
-      when "A-0222"
+      when "A-0222", "NL-A-0002"
         sheet.add_row ["ASSETS", nil, nil, nil], style: header_style
-      when "L-1-2-1"
+      when "L-1-2-1", "NL-L-0002"
         sheet.add_row ["LIABILITIES", nil, nil, nil], style: header_style
-      when "M-1-1"
+      when "M-1-1", "NL-M-0007"
         sheet.add_row ["EQUITY", nil, nil, nil], style: header_style
-      when "I-0036"
+      when "I-0036", "NL-I-0019"
         sheet.add_row ["INCOME", nil, nil, nil], style: header_style
-      when "E-1-2-2"
+      when "E-1-2-2", "NL-E-0002"
         sheet.add_row ["EXPENSE", nil, nil, nil], style: header_style
       when "S-1-1"
         sheet.add_row ["STATUTORY RESERVE", nil, nil, nil], style: header_style

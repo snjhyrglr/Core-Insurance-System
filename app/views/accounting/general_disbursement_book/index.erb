@@ -6,6 +6,7 @@
     <div class="card-body <%= flex_justify_align("between", "end", true) %> gap-3"> 
       <div class="d-flex gap-1">
         <%= form_with url: accounting_general_disbursement_book_index_path, method: :get do |form| %>
+          <%= form.select :category_type, options_for_select(["Life", "Nonlife"], params[:category_type]), {}, class: "form-control mb-2" %>
           <div class="<%= flex_justify_align('center', 'center') %> gap-1 mb-2">
             <%= form.text_field :date_from, as: :string, data: {
                 controller: "flatpickr",
@@ -38,6 +39,7 @@
             <%= link_to'Generate <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
             accounting_general_disbursement_book_index_path(
               format: :xlsx, 
+              category_type: params[:category_type],
               date_from: params[:date_from], 
               date_to: params[:date_to]),
             class: small_btn("outline-primary") 
