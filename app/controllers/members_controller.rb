@@ -107,11 +107,11 @@ class MembersController < InheritedResources::Base
             format.html { redirect_to denied_enrollees_path, notice: "#{'Member added'}" }
           else
             format.html {
-              if current_user.userable_type == 'CoopUser'
+              if (current_user.userable_type == 'CoopUser')
                 # coop_member = @member.coop_members.find_by(cooperative_id: @cooperative.id)
                 redirect_to coop_members_path(cooperative_id: @cooperative.id),
                 notice: "#{'Member added'}"
-              elsif current_user.userable_type == 'Employee'
+              elsif (current_user.userable_type == 'Employee' || current_user.userable_type = 'Agent')
                 if @group_remit.present?
                   redirect_to @group_remit, notice: "#{'Member added'}"
                 else
