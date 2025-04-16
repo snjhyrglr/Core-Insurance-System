@@ -192,19 +192,31 @@ class LoanInsurance::Batch < Batch
     set_terms_and_details
     loan_rate = find_loan_rate(agreement)
 
-    previous_coverage = agreement.agreements_coop_members
-                          .where.not(status: "transferred")
-                          .where(coop_member_id: coop_member.id)
-                          .order(effectivity: :desc)
-                          .first
-    transferred_member = agreement.agreements_coop_members
-                          .where(status: "transferred")
-                          .where(coop_member_id: coop_member.id)
-                          .order(effectivity: :desc)
-                          .first
+    # previous_coverage = agreement.agreements_coop_members
+    #                       .where.not(status: "transferred")
+    #                       .where(coop_member_id: coop_member.id)
+    #                       .order(effectivity: :desc)
+    #                       .first
+
+    previous_coverage = self.coop_member
+                            .loan_batches
+                            .approved
+                            .joins(:group_remit)
+                            .where(group_remit: {status: :paid})
+                            .order(effectivity_date: :desc)
+                            .first
+
+    transferred_member = self.coop_member
+                            .loan_batches
+                            .approved
+                            .transferred
+                            .joins(:group_remit)
+                            .where(group_remit: {status: :paid})
+                            .order(effectivity_date: :desc)
+                            .first
 
     if previous_coverage.present?
-      month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
+      month_difference = expiry_and_today_month_diff(previous_coverage.expiry_date)
 
       if month_difference > 24
         self.status = :reinstated

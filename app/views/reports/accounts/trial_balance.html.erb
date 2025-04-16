@@ -7,6 +7,7 @@
     <div class="card-body <%= flex_justify_align("between", "end", true) %> gap-3"> 
       <div class="d-flex gap-1">
         <%= form_with url: trial_balance_reports_accounts_path, method: :get do |form| %>
+          <%= form.select :category_type, options_for_select(["Life", "Nonlife"], params[:category_type]), {}, class: "form-control mb-2" %>
           <div class="<%= flex_justify_align('center', 'center') %> gap-1 mb-2">
             <%= form.text_field :date_from, as: :string, data: {
                 controller: "flatpickr",
@@ -39,6 +40,7 @@
             <%= link_to'Generate <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
             trial_balance_reports_accounts_path(
               format: :xlsx, 
+              category_type: params[:category_type],
               date_from: params[:date_from], 
               date_to: params[:date_to]),
             class: small_btn("outline-primary") 
@@ -64,23 +66,23 @@
     <% if @accounts.present? %>
       <% @accounts.each do |a| %>
         <% case a.code %>  
-          <% when "A-0222" %>
+          <% when "A-0222", "NL-A-0002" %>
             <tr class="table-dark">
               <td class="fw-bolder" colspan="4">ASSETS</td>
             </tr>
-          <% when "L-1-2-1" %>
+          <% when "L-1-2-1", "NL-L-0002" %>
             <tr class="table-dark">
               <td class="fw-bolder" colspan="4">LIABILITIES</td>
             </tr>
-          <% when "M-1-1" %>
+          <% when "M-1-1", "NL-M-0007" %>
             <tr class="table-dark">
               <td class="fw-bolder" colspan="4">EQUITY</td>
             </tr>
-          <% when "I-0036" %>
+          <% when "I-0036", "NL-I-0019" %>
             <tr class="table-dark">
               <td class="fw-bolder" colspan="4">INCOME</td>
             </tr>
-          <% when "E-1-2-2" %>
+          <% when "E-1-2-2", "NL-E-0002" %>
             <tr class="table-dark">
               <td class="fw-bolder" colspan="4">EXPENSE</td>
             </tr>

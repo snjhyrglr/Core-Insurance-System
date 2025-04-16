@@ -51,12 +51,12 @@ class Treasury::Account < ApplicationRecord
 
     # sum all debit and credit then store it for faster query
     left_joins(:general_ledgers)
-      .select("treasury_accounts.*,
+      .select("#{self.table_name}.*,
               COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 0 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
                                 THEN general_ledgers.amount ELSE 0 END), 0) AS total_debit,
               COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 1 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
                                 THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
-      .group("treasury_accounts.id")
+      .group("#{self.table_name}.id")
   end
 
   # def total_ledger_sum(range, transaction_type)
