@@ -19,11 +19,11 @@ class LifeInvoiceRequest < ApplicationRecord
   def self.latest_per_group_remit
     latest = LifeInvoiceRequest
                .select("MAX(id) AS id")
-               .where(status: [statuses[:requested], statuses[:invoice_cancelled]])
+               .where(status: [:requested, :invoice_cancelled])
                .where.not(invoicable_id: nil)
                .group(:invoicable_id)
 
-    LifeInvoiceRequest.where(id: latest.map(&:id))
+    LifeInvoiceRequest.where(id: latest)
   end
 
   def self.agent_invoices_count(agreement, year)
