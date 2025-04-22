@@ -40,6 +40,10 @@ class DashboardsController < ApplicationController
       region = session[:region]
       @region_name = GeoRegion.find_by(id: session[:region])&.name
 
+      @region = GeoRegion.find_by(id: session[:region])
+
+      @branch_id = @region&.branch_id
+
 
       # @targets = Target.where(agent: @agent, geo_region_id: region)
 
@@ -77,8 +81,17 @@ class DashboardsController < ApplicationController
         # Fill missing plans with "No Available Data Yet"
       @full_plans_data = target_plans.index_with { |plan| agreements_by_plan[plan] || "No Available Data Yet" }
 
-
+      # For Claims
+      cooperative_ids_from_targets = Cooperative.where(geo_region_id: @region).pluck(:id)
+      allowed_cooperative_ids = cooperative_ids_from_targets.uniq
       
+      @process_claims = Claims::ProcessClaim
+        .where(
+          date_file: @selected_fiscal_year.start_date..@selected_fiscal_year.end_date,
+          cooperative_id: allowed_cooperative_ids
+        )
+      
+    
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
       @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements, @selected_year)
       @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements, @selected_year)
