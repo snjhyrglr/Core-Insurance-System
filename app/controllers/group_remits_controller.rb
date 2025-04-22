@@ -82,7 +82,7 @@ class GroupRemitsController < InheritedResources::Base
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
     elsif current_user.is_agent?
       agent = current_user.userable
-      agreement = agent.agreements.where(id: @agreement).first 
+      agreement = agent.agreements.where(id: @agreement).first
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: agreement.cooperative_id)
 
     else
@@ -197,7 +197,7 @@ class GroupRemitsController < InheritedResources::Base
   def set_anniversary(anniversary_type, anniv_id)
     if anniversary_type.downcase == "single" || anniversary_type.downcase == "multiple"
       anniv_date = @agreement.anniversaries.find_by(id: anniv_id)
-      anniv_date&.anniversary_date
+      anniv_date&.anniversary_date - 1.day
     elsif (anniversary_type.downcase == "12 months" or anniversary_type.nil?)
       Date.today.prev_month.end_of_month.next_year
     end
