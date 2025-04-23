@@ -4,7 +4,6 @@ class LifeInvoiceRequest < ApplicationRecord
   has_many :invoice_trackers, as: :trackable, dependent: :destroy, class_name: "InvoiceRequestTracker"
 
   scope :for_invoice, -> { requested.or(invoice_cancelled) }
-
   scope :latest_for_invoice, -> {
     includes(:invoicable).for_invoice.order(created_at: :desc)
   }
@@ -22,23 +21,23 @@ class LifeInvoiceRequest < ApplicationRecord
                .where(status: [statuses[:requested], statuses[:invoice_cancelled]])
                .where.not(invoicable_id: nil)
                .group(:invoicable_id)
-  
+
     LifeInvoiceRequest.where(id: latest.map(&:id))  # Fetch the full records
   end
-  
+
 
 
   def self.agent_invoices_count(agreement, year)
     requests = self.latest_per_group_remit
-  
+
     remittance_ids = requests.map { |request| request.invoicable.group_remit.id }
-  
+
     Agreement.where(id: agreement.ids)
              .joins(:group_remits)
              .where(group_remits: { id: remittance_ids })
              .where("YEAR(group_remits.created_at) = ?", year) # ✅ Use the correct table name
              .count
   end
-  
+
 
 end
