@@ -16,8 +16,10 @@
     <%= content_tag :small, "#{to_curr(batch.adjusted_cov)}", class: "text-warning sm-green-text" if batch.adjusted_cov > 0 %>
   </td>
   <td class="align-middle text-end">
-    <%= content_tag :small, "#{to_curr(batch.premium)}" %> <br>
-    <%= content_tag :small, "#{to_curr(batch.adjusted_prem)}", class: "text-warning sm-green-text" if batch.adjusted_prem > 0 %>
+    <div class="<%= flex_justify_align('end', 'end', true) %>">
+      <%= content_tag :small, "#{to_curr(batch.adjusted_prem)}" if batch.adjusted_prem > 0 %>
+      <%= content_tag :small, "#{to_curr(batch.premium)}", class: batch.adjusted_prem > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %> 
+    </div>
     <% if current_user.is_mis? && (batch.system_premium != batch.premium) && (!batch.system_premium.nil? && batch.system_premium > 0) %>
         <%= content_tag :small, "Correct premium: #{to_curr(batch.system_premium)}", class: "text-danger" %>
     <% end %>
