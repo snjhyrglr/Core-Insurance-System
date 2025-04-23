@@ -73,8 +73,10 @@ class Ability
     if user.is_agent?
       can :read, Agreement
       can :manage, GroupRemit
+      can :manage, Cooperative
       can :manage, Member
-
+      can :read, Claims::ClaimRemark
+      can :read, Claims::ProcessClaim
     end
 
     if user.is_und?
