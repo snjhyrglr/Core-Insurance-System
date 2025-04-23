@@ -653,6 +653,7 @@ DEPENDENCIES
   letter_opener
   matrix (~> 0.4.2)
   mysql2 (~> 0.5.5)
+  nokogiri (~> 1.18.2)
   noticed (~> 2.4)
   numbers_and_words
   pagy
