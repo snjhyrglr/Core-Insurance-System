@@ -106,7 +106,13 @@
             <% @batch_lppi.each do |lppi| %>
               <tr>
                 <td><small><%= lppi.id %></small></td>
-                <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>
+                <td>
+                  <div class="">
+                    <small><%= batch_status(lppi.insurance_status) %></small>
+                    <small><%= batch_status(lppi.status) %></small>
+                  </div>
+                   <%= lppi.group_remit %>
+                </td>
                 <td><%= lppi.loan&.name %></td>
                 <td><%= short_month_day_year(lppi.effectivity_date) %></td>
                 <td><%= short_month_day_year(lppi.expiry_date) %></td>
