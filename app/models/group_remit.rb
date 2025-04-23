@@ -344,9 +344,11 @@ class GroupRemit < ApplicationRecord
   def get_principal_premiums
     if type == "LoanInsurance::GroupRemit"
       prem = 0
-      batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+
+      loan_batches.each do |batch|
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
       end
+
       return prem
     else
       batches.sum(:premium)
