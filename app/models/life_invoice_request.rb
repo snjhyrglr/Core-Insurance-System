@@ -21,9 +21,6 @@ class LifeInvoiceRequest < ApplicationRecord
                .where(status: [:requested, :invoice_cancelled])
                .where.not(invoicable_id: nil)
                .group(:invoicable_id)
-    
-    LifeInvoiceRequest.where(id: latest.map(&:id))  # Fetch the full records
-  end
 
     LifeInvoiceRequest.where(id: latest)
   end
