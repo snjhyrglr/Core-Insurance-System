@@ -77,6 +77,7 @@ class Ability
       can :manage, Member
       can :read, Claims::ClaimRemark
       can :read, Claims::ProcessClaim
+      can :manage, Claims::ProcessClaim
     end
 
     if user.is_und?

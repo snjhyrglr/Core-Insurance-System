@@ -4,15 +4,12 @@ class Agents::CooperativesController < ApplicationController
 
     def index  
         @agent = current_user.userable
-        @target_region = Target.where(agent: @agent).pluck(:geo_region_id).uniq
-        session[:selected_year] = params[:selected_year] if params[:selected_year].present?
-      
-        cooperative_ids = @agent.agreements.pluck(:cooperative_id).uniq
-        scoped_coops = Cooperative.where(id: cooperative_ids, geo_region_id: @target_region)
+        scoped_coops = Cooperative.for_agent(@agent)
       
         @q = scoped_coops.ransack(params[:q])
         @pagy, @cooperatives = pagy(@q.result(distinct: true), items: 10)
       end
+      
       
       
 

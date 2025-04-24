@@ -27,6 +27,17 @@ class Claims::ProcessClaim < ApplicationRecord
   scope :coso_evaluate, ->(user) { joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: user }) }
   scope :by_coso, ->(territory) { joins(geo_region: :branch).where(branches: { territory: territory }) }
   scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
+  scope :get_by_agent, ->(user, branch_id) { joins(geo_region: :branch).where(entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
+  scope :by_region_and_year, ->(region_id, fiscal_year) {
+    scope = joins(cooperative: :geo_region)
+    scope = scope.where(geo_regions: { id: region_id }) if region_id.present?
+    if fiscal_year.present?
+      scope = scope.where(date_file: fiscal_year.start_date..fiscal_year.end_date)
+    end
+    scope
+  }
+  
+    
 
 
   enum nature_of_claim: {
@@ -144,6 +155,13 @@ class Claims::ProcessClaim < ApplicationRecord
 
   def self.get_route (i)
     claim_routes.key(i)
+  end
+
+  def self.agent_coop_claims(year, coop_ids)
+    where(
+      date_file: year.start_date..year.end_date,
+      cooperative_id: coop_ids
+    )
   end
 
   def get_total_tat

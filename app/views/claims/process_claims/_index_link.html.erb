@@ -9,7 +9,7 @@
 <%#= link_to "View", claim_process_process_claim_path(p), class: "btn btn-warning btn-sm"  %>
 <%# end %>
 <%# end %>
-<% if current_user.userable_type == 'CoopUser' %>
+<% if (current_user.userable_type == 'CoopUser' || current_user.userable_type == 'Agent') %>
   <%#= link_to "Edit", claims_file_claims_process_claim_path(p), class: "btn btn-warning btn-sm" if p.claim_filed? %>
   <%= link_to "View", show_coop_claims_process_claim_path(p), class: "btn btn-warning btn-sm"  %>
 <% else %>
