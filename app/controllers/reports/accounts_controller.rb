@@ -15,8 +15,9 @@ class Reports::AccountsController < ApplicationController
     #   end
     # end
     @date_range = (params[:date_from]..params[:date_to]) if params[:date_from].present? && params[:date_to].present?
-    @accounts = Treasury::Account.child_accounts
-                                .with_total_debit_and_credit(@date_range)
+    klass = params[:category_type] == "Nonlife" ? Nonlife::Treasury::Account : Treasury::Account
+    @accounts = klass.child_accounts
+                     .with_total_debit_and_credit(@date_range)
 
     @total_debit = @accounts.sum(&:total_debit)
     @total_credit = @accounts.sum(&:total_credit)

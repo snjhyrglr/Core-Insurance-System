@@ -103,14 +103,12 @@ module ApplicationHelper
 
   def batch_status(val)
     case val
-      when "recent" then content_tag(:span, "NEW", class: "badge bg-primary")
+      when "recent", "approved" then content_tag(:span, val == "recent" ? "NEW" : val.humanize.upcase, class: "badge bg-primary")
       when "transferred" then content_tag(:span, "TRANSFERRED", class: "badge bg-secondary")
-      when "renewal" then content_tag(:span, "RENEWAL", class: "badge bg-success")
-      when "reinstated" then content_tag(:span, "REINSTATED", class: "badge bg-warning")
+      when "renewal", "migrated" then content_tag(:span, val.humanize.upcase, class: "badge bg-success")
+      when "reinstated", "pending", "reloan", "for_review", "encoded", "with_discrepancy", "reconsidered" then content_tag(:span, val.humanize.upcase, class: "badge bg-warning text-dark")
       when "for_reconsideration" then content_tag(:span, "FOR RECONSIDER", class: "badge bg-info")
-      when "reloan" then content_tag(:span, "RELOAN", class: "badge bg-warning text-dark")
-      when "terminated" then content_tag(:span, "TERMINATED", class: "badge bg-danger")
-      when "expired" then content_tag(:span, "EXPIRED", class: "badge bg-danger")
+      when "terminated", "denied", "expired" then content_tag(:span, val.humanize.upcase, class: "badge bg-danger")
     end
   end
 
@@ -341,10 +339,10 @@ module ApplicationHelper
     end
   end
 
-  def amount_color(val) 
+  def amount_color(val)
     if val < 0
       "text-danger"
-    else 
+    else
       "text-success"
     end
   end

@@ -54,6 +54,9 @@ class ProcessCoveragesController < ApplicationController
   
       @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
+      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
+
       @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
@@ -90,6 +93,8 @@ class ProcessCoveragesController < ApplicationController
   
       @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
+      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = @process_coverages_x.where(status: :approved)
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
@@ -123,6 +128,8 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team
+      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)
       @denied_process_coverages = ProcessCoverage.denied_process_coverage_analyst(current_user)
       @reprocess_coverages = @process_coverages_team.where(status: :reprocess)
@@ -186,7 +193,7 @@ class ProcessCoveragesController < ApplicationController
   
     @pagy_pc, @filtered_pc = pagy(
       @process_coverages
-        .order(status: :desc)
+        .order(status: :asc)
         .order(created_at: :desc),
       items: 5,
       page_param: :process_coverage,
@@ -307,8 +314,10 @@ class ProcessCoveragesController < ApplicationController
       end_date = @current_date.end_of_week
     end
 
+    @mis_entry = params[:mis_entry].present? ? params[:mis_entry].to_i : nil
 
-    @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date, params[:encoded_by])
+
+    @process_coverages = ProcessCoverage.filter_cov_list(current_user, params[:cov_type], start_date, end_date, params[:encoded_by], @mis_entry)
 
     @title = params[:title]
     @cov_type = params[:cov_type]
@@ -345,6 +354,7 @@ class ProcessCoveragesController < ApplicationController
 
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
+    
     @type = params[:type]
 
 

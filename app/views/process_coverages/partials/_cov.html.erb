@@ -7,7 +7,7 @@
       <%= check_box_tag "b_ids[]", cov.id, false, data: { checkbox_select_all_target: "child", action: "change->checkbox-select-all#toggleParent" } %>
     <% end %>
   </td>
-  <td><%= index + 1 %></td>
+  <td><%#= index + 1 %></td>
   <td>
     <%= link_to cov.coop_member.member, show_coverages_member_path(cov.coop_member.member, pro_cov: true), class: "link-primary", data: { turbo: true, turbo_frame: "modal-xl" } %> <br>
     <small> <%= month_day_year(cov.coop_member.member.birth_date) %> | Age: <%= cov.age %></small>
@@ -63,30 +63,34 @@
   <% if process_coverage.group_remit.agreement.grace_period? %>
     <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
   <% end %>
-  <!-- PREMIUM PAID -->
-  <td class="text-end">
-  <%= to_curr(cov.lppi_premium_paid) %>
-  <% if cov.under_payment? || cov.over_payment? %>
-    <br>
-    <%= content_tag :small, to_curr(cov.get_under_over_payment), class: cov.under_payment? ? "text-danger" : "text-success" %>
-  <% end %>
-</td>
 
+  <% if process_coverage.group_remit.mis_entry? %>
+    <td class="text-end <%= 'text-danger' if cov.premium != cov.lppi_premium_due %>"><%= to_curr(cov.premium) %></td>
+  <% end %>
+  
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
       <% if cov.unused.to_f > 0 %>
-        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, cov.unused_loan_id), class: "link-info mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
+        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, cov.unused_loan_id), class: "text-dark mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
       <% else %>
         <%= to_curr(cov.unused) %>
       <% end %>
-      <% if cov.excess.to_f > 0 %>
-        <br>
-        <%= content_tag :small, to_curr(cov.excess), class: "text-warning" %>
-      <% end %>
+    </td>
+    <td class="text-end">
+      <%= content_tag :small, to_curr(cov.excess.to_f), class: "text-success" %>
     </td>
   <% end %>
   <td class="text-end"><%= to_curr(cov.lppi_coop_sf) %></td>
   <td class="text-end"><%= to_curr(cov.lppi_net_prem) %></td>
+  <!-- PREMIUM PAID -->
+  <td class="text-end">
+    <%= to_curr(cov.lppi_premium_paid) %>
+    <% if (cov.under_payment? || cov.over_payment?) && cov.lppi_premium_paid > 0 %>
+      <br>
+      <%= content_tag :small, to_curr(cov.get_under_over_payment), class: cov.under_payment? ? "text-danger" : "text-success" %>
+    <% end %>
+  </td>
+
   <td>
     <% if (!cov.invoice_id.present?) && process_coverage.user_checking_action?(current_user) %>
       <%# if !process_coverage.approved? and process_coverage.processor == current_user.userable && !cov.invoice_id.present? %>

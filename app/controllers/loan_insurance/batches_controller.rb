@@ -123,7 +123,7 @@ class LoanInsurance::BatchesController < ApplicationController
         end
       elsif (current_user.is_coop_user? || current_user.is_agent?)  && result == true && @batch.save
         @batch.check_fme(current_user)
-        
+
         if agreement.plan.acronym == "SII"
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
         else
@@ -199,7 +199,7 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def notify
-    binding.pry
+    # binding.pry
     @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
     @message = case params[:notif_type]
     when "substandard"
@@ -229,16 +229,25 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
+        birthdate = params.dig(:loan_insurance_batch, :birthdate)
+        last_name = params.dig(:loan_insurance_batch, :last_name)
+        first_name = params.dig(:loan_insurance_batch, :first_name)
+        middle_name = params.dig(:loan_insurance_batch, :middle_name)
+
+        new_details = {
+          birthdate: [@batch.birthdate, birthdate],
+          last_name: [@batch.last_name, last_name],
+          first_name: [@batch.first_name, first_name],
+          middle_name: [@batch.middle_name, middle_name],
+        }
+
         @batch.update!(batch_params)
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         @batch.rate = nil
-        # result = @batch.process_batch
-        birthdate = params.dig(:loan_insurance_batch, :birthdate)
 
-        if birthdate.present?
-          @batch.coop_member.member.update!(birth_date: birthdate)
-        end
+
+        @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
 
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
@@ -251,7 +260,19 @@ class LoanInsurance::BatchesController < ApplicationController
           raise ActiveRecord::RecordInvalid
         end
 
-        @batch.save!
+        if @batch.save!
+          changed_details = new_details.map do |key, (old_val, new_val)|
+                              # binding.pry
+                              new_val = new_val.to_date if key == :birthdate
+                              next if old_val == new_val
+                              "#{key.to_s.humanize}: #{old_val} -> #{new_val}"
+                            end.compact
+
+          if changed_details.present?
+            updated_details = changed_details.join(', ')
+            @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user)
+          end
+        end
 
         redirect_to loan_insurance_group_remit_path(batch_params[:group_remit_id]), notice: "Loan details updated"
       end
@@ -474,7 +495,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def batch_params
-    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem)
+    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem, :last_name, :first_name, :middle_name, :birthdate)
   end
 
   # Use callbacks to share common setup or constraints between actions.

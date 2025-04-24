@@ -3,7 +3,7 @@ class GroupRemit < ApplicationRecord
 
   before_destroy :delete_associated_batches
   # before_validation :check_if_unique_name
-  
+
 
 
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
@@ -56,7 +56,7 @@ class GroupRemit < ApplicationRecord
   has_many :transmittals, through: :transmittable_ors
   # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
-  
+
 
   has_one :process_coverage, dependent: :destroy
   # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
@@ -253,7 +253,7 @@ class GroupRemit < ApplicationRecord
     agreement.agent_sf
   end
 
-  
+
 
   def set_total_premiums_and_fees
     unless self.type == "BatchRemit"
@@ -344,9 +344,11 @@ class GroupRemit < ApplicationRecord
   def get_principal_premiums
     if type == "LoanInsurance::GroupRemit"
       prem = 0
-      batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+
+      loan_batches.each do |batch|
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
       end
+
       return prem
     else
       batches.sum(:premium)
@@ -433,11 +435,16 @@ class GroupRemit < ApplicationRecord
   def get_dependent_premiums(treasurer = nil)
     if plan_acronym.include?("GYRT")
       if treasurer
-        batches.includes(:batch_dependents)
-          .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+        # batches.includes(:batch_dependents)
+        #   .sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+
+        BatchDependent.approved
+          .where(batch_id: batches.pluck(:id), invoice_id: nil)
+          .sum(:premium)
       else
-        batches.includes(:batch_dependents)
-          .sum {|batch| batch.batch_dependents.sum(:premium) }
+        # batches.includes(:batch_dependents)
+        #   .sum {|batch| batch.batch_dependents.sum(:premium) }
+        BatchDependent.where(batch_id: batches.pluck(:id)).sum(:premium)
       end
     else
       0
@@ -446,8 +453,11 @@ class GroupRemit < ApplicationRecord
 
   def get_approved_dependent_premiums
     if plan_acronym.include?("GYRT")
-      batches.includes(:batch_dependents)
-        .sum {|batch| batch.batch_dependents.approved.sum(:premium) }
+      # batches.includes(:batch_dependents)
+      #   .sum {|batch| batch.batch_dependents.approved.sum(:premium) }
+        BatchDependent.approved
+        .where(batch_id: batches.pluck(:id))
+        .sum(:premium)
     else
       0
     end
@@ -489,9 +499,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def approved_dependent_coop_commissions
-    batches.includes(:batch_dependents).sum {|batch|
-      batch.batch_dependents.approved.sum(&:coop_sf_amount)
-    }
+    # batches.includes(:batch_dependents).sum {|batch|
+    #   batch.batch_dependents.approved.sum(&:coop_sf_amount)
+    # }
+    BatchDependent.approved
+      .where(batch_id: batches.pluck(:id))
+      .sum(:coop_sf_amount)
   end
 
   def denied_dependent_coop_commissions
@@ -522,9 +535,12 @@ class GroupRemit < ApplicationRecord
 
   def get_denied_dependent_premiums
     if plan_acronym.include?("GYRT")
-      batches.includes(:batch_dependents).sum {|batch|
-        batch.batch_dependents.denied.sum(&:premium)
-      }
+      # batches.includes(:batch_dependents).sum {|batch|
+      #   batch.batch_dependents.denied.sum(&:premium)
+      # }
+      BatchDependent.denied
+        .where(batch_id: batches.pluck(:id))
+        .sum(:premium)
     else
       0
     end
@@ -596,7 +612,7 @@ class GroupRemit < ApplicationRecord
   def self.expiry_dates
     pluck(:expiry_date).map { |date| date&.strftime("%m-%d") }
   end
-  
+
   def batches_all_renewal?
     batches.all? { |batch| batch.status == "renewal" }
   end
@@ -705,7 +721,7 @@ class GroupRemit < ApplicationRecord
   def self.authorizable_ransackable_associations
     ["reference_receipt"]
   end
-  
+
   def self.ransackable_attributes(auth_object = nil)
    super + ["name", "official_receipt", "id"]
   end
@@ -718,7 +734,7 @@ class GroupRemit < ApplicationRecord
     super + ["loan_batches", "batches"]
   end
 
-  
+
   def or_number
     self.official_receipt
   end
@@ -762,19 +778,19 @@ class GroupRemit < ApplicationRecord
     unused_prem = if agreement.plan.acronym == "LPPI"
       case type
       when "all"
-        batches.sum(:unused) - batches.sum(:excess)
+        batches.sum(:unused)
       when "psheet"
-        batches.where(insurance_status: [:approved, :pending]).sum(:unused) - batches.where(insurance_status: [:approved, :pending]).sum(:excess)
+        batches.where(insurance_status: [:approved, :pending]).sum(:unused)
       when "approved"
-        batches.where(insurance_status: :approved).sum(:unused) - batches.where(insurance_status: :approved).sum(:excess)
+        batches.where(insurance_status: :approved).sum(:unused)
       when "denied"
-        batches.where(insurance_status: :denied).sum(:unused) - batches.where(insurance_status: :denied).sum(:excess)
+        batches.where(insurance_status: :denied).sum(:unused)
       when "pending"
-        batches.where(insurance_status: :pending).sum(:unused) - batches.where(insurance_status: :pending).sum(:excess)
+        batches.where(insurance_status: :pending).sum(:unused)
       when "over"
-        batches.where(payment_category: :over_payment).sum(:unused) - batches.where(payment_category: :over_payment).sum(:excess)
+        batches.where(payment_category: :over_payment).sum(:unused)
       when "under"
-        batches.where(payment_category: :under_payment).sum(:unused) - batches.where(payment_category: :under_payment).sum(:excess)
+        batches.where(payment_category: :under_payment).sum(:unused)
       end
     else
       0
@@ -782,12 +798,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium_paid(type)
-    unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
+    # unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
     # total_premium_due(type) - (total_coop_comm(type) + unused)
-    total_premium_due(type)
+    total_premium_due(type, paid: true)
   end
 
-  def total_premium_due(type)
+  def total_premium_due(type, paid: false)
     filtered_batches = case type
     when "all"
       # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
@@ -809,6 +825,8 @@ class GroupRemit < ApplicationRecord
     when "net"
       batches.approved
     end
+
+    filtered_batches = filtered_batches.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) if paid
 
     # if type == "net"
     #   filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
@@ -839,7 +857,7 @@ class GroupRemit < ApplicationRecord
       scope = scope.send(status) if status.present?
       prem = 0
       scope.each do |batch|
-        prem += batch.adjusted_premium_due.to_s.to_f > 0 ? batch.adjusted_premium_due.to_s.to_f : batch.premium.to_s.to_f
+        prem += batch.adjusted_prem.to_s.to_f > 0 ? batch.adjusted_prem.to_s.to_f : batch.premium.to_s.to_f
       end
       prem
     else
@@ -857,14 +875,14 @@ class GroupRemit < ApplicationRecord
     end
   end
 
-  def summary_prem_due(status = nil)
-    if is_old_process?
-      scope = batches
-      scope = scope.send(status) if status.present?
-      scope.sum(:system_premium)
-    end
+  def summary_prem_due(status = nil, paid_batches: {})
+    scope = paid_batches.present? ? paid_batches : batches
+    scope = scope.send(status) if status.present?
+    batch_with_system_prem = scope.where("system_premium > 0")
+    batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
+    batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium)
   end
-  
+
 
   def total_coop_comm(type)
     filtered_batches = case type
@@ -922,15 +940,16 @@ class GroupRemit < ApplicationRecord
 
     if self.type == "LoanInsurance::GroupRemit"
       prem = 0
-      coop_sf = 0
-      unused = 0
+      # coop_sf = 0
+      # unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-        unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium_due.to_s.to_f
+        # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
 
-      return prem - (coop_sf + unused)
+      # return prem - (coop_sf + unused)
+      return prem
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
@@ -1002,15 +1021,15 @@ class GroupRemit < ApplicationRecord
   def self.gyrt_remit(agent)
 
     agent_gyrt_agreements = Agreement.gyrts.where(agent: agent)
-    
+
     self.where(agreement: @agent_gyrt_agreements, type: "Remittance")
 
   end
- 
+
   def self.lppi_group_remits(agreement)
     GroupRemit.loan_remits
-              .joins(:loan_batches) 
+              .joins(:loan_batches)
               .where(agreement: agreement)
   end
-  
+
 end

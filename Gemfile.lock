@@ -104,7 +104,6 @@ GEM
     bcrypt (3.1.20)
     bcrypt_pbkdf (1.1.1)
     bcrypt_pbkdf (1.1.1-arm64-darwin)
-    bcrypt_pbkdf (1.1.1-x86_64-darwin)
     benchmark (0.4.0)
     bigdecimal (3.1.9)
     bindex (0.8.1)
@@ -313,6 +312,7 @@ GEM
     method_source (1.1.0)
     mini_magick (4.13.2)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.8)
     minitest (5.25.4)
     mysql2 (0.5.6)
     net-imap (0.5.6)
@@ -330,11 +330,8 @@ GEM
       net-protocol
     net-ssh (7.3.0)
     nio4r (2.7.4)
-    nokogiri (1.18.2-arm64-darwin)
-      racc (~> 1.4)
-    nokogiri (1.18.2-x86_64-darwin)
-      racc (~> 1.4)
-    nokogiri (1.18.2-x86_64-linux-gnu)
+    nokogiri (1.18.8)
+      mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
     noticed (2.6.0)
       rails (>= 6.1.0)
@@ -609,8 +606,7 @@ GEM
     zeitwerk (2.6.18)
 
 PLATFORMS
-  arm64-darwin
-  x86_64-darwin
+  arm64-darwin-23
   x86_64-linux
 
 DEPENDENCIES
@@ -653,6 +649,7 @@ DEPENDENCIES
   letter_opener
   matrix (~> 0.4.2)
   mysql2 (~> 0.5.5)
+  nokogiri (~> 1.18.2)
   noticed (~> 2.4)
   numbers_and_words
   pagy

@@ -1,7 +1,8 @@
 class Accounting::GeneralDisbursementBookController < ApplicationController
   def index
     @date_range = (params[:date_from]..params[:date_to]) if params[:date_from].present? && params[:date_to].present?
-    @vouchers = Accounting::Check.within_date_debit_and_credit_total(@date_range)
+    klass = params[:category_type] == "Nonlife" ? Accounting::Check.nonlife : Accounting::Check.life
+    @vouchers = klass.within_date_debit_and_credit_total(@date_range)
     @total_debit = @vouchers.where(general_ledgers: {ledger_type: :debit}).sum('general_ledgers.amount').values.sum
     @total_credit = @vouchers.where(general_ledgers: {ledger_type: :credit}).sum('general_ledgers.amount').values.sum
 

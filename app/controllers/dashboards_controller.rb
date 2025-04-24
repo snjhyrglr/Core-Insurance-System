@@ -28,7 +28,7 @@ class DashboardsController < ApplicationController
     # raise "errors"
     render :index
   end
-  
+
   def agent
     if current_user.userable.is_a?(Agent)
       @agent = current_user.userable
@@ -65,9 +65,9 @@ class DashboardsController < ApplicationController
                                      .where(agent: @agent)
                                      .where(cooperatives: { geo_region_id: region })
                                      .distinct
-  
 
-   
+
+
 
         # Get only plans that are in agent_targets
         target_plans = Plan.joins(:targets).where(targets: { agent: @agent }).distinct.pluck(:name)
@@ -86,22 +86,20 @@ class DashboardsController < ApplicationController
       allowed_cooperative_ids = cooperative_ids_from_targets.uniq
       
       @process_claims = Claims::ProcessClaim.agent_coop_claims(@selected_fiscal_year, allowed_cooperative_ids)
-      
-    
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
       @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements, @selected_year)
       @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements, @selected_year)
-  
+
       @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
-  
+
       @gyrt_total_premium = Treasury::CashierEntry.compute_gyrt_premium(@agreements, @selected_year)
       @gyrt_total_agent_sf = Treasury::CashierEntry.compute_gyrt_agent_sf(@agreements, @selected_year)
-  
+
       @total_gross_premium = @lppi_total_premium + @gyrt_total_premium
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
-      
+
       @total_life_collection_receipts = Treasury::CashierEntry.total_life_collection_receipts(@agreements, @selected_year)
-      @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)      
+      @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
       # binding.irb
 
@@ -114,7 +112,7 @@ class DashboardsController < ApplicationController
                         else
                           0
                         end
-  
+
         # If there's no premium, treat as the lowest value
         premium_value.zero? ? Float::INFINITY : -premium_value
       end
@@ -127,11 +125,11 @@ class DashboardsController < ApplicationController
 
   def update_selected_year
     session[:selected_year] = params[:selected_year] if params[:selected_year].present?
-    
+
     render json: { message: "Session updated", selected_year: session[:selected_year] }
   end
-  
-  
+
+
 
   def actuarial
     @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
@@ -236,7 +234,7 @@ class DashboardsController < ApplicationController
 
     # life insurance
     @or_without_pr = encoded_ors.life.without_receipts.posted # Keep only those without payment_receipts
-    @for_ors_mis = LifeInvoiceRequest.for_invoice
+    @for_ors_mis = LifeInvoiceRequest.for_invoice_remittances(current_user.userable)
     @for_business_checks = Accounting::Check.approved.posted.life.where(claimable: false)
     @for_debit_advice = Accounting::DebitAdvice.approved.life.pending_payout
     @payment_receipts = PaymentReceipt.life

@@ -1,3 +1,8 @@
+<%#= turbo_stream.update 'commission-value' do %>
+  <!-- strong>Max Allowed Commission: <%= @selected_rate&.max_allowed_comm %>%</!-->
+<%# end %>
+
 <%= turbo_stream.update @target do %>
-  <input type="number" value=<%= @selected_rate.max_allowed_comm %> >
+  <strong>Max Allowed Commission</strong>
+  <%= content_tag :input, nil, type: "text", name: "max_allowed_comm", readonly: true, id: @target, value: @selected_rate&.max_allowed_comm, class: "form-control" %>
 <% end %>

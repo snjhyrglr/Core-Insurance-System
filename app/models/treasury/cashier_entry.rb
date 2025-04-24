@@ -231,10 +231,10 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def set_agreement
     if remittance? && !self.posted?
-      self.agreement = entriable.agreement
+      self.agreement = entriable.try(:agreement) || entriable.agreements.find_by(plan: self.plan)
       self.agent = agreement.agent
 
-      compute_agent_commission
+      compute_agent_commission if entriable.try(:agreement)
     end
   end
 
@@ -280,7 +280,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit'
+    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?
   end
 
   private
@@ -342,7 +342,7 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
-  def self.gyrt_payments(agreement)  
+  def self.gyrt_payments(agreement)
     self.joins(:payment_receipts)
         .where(agreement: agreement)
         .where(entriable_type: "Remittance")
@@ -351,21 +351,21 @@ class Treasury::CashierEntry < ApplicationRecord
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
 
-  def self.compute_gyrt_premium(agreement, year)  
+  def self.compute_gyrt_premium(agreement, year)
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
-        .where("YEAR(or_date) = ?", year) 
-        .joins(:payment_receipts) 
-        .sum("amount") 
+        .where("YEAR(or_date) = ?", year)
+        .joins(:payment_receipts)
+        .sum("amount")
   end
 
-  
-  def self.compute_gyrt_agent_sf(agreement, year)  
+
+  def self.compute_gyrt_agent_sf(agreement, year)
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
-        .where("YEAR(or_date) = ?", year) 
-        .joins(:payment_receipts) 
-        .sum(:agent_com) 
+        .where("YEAR(or_date) = ?", year)
+        .joins(:payment_receipts)
+        .sum(:agent_com)
   end
 
 
@@ -377,22 +377,22 @@ class Treasury::CashierEntry < ApplicationRecord
         .group("treasury_cashier_entries.id")
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
-  
-  
+
+
   def self.compute_lppi_premium(agreement, year)
     self.where(agreement: agreement)
         .where(entriable_type: "LoanInsurance::GroupRemit")
-        .where("YEAR(or_date) = ?", year) 
+        .where("YEAR(or_date) = ?", year)
         .joins(:payment_receipts)
-        .sum("amount") 
+        .sum("amount")
   end
-  
+
   def self.compute_lppi_agent_sf(agreement, year)
     self.where(agreement: agreement)
     .where(entriable_type: "LoanInsurance::GroupRemit")
-    .where("YEAR(or_date) = ?", year) 
-    .joins(:payment_receipts) 
-    .sum("agent_com") 
+    .where("YEAR(or_date) = ?", year)
+    .joins(:payment_receipts)
+    .sum("agent_com")
   end
 
 
@@ -403,8 +403,8 @@ class Treasury::CashierEntry < ApplicationRecord
       .where("YEAR(payment_receipts.receipt_date) = ?", year)
       .order("payment_receipts.receipt_date")
   end
-  
-  
+
+
 
   def self.total_life_collection_receipts_pending(agreement, year)
     left_joins(:invoice_receipts, :payment_receipts)
@@ -412,8 +412,8 @@ class Treasury::CashierEntry < ApplicationRecord
       .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
-  
 
-  
+
+
 
 end
