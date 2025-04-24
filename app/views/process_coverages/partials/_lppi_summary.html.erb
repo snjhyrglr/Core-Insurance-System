@@ -7,6 +7,9 @@
           <th scope="col">Count</th>
           <th scope="col">Coverage</th>
           <th scope="col">Due</th>
+          <% if process_coverage.group_remit.mis_entry? %>
+            <th scope="col">Encoded Prem</th>
+          <% end %>
           <% if process_coverage.group_remit.agreement.unusable? %>
             <th scope="col">Unuse</th>
             <th scope="col">Excess</th>
@@ -22,8 +25,12 @@
           <td><%= process_coverage.count_batches("all") %></td>
           <td><%= to_curr(group_remit.total_loan_amount("all")) %></td>
           <td>
-            <%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due : group_remit.total_premium) %>
+            <%#= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due : group_remit.total_premium) %>
+            <%= to_curr(group_remit.summary_prem_due) %>
           </td>
+          <% if group_remit.mis_entry? %>
+            <td><%= to_curr(group_remit.total_unused_prem("all")) %></td>
+          <% end %>
           <% if group_remit.agreement.unusable? %>
             <td><%= to_curr(group_remit.total_unused_prem("all")) %></td>
             <td><%= to_curr(group_remit.total_excess("all"))%></td>

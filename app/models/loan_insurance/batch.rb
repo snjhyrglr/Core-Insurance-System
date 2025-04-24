@@ -259,11 +259,11 @@ class LoanInsurance::Batch < Batch
     #! do not add code after this validation as this is the return value of the method
     #! please add them above this comment
     if self.rate.nil?
-      if group_remit.mis_entry?
+      if group_remit.mis_entry? && group_remit.is_old_process?
         self.premium = encoded_premium.to_f
         self.unused = encoded_unused.to_f
         self.premium_due = premium - unused
-        self.system_premium = 0
+        self.system_premium = self.premium
         self.coop_sf_amount = 0
         self.agent_sf_amount = 0
       end
@@ -480,22 +480,22 @@ class LoanInsurance::Batch < Batch
       #   self.system_premium += self.grace_period_prem
       # end
 
-      if self.group_remit.mis_entry? && self.group_remit.is_old_process?
-        # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
-        prem = encoded_premium.present? ? encoded_premium : system_premium
+      # if self.group_remit.mis_entry?
+      #   # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+      #   prem = encoded_premium.present? ? encoded_premium : system_premium
 
-        if self.system_premium.present? && self.system_premium != self.premium
-          if prem > (self.premium + self.grace_period_prem)
-            self.payment_category = :under_payment
-            self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
-          elsif prem < (self.premium + self.grace_period_prem)
-            self.payment_category = :over_payment
-            self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
-          end
-        else
-          self.payment_category = :regular
-        end
-      end
+      #   if self.system_premium.present? && self.system_premium != self.premium
+      #     if prem > (self.premium + self.grace_period_prem)
+      #       self.payment_category = :under_payment
+      #       self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
+      #     elsif prem < (self.premium + self.grace_period_prem)
+      #       self.payment_category = :over_payment
+      #       self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
+      #     end
+      #   else
+      #     self.payment_category = :regular
+      #   end
+      # end
     else
       if rate.present?
         #! commented due to davao concern markup will not be used in CIS computation
@@ -507,9 +507,26 @@ class LoanInsurance::Batch < Batch
         # end
 
         self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
-      else # if no birthdate and no premium encoded
+        self.system_premium = self.premium
+      else
+        # if no birthdate and no premium encoded
         self.system_premium = 0
         self.premium = 0
+      end
+    end
+
+    if self.group_remit.mis_entry?
+      # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+      if self.system_premium.present? && self.system_premium != self.premium
+        if system_premium > (self.premium + self.grace_period_prem)
+          self.payment_category = :under_payment
+          self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
+        elsif system_premium < (self.premium + self.grace_period_prem)
+          self.payment_category = :over_payment
+          self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
+        end
+      else
+        self.payment_category = :regular
       end
     end
   end
@@ -517,7 +534,7 @@ class LoanInsurance::Batch < Batch
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)
     previous_batch = LoanInsurance::Batch.find(unused_loan_id)
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
-    unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
+    unused_term = compute_terms(previous_batch.expiry_date, effectivity_date, true)
 
     if system_unused
       if previous_batch.rate.present?
@@ -744,10 +761,13 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def compute_terms(expiry_date, effectivity_date)
+  def compute_terms(expiry_date, effectivity_date, unuse = false)
     # ! revert the formula to the original formula due to incorrect terms computation
-    (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-    # ((expiry_date - effectivity_date) / 30).to_f.round
+    if unuse
+      ((expiry_date - effectivity_date) / (365/12)).to_f.round
+    else
+      (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+    end
   end
 
   def expiry_and_today_month_diff(expiry_date)
