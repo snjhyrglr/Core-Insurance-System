@@ -109,6 +109,9 @@
               <% if process_coverage.group_remit.agreement.grace_period? %>
                 <th scopre="col" class="text-end">G.P.</th>
               <% end %>
+              <% if process_coverage.group_remit.mis_entry? %>
+                <th scopre="col" class="text-end">Encoded Prem</th>
+              <% end %>
               <th scope="col" class="text-end">Paid</th>
               <% if process_coverage.group_remit.agreement.unusable? %>
                 <th scope="col" class="text-end">Unuse</th>
