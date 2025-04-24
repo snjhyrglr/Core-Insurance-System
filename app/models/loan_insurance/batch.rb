@@ -418,14 +418,20 @@ class LoanInsurance::Batch < Batch
       self.premium_due = 0
     end
 
-    if agreement.with_markup == true
-      self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
+    # if agreement.with_markup == true
+    #   self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
+    # else
+    #   if loan_rate == 0
+    #     self.coop_sf_amount = 0
+    #   else
+    #     self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+    #   end
+    # end
+
+    if loan_rate == 0
+      self.coop_sf_amount = 0
     else
-      if loan_rate == 0
-        self.coop_sf_amount = 0
-      else
-        self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
-      end
+      self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
     end
 
     self.agent_sf_amount = case loan_rate
@@ -443,18 +449,29 @@ class LoanInsurance::Batch < Batch
     if encoded_premium.present? && encoded_premium > 0
       self.premium = encoded_premium
 
-      if agreement.with_markup?
-        rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
-        self.system_premium = (loan_amount / 1000) * (rate_with_markup * terms)
+      #! commented due to davao concern markup will not be used in CIS computation
+      # if agreement.with_markup?
+      #   rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
+      #   self.system_premium = (loan_amount / 1000) * (rate_with_markup * terms)
+      # else
+      #   if self.rate.nil?
+      #     self.system_premium = 0
+      #   else
+      #     if agreement.grace_period?
+      #       self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+      #     else
+      #       self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+      #     end
+      #   end
+      # end
+
+      if self.rate.nil?
+        self.system_premium = 0
       else
-        if self.rate.nil?
-          self.system_premium = 0
+        if agreement.grace_period?
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
         else
-          if agreement.grace_period?
-            self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-          else
-            self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
-          end
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
       end
 
@@ -464,7 +481,8 @@ class LoanInsurance::Batch < Batch
       # end
 
       if self.group_remit.mis_entry? && self.group_remit.is_old_process?
-        prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+        # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+        prem = encoded_premium.present? ? encoded_premium : system_premium
 
         if self.system_premium.present? && self.system_premium != self.premium
           if prem > (self.premium + self.grace_period_prem)
@@ -480,12 +498,15 @@ class LoanInsurance::Batch < Batch
       end
     else
       if rate.present?
-        if agreement.with_markup?
-          rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
-          self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
-        else
-          self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
-        end
+        #! commented due to davao concern markup will not be used in CIS computation
+        # if agreement.with_markup?
+        #   rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+        #   self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
+        # else
+        #   self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        # end
+
+        self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
       else # if no birthdate and no premium encoded
         self.system_premium = 0
         self.premium = 0
@@ -519,12 +540,12 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def with_mark_up_premium
-    if group_remit.agreement.with_markup?
-      rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
-      self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
-    end
-  end
+  # def with_mark_up_premium
+  #   if group_remit.agreement.with_markup?
+  #     rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+  #     self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
+  #   end
+  # end
 
   def call_for_private_meth(type, agreement, percentage, premium, date1 = nil, date2 = nil)
     case type

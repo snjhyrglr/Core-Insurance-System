@@ -6,6 +6,11 @@ class Nonlife::InvoiceRequest < LifeInvoiceRequest
   validates_presence_of :policy_id, :policyholder_name, :policyholder_address, :amount, :net_amount, :vat, :plan,
                         :branch_code, :requestor_name, :policy_number
 
+  scope :for_invoice, -> {
+    requested.or(invoice_cancelled)
+    .order(created_at: :desc)
+  }
+
   def to_s
     policyholder_name
   end

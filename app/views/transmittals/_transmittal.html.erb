@@ -15,12 +15,14 @@
   </div>
   <table class="<%= table_sm_hoverable %>">
     <thead>
-      <th>OR Number</th>
-      <th>OR Date</th>
+      <th>Remittance Code</th>
+      <th>Invoice</th>
+      <th>Date</th>
       <th>Cooperative</th>
       <th>Plan</th>
-      <th>Members Count</th>
+      <th>Count</th>
       <th>Premium</th>
+      <th>Status</th>
       <% unless transmittal.und? %>
         <th></th>
       <% end %>
@@ -40,12 +42,14 @@
           </tr>
         <% elsif ["Remittance", "LoanInsurance::GroupRemit", "BatchRemit"].include?(val.transmittable_type)  %>
           <tr>
-            <td><%= val.transmittable&.official_receipt %></td>
+            <td><%= val.transmittable&.name %></td>
+            <td class="text-center"><%= val.transmittable&.official_receipt %></td>
             <td><%= val.transmittable&.get_or_date %></td>
             <td><%= val.transmittable&.cooperative %></td>
-            <td><%= val.transmittable&.agreement.plan %></td>
-            <td><%= val.transmittable&.batches.count %></td>
-            <td><%= val.transmittable&.total_premium_paid("all") %></td>
+            <td><%= val.transmittable&.agreement.plan.acronym %></td>
+            <td class="text-center"><%= val.transmittable&.batches.count %></td>
+            <td class="text-end"><%= to_curr val.transmittable&.total_premium_paid("all") %></td>
+            <td><%= val.transmittable&.status.titleize %></td>
             <td>
               <%= link_to remove_or_transmittal_path(or: val), class: "btn btn-outline-danger", onclick: "return confirm('Are you sure?')" do %>
                 <%= bootstrap_icon "x-lg" %>
