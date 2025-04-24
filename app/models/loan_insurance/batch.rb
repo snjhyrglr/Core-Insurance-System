@@ -763,11 +763,14 @@ class LoanInsurance::Batch < Batch
 
   def compute_terms(expiry_date, effectivity_date, unuse = false)
     # ! revert the formula to the original formula due to incorrect terms computation
-    if unuse
-      ((expiry_date - effectivity_date) / (365/12)).to_f.round
-    else
-      (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+    get_terms = ((expiry_date - effectivity_date) / (365/12)).to_f.round
+
+    unless unuse
+      # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+      get_terms += ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
     end
+
+    get_terms
   end
 
   def expiry_and_today_month_diff(expiry_date)
