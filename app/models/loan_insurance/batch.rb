@@ -534,7 +534,7 @@ class LoanInsurance::Batch < Batch
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)
     previous_batch = LoanInsurance::Batch.find(unused_loan_id)
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
-    unused_term = compute_terms(previous_batch.expiry_date, effectivity_date, true)
+    unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
 
     if system_unused
       if previous_batch.rate.present?
@@ -761,17 +761,24 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def compute_terms(expiry_date, effectivity_date, unuse = false)
-    # ! revert the formula to the original formula due to incorrect terms computation
-    get_terms = ((expiry_date - effectivity_date) / (365/12)).to_f.round
+  # def compute_terms(expiry_date, effectivity_date)
+  #   # ! revert the formula to the original formula due to incorrect terms computation
+  #   # ((expiry_date - effectivity_date) / (365/12)).to_f.round
+  #   # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+  #   months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
+  #   anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
+  #   month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
 
-    unless unuse
-      # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-      get_terms += ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-    end
+  #   if expiry_date < month_anniversary
+  #     months -= 1
+  #     leftover_days = (expiry_date - (month_anniversary << 1)).to_i
+  #   else
+  #     leftover_days = (expiry_date - month_anniversary).to_i
+  #   end
 
-    get_terms
-  end
+  #   months += 1 if leftover_days >= 15
+  #   months
+  # end
 
   def expiry_and_today_month_diff(expiry_date)
     today = Date.today
