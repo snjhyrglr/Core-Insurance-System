@@ -45,7 +45,7 @@ class Batch < ApplicationRecord
       .where("members.first_name LIKE :name OR members.last_name LIKE :name", name: "%#{name}%")
   }
   scope :coop_member, -> { joins(:member).where("members.coop_member = ?", true) }
-  scope :paid_coverages, -> { approved.where.not(invoice_id: nil)}
+  scope :paid_coverages, -> { approved.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) }
 
   belongs_to :coop_member
   belongs_to :member, optional: true
@@ -213,7 +213,7 @@ class Batch < ApplicationRecord
       net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
     end
     # net_prem = approved_batches.sum(:premium)
-    net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch
+    net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch
 
     unless self.first.instance_of?(LoanInsurance::Batch)
       net_prem += self.includes(:batch_dependents)
