@@ -148,7 +148,7 @@
   <div class="card-body">
     <p class="card-title">COOP PROCESS</p>
 
-    <% my_region = GeoRegion.find_by(id: session[:region]) %>
+    <% my_region = @region %>
     <% coop_process = @process_claims
                         .includes(geo_region: :branch)
                         .where(entry_type: :coop, branches: { id: my_region.branch_id})

@@ -85,11 +85,7 @@ class DashboardsController < ApplicationController
       cooperative_ids_from_targets = Cooperative.where(geo_region_id: @region).pluck(:id)
       allowed_cooperative_ids = cooperative_ids_from_targets.uniq
       
-      @process_claims = Claims::ProcessClaim
-        .where(
-          date_file: @selected_fiscal_year.start_date..@selected_fiscal_year.end_date,
-          cooperative_id: allowed_cooperative_ids
-        )
+      @process_claims = Claims::ProcessClaim.agent_coop_claims(@selected_fiscal_year, allowed_cooperative_ids)
       
     
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)

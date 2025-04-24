@@ -157,6 +157,13 @@ class Claims::ProcessClaim < ApplicationRecord
     claim_routes.key(i)
   end
 
+  def self.agent_coop_claims(year, coop_ids)
+    where(
+      date_file: year.start_date..year.end_date,
+      cooperative_id: coop_ids
+    )
+  end
+
   def get_total_tat
     start_date = self.process_tracks.order(created_at: :desc).take.created_at
     end_date = self.process_tracks.order(created_at: :asc).take.created_at

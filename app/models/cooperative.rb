@@ -75,6 +75,15 @@ class Cooperative < ApplicationRecord
     with_agent_totals(agent_id).sum(&:total_agent_sf_amount)
   end
 
+  def self.for_agent(agent)
+    target_region_ids = Target.where(agent: agent).pluck(:geo_region_id).uniq
+    agreement_coop_ids = agent.agreements.pluck(:cooperative_id).uniq
+
+    scoped = where(geo_region_id: target_region_ids)
+    scoped = scoped.or(where(id: agreement_coop_ids)) if agreement_coop_ids.any?
+    scoped
+  end
+
 
   def get_claims_per_benefit
     process_claims.includes(claim_benefits: :benefit).where(claim_filed: :true).group(:name).sum(:amount).to_a
