@@ -309,7 +309,7 @@ class LoanInsurance::Batch < Batch
         self.adjusted_prem = adjusted_premium
         self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
         self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
-        self.adjusted_premium_due = adjusted_premium - (adjusted_coop_sf + adjusted_agent_sf)
+        self.adjusted_premium_due = adjusted_premium - adjusted_unuse
       else
         self.adjusted_cov = adjusted_coverage
       end
