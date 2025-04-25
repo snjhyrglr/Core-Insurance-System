@@ -63,10 +63,6 @@
   <% if process_coverage.group_remit.agreement.grace_period? %>
     <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
   <% end %>
-
-  <% if process_coverage.group_remit.mis_entry? %>
-    <td class="text-end <%= 'text-danger' if cov.premium != cov.lppi_premium_due %>"><%= to_curr(cov.premium) %></td>
-  <% end %>
   
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
