@@ -658,14 +658,10 @@ class LoanInsurance::Batch < Batch
 
   def lppi_premium_paid
     if group_remit.is_old_process?
-      return prem = group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+      return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
     else
       if invoice_id.present?
-        if adjusted_premium_due > 0 && !adjusted_premium_due.nil?
-          adjusted_premium_due.to_s.to_f
-        else
-          premium_due
-        end
+        lppi_net_prem
       else
         0
       end
@@ -697,12 +693,11 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
-    # prem = adjusted_prem > 0 ? adjusted_prem.to_s.to_f : premium.to_s.to_f
-    # coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
     # unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
 
-    # return prem - (coop_sf + unused)
-    adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
+    prem - coop_sf
   end
 
   def check_fme(current_user)
@@ -715,7 +710,7 @@ class LoanInsurance::Batch < Batch
 
   def skip_validation
     true
-  end
+  end\
 
   def set_terms_and_details
     self.terms = compute_terms(expiry_date, effectivity_date)
