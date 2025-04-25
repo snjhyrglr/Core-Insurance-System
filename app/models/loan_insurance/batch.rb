@@ -608,10 +608,6 @@ class LoanInsurance::Batch < Batch
       system_premium - premium
     end
   end
-<<<<<<< HEAD
-
-=======
->>>>>>> 4d9cd218 (Reflect old process commissions)
 
   def net_premium
     (premium_due.to_s.to_f + grace_period_prem.to_s.to_f) - coop_sf_amount.to_s.to_f
