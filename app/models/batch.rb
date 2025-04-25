@@ -89,6 +89,25 @@ class Batch < ApplicationRecord
     includes(group_remits: {agreement: :plan}).where(plan: {id: [1,3,4]}).where(group_remits: {mis_user: user_id}).count
   end
 
+  def self.compute_terms(expiry_date, effectivity_date)
+    # ! revert the formula to the original formula due to incorrect terms computation
+    # ((expiry_date - effectivity_date) / (365/12)).to_f.round
+    # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+    months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
+    anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
+    month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
+
+    if expiry_date < month_anniversary
+      months -= 1
+      leftover_days = (expiry_date - (month_anniversary << 1)).to_i
+    else
+      leftover_days = (expiry_date - month_anniversary).to_i
+    end
+
+    months += 1 if leftover_days >= 15
+    months
+  end
+
 
   def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
@@ -98,10 +117,10 @@ class Batch < ApplicationRecord
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
                     # (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + ((batch.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
                     # ((batch.expiry_date - batch.effectivity_date.year) / (365/12)).to_f.round
-                    compute_terms(batch.expiry_date, batch.effectivity_date)
+                    self.compute_terms(batch.expiry_date, batch.effectivity_date)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
                     # (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + ((group_remit.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
-                    compute_terms(group_remit.expiry_date, group_remit.effectivity_date)
+                    self.compute_terms(group_remit.expiry_date, group_remit.effectivity_date)
                   else
                     group_remit.terms
                   end
@@ -330,22 +349,5 @@ class Batch < ApplicationRecord
     end
   end
 
-  def compute_terms(expiry_date, effectivity_date)
-    # ! revert the formula to the original formula due to incorrect terms computation
-    # ((expiry_date - effectivity_date) / (365/12)).to_f.round
-    # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-    months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
-    anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
-    month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
 
-    if expiry_date < month_anniversary
-      months -= 1
-      leftover_days = (expiry_date - (month_anniversary << 1)).to_i
-    else
-      leftover_days = (expiry_date - month_anniversary).to_i
-    end
-
-    months += 1 if leftover_days >= 15
-    months
-  end
 end
