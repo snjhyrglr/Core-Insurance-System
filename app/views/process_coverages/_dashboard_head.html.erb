@@ -4,12 +4,12 @@
       <div class="card-group h-100">
       <div class="card bg-secondary text-light">
       <div class="card-body">
-        <p class="card-title">For Process (COOP)</p>
+        <p class="card-title">For Process (MIS)</p>
         <h2><%= @mis_coverages.count %></h2>
       </div>
       <div class="card-footer">
         <small>
-          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 0, current_date: @current_date, date_type: "yearly", title: "COOP PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
+          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 1, current_date: @current_date, date_type: "yearly", title: "COOP PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
             See Details <%= bootstrap_icon "box-arrow-right" %>
           <% end %>
         </small>
@@ -19,12 +19,12 @@
     
     <div class="card bg-info text-light">
       <div class="card-body">
-        <p class="card-title">For Process (MIS)</p>
+        <p class="card-title">For Process (COOP)</p>
         <h2><%= @coop_coverages.count %></h2>
       </div>
       <div class="card-footer">
         <small>
-          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 1, current_date: @current_date, date_type: "yearly", title: "MIS PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
+          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 0, current_date: @current_date, date_type: "yearly", title: "MIS PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
             See Details <%= bootstrap_icon "box-arrow-right" %>
           <% end %>
         </small>
