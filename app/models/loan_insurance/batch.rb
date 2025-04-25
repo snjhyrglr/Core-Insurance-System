@@ -758,26 +758,6 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-<<<<<<< HEAD
-  # def compute_terms(expiry_date, effectivity_date)
-  #   # ! revert the formula to the original formula due to incorrect terms computation
-  #   # ((expiry_date - effectivity_date) / (365/12)).to_f.round
-  #   # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-  #   months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
-  #   anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
-  #   month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
-
-  #   if expiry_date < month_anniversary
-  #     months -= 1
-  #     leftover_days = (expiry_date - (month_anniversary << 1)).to_i
-  #   else
-  #     leftover_days = (expiry_date - month_anniversary).to_i
-  #   end
-
-  #   months += 1 if leftover_days >= 15
-  #   months
-  # end
-=======
   def self.compute_terms(expiry_date, effectivity_date)
     # Calculate the number of full months between the effectivity date and expiry date.
     # First, calculate the difference in years and multiply by 12 to get months.
@@ -827,7 +807,6 @@ class LoanInsurance::Batch < Batch
   end
   
   
->>>>>>> 4d9cd218 (Reflect old process commissions)
 
   def expiry_and_today_month_diff(expiry_date)
     today = Date.today
