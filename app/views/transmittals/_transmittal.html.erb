@@ -28,7 +28,7 @@
       <% end %>
     </thead>
     <tbody>
-      <% @transmittables.each do |val| %>
+      <% @transmittables.order(created_at: :desc).each do |val| %>
         <% if val.transmittable_type == "Treasury::CashierEntry" %>
           <tr>
             <td><%= val.transmittable %></td>

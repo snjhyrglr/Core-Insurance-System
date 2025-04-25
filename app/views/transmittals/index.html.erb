@@ -44,7 +44,7 @@
 
   <tbody>
     <% unless @transmittals.empty? %>
-      <% @transmittals.order(created_at: :asc).each do |transmittal| %>
+      <% @transmittals.order(created_at: :desc).each do |transmittal| %>
         <tr>
           <td>
             <%= transmittal.code %> <br>
