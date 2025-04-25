@@ -351,23 +351,6 @@ class Treasury::CashierEntry < ApplicationRecord
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
 
-<<<<<<< HEAD
-  def self.compute_gyrt_premium(agreement, year)
-    self.where(agreement: agreement)
-        .where(entriable_type: "Remittance")
-        .where("YEAR(or_date) = ?", year)
-        .joins(:payment_receipts)
-        .sum("amount")
-  end
-
-
-  def self.compute_gyrt_agent_sf(agreement, year)
-    self.where(agreement: agreement)
-        .where(entriable_type: "Remittance")
-        .where("YEAR(or_date) = ?", year)
-        .joins(:payment_receipts)
-        .sum(:agent_com)
-=======
   def self.compute_gyrt_premium(agreement, year)  
     # self.where(agreement: agreement)
     #     .where(entriable_type: "Remittance")
@@ -416,7 +399,6 @@ class Treasury::CashierEntry < ApplicationRecord
 
     new_process_sf + old_process_sf
   
->>>>>>> 4d9cd218 (Reflect old process commissions)
   end
 
 
@@ -428,24 +410,6 @@ class Treasury::CashierEntry < ApplicationRecord
         .group("treasury_cashier_entries.id")
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
-<<<<<<< HEAD
-
-
-  def self.compute_lppi_premium(agreement, year)
-    self.where(agreement: agreement)
-        .where(entriable_type: "LoanInsurance::GroupRemit")
-        .where("YEAR(or_date) = ?", year)
-        .joins(:payment_receipts)
-        .sum("amount")
-  end
-
-  def self.compute_lppi_agent_sf(agreement, year)
-    self.where(agreement: agreement)
-    .where(entriable_type: "LoanInsurance::GroupRemit")
-    .where("YEAR(or_date) = ?", year)
-    .joins(:payment_receipts)
-    .sum("agent_com")
-=======
   
   
   # def self.compute_lppi_premium(agreement, year)
@@ -530,7 +494,6 @@ class Treasury::CashierEntry < ApplicationRecord
 
     new_process_sf + old_process_sf
 
->>>>>>> 4d9cd218 (Reflect old process commissions)
   end
 
 
@@ -550,8 +513,6 @@ class Treasury::CashierEntry < ApplicationRecord
       .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
-<<<<<<< HEAD
-=======
 
   def self.pending_agent_com(agreement, year)
 
@@ -581,7 +542,6 @@ class Treasury::CashierEntry < ApplicationRecord
 
     new_process + old_process_gyrt_pending + old_process_lppi_pending
   end
->>>>>>> 4d9cd218 (Reflect old process commissions)
 
 
 
