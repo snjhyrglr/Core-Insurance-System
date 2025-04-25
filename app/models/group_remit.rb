@@ -778,19 +778,19 @@ class GroupRemit < ApplicationRecord
     unused_prem = if agreement.plan.acronym == "LPPI"
       case type
       when "all"
-        batches.sum(:unused) - batches.sum(:excess)
+        batches.sum(:unused)
       when "psheet"
-        batches.where(insurance_status: [:approved, :pending]).sum(:unused) - batches.where(insurance_status: [:approved, :pending]).sum(:excess)
+        batches.where(insurance_status: [:approved, :pending]).sum(:unused)
       when "approved"
-        batches.where(insurance_status: :approved).sum(:unused) - batches.where(insurance_status: :approved).sum(:excess)
+        batches.where(insurance_status: :approved).sum(:unused)
       when "denied"
-        batches.where(insurance_status: :denied).sum(:unused) - batches.where(insurance_status: :denied).sum(:excess)
+        batches.where(insurance_status: :denied).sum(:unused)
       when "pending"
-        batches.where(insurance_status: :pending).sum(:unused) - batches.where(insurance_status: :pending).sum(:excess)
+        batches.where(insurance_status: :pending).sum(:unused)
       when "over"
-        batches.where(payment_category: :over_payment).sum(:unused) - batches.where(payment_category: :over_payment).sum(:excess)
+        batches.where(payment_category: :over_payment).sum(:unused)
       when "under"
-        batches.where(payment_category: :under_payment).sum(:unused) - batches.where(payment_category: :under_payment).sum(:excess)
+        batches.where(payment_category: :under_payment).sum(:unused)
       end
     else
       0
@@ -798,12 +798,12 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_premium_paid(type)
-    unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
+    # unused = agreement.plan.acronym == "LPPI" ? total_unused_prem(type) : 0
     # total_premium_due(type) - (total_coop_comm(type) + unused)
-    total_premium_due(type)
+    total_premium_due(type, paid: true)
   end
 
-  def total_premium_due(type)
+  def total_premium_due(type, paid: false)
     filtered_batches = case type
     when "all"
       # batches.pluck(:premium, :grace_period_prem).map(&:sum).sum
@@ -825,6 +825,8 @@ class GroupRemit < ApplicationRecord
     when "net"
       batches.approved
     end
+
+    filtered_batches = filtered_batches.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) if paid
 
     # if type == "net"
     #   filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
@@ -873,12 +875,12 @@ class GroupRemit < ApplicationRecord
     end
   end
 
-  def summary_prem_due(status = nil)
-    if is_old_process?
-      scope = batches
-      scope = scope.send(status) if status.present?
-      scope.sum(:system_premium)
-    end
+  def summary_prem_due(status = nil, paid_batches: {})
+    scope = paid_batches.present? ? paid_batches : batches
+    scope = scope.send(status) if status.present?
+    batch_with_system_prem = scope.where("system_premium > 0")
+    batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
+    batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium)
   end
 
 
@@ -938,15 +940,16 @@ class GroupRemit < ApplicationRecord
 
     if self.type == "LoanInsurance::GroupRemit"
       prem = 0
-      coop_sf = 0
-      unused = 0
+      # coop_sf = 0
+      # unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-        unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium_due.to_s.to_f
+        # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
 
-      return prem - (coop_sf + unused)
+      # return prem - (coop_sf + unused)
+      return prem
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end

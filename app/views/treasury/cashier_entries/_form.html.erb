@@ -48,25 +48,29 @@
       <%= f.input :address, label: 'Address' %>
     <% end %>
 
-    <div class="row">
-      <% unless @nl_request.present? || @life_invoice_request.present? %>
-        <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', error: '*Required', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
-        <%= f.association :plan, collection: @plans, label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
-        <!--
-          <div class="d-flex mb-3 gap-3" >
-            <label>Invoice for OVERAGE PREMIUMS?</label>
-            <div>
-              <%= f.radio_button :overage_premium?, true, disabled: entry.entriable_type == 'Cooperative' ? false : true, checked: false, data: {cashier_entry_target: 'radioBtns'} %>
-              <%= f.label :overage_premium_yes, 'Yes' %>
+    <% unless @nl_request.present? || @life_invoice_request.present? %>
+      <div class="row">
+          <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', error: '*Required', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+          <%= f.association :plan, collection: @plans, label: "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+          <!--
+            <div class="d-flex mb-3 gap-3" >
+              <label>Invoice for OVERAGE PREMIUMS?</label>
+              <div>
+                <%= f.radio_button :overage_premium?, true, disabled: entry.entriable_type == 'Cooperative' ? false : true, checked: false, data: {cashier_entry_target: 'radioBtns'} %>
+                <%= f.label :overage_premium_yes, 'Yes' %>
+              </div>
+              <div>
+                <%= f.radio_button :overage_premium?, false, disabled: entry.entriable_type == 'Cooperative' ? false : true, checked: false, data: {cashier_entry_target: 'radioBtns'} %>
+                <%= f.label :overage_premium_no, 'No' %>
+              </div>
             </div>
-            <div>
-              <%= f.radio_button :overage_premium?, false, disabled: entry.entriable_type == 'Cooperative' ? false : true, checked: false, data: {cashier_entry_target: 'radioBtns'} %>
-              <%= f.label :overage_premium_no, 'No' %>
-            </div>
-          </div>
-        -->
-      <% end %>
-    </div>
+          -->
+      </div>
+      <%= f.input :agent_com,  
+        error: '*check', 
+        label: 'Agent Commission', 
+        wrapper_html: {class: 'col-3'} %>
+    <% end %>
     <hr>
     <div class="row d-flex justify-content-between align-items-end" data-controller="auto-compute">
       <%= f.input :amount, 

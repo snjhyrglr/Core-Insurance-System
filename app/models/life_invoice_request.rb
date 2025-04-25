@@ -3,7 +3,12 @@ class LifeInvoiceRequest < ApplicationRecord
 
   has_many :invoice_trackers, as: :trackable, dependent: :destroy, class_name: "InvoiceRequestTracker"
 
-  scope :for_invoice, -> { requested.or(invoice_cancelled) }
+  scope :for_invoice_remittances, -> (employee) {
+    where(invoicable: ProcessCoverage.joins(:processor).where(employees: { branch_id: employee.branch_id }))
+    .requested.or(invoice_cancelled)
+    .order(created_at: :desc)
+  }
+
   scope :latest_for_invoice, -> {
     includes(:invoicable).for_invoice.order(created_at: :desc)
   }

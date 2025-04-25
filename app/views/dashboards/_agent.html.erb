@@ -127,6 +127,47 @@
         </div>
     </div>
 
+
+
+<!-- CLAIMS -->    
+    <hr class="my-4">
+<h4 class="mt-4 text-center">Claims Summary</h4>
+<div class="row">
+
+<div class="card-group mb-3">
+        <div class="card bg-info">
+        <div class="card-body">
+          <p class="text-dark card-title">OVERALL</p>
+          <h2 class="text-dark"><%= number_with_delimiter(@process_claims.count) %></h2>
+          <small class="text-dark"><%= to_currency(@process_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
+        </div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-bxox-arrow-right"></i>'.html_safe, claims_process_claims_path, class: "text-dark" %></small></div>
+      </div> 
+
+<div class="card">
+  <div class="card-body">
+    <p class="card-title">COOP PROCESS</p>
+
+    <% my_region = @region %>
+    <% coop_process = @process_claims
+                        .includes(geo_region: :branch)
+                        .where(entry_type: :coop, branches: { id: my_region.branch_id})
+                        .where.not(claim_route: :released) %>
+
+                              
+    <h2 class="text-dark"><%= coop_process.count %> </h2>
+    <small class="text-dark"><%= to_currency(coop_process.to_a.sum(&:get_benefit_claim_total)) %></small>
+  </div>
+  <div class="card-footer">
+    <small>
+      <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_agent"), class: "text-dark" %>
+    </small>
+  </div>
+</div>
+
+</div>
+
+
 <div class="container mt-4">
 <div class="d-flex justify-content-between align-items-center">
 

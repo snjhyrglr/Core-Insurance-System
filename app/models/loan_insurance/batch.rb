@@ -259,11 +259,11 @@ class LoanInsurance::Batch < Batch
     #! do not add code after this validation as this is the return value of the method
     #! please add them above this comment
     if self.rate.nil?
-      if group_remit.mis_entry?
+      if group_remit.mis_entry? && group_remit.is_old_process?
         self.premium = encoded_premium.to_f
         self.unused = encoded_unused.to_f
         self.premium_due = premium - unused
-        self.system_premium = 0
+        self.system_premium = self.premium
         self.coop_sf_amount = 0
         self.agent_sf_amount = 0
       end
@@ -418,14 +418,20 @@ class LoanInsurance::Batch < Batch
       self.premium_due = 0
     end
 
-    if agreement.with_markup == true
-      self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
+    # if agreement.with_markup == true
+    #   self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
+    # else
+    #   if loan_rate == 0
+    #     self.coop_sf_amount = 0
+    #   else
+    #     self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+    #   end
+    # end
+
+    if loan_rate == 0
+      self.coop_sf_amount = 0
     else
-      if loan_rate == 0
-        self.coop_sf_amount = 0
-      else
-        self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
-      end
+      self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
     end
 
     self.agent_sf_amount = case loan_rate
@@ -443,18 +449,29 @@ class LoanInsurance::Batch < Batch
     if encoded_premium.present? && encoded_premium > 0
       self.premium = encoded_premium
 
-      if agreement.with_markup?
-        rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
-        self.system_premium = (loan_amount / 1000) * (rate_with_markup * terms)
+      #! commented due to davao concern markup will not be used in CIS computation
+      # if agreement.with_markup?
+      #   rate_with_markup = (rate.annual_rate.to_s.to_d / 12) + (rate.markup_rate.to_s.to_d)
+      #   self.system_premium = (loan_amount / 1000) * (rate_with_markup * terms)
+      # else
+      #   if self.rate.nil?
+      #     self.system_premium = 0
+      #   else
+      #     if agreement.grace_period?
+      #       self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+      #     else
+      #       self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+      #     end
+      #   end
+      # end
+
+      if self.rate.nil?
+        self.system_premium = 0
       else
-        if self.rate.nil?
-          self.system_premium = 0
+        if agreement.grace_period?
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
         else
-          if agreement.grace_period?
-            self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-          else
-            self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
-          end
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
       end
 
@@ -463,32 +480,53 @@ class LoanInsurance::Batch < Batch
       #   self.system_premium += self.grace_period_prem
       # end
 
-      if self.group_remit.mis_entry? && self.group_remit.is_old_process?
-        prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+      # if self.group_remit.mis_entry?
+      #   # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+      #   prem = encoded_premium.present? ? encoded_premium : system_premium
 
-        if self.system_premium.present? && self.system_premium != self.premium
-          if prem > (self.premium + self.grace_period_prem)
-            self.payment_category = :under_payment
-            self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
-          elsif prem < (self.premium + self.grace_period_prem)
-            self.payment_category = :over_payment
-            self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
-          end
-        else
-          self.payment_category = :regular
-        end
-      end
+      #   if self.system_premium.present? && self.system_premium != self.premium
+      #     if prem > (self.premium + self.grace_period_prem)
+      #       self.payment_category = :under_payment
+      #       self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
+      #     elsif prem < (self.premium + self.grace_period_prem)
+      #       self.payment_category = :over_payment
+      #       self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
+      #     end
+      #   else
+      #     self.payment_category = :regular
+      #   end
+      # end
     else
       if rate.present?
-        if agreement.with_markup?
-          rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
-          self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
-        else
-          self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
-        end
-      else # if no birthdate and no premium encoded
+        #! commented due to davao concern markup will not be used in CIS computation
+        # if agreement.with_markup?
+        #   rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+        #   self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
+        # else
+        #   self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        # end
+
+        self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        self.system_premium = self.premium
+      else
+        # if no birthdate and no premium encoded
         self.system_premium = 0
         self.premium = 0
+      end
+    end
+
+    if self.group_remit.mis_entry?
+      # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
+      if self.system_premium.present? && self.system_premium != self.premium
+        if system_premium > (self.premium + self.grace_period_prem)
+          self.payment_category = :under_payment
+          self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
+        elsif system_premium < (self.premium + self.grace_period_prem)
+          self.payment_category = :over_payment
+          self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
+        end
+      else
+        self.payment_category = :regular
       end
     end
   end
@@ -519,12 +557,12 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def with_mark_up_premium
-    if group_remit.agreement.with_markup?
-      rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
-      self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
-    end
-  end
+  # def with_mark_up_premium
+  #   if group_remit.agreement.with_markup?
+  #     rate_with_markup = (rate.annual_rate / 12) + (rate.markup_rate)
+  #     self.premium = (loan_amount / 1000) * (rate_with_markup * terms) # use encoded premium by MIS if present
+  #   end
+  # end
 
   def call_for_private_meth(type, agreement, percentage, premium, date1 = nil, date2 = nil)
     case type
@@ -623,10 +661,10 @@ class LoanInsurance::Batch < Batch
       return prem = group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
     else
       if invoice_id.present?
-        if adjusted_prem > 0 && !adjusted_prem.nil?
-          adjusted_prem.to_s.to_f
+        if adjusted_premium_due > 0 && !adjusted_premium_due.nil?
+          adjusted_premium_due.to_s.to_f
         else
-          prem
+          premium_due
         end
       else
         0
@@ -635,14 +673,10 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_premium_due
-    if group_remit.is_old_process?
-      system_premium
+    if adjusted_prem > 0
+      adjusted_prem
     else
-      if adjusted_prem > 0
-        adjusted_prem
-      else
-        premium
-      end
+      system_premium > 0 && system_premium != premium ? system_premium : premium
     end
   end
 
@@ -663,12 +697,12 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
+    # prem = adjusted_prem > 0 ? adjusted_prem.to_s.to_f : premium.to_s.to_f
+    # coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
+    # unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
 
-    prem = adjusted_prem > 0 ? adjusted_prem.to_s.to_f : premium.to_s.to_f
-    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
-    unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
-
-    return prem - (coop_sf + unused)
+    # return prem - (coop_sf + unused)
+    adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
   end
 
   def check_fme(current_user)
@@ -727,11 +761,24 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  def compute_terms(expiry_date, effectivity_date)
-    # ! revert the formula to the original formula due to incorrect terms computation
-    (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-    # ((expiry_date - effectivity_date) / 30).to_f.round
-  end
+  # def compute_terms(expiry_date, effectivity_date)
+  #   # ! revert the formula to the original formula due to incorrect terms computation
+  #   # ((expiry_date - effectivity_date) / (365/12)).to_f.round
+  #   # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+  #   months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
+  #   anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
+  #   month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
+
+  #   if expiry_date < month_anniversary
+  #     months -= 1
+  #     leftover_days = (expiry_date - (month_anniversary << 1)).to_i
+  #   else
+  #     leftover_days = (expiry_date - month_anniversary).to_i
+  #   end
+
+  #   months += 1 if leftover_days >= 15
+  #   months
+  # end
 
   def expiry_and_today_month_diff(expiry_date)
     today = Date.today
