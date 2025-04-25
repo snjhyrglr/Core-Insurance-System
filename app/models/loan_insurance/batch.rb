@@ -669,11 +669,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_premium_due
-    if adjusted_prem > 0
-      adjusted_prem
-    else
-      system_premium > 0 && system_premium != premium ? system_premium : premium
-    end
+    adjusted_prem > 0 ? adjusted_prem : premium
   end
 
   def lppi_coverage
