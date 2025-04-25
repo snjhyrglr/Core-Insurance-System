@@ -101,6 +101,7 @@ class DashboardsController < ApplicationController
       @total_life_collection_receipts = Treasury::CashierEntry.total_life_collection_receipts(@agreements, @selected_year)
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
+      @pending_agent_com = Treasury::CashierEntry.pending_agent_com(@agreements, @selected_year.to_i)
       # binding.irb
 
       @sorted_plans = @full_plans_data.sort_by do |plan_name, count|

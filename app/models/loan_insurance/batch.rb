@@ -7,11 +7,11 @@ class LoanInsurance::Batch < Batch
   # after_save :pfrs_contract_save
   before_destroy :remove_unused_loan
 
+
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
-  belongs_to :reference_receipt, class_name: 'ReferenceReceipt', foreign_key: 'reference_receipt_id', optional: true
   has_one :agreement, through: :group_remit
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
@@ -603,12 +603,15 @@ class LoanInsurance::Batch < Batch
 
   def get_under_over_payment
     if adjusted_premium_due > 0
-      (system_premium - adjusted_premium_due).abs
+       system_premium - adjusted_premium_due
     else
-      (system_premium - premium).abs
+      system_premium - premium
     end
   end
+<<<<<<< HEAD
 
+=======
+>>>>>>> 4d9cd218 (Reflect old process commissions)
 
   def net_premium
     (premium_due.to_s.to_f + grace_period_prem.to_s.to_f) - coop_sf_amount.to_s.to_f
@@ -705,12 +708,6 @@ class LoanInsurance::Batch < Batch
     adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
   end
 
-  def check_fme(current_user)
-    total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount
-
-    batch_remarks.create!(remark: "Member is subject For Medical Exam. Total Loan Amount: #{total_loan_amount}.", user: current_user.userable, status: :fme) if total_loan_amount >= 5000000
-  end
-
   private
 
   def skip_validation
@@ -761,6 +758,7 @@ class LoanInsurance::Batch < Batch
     end
   end
 
+<<<<<<< HEAD
   # def compute_terms(expiry_date, effectivity_date)
   #   # ! revert the formula to the original formula due to incorrect terms computation
   #   # ((expiry_date - effectivity_date) / (365/12)).to_f.round
@@ -779,6 +777,57 @@ class LoanInsurance::Batch < Batch
   #   months += 1 if leftover_days >= 15
   #   months
   # end
+=======
+  def self.compute_terms(expiry_date, effectivity_date)
+    # Calculate the number of full months between the effectivity date and expiry date.
+    # First, calculate the difference in years and multiply by 12 to get months.
+    # Then, subtract the effectivity month from the expiry month to adjust for partial months.
+    months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
+    # Example: If effectivity_date = Jan 31, 2025 and expiry_date = Dec 1, 2025,
+    # months = (2025 - 2025) * 12 + (12 - 1) = 0 + 11 = 11 months
+    
+    # Determine the "anniversary" day of the effectivity_date.
+    # The anniversary is the day of the month that will be used to calculate the total duration.
+    # If the effectivity date is the 31st, but the expiry month only has 30 days, 
+    # we use the 30th instead to avoid invalid dates like February 31.
+    anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
+    # Date.new(expiry_date.year, expiry_date.month, -1) calculates the last day of the expiry month
+    # Effectivity day is compared to the last day of the month and the minimum (earliest) day is chosen.
+    
+    # Set the month anniversary to be the date with the chosen anniversary day.
+    # This is the "reference" day used for comparisons to ensure we calculate full months properly.
+    month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
+    # Example: If anniversary_day = 31, month_anniversary = Dec 31, 2025.
+  
+    # Check if the expiry date occurs before the anniversary day of the expiry month.
+    if expiry_date < month_anniversary
+      # If the expiry date is earlier than the month anniversary (e.g., Dec 1, 2025 < Dec 31, 2025),
+      # subtract 1 from months because we haven’t completed a full month yet.
+      months -= 1
+      # Example: months = 11 - 1 = 10 months
+  
+      # Calculate the number of leftover days between the expiry date and the last month’s anniversary.
+      leftover_days = (expiry_date - (month_anniversary << 1)).to_i
+      # The `<< 1` moves the anniversary back one month to get the previous month’s anniversary (e.g., Nov 30, 2025).
+      # leftover_days = (Dec 1, 2025 - Nov 30, 2025).to_i = 1 day.
+    else
+      # If the expiry date is on or after the anniversary day, we directly calculate the leftover days.
+      leftover_days = (expiry_date - month_anniversary).to_i
+      # Example: leftover_days = (Dec 1, 2025 - Dec 31, 2025).to_i = 1 day.
+    end
+  
+    # If the leftover days are 15 or more, we add 1 more term to the months.
+    # This accounts for partial months that may count as an additional full month.
+    months += 1 if leftover_days >= 15
+    # Example: If leftover_days = 1 (which is < 15), months remains the same, i.e., 10 months.
+  
+    # Return the total number of terms (months).
+    months
+    # Final result: 10 months
+  end
+  
+  
+>>>>>>> 4d9cd218 (Reflect old process commissions)
 
   def expiry_and_today_month_diff(expiry_date)
     today = Date.today

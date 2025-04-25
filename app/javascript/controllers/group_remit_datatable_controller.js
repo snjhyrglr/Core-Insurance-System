@@ -73,7 +73,8 @@ manipulateData(data) {
       { data: "premium", render: $.fn.dataTable.render.number(",", ".", 2, "₱") },
       { data: "status" },
       { data: "member_count" },
-      { data: "processed_at" }
+      { data: "processed_at" },
+      {data: "or_date"}
     ]
   }
 

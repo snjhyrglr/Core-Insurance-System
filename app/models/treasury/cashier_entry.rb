@@ -351,6 +351,7 @@ class Treasury::CashierEntry < ApplicationRecord
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
 
+<<<<<<< HEAD
   def self.compute_gyrt_premium(agreement, year)
     self.where(agreement: agreement)
         .where(entriable_type: "Remittance")
@@ -366,6 +367,56 @@ class Treasury::CashierEntry < ApplicationRecord
         .where("YEAR(or_date) = ?", year)
         .joins(:payment_receipts)
         .sum(:agent_com)
+=======
+  def self.compute_gyrt_premium(agreement, year)  
+    # self.where(agreement: agreement)
+    #     .where(entriable_type: "Remittance")
+    #     .where("YEAR(or_date) = ?", year) 
+    #     .joins(:payment_receipts) 
+    #     .sum("amount") 
+
+     entries = self
+      .where(agreement: agreement)
+      .where(entriable_type: "Remittance")
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
+      .left_joins(:payment_receipts)
+  
+    receipts_total = entries.sum("payment_receipts.amount")    
+
+    premium_from_old_combined = GroupRemit
+    .joins(agreement: :cooperative)
+    .left_joins(:batches)
+    .where(agreement: agreement)
+    .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+    .where(group_remits: { status: 4 })
+    .sum("batches.premium") || 0
+
+    receipts_total.to_d + premium_from_old_combined.to_d
+
+  
+
+  end
+
+  
+  def self.compute_gyrt_agent_sf(agreement, year)  
+
+    old_process_sf = GroupRemit
+                            .joins(agreement: :cooperative)
+                            .left_joins(:batches)
+                            .where(agreement: agreement)
+                            .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                            .where(group_remits: { status: 4 })
+                            .sum("batches.agent_sf_amount") || 0
+
+    new_process_sf = self.where(agreement: agreement)
+                          .where(entriable_type: "Remittance")
+                          .where("YEAR(or_date) = ?", year) 
+                          .joins(:payment_receipts) 
+                          .sum(:agent_com) 
+
+    new_process_sf + old_process_sf
+  
+>>>>>>> 4d9cd218 (Reflect old process commissions)
   end
 
 
@@ -377,6 +428,7 @@ class Treasury::CashierEntry < ApplicationRecord
         .group("treasury_cashier_entries.id")
         .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
   end
+<<<<<<< HEAD
 
 
   def self.compute_lppi_premium(agreement, year)
@@ -393,6 +445,92 @@ class Treasury::CashierEntry < ApplicationRecord
     .where("YEAR(or_date) = ?", year)
     .joins(:payment_receipts)
     .sum("agent_com")
+=======
+  
+  
+  # def self.compute_lppi_premium(agreement, year)
+  #   self.where(agreement: agreement)
+  #       .where(entriable_type: "LoanInsurance::GroupRemit")
+  #       .where("YEAR(or_date) = ?", year) 
+  #       .joins(:payment_receipts)
+  #       .sum("amount") 
+  # end
+
+  def self.compute_lppi_premium(agreement, year)
+    # New process: Get entries with receipts
+    entries = self
+      .where(agreement: agreement)
+      .where(entriable_type: "LoanInsurance::GroupRemit")
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
+      .left_joins(:payment_receipts)
+  
+    receipts_total = entries.sum("payment_receipts.amount")
+  
+    # Old process: Get premiums directly from batches not linked to cashier
+    group_remit_ids_with_cashier = entries.pluck(:entriable_id)
+  
+    # premiums_from_old = LoanInsurance::Batch
+    #   .joins(:group_remit)
+    #   .where(group_remits: { agreement_id: agreement.ids })
+    #   .where("YEAR(group_remits.effectivity_date) = ?", year)
+    #   .sum(:premium)
+  
+
+    # premium_from_old_with_or = GroupRemit
+    #   .joins(agreement: :cooperative)
+    #   .left_joins(:loan_batches)
+    #   .where(agreement: agreement)
+    #   .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", 2025)
+    #   .where(group_remits: { status: 4 })
+    #   .sum("loan_insurance_batches.premium") || 0
+
+    # premium_from_old_without_or_date = GroupRemit
+    #                                             .joins(agreement: :cooperative)
+    #                                             .left_joins(:loan_batches)
+    #                                             .where(agreement: agreement)
+    #                                             .where("EXTRACT(YEAR FROM loan_insurance_batches.effectivity_date) = ?", 2025)
+    #                                             .where(group_remits: { status: 4 })
+    #                                             .sum("loan_insurance_batches.premium") || 0
+                                                
+
+    premium_from_old_combined = GroupRemit
+    .joins(agreement: :cooperative)
+    .left_joins(:loan_batches)
+    .where(agreement: agreement)
+    .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+    .where(group_remits: { status: 4 })
+    .sum("loan_insurance_batches.premium") || 0
+  
+
+
+    # premium_from_old = premium_from_old_with_or +  premium_from_old_without_or_date
+
+
+    receipts_total.to_d + premium_from_old_combined.to_d
+  end
+  
+  
+  
+  
+  def self.compute_lppi_agent_sf(agreement, year)
+    
+    old_process_sf = GroupRemit
+                      .joins(agreement: :cooperative)
+                      .left_joins(:loan_batches)
+                      .where(agreement: agreement)
+                      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                      .where(group_remits: { status: 4 })
+                      .sum("loan_insurance_batches.agent_sf_amount") || 0
+    
+    new_process_sf = self.where(agreement: agreement)
+                        .where(entriable_type: "LoanInsurance::GroupRemit")
+                        .where("YEAR(or_date) = ?", year) 
+                        .joins(:payment_receipts) 
+                        .sum("agent_com") 
+
+    new_process_sf + old_process_sf
+
+>>>>>>> 4d9cd218 (Reflect old process commissions)
   end
 
 
@@ -412,6 +550,38 @@ class Treasury::CashierEntry < ApplicationRecord
       .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
+<<<<<<< HEAD
+=======
+
+  def self.pending_agent_com(agreement, year)
+
+    old_process_lppi_pending = GroupRemit
+                      .joins(agreement: :cooperative)
+                      .left_joins(:loan_batches)
+                      .where(agreement: agreement)
+                      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                      .where(group_remits: { status: 1 })
+                      .sum("loan_insurance_batches.agent_sf_amount") || 0
+
+     old_process_gyrt_pending = GroupRemit
+                            .joins(agreement: :cooperative)
+                            .left_joins(:batches)
+                            .where(agreement: agreement)
+                            .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                            .where(group_remits: { status: 1 })
+                            .sum("batches.agent_sf_amount") || 0
+
+
+
+   new_process =  self.left_joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by or_date
+      .where("COALESCE(payment_receipts.status, 0) = 0")
+      .sum(:agent_com)
+
+    new_process + old_process_gyrt_pending + old_process_lppi_pending
+  end
+>>>>>>> 4d9cd218 (Reflect old process commissions)
 
 
 

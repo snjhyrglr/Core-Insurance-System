@@ -7,7 +7,8 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
       premium: { source: "premium", cond: :eq, formatter: ->(value) { value.to_f } }, # Ensure numeric type
       status: { source: "GroupRemit.status", cond: :eq },
       member_count: { source: "member_count", cond: :eq, formatter: ->(value) {value.to_i} },
-      processed_at: { source: "GroupRemit.created_at", cond: :date_range }
+      processed_at: { source: "GroupRemit.created_at", cond: :date_range },
+      or_date: {source: "GroupRemit.or_date", cond: :eq}
     }
   end
   
@@ -17,10 +18,11 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
       {
         name: record.name,
         cooperative_name: record.agreement.cooperative.name,
-        premium: calculate_premium(record), # Compute premium instead of fetching total_premium
+        premium: record.batches.sum(:premium) || 0, 
         status: record.status.humanize,
         member_count: record.batches.count,
-        processed_at: record.created_at.strftime("%B %d, %Y")
+        processed_at: record.created_at.strftime("%B %d, %Y"),
+        or_date: record.or_date&.strftime("%B %d, %Y") || "—"
       }
     end
   end
@@ -38,13 +40,15 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
                       .distinct
   
     paid_remit_ids = Treasury::CashierEntry.gyrt_payments(agreements).pluck(:entriable_id)
+
+    selected_year = options[:session][:selected_year].to_i
+
   
     base_scope = GroupRemit
                 .joins(agreement: :cooperative)
                 .left_joins(:batches)
                 .where(agreement: agreements)
-                .where("YEAR(group_remits.created_at) = ?", 2025)
-                .where.not(status: "paid")
+                .where("YEAR(group_remits.created_at) = ?", selected_year)
                 .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
                 .select(
                   "group_remits.*",
@@ -86,16 +90,4 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
   end
   
 
-  private
-
-  def calculate_premium(record)
-          # If the remit is paid, fetch the total payment recorded in Treasury
-    if record.status == "paid"
-      Treasury::CashierEntry.joins(:payment_receipts)
-        .where(entriable_id: record.id)
-        .sum("payment_receipts.amount") || 0
-    else
-      record.batches.sum(:premium) || 0 # Raw sum of premiums
-    end
-  end
 end
