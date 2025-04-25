@@ -4,8 +4,6 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   # before_validation :check_if_unique_name
 
-
-
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
@@ -940,16 +938,15 @@ class GroupRemit < ApplicationRecord
 
     if self.type == "LoanInsurance::GroupRemit"
       prem = 0
-      # coop_sf = 0
-      # unused = 0
+      coop_sf = 0
+      unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium_due.to_s.to_f
-        # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-        # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
 
-      # return prem - (coop_sf + unused)
-      return prem
+      return prem - (coop_sf + unused)
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
