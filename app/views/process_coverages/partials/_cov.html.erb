@@ -59,6 +59,10 @@
   <!-- PREMIUM DUE -->
   <td class="text-end">
     <%= to_curr(cov.lppi_premium_due) %>
+    <% if cov.lppi_premium_due != cov.system_premium %>
+      <br>
+      <%= content_tag :small, "System Due: #{to_curr(cov.system_premium)}", class: cov.lppi_premium_due < cov.system_premium ? "text-danger" : "text-success" %>
+    <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.grace_period? %>
     <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
