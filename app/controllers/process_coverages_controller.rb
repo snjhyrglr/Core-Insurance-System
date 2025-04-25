@@ -329,7 +329,7 @@ class ProcessCoveragesController < ApplicationController
   
     if params[:search].present?
       @process_coverages = @process_coverages.joins(group_remit: { agreement: [:cooperative, :plan, :agent] }).where(
-        "group_remits.name LIKE :q OR group_remits.description LIKE :q OR agreements.moa_no LIKE :q OR cooperatives.name LIKE :q OR agreements.description LIKE :q OR plans.name LIKE :q OR plans.acronym LIKE :q OR cooperatives.acronym LIKE :q OR group_remits.official_receipt LIKE :q OR agents.first_name LIKE :q OR agents.last_name LIKE :q",
+        "process_coverages.id LIKE :q OR group_remits.name LIKE :q OR group_remits.description LIKE :q OR agreements.moa_no LIKE :q OR cooperatives.name LIKE :q OR agreements.description LIKE :q OR plans.name LIKE :q OR plans.acronym LIKE :q OR cooperatives.acronym LIKE :q OR group_remits.official_receipt LIKE :q OR agents.first_name LIKE :q OR agents.last_name LIKE :q",
         q: "%#{params[:search]}%"
       )
     end
