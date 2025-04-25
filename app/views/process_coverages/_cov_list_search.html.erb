@@ -1,19 +1,23 @@
 <%= form_with(url: cov_list_process_coverages_path, method: :get, data: { turbo: true }) do |f| %>
   <div class="input-group mb-3 mt-2">
-    <%= f.text_field :search, placeholder: 'Search by Cooperative, OR No., Batch Name and/or Plan', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
+    <%= f.text_field :search, placeholder: 'Search by Cooperative, OR No., Batch Name and/or Plan', label: false, aria: { label: "Search", describedby: "button-addon2" }, class: "form-control" %>
     <%= f.hidden_field :title, value: @title %>
     <%= f.hidden_field :cov_type, value: @cov_type %>
     <%= f.hidden_field :date_type, value: @date_type %>
-    <%= f.hidden_field :current_date, value: Date.today %>
-    <%# @process_coverages.pluck(:id).each do |pc_id| %>
-      <%#= f.hidden_field "pc_ids[]", value: pc_id %>
-    <%# end %>
-    <%#= f.submit as: :button, class: "btn btn-outline-success", id: "button-addon2" do %>
-    <%#= button_to "View All", process_coverages_path, class: "btn btn-outline-secondary btn-sm" %>
+    <%= f.hidden_field :current_date, value: @current_date %>
+    <%= f.hidden_field :mis_entry, value: @mis_entry %>
+
     <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
       <%= bootstrap_icon "search" %>
     <% end %>
-    <%= link_to cov_list_process_coverages_path(title: @title, cov_type: @cov_type, date_type: @date_type, current_date: @current_date), class: "btn btn-outline-secondary" do %>
+
+    <%= link_to cov_list_process_coverages_path(
+      title: @title,
+      cov_type: @cov_type,
+      date_type: @date_type,
+      current_date: @current_date,
+      mis_entry: @mis_entry
+    ), class: "btn btn-outline-secondary" do %>
       <%= bootstrap_icon "arrow-counterclockwise" %>
     <% end %>
   </div>
