@@ -849,9 +849,7 @@ class GroupRemit < ApplicationRecord
 
   end
 
-  def total_premium(status = nil, paid_batches: {})
-    scope = paid_batches.present? ? paid_batches : batches
-
+  def total_premium(status = nil)
     if type == "LoanInsurance::GroupRemit"
       scope = batches
       scope = scope.send(status) if status.present?

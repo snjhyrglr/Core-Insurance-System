@@ -107,9 +107,6 @@
         <tr>
           <th scope="col" class="text-end">Coverage</th>
           <th scope="col" class="text-end">Due</th>
-          <% if group_remit.mis_entry? %>
-            <th scope="col" class="text-end">Encoded Prem</th>
-          <% end %>
           <th scope="col" class="text-end">Unuse</th>
           <th scope="col" class="text-end">Excess</th>
           <th scope="col" class="text-end">Coop SF</th>
@@ -121,7 +118,7 @@
         <tr>
           <% paid_batches = group_remit.batches.paid_coverages %>
           <td class="text-end"><%= to_curr(paid_batches.sum(:loan_amount)) %></td>
-          <td class="text-end"><%= to_curr(group_remit.total_premium(paid_batches: paid_batches)) %></td>   
+          <td class="text-end"><%= to_curr(group_remit.total_premium("approved")) %></td>   
           <td class="text-end"><%= to_curr(paid_batches.sum(:unused)) %></td>
           <td class="text-end text-success"><%= to_curr(paid_batches.sum(:excess)) %></td>
           <td class="text-end"><%= to_curr(paid_batches.total_coop_sf) %></td>
