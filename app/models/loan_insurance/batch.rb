@@ -172,7 +172,7 @@ class LoanInsurance::Batch < Batch
     anniv_date = agreement.anniversaries.first.anniversary_date
     self.effectivity_date = Date.today
     self.expiry_date = self.effectivity_date <= anniv_date ? anniv_date : anniv_date.next_year
-    self.terms = compute_terms(expiry_date, effectivity_date)
+    self.terms = Batch.compute_terms(expiry_date, effectivity_date)
     self.insurance_status = :for_review
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
@@ -534,7 +534,7 @@ class LoanInsurance::Batch < Batch
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)
     previous_batch = LoanInsurance::Batch.find(unused_loan_id)
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
-    unused_term = compute_terms(previous_batch.expiry_date, effectivity_date)
+    unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
 
     if system_unused
       if previous_batch.rate.present?
@@ -571,7 +571,7 @@ class LoanInsurance::Batch < Batch
     when "sf"
       calculate_service_fee(percentage, premium)
     when "terms"
-      compute_terms(date1, date2)
+      Batch.compute_terms(date1, date2)
     end
   end
 
@@ -658,14 +658,10 @@ class LoanInsurance::Batch < Batch
 
   def lppi_premium_paid
     if group_remit.is_old_process?
-      return prem = group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+      return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
     else
       if invoice_id.present?
-        if adjusted_premium_due > 0 && !adjusted_premium_due.nil?
-          adjusted_premium_due.to_s.to_f
-        else
-          premium_due
-        end
+        lppi_net_prem
       else
         0
       end
@@ -673,11 +669,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_premium_due
-    if adjusted_prem > 0
-      adjusted_prem
-    else
-      system_premium > 0 && system_premium != premium ? system_premium : premium
-    end
+    adjusted_prem > 0 ? adjusted_prem : premium
   end
 
   def lppi_coverage
@@ -697,12 +689,11 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
-    # prem = adjusted_prem > 0 ? adjusted_prem.to_s.to_f : premium.to_s.to_f
-    # coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
     # unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
 
-    # return prem - (coop_sf + unused)
-    adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
+    prem - coop_sf
   end
 
   def check_fme(current_user)
@@ -715,10 +706,10 @@ class LoanInsurance::Batch < Batch
 
   def skip_validation
     true
-  end
+  end\
 
   def set_terms_and_details
-    self.terms = compute_terms(expiry_date, effectivity_date)
+    self.terms = Batch.compute_terms(expiry_date, effectivity_date)
     self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
