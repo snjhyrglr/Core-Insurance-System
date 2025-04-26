@@ -170,7 +170,7 @@
           <div class="col-6">
             <div class="row">
               <div class="col">INVOICE NO.</div>
-              <div class="col"><%= @group_remit.official_receipt %></div>
+              <div class="col"><%= (@group_remit.official_receipt) %></div>
             </div>
           </div>
           <div class="col-6">
@@ -183,23 +183,50 @@
         <hr>
         <div class="row mt-2">
           <div class="col-6">GROSS PREMIUM:</div>
-          <div class="col-6"><%= to_currency(@group_remit.gross_premium) %></div>
-        </div>
+          <% if @group_remit.type == 'LoanInsurance::GroupRemit' %>
+              <% adjusted_sum = @group_remit.loan_batches.sum(:adjusted_premium_due) %>
+              <div class="col-6">
+              <%= to_currency(adjusted_sum > 0 ? adjusted_sum : @group_remit.loan_batches.sum(:premium_due)) %>
+            </div>
+          
+          <% else @group_remit.type == 'Remittance' %>
+            <div class="col-6"><%= to_currency(@group_remit.batches.sum(:premium)) %></div>
+            <% end %>        </div>
         <hr>
         <div class="row mt-3">
           <div class="col-6">COOP COMMISSION:</div>
-          <div class="col-6"><%= to_currency(@group_remit.coop_commission) %></div>
+          <% if @group_remit.type == 'LoanInsurance::GroupRemit' %>
+          <div class="col-6"><%= to_currency(@group_remit.loan_batches.sum(:coop_sf_amount)) %></div>
+          <% else @group_remit.type == 'Remittance' %>
+            <div class="col-6"><%= to_currency(@group_remit.batches.sum(:coop_sf_amount)) %></div>
+            <% end %>
         </div>
         <hr>
         <div class="row mt-2">
-          <div class="col-6">NET PREMIUM:</div>
-          <div class="col-6"> <%= to_currency(@group_remit.net_premium) %></div>
-        </div>
+            <div class="col-6">NET PREMIUM:</div>
+            <% if @group_remit.type == 'LoanInsurance::GroupRemit' %>
+              <% adjusted_sum = @group_remit.loan_batches.sum(:adjusted_premium_due) %>
+              <% adjusted_coop_sf = @group_remit.loan_batches.sum(:adjusted_coop_sf) %>
+              <div class="col-6">
+                <%= to_currency((adjusted_sum > 0 ? adjusted_sum : @group_remit.loan_batches.sum(:premium_due)) - 
+                (adjusted_coop_sf > 0 ? adjusted_coop_sf : @group_remit.loan_batches.sum(:coop_sf_amount))) %>
+              </div>
+            <% elsif @group_remit.type == 'Remittance' %>
+              <% adjusted_sum_rem = @group_remit.batches.sum(:adjusted_premium_due) %>
+              <% adjusted_coop_sf_rem = @group_remit.batches.sum(:adjusted_coop_sf) %>
+              <div class="col-6">
+                <%= to_currency((adjusted_sum_rem > 0 ? adjusted_sum_rem : @group_remit.batches.sum(:premium_due)) - 
+                (adjusted_coop_sf_rem > 0 ? adjusted_coop_sf_rem : @group_remit.batches.sum(:coop_sf_amount))) %>
+              </div>
+            <% end %>        
+      </div>
+
       </div>
     </div>
   </div>
 <% end %>
 
+<%= console %>
 
   
   <% if @cashier_entries.present? %>
