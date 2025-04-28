@@ -31,7 +31,6 @@ class Accounting::Voucher < ApplicationRecord
       .preload(:payable, general_ledgers: :accountable)
   }
 
-
   # def self.with_total_debit_and_credit(range)
   #   start_date = range.nil? ? Date.today.beginning_of_year : range.min
   #   end_date = range.nil? ? Date.today : range.max

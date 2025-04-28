@@ -104,11 +104,24 @@ class Claims::ProcessClaimsController < ApplicationController
     when "evaluator" then Claims::ProcessClaim.evaluator(current_user)
     when "evaluator_view" then Claims::ProcessClaim.evaluator_view(current_user)
     when "coso_evaluate" then Claims::ProcessClaim.coso_evaluate(current_user)
+    when "get_by_agent"
+      # 👍 define inside the branch
+      @my_region = GeoRegion.find_by(id: session[:region])
+      @selected_year = session[:selected_year]
+      @selected_fiscal_year = FiscalYear.find_by(name: session[:selected_year].to_i)
+      Claims::ProcessClaim.get_by_agent(current_user, @my_region.branch_id).by_region_and_year(@my_region.id, @selected_fiscal_year)
+
     else
       if current_user.userable_type == "CoopUser"
         Claims::ProcessClaim.by_coop(@my_coop)
       elsif current_user.is_coso?
         Claims::ProcessClaim.by_coso(@my_branch.territory)
+      elsif current_user.is_agent?
+        @my_region = GeoRegion.find_by(id: session[:region])
+        @selected_fiscal_year = FiscalYear.find_by(name: session[:selected_year].to_i)
+
+
+        Claims::ProcessClaim.by_region_and_year(@my_region.id, @selected_fiscal_year)
       else
         Claims::ProcessClaim.by_branch(@my_branch.id)
       end

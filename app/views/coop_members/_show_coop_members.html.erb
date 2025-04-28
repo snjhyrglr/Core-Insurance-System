@@ -1,6 +1,6 @@
 <!-- New Member form Modal -->
 <!-- Necessary for both Coop and MIS batch enrollment please don't remove -->
-<% if mis_user?(current_user) %>
+<% if mis_user?(current_user) or current_user.userable_type == 'Agent' %>
   <%=  render 'coop_members/member_import_modal' %>
 <% elsif current_user.userable_type == "CoopUser" %>
   <%=  render 'member_import_modal' %>
@@ -13,7 +13,7 @@
     <div class="d-flex gap-1 mb-3">
       <!-- Necessary for both Coop and MIS batch enrollment please don't remove  -->
       <div class="mb-1">
-        <% if mis_user?(current_user) %>
+        <% if mis_user?(current_user) or current_user.userable_type == 'Agent' %>
           <%= render 'coop_members/member_import_btn' %>
         <% elsif current_user.userable_type == "CoopUser" %>
           <%= render 'member_import_btn' %>

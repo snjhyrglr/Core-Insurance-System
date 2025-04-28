@@ -3,7 +3,11 @@ class LifeInvoiceRequest < ApplicationRecord
 
   has_many :invoice_trackers, as: :trackable, dependent: :destroy, class_name: "InvoiceRequestTracker"
 
-  scope :for_invoice, -> { requested.or(invoice_cancelled) }
+  scope :for_invoice_remittances, -> (employee) {
+    where(invoicable: ProcessCoverage.joins(:processor).where(employees: { branch_id: employee.branch_id }))
+    .requested.or(invoice_cancelled)
+    .order(created_at: :desc)
+  }
 
   scope :latest_for_invoice, -> {
     includes(:invoicable).for_invoice.order(created_at: :desc)
@@ -18,27 +22,22 @@ class LifeInvoiceRequest < ApplicationRecord
 
   def self.latest_per_group_remit
     latest = LifeInvoiceRequest
-               .select("MAX(id) AS id")  # Get the latest ID per invoicable_id
-               .where(status: [statuses[:requested], statuses[:invoice_cancelled]])
+               .select("MAX(id) AS id")
+               .where(status: [:requested, :invoice_cancelled])
                .where.not(invoicable_id: nil)
                .group(:invoicable_id)
-  
-    LifeInvoiceRequest.where(id: latest.map(&:id))  # Fetch the full records
-  end
-  
 
+    LifeInvoiceRequest.where(id: latest)
+  end
 
   def self.agent_invoices_count(agreement, year)
     requests = self.latest_per_group_remit
-  
-    remittance_ids = requests.map { |request| request.invoicable.group_remit.id }
-  
+    remittance_ids = requests.map { |request| request.invoicable&.group_remit&.id }.compact
+
     Agreement.where(id: agreement.ids)
              .joins(:group_remits)
              .where(group_remits: { id: remittance_ids })
-             .where("YEAR(group_remits.created_at) = ?", year) # ✅ Use the correct table name
+             .where("YEAR(group_remits.created_at) = ?", year)
              .count
   end
-  
-
 end

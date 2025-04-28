@@ -25,7 +25,7 @@
                 <% end %>
             </ul>
         -->
-        <%= link_to @my_branch.territory.coso, add_approver_claims_process_claim_path(@process_claim, u: @my_branch.territory.coso.user.id, at: 2), method: :post, class: "btn btn-secondary" %>
+        <%= link_to @my_branch.territory.coso, add_approver_claims_process_claim_path(@process_claim, u: @my_branch.territory.coso.user.id, at: 2), method: :post, class: "btn btn-secondary" if @my_branch.territory %>
     </div>
 </div>
 <table class="table">

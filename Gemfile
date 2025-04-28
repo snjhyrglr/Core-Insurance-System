@@ -173,3 +173,4 @@ gem "dotenv-rails"
 gem "rack-cors"
 
 gem "ffi", "< 1.17.0"
+gem 'nokogiri', '~> 1.18.2'

@@ -6,6 +6,7 @@
     <table class="<%= table_sm_hoverable %> mt-3" data-controller="retain-checkbox">
       <thead>
         <%= content_tag :th if @type == "nt" %>
+        <th>Remittance Code</th>
         <th class="text-center">Encode Date</th>
         <th class="text-center">Invoice</th>
         <th class="text-center">Cooperative</th>
@@ -25,16 +26,28 @@
           </tr>
         <% else %>
           <% @filtered_ors.order(created_at: :desc).each do |group_remit| %>
-            <tr class="text-center">
+            <tr>
               <% if @type == "nt" %>
                 <td><%= check_box_tag "b_ids[]", group_remit.id, false, id: "b_ids[#{group_remit.id}]", data: { checkbox_select_all_dup_target: "child2", action: "change->checkbox-select-all-dup#toggleParent2" } %></td>
               <% end %>
+              <td class=""><%= group_remit.name %></td>
               <td class="text-center"><%= month_day_year(group_remit.created_at) %></td>
               <td class="text-center <%= flex_justify_align('','',true) %>">
                 <% group_remit.cashier_entries.each do |entry| %>
                   <div>
                     <span><%= entry.or_no %></span>
                     <span>(<%= month_day_year(entry.or_date) %>)</span>
+                  </div>
+                <% end %>
+                <% if group_remit.cashier_entries.empty? %>
+                  <div>
+                    <span><%= group_remit.official_receipt %></span>
+                    <span><%= "(#{month_day_year(group_remit.or_date)})" if group_remit.or_date.present? %></span>
+                  </div>
+                <% end %>
+                <% if group_remit.cashier_entries.empty? && group_remit.official_receipt.blank? %>
+                  <div>
+                    <span>No Invoice</span>
                   </div>
                 <% end %>
               </td>

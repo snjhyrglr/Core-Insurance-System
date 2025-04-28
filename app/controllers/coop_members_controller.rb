@@ -47,7 +47,7 @@ class CoopMembersController < InheritedResources::Base
   end
 
 
-  def edit 
+  def edit
     super
   end
 
@@ -97,8 +97,8 @@ class CoopMembersController < InheritedResources::Base
     # binding.pry
     @for_modal = params[:pro_cov].present? ? true : false
 
-    @batch_gyrt = Batch.where(coop_member: @coop_member)
-    @batch_lppi = LoanInsurance::Batch.where(coop_member: @coop_member)
+    @batch_gyrt = Batch.where(coop_member: @coop_member).order(effectivity_date: :desc)
+    @batch_lppi = LoanInsurance::Batch.where(coop_member: @coop_member).order(effectivity_date: :desc)
     @batch = @batch_lppi + @batch_gyrt
   end
 
