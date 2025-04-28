@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
-  create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
+  create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
     t.string "payable_type", null: false
@@ -2008,8 +2008,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_10_030339) do
     t.date "reprocess_date"
     t.integer "reprocess_status"
     t.boolean "for_invoice", default: false
+    t.bigint "branch_id"
     t.index ["agent_id"], name: "index_process_coverages_on_agent_id"
     t.index ["approver_id"], name: "index_process_coverages_on_approver_id"
+    t.index ["branch_id"], name: "index_process_coverages_on_branch_id"
     t.index ["group_remit_id"], name: "index_process_coverages_on_group_remit_id"
     t.index ["processor_id"], name: "index_process_coverages_on_processor_id"
     t.index ["team_id"], name: "index_process_coverages_on_team_id"
