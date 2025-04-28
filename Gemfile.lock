@@ -333,8 +333,6 @@ GEM
       racc (~> 1.4)
     nokogiri (1.18.8-x86_64-linux-gnu)
       racc (~> 1.4)
-    nokogiri (1.18.8-arm64-darwin)
-      racc (~> 1.4)
     noticed (2.6.0)
       rails (>= 6.1.0)
     numbers_and_words (1.0.0)
@@ -608,11 +606,8 @@ GEM
     zeitwerk (2.6.18)
 
 PLATFORMS
-<<<<<<< HEAD
-  arm64-darwin-22
-=======
   arm64-darwin-21
->>>>>>> a9816ab1013ab5fa3015f300fc1f0f902588e625
+  arm64-darwin-22
   arm64-darwin-23
   x86_64-linux
 
