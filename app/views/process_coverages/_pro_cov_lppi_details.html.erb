@@ -16,7 +16,7 @@
 
   <% if @group_remit.official_receipt.present? %>
   <li class="nav-item" role="presentation">
-    <button class="nav-link" id="official-tab" data-bs-toggle="tab" data-bs-target="#official" type="button" role="tab" aria-controls="official" aria-selected="false">O.R. Details</button>
+    <button class="nav-link" id="official-tab" data-bs-toggle="tab" data-bs-target="#official" type="button" role="tab" aria-controls="official" aria-selected="false">Invoice Details</button>
   </li>
 <% end %>
 
@@ -212,11 +212,9 @@
                 (adjusted_coop_sf > 0 ? adjusted_coop_sf : @group_remit.loan_batches.sum(:coop_sf_amount))) %>
               </div>
             <% elsif @group_remit.type == 'Remittance' %>
-              <% adjusted_sum_rem = @group_remit.batches.sum(:adjusted_premium_due) %>
-              <% adjusted_coop_sf_rem = @group_remit.batches.sum(:adjusted_coop_sf) %>
+              <% adjusted_coop_sf_rem = @group_remit.batches.sum(:coop_sf_amount) %>
               <div class="col-6">
-                <%= to_currency((adjusted_sum_rem > 0 ? adjusted_sum_rem : @group_remit.batches.sum(:premium_due)) - 
-                (adjusted_coop_sf_rem > 0 ? adjusted_coop_sf_rem : @group_remit.batches.sum(:coop_sf_amount))) %>
+                <%= to_currency(@group_remit.batches.sum(:premium) - adjusted_coop_sf_rem) %>
               </div>
             <% end %>        
       </div>
