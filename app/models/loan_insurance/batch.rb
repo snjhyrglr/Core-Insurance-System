@@ -695,6 +695,12 @@ class LoanInsurance::Batch < Batch
     prem - coop_sf
   end
 
+  def check_fme(current_user)
+    total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount
+
+    batch_remarks.create!(remark: "Member is subject For Medical Exam. Total Loan Amount: #{total_loan_amount}.", user: current_user.userable, status: :fme) if total_loan_amount >= 5000000
+  end
+
   private
 
   def skip_validation
