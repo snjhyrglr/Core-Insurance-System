@@ -19,17 +19,25 @@
             <th class="text-center">Action</th>
           </tr>
         </thead>
-        <tbody>
-          <% @cooperatives.each do |cooperative| %>
-            <tr>
-              <td class="align-middle"><%= cooperative.name %></td>
-              <td class="text-center">
-                <%= link_to 'View', cooperative_path(cooperative, c_id: cooperative.id), 
-                            class: "btn btn-info btn-sm px-3" %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
+      <tbody>
+  <% @cooperatives.each do |cooperative| %>
+    <tr>
+      <td class="align-middle">
+        <strong><%= cooperative.name %></strong><br>
+        <% if cooperative.geo_region.present? %>
+          <small class="text-muted">
+            <%= cooperative.geo_region.name %>
+          </small>
+        <% end %>
+      </td>
+      <td class="text-center">
+        <%= link_to 'View', cooperative_path(cooperative, c_id: cooperative.id), 
+                    class: "btn btn-info btn-sm px-3" %>
+      </td>
+    </tr>
+  <% end %>
+</tbody>
+
       </table>
     </div>
 
