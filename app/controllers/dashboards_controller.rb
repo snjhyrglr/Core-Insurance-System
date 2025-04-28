@@ -98,6 +98,8 @@ class DashboardsController < ApplicationController
       @total_gross_premium = @lppi_total_premium + @gyrt_total_premium
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
 
+      @total_old_process = Treasury::CashierEntry.total_old_process_count(@agreements, @selected_year)
+
       @total_life_collection_receipts = Treasury::CashierEntry.total_life_collection_receipts(@agreements, @selected_year)
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)

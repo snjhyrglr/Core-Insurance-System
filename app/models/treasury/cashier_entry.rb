@@ -474,7 +474,28 @@ class Treasury::CashierEntry < ApplicationRecord
     monthly_totals.values.sum
   end
   
-  
+  def self.total_old_process_count(agreement, year)
+
+    entries = self
+      .lppi_payments(agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
+      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
+      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
+
+      group_remit_ids_with_cashier = entries.pluck(:entriable_id)
+
+
+      total_old_remits = GroupRemit.joins(agreement: :cooperative)
+                                   .where(agreement: agreement)
+                                   .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                                   .where(group_remits: { status: 4})
+                                   .where.not(id: group_remit_ids_with_cashier)
+                                   .count
+
+      total_old_remits
+
+
+  end
   
   
   

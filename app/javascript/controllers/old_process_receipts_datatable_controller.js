@@ -66,8 +66,8 @@ manipulateData(data) {
      
       {data: 'remit_name'},
       {data: 'invoice'},
-      {data: 'status'},
-    {data: 'premium'}
+    {data: 'premium'},
+    {data: 'or_date'}
     ]
   }
   
