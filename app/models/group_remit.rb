@@ -826,23 +826,23 @@ class GroupRemit < ApplicationRecord
 
     filtered_batches = filtered_batches.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) if paid
 
-    # if type == "net"
-    #   filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
-    # else
-    #   filtered_batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
-    # end
+    if type == "net"
+      filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
+    else
+      filtered_batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+    end
 
     if self.type == "LoanInsurance::GroupRemit"
       prem = 0
-      # coop_sf = 0
+      coop_sf = 0
       # unused = 0
       filtered_batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium_due.to_s.to_f
-        # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
 
-      return prem
+      return prem - coop_sf
     else
       filtered_batches.sum(:premium)
     end
