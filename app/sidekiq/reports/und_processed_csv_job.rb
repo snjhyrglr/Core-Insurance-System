@@ -7,12 +7,13 @@ class Reports::UndProcessedCsvJob
 
   sidekiq_options retry: 3
 
-  def perform(employee_id, date_from, date_to, type, user_id = nil)
+  def perform(employee_id, date_from, date_to, type, user_id = nil, team = nil)
     @employee = Employee.find(employee_id)
     @current_user = User.find(user_id) if user_id.present?
     @date_from = date_from
     @date_to = date_to
     @type = type
+    @team_pcs = team
     @report_identifier = "processed_coverages_#{Date.today}_#{Time.now.to_i}".gsub("-", "_")
     @jid = self.jid
 
@@ -57,7 +58,11 @@ class Reports::UndProcessedCsvJob
 
   def fetch_process_coverages_with_associations
     # Eagerly load associations to prevent N+1 queries
-    ProcessCoverage.get_reports(@type, @date_from, @date_to, @current_user)
+    if @team_pcs.nil?
+      @employee.get_process_coverages(@type, @date_from, @date_to)
+    else
+      ProcessCoverage.get_reports(@type, @date_from, @date_to, @current_user)
+    end
   end
 
   def generate_csv(process_coverages)
