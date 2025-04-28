@@ -96,13 +96,13 @@
         </button>
         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
           <%#= link_to 'Approve',approve_batch_process_coverage_path(process_coverage, cov, batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Accept", class: "dropdown-item", data: { turbo: true } %>
-          <%= link_to 'Approve',approve_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_method: :post } %>
-          <%= link_to 'Pending',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Pending", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
-          <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name, current_page: @page), onclick: "return confirm('Are you sure?')", method: :get, title: "Deny", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
+          <%= link_to 'Approve',approve_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage, index: index), onclick: "return confirm('Are you sure?')", title: "Accept", class: "dropdown-item", data: { turbo: true, turbo_method: :post } %>
+          <%= link_to 'Pending',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Pending", batch_type: cov.class.name, current_page: @page, index: index), onclick: "return confirm('Are you sure?')", method: :get, title: "Pending", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
+          <%= link_to 'Denied',new_batch_remark_path(ref: cov, pro_cov: process_coverage, batch_status: "Deny", batch_type: cov.class.name, current_page: @page, index: index), onclick: "return confirm('Are you sure?')", method: :get, title: "Deny", class: "dropdown-item", data: { turbo: true, turbo_frame: "reg_form_modal" } %>
           <% if cov.denied? %>
             <%= link_to 'Reconsider',reconsider_loan_insurance_batch_path(cov, process_coverage: process_coverage), onclick: "return confirm('Are you sure?')", data: { turbo_method: :post }, title: "Reconsider", class: "dropdown-item" %>
           <% end %>
-          <%= link_to 'For Review',revert_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage), onclick: "return confirm('Are you sure?')", title: "Revert", class: "dropdown-item", data: { turbo: true, turbo_method: :post }  %>
+          <%= link_to 'For Review',revert_loan_insurance_batch_path(cov, current_page: @page, process_coverage: @process_coverage, index: index), onclick: "return confirm('Are you sure?')", title: "Revert", class: "dropdown-item", data: { turbo: true, turbo_method: :post }  %>
           <% if batch_presenter.require_health_dec? and !cov.health_declaration.present? and !cov.approved? %>
             <%= link_to "Health Dec", new_group_remit_batch_health_declaration_path(process_coverage.group_remit, cov, batch_type: cov.class.name), class: "dropdown-item", title: 'Health Declaration Form', data: { turbo_frame: "reg_form_modal_xl" } %>
           <% end %>

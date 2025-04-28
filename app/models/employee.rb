@@ -108,6 +108,9 @@ class Employee < ApplicationRecord
   end
 
   def get_process_coverages(type, date_from, date_to)
+    date_from = Date.strptime(date_from, "%m-%d-%Y")
+    date_to = Date.strptime(date_to, "%m-%d-%Y")
+    
     case type
     when 0 # ALL status
       processor_pcs.where(created_at: date_from..date_to).order(:created_at)

@@ -307,11 +307,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_lppi_effective
-    self.group_remit.batches.order(effectivity_date: :asc).pluck(:effectivity_date).first
+    self&.group_remit&.batches&.order(effectivity_date: :asc)&.pluck(:effectivity_date)&.first
   end
 
   def get_lppi_expiry
-    self.group_remit.batches.order(expiry_date: :asc).pluck(:expiry_date).last
+    self&.group_remit&.batches&.order(expiry_date: :asc)&.pluck(:expiry_date)&.last
   end
 
   def self.team_process_coverages(team)
@@ -484,6 +484,9 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.get_reports(type, date_from, date_to, current_user)
+    date_from = Date.strptime(date_from, "%m-%d-%Y")
+    date_to = Date.strptime(date_to, "%m-%d-%Y")
+
     case type
     when 0 # ALL status
       includes(group_remit: {agreement: { cooperative: {}, team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id }).where(created_at: date_from..date_to).order(:created_at)
