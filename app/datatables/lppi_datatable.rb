@@ -46,17 +46,18 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
     paid_remit_ids = Treasury::CashierEntry.lppi_payments(agreements).pluck(:entriable_id)
   
     base_scope = GroupRemit
-                .joins(agreement: :cooperative)
-                .left_joins(:loan_batches) # Use :loan_batches instead
-                .where(agreement: agreements)
-                .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
-                .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
-                .select(
-                  "group_remits.*",
-                  "COUNT(DISTINCT loan_insurance_batches.id) AS member_count",
-                  "COALESCE(SUM(loan_insurance_batches.premium), 0) AS premium"
-                )
-                .group("group_remits.id")
+    .joins(agreement: :cooperative)
+    .left_joins(:loan_batches)
+    .where(agreement: agreements)
+    .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
+    .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
+    .select(
+      "group_remits.*",
+      "COUNT(DISTINCT loan_insurance_batches.id) AS member_count",
+      "COALESCE(SUM(loan_insurance_batches.premium), 0) AS premium"
+    )
+    .group("group_remits.id")
+  
 
 
   # Status Filter
