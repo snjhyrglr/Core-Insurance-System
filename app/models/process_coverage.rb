@@ -9,6 +9,7 @@ class ProcessCoverage < ApplicationRecord
   belongs_to :processor, class_name: "Employee", optional: true
   belongs_to :approver, class_name: "Employee", optional: true
   belongs_to :team, optional: true
+  belongs_to :branch, optional: true
 
   belongs_to :who_processed, class_name: "Employee", optional: true
   belongs_to :who_approved, class_name: "Employee", optional: true
@@ -516,11 +517,11 @@ class ProcessCoverage < ApplicationRecord
 
     case type
     when 0 # ALL status
-      where(created_at: date_from..date_to).order(:created_at)
+      where(created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
     when 1 # UNPROCESSED
-      where(status: :for_process, created_at: date_from..date_to).order(:created_at)
+      where(status: :for_process, created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
     when 2 # PROCESSED
-      where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
+      where(status: [:approved, :denied], created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
     end
 
   end
