@@ -9,6 +9,7 @@ class ProcessCoverage < ApplicationRecord
   belongs_to :processor, class_name: "Employee", optional: true
   belongs_to :approver, class_name: "Employee", optional: true
   belongs_to :team, optional: true
+  belongs_to :branch, optional: true
 
   belongs_to :who_processed, class_name: "Employee", optional: true
   belongs_to :who_approved, class_name: "Employee", optional: true
@@ -306,11 +307,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_lppi_effective
-    self.group_remit.batches.order(effectivity_date: :asc).pluck(:effectivity_date).first
+    self&.group_remit&.batches&.order(effectivity_date: :asc)&.pluck(:effectivity_date)&.first
   end
 
   def get_lppi_expiry
-    self.group_remit.batches.order(expiry_date: :asc).pluck(:expiry_date).last
+    self&.group_remit&.batches&.order(expiry_date: :asc)&.pluck(:expiry_date)&.last
   end
 
   def self.team_process_coverages(team)
@@ -510,14 +511,17 @@ class ProcessCoverage < ApplicationRecord
     end
   end
 
-  def self.get_reports(type, date_from, date_to, user_id=nil)
+  def self.get_reports(type, date_from, date_to, current_user)
+    date_from = Date.strptime(date_from, "%m-%d-%Y")
+    date_to = Date.strptime(date_to, "%m-%d-%Y")
+
     case type
     when 0 # ALL status
-      where(created_at: date_from..date_to).order(:created_at)
+      where(created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
     when 1 # UNPROCESSED
-      where(status: :for_process, created_at: date_from..date_to).order(:created_at)
+      where(status: :for_process, created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
     when 2 # PROCESSED
-      where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
+      where(status: [:approved, :denied], created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
     end
 
   end

@@ -146,7 +146,7 @@ class BatchImportService
           relationship: row['Relationship'].to_s.upcase.strip,
           # beneficiary: row['Beneficiary?'],
           # dependent: row['Dependent?'],
-          premium: @current_user.is_mis? && row['Premium'].present? ? row['Premium'].to_f : nil
+          premium: @current_user.is_mis? && row['Premium'].present? && @group_remit.is_old_process? ? row['Premium'].to_f : nil
         }
 
         next if member.first_name.blank? && member.last_name.blank?
@@ -212,7 +212,7 @@ class BatchImportService
             next
           end
 
-          batch_dependent.set_premium_and_service_fees(dependent_benefit, @group_remit, @current_user.is_mis? ? dependent_hash[:premium] : nil)
+          batch_dependent.set_premium_and_service_fees(dependent_benefit, @group_remit, @current_user.is_mis? && @group_remit.is_old_process? ? dependent_hash[:premium] : nil)
 
           if batch_dependent.save!
             increment_dependents_counter
@@ -331,7 +331,7 @@ class BatchImportService
       effectivity_date: row["Effectivity Date"],
       expiry_date_date: row["Expiry Date"],
       benefit_type: capitalize_then_squish(row["Benefit Type"]),
-      premium: @current_user.is_mis? && row["Premium"].present? ? row["Premium"].to_f : nil
+      premium: @current_user.is_mis? && row["Premium"].present? && @group_remit.is_old_process? ? row["Premium"].to_f : nil
     }
   end
 
@@ -377,7 +377,7 @@ class BatchImportService
       new_batch,
       @group_remit,
       b_rank,
-      @current_user.is_mis? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) ? batch_hash[:premium] : nil
+      @current_user.is_mis? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) && @group_remit.is_old_process? ? batch_hash[:premium] : nil
     )
 
     if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age

@@ -211,7 +211,7 @@ class LppiImportService
     if @agreement.unusable? && batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
       unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
 
-      if unused.nil? && !@current_user.is_mis?
+      if unused.nil? && !@current_user.is_mis? && !@group_remit.is_old_process?
         create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
         return
       end
@@ -228,11 +228,11 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
-    result = new_batch.process_batch(@current_user.is_mis? ? batch_hash[:premium] : nil, @current_user, @current_user.is_mis? ? batch_hash[:unused_prem] : nil)
+    result = new_batch.process_batch(@current_user.is_mis? && @group_remit.is_old_process? ? batch_hash[:premium] : nil, @current_user, @current_user.is_mis? && @group_remit.is_old_process? ? batch_hash[:unused_prem] : nil)
 
-    if result == :no_rate_for_age && !@current_user.is_mis?
+    if result == :no_rate_for_age && !@current_user.is_mis? && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
-    elsif result == :no_rate_for_amount && !@current_user.is_mis?
+    elsif result == :no_rate_for_amount && !@current_user.is_mis? && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members age #{new_batch.age} and sum insured #{number_to_currency(batch_hash[:sum_insured].to_f, unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")

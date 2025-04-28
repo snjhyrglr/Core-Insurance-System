@@ -312,7 +312,6 @@ GEM
     method_source (1.1.0)
     mini_magick (4.13.2)
     mini_mime (1.1.5)
-    mini_portile2 (2.8.8)
     minitest (5.25.4)
     mysql2 (0.5.6)
     net-imap (0.5.6)
@@ -330,8 +329,9 @@ GEM
       net-protocol
     net-ssh (7.3.0)
     nio4r (2.7.4)
-    nokogiri (1.18.8)
-      mini_portile2 (~> 2.8.2)
+    nokogiri (1.18.8-arm64-darwin)
+      racc (~> 1.4)
+    nokogiri (1.18.8-x86_64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.18.8-arm64-darwin)
       racc (~> 1.4)
@@ -608,7 +608,11 @@ GEM
     zeitwerk (2.6.18)
 
 PLATFORMS
+<<<<<<< HEAD
   arm64-darwin-22
+=======
+  arm64-darwin-21
+>>>>>>> a9816ab1013ab5fa3015f300fc1f0f902588e625
   arm64-darwin-23
   x86_64-linux
 

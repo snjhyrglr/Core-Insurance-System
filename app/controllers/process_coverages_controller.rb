@@ -43,6 +43,10 @@ class ProcessCoveragesController < ApplicationController
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: :for_process, created_at: date_from..date_to)
       end
+
+      if params[:status].present?
+        @process_coverages = @process_coverages_x.where(status: params[:status])
+      end
   
     elsif current_user.rank == "head"
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
@@ -65,13 +69,16 @@ class ProcessCoveragesController < ApplicationController
   
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
-  
+            
+      
+ 
       if params[:search].present?
         @process_coverages = @process_coverages_x
         .joins(:group_remit)
         .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
+        
       
       else
         @process_coverages = @process_coverages_x
@@ -81,6 +88,10 @@ class ProcessCoveragesController < ApplicationController
         date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
+      end
+
+      if params[:status].present?
+        @process_coverages = @process_coverages_x.where(status: params[:status])
       end
   
     elsif current_user.admin?
@@ -121,6 +132,10 @@ class ProcessCoveragesController < ApplicationController
         date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
         date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
         @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
+      end
+
+      if params[:status].present?
+        @process_coverages = @process_coverages_x.where(status: params[:status])
       end
   
     elsif current_user.analyst?
@@ -181,6 +196,11 @@ class ProcessCoveragesController < ApplicationController
         date_to = Date.strptime(params[:date_to], "%Y-%m-%d")
         @process_coverages = @process_coverages_x.where(status: params[:process_type], created_at: params[:date_from]..params[:date_to])
       end
+
+      if params[:status].present?
+        @process_coverages = @process_coverages_x.where(status: params[:status])
+      end
+
     else
       @process_coverages_x = ProcessCoverage.all
     end
@@ -190,9 +210,12 @@ class ProcessCoveragesController < ApplicationController
     if current_user.senior_officer? || current_user.head?
       @analysts = @analysts_x.joins(:emp_approver)
     end
-  
+    
+
+
     @pagy_pc, @filtered_pc = pagy(
       @process_coverages
+        .where.not(approver_id: nil)
         .order(status: :asc)
         .order(created_at: :desc),
       items: 5,
@@ -329,7 +352,7 @@ class ProcessCoveragesController < ApplicationController
   
     if params[:search].present?
       @process_coverages = @process_coverages.joins(group_remit: { agreement: [:cooperative, :plan, :agent] }).where(
-        "group_remits.name LIKE :q OR group_remits.description LIKE :q OR agreements.moa_no LIKE :q OR cooperatives.name LIKE :q OR agreements.description LIKE :q OR plans.name LIKE :q OR plans.acronym LIKE :q OR cooperatives.acronym LIKE :q OR group_remits.official_receipt LIKE :q OR agents.first_name LIKE :q OR agents.last_name LIKE :q",
+        "process_coverages.id LIKE :q OR group_remits.name LIKE :q OR group_remits.description LIKE :q OR agreements.moa_no LIKE :q OR cooperatives.name LIKE :q OR agreements.description LIKE :q OR plans.name LIKE :q OR plans.acronym LIKE :q OR cooperatives.acronym LIKE :q OR group_remits.official_receipt LIKE :q OR agents.first_name LIKE :q OR agents.last_name LIKE :q",
         q: "%#{params[:search]}%"
       )
     end
