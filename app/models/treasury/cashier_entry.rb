@@ -352,34 +352,47 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def self.compute_gyrt_premium(agreement, year)  
-    # self.where(agreement: agreement)
-    #     .where(entriable_type: "Remittance")
-    #     .where("YEAR(or_date) = ?", year) 
-    #     .joins(:payment_receipts) 
-    #     .sum("amount") 
-
-     entries = self
-      .where(agreement: agreement)
-      .where(entriable_type: "Remittance")
+    # New process: Get entries with receipts, grouped by month
+    entries = self
+      .gyrt_payments(agreement)
       .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
-      .left_joins(:payment_receipts)
+      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
+      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
+    
+    # Transform entries to a hash (month -> total_sales)
+    receipts_by_month = entries.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
   
-    receipts_total = entries.sum("payment_receipts.amount")    
-
-    premium_from_old_combined = GroupRemit
-    .joins(agreement: :cooperative)
-    .left_joins(:batches)
-    .where(agreement: agreement)
-    .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
-    .where(group_remits: { status: 4 })
-    .sum("batches.premium") || 0
-
-    receipts_total.to_d + premium_from_old_combined.to_d
-
+    # Old process: Get premiums from group remits NOT linked to cashier entries
+    group_remit_ids_with_cashier = entries.pluck(:entriable_id)
   
-
+    old_premiums_by_month = GroupRemit
+      .joins(agreement: :cooperative)
+      .left_joins(:batches)
+      .where(agreement: agreement)
+      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+      .where(group_remits: { status: 4, type: 'Remittance' })
+      .where.not(id: group_remit_ids_with_cashier)
+      .group(Arel.sql("MONTH(group_remits.or_date)"))
+      .select(
+        "MONTH(group_remits.or_date) AS month, 
+        COALESCE(SUM(batches.premium), 0) AS total_sales"
+      )
+  
+    # Transform old premiums to a hash (month -> total_sales)
+    old_premiums_by_month = old_premiums_by_month.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
+  
+    # Merge both monthly hashes
+    monthly_totals = receipts_by_month.merge(old_premiums_by_month) do |month, new_sales, old_sales|
+      new_sales + old_sales
+    end
+  
+    # Now sum all monthly totals to get the final premium
+    monthly_totals.values.sum
   end
-
   
   def self.compute_gyrt_agent_sf(agreement, year)  
 
@@ -412,66 +425,55 @@ class Treasury::CashierEntry < ApplicationRecord
   end
   
   
-  # def self.compute_lppi_premium(agreement, year)
-  #   self.where(agreement: agreement)
-  #       .where(entriable_type: "LoanInsurance::GroupRemit")
-  #       .where("YEAR(or_date) = ?", year) 
-  #       .joins(:payment_receipts)
-  #       .sum("amount") 
-  # end
-
   def self.compute_lppi_premium(agreement, year)
-    # New process: Get entries with receipts
+    # New process: Get entries with receipts, grouped by month
     entries = self
-      .where(agreement: agreement)
-      .where(entriable_type: "LoanInsurance::GroupRemit")
+      .lppi_payments(agreement)
       .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
-      .left_joins(:payment_receipts)
+      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
+      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
   
-    receipts_total = entries.sum("payment_receipts.amount")
+    # Transform entries to a hash (month -> total_sales)
+    receipts_by_month = entries.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
   
-    # Old process: Get premiums directly from batches not linked to cashier
+    # Old process: Get premiums from group remits NOT linked to cashier entries
     group_remit_ids_with_cashier = entries.pluck(:entriable_id)
   
-    # premiums_from_old = LoanInsurance::Batch
-    #   .joins(:group_remit)
-    #   .where(group_remits: { agreement_id: agreement.ids })
-    #   .where("YEAR(group_remits.effectivity_date) = ?", year)
-    #   .sum(:premium)
+    old_premiums_by_month = GroupRemit
+      .joins(agreement: :cooperative)
+      .left_joins(:loan_batches)
+      .where(agreement: agreement)
+      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+      .where(group_remits: { status: 4, type: 'LoanInsurance::GroupRemit' })
+      .where.not(id: group_remit_ids_with_cashier)
+      .group(Arel.sql("MONTH(group_remits.or_date)"))
+      .select(
+        "MONTH(group_remits.or_date) AS month, 
+        COALESCE(SUM(
+          CASE
+            WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL AND loan_insurance_batches.adjusted_premium_due > 0
+            THEN loan_insurance_batches.adjusted_premium_due
+            ELSE loan_insurance_batches.premium
+          END
+        ), 0) AS total_sales"
+      )
   
-
-    # premium_from_old_with_or = GroupRemit
-    #   .joins(agreement: :cooperative)
-    #   .left_joins(:loan_batches)
-    #   .where(agreement: agreement)
-    #   .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", 2025)
-    #   .where(group_remits: { status: 4 })
-    #   .sum("loan_insurance_batches.premium") || 0
-
-    # premium_from_old_without_or_date = GroupRemit
-    #                                             .joins(agreement: :cooperative)
-    #                                             .left_joins(:loan_batches)
-    #                                             .where(agreement: agreement)
-    #                                             .where("EXTRACT(YEAR FROM loan_insurance_batches.effectivity_date) = ?", 2025)
-    #                                             .where(group_remits: { status: 4 })
-    #                                             .sum("loan_insurance_batches.premium") || 0
-                                                
-
-    premium_from_old_combined = GroupRemit
-    .joins(agreement: :cooperative)
-    .left_joins(:loan_batches)
-    .where(agreement: agreement)
-    .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
-    .where(group_remits: { status: 4 })
-    .sum("loan_insurance_batches.premium") || 0
+    # Transform old premiums to a hash (month -> total_sales)
+    old_premiums_by_month = old_premiums_by_month.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
   
-
-
-    # premium_from_old = premium_from_old_with_or +  premium_from_old_without_or_date
-
-
-    receipts_total.to_d + premium_from_old_combined.to_d
+    # Merge both monthly hashes
+    monthly_totals = receipts_by_month.merge(old_premiums_by_month) do |month, new_sales, old_sales|
+      new_sales + old_sales
+    end
+  
+    # Now sum all monthly totals to get the final premium
+    monthly_totals.values.sum
   end
+  
   
   
   

@@ -20,19 +20,33 @@ class Api::Life::AgentSalesController < ApplicationController
                                         .joins(agreement: :cooperative)
                                         .left_joins(:batches)
                                         .where(agreement: agreements)
-                                        .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
-                                        .where(group_remits: { status: 4 })
+                                        .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
+                                        .where(group_remits: { status: 4, type: 'Remittance' })
+                                        .where.not(id: Treasury::CashierEntry.where(entriable_type: 'Remittance').select(:entriable_id))
                                         .group(Arel.sql("MONTH(group_remits.or_date)"))
-                                        .pluck(Arel.sql("Month(group_remits.or_date) as month, SUM(batches.premium) as total_sales"))
+                                        .pluck(Arel.sql("MONTH(group_remits.or_date) AS month, COALESCE(SUM(batches.premium), 0) AS total_sales"))
+
 
         lppi_sales_old_process = GroupRemit
-                                        .joins(agreement: :cooperative)
-                                        .left_joins(:loan_batches)
-                                        .where(agreement: agreements)
-                                        .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
-                                        .where(group_remits: { status: 4 })
-                                        .group(Arel.sql("MONTH(group_remits.or_date)"))
-                                        .pluck(Arel.sql("Month(group_remits.or_date) as month, SUM(loan_insurance_batches.premium) as total_sales"))                                
+                                      .joins(agreement: :cooperative)
+                                      .left_joins(:loan_batches)
+                                      .where(agreement: agreements)
+                                      .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
+                                      .where(group_remits: { status: 4, type: 'LoanInsurance::GroupRemit' })
+                                      .where.not(id: Treasury::CashierEntry.where(entriable_type: 'LoanInsurance::GroupRemit').select(:entriable_id))
+                                      .group(Arel.sql("MONTH(group_remits.or_date)"))
+                                      .pluck(
+                                        Arel.sql(
+                                          "MONTH(group_remits.or_date) AS month,
+                                          COALESCE(SUM(
+                                            CASE
+                                              WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL AND loan_insurance_batches.adjusted_premium_due > 0
+                                              THEN loan_insurance_batches.adjusted_premium_due
+                                              ELSE loan_insurance_batches.premium
+                                            END
+                                          ), 0) AS total_sales"
+                                        )
+                                      )                           
 
 
       gyrt_sales = Treasury::CashierEntry

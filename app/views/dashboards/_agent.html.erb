@@ -107,7 +107,7 @@
               </p>
         </div>
         <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-            <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+            <%= link_to "See Collection Receipts", agents_old_process_receipts_index_path	, class: "small text-white text-decoration-none fw-semibold" %>
             <i class="fas fa-angle-right"></i>
         </div>
     </div>
@@ -164,15 +164,20 @@
     <p class="card-title">COOP PROCESS</p>
 
     <% my_region = @region %>
-    <% coop_process = @process_claims
-                        .includes(geo_region: :branch)
-                        .where(entry_type: :coop, branches: { id: my_region.branch_id})
-                        .where.not(claim_route: :released) %>
 
-                              
-    <h2 class="text-dark"><%= coop_process.count %> </h2>
+    <% coop_process = [] %>
+
+    <% if my_region&.branch_id.present? %>
+      <% coop_process = @process_claims
+                          .includes(geo_region: :branch)
+                          .where(entry_type: :coop, branches: { id: my_region.branch_id })
+                          .where.not(claim_route: :released) %>
+    <% end %>
+
+    <h2 class="text-dark"><%= coop_process.count %></h2>
     <small class="text-dark"><%= to_currency(coop_process.to_a.sum(&:get_benefit_claim_total)) %></small>
   </div>
+
   <div class="card-footer">
     <small>
       <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_agent"), class: "text-dark" %>
@@ -180,7 +185,6 @@
   </div>
 </div>
 
-</div>
 
 
 <div class="container mt-4">

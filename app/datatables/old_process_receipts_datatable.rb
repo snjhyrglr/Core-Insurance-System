@@ -1,0 +1,64 @@
+class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
+  def view_columns
+    @view_columns ||= {
+      remit_name: { source: "GroupRemit.name", cond: :eq },
+      invoice: { source: "GroupRemit.official_receipt", cond: :eq },
+      status: { source: "GroupRemit.status", cond: :eq },
+      premium: { source: "premium", searchable: false, orderable: true }
+    }
+  end
+
+  def data
+    records.map do |record|
+      {
+        remit_name: record.name,
+        invoice: record.official_receipt,
+        status: record.status.humanize,
+        premium: ActionController::Base.helpers.number_to_currency(
+          record.attributes['premium'], unit: "₱", precision: 2, delimiter: ","
+        )
+      }
+    end
+  end
+
+  def get_raw_records
+    agent = options[:current_user].userable
+
+    target_region = Target.where(agent: agent).pluck(:geo_region_id).uniq
+    region = options[:session][:region] || target_region.first
+
+    agreements = agent.agreements
+                      .joins(:cooperative, :targets)
+                      .where(agent: agent)
+                      .where(cooperatives: { geo_region_id: region })
+                      .distinct
+
+    selected_year = options[:session][:selected_year].to_i
+
+    GroupRemit
+      .joins(agreement: :cooperative)
+      .left_joins(:loan_batches)
+      .left_joins(batch_group_remits: :batch)
+      .where(agreements: agreements)
+      .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
+      .where(status: 4)
+      .group("group_remits.id")
+      .select(
+        "group_remits.*",
+        "CASE
+          WHEN group_remits.type = 'LoanInsurance::GroupRemit' THEN
+            SUM(
+              CASE
+                WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL 
+                  AND loan_insurance_batches.adjusted_premium_due > 0
+                THEN loan_insurance_batches.adjusted_premium_due
+                ELSE loan_insurance_batches.premium
+              END
+            )
+          WHEN group_remits.type = 'Remittance' THEN
+            COALESCE(SUM(batches.premium), 0)
+          ELSE 0
+        END AS premium"
+      )
+  end
+end

@@ -2,6 +2,7 @@ require 'sidekiq/web'
 
 Rails.application.routes.draw do
   namespace :agents do
+    get 'old_process_receipts/index'
     get 'collection_receipts/index'
     get 'collection_receipts/for_receipts'
     get 'remits_for_ors/index'
@@ -12,7 +13,6 @@ Rails.application.routes.draw do
 
 
   end
-
 
 
 
@@ -275,6 +275,9 @@ Rails.application.routes.draw do
   # resources :agent_groups
   # resources :departments
   # /agents/1/cooperatives
+
+  resources :agents, only: [:show]
+
   resources :agents do
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
