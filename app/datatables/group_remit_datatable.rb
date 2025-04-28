@@ -48,7 +48,7 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
                 .joins(agreement: :cooperative)
                 .left_joins(:batches)
                 .where(agreement: agreements)
-                .where("YEAR(group_remits.created_at) = ?", selected_year)
+                .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
                 .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
                 .select(
                   "group_remits.*",

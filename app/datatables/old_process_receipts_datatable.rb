@@ -3,9 +3,9 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
     @view_columns ||= {
       remit_name: { source: "GroupRemit.name", cond: :like },
       invoice: { source: "GroupRemit.official_receipt", cond: :eq },
-      status: { source: "GroupRemit.status", cond: :eq },
       premium: { source: "premium", searchable: false, orderable: true },
-      or_date: {source: "GroupRemit.or_date", cond: :eq}
+      or_date: {source: "GroupRemit.or_date", cond: :eq},
+      status: {source: "GroupRemit.status", cond: :eq}
     }
   end
 
@@ -14,11 +14,11 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       {
         remit_name: record.name,
         invoice: record.official_receipt,
-        status: record.status.humanize,
         premium: ActionController::Base.helpers.number_to_currency(
           record.attributes['premium'], unit: "₱", precision: 2, delimiter: ","
         ),
-        or_date: record.or_date
+        or_date: record.or_date,
+        status: record.status.humanize
       }
     end
   end
