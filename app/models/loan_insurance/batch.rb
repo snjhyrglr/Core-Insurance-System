@@ -745,57 +745,6 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-<<<<<<< HEAD
-  def self.compute_terms(expiry_date, effectivity_date)
-    # Calculate the number of full months between the effectivity date and expiry date.
-    # First, calculate the difference in years and multiply by 12 to get months.
-    # Then, subtract the effectivity month from the expiry month to adjust for partial months.
-    months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
-    # Example: If effectivity_date = Jan 31, 2025 and expiry_date = Dec 1, 2025,
-    # months = (2025 - 2025) * 12 + (12 - 1) = 0 + 11 = 11 months
-    
-    # Determine the "anniversary" day of the effectivity_date.
-    # The anniversary is the day of the month that will be used to calculate the total duration.
-    # If the effectivity date is the 31st, but the expiry month only has 30 days, 
-    # we use the 30th instead to avoid invalid dates like February 31.
-    anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
-    # Date.new(expiry_date.year, expiry_date.month, -1) calculates the last day of the expiry month
-    # Effectivity day is compared to the last day of the month and the minimum (earliest) day is chosen.
-    
-    # Set the month anniversary to be the date with the chosen anniversary day.
-    # This is the "reference" day used for comparisons to ensure we calculate full months properly.
-    month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
-    # Example: If anniversary_day = 31, month_anniversary = Dec 31, 2025.
-  
-    # Check if the expiry date occurs before the anniversary day of the expiry month.
-    if expiry_date < month_anniversary
-      # If the expiry date is earlier than the month anniversary (e.g., Dec 1, 2025 < Dec 31, 2025),
-      # subtract 1 from months because we haven’t completed a full month yet.
-      months -= 1
-      # Example: months = 11 - 1 = 10 months
-  
-      # Calculate the number of leftover days between the expiry date and the last month’s anniversary.
-      leftover_days = (expiry_date - (month_anniversary << 1)).to_i
-      # The `<< 1` moves the anniversary back one month to get the previous month’s anniversary (e.g., Nov 30, 2025).
-      # leftover_days = (Dec 1, 2025 - Nov 30, 2025).to_i = 1 day.
-    else
-      # If the expiry date is on or after the anniversary day, we directly calculate the leftover days.
-      leftover_days = (expiry_date - month_anniversary).to_i
-      # Example: leftover_days = (Dec 1, 2025 - Dec 31, 2025).to_i = 1 day.
-    end
-  
-    # If the leftover days are 15 or more, we add 1 more term to the months.
-    # This accounts for partial months that may count as an additional full month.
-    months += 1 if leftover_days >= 15
-    # Example: If leftover_days = 1 (which is < 15), months remains the same, i.e., 10 months.
-  
-    # Return the total number of terms (months).
-    months
-    # Final result: 10 months
-  end
-  
-  
-=======
   def compute_terms(expiry_date, effectivity_date)
     # ! revert the formula to the original formula due to incorrect terms computation
     # ((expiry_date - effectivity_date) / (365/12)).to_f.round
@@ -814,7 +763,6 @@ class LoanInsurance::Batch < Batch
     months += 1 if leftover_days >= 15
     months
   end
->>>>>>> a9816ab1013ab5fa3015f300fc1f0f902588e625
 
   def expiry_and_today_month_diff(expiry_date)
     today = Date.today
