@@ -25,7 +25,6 @@ class LppiProposalsController < ApplicationController
 
     @lppi_proposal.get_life_net_rate
     @lppi_proposal.creator = current_user.userable
-    binding.pry
     if @lppi_proposal.save
       redirect_to @lppi_proposal, notice: "Lppi proposal was successfully created."
     else

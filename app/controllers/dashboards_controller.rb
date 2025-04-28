@@ -435,8 +435,11 @@ class DashboardsController < ApplicationController
       format.html
       format.csv {
         return redirect_to prod_report_dashboards_path, alert: "No records found." unless @process_coverages.present?
-
-        Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id)
+        if @emp.is_a? String
+          Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id, true)
+        else
+          Reports::UndProcessedCsvJob.perform_async(params[:emp_id], @date_from, @date_to, params[:process_type].to_i, current_user.id)
+        end
 
         redirect_to request.referrer, notice: "Report generation started. You'll be notified when it's ready."
       }

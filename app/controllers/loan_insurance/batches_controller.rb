@@ -433,6 +433,7 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def approve
+    @index = params[:index].to_i
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
@@ -445,6 +446,7 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def revert
+    @index = params[:index].to_i
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
