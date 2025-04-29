@@ -144,7 +144,7 @@ class ProcessRemarksController < ApplicationController
         elsif params[:process_remark][:process_status] == "Deny"
           format.html { redirect_to deny_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reassess"
-          format.html { redirect_to reassess_path(id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to reassess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reprocess"
           format.html { redirect_to reprocess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "For Head" || params[:process_remark][:process_status] == "For VP"          
