@@ -9,19 +9,11 @@ export default class extends Datatable {
   
     this.dataTable.on("init", () => {
       this.dataTable.order([1, "desc"]).draw();
-      
-      document.getElementById("filter").addEventListener("click", () => {
-        this.dataTable.ajax.reload();
-      });
+  
   
     });
   }
   
-  manipulateData(data) {
-    data.start_date = document.getElementById("start_date").value;
-    data.end_date = document.getElementById("end_date").value;
-    return data;
-  }
 /*
   static get targets() {
     return ['filter', 'search']
@@ -65,6 +57,7 @@ manipulateData(data) {
     return [
      
       {data: 'remit_name'},
+      {data: 'coop_name'},
       {data: 'invoice'},
     {data: 'premium'},
     {data: 'or_date'}

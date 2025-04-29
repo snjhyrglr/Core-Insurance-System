@@ -992,6 +992,18 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def self.for_underwriting_process(agreements, year)
+    self.joins(agreement: :cooperative)
+        .left_joins(:loan_batches)
+        .left_joins(batch_group_remits: :batch)
+        .where(agreements: agreements)
+        .where(status: 1)
+        .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
+        .count("DISTINCT group_remits.id")
+  end
+  
+  
+
   private
 
   def delete_associated_batches

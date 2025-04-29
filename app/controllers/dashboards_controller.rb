@@ -99,6 +99,7 @@ class DashboardsController < ApplicationController
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
 
       @total_old_process = Treasury::CashierEntry.total_old_process_count(@agreements, @selected_year)
+      @for_underwriting_count = GroupRemit.for_underwriting_process(@agreements, @selected_year)
 
       @total_life_collection_receipts = Treasury::CashierEntry.total_life_collection_receipts(@agreements, @selected_year)
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)

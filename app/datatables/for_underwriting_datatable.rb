@@ -2,6 +2,7 @@ class ForUnderwritingDatatable < AjaxDatatablesRails::ActiveRecord
   def view_columns
     @view_columns ||= {
       remit_name: { source: "GroupRemit.name", cond: :like },
+      coop_name: {source: "Cooperative.name", cond: :like},
       invoice: { source: "GroupRemit.official_receipt", cond: :eq },
       premium: { source: "premium", searchable: false, orderable: true },
       or_date: {source: "GroupRemit.or_date", cond: :eq},
@@ -12,6 +13,7 @@ class ForUnderwritingDatatable < AjaxDatatablesRails::ActiveRecord
     records.map do |record|
       {
         remit_name: record.name,
+        coop_name: record.agreement.cooperative.name,
         invoice: record.official_receipt || "NEW PROCESS",
         premium: ActionController::Base.helpers.number_to_currency(
           record.attributes['premium'], unit: "₱", precision: 2, delimiter: ","
