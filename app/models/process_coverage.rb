@@ -195,8 +195,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def sum_batches_gross_prem(klass)
-    case klass
-    when "LoanInsurance::Batch"
+    case group_remit.type
+    when "LoanInsurance::GroupRemit"
       self.group_remit.batches.where(loan_insurance_batches: {insurance_status: :approved}).sum(:premium).to_d
     else
       self.group_remit.batches.where(batches: {insurance_status: :approved}).sum(:premium).to_d + self.group_remit.batches_dependents_approved_prem.sum(:premium)
