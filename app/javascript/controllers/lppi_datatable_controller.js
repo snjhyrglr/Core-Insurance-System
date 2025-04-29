@@ -76,7 +76,7 @@ connect() {
       { data: "status" },
       { data: "member_count" },
       { data: "processed_at" },
-    ]
+      {data: "or_date"}    ]
   }
 
 
