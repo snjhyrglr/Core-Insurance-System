@@ -26,6 +26,7 @@
             <%= render 'layouts/partials/nav_dropdown', title: "Agent" do %>
               <%= link_to "Group Proposals", group_proposals_path, class: "dropdown-item" %>
               <%= link_to "Cooperatives", agent_cooperatives_path(current_user.userable), class: "dropdown-item" %>
+
             <% end %>
           <% else %>
             <% case current_user.userable.department_id %>

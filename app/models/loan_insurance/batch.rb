@@ -7,11 +7,11 @@ class LoanInsurance::Batch < Batch
   # after_save :pfrs_contract_save
   before_destroy :remove_unused_loan
 
+
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
   belongs_to :group_remit, class_name: "LoanInsurance::GroupRemit", foreign_key: "group_remit_id", optional: true
-  belongs_to :reference_receipt, class_name: 'ReferenceReceipt', foreign_key: 'reference_receipt_id', optional: true
   has_one :agreement, through: :group_remit
   belongs_to :loan, class_name: "LoanInsurance::Loan", foreign_key: "loan_insurance_loan_id", optional: true
   belongs_to :rate, class_name: "LoanInsurance::Rate", foreign_key: "loan_insurance_rate_id", optional: true
@@ -603,12 +603,11 @@ class LoanInsurance::Batch < Batch
 
   def get_under_over_payment
     if adjusted_premium_due > 0
-      (system_premium - adjusted_premium_due).abs
+       system_premium - adjusted_premium_due
     else
-      (system_premium - premium).abs
+      system_premium - premium
     end
   end
-
 
   def net_premium
     (premium_due.to_s.to_f + grace_period_prem.to_s.to_f) - coop_sf_amount.to_s.to_f
@@ -669,7 +668,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_premium_due
-    adjusted_prem > 0 ? adjusted_prem : premium
+    prem = group_remit.is_old_process? ? premium : system_premium
+    return adjusted_prem > 0 ? adjusted_prem : prem
   end
 
   def lppi_coverage
@@ -752,24 +752,24 @@ class LoanInsurance::Batch < Batch
     end
   end
 
-  # def compute_terms(expiry_date, effectivity_date)
-  #   # ! revert the formula to the original formula due to incorrect terms computation
-  #   # ((expiry_date - effectivity_date) / (365/12)).to_f.round
-  #   # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
-  #   months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
-  #   anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
-  #   month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
+  def compute_terms(expiry_date, effectivity_date)
+    # ! revert the formula to the original formula due to incorrect terms computation
+    # ((expiry_date - effectivity_date) / (365/12)).to_f.round
+    # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+    months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
+    anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
+    month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
 
-  #   if expiry_date < month_anniversary
-  #     months -= 1
-  #     leftover_days = (expiry_date - (month_anniversary << 1)).to_i
-  #   else
-  #     leftover_days = (expiry_date - month_anniversary).to_i
-  #   end
+    if expiry_date < month_anniversary
+      months -= 1
+      leftover_days = (expiry_date - (month_anniversary << 1)).to_i
+    else
+      leftover_days = (expiry_date - month_anniversary).to_i
+    end
 
-  #   months += 1 if leftover_days >= 15
-  #   months
-  # end
+    months += 1 if leftover_days >= 15
+    months
+  end
 
   def expiry_and_today_month_diff(expiry_date)
     today = Date.today
