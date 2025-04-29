@@ -79,7 +79,7 @@
         </div>
       </div>
       <%# <% if current_user.is_mis? && (!batch.persisted? || batch.batch_remarks.where(status: :mis_correction).present?) %>
-      <% if current_user.is_mis? %>
+      <% if current_user.is_mis? && @group_remit.is_old_process? %>
         <div class="row">
           <div class="form-floating mb-3 col-md-6" data-controller="number-formatter">
             <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.premium }%>
@@ -93,7 +93,7 @@
           <% end %>
         </div>
       <% end %>
-      <% if batch.group_remit.agreement.grace_period? %>
+      <% if batch.group_remit.agreement.grace_period? && @group_remit.is_old_process? %>
         <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
           <%= f.input :grace_period_prem, as: :text, label: false, placeholder: 'Grace Period Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.grace_period_prem }%>
           <%= f.label :grace_period_prem, 'Grace Period Premium', class: 'ps-4' %>
