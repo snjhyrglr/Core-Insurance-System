@@ -731,7 +731,7 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def reassess
-    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage_id])
+    @process_coverage = ProcessCoverage.find_by(id: params[:id])
     @group_remit = @process_coverage.group_remit
 
     respond_to do |format|
