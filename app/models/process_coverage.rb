@@ -195,8 +195,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def sum_batches_gross_prem(klass)
-    case klass
-    when "LoanInsurance::Batch"
+    case group_remit.type
+    when "LoanInsurance::GroupRemit"
       self.group_remit.batches.where(loan_insurance_batches: {insurance_status: :approved}).sum(:premium).to_d
     else
       self.group_remit.batches.where(batches: {insurance_status: :approved}).sum(:premium).to_d + self.group_remit.batches_dependents_approved_prem.sum(:premium)
@@ -517,11 +517,11 @@ class ProcessCoverage < ApplicationRecord
 
     case type
     when 0 # ALL status
-      where(created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
+      includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).order(:created_at)
     when 1 # UNPROCESSED
-      where(status: :for_process, created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
+      includes(branch: :territory).where(status: :for_process, created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)
     when 2 # PROCESSED
-      where(status: [:approved, :denied], created_at: date_from..date_to, branch: current_user.userable.branch).order(:created_at)
+      includes(branch: :territory).where(status: [:approved, :denied], created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)
     end
 
   end
