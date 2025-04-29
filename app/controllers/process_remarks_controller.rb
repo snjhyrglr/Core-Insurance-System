@@ -51,12 +51,12 @@ class ProcessRemarksController < ApplicationController
         end
       elsif current_user.rank == "head"
         if @max_amount >= @total_gross_prem
-          @rem_status = "approved"
+          @rem_status = params[:rem_status]
         else
           @rem_status = "for_vp_approval"
         end
       elsif current_user.rank == "senior_officer"
-        @rem_status = "approved"
+        @rem_status = params[:rem_status]
       end
 
     else
