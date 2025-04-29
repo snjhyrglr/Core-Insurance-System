@@ -9,7 +9,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @entries = @q.result
                  .by_branch(@branch)
                  .by_status(@status)
-                #  .by_employee(@employee)
+                 .by_employee(@employee)
                  .within_date_range(@date_from, @date_to)
                  .order(created_at: :desc)
 
@@ -53,23 +53,27 @@ end
 
   def new
     # group_remit_id = params[:gr_id]
-    @entry = Treasury::CashierEntry.new(or_no: Treasury::CashierEntry.last_or_series(current_user.userable.branch), or_date: Date.today)
-
     if params[:req_id].present?
       @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])
-      @group_remit = @life_invoice_request.invoicable.group_remit
-      @amount = @group_remit.get_approved_premiums_without_ors
-      @service_fee = @group_remit.coop_commission_without_ors
-      @other_fees = @group_remit.try(:unused_premium_without_ors) || 0
-      @deposit = @group_remit.invoice_form_net_premium
+      @group_remit          = @life_invoice_request.invoicable.group_remit
+      @amount               = @group_remit.get_approved_premiums_without_ors
+      @service_fee          = @group_remit.coop_commission_without_ors
+      @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
+      @deposit              = @group_remit.invoice_form_net_premium
     end
 
     if params[:nl_id].present?
-      @nl_request = Nonlife::InvoiceRequest.find(params[:nl_id])
-      @entry.vatable = true if @nl_request.vat > 0
-      @amount = @nl_request&.amount
-      @deposit = @nl_request&.amount
+      @nl_request     = Nonlife::InvoiceRequest.find(params[:nl_id])
+      @entry.vatable  = true if @nl_request.vat > 0
+      @amount         = @nl_request&.amount
+      @deposit        = @nl_request&.amount
     end
+
+    @entry = Treasury::CashierEntry.new(
+                                      or_no:        Treasury::CashierEntry.last_or_series(current_user.userable.branch),
+                                      or_date:      Date.today,
+                                      particulars:  @group_remit.present? ? @group_remit.agreement.plan.name : nil
+                                    )
   end
 
   def create
@@ -206,7 +210,7 @@ end
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number
     )
   end
 

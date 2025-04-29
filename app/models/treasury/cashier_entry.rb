@@ -7,6 +7,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
+  validates_presence_of :policy_number, if: :nonlife?
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id, :product_category, :deposit, :amount, :discount,
                         :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated
@@ -46,6 +47,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) {
+    return if employee.nil?
+
     employee = Employee.find(employee)
     if employee.present?
       if employee.user.head?
@@ -176,7 +179,11 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def coop
     if remittance?
-      agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+      if entriable.instance_of?(Cooperative)
+        entriable
+      else
+        agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+      end
     elsif nonlife?
       invoice_request_tracker.present? ? invoice_request_tracker.trackable : entriable
     else
