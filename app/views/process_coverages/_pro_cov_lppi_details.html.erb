@@ -102,6 +102,11 @@
             <div class="col-2">:</div>
             <div class="col-6"><%= User.get_encoder(@process_coverage.group_remit.mis_user).get_fullname.upcase %></div>
           </div>
+          <div class="row">
+            <div class="col-3">DATE ENCODED</div>
+            <div class="col-2">:</div>
+            <div class="col-6"><%= month_day_year(@process_coverage.group_remit.created_at) %></div>
+          </div>
         <% end %>
         <% if process_coverage.approved? || process_coverage.denied? %>
           <hr>
