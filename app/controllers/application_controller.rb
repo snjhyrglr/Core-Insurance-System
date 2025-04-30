@@ -5,7 +5,8 @@ class ApplicationController < ActionController::Base
   before_action :set_cooperative, :set_authority_level, :set_current_date, :set_retention_limit, :authenticate_user!,
                 :set_agreement_team, :set_branch
   before_action :clear_stored_location, only: [:new]
-                
+
+              
 
   # authorize_resource unless: :devise_controller?
 

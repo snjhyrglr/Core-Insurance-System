@@ -1,6 +1,8 @@
 class AgentsController < ApplicationController
   before_action :set_agent, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
+  skip_before_action :authenticate_user!, only: [:show]
+
 
   # GET /agents or /agents.json
   def index
@@ -19,6 +21,10 @@ class AgentsController < ApplicationController
     @current_month_pending = @cashier_entries.pending
                                              .within_or_date(@calendar[:month].from, @calendar[:month].to)
                                              .sum(:agent_com)
+
+
+     @agent = Agent.find(params[:id])
+    render json: @agent
   end
 
   # GET /agents/new
@@ -37,7 +43,6 @@ class AgentsController < ApplicationController
   def edit
   end
 
-  # POST /agents or /agents.json
   # POST /agents or /agents.json
   def create
     @form = :agent
@@ -102,23 +107,6 @@ class AgentsController < ApplicationController
       end
     end
   end
-    
-  
-    #  respond_to do |format|
-    #   if @agent.save
-    #     format.html {
-    #       if current_user.present?
-    #         redirect_to agents_path, notice: "Agent created successfully."
-    #       else
-    #         redirect_to unauthenticated_root_path,
-    #         notice: "Account created successfully. Please wait for the admin to approve your account."
-    #       end
-    #     }
-    #   else
-    #     format.html { render 'devise/registrations/new', status: :unprocessable_entity }
-    #   end
-    # end
-
 
   # PATCH/PUT /agents/1 or /agents/1.json
   def update
@@ -155,8 +143,7 @@ class AgentsController < ApplicationController
   end
 
   def user_params
-    params.require(:agent).require(:user_attributes)
-          .permit(:email, :password, :password_confirmation, :userable_type, :userable_id)
+    params.require(:agent).require(:user_attributes).permit(:email, :password, :password_confirmation)
   end
 
   def pagy_calendar_filter(collection, from, to)
@@ -166,6 +153,7 @@ class AgentsController < ApplicationController
   def pagy_calendar_period(collection)
     starting = collection.minimum(:or_date) || Date.current.beginning_of_month
     ending   = collection.maximum(:or_date) || Date.current.end_of_month
+
     [starting.in_time_zone, ending.in_time_zone]
   end
 
