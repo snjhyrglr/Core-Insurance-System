@@ -2004,8 +2004,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
     t.date "reprocess_date"
     t.integer "reprocess_status"
     t.boolean "for_invoice", default: false
+    t.bigint "branch_id"
     t.index ["agent_id"], name: "index_process_coverages_on_agent_id"
     t.index ["approver_id"], name: "index_process_coverages_on_approver_id"
+    t.index ["branch_id"], name: "index_process_coverages_on_branch_id"
     t.index ["group_remit_id"], name: "index_process_coverages_on_group_remit_id"
     t.index ["processor_id"], name: "index_process_coverages_on_processor_id"
     t.index ["team_id"], name: "index_process_coverages_on_team_id"
@@ -2368,7 +2370,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
     t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
-  create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "transmittal_ors", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
     t.bigint "transmittable_id"

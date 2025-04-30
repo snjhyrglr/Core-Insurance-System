@@ -62,6 +62,6 @@ class Transmittal < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["transmittal_ors"]
+    ["transmittal_ors", "transmittables"]
   end
 end

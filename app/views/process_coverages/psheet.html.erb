@@ -20,10 +20,10 @@
           <br>
           <div class="row">
             <div class="col-5">
-              <p class="text-uppercase">PS Date:</p>
+              <p class="text-uppercase">Process Date:</p>
             </div>
             <div class="col-6">
-              <p><b><%= month_day_year(@process_coverage.created_at) %></b></p>
+              <p><b><%= month_day_year(@process_coverage.process_date) %></b></p>
             </div>
           </div>
           <br>
@@ -190,7 +190,7 @@
             <div class="fw-bold fst-italic">Net Premium</div>
           </div>
           <div class="col-4">
-            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_premium_due("net")) %></div>
+            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_net_premium("psheet")) %></div>
           </div>
         </div>
         <!-- <div class="row">

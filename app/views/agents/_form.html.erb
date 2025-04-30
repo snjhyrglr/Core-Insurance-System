@@ -1,22 +1,23 @@
-
 <%= simple_form_for @agent do |f| %>
   <div class="form-inputs mb-3">
     <%= render "user/partials/login_form", f: f, userable: @agent %>
     <div class="row">
-      <%= f.input :first_name, wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :middle_name, wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :last_name, wrapper_html: { class: "col-md-4" } %>
-      <%= f.input :birthdate, as: :string, input_html: {data: {
-        controller: "flatpickr",
-        flatpickr_max_date: Time.zone.now,
-        flatpickr_next_arrow: "Next",
-        flatpickr_prev_arrow: "Prev"}},
-        wrapper_html: { class: "col-md-4" },
-        label: 'Birthdate',
-        error: '*Required' %>
-      <%= f.input :mobile_number, wrapper_html: { class: "col-md-4" } %>
+      <div class="row mb-3">
+        <div class="col-md-12">
+          <%= select_tag :existing_agent_id, 
+              options_from_collection_for_select(@available_agents, :id, ->(agent) { "#{agent.last_name}, #{agent.first_name}" }),
+              prompt: "Select your name if you already exist",
+              class: "form-select",
+              id: "agent_select" %>
+        </div>
+      </div>
+
+      <%= f.input :first_name, wrapper_html: { class: "col-md-4" }, input_html: { id: "first_name" } %>
+      <%= f.input :middle_name, wrapper_html: { class: "col-md-4" }, input_html: { id: "middle_name" } %>
+      <%= f.input :last_name, wrapper_html: { class: "col-md-4" }, input_html: { id: "last_name" } %>
+      <%= f.input :birthdate, as: :string, input_html: { id: "birthdate" }, wrapper_html: { class: "col-md-4" }, label: 'Birthdate', error: '*Required' %>
+      <%= f.input :mobile_number, wrapper_html: { class: "col-md-4" }, input_html: { id: "mobile_number" } %>
       <%= f.association :agent_group, error: '*Required', wrapper_html: { class: "col-md-4" }  %>
-      <%#= f.association :csa, wrapper_html: { class: "col-md-4" }  %>
     </div>
   </div>
 
@@ -24,3 +25,38 @@
     <%= f.button :submit, "Sign Up", class: small_btn('success') %>
   </div>
 <% end %>
+
+<script>
+const agentSelect = document.getElementById('agent_select');
+
+if (agentSelect) {
+  agentSelect.addEventListener('change', function() {
+    const agentId = agentSelect.value;
+    console.log('Agent selected:', agentId);
+
+    if (agentId) {
+      const url = `/agents/${agentId}.json`;
+
+      fetch(url)
+        .then(response => response.json())
+        .then(agent => {
+          console.log('Agent data:', agent);
+          document.getElementById('first_name').value = agent.first_name || '';
+          document.getElementById('middle_name').value = agent.middle_name || '';
+          document.getElementById('last_name').value = agent.last_name || '';
+          document.getElementById('birthdate').value = agent.birthdate || '';
+          document.getElementById('mobile_number').value = agent.mobile_number || '';
+        })
+        .catch(error => {
+          console.error('Error fetching agent details:', error);
+        });
+    } else {
+      document.getElementById('first_name').value = '';
+      document.getElementById('middle_name').value = '';
+      document.getElementById('last_name').value = '';
+      document.getElementById('birthdate').value = '';
+      document.getElementById('mobile_number').value = '';
+    }
+  });
+}
+</script>

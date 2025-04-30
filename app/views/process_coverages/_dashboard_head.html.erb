@@ -9,7 +9,7 @@
       </div>
       <div class="card-footer">
         <small>
-          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 1, current_date: @current_date, date_type: "yearly", title: "COOP PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
+          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 1, current_date: @current_date, date_type: "yearly", title: "MIS PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
             See Details <%= bootstrap_icon "box-arrow-right" %>
           <% end %>
         </small>
@@ -24,7 +24,7 @@
       </div>
       <div class="card-footer">
         <small>
-          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 0, current_date: @current_date, date_type: "yearly", title: "MIS PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
+          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 0, current_date: @current_date, date_type: "yearly", title: "COOP PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
             See Details <%= bootstrap_icon "box-arrow-right" %>
           <% end %>
         </small>
@@ -172,7 +172,7 @@
     </div>
     <div class="row">
       <%= render "process_coverages/table_index", process_coverages: @filtered_pc %>
-    </div>
+  </div>
   </div>
 </div>
 <%= render "process_coverages/partials/reprocess" %>
