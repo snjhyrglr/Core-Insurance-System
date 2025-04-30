@@ -2,10 +2,12 @@
   <%= link_to "Business Checks", treasury_checks_path, class: "dropdown-item" %>
   <%= link_to "Collection Receipts", payment_receipts_path, class: "dropdown-item" %>
   <%= link_to "Invoices", treasury_cashier_entries_path, class: "dropdown-item" %>
-  <li><hr class="dropdown-divider"></li>
-  <%= link_to "For OR", payments_path(status: :for_review), class: "dropdown-item" %>
-  <%= link_to "For Business Checks", requests_treasury_checks_path	, class: "dropdown-item" %>
-  <%= link_to "For Debit Advices", treasury_debit_advices_path	, class: "dropdown-item" %>
+  <!--
+    <li><hr class="dropdown-divider"></li>
+    <%= link_to "For OR", payments_path(status: :for_review), class: "dropdown-item" %>
+    <%= link_to "For Business Checks", requests_treasury_checks_path	, class: "dropdown-item" %>
+    <%= link_to "For Debit Advices", treasury_debit_advices_path	, class: "dropdown-item" %>
+  -->
 <% end %>
 
 <%= render 'layouts/partials/nav_dropdown', title: 'Reports' do %>

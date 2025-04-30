@@ -357,6 +357,7 @@ class ProcessCoveragesController < ApplicationController
       )
     end
   
+    
     @pagy_pc, @filtered_pc = pagy(
       @process_coverages.order(created_at: :desc),
       items: 5,

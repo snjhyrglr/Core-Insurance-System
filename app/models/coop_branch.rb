@@ -7,7 +7,7 @@ class CoopBranch < ApplicationRecord
   has_many :coop_members
   has_many :group_remits
   has_many :process_claims, through: :cooperative
-  
+
   belongs_to :cooperative
   belongs_to :coop_type, optional: true
   belongs_to :geo_region, optional: true
@@ -16,7 +16,7 @@ class CoopBranch < ApplicationRecord
   belongs_to :geo_barangay, optional: true
 
   def to_s
-    name
+    name.upcase
   end
 
   def get_address

@@ -54,7 +54,7 @@ class Team < ApplicationRecord
         when 2 then "Joanna Mae Cruz"
         when 3 then "Sylvia Quinesio"
         when 4 then "Analou Villaries"
-        when 5 then "Erlwin Mijares"
+        when 5 then "Kyle Rod De Leon"
         end
       when "designation"
         case id

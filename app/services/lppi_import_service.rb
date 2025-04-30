@@ -42,7 +42,7 @@ class LppiImportService
       batch_hash = extract_batch_data(row)
       member = find_or_initialize_member(batch_hash)
 
-      next if member.first_name.nil? && member.last_name.nil?
+      next if member.first_name.empty? && member.last_name.empty? || ["NAME OF INSURED / BORROWER", "LAST NAME"].include?(member.last_name)
 
       unless member.persisted?
         create_denied_member(member, "Unenrolled member.")
@@ -228,7 +228,11 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
-    result = new_batch.process_batch(@current_user.is_mis? && @group_remit.is_old_process? ? batch_hash[:premium] : nil, @current_user, @current_user.is_mis? && @group_remit.is_old_process? ? batch_hash[:unused_prem] : nil)
+    result = new_batch.process_batch(
+                        mis_user_and_old_process? ? batch_hash[:premium] : nil,
+                        @current_user,
+                        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+                      )
 
     if result == :no_rate_for_age && !@current_user.is_mis? && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
@@ -255,5 +259,9 @@ class LppiImportService
         create_denied_member(member, e.message.gsub("Mysql2::Error: ", "").gsub(" at row 1", ""))
       end
     end
+  end
+
+  def mis_user_and_old_process?
+    @current_user.is_mis? && @group_remit.is_old_process?
   end
 end
