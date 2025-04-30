@@ -13,7 +13,7 @@
   <%= search_form_for @q do |f| %>
     <%= hidden_field_tag :e, current_user.id if params[:e].present?  %>
     <div class="input-group mb-3">
-      <%= f.text_field :code_or_transmittal_ors_receipt_number_cont, placeholder: 'Search Code/OR #', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
+      <%= f.text_field :code_or_transmittal_ors_receipt_number_or_transmittable_of_Group_Remit_name_cont, placeholder: 'Search Code/OR #', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
       <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
         <%= bootstrap_icon "search" %>
       <% end %>

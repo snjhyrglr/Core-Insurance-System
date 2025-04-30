@@ -43,7 +43,8 @@ class ProcessCoverage < ApplicationRecord
   }
 
   scope :received_team_process_coverages, -> (current_user) {
-    where(status: :for_process, processor: nil, team: current_user.userable.teams)
+    # where(status: :for_process, processor: nil, team: current_user.userable.teams)
+    where(status: :for_process, processor: nil, branch: current_user.userable.branch)
   }
 
   scope :for_process_analyst_coverages, -> (current_user) {
@@ -51,7 +52,8 @@ class ProcessCoverage < ApplicationRecord
   }
 
   scope :other_members_selected, -> (current_user) {
-    where.not(processor: current_user.userable).where(team: current_user.userable.teams)
+    # where.not(processor: current_user.userable).where(team: current_user.userable.teams)
+    where.not(processor: current_user.userable).where(branch: current_user.userable.branch)
   }
 
 
