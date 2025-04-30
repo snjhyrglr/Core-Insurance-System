@@ -109,7 +109,6 @@
         end
       rescue StandardError => e
         # Handle the exception here
-        binding.pry
         respond_to do |format|
           if @group_remit.agreement.plan.acronym == "LPPI"
             format.html { redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
