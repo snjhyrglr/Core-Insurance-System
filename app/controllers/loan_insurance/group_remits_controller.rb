@@ -95,7 +95,7 @@
               # @process_coverage.processor_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee_id
               # @process_coverage.approver_id  = @group_remit.agreement.emp_agreements.find_by(agreement: @group_remit.agreement, active: true).employee.emp_approver.approver_id
               # @process_coverage.team_id = @group_remit.agreement&.team&.id
-              @process_coverage.branch = @group_remit.agreement.cooperative&.geo_region&.territory
+              @process_coverage.branch = @group_remit.agreement.cooperative&.geo_region&.branch
               @process_coverage.status = :for_process
               @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
               # raise 'errors'
@@ -109,6 +109,7 @@
         end
       rescue StandardError => e
         # Handle the exception here
+        binding.pry
         respond_to do |format|
           if @group_remit.agreement.plan.acronym == "LPPI"
             format.html { redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
