@@ -2370,7 +2370,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
     t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
-  create_table "transmittal_ors", charset: "utf8mb4", force: :cascade do |t|
+  create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
     t.bigint "transmittable_id"
