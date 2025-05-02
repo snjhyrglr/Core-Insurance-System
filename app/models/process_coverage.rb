@@ -44,7 +44,7 @@ class ProcessCoverage < ApplicationRecord
 
   scope :received_team_process_coverages, -> (current_user) {
     # where(status: :for_process, processor: nil, team: current_user.userable.teams)
-    includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch)
+    includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
   scope :for_process_analyst_coverages, -> (current_user) {
@@ -403,7 +403,10 @@ class ProcessCoverage < ApplicationRecord
       if current_user.head?
         index_cov_list(current_user.userable_id, :reassess, team, current_user)
       elsif current_user.senior_officer?
-        where(status: :reassess, created_at: start_date..end_date)
+        where(status: :reassess, created_at: start_date..end_date, branch: current_user.userable.branch)
+      elsif current_user.analyst?
+        where(status: :reassess, created_at: start_date..end_date, processor: current_user.userable)
+        
       end
     when "Denied"
       if current_user.head?

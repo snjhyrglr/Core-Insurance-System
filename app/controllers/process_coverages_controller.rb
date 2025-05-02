@@ -340,7 +340,6 @@ class ProcessCoveragesController < ApplicationController
     @title = params[:title]
     @cov_type = params[:cov_type]
     @date_type = params[:date_type]
-  
     @process_coverages = ProcessCoverage.filter_cov_list(
       current_user,
       @cov_type,
