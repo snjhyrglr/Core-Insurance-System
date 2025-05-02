@@ -75,17 +75,18 @@
             <th>Group Remit</th>
             <th>OR Details</th>
             <th>Cooperative</th>
-            <th>Terms</th>
-            <th>Loan</th>
+            <th></th>
             <th>Premium</th>
-            <th>Status</th>
             <th>Substandard</th>
             <th>Actions</th>
           </thead>
           <tbody>
             <% @lppi_batches.each do |lppi| %>
               <tr>
-                <td><small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %></td>
+                <td>
+                  <small><%= batch_status(lppi.status) %></small> <%= lppi.group_remit %> <br>
+                  <%= insurance_status(lppi.insurance_status) %>
+                </td>
                 <td>
                   <%= "#{lppi.group_remit.get_invoice}" %> <br>
                   <% if lppi.group_remit.get_invoice_date == "N/A" %>
@@ -98,15 +99,12 @@
                   <%= lppi.coop_member.cooperative %>
                 </td>
                 <td>
+                  <%= "Amt: #{to_currency(lppi.loan_amount)}" %> <br>
                   <%= "Eff: #{month_day_year(lppi.effectivity_date)}" %> <br>
                   <%= "Exp: #{month_day_year(lppi.expiry_date)}" %> <br>
                   <%= "Terms: #{lppi.terms}" %>
                 </td>
-                <td>
-                  <%= lppi.loan&.name %> - <%= to_currency(lppi.loan_amount) %>
-                </td>
                 <td><%= to_currency(lppi.premium) %></td>
-                <td><%= insurance_status(lppi.insurance_status) %></td>
                 <td>
                   <% if lppi.adjusted_coverages.present? && lppi.adjusted_coverages.where(status: :approved).count == 0 %>
                     <%= link_to "Open", adjustments_loan_insurance_batch_path(lppi), class: "btn btn-sm btn-warning", data: { turbo_frame: "reg_form_modal_xl", turbo: true } %>
