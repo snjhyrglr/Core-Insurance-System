@@ -274,7 +274,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
             if changed_details.present?
               updated_details = changed_details.join(', ')
-              @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user)
+              @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user, type: :corrected)
             end
           end
         end

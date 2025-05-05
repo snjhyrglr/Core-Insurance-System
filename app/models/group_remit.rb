@@ -31,6 +31,12 @@ class GroupRemit < ApplicationRecord
   scope :migrated_group_remits, -> {
     where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
   }
+  scope :remittance_with_for_correction_lppi, -> {
+    includes(loan_batches: :batch_remarks).where(batch_remarks: { status: :mis_correction }, type: "LoanInsurance::GroupRemit")
+  }
+  scope :remittance_with_corrected_lppi, -> {
+    includes(loan_batches: :batch_remarks).where(batch_remarks: { status: :corrected }, type: "LoanInsurance::GroupRemit")
+  }
 
   validates :coop_branch, presence: true, if: :new_record?
   validates :official_receipt, uniqueness: true, allow_nil: true
@@ -567,6 +573,10 @@ class GroupRemit < ApplicationRecord
     batches.where("premium != system_premium").where("system_premium > 0")
   end
 
+  def batches_for_correction
+    batches.includes(:batch_remarks).where(batch_remarks: { status: :mis_correction})
+  end
+
   def all_batches_have_beneficiaries?
     batches.all? { |batch| batch.batch_beneficiaries.exists? }
   end
@@ -829,7 +839,7 @@ class GroupRemit < ApplicationRecord
     if type == "net"
       filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
     else
-      filtered_batches.map { |batch| batch.premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
+      filtered_batches.map { |batch| batch.system_premium.to_f + batch.try(:grace_period_prem).to_s.to_f }.sum
     end
 
     if self.type == "LoanInsurance::GroupRemit"
@@ -856,7 +866,7 @@ class GroupRemit < ApplicationRecord
       prem = 0
 
       scope.each do |batch|
-        prem += batch.adjusted_prem.to_s.to_f > 0 ? batch.adjusted_prem.to_s.to_f : batch.premium.to_s.to_f
+        prem += batch.adjusted_prem.to_s.to_f > 0 ? batch.adjusted_prem.to_s.to_f : batch.system_premium.to_s.to_f
       end
 
       prem
