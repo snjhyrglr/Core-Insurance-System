@@ -689,7 +689,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
-    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : system_premium.to_s.to_f
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
     # unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
 
