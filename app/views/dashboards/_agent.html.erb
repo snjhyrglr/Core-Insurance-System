@@ -76,7 +76,7 @@
             <div class="card-body p-2">
                 <div class="fw-semibold" style="font-size: 0.9rem;">Pending Agent Commission:</div>
                 <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                    <%= number_to_currency(@for_receipts.sum(:agent_com), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                    <%= number_to_currency(@pending_agent_com, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
                 </p>
             </div>
         </div>
@@ -93,6 +93,21 @@
         </div>
         <div class="card-footer py-1 d-flex align-items-center justify-content-between">
             <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+            <i class="fas fa-angle-right"></i>
+        </div>
+    </div>
+</div>
+
+    <div class="col-xl-3 col-md-6">
+    <div class="card bg-secondary text-white mb-3 shadow-sm" style="min-height: 100px;">
+        <div class="card-body p-2">
+            <div class="fw-semibold" style="font-size: 0.8rem;">Total Collection Receipts (OLD PROCESS)</div>
+              <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
+              <%= @total_old_process %>
+              </p>
+        </div>
+        <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+            <%= link_to "See Collection Receipts", agents_old_process_receipts_index_path	, class: "small text-white text-decoration-none fw-semibold" %>
             <i class="fas fa-angle-right"></i>
         </div>
     </div>
@@ -127,6 +142,20 @@
         </div>
     </div>
 
+      <div class="col-xl-3 col-md-6">
+            <div class="card bg-info text-white mb-3 shadow-sm" style="min-height: 100px;">
+                <div class="card-body p-2">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">For Underwriting </div>                      
+                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@for_underwriting_count %> </p>  
+                </div>
+                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
+                    <%= link_to "View Details", agents_for_underwriting_index_path, class: "small text-white text-decoration-none fw-semibold" %>
+                    <i class="fas fa-angle-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
 
 <!-- CLAIMS -->    
@@ -149,15 +178,20 @@
     <p class="card-title">COOP PROCESS</p>
 
     <% my_region = @region %>
-    <% coop_process = @process_claims
-                        .includes(geo_region: :branch)
-                        .where(entry_type: :coop, branches: { id: my_region.branch_id})
-                        .where.not(claim_route: :released) %>
 
-                              
-    <h2 class="text-dark"><%= coop_process.count %> </h2>
+    <% coop_process = [] %>
+
+    <% if my_region&.branch_id.present? %>
+      <% coop_process = @process_claims
+                          .includes(geo_region: :branch)
+                          .where(entry_type: :coop, branches: { id: my_region.branch_id })
+                          .where.not(claim_route: :released) %>
+    <% end %>
+
+    <h2 class="text-dark"><%= coop_process.count %></h2>
     <small class="text-dark"><%= to_currency(coop_process.to_a.sum(&:get_benefit_claim_total)) %></small>
   </div>
+
   <div class="card-footer">
     <small>
       <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "get_by_agent"), class: "text-dark" %>
@@ -165,7 +199,6 @@
   </div>
 </div>
 
-</div>
 
 
 <div class="container mt-4">
@@ -233,7 +266,7 @@
                                        
                 <!-- Content Row -->
 
-                <div class="row">
+    
 
                     <!-- Agent Agreements -->
                     <div class="col-xl-12 col-lg-7" id="sales_breakdown">
@@ -349,6 +382,5 @@ document.addEventListener("turbo:load", function () {
 
 </script>
 <script src="<%= asset_path 'sales-chart.js' %>"></script>
-
 
 

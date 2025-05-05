@@ -20,6 +20,9 @@
                     <% unless current_user.senior_officer? %>
                       <%= link_to 'For VP Review', new_process_remark_path(ref: process_coverage, pro_status: "For VP", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
                     <% end %>
+                    <% if current_user.senior_officer? || current_user.head? || current_user.branch_head? %>
+                      <%= link_to 'For Reassessment', new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <% end %>
                   </ul>
                 </div>
               <% end %>

@@ -51,12 +51,12 @@ class ProcessRemarksController < ApplicationController
         end
       elsif current_user.rank == "head"
         if @max_amount >= @total_gross_prem
-          @rem_status = "approved"
+          @rem_status = params[:rem_status]
         else
           @rem_status = "for_vp_approval"
         end
       elsif current_user.rank == "senior_officer"
-        @rem_status = "approved"
+        @rem_status = params[:rem_status]
       end
 
     else
@@ -144,7 +144,7 @@ class ProcessRemarksController < ApplicationController
         elsif params[:process_remark][:process_status] == "Deny"
           format.html { redirect_to deny_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reassess"
-          format.html { redirect_to reassess_path(id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to reassess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reprocess"
           format.html { redirect_to reprocess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "For Head" || params[:process_remark][:process_status] == "For VP"          

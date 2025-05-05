@@ -8,7 +8,7 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
       status: { source: "GroupRemit.status", cond: :eq },
       member_count: { source: "member_count", cond: :eq, formatter: ->(value) {value.to_i} },
       processed_at: { source: "GroupRemit.created_at", cond: :date_range },
-
+      or_date: {source: "GroupRemit.or_date", cond: :eq}
     }
   end
   
@@ -22,7 +22,7 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
         status: record.status.humanize,
         member_count: record.loan_batches.count,
         processed_at: record.created_at.strftime("%B %d, %Y"),
-      }
+        or_date: record.or_date&.strftime("%B %d, %Y") || "—"      }
     end
   end
 
@@ -41,22 +41,23 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
                                    .distinct
     # agreements = agent.agreements
     
+    selected_year = options[:session][:selected_year].to_i
   
     paid_remit_ids = Treasury::CashierEntry.lppi_payments(agreements).pluck(:entriable_id)
   
     base_scope = GroupRemit
-                .joins(agreement: :cooperative)
-                .left_joins(:loan_batches) # Use :loan_batches instead
-                .where(agreement: agreements)
-                .where("EXTRACT(YEAR FROM group_remits.created_at) = ?", 2025)
-                .where.not(status: "paid")
-                .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
-                .select(
-                  "group_remits.*",
-                  "COUNT(DISTINCT loan_insurance_batches.id) AS member_count",
-                  "COALESCE(SUM(loan_insurance_batches.premium), 0) AS premium"
-                )
-                .group("group_remits.id")
+    .joins(agreement: :cooperative)
+    .left_joins(:loan_batches)
+    .where(agreement: agreements)
+    .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
+    .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
+    .select(
+      "group_remits.*",
+      "COUNT(DISTINCT loan_insurance_batches.id) AS member_count",
+      "COALESCE(SUM(loan_insurance_batches.premium), 0) AS premium"
+    )
+    .group("group_remits.id")
+  
 
 
   # Status Filter

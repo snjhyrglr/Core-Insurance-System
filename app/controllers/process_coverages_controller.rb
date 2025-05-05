@@ -143,8 +143,8 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team
-      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
-      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
+      @coop_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)
       @denied_process_coverages = ProcessCoverage.denied_process_coverage_analyst(current_user)
       @reprocess_coverages = @process_coverages_team.where(status: :reprocess)
@@ -340,7 +340,6 @@ class ProcessCoveragesController < ApplicationController
     @title = params[:title]
     @cov_type = params[:cov_type]
     @date_type = params[:date_type]
-  
     @process_coverages = ProcessCoverage.filter_cov_list(
       current_user,
       @cov_type,
@@ -357,6 +356,7 @@ class ProcessCoveragesController < ApplicationController
       )
     end
   
+    
     @pagy_pc, @filtered_pc = pagy(
       @process_coverages.order(created_at: :desc),
       items: 5,
@@ -730,7 +730,7 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def reassess
-    @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage_id])
+    @process_coverage = ProcessCoverage.find_by(id: params[:id])
     @group_remit = @process_coverage.group_remit
 
     respond_to do |format|
