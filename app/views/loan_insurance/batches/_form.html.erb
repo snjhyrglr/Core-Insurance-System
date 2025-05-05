@@ -39,7 +39,7 @@
         <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
         <%= f.input :expiry_date, as: :string, input_html: { type: 'date', data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
         <%= f.input :terms,input_html: { readonly: true, data: { date_difference_target: "terms"} }, wrapper_html: { class: 'col-md-4' } %>
-
+        <%= f.input :gp, as: :hidden, label: "Grace Period", input_html: {value: @group_remit.agreement.grace_period, data: { date_difference_target: "grace_period" }} %>
         <% if @group_remit&.agreement&.annualize? %>
           <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
           <%= f.input :date_mature, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>

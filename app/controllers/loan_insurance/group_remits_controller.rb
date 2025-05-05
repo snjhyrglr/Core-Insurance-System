@@ -148,6 +148,7 @@
       @batch_with_health_dec = @group_remit.batches_without_health_dec
       @batch_with_incorrect_prem = @group_remit.batches_with_incorrect_prem
       @batch_without_rates = @group_remit.batches.where(premium: 0)
+      @batch_for_correction = @group_remit.batches_for_correction
     end
 
     def new

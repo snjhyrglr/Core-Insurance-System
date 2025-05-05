@@ -709,7 +709,7 @@ class LoanInsurance::Batch < Batch
   end\
 
   def set_terms_and_details
-    self.terms = Batch.compute_terms(expiry_date, effectivity_date)
+    self.terms = Batch.compute_terms(expiry_date, effectivity_date, self)
     self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
