@@ -49,7 +49,8 @@ class ProcessCoveragesController < ApplicationController
       end
   
     elsif current_user.rank == "head"
-      teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+      # teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+      teams = Employee.where(branch: current_user.userable.branch)
   
       @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
       @approved_coverages = @overall_coverages.where(status: :approved)

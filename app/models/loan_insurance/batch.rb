@@ -506,8 +506,14 @@ class LoanInsurance::Batch < Batch
         #   self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # end
 
-        self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
-        self.system_premium = self.premium
+        # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        # self.system_premium = self.premium
+        if agreement.grace_period?
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+        else
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+        end
+        self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
         self.system_premium = 0
