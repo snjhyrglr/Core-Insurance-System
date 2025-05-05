@@ -61,7 +61,7 @@
     <%= to_curr(cov.lppi_premium_due) %>
     <% if cov.lppi_premium_due != cov.system_premium and !cov.group_remit.is_old_process? %>
       <br>
-      <%= content_tag :small, "System Due: #{to_curr(cov.system_premium)}", class: cov.lppi_premium_due < cov.system_premium ? "text-danger" : "text-success" %>
+      <%= content_tag :small, "System Due: #{to_curr(cov.system_premium)}", class: cov.lppi_premium_due > cov.system_premium ? "text-danger" : "text-success" %>
     <% end %>
   </td>
   <% if process_coverage.group_remit.agreement.grace_period? %>
@@ -186,3 +186,4 @@
     
   </td>
 </tr>
+
