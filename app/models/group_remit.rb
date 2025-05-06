@@ -216,7 +216,7 @@ class GroupRemit < ApplicationRecord
 
   def create_notification
     # team = agreement.emp_agreements.find_by(active: true).team
-    Notification.create(notifiable: team, process_coverage: process_coverage, message: "#{self.cooperative.name} - #{self.name} submitted a checklist")
+    # Notification.create(notifiable: team, process_coverage: process_coverage, message: "#{self.cooperative.name} - #{self.name} submitted a checklist")
   end
 
   def set_under_review_status
