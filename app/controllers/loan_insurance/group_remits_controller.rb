@@ -111,9 +111,9 @@
         # Handle the exception here
         respond_to do |format|
           if @group_remit.agreement.plan.acronym == "LPPI"
-            format.html { redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
+            format.html { redirect_to loan_insurance_group_remit_path(@group_remit), alert: e.message }
           else
-            format.html { redirect_to loan_insurance_group_remit_path(@group_remit, p: "sii"), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
+            format.html { redirect_to loan_insurance_group_remit_path(@group_remit, p: "sii"), alert: e.message }
           end
         end
       end
