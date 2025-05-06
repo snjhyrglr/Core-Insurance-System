@@ -697,10 +697,13 @@ class LoanInsurance::Batch < Batch
   def lppi_net_prem
     prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : system_premium.to_s.to_f
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
-    # unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
-
-    prem - coop_sf
+    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : self.unused.to_s.to_f
+  
+    puts "DEBUG => prem: #{prem}, coop_sf: #{coop_sf}, unuse: #{unuse}, net: #{prem - unuse - coop_sf}"
+    
+    prem - unuse - coop_sf
   end
+  
 
   def check_fme(current_user)
     total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount
