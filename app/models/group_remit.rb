@@ -209,7 +209,7 @@ class GroupRemit < ApplicationRecord
   end
 
   def create_notification
-    team = agreement.emp_agreements.find_by(active: true).team
+    # team = agreement.emp_agreements.find_by(active: true).team
     Notification.create(notifiable: team, process_coverage: process_coverage, message: "#{self.cooperative.name} - #{self.name} submitted a checklist")
   end
 
@@ -1001,8 +1001,8 @@ class GroupRemit < ApplicationRecord
         .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
         .count("DISTINCT group_remits.id")
   end
-  
-  
+
+
 
   private
 
