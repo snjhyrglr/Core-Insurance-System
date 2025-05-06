@@ -154,6 +154,7 @@ class DashboardsController < ApplicationController
                                             .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory_id: @my_branch.territory&.id })
     elsif params[:o].present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            # .where(branches: { territory_id: @my_branch.territory.id })
                                             .where(branches: { id: @my_branch.id })
     else
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
