@@ -1,7 +1,6 @@
 <%= simple_form_for(remark, url: accounting_check_remarks_path(@voucher, e_t: @voucher.entry_type, audit: current_user.is_auditor?)) do |f| %>
-  <% if params[:audit].present? && params[:audit].to_s == "true" %>
-    <%= f.input :category, as: :select, collection: Remark.categories.keys.map { |c| [c.humanize, c] } %>
-  <% end %>
+  <%= f.input :category, as: :select, collection: Remark.categories.keys.map { |c| [c.humanize, c] } if params[:audit].present? && params[:audit].to_s == "true" %>
+  <%= f.hidden_field :atn, value: @atn || params[:atn] %>
 
   <div class="form-inputs mb-3">
     <%= f.input :remark, error: '*Required' %>

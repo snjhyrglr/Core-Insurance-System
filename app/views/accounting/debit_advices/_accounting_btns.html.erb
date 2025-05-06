@@ -1,0 +1,53 @@
+<% if current_user.is_accountant? %>
+  <% if current_user.head? and debit_advice.for_approval? %>
+    <%= link_to filled_icon('check-circle', 'Approve'), 
+      post_entry_ledgers_path(debit_advice, e_t: debit_advice.entry_type), 
+      class: small_btn('success mt-1'), 
+      data: {turbo_confirm: "IMPORTANT: This process is not reversible. Post voucher?", turbo_method: :get}, 
+      title: 'Approve'
+    %>
+    <%= link_to icon('arrow-return-left', 'Return'), 
+      new_accounting_check_remark_path(debit_advice, e_t: debit_advice.entry_type, atn: :return), 
+      data: {turbo_frame: 'reg_form_modal' }, 
+      class: small_btn('warning mt-1'), 
+      title: 'Return Voucher' 
+    %>
+    <%= link_to filled_icon('x-circle', 'Cancel'), 
+      new_accounting_check_remark_path(debit_advice, e_t: debit_advice.entry_type, atn: :cancel), 
+      data: {turbo_frame: 'reg_form_modal' }, 
+      class: small_btn('danger mt-1'), 
+      title: 'Cancel Voucher' 
+    %>
+  <% else %>
+    <% if debit_advice.pending? %>
+      <%= link_to filled_icon('check-circle', 'Post'), 
+        for_approval_entry_ledgers_path(debit_advice, e_t: debit_advice.entry_type), 
+        class: small_btn('success mt-1'), 
+        data: {turbo_confirm: "Submit voucher for approval?", turbo_method: :get}, 
+        title: 'Post' 
+      %>
+      <%= link_to filled_icon('pencil', 'Edit'), 
+        edit_accounting_debit_advice_path(debit_advice, e_t: debit_advice.entry_type), 
+        class: small_btn('primary mt-1'), 
+        data: {turbo_frame: 'modal'}, 
+        title: 'Edit receipt' 
+      %> 
+      <%= link_to filled_icon('x-circle', 'Cancel'), 
+        new_accounting_check_remark_path(debit_advice, e_t: debit_advice.entry_type), 
+        data: {turbo_frame: 'reg_form_modal' }, 
+        class: small_btn('danger mt-1'), 
+        title: 'Cancel Voucher' 
+      %>
+    <% end %>
+  <% end %>
+
+  <%= link_to icon('card-list', 'Remarks'), 
+    accounting_check_remarks_path(debit_advice, e_t: debit_advice.entry_type), 
+    class: small_btn('danger mt-1'), 
+    data: {turbo_frame: 'reg_form_modal'} if debit_advice.remarks.present?
+  %>
+  
+  <%= link_to "JV No.: #{debit_advice.journal_entries.last.journal.voucher}", 
+    accounting_journal_path(debit_advice.journal_entries.last.journal) if debit_advice.journal_entries.present?
+  %>
+<% end %>
