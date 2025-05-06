@@ -57,7 +57,7 @@ class ProcessCoveragesController < ApplicationController
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
   
-      @process_coverages_x = ProcessCoverage.team_process_coverages(teams, current_user)
+      @process_coverages_x = ProcessCoverage.received_team_process_coverages(current_user)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
@@ -71,10 +71,10 @@ class ProcessCoveragesController < ApplicationController
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
             
-      
+      @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
  
       if params[:search].present?
-        @process_coverages = @process_coverages_x
+        @process_coverages = @pc_table_index
         .joins(:group_remit)
         .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
       .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
@@ -82,7 +82,7 @@ class ProcessCoveragesController < ApplicationController
         
       
       else
-        @process_coverages = @process_coverages_x
+        @process_coverages = @pc_table_index
       end
   
       if params[:emp_id].present?
@@ -103,7 +103,7 @@ class ProcessCoveragesController < ApplicationController
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
   
-      @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
+      @process_coverages_x = ProcessCoverage.received_team_process_coverages(current_user)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
@@ -117,16 +117,18 @@ class ProcessCoveragesController < ApplicationController
   
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
+
+      @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
   
       if params[:search].present?
-        @process_coverages = @process_coverages_x
+        @process_coverages = @pc_table_index
         .joins(:group_remit)
         .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
         .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
       
       else
-        @process_coverages = @process_coverages_x
+        @process_coverages = @pc_table_index
       end
   
       if params[:emp_id].present?

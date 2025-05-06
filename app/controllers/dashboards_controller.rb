@@ -309,7 +309,7 @@ class DashboardsController < ApplicationController
     @denied_coverages = @overall_coverages.where(status: :denied)
     @on_process_coverages = @overall_coverages.where(status: :for_process)
 
-    @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
+    @process_coverages_x = ProcessCoverage.team_process_coverages(teams, current_user)
     @for_process_coverages = @process_coverages_x.where(status: :for_process)
     @approved_process_coverages = @process_coverages_x.where(status: :approved)
     @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
