@@ -150,13 +150,15 @@ class DashboardsController < ApplicationController
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+                                            # .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory_id: @my_branch.territory&.id })
     elsif params[:o].present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(branches: { id: @my_branch.id })
     else
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+                                            # .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory_id: @my_branch.territory&.id })
     end
     # @process_claims = Claims::ProcessClaim.for_team(current_user.userable.team)
     @for_evaluation = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review,claim_approvers: { user: current_user } )
@@ -179,13 +181,15 @@ class DashboardsController < ApplicationController
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+                                            # .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory_id: @my_branch.territory&.id })
     elsif params[:o].present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(branches: { id: @my_branch.id })
     else
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+                                            # .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory_id: @my_branch.territory&.id })
     end
     render :index
   end
@@ -320,13 +324,14 @@ class DashboardsController < ApplicationController
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+                                            # .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory_id: @my_branch.territory.id })
     elsif params[:o].present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(branches: { id: @my_branch.id })
     else
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { id: @my_branch.id })
+                                            .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory_id: @my_branch.territory.id })
     end
     @for_evaluation = Claims::ProcessClaim.joins(:claim_approvers).where(claim_route: :evaluator_review,claim_approvers: { user: current_user } )
     render :index
