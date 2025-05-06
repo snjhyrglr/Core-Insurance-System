@@ -47,6 +47,10 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
+  scope :selected_team_process_coverage, -> (current_user){
+    includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
+  }
+
   scope :for_process_analyst_coverages, -> (current_user) {
   includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
