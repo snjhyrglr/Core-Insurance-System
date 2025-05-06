@@ -38,7 +38,7 @@ class ApplicationController < ActionController::Base
           when 15 then redirect_to mis_dashboards_path
           when 16 then redirect_to branch_head_dashboards_path
           when 14 then redirect_to actuarial_dashboards_path
-          when 17 then redirect_to process_coverages_path
+          when 17, 29 then redirect_to process_coverages_path
             # when 19 then redirect_to claims_dashboard_claims_process_claims_path
           when 19 then redirect_to claims_dashboards_path
           when 22 then redirect_to csa_dashboards_path
