@@ -12,7 +12,13 @@ class Accounting::Voucher < ApplicationRecord
   has_many :remarks, as: :remarkable, dependent: :destroy
 
   enum audit: { for_audit: 0, approved: 1, pending_audit: 2 }
-  enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
+  enum status: {
+    pending: 0,
+    posted: 1, # in views this is called "approved" 
+    cancelled: 2,
+    for_approval: 3 # in views this is called "posted"
+  }
+
   enum product_category: { life: 0, nonlife: 1}
 
   scope :checks, -> { where(type: "Accounting::Check") }
