@@ -95,14 +95,14 @@
       <% if entry.nonlife? %>
         <div class="d-flex mb-3">
           <span class="small fw-bold col-2">Policy Number: </span>
-          <span class="small col-10"><%= entry.policy_number.upcase %></span>
+          <span class="small col-10"><%= entry&.policy_number&.upcase %></span>
         </div>
       <% end %>
 
       <hr>
       <div class="row mb-3">
         <span class="small fw-bold col-2">Particulars: </span>
-        <span class="small col-10"><%= entry.particulars %></span>
+        <span class="small col-10"><%= entry&.particulars %></span>
       </div>
     </div>
   </div>

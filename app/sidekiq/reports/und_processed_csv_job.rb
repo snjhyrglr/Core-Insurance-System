@@ -84,7 +84,7 @@ class Reports::UndProcessedCsvJob
   end
 
   def csv_headers
-    ["Code", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing",
+    ["Code", "Reference#", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing",
      "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium",
      "Region", "Date", "Processor", "Status"]
   end
@@ -95,6 +95,7 @@ class Reports::UndProcessedCsvJob
 
     [
       record.id,
+      group_remit&.name,
       group_remit&.official_receipt,
       group_remit&.or_date,
       group_remit&.cooperative,

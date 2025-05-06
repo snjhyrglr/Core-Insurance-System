@@ -70,7 +70,7 @@
         <%= render 'layouts/partials/nav_dropdown', title: "<i class=\"bi bi-person-circle\"></i> <small> Hi, #{current_user.userable.first_name}</small>".html_safe do %>
           <li class="nav-item"> <%= link_to current_user.email, current_user, data: { turbo_frame: "modal-xl" }, class: "nav-link" %> </li>
           <li class="nav-item"> <%= link_to "Change Password", edit_user_registration_path, class: "nav-link" %></li>
-          <% if current_user.is_treasurer? %>
+          <% if current_user.is_treasurer? || current_user.admin? %>
             <li class="nav-item"> <%= link_to "Change Details", edit_employee_path(current_user.userable), class: "nav-link", data: {turbo_frame: "remote_modal"} %></li>
           <% end %>
           <% if employee_with_authority_level?(current_user) %>

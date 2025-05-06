@@ -86,6 +86,17 @@
           </div>
         </div>
         <div class="card">
+          <div class="card-body">
+            <p class="card-title">REASSESS</p>
+            <h2>0</h2>
+          </div>
+          <div class="card-footer">
+            <small>
+              <%= link_to cov_list_process_coverages_path(cov_type: "Reassess", current_date: @current_date, date_type: "yearly", title: "REASSESS"), class: "text-dark", data: {turbo_frame: "remote_modal"} do %>
+                See Details <%= bootstrap_icon "box-arrow-right" %>
+              <% end %>
+            </small>
+          </div>
         </div>
       </div>
     </div>

@@ -506,8 +506,14 @@ class LoanInsurance::Batch < Batch
         #   self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # end
 
-        self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
-        self.system_premium = self.premium
+        # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
+        # self.system_premium = self.premium
+        if agreement.grace_period?
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+        else
+          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+        end
+        self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
         self.system_premium = 0
@@ -689,12 +695,15 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
-    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : premium_due.to_s.to_f
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : system_premium.to_s.to_f
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
-    # unused = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : unused.to_s.to_f
-
-    prem - coop_sf
+    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : self.unused.to_s.to_f
+  
+    puts "DEBUG => prem: #{prem}, coop_sf: #{coop_sf}, unuse: #{unuse}, net: #{prem - unuse - coop_sf}"
+    
+    prem - unuse - coop_sf
   end
+  
 
   def check_fme(current_user)
     total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount
@@ -709,7 +718,7 @@ class LoanInsurance::Batch < Batch
   end\
 
   def set_terms_and_details
-    self.terms = Batch.compute_terms(expiry_date, effectivity_date)
+    self.terms = Batch.compute_terms(expiry_date, effectivity_date, self)
     self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name

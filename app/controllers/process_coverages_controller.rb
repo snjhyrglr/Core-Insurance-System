@@ -49,14 +49,15 @@ class ProcessCoveragesController < ApplicationController
       end
   
     elsif current_user.rank == "head"
-      teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+      # teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
+      teams = Employee.where(branch: current_user.userable.branch)
   
       @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
       @approved_coverages = @overall_coverages.where(status: :approved)
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
   
-      @process_coverages_x = ProcessCoverage.team_process_coverages(teams)
+      @process_coverages_x = ProcessCoverage.team_process_coverages(teams, current_user)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
@@ -65,7 +66,7 @@ class ProcessCoveragesController < ApplicationController
       @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
   
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
@@ -143,8 +144,8 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)
       @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team
-      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
-      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
+      @coop_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = ProcessCoverage.approved_process_coverage_analyst(current_user)
       @denied_process_coverages = ProcessCoverage.denied_process_coverage_analyst(current_user)
       @reprocess_coverages = @process_coverages_team.where(status: :reprocess)
@@ -340,7 +341,6 @@ class ProcessCoveragesController < ApplicationController
     @title = params[:title]
     @cov_type = params[:cov_type]
     @date_type = params[:date_type]
-  
     @process_coverages = ProcessCoverage.filter_cov_list(
       current_user,
       @cov_type,

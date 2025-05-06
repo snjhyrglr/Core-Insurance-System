@@ -286,8 +286,10 @@ class DashboardsController < ApplicationController
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
 
-    @corrected = LoanInsurance::Batch.corrected_batches
-    @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
+    # @corrected = LoanInsurance::Batch.corrected_batches
+    # @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
+    @corrected2 = GroupRemit.remittance_with_corrected_lppi
+    @for_correction2 = GroupRemit.remittance_with_for_correction_lppi
 
     render :index
   end

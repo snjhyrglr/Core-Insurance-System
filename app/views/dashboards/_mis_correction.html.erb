@@ -17,8 +17,8 @@
             <th></th>
           </thead>
           <tbody>
-            <% if @for_correction.count > 0 %>
-              <% @for_correction.each do |batch| %>
+            <% if @for_correction2.count > 0 %>
+              <% @for_correction2.each do |batch| %>
                 <% coop_member = CoopMember.find(batch.coop_member_id)%>
                 <tr>
                   <td><%= coop_member %></td>

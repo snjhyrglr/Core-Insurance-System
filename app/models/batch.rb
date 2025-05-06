@@ -89,7 +89,7 @@ class Batch < ApplicationRecord
     includes(group_remits: {agreement: :plan}).where(plan: {id: [1,3,4]}).where(group_remits: {mis_user: user_id}).count
   end
 
-  def self.compute_terms(expiry_date, effectivity_date)
+  def self.compute_terms(expiry_date, effectivity_date, batch=nil)
     # ! revert the formula to the original formula due to incorrect terms computation
     # ((expiry_date - effectivity_date) / (365/12)).to_f.round
     # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
@@ -104,7 +104,11 @@ class Batch < ApplicationRecord
       leftover_days = (expiry_date - month_anniversary).to_i
     end
 
-    months += 1 if leftover_days >= 15
+    if batch.present? && batch.group_remit.agreement.grace_period? # Checking for agreements with grace period like MASCOOP
+      months += 1 if leftover_days >= 30
+    else
+      months += 1 if leftover_days >= 15
+    end
     months
   end
 
