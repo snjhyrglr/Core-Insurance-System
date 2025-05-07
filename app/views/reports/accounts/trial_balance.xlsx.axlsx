@@ -1,0 +1,78 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+header_text_end_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :right } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_text_end_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :right } # Center text
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center }, # Center text
+)
+
+wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
+  sheet.add_row [ 
+    "CODE", "TITLE", "DEBIT", "CREDIT"
+  ], style: header_style
+
+
+  @accounts.each do |a|
+    case a.code
+      when "A-0222", "NL-A-0002"
+        sheet.add_row ["ASSETS", nil, nil, nil], style: header_style
+      when "L-1-2-1", "NL-L-0002"
+        sheet.add_row ["LIABILITIES", nil, nil, nil], style: header_style
+      when "M-1-1", "NL-M-0007"
+        sheet.add_row ["EQUITY", nil, nil, nil], style: header_style
+      when "I-0036", "NL-I-0019"
+        sheet.add_row ["INCOME", nil, nil, nil], style: header_style
+      when "E-1-2-2", "NL-E-0002"
+        sheet.add_row ["EXPENSE", nil, nil, nil], style: header_style
+      when "S-1-1"
+        sheet.add_row ["STATUTORY RESERVE", nil, nil, nil], style: header_style
+    end
+
+    sheet.add_row [
+      a.code,
+      a.name,
+      to_curr(a.total_debit),
+      to_curr(a.total_credit)
+    ], style: [ bordered_style, bordered_style, bordered_text_end_style, bordered_text_end_style ]
+  end
+
+  sheet.add_row [ 
+    "TOTAL",
+    nil,
+    to_curr(@total_debit),
+    to_curr(@total_credit)
+    ], style: [ header_style, header_style, header_text_end_style, header_text_end_style ]
+end

@@ -1,4 +1,5 @@
 <% batch_presenter = BatchPresenter.new(cov, process_coverage.group_remit.agreement) %>
+<% remittance = process_coverage.group_remit %>
 <tr id="covx_<%= cov.id %>" class="<%= check_md_reco(cov) %>">
   <% birth_date = cov.coop_member.member.birth_date %>
   <td>
@@ -21,7 +22,11 @@
   </td>
   <td>
     <% if cov.invoice.present? %>
-      <%= content_tag :small, cov.invoice.or_no %>
+      <%= content_tag :small, cov.invoice.or_no %> <br>
+      <%= content_tag :small, month_day_year(cov.invoice.or_date) %>
+    <% elsif remittance.is_old_process? && remittance.official_receipt.present? %>
+      <%= content_tag :small, remittance&.official_receipt %> <br>
+      <%= content_tag :small, month_day_year(remittance&.or_date) %>
     <% end %>
   </td>
   <td>

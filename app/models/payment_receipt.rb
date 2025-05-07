@@ -12,7 +12,7 @@ class PaymentReceipt < ApplicationRecord
   belongs_to :creator, class_name: "User"
   belongs_to :editor, class_name: "User", optional: true
 
-  # has_many :invoices, class_name: "Treasury::CashierEntries", foreign_key: "invoice_id"
+  # has_many :invoices, class_name: "Treasury::9CashierEntries", foreign_key: "invoice_id"
   has_many :invoice_receipts, dependent: :destroy, class_name: "Treasury::InvoiceReceipt"
   has_many :invoices, through: :invoice_receipts
   has_many :general_ledgers, as: :ledgerable, dependent: :destroy

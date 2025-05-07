@@ -1,9 +1,11 @@
 class Plan < ApplicationRecord
   validates_presence_of :name
 
+
   before_save :format_name
 
   has_many :agreement_benefits
+  has_many :targets
 
   GROUP_PLANS = Plan.where(acronym: ['SIP', 'SII', 'GBLISS', 'KOOPamilya']).to_a
 

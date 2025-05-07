@@ -42,7 +42,7 @@ class GroupRemitsController < InheritedResources::Base
       end
     rescue StandardError => e
       respond_to do |format|
-        format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
+        format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: e.message }
       end
     end
   end
@@ -54,7 +54,7 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def for_ors
-    @requests = LifeInvoiceRequest.includes(:invoicable).for_invoice.order(created_at: :desc)
+    @requests = LifeInvoiceRequest.for_invoice_remittances(current_user.userable)
 
     @pagy, @requests = pagy(@requests, items: 10)
   end
@@ -78,8 +78,17 @@ class GroupRemitsController < InheritedResources::Base
   def create
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @group_remit = @agreement.group_remits.build(type: "Remittance")
-    @group_remit.coop_branch = current_user.is_mis? ? @cooperative.coop_branches.find_by(id: params[:coop_branch_id]) : current_user.userable.coop_branch
-    @group_remit.is_old_process = false
+    if current_user.is_mis?
+      @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
+    elsif current_user.is_agent?
+      agent = current_user.userable
+      agreement = agent.agreements.where(id: @agreement).first
+      @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: agreement.cooperative_id)
+
+    else
+      @group_remit.coop_branch = current_user.userable.coop_branch
+    end
+        @group_remit.is_old_process = false
     pending_remittances = @agreement.group_remits.for_renewal_or_pending_remittances(current_user)
     anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
     last_pending_remittance = if params[:anniversary_id].present?
@@ -186,16 +195,20 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def set_anniversary(anniversary_type, anniv_id)
-    if anniversary_type.downcase == "single" || anniversary_type.downcase == "multiple"
+    if (anniversary_type.downcase == "single" || anniversary_type.downcase == "multiple")
       anniv_date = @agreement.anniversaries.find_by(id: anniv_id)
-      anniv_date&.anniversary_date
+      if anniv_date.nil?
+        Date.today.prev_month.end_of_month.next_year
+      else
+        anniv_date&.anniversary_date - 1.day
+      end
     elsif (anniversary_type.downcase == "12 months" or anniversary_type.nil?)
       Date.today.prev_month.end_of_month.next_year
     end
   end
 
   def check_userable_type
-    unless current_user.userable_type == "CoopUser"
+    unless current_user.userable_type == "CoopUser" or current_user.userable_type == "Agent"
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
@@ -215,8 +228,10 @@ class GroupRemitsController < InheritedResources::Base
     @process_coverage = group_remit.build_process_coverage
     @process_coverage.effectivity = group_remit.effectivity_date
     @process_coverage.expiry = group_remit.expiry_date
-    @process_coverage.team_id = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).team_id
+    # @process_coverage.team_id = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).team_id
+    @process_coverage.branch = group_remit.agreement.cooperative&.geo_region&.branch
     @process_coverage.set_default_attributes
     group_remit.create_notification
+    group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
   end
 end

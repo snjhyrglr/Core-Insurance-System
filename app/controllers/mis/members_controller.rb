@@ -3,7 +3,7 @@ class Mis::MembersController < ApplicationController
     if can? :read, Member
       @q = Member.ransack(params[:q])
       @members = @q.result.order(:last_name, :first_name)
-      @pagy, @members = pagy(@members, items: 10)
+      @pagy, @members = pagy(@members, limit: 50)
     else
       head :forbidden
     end

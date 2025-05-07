@@ -16,6 +16,31 @@ class Claims::ProcessClaim < ApplicationRecord
     .group('benefits.name')
   }
 
+  scope :for_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, branches: { id: branch_id }).where.not(entry_type: :coop) }
+  scope :coop_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { id: branch_id }) }
+  scope :get_by_user, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, branches: { id: branch_id }).where.not(entry_type: :coop, claim_route: :released) }
+  scope :get_by_user_coop, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
+  scope :by_coop, ->(cooperative_id) { joins(geo_region: :branch).where(cooperative_id: cooperative_id).where.not(claim_route: :released) }
+  scope :get_by_set_user, ->(user_id, branch_id) { joins(geo_region: :branch).where(user_id: user_id, branches: { id: branch_id }) }
+  scope :evaluator, ->(user) { joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: user }) }
+  scope :evaluator_view, ->(user) { joins(:claim_approvers).where(claim_approvers: { user: user }) }
+  scope :coso_evaluate, ->(user) { joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: user }) }
+  scope :by_coso, ->(territory) { joins(geo_region: :branch).where(branches: { territory: territory }) }
+  # scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
+  scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { territory_id: Branch.find(branch_id).territory.id }) } # change to territory
+  scope :get_by_agent, ->(user, branch_id) { joins(geo_region: :branch).where(entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
+  scope :by_region_and_year, ->(region_id, fiscal_year) {
+    scope = joins(cooperative: :geo_region)
+    scope = scope.where(geo_regions: { id: region_id }) if region_id.present?
+    if fiscal_year.present?
+      scope = scope.where(date_file: fiscal_year.start_date..fiscal_year.end_date)
+    end
+    scope
+  }
+  
+    
+
+
   enum nature_of_claim: {
     LIFE: 0, # Life
     HIB: 1, # Hospital Income Benefit
@@ -87,7 +112,8 @@ class Claims::ProcessClaim < ApplicationRecord
     reinsurance_verified: 27,
     claims_fund_preparation: 28,
     claims_fund_head_approval: 29,
-    released: 30
+    released: 30,
+    payment_ready: 31
   }
 
   belongs_to :insurable, polymorphic: true
@@ -130,6 +156,13 @@ class Claims::ProcessClaim < ApplicationRecord
 
   def self.get_route (i)
     claim_routes.key(i)
+  end
+
+  def self.agent_coop_claims(year, coop_ids)
+    where(
+      date_file: year.start_date..year.end_date,
+      cooperative_id: coop_ids
+    )
   end
 
   def get_total_tat
@@ -315,7 +348,7 @@ reg.get_claim_amount('cover'), reg.claim_type, reg.cause, reg.claim_type_nature,
 
 
 
- 
+
 
 
   # scope :by_user_team, ->(user) {

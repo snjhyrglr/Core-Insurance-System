@@ -3,10 +3,12 @@
   <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
   <div class="form-inputs">
     <div class="row">
-      <%= f.input :first_name, wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :middle_name, wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :last_name, wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+      <%= f.input :first_name, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :middle_name, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :last_name, wrapper_html: { class: "col-md-4" } %>
+    </div>
+    <div class="row">
+      <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-4' } %>
       <%#= f.input :birthdate, as: :string, input_html: {data: {
         controller: "flatpickr",
         flatpickr_max_date: Time.zone.now,
@@ -16,11 +18,12 @@
         label: 'Birthdate',
         error: '*Required' %>
       <%#= f.input :mobile_number, wrapper_html: { class: "col-md-6" } %>
-      <%= f.input :employee_number, required: true, wrapper_html: { class: "col-md-6" } %>
-      <%= f.association :branch, wrapper_html: { class: "col-md-6" } %>
-        <%= f.input :designation, wrapper_html: { class: "col-md-6" } %>
-        <%= f.association :department, wrapper_html: { class: "col-md-6" } %>
-      
+      <%= f.input :employee_number, required: true, wrapper_html: { class: "col-md-4" } %>
+      <%= f.input :designation, wrapper_html: { class: "col-md-4" } %>
+    </div>
+    <div class="row">
+      <%= f.association :branch, wrapper_html: { class: "col-md-4" } %>
+      <%= f.association :department, wrapper_html: { class: "col-md-4" } if current_user.admin? %>
     </div>
     <%#= f.input :status,collection: ClaimBenefit::Status, prompt: "Select a status" %>
   </div>

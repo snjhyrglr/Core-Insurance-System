@@ -86,6 +86,8 @@ Rails.application.configure do
     logger           = ActiveSupport::Logger.new(STDOUT)
     logger.formatter = config.log_formatter
     config.logger    = ActiveSupport::TaggedLogging.new(logger)
+  else
+    config.logger = ActiveSupport::Logger.new(Rails.root.join("log", "production.log"), 5, 100.megabytes)
   end
 
   # Do not dump schema after migrations.

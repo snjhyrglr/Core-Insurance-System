@@ -25,17 +25,18 @@ class CoopMember < ApplicationRecord
   delegate :age, to: :member
 
   belongs_to :cooperative
-  belongs_to :coop_branch
+  belongs_to :coop_branch, optional: true
   belongs_to :member
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "coop_member_id", dependent: :destroy
   has_many :batch_health_decs, through: :loan_batches
   has_many :batches, dependent: :destroy
+  has_many :batch_remits, through: :batches
   has_many :agreements_coop_members
   has_many :agreements, through: :agreements_coop_members
   # has_many :process_claims, class_name: "Claims::ProcessClaim"
   has_many :process_claims, as: :insurable, class_name: "Claims::ProcessClaim"
 
-  enum import_type: { manual: 0, import: 1 }
+  enum import_type: { manual: 0, import: 1, migrate: 2 }
 
   def self.ransackable_attributes(auth_object = nil)
     ["coop_branch_id", "cooperative_id", "created_at", "deceased", "full_name", "id", "member_id", "membership_date", "old_mem_code", "transferred", "updated_at"]
@@ -66,9 +67,8 @@ class CoopMember < ApplicationRecord
   def active_loans(group_remit, loan_type = nil)
     unused_ids = group_remit.batches.pluck(:unused_loan_id).compact
 
-    active_loans = LoanInsurance::Batch.joins(:group_remit)
+    active_loans = self.loan_batches.joins(:group_remit)
                         .where(group_remit: { status: :paid })
-                        .where(coop_member_id: self)
                         .where(insurance_status: :approved)
                         .where.not(status: :expired)
                         .where.not(status: :terminated)

@@ -10,7 +10,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
     # initialize forms
     # new agent
+    
     @agent = Agent.new()
+    @available_agents = Agent.order(:last_name)
     @agent.build_user
 
     # new coop_user

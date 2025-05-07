@@ -19,6 +19,7 @@ class Agreement < ApplicationRecord
   belongs_to :team, optional: true
   belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
   belongs_to :editor, class_name: 'User', foreign_key: 'editor_id', optional: true
+  
 
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits
@@ -32,11 +33,14 @@ class Agreement < ApplicationRecord
   has_many :anniversaries, dependent: :destroy
   has_many :agreements_coop_members
   has_many :coop_members, through: :agreements_coop_members
+  # has_many :coop_members, through: :cooperative #commented this line due to error when deleting batch in group_remits
   has_many :loan_rates, class_name: 'LoanInsurance::Rate', dependent: :destroy
   has_many :special_arrangements, dependent: :destroy
   has_many :denied_members
   has_one :agreement_proposal, dependent: :destroy
   has_one :group_proposal, through: :agreement_proposal
+  has_many :targets, through: :agent
+  has_many :plans
 
 
   accepts_nested_attributes_for :agreement_benefits, reject_if: :all_blank, allow_destroy: true
@@ -79,6 +83,17 @@ class Agreement < ApplicationRecord
       when 32 then dvo_moas.or(cdo_moas)
     end
   }
+
+  def self.ransackable_associations(auth_object = nil)
+    super + ['cooperative']
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    super + ['name']
+  end
+
+  ransack_alias :agreement_cooperative_name, :cooperative_name
+
 
   # * Class Methods *#
 
@@ -253,6 +268,10 @@ class Agreement < ApplicationRecord
     ["GYRTBR", "GYRTFR"].include?(plan.acronym.upcase)
   end
 
+  # def is_lppi?
+  #   plan.acronym == "LPPI"
+  # end
+
   # * Getter Methods *#
 
   def get_rate_min_age
@@ -307,6 +326,6 @@ class Agreement < ApplicationRecord
   end
 
   def check_dependents?
-    agreement_benefits.find_by(insured_type: :principal).with_dependent?
+    agreement_benefits.find_by(insured_type: :principal)&.with_dependent?
   end
 end

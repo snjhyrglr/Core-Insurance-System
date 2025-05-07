@@ -23,6 +23,10 @@ module BatchesLoader
         @f_batches = @group_remit.batches.joins(:agreement_benefit).where(agreement_benefits: params[:rank_filter])
       elsif params[:insurance_status].present?
         @f_batches = batches_eager_loaded.where(insurance_status: params[:insurance_status].to_sym)
+      elsif params[:without_prem].present?
+        @f_batches = @group_remit.batches.where(premium: 0)
+      elsif params[:for_correction].present?
+        @f_batches = @group_remit.batches_for_correction(created_at: :desc)
       else
         @f_batches = batches_eager_loaded
       end

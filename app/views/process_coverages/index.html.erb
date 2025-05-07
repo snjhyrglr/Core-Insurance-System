@@ -7,10 +7,11 @@
   <% if current_user.senior_officer? %>
     <%= render "dashboards/coso" %>
     <%#= render "process_coverages/analysts_inventory" %>
-  <% elsif current_user.head? %>
+  <% elsif current_user.head? || current_user.admin? %>
     <%= render "process_coverages/dashboard_head" %>
   <% elsif current_user.analyst? %>
     <%= render "process_coverages/dashboard_analyst" %>
     
   <% end %>
 <% end %>
+

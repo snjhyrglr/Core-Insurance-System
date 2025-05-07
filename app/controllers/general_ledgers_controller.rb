@@ -163,7 +163,7 @@ class GeneralLedgersController < ApplicationController
   def handle_payment_receipt
     raise "Please add an invoice first" if @entry.invoices.empty?
     raise "Unable to post receipt, #{@ledgers.empty? ? "no entries." : "credit and debit total balanced."}" if invalid_ledger_balance?
-    raise "Unable to submit receipt, credit and debit total not equal to amount paid" if @ledgers.total_debit != @entry.amount
+    raise "Unable to post receipt, credit and debit total not equal to amount paid" if @ledgers.total_debit != @entry.amount
 
     if @entry.update(status: :posted, post_date: Date.today)
       tracker = @entry.invoices.first.invoice_request_tracker

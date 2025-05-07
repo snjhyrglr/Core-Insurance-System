@@ -1,0 +1,93 @@
+
+
+<%= stylesheet_link_tag "data_tables", "data-turbo-track": "reload" %>
+
+
+
+<div class="container mt-5">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white">
+      <h2 class="mb-0">GYRT Group Remits</h2>
+    </div>
+
+    <div class="card-body">
+
+
+    <div class="mb-3 bg-light p-2 rounded shadow-sm">
+    <div class="row g-2 align-items-center">
+      <div class="col-auto">
+        <label for="start_date" class="form-label fw-semibold mb-0">Start Date:</label>
+      </div>
+      <div class="col-auto">
+        <input type="date" id="start_date" class="form-control form-control-sm" style="max-width: 180px;">
+      </div>
+  
+      <div class="col-auto">
+        <label for="end_date" class="form-label fw-semibold mb-0">End Date:</label>
+      </div>
+      <div class="col-auto">
+        <input type="date" id="end_date" class="form-control form-control-sm" style="max-width: 180px;">
+      </div>
+  
+      <div class="col-auto">
+        <button id="filter" class="btn btn-sm btn-primary">Filter</button>
+      </div>
+  
+      <div class="col-auto">
+        <%= link_to agents_group_remits_index_path, class: "btn btn-outline-secondary btn-sm d-flex align-items-center justify-content-center" do %>
+          <%= bootstrap_icon "arrow-counterclockwise" %> 
+        <% end %>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+      <p class="mb-0 fw-semibold text-secondary fs-6">Status:</p>
+      <%= render 'shared/filter_btn' do %>
+        <%= link_to "All Statuses", "#", class: "dropdown-item status-filter", data: { status: "" } %>
+        <%= link_to "Paid", "#", class: "dropdown-item status-filter", data: { status: "paid" } %>
+        <%= link_to "For Payment", "#", class: "dropdown-item status-filter", data: { status: "for_payment" } %>
+        <%= link_to "Payment Verification", "#", class: "dropdown-item status-filter", data: { status: "payment_verification" } %>
+        <%= link_to "For Renewal", "#", class: "dropdown-item status-filter", data: { status: "for_renewal" } %>
+        <%= link_to "Expired", "#", class: "dropdown-item status-filter", data: { status: "expired" } %>
+        <%= link_to "With Pending Members", "#", class: "dropdown-item status-filter", data: { status: "pending" } %>
+        <%= link_to "With Substandard Members", "#", class: "dropdown-item status-filter", data: { status: "with_substandard_members" } %>
+        <%= link_to "Reupload Payment", "#", class: "dropdown-item status-filter", data: { status: "reupload_payment" } %>
+        <%= link_to "Under Review", "#", class: "dropdown-item status-filter", data: { status: "under_review" } %>
+      <% end %>
+    </div>
+    
+      
+      <input type="hidden" id="selected_status">
+      
+
+    </div>
+  </div>
+  
+  
+
+  </div>
+
+
+    <div class="table-responsive">
+    <table id="group-remit-datatable"
+           data-controller="group-remit-datatable"
+           data-group-remit-datatable-target="table"
+           data-group-remit-datatable-source="/agents/group_remits/index.json"
+           class="table table-striped table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Remittance Name</th>
+          <th>Coop Name</th>
+          <th>Premium</th>
+          <th>Status</th>
+          <th>Member Count</th>
+          <th>Processed At</th>
+          <th> OR Date </th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  
+
+
+            

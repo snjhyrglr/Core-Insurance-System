@@ -1,6 +1,16 @@
 <div class="mb-2">
+
   <% if current_user.is_mis? %>
     <%= render 'branch_modal', url: loan_insurance_group_remits_path %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('secondary me-3')}" %>
+    <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
+      class: small_btn('success'), 
+      data: {bs_toggle: "modal",
+        bs_target: "#selectBranch"
+      }
+    %>
+    <% elsif current_user.is_agent? %>
+    <%= render 'agent_remittance', url: loan_insurance_group_remits_path %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('secondary me-3')}" %>
     <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
       class: small_btn('success'), 
@@ -18,15 +28,22 @@
 <h3 class="card-title mb-1 text-primary">LOAN PAYMENT PROTECTION INSURANCE</h3>
 <div class="<%= flex_justify_align('between') %> mb-1">
   <div class="d-flex gap-1">
-    <%= search_form_for @q, url: loan_insurance_group_remits_path do |f| %>
-      <div class="form-group d-flex gap-1">
-        <%= f.search_field :name_or_official_receipt_cont, placeholder: "Search OR# or Name", class: "form-control" %>
-        <%= button_tag(type: 'submit', class: small_btn('warning text-dark'), style: 'width: 40px') do %>
-          <i class='bi bi-search'></i>
-        <% end %>
-      </div>
-    <% end %>
-    <%= link_to loan_insurance_group_remits_path, class: "btn btn-secondary mb-1", title: "Reload" do %>
+
+  <%= search_form_for @q, url: loan_insurance_group_remits_path do |f| %>
+    <div class="form-group d-flex gap-1">
+      <%= f.search_field :name_or_official_receipt_or_reference_receipt_ref_no_cont, placeholder: "Search OR# or Name or Reference No.", class: "form-control" %>
+      <%= f.hidden_field :a, value: params[:a]  %>
+      <%= button_tag(type: 'submit', class: small_btn('warning text-dark'), style: 'width: 40px') do %>
+        <i class='bi bi-search'></i>
+      <% end %>
+    </div>
+  <% end %>
+  
+  
+  
+  
+
+    <%= link_to loan_insurance_group_remits_path(a: params[:a]), class: "btn btn-secondary mb-1", title: "Reload" do %>
       <i class="bi bi-arrow-clockwise"></i>
     <% end %>
   </div>
@@ -42,6 +59,7 @@
     <thead>
       <tr class="table-dark">
         <th class="text-start" scope="col">Name</th>
+        <th class="text-start" scope="col">Reference No.</th>
         <th class="text-start" scope="col">OR #</th>
         <th class="text-start" scope="col">Date Submitted</th>
         <th class="text-start" scope="col">Branch</th>
@@ -60,3 +78,4 @@
       <% end %>
     </tbody>
   </table>
+

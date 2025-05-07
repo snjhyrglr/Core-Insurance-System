@@ -42,7 +42,7 @@ class LppiImportService
       batch_hash = extract_batch_data(row)
       member = find_or_initialize_member(batch_hash)
 
-      next if member.first_name.nil? && member.last_name.nil?
+      next if member.first_name.empty? && member.last_name.empty? || ["NAME OF INSURED / BORROWER", "LAST NAME"].include?(member.last_name)
 
       unless member.persisted?
         create_denied_member(member, "Unenrolled member.")
@@ -211,7 +211,7 @@ class LppiImportService
     if @agreement.unusable? && batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
       unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
 
-      if unused.nil? && !@current_user.is_mis?
+      if unused.nil? && !@current_user.is_mis? && !@group_remit.is_old_process?
         create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
         return
       end
@@ -228,17 +228,23 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
-    result = new_batch.process_batch(@current_user.is_mis? ? batch_hash[:premium] : nil, @current_user, @current_user.is_mis? ? batch_hash[:unused_prem] : nil)
+    result = new_batch.process_batch(
+                        mis_user_and_old_process? ? batch_hash[:premium] : nil,
+                        @current_user,
+                        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+                      )
 
-    if result == :no_rate_for_age
+    if result == :no_rate_for_age && !@current_user.is_mis? && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
-    elsif result == :no_rate_for_amount
+    elsif result == :no_rate_for_amount && !@current_user.is_mis? && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members age #{new_batch.age} and sum insured #{number_to_currency(batch_hash[:sum_insured].to_f, unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
     else
       begin
-        new_batch.save!
+        new_batch.check_fme(@current_user) if new_batch.save!
+        new_batch.batch_remarks.create!(remark: "No rate available for this coverage", user: @current_user.userable) if result != true
+
         check_member_birth_date(new_batch)
         increment_added_members_counter
       rescue ActiveRecord::RecordInvalid => e
@@ -253,5 +259,9 @@ class LppiImportService
         create_denied_member(member, e.message.gsub("Mysql2::Error: ", "").gsub(" at row 1", ""))
       end
     end
+  end
+
+  def mis_user_and_old_process?
+    @current_user.is_mis? && @group_remit.is_old_process?
   end
 end

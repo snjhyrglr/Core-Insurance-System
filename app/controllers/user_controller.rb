@@ -12,7 +12,7 @@ class UserController < ApplicationController
 		end
 
 		def emp_users
-			@q = User.where(userable_type: "Employee", rank: nil).ransack(params[:q])
+			@q = User.where(userable_type: "Employee").ransack(params[:q])
 			# @users = User.where(userable_type: "Employee", rank: nil)
 			@users = @q.result(distinct: true).includes(userable: :department)
 

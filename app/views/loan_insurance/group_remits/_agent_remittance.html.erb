@@ -1,0 +1,42 @@
+<div class="modal fade" id="selectBranch" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center text-primary" id="staticBackdropLabel">New Batch</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <%= form_with url: url, method: :post do |f| %>
+
+          <!-- Branch Selection -->
+          <%= f.select :coop_branch_id, 
+            options_from_collection_for_select(@cooperative.coop_branches, :id, :name), 
+            {prompt: "Select a branch"}, { class: 'form-select mb-3' } 
+          %>
+
+          <!-- New Fields -->
+          <div class="mb-3">
+            <%= f.label :ref_no, "Reference No.:" %>
+            <%= f.text_field :ref_no, class: "form-control", placeholder: "Enter reference number" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :ref_amount, "Amount:" %>
+            <%= f.number_field :ref_amount, class: "form-control", placeholder: "Enter amount", step: "0.01" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :ref_date, "Reference Date:" %>
+            <%= f.date_field :ref_date, class: "form-control" %>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="text-center">
+            <%= f.submit "New Batch", class: "btn btn-sm btn-success mt-3" %>
+          </div>
+
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -20,10 +20,10 @@
           <br>
           <div class="row">
             <div class="col-5">
-              <p class="text-uppercase">PS Date:</p>
+              <p class="text-uppercase">Process Date:</p>
             </div>
             <div class="col-6">
-              <p><b><%= month_day_year(@process_coverage.created_at) %></b></p>
+              <p><b><%= month_day_year(@process_coverage.process_date) %></b></p>
             </div>
           </div>
           <br>
@@ -87,7 +87,7 @@
               <p class="text-uppercase">Branch:</p>
             </div>
             <div class="col-6">
-              <p><b>Main Branch</b></p>
+              <p><b><%= @process_coverage.group_remit&.coop_branch&.name %></b></p>
             </div>
           </div>
           <br>
@@ -121,10 +121,13 @@
           <th>Premium Due</th>
         </thead>
         <tbody>
-          <% effectivity = @process_coverage.effectivity.nil? ? @process_coverage.group_remit.batches.first.effectivity_date : @process_coverage.effectivity %>
-          <% expiry = @process_coverage.expiry.nil? ? @process_coverage.group_remit.batches.first.expiry_date : @process_coverage.expiry %>
+          <% agreement = @process_coverage.group_remit.agreement.decorate %>
+          <%# effectivity = @process_coverage.effectivity.nil? ? @process_coverage.group_remit.batches.first.effectivity_date : @process_coverage.effectivity %>
+          <%# expiry = @process_coverage.expiry.nil? ? @process_coverage.group_remit.batches.first.expiry_date : @process_coverage.expiry %>
+          <% effectivity = agreement.is_lppi? ? @process_coverage.get_lppi_effective : @process_coverage.group_remit.effectivity_date %>
+          <% expiry = agreement.is_lppi? ? @process_coverage.get_lppi_expiry : @process_coverage.group_remit.expiry_date %>
           <td><%= @process_coverage.group_remit.batches.where(insurance_status: :approved).count %></td>
-          <td><%= psheet_currency(@total_life_cov) %></td>
+          <td><%= psheet_currency(@process_coverage.group_remit.batches.where(insurance_status: :approved).sum(:loan_amount)) %></td>
           <td><%= effectivity.strftime("%m/%d/%Y") %></td>
           <td><%= expiry.strftime("%m/%d/%Y") %></td>
           <td><%= psheet_currency(@process_coverage.group_remit.total_premium) %></td>
@@ -174,11 +177,11 @@
           <div class="col-6">
             <div>Premium Due</div>
             <div>Unuse Premium</div>
-            <div>Less Service Fee</div>
+            <div>Less Service Fee (<%= @process_coverage.group_remit.agreement.coop_sf %>)</div>
           </div>
           <div class="col-4">
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium) %></div>
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.get_unused_premiums) %></div>
+            <div class="text-end"><%= @process_coverage.group_remit.type == "LoanInsurance::GroupRemit" ? psheet_currency(@process_coverage.group_remit.get_unused_premiums) : 0 %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("psheet")) %></div>
           </div>
         </div>
@@ -187,7 +190,7 @@
             <div class="fw-bold fst-italic">Net Premium</div>
           </div>
           <div class="col-4">
-            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_premium_due("net")) %></div>
+            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_net_premium("psheet")) %></div>
           </div>
         </div>
         <!-- <div class="row">
@@ -197,9 +200,9 @@
             <div>Less Service Fee</div>
           </div>
           <div class="col-4">
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium_paid("psheet")) %></div>
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_under_payment) %></div>
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_up_sf) %></div>
+            <div class="text-end"><%#= psheet_currency(@process_coverage.group_remit.total_premium_paid("psheet")) %></div>
+            <div class="text-end"><%#= psheet_currency(@process_coverage.group_remit.total_under_payment) %></div>
+            <div class="text-end"><%#= psheet_currency(@process_coverage.group_remit.total_up_sf) %></div>
           </div>
         </div>
         <div class="row">
@@ -207,7 +210,7 @@
             <div class="fw-bold fst-italic">Net Under Payment</div>
           </div>
           <div class="col-4">
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_up_less_sf) %></div>
+            <div class="text-end"><%#= psheet_currency(@process_coverage.group_remit.total_up_less_sf) %></div>
           </div>
         </div> -->
       </div>
@@ -244,26 +247,46 @@
       <%# end %>
       <%# if not @process_coverage.who_approved == current_user.userable %>
       <%# end %>
-      <div class="row mb-5">
-        <div class="col-6 ps-5">
-          <div class="mb-3">
-            <span class="text-uppercase">Approved by:</span>
-          </div>
-          <span class="text-uppercase fw-bold">
-            <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
-            <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
-          </span>
-          <div>
-            <span class="text-uppercase fst-italic">
-              <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %>
-              <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").titleize %>
+      <% if session[:max_amount] <= @process_coverage.group_remit.total_premium %>
+        
+        <div class="row mb-5">
+          <div class="col-6 ps-5">
+            <div class="mb-3">
+              <span class="text-uppercase">Approved by:</span>
+            </div>
+            <span class="text-uppercase fw-bold">
+              <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
+              <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
             </span>
+            <div>
+              <span class="text-uppercase fst-italic">
+                <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %>
+                <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").titleize %>
+              </span>
+            </div>
+            <%# if @process_coverage.approved? && @process_coverage.group_remit.batches.where.not(insurance_status: :approved).count > 0 %>
+            <%# else %>
+            <%# end %>
           </div>
-          <%# if @process_coverage.approved? && @process_coverage.group_remit.batches.where.not(insurance_status: :approved).count > 0 %>
-          <%# else %>
-          <%# end %>
         </div>
-      </div>
+        <% if @process_coverage.team.get_approver.user.get_und_authority_level < @process_coverage.group_remit.total_premium %>
+          <div class="row mb-5">
+            <div class="col-6 ps-5">
+              <div class="mb-3">
+                <span class="text-uppercase">Approved by:</span>
+              </div>
+              <span class="text-uppercase fw-bold">
+                <%= @process_coverage.group_remit.agreement.teams.first.branch&.territory&.coso %>
+              </span>
+              <div>
+                <span class="text-uppercase fst-italic">
+                  <%= @process_coverage.group_remit.agreement.teams.first.branch&.territory&.coso.designation.titleize %>
+                </span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
     </div>
   </div>
 </div>

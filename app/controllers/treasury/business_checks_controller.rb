@@ -8,7 +8,10 @@ class Treasury::BusinessChecksController < ApplicationController
     #   @checks = Treasury::BusinessCheck.all.order(created_at: :desc)
     # end
 
-    @q = Treasury::BusinessCheck.ransack(params[:q])
+    @q = Treasury::BusinessCheck.joins(:voucher)
+        .where(voucher: {product_category: params[:category]})
+        .ransack(params[:q])
+
     @checks = @q.result
 
     if params[:current].present?
@@ -25,8 +28,8 @@ class Treasury::BusinessChecksController < ApplicationController
   def update_status
     @check.update!(status: params[:status])
     @voucher = @check.voucher
-    total_business_checks = @voucher.business_checks.issued.sum(:amount)
-    @voucher.amount == total_business_checks ? @voucher.update!(claimable: true) : @voucher.update!(claimable: false)
+    # total_business_checks = @voucher.business_checks.issued.sum(:amount)
+    # @voucher.amount == total_business_checks ? @voucher.update!(claimable: true) : @voucher.update!(claimable: false)
 
     @voucher.notify_creator("Business check for Check Voucher #{@voucher.voucher} #{params[:status]}.")
 
@@ -60,7 +63,7 @@ class Treasury::BusinessChecksController < ApplicationController
   end
 
   def requests
-    @vouchers = Accounting::Check.for_business_check.order(created_at: :desc)
+    @vouchers = Accounting::Check.for_business_check.send(params[:category].to_sym).order(created_at: :desc)
     @pagy, @vouchers = pagy(@vouchers, items: 10)
   end
 

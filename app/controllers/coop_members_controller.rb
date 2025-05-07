@@ -1,7 +1,7 @@
 class CoopMembersController < InheritedResources::Base
   before_action :authenticate_user!
   # before_action :check_userable_type
-  before_action :set_coop_member, only: %i[show edit update destroy selected member_agreements show_insurance show_aggregate_loans]
+  before_action :set_coop_member, only: %i[show edit update destroy selected member_agreements show_insurance ]
 
   def index
     # initalize new member for coop member modal form
@@ -47,7 +47,7 @@ class CoopMembersController < InheritedResources::Base
   end
 
 
-  def edit 
+  def edit
     super
   end
 
@@ -97,16 +97,11 @@ class CoopMembersController < InheritedResources::Base
     # binding.pry
     @for_modal = params[:pro_cov].present? ? true : false
 
-    @batch_gyrt = Batch.where(coop_member: @coop_member)
-    @batch_lppi = LoanInsurance::Batch.where(coop_member: @coop_member)
+    @batch_gyrt = Batch.where(coop_member: @coop_member).order(effectivity_date: :desc)
+    @batch_lppi = LoanInsurance::Batch.where(coop_member: @coop_member).order(effectivity_date: :desc)
     @batch = @batch_lppi + @batch_gyrt
   end
 
-  def show_aggregate_loans
-    @title = "Aggregate Loans of #{@coop_member}"
-
-    @batches = @coop_member.aggregate_loan
-  end
 
   private
     def set_coop_member

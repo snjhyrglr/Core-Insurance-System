@@ -6,7 +6,7 @@
         <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
             Evaluator
         </button>
-        <% evaluators = UserLevel.where(authority_level_id: 9, user: users) %>
+        <% evaluators = UserLevel.where(authority_level_id: [9, 21], user: users, active: 1) %>
         <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
             <% evaluators.each do |ul| %>
                 <%= link_to ul.user, add_approver_claims_process_claim_path(@process_claim, u: ul.user, at: 1), method: :post, class: "dropdown-item" %>
@@ -14,15 +14,18 @@
         </ul>
     </div>
     <div class="dropdown">
-        <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-            COSO
-        </button>
-        <% coso = UserLevel.where(authority_level_id: 10, user: users) %>
-        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-            <% coso.each do |ul| %>
-                <%= link_to ul.user, add_approver_claims_process_claim_path(@process_claim, u: ul.user, at: 2), method: :post, class: "dropdown-item" %>
-            <% end %>
-        </ul>
+        <!--
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                COSO
+            </button>
+            <% coso = UserLevel.where(authority_level_id: 10, user: users) %>
+            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                <% coso.each do |ul| %>
+                    <%= link_to ul.user, add_approver_claims_process_claim_path(@process_claim, u: ul.user, at: 2), method: :post, class: "dropdown-item" %>
+                <% end %>
+            </ul>
+        -->
+        <%= link_to @my_branch.territory.coso, add_approver_claims_process_claim_path(@process_claim, u: @my_branch.territory.coso.user.id, at: 2), method: :post, class: "btn btn-secondary" if @my_branch.territory %>
     </div>
 </div>
 <table class="table">

@@ -40,7 +40,7 @@
                 %>
               <% end %>
 
-              <% if current_user.is_mis? %>
+              <% if current_user.is_mis? && @group_remit.is_old_process? %>
                 <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, 
                   input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, 
                   style: "width: auto !important; font-size: .8rem; height: 38px;"} 

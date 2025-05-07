@@ -8,7 +8,10 @@ require 'capistrano/rails'
 require 'capistrano/passenger'
 require 'capistrano/rails/log'
 require 'capistrano/rbenv'
-# require 'capistrano/sidekiq'
+
+require 'capistrano/sidekiq'
+install_plugin Capistrano::Sidekiq  # Default sidekiq tasks
+install_plugin Capistrano::Sidekiq::Systemd  # Systemd integration
 
 # Default sidekiq tasks
 # install_plugin Capistrano::Sidekiq

@@ -1,3 +1,4 @@
+<% agreement = @group_remit.agreement.decorate %>
 <ul class="nav nav-tabs" id="myTab" role="tablist">
   <li class="nav-item" role="presentation">
     <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">Processing Sheet</button>
@@ -12,11 +13,24 @@
       <button class="nav-link" id="payment-tab" data-bs-toggle="tab" data-bs-target="#payment" type="button" role="tab" aria-controls="payment" aria-selected="false">P.R. Details</button>
     </li>
   <% end %>
+
+  <% if @group_remit.official_receipt.present? %>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="official-tab" data-bs-toggle="tab" data-bs-target="#official" type="button" role="tab" aria-controls="official" aria-selected="false">Invoice Details</button>
+  </li>
+<% end %>
+
+
 </ul>
-<div class="tab-content" id="myTabContent">
+<div class="tab-content" id="myPsheet">
   <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
     <div class="card border-<%= check_pc_status(@process_coverage.status) %> mt-2">
       <div class="card-body">
+        <div class="row">
+          <div class="col-3">REFERENCE</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.group_remit.name %></div>
+        </div>
         <div class="row">
           <div class="col-3">COOPERATIVE</div>
           <div class="col-2">:</div>
@@ -62,18 +76,38 @@
         <div class="row">
           <div class="col-3">EFFECTIVITY</div>
           <div class="col-2">:</div>
-          <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_effective) %></div>
+          <% if agreement.is_lppi? %>
+            <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_effective) %></div>
+          <% else %>
+            <div class="col-6"><%= month_day_year(@process_coverage.group_remit.effectivity_date) %></div>
+          <% end %>
         </div>
         <div class="row">
           <div class="col-3">EXPIRY</div>
           <div class="col-2">:</div>
-          <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_expiry) %></div>
+          <% if agreement.is_lppi? %>
+            <div class="col-6"><%= month_day_year(@process_coverage.get_lppi_expiry) %></div>
+          <% else %>
+            <div class="col-6"><%= month_day_year(@process_coverage.group_remit.expiry_date) %></div>
+          <% end %>
         </div>
         <div class="row">
           <div class="col-3">TRANSMITTAL</div>
           <div class="col-2">:</div>
           <div class="col-6"><%= @transmittal.present? ? @transmittal : "NO TRANSMITTAL" %></div>
         </div>
+        <% if @process_coverage.group_remit.mis_entry? %>
+          <div class="row">
+            <div class="col-3">ENCODER</div>
+            <div class="col-2">:</div>
+            <div class="col-6"><%= User.get_encoder(@process_coverage.group_remit.mis_user).get_fullname.upcase %></div>
+          </div>
+          <div class="row">
+            <div class="col-3">DATE ENCODED</div>
+            <div class="col-2">:</div>
+            <div class="col-6"><%= month_day_year(@process_coverage.group_remit.created_at) %></div>
+          </div>
+        <% end %>
         <% if process_coverage.approved? || process_coverage.denied? %>
           <hr>
           <div class="row">
@@ -132,6 +166,69 @@
       </div>
     </div>
   </div>
+
+  <% if @group_remit.official_receipt.present? %>
+    <div class="tab-pane fade" id="official" role="tabpanel" aria-labelledby="official-tab">
+      <div class="card mt-2">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-6">
+              <div class="row">
+                <div class="col">INVOICE NO.</div>
+                <div class="col"><%= (@group_remit.official_receipt) %></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="row">
+                <div class="col">INVOICE DATE</div>
+                <div class="col"><%= month_day_year(@group_remit.or_date) %></div>
+              </div>
+            </div>
+          </div>
+          <hr> 
+          <div class="row mt-2">
+            <div class="col-6">GROSS PREMIUM:</div>
+            <% if @group_remit.type == 'LoanInsurance::GroupRemit' %>
+              <% adjusted_sum = @group_remit.loan_batches.sum(:adjusted_premium_due) %>
+              <div class="col-6">
+              <%= to_currency(adjusted_sum > 0 ? adjusted_sum : @group_remit.loan_batches.sum(:premium_due)) %>
+              </div>
+          
+            <% else @group_remit.type == 'Remittance' %>
+              <div class="col-6"><%= to_currency(@group_remit.batches.sum(:premium)) %></div>
+              <% end %>        
+          </div>
+          <hr>
+          <div class="row mt-3">
+            <div class="col-6">COOP COMMISSION:</div>
+            <% if @group_remit.type == 'LoanInsurance::GroupRemit' %>
+              <div class="col-6"><%= to_currency(@group_remit.loan_batches.sum(:coop_sf_amount)) %></div>
+            <% else @group_remit.type == 'Remittance' %>
+              <div class="col-6"><%= to_currency(@group_remit.batches.sum(:coop_sf_amount)) %></div>
+            <% end %>
+          </div>
+          <hr>
+          <div class="row mt-2">
+            <div class="col-6">NET PREMIUM:</div>
+            <% if @group_remit.type == 'LoanInsurance::GroupRemit' %>
+              <% adjusted_sum = @group_remit.loan_batches.sum(:adjusted_premium_due) %>
+              <% adjusted_coop_sf = @group_remit.loan_batches.sum(:adjusted_coop_sf) %>
+              <div class="col-6">
+                <%= to_currency((adjusted_sum > 0 ? adjusted_sum : @group_remit.loan_batches.sum(:premium_due)) - 
+                (adjusted_coop_sf > 0 ? adjusted_coop_sf : @group_remit.loan_batches.sum(:coop_sf_amount))) %>
+              </div>
+            <% elsif @group_remit.type == 'Remittance' %>
+              <% adjusted_coop_sf_rem = @group_remit.batches.sum(:coop_sf_amount) %>
+              <div class="col-6">
+                <%= to_currency(@group_remit.batches.sum(:premium) - adjusted_coop_sf_rem) %>
+              </div>
+            <% end %>        
+          </div>  
+        </div>
+      </div>
+    </div>
+  <% end %>
+
   <% if @cashier_entries.present? %>
     <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
       <% @cashier_entries.each do |entry| %>
@@ -210,6 +307,7 @@
       <% end %>
       <%= content_tag :p, "No Invoice yet", class: "mt-3 ps-3" if @cashier_entries.empty? %>
     </div>
+
   <% end %>
   <div class="tab-pane fade" id="payment" role="tabpanel" aria-labelledby="payment-tab">
     <div class="card mt-2">

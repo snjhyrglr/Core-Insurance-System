@@ -3,12 +3,13 @@ class ProcessCoverage < ApplicationRecord
 
   attr_accessor :premium, :loan_amount, :payment_type, :particulars, :adjust
 
-  belongs_to :group_remit
+  belongs_to :group_remit, optional: true
   belongs_to :agent, optional: true
 
   belongs_to :processor, class_name: "Employee", optional: true
   belongs_to :approver, class_name: "Employee", optional: true
   belongs_to :team, optional: true
+  belongs_to :branch, optional: true
 
   belongs_to :who_processed, class_name: "Employee", optional: true
   belongs_to :who_approved, class_name: "Employee", optional: true
@@ -42,11 +43,21 @@ class ProcessCoverage < ApplicationRecord
   }
 
   scope :received_team_process_coverages, -> (current_user) {
-    where(status: :for_process, processor: nil, team: current_user.userable.teams)
+    # where(status: :for_process, processor: nil, team: current_user.userable.teams)
+    includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
+  }
+
+  scope :selected_team_process_coverage, -> (current_user){
+    includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
   }
 
   scope :for_process_analyst_coverages, -> (current_user) {
   includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
+  }
+
+  scope :other_members_selected, -> (current_user) {
+    # where.not(processor: current_user.userable).where(team: current_user.userable.teams)
+    where.not(processor: current_user.userable).where(branch: current_user.userable.branch)
   }
 
 
@@ -70,10 +81,9 @@ class ProcessCoverage < ApplicationRecord
     reassess: 10, # Reaassessment
     migrated: 11
   }
+
   FILTERED_STATUSES = statuses.select { |key, value| [0, 2, 3, 10].include?(value) }.keys
-
   STATUSES = [["All", 0], ["FOR PROCESS", 1], ["PROCESSED", 2]]
-
   PCS = ProcessCoverage.where(status: :approved)
 
   enum und_route: {
@@ -191,8 +201,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def sum_batches_gross_prem(klass)
-    case klass
-    when "LoanInsurance::Batch"
+    case group_remit.type
+    when "LoanInsurance::GroupRemit"
       self.group_remit.batches.where(loan_insurance_batches: {insurance_status: :approved}).sum(:premium).to_d
     else
       self.group_remit.batches.where(batches: {insurance_status: :approved}).sum(:premium).to_d + self.group_remit.batches_dependents_approved_prem.sum(:premium)
@@ -303,34 +313,64 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_lppi_effective
-    self.group_remit.batches.order(effectivity_date: :asc).pluck(:effectivity_date).first
+    self&.group_remit&.batches&.order(effectivity_date: :asc)&.pluck(:effectivity_date)&.first
   end
 
   def get_lppi_expiry
-    self.group_remit.batches.order(expiry_date: :asc).pluck(:expiry_date).last
+    self&.group_remit&.batches&.order(expiry_date: :asc)&.pluck(:expiry_date)&.last
   end
 
-  def self.team_process_coverages(team)
-    where(team: team).order(created_at: :desc)
+  def self.team_process_coverages(team, current_user=nil)
+    where(branch: current_user.userable.branch).order(created_at: :desc)
   end
-
-  def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil)
+  
+  def self.team_pc_for_approval(team, current_user=nil)
+    where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
+  end
+  def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil, mis_entry = nil)
     team = current_user.userable.teams
     case cov_type
     when "All"
       if current_user.senior_officer?
         all
       end
+    when "Others"
+      other_members_selected(current_user)
     when "Overall"
       where(team: team)
     when "For Process"
       if current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, :for_process, team)
+        # Separate Coop and MIS based on session or params
+        if current_user.head? || current_user.branch_head?
+          if mis_entry == 1
+            # index_cov_list(current_user.userable_id, :for_process, team, current_user)
+            # .joins(:group_remit)
+            # .where(group_remits: { mis_entry: 1 })
+            received_team_process_coverages(current_user).where(group_remits: { mis_entry:1})
+          else
+            received_team_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
+          end        
+        end
       elsif current_user.senior_officer?
-        where(status: :for_process, created_at: start_date..end_date)
+        if mis_entry == 1
+          index_cov_list(current_user.userable_id, :for_process, team, current_user)
+          .joins(:group_remit)
+          .where(group_remits: { mis_entry: 1 })
+                  else
+                    index_cov_list(current_user.userable_id, :for_process, team, current_user)
+                    .joins(:group_remit)
+                    .where(group_remits: { mis_entry: [nil, 0] })
+        end        
       elsif current_user.analyst?
-        cov_list_analyst(current_user.userable, :for_process)
+        if mis_entry == 1
+          # index_cov_list(current_user.userable_id, :for_process, team, current_user)
+          # .joins(:group_remit)
+          received_team_process_coverages(current_user).where(group_remits: { mis_entry:1})
+        else
+          received_team_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
+        end        
       end
+    
     when "Evaluated"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "eval")
@@ -347,11 +387,11 @@ class ProcessCoverage < ApplicationRecord
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "denied")
       elsif current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, :denied, team)
+        index_cov_list(current_user.userable_id, :denied, team, current_user)
       end
     when "Approved"
       if current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, :approved, team)
+        index_cov_list(current_user.userable_id, :approved, team, current_user)
       elsif current_user.senior_officer?
         where(status: :approved, created_at: start_date..end_date)
       elsif current_user.analyst?
@@ -359,19 +399,22 @@ class ProcessCoverage < ApplicationRecord
       end
     when "Reconsider"
       if current_user.head?
-        index_cov_list(current_user.userable_id, :reprocess, team)
+        index_cov_list(current_user.userable_id, :reprocess, team, current_user)
       elsif current_user.senior_officer?
         where(status: :reprocess, created_at: start_date..end_date)
       end
     when "Reassess"
       if current_user.head?
-        index_cov_list(current_user.userable_id, :reassess, team)
+        index_cov_list(current_user.userable_id, :reassess, team, current_user)
       elsif current_user.senior_officer?
-        where(status: :reassess, created_at: start_date..end_date)
+        where(status: :reassess, created_at: start_date..end_date, branch: current_user.userable.branch)
+      elsif current_user.analyst?
+        where(status: :reassess, created_at: start_date..end_date, processor: current_user.userable)
+        
       end
     when "Denied"
       if current_user.head?
-        index_cov_list(current_user.userable_id, :denied, team)
+        index_cov_list(current_user.userable_id, :denied, team, current_user)
       elsif current_user.senior_officer?
         where(status: :denied, created_at: start_date..end_date)
       end
@@ -379,8 +422,10 @@ class ProcessCoverage < ApplicationRecord
       if current_user.senior_officer?
         where(status: [:pending, :for_vp_approval, :for_head_approval])
       elsif current_user.head? || current_user.branch_head?
-        index_cov_list(current_user.userable_id, [:pending, :for_process], team)
+        index_cov_list(current_user.userable_id, [:pending, :for_process], team, current_user)
       end
+    when "Migrated"
+      where(group_remit: GroupRemit.migrated_group_remits)
     when "Pending Mem"
       if current_user.analyst?
         with_pending_members_analyst(current_user)
@@ -395,15 +440,20 @@ class ProcessCoverage < ApplicationRecord
   end
 
 
-  def self.index_cov_list(approver_id, status, team)
-    where(status: status, team: team)
+  def self.index_cov_list(approver_id, status, team, current_user=nil)
+    if status == "for_process"
+      includes(:group_remit).where(status: status, processor: nil, branch: current_user.userable.branch).where(group_remit: {mis_entry: 1})
+    else
+      where(status: status, branch: current_user.userable.branch)
+    end
   end
 
   def self.cov_list_analyst(user, status=nil, type=nil, encoded_by=nil)
     case type
     when nil
       teams = EmployeeTeam.where(employee: user).pluck(:team_id)
-      where(processor: nil, status: status, team: teams)
+      # where(processor: nil, status: status, team: teams)
+      where(processor: nil, status: status, branch: user.branch)
       # where(processor: nil, status: status, team: user.team)
       # where(team: user.team, status: status)
     when "process"
@@ -421,10 +471,19 @@ class ProcessCoverage < ApplicationRecord
       end
     when "approved"
       # where(status: :approved).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
-      where(status: :approved, processor: user)
+      if user.user.analyst?
+        where(status: :approved, processor: user)
+      else
+        # where(status: :approved, team: user.heads_team)
+        where(status: :approved, branch: user.branch)
+      end
     when "denied"
       # where(status: :denied).where(arel_pcs[:who_approved_id].eq(user.id).or(arel_pcs[:who_processed_id].eq(user.id).and(arel_pcs[:who_approved_id].not_eq(nil))))
-      where(status: :denied).where(processor: user)
+      if user.user.analyst?
+        where(status: :denied).where(processor: user)
+      else
+        where(status: :denied).where(branch: user.branch)
+      end
     when "pending"
       where(status: :for_process, processor: user)
     when "for_process"
@@ -434,7 +493,7 @@ class ProcessCoverage < ApplicationRecord
 
   def self.for_head_approvals(user)
     team = user.userable.teams
-    where(status: :for_head_approval, approver_id: user.userable_id, team: team)
+    where(status: :for_head_approval, approver_id: user.userable_id, branch: user.userable.branch)
   end
 
   def self.for_vp_approvals(user)
@@ -464,14 +523,17 @@ class ProcessCoverage < ApplicationRecord
     end
   end
 
-  def self.get_reports(type, date_from, date_to, user_id=nil)
+  def self.get_reports(type, date_from, date_to, current_user)
+    date_from = Date.strptime(date_from, "%m-%d-%Y")
+    date_to = Date.strptime(date_to, "%m-%d-%Y")
+
     case type
     when 0 # ALL status
-      where(created_at: date_from..date_to).order(:created_at)
+      includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).order(:created_at)
     when 1 # UNPROCESSED
-      where(status: :for_process, created_at: date_from..date_to).order(:created_at)
+      includes(branch: :territory).where(status: :for_process, created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)
     when 2 # PROCESSED
-      where(status: [:approved, :denied], created_at: date_from..date_to).order(:created_at)
+      includes(branch: :territory).where(status: [:approved, :denied], created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)
     end
 
   end
@@ -543,12 +605,18 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def user_checking_action?(current_user)
+    # if current_user.analyst?
+    #   ["for_process", "pending"].include?(status) && processor == current_user.userable
+    # elsif current_user.head? || current_user.branch_head?
+    #   (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
+    # elsif current_user.senior_officer?
+    #   (for_vp_approval? && current_user.senior_officer?)
+    # end
+
     if current_user.analyst?
-      ["for_process", "pending"].include?(status) && processor == current_user.userable
-    elsif current_user.head? || current_user.branch_head?
-      (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
-    elsif current_user.senior_officer?
-      (for_vp_approval? && current_user.senior_officer?)
+      ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
+    else
+      true
     end
   end
 

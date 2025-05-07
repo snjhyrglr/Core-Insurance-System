@@ -1,0 +1,9 @@
+
+<%= render @lppi_proposal %>
+
+<div>
+  <%= link_to "Edit", edit_lppi_proposal_path(@lppi_proposal), class: 'btn btn-primary' %> |
+  <%= link_to "Back", lppi_proposals_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @lppi_proposal, method: :delete, class: 'btn btn-danger' %>
+</div>

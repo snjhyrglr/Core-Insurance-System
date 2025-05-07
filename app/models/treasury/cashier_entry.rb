@@ -7,6 +7,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
+  validates_presence_of :policy_number, if: :nonlife?
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
                         :particulars, :global_entriable, :employee_id, :product_category, :deposit, :amount, :discount,
                         :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated
@@ -46,6 +47,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) {
+    return if employee.nil?
+
     employee = Employee.find(employee)
     if employee.present?
       if employee.user.head?
@@ -77,6 +80,30 @@ class Treasury::CashierEntry < ApplicationRecord
     where.not(status: :cancelled)
     .left_joins(:invoice_receipts)
     .where(invoice_receipts: { id: nil })
+  }
+
+  scope :with_payment_receipts, -> (date_from, date_to) {
+    return joins(:payment_receipts).where(payment_receipts: {status: :posted}) if (date_from.nil? || date_to.nil?) || (date_from.empty? || date_to.empty?)
+
+    joins(:payment_receipts)
+    .where(payment_receipts: {deposit_date: date_from..date_to, status: :posted})
+  }
+
+  scope :by_plan, ->(plan_id) {
+    return if plan_id.blank?
+
+    if plan_id == "gyrt"
+      joins(agreement: :plan).where(plans: { plan_type: :gyrt })
+    else
+      joins(agreement: :plan).where(plans: { id: plan_id })
+    end
+  }
+
+
+  scope :by_agent, -> (agent_id) {
+    return if agent_id.nil? || agent_id.empty?
+
+    where(agent: Agent.find(agent_id))
   }
 
   #* Class Methods *#
@@ -119,7 +146,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def plan_acronym
-    self.plan.try(:acronym) || '-'
+    self.agreement.plan.try(:acronym) || '-'
   end
 
   def comm_type
@@ -152,7 +179,11 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def coop
     if remittance?
-      agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+      if entriable.instance_of?(Cooperative)
+        entriable
+      else
+        agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+      end
     elsif nonlife?
       invoice_request_tracker.present? ? invoice_request_tracker.trackable : entriable
     else
@@ -206,42 +237,34 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def set_agreement
-    if remittance?
-      self.agreement = entriable.agreement
+    if remittance? && !self.posted?
+      self.agreement = entriable.try(:agreement) || entriable.agreements.find_by(plan: self.plan)
       self.agent = agreement.agent
 
-      if is_for_lppi?
-        compute_lppi_commission
-      elsif is_for_gyrt?
-        compute_gyrt_commission
-      end
+      compute_agent_commission if entriable.try(:agreement)
     end
   end
 
-  def compute_gyrt_commission
-    self.agent_com = if self.agreement.comm_type == 'Net Commission'
-                      (self.net_amount * self.agreement.agent_sf) / 100
-                    else
-                      (self.amount * self.agreement.agent_sf) / 100
-                    end
+  # def compute_gyrt_commission
+  #   self.agent_com = if self.agreement.comm_type == 'Net Commission'
+  #                     (self.net_amount * self.agreement.agent_sf) / 100
+  #                   else
+  #                     (self.amount * self.agreement.agent_sf) / 100
+  #                   end
 
-    self.commission_rate = self.agreement.agent_sf
-  end
+  #   self.commission_rate = self.agreement.agent_sf
+  # end
 
-  def compute_lppi_commission
-    agent_com_percentage = if self.overage_premium?
-                            self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
-                          else
-                            self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
-                          end
+  def compute_agent_commission
+    # agent_com_percentage = if self.overage_premium?
+    #                         self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
+    #                       else
+    #                         self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
+    #                       end
 
-    self.agent_com = if self.agreement.comm_type == 'Net Commission'
-                      (self.net_amount * agent_com_percentage) / 100
-                    else
-                      ((self.amount - self.unuse) * agent_com_percentage) / 100
-                    end
+    self.agent_com = self.entriable.agent_commission_without_ors
 
-    self.commission_rate = agent_com_percentage
+    # self.commission_rate = agent_com_percentage
   end
 
   def amount_to_words
@@ -264,13 +287,17 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit'
+    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?
   end
 
   private
 
   def self.ransackable_attributes(auth_object = nil)
     ["or_no"]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    ["agent", "agreement", "payment_receipt", "plan", "remarks"]
   end
 
   def check_computation
@@ -321,4 +348,232 @@ class Treasury::CashierEntry < ApplicationRecord
       self.coop_branch = nil
     end
   end
+
+  def self.gyrt_payments(agreement)
+    self.joins(:payment_receipts)
+        .where(agreement: agreement)
+        .where(entriable_type: "Remittance")
+        .where("YEAR(or_date) = ?", Date.today.year)
+        .group("treasury_cashier_entries.id")
+        .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
+  end
+
+  def self.compute_gyrt_premium(agreement, year)  
+    # New process: Get entries with receipts, grouped by month
+    entries = self
+      .gyrt_payments(agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
+      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
+      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
+    
+    # Transform entries to a hash (month -> total_sales)
+    receipts_by_month = entries.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
+  
+    # Old process: Get premiums from group remits NOT linked to cashier entries
+    group_remit_ids_with_cashier = entries.pluck(:entriable_id)
+  
+    old_premiums_by_month = GroupRemit
+      .joins(agreement: :cooperative)
+      .left_joins(:batches)
+      .where(agreement: agreement)
+      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+      .where(group_remits: { status: 4, type: 'Remittance' })
+      .where.not(id: group_remit_ids_with_cashier)
+      .group(Arel.sql("MONTH(group_remits.or_date)"))
+      .select(
+        "MONTH(group_remits.or_date) AS month, 
+        COALESCE(SUM(batches.premium), 0) AS total_sales"
+      )
+  
+    # Transform old premiums to a hash (month -> total_sales)
+    old_premiums_by_month = old_premiums_by_month.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
+  
+    # Merge both monthly hashes
+    monthly_totals = receipts_by_month.merge(old_premiums_by_month) do |month, new_sales, old_sales|
+      new_sales + old_sales
+    end
+  
+    # Now sum all monthly totals to get the final premium
+    monthly_totals.values.sum
+  end
+  
+  def self.compute_gyrt_agent_sf(agreement, year)  
+
+    old_process_sf = GroupRemit
+                            .joins(agreement: :cooperative)
+                            .left_joins(:batches)
+                            .where(agreement: agreement)
+                            .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                            .where(group_remits: { status: 4 })
+                            .sum("batches.agent_sf_amount") || 0
+
+    new_process_sf = self.where(agreement: agreement)
+                          .where(entriable_type: "Remittance")
+                          .where("YEAR(or_date) = ?", year) 
+                          .joins(:payment_receipts) 
+                          .sum(:agent_com) 
+
+    new_process_sf + old_process_sf
+  
+  end
+
+
+  def self.lppi_payments(agreement)
+    self.joins(:payment_receipts)
+        .where(agreement: agreement)
+        .where(entriable_type: "LoanInsurance::GroupRemit")
+        .where("YEAR(or_date) = ?", Date.today.year)
+        .group("treasury_cashier_entries.id")
+        .select("treasury_cashier_entries.*, SUM(payment_receipts.amount) AS total_payments")
+  end
+  
+  
+  def self.compute_lppi_premium(agreement, year)
+    # New process: Get entries with receipts, grouped by month
+    entries = self
+      .lppi_payments(agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
+      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
+      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
+  
+    # Transform entries to a hash (month -> total_sales)
+    receipts_by_month = entries.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
+  
+    # Old process: Get premiums from group remits NOT linked to cashier entries
+    group_remit_ids_with_cashier = entries.pluck(:entriable_id)
+  
+    old_premiums_by_month = GroupRemit
+      .joins(agreement: :cooperative)
+      .left_joins(:loan_batches)
+      .where(agreement: agreement)
+      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+      .where(group_remits: { status: 4, type: 'LoanInsurance::GroupRemit' })
+      .where.not(id: group_remit_ids_with_cashier)
+      .group(Arel.sql("MONTH(group_remits.or_date)"))
+      .select(
+        "MONTH(group_remits.or_date) AS month, 
+        COALESCE(SUM(
+          CASE
+            WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL AND loan_insurance_batches.adjusted_premium_due > 0
+            THEN loan_insurance_batches.adjusted_premium_due
+            ELSE loan_insurance_batches.premium
+          END
+        ), 0) AS total_sales"
+      )
+  
+    # Transform old premiums to a hash (month -> total_sales)
+    old_premiums_by_month = old_premiums_by_month.each_with_object({}) do |entry, hash|
+      hash[entry.month] = entry.total_sales.to_d
+    end
+  
+    # Merge both monthly hashes
+    monthly_totals = receipts_by_month.merge(old_premiums_by_month) do |month, new_sales, old_sales|
+      new_sales + old_sales
+    end
+  
+    # Now sum all monthly totals to get the final premium
+    monthly_totals.values.sum
+  end
+  
+  def self.total_old_process_count(agreement, year)
+
+    entries = self
+      .lppi_payments(agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
+      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
+      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
+
+      group_remit_ids_with_cashier = entries.pluck(:entriable_id)
+
+
+      total_old_remits = GroupRemit.joins(agreement: :cooperative)
+                                   .where(agreement: agreement)
+                                   .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                                   .where(group_remits: { status: 4})
+                                   .where.not(id: group_remit_ids_with_cashier)
+                                   .count
+
+      total_old_remits
+
+
+  end
+  
+  
+  
+  def self.compute_lppi_agent_sf(agreement, year)
+    
+    old_process_sf = GroupRemit
+                      .joins(agreement: :cooperative)
+                      .left_joins(:loan_batches)
+                      .where(agreement: agreement)
+                      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                      .where(group_remits: { status: 4 })
+                      .sum("loan_insurance_batches.agent_sf_amount") || 0
+    
+    new_process_sf = self.where(agreement: agreement)
+                        .where(entriable_type: "LoanInsurance::GroupRemit")
+                        .where("YEAR(or_date) = ?", year) 
+                        .joins(:payment_receipts) 
+                        .sum("agent_com") 
+
+    new_process_sf + old_process_sf
+
+  end
+
+
+  def self.total_life_collection_receipts(agreement, year)
+      joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("payment_receipts.status = ?", "1")
+      .where("YEAR(payment_receipts.receipt_date) = ?", year)
+      .order("payment_receipts.receipt_date")
+  end
+
+
+
+  def self.total_life_collection_receipts_pending(agreement, year)
+    left_joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
+      .where("COALESCE(payment_receipts.status, 0) = 0")
+  end
+
+  def self.pending_agent_com(agreement, year)
+
+    old_process_lppi_pending = GroupRemit
+                      .joins(agreement: :cooperative)
+                      .left_joins(:loan_batches)
+                      .where(agreement: agreement)
+                      .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                      .where(group_remits: { status: 1 })
+                      .sum("loan_insurance_batches.agent_sf_amount") || 0
+
+     old_process_gyrt_pending = GroupRemit
+                            .joins(agreement: :cooperative)
+                            .left_joins(:batches)
+                            .where(agreement: agreement)
+                            .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
+                            .where(group_remits: { status: 1 })
+                            .sum("batches.agent_sf_amount") || 0
+
+
+
+   new_process =  self.left_joins(:invoice_receipts, :payment_receipts)
+      .where(agreement: agreement)
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by or_date
+      .where("COALESCE(payment_receipts.status, 0) = 0")
+      .sum(:agent_com)
+
+    new_process + old_process_gyrt_pending + old_process_lppi_pending
+  end
+
+
+
+
 end

@@ -55,13 +55,13 @@ class Accounting::ChecksController < ApplicationController
       @check.update!(claimable: true)
 
       if requestable.is_a?(Claims::ProcessClaim)
-        requestable.update!(claim_route: 12, payment: 1)
+        requestable.update!(claim_route: 31, payment: 1)
         claim_track = requestable.process_tracks.build
-        claim_track.route_id = 12
+        claim_track.route_id = 31
         claim_track.user_id = current_user.id
         claim_track.save!
         coop = requestable.insurable.cooperative
-        Notification.create(notifiable: coop, message: "Claim for #{requestable.insurable.full_name} is claimable")
+        Notification.create(notifiable: coop, message: "Claim for #{requestable.insurable.full_name} is ready")
       elsif requestable.is_a?(ProcessCoverage)
         requestable.group_remit.ready_for_refund!
       end
@@ -78,13 +78,15 @@ class Accounting::ChecksController < ApplicationController
 
   # GET /accounting/checks
   def index
+    @category = (params[:category] || params[:q][:category]).to_sym
+
     if params[:e].present?
       @checks = Accounting::Check.where(employee: params[:e])
     else
       @checks = Accounting::Check.all
     end
 
-    @q = @checks.ransack(params[:q])
+    @q = @checks.send(@category).ransack(params[:q])
 
     filtered_and_paginated_vouchers(current_user.userable) # concerns/accounting/filterable.rb
   end
@@ -132,17 +134,20 @@ end
 
     if params[:rid].present?
       request = Accounting::VoucherRequest.find(params[:rid])
+      @bank = request.account
       @amount = request.amount
       @coop = request.requestable.cooperative
-      @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), payable: @coop, amount: @amount, date_voucher: Date.today, particulars: request.particulars)
+      @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), payable: @coop, amount: @amount, date_voucher: Date.today, particulars: "#{request.particulars} \n\nBank: #{@bank.bank.name.upcase}\nBranch: #{@bank.branch}\nAccount Name: #{@bank.name.upcase}\nAccount Number: #{@bank.account_number}")
     else
       @check = Accounting::Check.new(voucher: sprintf("%05d", initiate_voucher), date_voucher: Date.today)
     end
+
+    @banks = params[:category] == "life" ? Treasury::Account.bank_accounts : Nonlife::Treasury::Account.bank_accounts
   end
 
   # GET /accounting/checks/1/edit
   def edit
-
+    @banks = @check.life? ? Treasury::Account.bank_accounts : Nonlife::Treasury::Account.bank_accounts
   end
 
   # POST /accounting/checks
@@ -198,7 +203,10 @@ end
 
   # Only allow a list of trusted parameters through.
   def check_params
-    params.require(:accounting_check).permit(:date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id)
+    params.require(:accounting_check).permit(
+      :date_voucher, :voucher, :global_payable, :particulars, :treasury_account_id, :amount, :payable_id,
+      :product_category, :treasury_account_type
+    )
   end
 
   # convert the string amount to float

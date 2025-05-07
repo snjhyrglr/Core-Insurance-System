@@ -107,7 +107,13 @@ class LoanInsurance::BatchesController < ApplicationController
     end
 
     respond_to do |format|
-      if @batch.save
+      if current_user.is_mis? && @batch.save
+        @batch.check_fme(current_user)
+        if result != true
+          @batch.batch_remarks.create!(remark: "No rate available for this coverage.",
+            status: :pending,
+            user: current_user.userable)
+        end
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         if agreement.plan.acronym == "SII"
@@ -115,7 +121,15 @@ class LoanInsurance::BatchesController < ApplicationController
         else
           format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id]), notice: "Member added" }
         end
-      elsif result == :no_rate_for_age
+      elsif (current_user.is_coop_user? || current_user.is_agent?)  && result == true && @batch.save
+        @batch.check_fme(current_user)
+
+        if agreement.plan.acronym == "SII"
+          format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"), notice: "Member added" }
+        else
+          format.html { redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id]), notice: "Member added" }
+        end
+      elsif (current_user.is_coop_user? || current_user.is_agent?) && result == :no_rate_for_age
         if agreement.plan.acronym == "SII"
           format.html {
             redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"),
@@ -127,7 +141,8 @@ class LoanInsurance::BatchesController < ApplicationController
                         alert: "No available rate for member's age: #{@batch.age}"
           }
         end
-      elsif result == :no_rate_for_amount
+
+      elsif (current_user.is_coop_user? || current_user.is_agent?) && result == :no_rate_for_amount
         if agreement.plan.acronym == "SII"
           format.html {
             redirect_to loan_insurance_group_remit_path(params[:loan_insurance_batch][:group_remit_id], p: "sii"),
@@ -184,7 +199,7 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def notify
-
+    # binding.pry
     @process_coverage = ProcessCoverage.find_by(id: params[:process_coverage])
     @message = case params[:notif_type]
     when "substandard"
@@ -195,7 +210,7 @@ class LoanInsurance::BatchesController < ApplicationController
     @notification = @batch.coverage_notifications.build(message: @message, creator: current_user.userable, cooperative: @process_coverage.group_remit.agreement.cooperative, notif_type: params[:notif_type])
 
     if @notification.save
-      if params[:notif_type] == "substandard"
+      if params[:type] == "substandard"
         notify_coop(
           "A member has been set as substandard.",
           "#{@batch.last_name}, #{@batch.first_name} is substandard.\n" \
@@ -214,15 +229,27 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
+        if for_correction?
+          birthdate = params.dig(:loan_insurance_batch, :birthdate)
+          last_name = params.dig(:loan_insurance_batch, :last_name)
+          first_name = params.dig(:loan_insurance_batch, :first_name)
+          middle_name = params.dig(:loan_insurance_batch, :middle_name)
+
+          new_details = {
+            birthdate: [@batch.birthdate, birthdate],
+            last_name: [@batch.last_name, last_name],
+            first_name: [@batch.first_name, first_name],
+            middle_name: [@batch.middle_name, middle_name],
+          }
+        end
+
         @batch.update!(batch_params)
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         @batch.rate = nil
-        # result = @batch.process_batch
-        birthdate = params.dig(:loan_insurance_batch, :birthdate)
 
-        if birthdate.present?
-          @batch.coop_member.member.update!(birth_date: birthdate)
+        if for_correction?
+          @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
         end
 
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
@@ -236,7 +263,21 @@ class LoanInsurance::BatchesController < ApplicationController
           raise ActiveRecord::RecordInvalid
         end
 
-        @batch.save!
+        if @batch.save!
+          if for_correction?
+            changed_details = new_details.map do |key, (old_val, new_val)|
+                                # binding.pry
+                                new_val = new_val.to_date if key == :birthdate
+                                next if old_val == new_val
+                                "#{key.to_s.humanize}: #{old_val} -> #{new_val}"
+                              end.compact
+
+            if changed_details.present?
+              updated_details = changed_details.join(', ')
+              @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user, type: :corrected)
+            end
+          end
+        end
 
         redirect_to loan_insurance_group_remit_path(batch_params[:group_remit_id]), notice: "Loan details updated"
       end
@@ -380,45 +421,24 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def approve_all
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.group_remit.batches
-    approved_count = 0
-    for_approved_count = 0
 
-    @batches.each do |batch|
-      if batch.insurance_status == "for_review" || batch.insurance_status == "pending"
-        for_approved_count += 1
-        # if (18..65).include?(batch.age)
-        # if (batch.agreement_benefit.min_age..batch.agreement_benefit.max_age).include?(batch.age)
-        if batch.get_rate_age_range
-          if batch.valid_health_dec && batch.regular?
-            batch.update_attribute(:insurance_status, "approved") if batch.valid_health_dec
-            approved_count += 1
-          end
-          # @process_coverage.increment!(:approved_count)
+    UndProcess::ApproveAllJob.perform_async(@process_coverage.id)
 
-        end
-      end
-    end
-
-    # redirect_to process_coverage_path(@process_coverage), notice: "Batches have been approved!"
-    if approved_count == for_approved_count
-      redirect_to process_coverage_path(@process_coverage), notice: "All batches have been approved!"
-    elsif approved_count < for_approved_count && approved_count > 0
-      redirect_to process_coverage_path(@process_coverage), notice: "#{approved_count} batch(es) have been approved!"
-    else
-      redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
-    end
+    redirect_to process_coverage_path(@process_coverage), notice: "Approval process started in the background. Refresh later to see results."
   end
 
   def approve_all_without_checking
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
-    @batches = @process_coverage.get_batches_not_denied
+    # @batches = @process_coverage.get_batches_not_denied
 
-    @batches.update!(insurance_status: :approved)
+    # @batches.update!(insurance_status: :approved)
+    UndProcess::ApproveNoCheckJob.perform_async(@process_coverage.id)
+
     redirect_to @process_coverage, notice: "All batches have been approved!"
   end
 
   def approve
+    @index = params[:index].to_i
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
@@ -431,6 +451,7 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def revert
+    @index = params[:index].to_i
     @page = params[:current_page]
     @process_coverage = ProcessCoverage.find(params[:process_coverage])
 
@@ -478,10 +499,9 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   private
-
   # Only allow a list of trusted parameters through.
   def batch_params
-    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem)
+    params.require(:loan_insurance_batch).permit(:group_remit_id, :coop_member_id, :loan_amount, :terms, :effectivity_date, :expiry_date, :date_release, :date_mature, :loan_insurance_loan_id, :unused_loan_id, :encoded_premium, :encoded_unused, :grace_period_prem, :last_name, :first_name, :middle_name, :birthdate)
   end
 
   # Use callbacks to share common setup or constraints between actions.
@@ -491,5 +511,9 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def set_group_remit
     @group_remit = LoanInsurance::GroupRemit.find(params[:group_remit_id])
+  end
+
+  def for_correction?
+    @batch.remarks_correction("for_correction").count > 0 && @batch.remarks_correction("corrected").count == 0
   end
 end

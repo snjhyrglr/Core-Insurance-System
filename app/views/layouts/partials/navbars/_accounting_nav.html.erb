@@ -1,29 +1,34 @@
 <%= link_to "For Approvals", accounting_for_approval_path, class: "nav-link" if current_user.head? %>
 
 <%= render 'layouts/partials/nav_dropdown', title: 'Vouchers' do %>
-  <%= link_to "Checks", accounting_checks_path, class: "dropdown-item" %>
-  <%= link_to "Debit Advices", accounting_debit_advices_path, class: "dropdown-item" %>
-  <%= link_to "Journals", accounting_journals_path, class: "dropdown-item" %>
+  <li><h6 class="dropdown-header">Life</h6></li>
+  <%= link_to "Checks", accounting_checks_path(category: :life), class: "dropdown-item" %>
+  <%= link_to "Debit Advices", accounting_debit_advices_path(category: :life), class: "dropdown-item" %>
+  <%= link_to "Journals", accounting_journals_path(category: :life), class: "dropdown-item" %>
+  <li><hr class="dropdown-divider"></li>
+  <li><h6 class="dropdown-header">Nonlife</h6></li>
+  <%= link_to "Checks", accounting_checks_path(category: :nonlife), class: "dropdown-item" %>
+  <%= link_to "Debit Advices", accounting_debit_advices_path(category: :nonlife), class: "dropdown-item" %>
+  <%= link_to "Journals", accounting_journals_path(category: :nonlife), class: "dropdown-item" %>
 <% end %>
 
 
-<%= render 'layouts/partials/nav_dropdown', title: 'Requests' do %>
-  <%= link_to "Check Voucher", accounting_voucher_requests_path(pt: :check_voucher), class: "dropdown-item" %>
-  <%= link_to "Debit Advice", accounting_voucher_requests_path(pt: :debit_advice), class: "dropdown-item" %>
-  <%= link_to "Journal Voucher", accounting_voucher_requests_path(pt: :journal_voucher), class: "dropdown-item" %>
-<% end %>
+<%#= render 'layouts/partials/nav_dropdown', title: 'Requests' do %>
+  <%#= link_to "Check Voucher", accounting_voucher_requests_path(pt: :check_voucher), class: "dropdown-item" %>
+  <%#= link_to "Debit Advice", accounting_voucher_requests_path(pt: :debit_advice), class: "dropdown-item" %>
+  <%#= link_to "Journal Voucher", accounting_voucher_requests_path(pt: :journal_voucher), class: "dropdown-item" %>
+<%# end %>
 <%= render 'layouts/partials/nav_dropdown', title: 'PFRS' do %>
   <%= link_to "Discount Rates", pfrs_discount_rates_url, class: "dropdown-item" %>
   <%= link_to "Insurance Contracts", pfrs_insurance_contracts_url, class: "dropdown-item" %>
   <%= link_to "Cohorts", index_cohorts_pfrs_insurance_contracts_url, class: "dropdown-item" %>
-  
 <% end %>
 
 <%= render 'layouts/partials/nav_dropdown', title: 'Reports' do %>
   <%= link_to "Trial Balance", trial_balance_reports_accounts_path, class: 'dropdown-item' %>
   <%= link_to "General Disbursement Book", accounting_general_disbursement_book_index_path, class: 'dropdown-item', style: 'min-width: 220px;' %>
   <%= link_to "Journal Book", accounting_journal_book_index_path, class: 'dropdown-item'%>
-  <%= link_to "Receipt Book", accounting_receipt_book_index_path, class: 'dropdown-item'%>
+  <%#= link_to "Receipt Book", accounting_receipt_book_index_path, class: 'dropdown-item'%>
 <% end %>
 
 <%= render 'layouts/partials/nav_dropdown', title: 'Accounts' do %>

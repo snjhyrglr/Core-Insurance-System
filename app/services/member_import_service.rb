@@ -5,22 +5,22 @@ class MemberImportService
     @current_user = current_user
     @type = type
     # @required_headers = ["First Name", "Middle Name", "Last Name", "Birthdate", "Gender"]
-    @required_headers = ["FIRST_NAME", "MIDDLE_NAME", "LAST_NAME", "BIRTHDATE", "GENDER"]
+    @headers = ["No", "Membership Date", "Last Name", "First Name", "Middle Name", "Suffix", "Gender", "Birthdate", "Civil Status", "Branch"]
     @progress = @current_user.create_progress_tracker(progress: 0.0)
   end
 
   def import
     # headers = extract_headers(@spreadsheet, "Members_Data")
-    headers = extract_headers(@spreadsheet, @type.nil? ? "Members_Data" : @type)
+    # headers = extract_headers(@spreadsheet, @type.nil? ? "Members_Data" : @type)
 
-    if headers.nil?
-      return "Incorrect/Missing sheet name: Members_Data"
-    end
+    # if headers.nil?
+    #   return "Incorrect/Missing sheet name: Members_Data"
+    # end
 
     # members_spreadsheet = parse_file("Members_Data")
-    members_spreadsheet = parse_file(@type.nil? ? "Members_Data" : @type)
+    members_spreadsheet = parse_file(@type.nil? ? "MEMBERS LIST" : @type)
 
-    missing_headers = find_missing_headers(@required_headers, headers)
+    # missing_headers = find_missing_headers(@required_headers, headers)
 
     # ! Attributes with Date type should have a format of: yyyy-mm-dd
     # Initialize variables to keep track of member imports
@@ -33,27 +33,28 @@ class MemberImportService
     members_spreadsheet.drop(1).each do |row|
       # Extract member data from CSV row
       member_hash = {
-        last_name: sanitize_cell_data(row["LAST_NAME"]),
-        first_name: sanitize_cell_data(row["FIRST_NAME"]),
-        middle_name: sanitize_cell_data(row["MIDDLE_NAME"]),
-        birth_date: row["BIRTHDATE"] == nil ? "0001-01-01" : row["BIRTHDATE"],
-        gender: sanitize_cell_data(row["GENDER"]),
-        civil_status: sanitize_cell_data(row["CIVIL_STATUS"])
+        last_name: sanitize_cell_data(row["Last Name"]),
+        first_name: sanitize_cell_data(row["First Name"]),
+        middle_name: sanitize_cell_data(row["Middle Name"]),
+        suffix: sanitize_cell_data(row["Suffix"]),
+        birth_date: row["Birthdate"] == nil ? "0001-01-01" : row["Birthdate"],
+        gender: sanitize_cell_data(row["Gender"]),
+        civil_status: sanitize_cell_data(row["Civil Status"])
       }
 
       # Extract cooperative member data from CSV row
       begin
-        coop_branch = @cooperative.coop_branches.find_by(name: sanitize_cell_data(row["BRANCH"]))
-        raise ActiveRecord::RecordNotFound, "Coop branch not found: #{row["BRANCH"]}" if coop_branch.nil?
+        coop_branch = @cooperative.coop_branches.find_by(name: sanitize_cell_data(row["Branch"]))
+        raise ActiveRecord::RecordNotFound, "Coop branch not found: #{row["Branch"]}" if coop_branch.nil?
 
         coop_member_hash = {
           cooperative_id: @cooperative.id,
           coop_branch_id: coop_branch.id,
-          membership_date: row["MEMBERSHIP_DATE"].presence || Date.today
+          membership_date: row["Membership Date"].presence || Date.today
         }
       rescue ActiveRecord::RecordNotFound => e
         create_denied_enrollee(
-          row["FIRST_NAME"], row["MIDLLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"],
+          row["First Name"], row["Middle Name"], row["Last Name"], row["Birthdate"],
           e.message, :no_branch
         )
         denied_enrollees_counter += 1
@@ -99,7 +100,7 @@ class MemberImportService
           created_members_counter += 1 if new_coop_member.save!
 
         rescue ActiveRecord::RecordInvalid => e
-          create_denied_enrollee(row["FIRST_NAME"], row["MIDDLE_NAME"], row["LAST_NAME"], row["BIRTHDATE"], e.message, :invalid_details)
+          create_denied_enrollee(row["First Name"], row["Middle Name"], row["Last Name"], row["Birthdate"], e.message, :invalid_details)
           denied_enrollees_counter += 1
           progress_counter += 1
           update_progress(total_members, progress_counter)
@@ -129,7 +130,22 @@ class MemberImportService
   end
 
   def parse_file(sheet_name)
-    @spreadsheet.sheet(sheet_name).parse(headers: true).delete_if { |row| row.all?(&:blank?) }
+    # @spreadsheet.sheet(sheet_name).parse(headers: true).delete_if { |row| row.all?(&:blank?) }
+
+    # Get all rows from the sheet
+    begin
+      rows = @spreadsheet.sheet(sheet_name).parse
+
+      # Drop the first 15 rows (0-15) to start from row 16
+      # Then create hashes with the correct headers
+      file = rows[15..-1].map do |row|
+        @headers.zip(row).to_h
+      end.delete_if { |row| row.values.all?(&:blank?) }
+    rescue RangeError
+      return nil
+    end
+
+    file
   end
 
   def find_missing_headers(required_headers, headers)

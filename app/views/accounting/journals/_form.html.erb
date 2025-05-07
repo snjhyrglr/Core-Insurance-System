@@ -3,6 +3,7 @@
   <div class="form-inputs mb-3">
     <div class="row">
       <div class="col-6">
+        <%= f.hidden_field :product_category, value: params[:category] if journal.new_record? %>
         <%= f.input :date_voucher, as: :string, input_html: {data: {
           controller: "flatpickr",
           flatpickr_max_date: Date.today,
@@ -35,7 +36,7 @@
     <div class="row">
       <%= f.input :amount, error: '*Required', wrapper_html: {class: 'col-6'} %>
     </div>
-    <%= f.input :particulars, error: '*Required' %>
+    <%= f.input :particulars, error: '*Required', input_html: {style: "height: 200px"}  %>
 
   </div>
 

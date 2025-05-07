@@ -9,7 +9,8 @@ module ApplicationHelper
   end
 
   def psheet_currency(amount)
-    number_with_delimiter(amount, precision: 2)
+    number_with_delimiter(number_with_precision(amount, precision: 2), delimiter: ",")
+    # number_with_delimiter(amount, precision: 2)
   end
 
   def to_curr(amount)
@@ -102,14 +103,12 @@ module ApplicationHelper
 
   def batch_status(val)
     case val
-      when "recent" then content_tag(:span, "NEW", class: "badge bg-primary")
+      when "recent", "approved" then content_tag(:span, val == "recent" ? "NEW" : val.humanize.upcase, class: "badge bg-primary")
       when "transferred" then content_tag(:span, "TRANSFERRED", class: "badge bg-secondary")
-      when "renewal" then content_tag(:span, "RENEWAL", class: "badge bg-success")
-      when "reinstated" then content_tag(:span, "REINSTATED", class: "badge bg-warning")
+      when "renewal", "migrated" then content_tag(:span, val.humanize.upcase, class: "badge bg-success")
+      when "reinstated", "pending", "reloan", "for_review", "encoded", "with_discrepancy", "reconsidered" then content_tag(:span, val.humanize.upcase, class: "badge bg-warning text-dark")
       when "for_reconsideration" then content_tag(:span, "FOR RECONSIDER", class: "badge bg-info")
-      when "reloan" then content_tag(:span, "RELOAN", class: "badge bg-warning text-dark")
-      when "terminated" then content_tag(:span, "TERMINATED", class: "badge bg-danger")
-      when "expired" then content_tag(:span, "EXPIRED", class: "badge bg-danger")
+      when "terminated", "denied", "expired" then content_tag(:span, val.humanize.upcase, class: "badge bg-danger")
     end
   end
 
@@ -189,6 +188,24 @@ module ApplicationHelper
 
     end
   end
+
+  def formatted_plan_total(plan_name, targets)
+    total_amount = targets.joins(:plan).where("plans.name = ?", plan_name).sum(:amount)
+
+    total_amount.positive? ? number_to_currency(total_amount, unit: "₱", precision: 2, delimiter: ",") : "No Available Data Yet"
+  end
+
+  def formatted_premium(plan_name, lppi_total_premium, gyrt_total_premium)
+    case plan_name
+    when "LOAN PAYMENT PROTECTION INSURANCE"
+      number_to_currency(lppi_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    when "GROUP YEARLY RENEWABLE TERM"
+      number_to_currency(gyrt_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    else
+      "No Available Data Yet"
+    end
+  end
+
 
   def aria_sel(index)
     if index == 0 then
@@ -322,10 +339,10 @@ module ApplicationHelper
     end
   end
 
-  def amount_color(val) 
+  def amount_color(val)
     if val < 0
       "text-danger"
-    else 
+    else
       "text-success"
     end
   end

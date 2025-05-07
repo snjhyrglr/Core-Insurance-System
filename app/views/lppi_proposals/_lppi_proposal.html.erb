@@ -1,0 +1,105 @@
+<div id="<%= dom_id lppi_proposal %>">
+  <p>
+    <strong>Cooperative:</strong>
+    <%= lppi_proposal.cooperative %>
+  </p>
+
+  <p>
+    <strong>With overage:</strong>
+    <%= lppi_proposal.with_overage %>
+  </p>
+
+  <p>
+    <strong>With tpd:</strong>
+    <%= lppi_proposal.with_tpd %>
+  </p>
+
+  <p>
+    <strong>With adb:</strong>
+    <%= lppi_proposal.with_adb %>
+  </p>
+
+  <p>
+    <strong>With add:</strong>
+    <%= lppi_proposal.with_add %>
+  </p>
+
+  <p>
+    <strong>Gross Premium Rate:</strong>
+    <%= lppi_proposal.total_regular_rate %>
+  </p>
+
+  <p>
+
+    <strong>Net Premium Rate (Life):</strong>
+    <%= lppi_proposal.regular_rate %>
+  </p>
+
+  <p>
+    <strong>Creator:</strong>
+    <%= lppi_proposal.creator %>
+  </p>
+
+  <p>
+    <strong>Editor:</strong>
+    <%= lppi_proposal.editor %>
+  </p>
+
+  <p>
+    <strong>Agent Commission:</strong>
+    <%= lppi_proposal.agent_comm_regular %>
+  </p>
+
+  <p>
+    <strong>Coop Commission:</strong>
+    <%= lppi_proposal.coop_comm_regular %>
+  </p>
+
+  <div class="card">
+    <div class="card-body">
+      <%= content_tag :p, lppi_proposal.created_at.strftime("%B %d, %Y") %>
+
+      <%= content_tag :p, "JUAN DELA CRUZ", class: "fw-bold mb-0" %>
+      <%= content_tag :p, "General Manager", class: "fst-italic mb-0" %>
+      <%= content_tag :p, lppi_proposal.cooperative.name.upcase, class: "mb-0" %>
+      <%= content_tag :p, lppi_proposal.cooperative.get_address, class: "mb-0" %>
+
+      <div class="row mt-5">
+        <div class="col-4">
+          <table class="table">
+            <tr>
+              <td>Plan</td>
+              <td>LPPI</td>
+            </tr>
+            <tr>
+              <td>Benefit</td>
+              <td>LIFE <%= "W/" if lppi_proposal.with_add == true || lppi_proposal.with_tpd == true %> <%= lppi_proposal.add_benefit if lppi_proposal.with_add == true %> <%= lppi_proposal.tpd_benefit if lppi_proposal.with_tpd == true %></td>
+            </tr>
+            <tr>
+              <td>Eligible Age</td>
+              <td>18-65 <%= "/ #{lppi_proposal.overage_min_age}-#{lppi_proposal.overage_max_age}" if lppi_proposal.with_overage == true%></td>
+            </tr>
+            <tr>
+              <td>Marketing</td>
+              <td><%= lppi_proposal.creator %></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-4">
+          <table class="table">
+            <tr>
+              <td rowspan=3></td>
+              <td rowspan=3>Gross Premium Rate</td>
+              <td rowspan=3>Coop Service Fee</td>
+              <td rowspan=3>Net Premium Rate</td>
+              <td rowspan=3></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

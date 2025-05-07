@@ -1,20 +1,37 @@
 <div class="row">
-  <div class="col-4">
-    <div class="row">
+  <div class="col-5">
+    <div class="row" >
       <div class="card-group h-100">
-        <div class="card bg-secondary text-light">
-          <div class="card-body">
-            <p class="card-title">FOR PROCESS</p>
-            <h2><%= @for_process_coverages.count %></h2>
-          </div>
-          <div class="card-footer">
-            <small>
-              <%= link_to cov_list_process_coverages_path(cov_type: "For Process", current_date: @current_date, date_type: "yearly", title: "RECEIVED"), class: "text-light", data: {turbo_frame: "remote_modal"} do %>
-                See Details <%= bootstrap_icon "box-arrow-right" %>
-              <% end %>
-            </small>
-          </div>
-        </div>
+      <div class="card bg-secondary text-light">
+      <div class="card-body">
+        <p class="card-title">For Process (MIS)</p>
+        <h2><%= @mis_coverages.count %></h2>
+      </div>
+      <div class="card-footer">
+        <small>
+          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 1, current_date: @current_date, date_type: "yearly", title: "MIS PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
+            See Details <%= bootstrap_icon "box-arrow-right" %>
+          <% end %>
+        </small>
+      </div>
+    </div>
+    
+    
+    <div class="card bg-info text-light">
+      <div class="card-body">
+        <p class="card-title">For Process (COOP)</p>
+        <h2><%= @coop_coverages.count %></h2>
+      </div>
+      <div class="card-footer">
+        <small>
+          <%= link_to cov_list_process_coverages_path(cov_type: "For Process", mis_entry: 0, current_date: @current_date, date_type: "yearly", title: "COOP PROCESS"), class: "text-light", data: { turbo_frame: "remote_modal" } do %>
+            See Details <%= bootstrap_icon "box-arrow-right" %>
+          <% end %>
+        </small>
+      </div>
+    </div>
+    
+    
         <div class="card bg-success text-light">
           <div class="card-body">
             <p class="card-title">APPROVED</p>
@@ -41,6 +58,24 @@
             </small>
           </div>
         </div>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="card-group h-100">
+        <div class="card bg-secondary text-light">
+          <div class="card-body">
+            <p class="card-title">MIGRATED</p>
+            <h2><%= @group_remit_migrated.count %></h2>
+          </div>
+          <div class="card-footer">
+            <small>
+              <%= link_to cov_list_process_coverages_path(cov_type: "Migrated", current_date: @current_date, date_type: "yearly", title: "MIGRATED"), class: "text-light", data: {turbo_frame: "remote_modal"}, class: "text-light", data: { turbo_frame: "modal-xl" } do %>
+                See Details <%= bootstrap_icon "box-arrow-right" %>
+              <% end %>
+            </small>
+          </div>
+        </div>
+       
       </div>
     </div>
     <div class="row">
@@ -121,7 +156,7 @@
       </div>
     </div>
   </div>
-  <div class="col-8">
+  <div class="col-7">
     <div class="row">
       <%= form_with(url: process_coverages_path, method: :get, authenticty_token: :false) do |f| %>
         <div class="input-group mb-3">
@@ -137,7 +172,7 @@
     </div>
     <div class="row">
       <%= render "process_coverages/table_index", process_coverages: @filtered_pc %>
-    </div>
+  </div>
   </div>
 </div>
 <%= render "process_coverages/partials/reprocess" %>

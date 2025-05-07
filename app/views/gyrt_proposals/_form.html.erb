@@ -1,0 +1,30 @@
+
+<%= simple_form_for(@gyrt_proposal) do |f| %>
+  <%= f.error_notification %>
+  <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+
+  <div class="form-inputs mb-3">
+    <%= f.association :cooperative, input_html: { data: { controller: "ts--select" } } %>
+    <%#= f.input :ave_age %>
+    <%#= f.input :member_count %>
+    <%#= f.input :age_range %>
+    <%= f.input :coop_comm %>
+    <%= f.input :agent_comm %>
+    <%= f.input :file, as: :file %>
+
+    <h3>Benefits</h3>
+    <div id="proposal-benefits">
+      <%= f.simple_fields_for :proposal_benefits do |pb| %>
+        <%= render 'proposal_benefit_fields', f: pb %>
+      <% end %>
+      <div class="links">
+        <%= link_to_add_association 'Add', f, :proposal_benefits, class: "btn btn-sm btn-primary" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions text-end">
+    <%= link_to "Back", gyrt_proposals_path, class: 'btn btn-secondary' %>
+    <%= f.button :submit, class: 'btn-success' %>
+  </div>
+<% end %>

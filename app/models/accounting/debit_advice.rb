@@ -1,9 +1,9 @@
 class Accounting::DebitAdvice < Accounting::Voucher
   include Filterable
 
-  validates_presence_of :treasury_account_id, :amount, :employee_id, :branch_id
+  validates_presence_of :amount, :employee_id, :branch_id
 
-  belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id
+  # belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id
   belongs_to :employee
   belongs_to :branch
 
@@ -19,6 +19,8 @@ class Accounting::DebitAdvice < Accounting::Voucher
     pending_payout: 0,
     paid: 1
   }
+
+  scope :by_status, -> (status) { send(status) if status.present? }
 
   def entry_type
     'da'

@@ -90,7 +90,6 @@
             <div class="card-body">
               <p class="text-dark card-title">OVERALL</p>
               <h2 class="text-dark"><%= @process_coverages.count %></h2>
-              <small class="text-dark"><%= to_currency(@total_gross_premium) %></small>
             </div>
             <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "All", current_date: @current_date, date_type: "yearly", title: "OVERALL"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
           </div>
@@ -98,17 +97,15 @@
             <div class="card-body">
               <p class="text-light card-title">APPROVED</p>
               <h2 class="text-light"><%= @approved_pcs.count %></h2>
-              <small class="text-light"><%= to_currency(@total_approved_gross_premium) %></small>
             </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 0), class: "text-light" %></small></div>
+            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Approved", current_date: @current_date, date_type: "yearly", title: "APPROVED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
           </div>
           <div class="card bg-danger">
             <div class="card-body">
               <p class="text-light card-title">DENIED</p>
               <h2 class="text-light"><%= @denied_pcs.count %></h2>
-              <small class="text-light"><%= to_currency(@total_denied_gross_premium) %></small>
             </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(s: 1), class: "text-light" %></small></div>
+            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Denied", current_date: @current_date, date_type: "yearly", title: "DENIED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
           </div>
         </div>
         <div class="card text-light bg-secondary h-100 mt-2">
@@ -142,30 +139,16 @@
 </div>
 
 <div class="card">
+  <div class="card-header">Premium vs Claims</div>
   <div class="card-body">
-    <table class="table">
-      <thead>
-        <tr>
-          <th scope="col">Region</th>
-          <th scope="col" class="text-end">LPPI <br> <%= content_tag :small, 'Premium' %> </th>
-          <th scope="col" class="text-end">LPPI <br> <%= content_tag :small, 'Target' %> </th>
-         
-        </tr>
-      </thead>
-      <tbody>
-        <% @territory.geo_regions.each do |reg| %>
-          <tr>
-            <td><%= reg.name %></td>
-            <% lppi_premium = reg.get_total_lppi_premium(@fiscal_year&.id) %>
-            <% lppi_target = reg.get_total_target(@fiscal_year&.id, 2) %>
-            <% lppi_diff = lppi_premium - lppi_target %>
-            
-            <td class="text-end"><%= to_curr(lppi_premium) %></td>
-            <td class="text-end"><%= to_curr(lppi_target) %> <br> <%= content_tag :small, to_curr(lppi_diff), class: "#{amount_color(lppi_diff)}" %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+    <%= render 'dashboards/coso_partials/regions_premium_targets' %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Claims</div>
+  <div class="card-body">
+    <%= render 'dashboards/coso_partials/regions_claims' %>
   </div>
 </div>
 <!--

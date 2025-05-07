@@ -12,6 +12,11 @@
       <%= f.input :comm_type, collection: Agreement::Comm_type, wrapper_html: { class: "col-md-2" }, label: "Commission Type", error: "*Required" %>
       <%= f.input :remit_type, collection: ["GROSS", "NET"], wrapper_html: { class: "col-md-2" }, label: "Remittance Type", error: "*Required" %>
     </div>
+    <div class="row">
+      <%= f.input :entry_age_from, wrapper_html: { class: "col-md-4" }, label: 'Entry Age from' %>
+      <%= f.input :entry_age_to, wrapper_html: { class: "col-md-4" }, label: 'Entry Age to' %>
+      <%= f.input :exit_age, wrapper_html: { class: "col-md-4" }, label: 'Exit age' %>
+    </div>
     <div class="card slide-container" data-controller="switch">
         <h5 class="card-header text-primary">Transferred Business</h5>
       <div class="card-body">

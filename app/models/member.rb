@@ -3,7 +3,7 @@ class Member < ApplicationRecord
 
   before_save
 
-  before_validation :uppercase_fields#, :check_birthdate#, :validate_phone_format
+  before_validation :uppercase_fields, :check_birthdate#, :validate_phone_format
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true
@@ -17,6 +17,7 @@ class Member < ApplicationRecord
 
   has_many :coop_members, dependent: :destroy
   has_many :cooperatives, through: :coop_members
+  has_many :loan_batches, through: :coop_members
 
   has_many :member_dependents, dependent: :destroy
   accepts_nested_attributes_for :coop_members
@@ -135,6 +136,16 @@ class Member < ApplicationRecord
     # end
 
   end
+
+  def aggregate_loan
+    loan_batches.where(expiry_date: loans_latest_effectivity..).where(insurance_status: [:approved, :pending, :for_review]).where.not(status: [:expired, :terminated])
+  end
+
+  def loans_latest_effectivity
+    loan_batches.where.not(status: [:expired, :terminated]).maximum(:effectivity_date)
+  end
+
+
 
   private
 

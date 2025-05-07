@@ -13,7 +13,7 @@ class Accounting::RemarksController < ApplicationController
   end
 
   def new
-    @remark = @voucher.remarks.build
+    @remark       = @voucher.remarks.build
     @voucher_path = entry_path
   end
 
@@ -22,44 +22,17 @@ class Accounting::RemarksController < ApplicationController
 
     if @remark.save
       if current_user.is_auditor?
-        @voucher.pending_audit!
-
-        if params[:remark][:category] == "incorrect_claim_details"
-          ActiveRecord::Base.transaction do
-            update_claim_and_tracking(@voucher.voucher_request.requestable, 16)
-          end
-        elsif params[:remark][:category] == "incorrect_voucher_details"
-          @voucher.transaction do
-            @voucher.pending!
-            @voucher.voucher_request.pending!
-          end
-        end
-
+        update_audit_transactions
       elsif current_user.is_accountant?
-        if params[:e_t] == 'request'
-          ActiveRecord::Base.transaction do
-            @voucher.rejected!
-            update_claim_and_tracking(@voucher.requestable, 11)
-          end
-        else
-          @voucher.transaction do
-            @voucher.general_ledgers.update_all(transaction_date: nil)
-            @voucher.cancelled!
-            @voucher.voucher_request.pending! if @voucher&.voucher_request&.present?
-          end
-        end
-
+        update_accounting_transactions
       elsif current_user.is_treasurer?
-        ActiveRecord::Base.transaction do
-          @voucher.paid!
-          jv_request = VoucherRequestService.new(@voucher, @voucher.amount, :claims_payment, current_user, :journal_voucher)
-          jv_request.create_request
-        end
+        update_treasury_transactions
       end
 
       redirect_to accounting_check_remarks_path(@voucher, e_t: @voucher.entry_type)
     else
       @voucher_path = entry_path
+      @atn          = params.dig(:remark, :atn) || params[:atn] # Safely fetch from multiple sources
       render :new, status: :unprocessable_entity
     end
 
@@ -92,5 +65,52 @@ class Accounting::RemarksController < ApplicationController
       claim_route: route,
       status: :evaluation
     )
+  end
+
+  def update_accounting_transactions
+    if params[:e_t] == 'request'
+      ActiveRecord::Base.transaction do
+        @voucher.rejected!
+        update_claim_and_tracking(@voucher.requestable, 11)
+      end
+    else
+      @voucher.transaction do
+        @voucher.general_ledgers.update_all(transaction_date: nil)
+        params[:remark][:atn] == 'return' ? @voucher.pending! : @voucher.cancelled!
+        @voucher.voucher_request.pending! if @voucher&.voucher_request&.present?
+      end
+    end
+  end
+
+  def update_audit_transactions
+    @voucher.pending_audit!
+
+    if params[:remark][:category] == "incorrect_claim_details"
+      ActiveRecord::Base.transaction do
+        update_claim_and_tracking(@voucher.voucher_request.requestable, 16)
+      end
+    elsif params[:remark][:category] == "incorrect_voucher_details"
+      @voucher.transaction do
+        @voucher.pending!
+        @voucher.voucher_request.pending!
+      end
+    end
+  end
+
+  def update_treasury_transactions
+    ActiveRecord::Base.transaction do
+      @voucher.paid!
+
+      process_claim = @voucher.voucher_request.requestable
+      claim_track = process_claim.process_tracks.build
+      claim_track.route_id = 31
+      claim_track.user_id = current_user.id
+      process_claim.update!(claim_route: claim_track.route_id, payment: 1, approval: 1)
+      coop = process_claim.insurable.cooperative
+      Notification.create(notifiable: coop, message: "Claim for #{process_claim.insurable.full_name} is ready")
+
+      jv_request = VoucherRequestService.new(@voucher, @voucher.amount, :claims_payment, current_user, :journal_voucher)
+      jv_request.create_request
+    end
   end
 end

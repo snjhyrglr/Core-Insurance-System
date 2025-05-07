@@ -4,25 +4,30 @@
     <div class="card">
       <div class="card-body">
         <div class="row">
-          <div class="col-auto">
-            <% if process_coverage.group_remit.batches.where(insurance_status: :for_review).count == 0 && process_coverage.user_checking_action?(current_user) %>
-              <div class="dropdown">
-                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                  Action(s)
-                </button>
-                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                  <%= link_to 'Approve', new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "Approve", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                  <%= link_to 'Deny', new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                  <% unless current_user.head? || current_user.branch_head? %>
-                    <%= link_to 'For Head Review', new_process_remark_path(ref: process_coverage, pro_status: "For Head", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                  <% end %>
-                  <% unless current_user.senior_officer? %>
-                    <%= link_to 'For VP Review', new_process_remark_path(ref: process_coverage, pro_status: "For VP", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
-                  <% end %>
-                </ul>
-              </div>
-            <% end %>
-          </div>
+          <% unless process_coverage.approved? %>
+            <div class="col-auto">
+              <% if process_coverage.group_remit.batches.where(insurance_status: :for_review).count == 0 && process_coverage.user_checking_action?(current_user) %>
+                <div class="dropdown">
+                  <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                    Action(s)
+                  </button>
+                  <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                    <%= link_to 'Approve', new_process_remark_path(ref: process_coverage, pro_status: "Approve", rem_status: "approved", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "Approve", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <%= link_to 'Deny', new_process_remark_path(ref: process_coverage, pro_status: "Deny", rem_status: "denied"), title: "Denied", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <% unless current_user.head? || current_user.branch_head? %>
+                      <%= link_to 'For Head Review', new_process_remark_path(ref: process_coverage, pro_status: "For Head", rem_status: "for_head_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <% end %>
+                    <% unless current_user.senior_officer? %>
+                      <%= link_to 'For VP Review', new_process_remark_path(ref: process_coverage, pro_status: "For VP", rem_status: "for_vp_approval", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <% end %>
+                    <% if current_user.senior_officer? || current_user.head? || current_user.branch_head? %>
+                      <%= link_to 'For Reassessment', new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), title: "For Approval", class: "dropdown-item", data: { turbo_frame: "remote_modal" } %>
+                    <% end %>
+                  </ul>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
           <%# if current_user.head? && process_coverage.for_head_approval? %>
           <!-- div class="col-auto">
           <%#= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess"), title: "Reassess", class: "btn btn-sm btn-primary mb-2", data: { turbo_frame: "remote_modal" } do %>
@@ -30,13 +35,17 @@
             <%# end %>
           </div -->
           <%# end %>
-          <% if agreement.is_lppi? %>
-            <div class="col-auto">
-              <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-                <%= bootstrap_icon "box-arrow-down" %> Summary Report
-              <% end %>
-            </div>
-          <% end %>
+          <div class="col-auto">
+            <% if agreement.is_lppi? %>
+                <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+                  <%= bootstrap_icon "box-arrow-down" %> Summary Report
+                <% end %>
+            <% else %>
+                <%= link_to gyrt_summary_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+                  <%= bootstrap_icon "box-arrow-down" %> Summary Report
+                <% end %>
+            <% end %>
+          </div>
           <% if process_coverage.group_remit.with_deficiency? && agreement.is_lppi? %>
             <div class="col-auto">
               <div class="dropdown">

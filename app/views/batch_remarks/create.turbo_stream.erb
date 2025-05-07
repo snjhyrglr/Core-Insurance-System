@@ -2,14 +2,17 @@
   <%= insurance_status(@batch.insurance_status) %>
 <% end %>
 <% if @batch.class.name == "LoanInsurance::Batch" %>
-  <%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage } %>
+  <%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/cov", locals: { cov: @batch, process_coverage: @batch.group_remit.process_coverage, index: @index } %>
+  <% process_cov = @batch.group_remit.process_coverage %>
   <%= turbo_stream.replace "lppi_summary", partial: "process_coverages/partials/lppi_summary", locals: { process_coverage: @batch.group_remit.process_coverage, group_remit: @batch.group_remit } %>
   <%= turbo_stream.replace "pc_buttons", partial: "process_coverages/pc_buttons", locals: { process_coverage: @batch.group_remit.process_coverage, group_remit: @batch.group_remit, total_net_prem: @batch.group_remit.process_coverage.sum_batches_net_premium, total_life_cov: 0, total_gross_prem: @batch.group_remit.process_coverage.sum_batches_gross_prem(@batch.class.name) } %>
 <% elsif @batch.class.name == "BatchDependent" %>
   <%= turbo_stream.replace "dep_#{@batch.id}", partial: "process_coverages/partials/dep_cov", locals: { dep: @batch, process_coverage: @pc } %>
+  <% process_cov = @pc %>
 <% else %>
   <%= turbo_stream.replace "covx_#{@batch.id}", partial: "process_coverages/partials/gyrt_cov", locals: { cov: @batch, process_coverage: @pc } %>
   <%= turbo_stream.replace "pc_buttons", partial: "process_coverages/pc_buttons", locals: { process_coverage: @pc, group_remit: @pc.group_remit, total_net_prem: @pc.sum_batches_net_premium, total_life_cov: 0, total_gross_prem: @pc.sum_batches_gross_prem(@pc.group_remit.batches.first.class.name) } %>
+  <% process_cov = @pc %>
 <% end %>
 <%= turbo_stream.update "flash" do %>
   <%= render "layouts/partials/notification" %>
@@ -20,7 +23,7 @@
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
   </div>
   <div class="modal-body">
-    <%= render 'process_coverages/batch_remarks', batch_remarks: @filtered_br, process_coverage: @process_coverage %>
+    <%= render 'process_coverages/batch_remarks', batch_remarks: @filtered_br, process_coverage: process_cov %>
     <%#= render 'batch_remarks', batch_remarks: @batch_remarks, process_coverage: @process_coverage %>
   </div>
 <% end %>

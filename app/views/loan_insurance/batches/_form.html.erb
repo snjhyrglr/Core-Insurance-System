@@ -3,7 +3,7 @@
     <%= f.hidden_field :group_remit_id, value: group_remit_id, data: {loan_form_target: 'groupRemit'} %>
     <% unless batch.persisted? %>
       <%= f.association :coop_member, 
-          collection: coop_members, 
+          collection: coop_members_select_options,
           include_blank: "Search member",
           wrapper_html: {class: '', style: 'margin-bottom: 0!important;'},
           input_html: { 
@@ -22,6 +22,9 @@
     <div class="form-inputs mb-3  "  >
       <% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
         <div class="row">
+          <%= f.input :last_name, label: "Last Name" %>
+          <%= f.input :first_name, label: "First Name" %>
+          <%= f.input :middle_name, label: "Middle Name" %>
           <%= f.input :birthdate, as: :string, input_html: { type: 'date' }, label: "Birth date (mm/dd/yyyy)" %>
         </div>
       <% end %>
@@ -33,10 +36,10 @@
           placeholder: 'Effectivity',
           css_class: 'col-md-6'
         %>
-        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, value: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
-        <%= f.input :expiry_date, as: :string, input_html: { type: 'date', value: Date.today + 1.year, data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
+        <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
+        <%= f.input :expiry_date, as: :string, input_html: { type: 'date', data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-4' } %>
         <%= f.input :terms,input_html: { readonly: true, data: { date_difference_target: "terms"} }, wrapper_html: { class: 'col-md-4' } %>
-
+        <%= f.input :gp, as: :hidden, label: "Grace Period", input_html: {value: @group_remit.agreement.grace_period, data: { date_difference_target: "grace_period" }} %>
         <% if @group_remit&.agreement&.annualize? %>
           <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
           <%= f.input :date_mature, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
@@ -76,19 +79,21 @@
         </div>
       </div>
       <%# <% if current_user.is_mis? && (!batch.persisted? || batch.batch_remarks.where(status: :mis_correction).present?) %>
-      <% if current_user.is_mis? %>
+      <% if current_user.is_mis? && @group_remit.is_old_process? %>
         <div class="row">
           <div class="form-floating mb-3 col-md-6" data-controller="number-formatter">
             <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.premium }%>
             <%= f.label :encoded_premium, 'Premium', class: 'ps-4' %>
           </div>
-          <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
-            <%= f.input :encoded_unused, as: :text, label: false, placeholder: 'Unused Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.unused }%>
-            <%= f.label :encoded_unused, 'Unused Premium', class: 'ps-4' %>
-          </div>
+          <% if batch.group_remit.agreement.unusable? %>
+            <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
+              <%= f.input :encoded_unused, as: :text, label: false, placeholder: 'Unused Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.unused }%>
+              <%= f.label :encoded_unused, 'Unused Premium', class: 'ps-4' %>
+            </div>
+          <% end %>
         </div>
       <% end %>
-      <% if batch.group_remit.agreement.grace_period? %>
+      <% if batch.group_remit.agreement.grace_period? && @group_remit.is_old_process? %>
         <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
           <%= f.input :grace_period_prem, as: :text, label: false, placeholder: 'Grace Period Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.grace_period_prem }%>
           <%= f.label :grace_period_prem, 'Grace Period Premium', class: 'ps-4' %>

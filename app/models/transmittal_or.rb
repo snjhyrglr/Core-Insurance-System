@@ -23,7 +23,7 @@ class TransmittalOr < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["transmittal"]
+    ["transmittal", "transmittable"]
   end
 
   def self.ransackable_attributes(auth_object = nil)

@@ -36,7 +36,7 @@
     <%= bootstrap_icon "plus-slash-minus" %>
   <% end %>
 <% end %>
-<% if group_remit.pending? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit)) %>
+<% if group_remit.pending? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit) or group_remit_by_agent?(group_remit)) %>
   <% if batch_presenter.require_health_dec? %>
     <%= link_to new_group_remit_batch_health_declaration_path(group_remit, batch, batch_type: batch.class.name),
 				class: small_btn('warning'), 
@@ -45,7 +45,7 @@
       <i class="bi bi-file-earmark-medical"></i>
     <% end %>
   <% end %>
-  <% unless batch.renewal? || batch.terminated? %>
+  <% unless batch.terminated? %>
     <%= link_to edit_loan_insurance_batch_path(batch, group_remit_id: group_remit.id, edit: true),
 				data: {turbo_frame: "modal"}, 
 				class: small_btn('outline-primary'), 

@@ -16,7 +16,7 @@
           { label: 'Cancelled', scope: voucher[:collection].cancelled },
           { label: 'Pending', scope: voucher[:collection].pending }
         ] %>
-        <%= render partial: 'dashboards/accounting_partials/voucher_stats_row', collection: stats, as: :stat, locals: { voucher_type: voucher[:type] } %>
+        <%= render partial: 'dashboards/accounting_partials/voucher_stats_row', collection: stats, as: :stat, locals: { voucher_type: voucher[:type], category: category  } %>
       </tbody>
     </table>
   </div>

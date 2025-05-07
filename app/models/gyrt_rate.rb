@@ -1,0 +1,2 @@
+class GyrtRate < ApplicationRecord
+end

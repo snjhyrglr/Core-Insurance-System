@@ -3,7 +3,8 @@ class Accounting::Voucher < ApplicationRecord
 
   belongs_to :payable, polymorphic: true
   belongs_to :voucher_request, class_name: "Accounting::VoucherRequest", foreign_key: :request_id, optional: true
-  belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id, optional: true
+  # belongs_to :treasury_account, class_name: "Treasury::Account", foreign_key: :treasury_account_id, optional: true
+  belongs_to :accountable, polymorphic: true, optional: true
   belongs_to :employee, optional: true
   belongs_to :branch
 
@@ -11,17 +12,53 @@ class Accounting::Voucher < ApplicationRecord
   has_many :remarks, as: :remarkable, dependent: :destroy
 
   enum audit: { for_audit: 0, approved: 1, pending_audit: 2 }
-  enum status: { pending: 0, posted: 1, cancelled: 2, for_approval: 3}
+  enum status: {
+    pending: 0,
+    posted: 1, # in views this is called "approved" 
+    cancelled: 2,
+    for_approval: 3 # in views this is called "posted"
+  }
+
   enum product_category: { life: 0, nonlife: 1}
 
   scope :checks, -> { where(type: "Accounting::Check") }
   scope :journals, -> { where(type: "Accounting::Journal") }
   scope :debit_advices, -> { where(type: "Accounting::DebitAdvice") }
+  scope :within_date_debit_and_credit_total, -> (range) {
+    start_date = range.nil? ? Date.today.beginning_of_year : range.min
+    end_date = range.nil? ? Date.today : range.max
 
+    left_joins(:general_ledgers)
+      .select("accounting_vouchers.*,
+               COALESCE(SUM(CASE WHEN general_ledgers.ledger_type = 0 THEN general_ledgers.amount ELSE 0 END), 0) AS total_debit,
+               COALESCE(SUM(CASE WHEN general_ledgers.ledger_type = 1 THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
+      .where(date_voucher: start_date..end_date)
+      .group("accounting_vouchers.id")
+      .preload(:payable, general_ledgers: :accountable)
+  }
+
+  # def self.with_total_debit_and_credit(range)
+  #   start_date = range.nil? ? Date.today.beginning_of_year : range.min
+  #   end_date = range.nil? ? Date.today : range.max
+  #   binding.pry
+  #   preload(:payable)
+  #   .joins(:general_ledgers)
+  #   .select("accounting_vouchers.*,
+  #           COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 0 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
+  #                             THEN general_ledgers.amount ELSE 0 END), 0) AS total_debit,
+  #           COALESCE(SUM(CASE WHEN (general_ledgers.ledger_type = 1 AND (general_ledgers.transaction_date BETWEEN '#{start_date}' AND '#{end_date}'))
+  #                             THEN general_ledgers.amount ELSE 0 END), 0) AS total_credit")
+  #   .group("accounting_vouchers.id")
+  # end
 
   def to_s
     self.voucher
   end
+
+  def bank_account
+    self.treasury_account_type&.constantize&.find(self.treasury_account_id)
+  end
+
 
   def for_nonlife?
     payable_type == "Nonlife::InvoiceRequest"

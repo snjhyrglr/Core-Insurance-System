@@ -1,0 +1,59 @@
+<%= content_tag :h1, "List of Lppi Proposals" %>
+
+
+<div class="text-end mb-3">
+  <%= link_to new_lppi_proposal_path, class: 'btn btn-primary' do %>
+    New Lppi Proposal
+  <% end %>
+</div>
+
+
+  <table class="table table-striped table-bordered table-hover">
+    <thead>
+      <tr>
+      <th>#</th>
+            <th>Cooperative</th>
+            <th>With Overage</th>
+            <th style="width: 150px;">Rider</th>
+            <th>Gross Premium Rate (18-65)</th>
+            <th>Net Premium Rate (18-65)</th>
+            <th>Commission</th>
+            <th>Creator</th>
+            <th>Editor</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+      <% @lppi_proposals.each do |lppi_proposal| %>
+        <tr>
+
+        <th scope="row"><%= lppi_proposal.id %></th>
+        <td><%= lppi_proposal.cooperative %></td>
+        <td><%= lppi_proposal.with_overage %></td>
+        <td>
+          TPD: <%= badge_pill(lppi_proposal.with_tpd) %> <br>
+          ADB: <%= badge_pill(lppi_proposal.with_adb) %> <br>
+          ADD: <%= badge_pill(lppi_proposal.with_add) %>
+        </td>
+        <td><%= lppi_proposal.total_regular_rate %></td>
+        <td><%= lppi_proposal.regular_rate %></td>
+        <td>
+          Agent Comm: <%= lppi_proposal.agent_comm_regular %>
+          <% if lppi_proposal.coop_comm_regular > 0 %>
+            Coop Comm: <%= lppi_proposal.coop_comm_regular %>
+          <% end %>
+        </td>
+        <td><%= lppi_proposal&.creator %></td>
+        <td><%= lppi_proposal&.editor %></td>
+    
+          <td>
+            <%= link_to 'View', lppi_proposal, class: 'btn btn-secondary btn-sm' %>
+            <%= link_to 'Edit', edit_lppi_proposal_path(lppi_proposal), class: 'btn btn-secondary btn-sm' %>
+            <%= link_to "Delete", lppi_proposal, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
+          </td>
+
+        </tr>
+      <% end %>
+    </tbody>
+  </table>

@@ -1,6 +1,28 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :agents do
+    get 'for_underwriting/index'
+    get 'old_process_receipts/index'
+    get 'collection_receipts/index'
+    get 'collection_receipts/for_receipts'
+    get 'remits_for_ors/index'
+    get 'lppi_group_remits/index'
+    get 'group_remits/index'
+
+
+
+  end
+
+
+
+
+  resources :lppi_proposals
+  resources :gyrt_rates
+  resources :gyrt_proposals
+  resources :lppi_rate_matrices do
+    get :selected_comm, on: :collection
+  end
   resources :targets
   resources :coverage_notifications
   #* API routes *#
@@ -138,12 +160,14 @@ Rails.application.routes.draw do
       patch :update_coop, to: 'process_claims#update_coop', on: :member
       get :print_sheet, to: 'process_claims#print_sheet', on: :member
       # get :claims_dashboard, to: 'process_claims#claims_dashboard', on: :collection
-      get :approve_claim_debit, on: :member
       get :get_process, on: :member
       get :add_approver, on: :member
       get :destroy_approver, on: :collection
       # get :claimable, on: :collection
       resources :remarks
+      # payment_procedures
+      get :approve_claim_debit, on: :member
+      post :request_payment, on: :member
     end
 
     resources :claim_remarks do
@@ -171,7 +195,7 @@ Rails.application.routes.draw do
   end
   # resources :denied_dependents
 
-  resources :anniversaries, :agent_groups, :departments, :agents, :coop_users, :employees, :product_benefits
+  resources :anniversaries, :agent_groups, :departments, :coop_users, :employees, :product_benefits
 
   resources :plans do
     get :selected, on: :member
@@ -196,7 +220,6 @@ Rails.application.routes.draw do
       get :prod_report
       get :prod_summary
       get :treasury
-      get :download_csv
     end
   end
 
@@ -251,7 +274,39 @@ Rails.application.routes.draw do
   end
   # resources :agent_groups
   # resources :departments
-  # resources :agents
+  # /agents/1/cooperatives
+
+  resources :agents, only: [:show]
+
+  resources :agents do
+    resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
+      resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
+
+      get 'coop_members', on: :member
+      resources :group_remits, only: [:index]
+      resources :lppi_group_remits, only: [:index]
+    end
+  end
+
+
+ # API FOR AGENTS
+
+ namespace :api do
+  namespace :life do
+    resources :agent_sales, only: [] do
+      collection do
+        get :monthly_sales
+      end
+    end
+
+    get "agent_targets", to: "agent_targets#show"
+  end
+end
+
+post "/update_selected_year", to: "dashboards#update_selected_year"
+
+
+
   # resources :coop_users
   # resources :employees
   resources :benefits
@@ -288,6 +343,7 @@ Rails.application.routes.draw do
       post :import
     end
     get :show_coverages, on: :member
+    get :show_aggregate_loans, on: :member
   end
 
   resources :coop_members do
@@ -304,8 +360,8 @@ Rails.application.routes.draw do
   end
 
   resources :coop_agreements do
+    post :migrate, on: :member
     resources :group_remits do
-
       resources :remittances, only: [:index]
     end
   end
@@ -401,11 +457,19 @@ Rails.application.routes.draw do
     resources :group_remits do
       get :submit, on: :member
       get :edit_or, on: :member
+
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
       post :revert_selected, on: :member
       post :deny_selected, on: :member
       get :destroy_batches, on: :member
+
+      get :new_deposit, on: :member
+      post :create_deposit, on: :member
+      get :show_deposits, on: :member
+      delete :destroy_deposit, on: :member
+
+
     end
 
     resources :rates do
@@ -484,8 +548,7 @@ Rails.application.routes.draw do
     resources :cashier_entries do
       get :print, on: :member
       get :download, on: :member
-      patch :cancel, on: :member
-      get :for_cancellation, on: :member
+      get :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member
@@ -502,6 +565,12 @@ Rails.application.routes.draw do
     get 'for_approval', to: 'dashboard#for_approval'
 
     resources :debit_advices, only: %i[index]
+
+    resources :reports do
+      get :deposits_summary, on: :collection
+      get :bank_deposit, on: :member
+      get :collection_index, on: :collection
+    end
   end
 
   resources :payments, only: %i[index create show] do
@@ -579,6 +648,7 @@ Rails.application.routes.draw do
   end
 
   get "product_csv", to: "process_coverages#product_csv"
+  get "download_csv", to: "dashboards#download_csv"
   get "ri_csv", to: "reinsurances#ri_csv"
   get "download", to: "process_coverages#download"
 
@@ -630,4 +700,8 @@ Rails.application.routes.draw do
   # if Rails.env.development?
   #   mount LetterOpenerWeb::Engine, at: "/letter_opener"
   # end
+
+  resources :reports, only: [:index] do
+    get :status, on: :member
+  end
 end

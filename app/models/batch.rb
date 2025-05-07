@@ -45,12 +45,14 @@ class Batch < ApplicationRecord
       .where("members.first_name LIKE :name OR members.last_name LIKE :name", name: "%#{name}%")
   }
   scope :coop_member, -> { joins(:member).where("members.coop_member = ?", true) }
-  scope :paid_coverages, -> { approved.where.not(invoice_id: nil)}
+  scope :paid_coverages, -> { approved.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) }
 
   belongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
   belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true
+  belongs_to :creator, polymorphic: true, optional: true
+  belongs_to :editor, polymorphic: true, optional: true
 
 
   has_one :cooperative, through: :coop_member
@@ -87,6 +89,29 @@ class Batch < ApplicationRecord
     includes(group_remits: {agreement: :plan}).where(plan: {id: [1,3,4]}).where(group_remits: {mis_user: user_id}).count
   end
 
+  def self.compute_terms(expiry_date, effectivity_date, batch=nil)
+    # ! revert the formula to the original formula due to incorrect terms computation
+    # ((expiry_date - effectivity_date) / (365/12)).to_f.round
+    # (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month) + ((expiry_date.day - effectivity_date.day) >= 15 ? 1 : 0)
+    months = (expiry_date.year - effectivity_date.year) * 12 + (expiry_date.month - effectivity_date.month)
+    anniversary_day = [effectivity_date.day, Date.new(expiry_date.year, expiry_date.month, -1).day].min
+    month_anniversary = Date.new(expiry_date.year, expiry_date.month, anniversary_day)
+
+    if expiry_date < month_anniversary
+      months -= 1
+      leftover_days = (expiry_date - (month_anniversary << 1)).to_i
+    else
+      leftover_days = (expiry_date - month_anniversary).to_i
+    end
+
+    if batch.present? && batch.group_remit.agreement.grace_period? # Checking for agreements with grace period like MASCOOP
+      months += 1 if leftover_days >= 30
+    else
+      months += 1 if leftover_days >= 15
+    end
+    months
+  end
+
 
   def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
@@ -94,12 +119,16 @@ class Batch < ApplicationRecord
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
-                    (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + (batch.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
+                    # (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + ((batch.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
+                    # ((batch.expiry_date - batch.effectivity_date.year) / (365/12)).to_f.round
+                    self.compute_terms(batch.expiry_date, batch.effectivity_date)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
-                    (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + (group_remit.expiry_date.day >= batch.effectivity_date.day ? 1 : 0)
+                    # (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + ((group_remit.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
+                    self.compute_terms(group_remit.expiry_date, group_remit.effectivity_date)
                   else
                     group_remit.terms
                   end
+
     batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
@@ -169,7 +198,7 @@ class Batch < ApplicationRecord
     approved_batches = self.approved
     gross_prem = 0
     approved_batches.each do |batch|
-      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -210,7 +239,7 @@ class Batch < ApplicationRecord
       net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
     end
     # net_prem = approved_batches.sum(:premium)
-    net_prem -= approved_batches.sum(:unused) if self == LoanInsurance::Batch
+    net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch
 
     unless self.first.instance_of?(LoanInsurance::Batch)
       net_prem += self.includes(:batch_dependents)
@@ -224,7 +253,7 @@ class Batch < ApplicationRecord
   #* Instance Methods *#
 
   def get_batch_main_benefit_coverage
-    agreement_benefit.product_benefits.find_by(product_benefits: {main: true}).coverage_amount
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true})&.coverage_amount.to_s.to_f
   end
 
   def full_name
@@ -293,6 +322,10 @@ class Batch < ApplicationRecord
     end
   end
 
+  def self.ransackable_attributes(auth_object = nil)
+    ["name", "insurance_status"]
+  end
+
   private
 
   def accept_insurance
@@ -319,4 +352,6 @@ class Batch < ApplicationRecord
       errors.add(:expiry_date, "should be greater than effectivity date")
     end
   end
+
+
 end
