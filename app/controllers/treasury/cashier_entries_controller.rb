@@ -28,7 +28,7 @@ class Treasury::CashierEntriesController < ApplicationController
   @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
 
   respond_to do |format|
-    format.html  # This will render your regular HTML view
+    format.html 
     format.pdf do
       action = params[:action_type] || 'download'
 

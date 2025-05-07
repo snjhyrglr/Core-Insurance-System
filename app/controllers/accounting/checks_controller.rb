@@ -5,37 +5,37 @@ class Accounting::ChecksController < ApplicationController
   before_action :set_check, only: %i[ show edit update destroy cancel check claimable download print]
   before_action :set_payables, only: %i[ new edit create update]
 
-  def download
-    @ledger_entries = @check.general_ledgers
-    @accountant = @check.employee
-    @approver = Employee.find(@check.approved_by) if @check.approved_by.present?
-    @certifier = Employee.find(@check.certified_by) if @check.certified_by.present?
-    @auditor = User.find(@check.audited_by) if @check.audited_by.present?
-    @amount_in_words = amount_to_words(@check.amount)
-
-    respond_to do |format|
-      format.pdf do
-        render pdf: "Check voucher ##{@check.voucher}",
-               page_size: "A4"
-      end
-    end
-  end
-
-  def print
-    @ledger_entries = @check.general_ledgers
-    @accountant = @check.employee
-    @approver = Employee.find(@check.approved_by) if @check.approved_by.present?
-    @certifier = Employee.find(@check.certified_by) if @check.certified_by.present?
-    @auditor = User.find(@check.audited_by) if @check.audited_by.present?
-    @amount_in_words = amount_to_words(@check.amount)
-
-    respond_to do |format|
-      format.pdf do
-        render pdf: "Check voucher ##{@check.voucher}",
-               page_size: "A4"
-      end
-    end
-  end
+  # def download
+  #   @ledger_entries = @check.general_ledgers
+  #   @accountant = @check.employee
+  #   @approver = Employee.find(@check.approved_by) if @check.approved_by.present?
+  #   @certifier = Employee.find(@check.certified_by) if @check.certified_by.present?
+  #   @auditor = User.find(@check.audited_by) if @check.audited_by.present?
+  #   @amount_in_words = amount_to_words(@check.amount)
+  #
+  #   respond_to do |format|
+  #     format.pdf do
+  #       render pdf: "Check voucher ##{@check.voucher}",
+  #              page_size: "A4"
+  #     end
+  #   end
+  # end
+  #
+  # def print
+  #   @ledger_entries = @check.general_ledgers
+  #   @accountant = @check.employee
+  #   @approver = Employee.find(@check.approved_by) if @check.approved_by.present?
+  #   @certifier = Employee.find(@check.certified_by) if @check.certified_by.present?
+  #   @auditor = User.find(@check.audited_by) if @check.audited_by.present?
+  #   @amount_in_words = amount_to_words(@check.amount)
+  #
+  #   respond_to do |format|
+  #     format.pdf do
+  #       render pdf: "Check voucher ##{@check.voucher}",
+  #              page_size: "A4"
+  #     end
+  #   end
+  # end
 
   # def requests
   #   @claim_requests = Accounting::CheckVoucherRequest.all.order(created_at: :desc)
@@ -91,14 +91,38 @@ class Accounting::ChecksController < ApplicationController
 
   # GET /accounting/checks/1
   def show
-    @business_checks = @check.business_checks.where.not(id: nil).order(created_at: :desc)
-    @ledgers = @check.general_ledgers
+  @business_checks = @check.business_checks.where.not(id: nil).order(created_at: :desc)
+  @ledgers = @check.general_ledgers
 
-    if @check.voucher_request.present?
-      @request = @check.voucher_request
-      @claim = @request.requestable
+  if @check.voucher_request.present?
+    @request = @check.voucher_request
+    @claim = @request.requestable
+  end
+
+  respond_to do |format|
+    format.html
+    format.pdf do
+      action = params[:action_type] || 'download'
+
+      case action
+      when 'download'
+        pdf = DownloadableCheckPdf.new(@check, view_context)
+        send_data pdf.render,
+                  filename: "check_voucher_#{@check.voucher}.pdf",
+                  type: 'application/pdf',
+                  disposition: 'inline'
+
+      when 'print'
+        pdf = PrintableCheckPdf.new(@check, view_context)
+        send_data pdf.render,
+                  filename: "check_voucher_#{@check.voucher}.pdf",
+                  type: 'application/pdf',
+                  disposition: 'inline'
+      end
     end
   end
+end
+
 
   # GET /accounting/checks/new
   def new
