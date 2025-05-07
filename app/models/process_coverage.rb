@@ -47,6 +47,10 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
+  scope :selected_team_process_coverage, -> (current_user){
+    includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
+  }
+
   scope :for_process_analyst_coverages, -> (current_user) {
   includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
@@ -601,19 +605,19 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def user_checking_action?(current_user)
-    # if current_user.analyst?
-    #   ["for_process", "pending"].include?(status) && processor == current_user.userable
-    # elsif current_user.head? || current_user.branch_head?
-    #   (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
-    # elsif current_user.senior_officer?
-    #   (for_vp_approval? && current_user.senior_officer?)
-    # end
-
     if current_user.analyst?
       ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
-    else
-      true
+    elsif current_user.head? || current_user.branch_head?
+      (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
+    elsif current_user.senior_officer?
+      (for_vp_approval? && current_user.senior_officer?)
     end
+
+    # if current_user.analyst?
+    #   ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
+    # else
+    #   true
+    # end
   end
 
 end

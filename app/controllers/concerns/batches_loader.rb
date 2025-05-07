@@ -26,7 +26,7 @@ module BatchesLoader
       elsif params[:without_prem].present?
         @f_batches = @group_remit.batches.where(premium: 0)
       elsif params[:for_correction].present?
-        @f_batches = @group_remit.batches_for_correction(created_at: :desc)
+        @f_batches = @group_remit.batches_for_correction.order(created_at: :desc)
       else
         @f_batches = batches_eager_loaded
       end
