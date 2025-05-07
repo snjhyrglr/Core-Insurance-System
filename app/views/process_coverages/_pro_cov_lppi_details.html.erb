@@ -131,7 +131,7 @@
             <div class="col-6">
               <%= reprocess_status(process_coverage.reprocess_status) %>
             </div>
-            <% if current_user.head? && process_coverage.reprocess_requested? %>
+            <% if (current_user.head? || current_user.branch_head? || current_user.senior_officer?) && process_coverage.reprocess_requested? %>
               <div class="col-3">REPROCESS?</div>
               <div class="col-2">:</div>
               <div class="col-6">

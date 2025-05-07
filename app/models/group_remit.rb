@@ -32,7 +32,7 @@ class GroupRemit < ApplicationRecord
     where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
   }
   scope :remittance_with_for_correction_lppi, -> {
-    includes(loan_batches: :batch_remarks).where(batch_remarks: { status: :mis_correction }, type: "LoanInsurance::GroupRemit")
+    includes(loan_batches: :batch_remarks, agreement: :cooperative).where(batch_remarks: { status: :mis_correction }, type: "LoanInsurance::GroupRemit")
   }
   scope :remittance_with_corrected_lppi, -> {
     includes(loan_batches: :batch_remarks).where(batch_remarks: { status: :corrected }, type: "LoanInsurance::GroupRemit")

@@ -26,7 +26,8 @@ class Claims::ProcessClaim < ApplicationRecord
   scope :evaluator_view, ->(user) { joins(:claim_approvers).where(claim_approvers: { user: user }) }
   scope :coso_evaluate, ->(user) { joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: user }) }
   scope :by_coso, ->(territory) { joins(geo_region: :branch).where(branches: { territory: territory }) }
-  scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
+  # scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
+  scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { territory_id: Branch.find(branch_id).territory.id }) } # change to territory
   scope :get_by_agent, ->(user, branch_id) { joins(geo_region: :branch).where(entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
   scope :by_region_and_year, ->(region_id, fiscal_year) {
     scope = joins(cooperative: :geo_region)
