@@ -19,7 +19,7 @@ class Agreement < ApplicationRecord
   belongs_to :team, optional: true
   belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
   belongs_to :editor, class_name: 'User', foreign_key: 'editor_id', optional: true
-  
+
 
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits
@@ -284,9 +284,9 @@ class Agreement < ApplicationRecord
     # loan_rates.maximum(:max_age) + 1
   end
 
-  def get_team
-    emp_agreements.find_by(active: true).team
-  end
+  # def get_team
+  #   emp_agreements.find_by(active: true).team
+  # end
 
   # filters anniversaries based on a given set of expiry dates and coop_branch
   def get_filtered_anniversaries(coop_branch_id = nil)
