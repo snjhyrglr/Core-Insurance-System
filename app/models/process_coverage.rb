@@ -605,19 +605,19 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def user_checking_action?(current_user)
-    # if current_user.analyst?
-    #   ["for_process", "pending"].include?(status) && processor == current_user.userable
-    # elsif current_user.head? || current_user.branch_head?
-    #   (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
-    # elsif current_user.senior_officer?
-    #   (for_vp_approval? && current_user.senior_officer?)
-    # end
-
     if current_user.analyst?
       ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
-    else
-      true
+    elsif current_user.head? || current_user.branch_head?
+      (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
+    elsif current_user.senior_officer?
+      (for_vp_approval? && current_user.senior_officer?)
     end
+
+    # if current_user.analyst?
+    #   ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
+    # else
+    #   true
+    # end
   end
 
 end
