@@ -85,7 +85,7 @@ class Reports::UndProcessedCsvJob
 
   def csv_headers
     ["Code", "Reference#", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing",
-     "Member Count", "Gross Premium", "Coop Service Fee", "Net Premium",
+     "Member Count", "Gross Premium", "Coop Service Fee", "Unused", "Net Premium",
      "Region", "Date", "Processor", "Status"]
   end
 
@@ -104,6 +104,7 @@ class Reports::UndProcessedCsvJob
       group_remit&.count_batches,
       group_remit&.total_premium_paid("all"),
       group_remit&.total_coop_comm("all"),
+      group_remit&.total_unused_prem("all"),
       group_remit&.total_premium_due("all"),
       agreement&.cooperative&.geo_region,
       record.created_at,
