@@ -56,13 +56,13 @@ class ProcessCoveragesController < ApplicationController
       @approved_coverages = @overall_coverages.where(status: :approved)
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
+
       @process_coverages_x = ProcessCoverage.received_team_process_coverages(current_user)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
-      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
-
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 }
       @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
-      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
+      @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
@@ -105,7 +105,7 @@ class ProcessCoveragesController < ApplicationController
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = @process_coverages_x.where(status: :approved)
-      @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
+      @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
