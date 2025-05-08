@@ -15,11 +15,11 @@
           <th scope="col">Effectivity - Expiry</th>
           <th scope="col" class="text-end">Sum Insured</th>
           <th scope="col" class="text-end">Due</th>
-          <% if @batch.group_remit.agreement.grace_period? %>
+          <% if @prev_batch.group_remit.agreement.grace_period? %>
             <th scopre="col" class="text-end">G.P.</th>
           <% end %>
           <th scope="col" class="text-end">Paid</th>
-          <% if @batch.group_remit.agreement.unusable? %>
+          <% if @prev_batch.group_remit.agreement.unusable? %>
             <th scope="col" class="text-end">Unuse</th>
           <% end %>
           <th scope="col" class="text-end">Coop SF</th>
@@ -29,64 +29,64 @@
         </thead>
         <tbody>
           <tr>
-            <% mem_bday = @batch.coop_member.member.birth_date %>
+            <% mem_bday = @prev_batch.coop_member.member.birth_date %>
             <td>
-              <%= link_to @batch.coop_member.member, show_insurance_coop_member_path(@batch.coop_member, pro_cov: true), class: "link-primary", data: { turbo_frame: "modal-xl" } %> <br>
-              <%= content_tag :small, "Age: #{mem_bday.nil? ? "0" : @batch.age}" %> <br>
+              <%= link_to @prev_batch.coop_member.member, show_insurance_coop_member_path(@prev_batch.coop_member, pro_cov: true), class: "link-primary", data: { turbo_frame: "modal-xl" } %> <br>
+              <%= content_tag :small, "Age: #{mem_bday.nil? ? "0" : @prev_batch.age}" %> <br>
               <%= content_tag :small, mem_bday.nil? ? "No Birthday" : "Birthday: #{mem_bday.strftime('%b-%d-%Y')}", class: "text-secondary" %> <br>
-              <%= batch_status(@batch.status) %> <%= @batch.substandard? ? substandard(@batch.substandard) : "" %>
+              <%= batch_status(@prev_batch.status) %> <%= @prev_batch.substandard? ? substandard(@prev_batch.substandard) : "" %>
             </td>
             <td>
               
             </td>
             <td>
-              <%= process_dates("Eff", month_day_year(@batch.effectivity_date)) %> <br>
-              <%= process_dates("Exp", month_day_year(@batch.expiry_date)) %> <br>
-              <%= process_dates("Terms", @batch.get_terms) %><br>
+              <%= process_dates("Eff", month_day_year(@prev_batch.effectivity_date)) %> <br>
+              <%= process_dates("Exp", month_day_year(@prev_batch.expiry_date)) %> <br>
+              <%= process_dates("Terms", @prev_batch.get_terms) %><br>
               <div class="row">
-                <%= process_premiums("Premium", @batch.premium)%>
+                <%= process_premiums("Premium", @prev_batch.premium)%>
               </div>
               <div class="row">
-                <%= process_premiums("Agent's SF", @batch.agent_sf_amount) %>
+                <%= process_premiums("Agent's SF", @prev_batch.agent_sf_amount) %>
               </div>
               <div class="row">
-                <%= process_premiums("Unused Prem", @batch.unused) %>
+                <%= process_premiums("Unused Prem", @prev_batch.unused) %>
               </div>
               <div class="row">
-                <%= process_premiums("Coop's SF", @batch.coop_sf_amount) %>
+                <%= process_premiums("Coop's SF", @prev_batch.coop_sf_amount) %>
               </div>
               <div class="row">
-                <%= process_premiums("Net Prem", (@batch.premium - (@batch.coop_sf_amount + @batch.agent_sf_amount))) %>
+                <%= process_premiums("Net Prem", (@prev_batch.premium - (@prev_batch.coop_sf_amount + @prev_batch.agent_sf_amount))) %>
               </div>
             </td>
             <td>
-              <%= to_currency(@batch.loan_amount) %>
+              <%= to_currency(@prev_batch.loan_amount) %>
             </td>
-            <td id="<%= "@batch_#{@batch.id}"%>" >
-              <%= insurance_status(@batch.insurance_status) %>
+            <td id="<%= "@prev_batch_#{@prev_batch.id}"%>" >
+              <%= insurance_status(@prev_batch.insurance_status) %>
             </td>
             <td>
-              <% if @batch.batch_health_decs %>
-                <% @batch.batch_health_decs.where(answerable_type: "HealthDec").each do |bhd| %>
+              <% if @prev_batch.batch_health_decs %>
+                <% @prev_batch.batch_health_decs.where(answerable_type: "HealthDec").each do |bhd| %>
                   <%= health_dec_answer(bhd.answerable.valid_answer, bhd.answer, bhd.answerable_type) %> <br>
                 <% end %>
               <% end %>
             </td>
             <td>
-              <% if @batch.batch_health_decs.present? %>
-                <%= link_to health_dec_group_remit_batch_path(@batch.group_remit, @batch.id, for_und: true, batch_type: @batch.class.name), class: "btn btn-sm btn-warning mb-1", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
+              <% if @prev_batch.batch_health_decs.present? %>
+                <%= link_to health_dec_group_remit_batch_path(@prev_batch.group_remit, @prev_batch.id, for_und: true, batch_type: @prev_batch.class.name), class: "btn btn-sm btn-warning mb-1", data: { turbo_frame: "reg_form_modal_xl", turbo: true } do %>
                   <%= bootstrap_icon "file-earmark-medical" %>
                 <% end %>
               <% end %>
             </td>
             <td>
-              <% if @batch.batch_remarks.count == 0 %>
+              <% if @prev_batch.batch_remarks.count == 0 %>
                 <%= content_tag :small do %>
                   No Remark(s)
                 <% end %>
               <% else %>
-                <%= link_to "View Remarks", modal_remarks_process_coverage_path(@batch.group_remit.process_coverage, batch: @batch, batch_type: @batch.class.name), data: { turbo_frame: "reg_form_modal" } %>
-                <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, @batch: @batch), data: { turbo_frame: "reg_form_modal" } %>
+                <%= link_to "View Remarks", modal_remarks_process_coverage_path(@prev_batch.group_remit.process_coverage, batch: @prev_batch, batch_type: @prev_batch.class.name), data: { turbo_frame: "reg_form_modal" } %>
+                <%#= link_to "View Remarks", modal_remarks_process_coverage_path(process_coverage, @prev_batch: @prev_batch), data: { turbo_frame: "reg_form_modal" } %>
               <% end %>
             </td>
           </tr>

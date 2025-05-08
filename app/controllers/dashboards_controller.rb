@@ -321,10 +321,10 @@ class DashboardsController < ApplicationController
     @process_coverages_x = ProcessCoverage.received_team_process_coverages(current_user)
     @for_process_coverages = @process_coverages_x.where(status: :for_process)
     @approved_process_coverages = @process_coverages_x.where(status: :approved)
-    @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
+    @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
     @reassess_coverages = @process_coverages_x.where(status: :reassess)
     @denied_process_coverages = @process_coverages_x.where(status: :denied)
-    @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
+    @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
 
     @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
