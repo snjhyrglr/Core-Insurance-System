@@ -581,6 +581,10 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.senior_officer?
       self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_vp
+
+    elsif current_user.branch_head?
+      self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
+      :approved_by_branch_head
     end
 
   end
