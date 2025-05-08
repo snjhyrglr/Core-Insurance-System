@@ -64,7 +64,7 @@
           <td class="<%= centered_cell %>"><%= da.employee %></td>
           <td class="<%= centered_cell %>"><%= to_curr(da.amount) %></td>
           <td class="<%= centered_cell %>">
-            <span class="<%= da.decorate.status_badge %>"><%= da.status.titleize %></span>
+            <span class="<%= da.decorate.status_badge %>"><%= da.decorate.status_text.titleize %></span>
           </td>    
         </tr> 
       <% end %>

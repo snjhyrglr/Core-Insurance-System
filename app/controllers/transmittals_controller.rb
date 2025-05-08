@@ -36,6 +36,19 @@ class TransmittalsController < ApplicationController
       @transmittals = @transmittals.where(created_at: params[:date_from].to_date.beginning_of_day..params[:date_to].to_date.end_of_day)
     end
 
+    if params[:remittance_code].present?
+      remittance_code = "%#{params[:remittance_code]}%"
+
+      # Search for GroupRemit first, fall back to LoanInsurance::GroupRemit if none found
+      @remittances = { ids: LoanInsurance::GroupRemit.where("name LIKE ?", remittance_code).pluck(:id), type: 'LoanInsurance::GroupRemit' }
+      @remittances = { ids: GroupRemit.where("name LIKE ?", remittance_code).pluck(:id), type: 'GroupRemit' } if @remittances.empty?
+
+      # Filter transmittals by the found remittances
+      @transmittals = @transmittals
+        .joins(:transmittal_ors)
+        .where(transmittal_ors: { transmittable_id: @remittances[:ids], transmittable_type: @remittances[:type] })
+    end
+
     @pagy, @transmittals = pagy(@transmittals, items: 20)
   end
 

@@ -2,6 +2,8 @@
   <%= f.button :submit, "Pending", class: "btn-warning", data: {turbo_confirm: "Double check category before submitting the form", turbo_method: :post} %>
 <% elsif current_user.is_treasurer? %>
   <%= f.button :submit, "Paid", class: "btn-success", data: {turbo_confirm: "Mark DA as paid?", turbo_method: :post} %>
+<% elsif params[:atn] == 'return' || @atn == 'return' %>
+  <%= f.button :submit, "Return", class: "btn-warning", data: {turbo_confirm: "Add remark and return request", turbo_method: :post} %>
 <% elsif params[:e_t] == 'request' %>
   <%= f.button :submit, "Reject", class: "btn-danger", data: {turbo_confirm: "Add remark and reject request", turbo_method: :post} %>
 <% else %>

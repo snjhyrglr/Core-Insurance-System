@@ -42,7 +42,7 @@ class GroupRemitsController < InheritedResources::Base
       end
     rescue StandardError => e
       respond_to do |format|
-        format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "Unable to submit the list. No assigned underwriting analyst. Please contact the administrator" }
+        format.html { redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: e.message }
       end
     end
   end
@@ -228,8 +228,10 @@ class GroupRemitsController < InheritedResources::Base
     @process_coverage = group_remit.build_process_coverage
     @process_coverage.effectivity = group_remit.effectivity_date
     @process_coverage.expiry = group_remit.expiry_date
-    @process_coverage.team_id = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).team_id
+    # @process_coverage.team_id = group_remit.agreement.emp_agreements.find_by(agreement: group_remit.agreement, active: true).team_id
+    @process_coverage.branch = group_remit.agreement.cooperative&.geo_region&.branch
     @process_coverage.set_default_attributes
     group_remit.create_notification
+    group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
   end
 end

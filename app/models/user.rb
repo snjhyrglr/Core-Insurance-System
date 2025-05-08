@@ -106,7 +106,7 @@ class User < ApplicationRecord
   end
 
   def is_mis?
-    userable_type == 'Employee' && (userable.department_id == 15 || userable.department_id == 22)
+    userable_type == 'Employee' && (userable.department_id == 22 || userable.department_id == 15)
   end
 
   def is_claims?

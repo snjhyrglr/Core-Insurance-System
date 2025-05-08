@@ -234,9 +234,9 @@ class LppiImportService
                         mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
                       )
 
-    if result == :no_rate_for_age && !@current_user.is_mis? && !@group_remit.is_old_process?
+    if result == :no_rate_for_age && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
-    elsif result == :no_rate_for_amount && !@current_user.is_mis? && !@group_remit.is_old_process?
+    elsif result == :no_rate_for_amount && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members age #{new_batch.age} and sum insured #{number_to_currency(batch_hash[:sum_insured].to_f, unit: "")}. Please contact Administrator")
     elsif result == :no_dates
       create_denied_member(member, "Missing effectivity date or expiry date.")
