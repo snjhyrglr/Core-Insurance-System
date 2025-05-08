@@ -52,8 +52,12 @@ end
   # GET /payment_receipts/new
   def new
     @payment_receipt = PaymentReceipt.new
-    @invoices = Treasury::CashierEntry.where(id: params[:entry_ids])
-    @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+    @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
+    @invoices        = Treasury::CashierEntry.where(id: params[:entry_ids])
+    @product_type    = params[:life].present? ? :life : :nonlife
+    @coop            = @invoices.first&.coop
+    @address         = @invoices.first&.address
+    @bank_accounts   = @product_type == :nonlife ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
   end
 
   # GET /payment_receipts/1/edit
@@ -64,14 +68,16 @@ end
 
   # POST /payment_receipts
   def create
-    @payment_receipt = PaymentReceipt.new(payment_receipt_params)
-    @invoices = Treasury::CashierEntry.where(id: params[:payment_receipt][:invoice_ids].split(" "))
-    @payment_receipt.accountable_type = @invoices.first.nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
-    @payment_receipt.creator = current_user
-    @payment_receipt.branch = current_user.userable.branch
-    @payment_receipt.product_category = @invoices.first.product_category
-    @payment_receipt.vatable = @invoices.first.vatable
-    @payment_receipt.payor = @invoices.first.payor_name
+    @product_type                     = params[:payment_receipt][:product_type]
+    @payment_receipt                  = PaymentReceipt.new(payment_receipt_params)
+    @invoices                         = Treasury::CashierEntry.where(id: params[:payment_receipt][:invoice_ids].split(" "))
+    @payment_receipt.accountable_type = @product_type == 'nonlife' ? "Nonlife::Treasury::Account" : "Treasury::Account"
+    @payment_receipt.creator          = current_user
+    @payment_receipt.branch           = current_user.userable.branch
+    @product_type                     = params[:payment_receipt][:product_type]
+    @payment_receipt.product_category = @product_type  #@invoices.first.product_category
+    @payment_receipt.vatable          = @invoices.first.vatable
+    @payment_receipt.payor            = @invoices.first.payor_name
     # @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 

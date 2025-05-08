@@ -33,15 +33,16 @@
   <div class="card <%= border_color(req) %>">
     <div class="card-header <%= "#{flex_justify_align('between')} #{bg_color(req)}" %> ">
       <div class="<%= flex_justify_align('','', true) %>">
-        <span class="text-light small">Request Date </span>
+        <span class="text-primary small">Request Date </span>
         <%= content_tag :span, short_month_day_year(req.created_at) %>
       </div>
-      <div class="<%= flex_justify_align('','center') %>">
+      <div class="<%= flex_justify_align('','center', true) %>">
+        <span class="text-primary small">Request ID: <%= req.id %></span>
         <%= content_tag :h5, remittance.agreement.cooperative, class: "mb-0" %>
       </div>
       <div class="<%= flex_justify_align('','end', true) %>">
         <%= content_tag :h5, pc.processor.branch.branch_code, class: "mb-0" %>
-        <%= content_tag :span, "By: #{pc.processor.initials_name}", class: "text-light small" %>
+        <%= content_tag :span, "By: #{pc.processor.initials_name}", class: "text-primary small" %>
       </div>
     </div>
     <div class="card-body row">

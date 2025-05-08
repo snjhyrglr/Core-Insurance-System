@@ -215,8 +215,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def create_notification
-    team = agreement.emp_agreements.find_by(active: true).team
-    Notification.create(notifiable: team, process_coverage: process_coverage, message: "#{self.cooperative.name} - #{self.name} submitted a checklist")
+    # team = agreement.emp_agreements.find_by(active: true).team
+    # Notification.create(notifiable: team, process_coverage: process_coverage, message: "#{self.cooperative.name} - #{self.name} submitted a checklist")
   end
 
   def set_under_review_status
@@ -953,11 +953,12 @@ class GroupRemit < ApplicationRecord
       coop_sf = 0
       unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium_due.to_s.to_f
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
         coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        unused  += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
 
-      prem - coop_sf
+      prem - unused - coop_sf
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
@@ -1011,8 +1012,8 @@ class GroupRemit < ApplicationRecord
         .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
         .count("DISTINCT group_remits.id")
   end
-  
-  
+
+
 
   private
 

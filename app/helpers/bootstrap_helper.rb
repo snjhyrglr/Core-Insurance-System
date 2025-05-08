@@ -32,4 +32,12 @@ module BootstrapHelper
     classes << "btn-#{type}"
     classes.join(" ")
   end
+
+  def icon(type, text="")
+    "<i class='bi bi-#{type}'></i> #{text}".html_safe
+  end
+
+  def filled_icon(type, text="")
+    "<i class='bi bi-#{type}-fill'></i> #{text}".html_safe
+  end
 end

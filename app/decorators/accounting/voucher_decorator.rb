@@ -26,6 +26,14 @@ class Accounting::VoucherDecorator < ApplicationDecorator
     end
   end
 
+  def status_text
+    case object.status
+      when "for_approval" then "posted"
+      when "posted" then "approved"
+      else object.status
+    end
+  end
+
   def payout_status_badge
     case object.payout_status
       when "pending_payout" then "badge bg-warning text-dark"
