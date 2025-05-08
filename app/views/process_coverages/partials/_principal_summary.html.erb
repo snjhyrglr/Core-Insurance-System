@@ -7,6 +7,7 @@
           <th scope="col">Count</th>
           <th scope="col">Due</th>
           <th scope="col">Coop SF</th>
+          <th scope="col">Net</th>
           <th scope="col">Paid</th>
         </tr>
       </thead>
@@ -16,6 +17,7 @@
           <td><%= process_coverage.count_batches("all") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_due("all")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_coop_comm("all")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("all") - process_coverage.group_remit.total_coop_comm('all')) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("all")) %></td>
         </tr>
         <tr>
@@ -23,6 +25,7 @@
           <td><%= process_coverage.count_batches("approved") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_due("approved")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_coop_comm("approved")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("approved") - process_coverage.group_remit.total_coop_comm('approved')) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("approved")) %></td>
         </tr>
         <tr>
@@ -30,6 +33,7 @@
           <td><%= process_coverage.count_batches("denied") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_due("denied")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_coop_comm("denied")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("denied") - process_coverage.group_remit.total_coop_comm('denied')) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("denied")) %></td>
         </tr>
         <tr>
@@ -37,6 +41,7 @@
           <td><%= process_coverage.count_batches("pending") %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_due("pending")) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_coop_comm("pending")) %></td>
+          <td><%= to_curr(process_coverage.group_remit.total_premium_due("pending") - process_coverage.group_remit.total_coop_comm('pending')) %></td>
           <td><%= to_curr(process_coverage.group_remit.total_premium_paid("pending")) %></td>
         </tr>
       </tbody>
