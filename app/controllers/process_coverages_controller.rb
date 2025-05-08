@@ -60,7 +60,7 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages_x = ProcessCoverage.received_team_process_coverages(current_user)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
-      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 }
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
       @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
@@ -68,9 +68,9 @@ class ProcessCoveragesController < ApplicationController
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
-      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)  
+      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
- 
+
       if params[:search].present?
         @process_coverages = @pc_table_index
         .joins(:group_remit)
@@ -115,7 +115,7 @@ class ProcessCoveragesController < ApplicationController
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
-  
+
       if params[:search].present?
         @process_coverages = @pc_table_index
         .joins(:group_remit)
