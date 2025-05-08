@@ -663,12 +663,13 @@ class LoanInsurance::Batch < Batch
     # end
   end
 
-  def lppi_premium_paid
-    if group_remit.is_old_process?
-      return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
+  def lppi_premium_paid #
+    if group_remit.is_old_process? 
+      # return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
+      return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
     else
       if invoice_id.present?
-        lppi_net_prem
+        premium
       else
         0
       end
