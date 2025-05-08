@@ -42,12 +42,6 @@
       <%= month_day_year(cov.effectivity_date) %> -
       <%= month_day_year(cov.expiry_date)  %>
     </small>
-    <% if process_coverage.group_remit.agreement.grace_period == true %>
-      <br>
-      <small>
-        Grace Period: <%= month_day_year(cov.expiry_date + 15.days) %>
-      </small>
-    <% end %>
   </td>
   <td>
     <%= cov.get_terms %>
@@ -71,7 +65,7 @@
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
       <% if cov.unused.to_f > 0 %>
-        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, cov.unused_loan_id), class: "text-dark mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
+        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, unused_id: cov.unused_loan_id), class: "text-dark mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
       <% else %>
         <%= to_curr(cov.unused) %>
       <% end %>
