@@ -60,7 +60,7 @@ class ProcessCoveragesController < ApplicationController
       @process_coverages_x = ProcessCoverage.received_team_process_coverages(current_user)
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
-      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 }
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
       @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
       @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
