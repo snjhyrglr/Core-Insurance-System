@@ -324,8 +324,8 @@ class DashboardsController < ApplicationController
     @request_reprocess_coverages = @process_coverages_x.where(reprocess_status: :reprocess_requested)
     @reassess_coverages = @process_coverages_x.where(status: :reassess)
     @denied_process_coverages = @process_coverages_x.where(status: :denied)
-    @for_approval_pcs = @process_coverages_x.where(status: :for_head_approval, approver: current_user.userable)
-
+    @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
+    
     @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
 
     # CLAIMS
