@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
+ActiveRecord::Schema[7.0].define(version: 2025_05_08_080955) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1509,7 +1509,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
     t.decimal "markup_rate", precision: 10, scale: 6
     t.decimal "markup_sf", precision: 10, scale: 4
     t.decimal "grace_period_rate", precision: 10, scale: 2, default: "0.0"
+    t.bigint "creator_id_id"
+    t.bigint "editor_id_id"
     t.index ["agreement_id"], name: "index_loan_insurance_rates_on_agreement_id"
+    t.index ["creator_id_id"], name: "index_loan_insurance_rates_on_creator_id_id"
+    t.index ["editor_id_id"], name: "index_loan_insurance_rates_on_editor_id_id"
   end
 
   create_table "loan_insurance_rates_copy1", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1688,6 +1692,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
     t.decimal "nf", precision: 10, scale: 2
     t.decimal "sf", precision: 10, scale: 2
     t.decimal "oth", precision: 10, scale: 2
+    t.decimal "fst", precision: 10
   end
 
   create_table "noticed_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2683,6 +2688,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_29_112423) do
   add_foreign_key "loan_insurance_details", "loan_insurance_retentions"
   add_foreign_key "loan_insurance_loans", "cooperatives"
   add_foreign_key "loan_insurance_rates", "agreements"
+  add_foreign_key "loan_insurance_rates", "users", column: "creator_id_id"
+  add_foreign_key "loan_insurance_rates", "users", column: "editor_id_id"
   add_foreign_key "loan_insurance_rates_copy1", "agreements", name: "loan_insurance_rates_copy1_ibfk_1"
   add_foreign_key "loan_insurance_riders", "benefits"
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
