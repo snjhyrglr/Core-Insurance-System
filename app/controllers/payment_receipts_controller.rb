@@ -68,9 +68,10 @@ end
 
   # POST /payment_receipts
   def create
+    @product_type                     = params[:payment_receipt][:product_type]
     @payment_receipt                  = PaymentReceipt.new(payment_receipt_params)
     @invoices                         = Treasury::CashierEntry.where(id: params[:payment_receipt][:invoice_ids].split(" "))
-    @payment_receipt.accountable_type = @invoices.first.nonlife? ? "Nonlife::Treasury::Account" : "Treasury::Account"
+    @payment_receipt.accountable_type = @product_type == 'nonlife' ? "Nonlife::Treasury::Account" : "Treasury::Account"
     @payment_receipt.creator          = current_user
     @payment_receipt.branch           = current_user.userable.branch
     @product_type                     = params[:payment_receipt][:product_type]
