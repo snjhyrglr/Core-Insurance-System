@@ -2,7 +2,7 @@
 <div class="card mb-2">
   <div class="card-body">
     <%= form_with url: prod_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
-      <% analysts = [["All", 0]] + current_user.userable.get_team_members.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
+      <% analysts = [["All", 0]] + current_user.userable.branch.get_analysts.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
       <% process_types = ProcessCoverage::STATUSES.map { |status| [status[0], status[1]] } %>
       <div class="row">
         <%= f.input :emp_id, as: :select, collection: analysts, 
