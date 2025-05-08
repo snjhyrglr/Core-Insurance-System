@@ -74,14 +74,14 @@ end
     @payment_receipt.accountable_type = @product_type == 'nonlife' ? "Nonlife::Treasury::Account" : "Treasury::Account"
     @payment_receipt.creator          = current_user
     @payment_receipt.branch           = current_user.userable.branch
-    @product_type                     = params[:payment_receipt][:product_type]
+    @product_type                     = params[:payment_receipt][:product_type].to_sym
     @payment_receipt.product_category = @product_type  # @invoices.first.product_category
     @payment_receipt.vatable          = @invoices.first.present? ? @invoices.first.vatable : payment_receipt_params[:vatable]
     @payment_receipt.payor            = @invoices.first.present? ? @invoices.first.payor_name : payment_receipt_params[:payor]
     # @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 
-    if @payment_receipt.save
+    if @payment_receipt.save!
       @invoices.each do |invoice|
         Treasury::InvoiceReceipt.create!(invoice: invoice, payment_receipt: @payment_receipt)
       end

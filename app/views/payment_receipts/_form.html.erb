@@ -41,7 +41,6 @@
     <% end %>
 
     <%= f.input :payor_address, label: 'Address', input_html: {value: @address } %>
-
     <%= f.association :accountable, collection: @bank_accounts, label: "Deposited To", 
         input_html: { data: { controller: "ts--select" }}, error: "*Required"
       %>
