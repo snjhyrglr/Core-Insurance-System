@@ -26,6 +26,12 @@
   <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
     <div class="card border-<%= check_pc_status(@process_coverage.status) %> mt-2">
       <div class="card-body">
+
+        <div class="row">
+          <div class="col-3">Process Coverage ID:</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.id %></div>
+        </div>
         <div class="row">
           <div class="col-3">REFERENCE</div>
           <div class="col-2">:</div>
