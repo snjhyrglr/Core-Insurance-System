@@ -195,10 +195,11 @@ class Batch < ApplicationRecord
 
   def self.compute_gross_premium
     # gross_prem = sum(:premium)
-    approved_batches = self.approved
+    # approved_batches = self.approved
+    approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     gross_prem = 0
     approved_batches.each do |batch|
-      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
+      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium.to_s.to_f
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -233,10 +234,11 @@ class Batch < ApplicationRecord
   end
 
   def self.compute_net_premium
-    approved_batches = self.approved
+    # approved_batches = self.approved
+    approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     net_prem = 0
     approved_batches.each do |batch|
-      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
     end
     # net_prem = approved_batches.sum(:premium)
     net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch

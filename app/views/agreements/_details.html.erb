@@ -94,6 +94,7 @@
                   <div class="row mb-3">
                     <div class="insured-details col-lg-6">
                       <p>Insured Type No. <%= index+1 %> - <b> <%= pi.name.upcase %> </b></p>
+                      <p>Entry Age: <%= pi.min_age.to_i %>-<%= pi.max_age.to_i %> years old</p>
                     </div>
                     <div class="insured-benefit col-lg-6">
                       <%= content_tag :p, "Benefits Covered".upcase %>

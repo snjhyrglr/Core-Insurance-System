@@ -308,10 +308,11 @@ class ProcessCoveragesController < ApplicationController
 
   def set_processor
     @team = @process_coverage.group_remit.agreement.team
+    @approver = @team.present? ? @team.approver : current_user.userable.get_approver
 
     respond_to do |format|
       if @process_coverage.processor.nil?
-        @process_coverage.update(processor: current_user.userable, approver: @team.get_approver)
+        @process_coverage.update(processor: current_user.userable, approver: @approver)
         # @process_coverage.update(processor: current_user.userable, approver: @process_coverage.group_remit.team.get_approver)
         format.html { redirect_to @process_coverage, notice: "Processor has been set." }
       else
