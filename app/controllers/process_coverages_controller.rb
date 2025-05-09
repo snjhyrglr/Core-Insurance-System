@@ -308,7 +308,7 @@ class ProcessCoveragesController < ApplicationController
 
   def set_processor
     @team = @process_coverage.group_remit.agreement.team
-    @approver = @team.present? ? @team.approver : current_user.userable.get_approver
+    @approver = @team.present? ? @team.get_approver : current_user.userable.get_approver
 
     respond_to do |format|
       if @process_coverage.processor.nil?
