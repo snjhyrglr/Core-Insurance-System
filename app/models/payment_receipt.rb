@@ -2,9 +2,9 @@ class PaymentReceipt < ApplicationRecord
   attr_accessor :invoice_id
 
   validates_numericality_of :amount, greater_than_or_equal_to: 0
-  validates_presence_of :receipt_no, :receipt_date, :amount, :particulars, :deposit_date, :vatable
+  validates_presence_of :receipt_no, :receipt_date, :amount, :particulars, :deposit_date, :vatable, :payor
 
-  before_validation :cash_or_check_is_present?
+  before_validation :cash_or_check_is_present?, :unique_or_no
 
   belongs_to :payment, optional: true
   belongs_to :accountable, polymorphic: true
@@ -24,6 +24,24 @@ class PaymentReceipt < ApplicationRecord
 
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
+
+  def self.last_or_series(branch)
+    receipts = by_branch(branch)
+
+    if receipts.present?
+      receipts.last.receipt_no.to_i + 1
+    else
+      1
+    end
+  end
+
+  def unique_or_no
+    if self.new_record?
+      if PaymentReceipt.where(vatable: self.vatable, receipt_no: self.receipt_no, branch: self.branch).present?
+        errors.add(:receipt_no, "has already been taken")
+      end
+    end
+  end
 
   def entry_type
     'pr'

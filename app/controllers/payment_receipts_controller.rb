@@ -51,7 +51,7 @@ end
 
   # GET /payment_receipts/new
   def new
-    @payment_receipt = PaymentReceipt.new
+    @payment_receipt = PaymentReceipt.new(receipt_no: PaymentReceipt.last_or_series(current_user.userable.branch))
     @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
     @invoices        = Treasury::CashierEntry.where(id: params[:entry_ids])
     @product_type    = params[:life].present? ? :life : :nonlife
@@ -74,21 +74,23 @@ end
     @payment_receipt.accountable_type = @product_type == 'nonlife' ? "Nonlife::Treasury::Account" : "Treasury::Account"
     @payment_receipt.creator          = current_user
     @payment_receipt.branch           = current_user.userable.branch
-    @product_type                     = params[:payment_receipt][:product_type]
-    @payment_receipt.product_category = @product_type  #@invoices.first.product_category
-    @payment_receipt.vatable          = @invoices.first.vatable
-    @payment_receipt.payor            = @invoices.first.payor_name
+    @product_type                     = params[:payment_receipt][:product_type].to_sym
+    @payment_receipt.product_category = @product_type  # @invoices.first.product_category
+    @payment_receipt.vatable          = @invoices.first.present? ? @invoices.first.vatable : payment_receipt_params[:vatable]
+    @payment_receipt.payor            = @invoices.first.present? ? @invoices.first.payor_name : payment_receipt_params[:payor]
     # @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
     # @payment_receipt.payor_tin = @invoices.first.payor_tin
 
-    if @payment_receipt.save
+    if @payment_receipt.save!
       @invoices.each do |invoice|
         Treasury::InvoiceReceipt.create!(invoice: invoice, payment_receipt: @payment_receipt)
       end
 
       redirect_to @payment_receipt, notice: "Collection Receipt created."
     else
-      @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+      @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
+      @bank_accounts   = @product_type == :nonlife ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+
       render :new, status: :unprocessable_entity
     end
   end
@@ -189,7 +191,7 @@ end
   # Only allow a list of trusted parameters through.
   def payment_receipt_params
     params.require(:payment_receipt).permit(
-      :payor_address, :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
+      :payor, :vatable, :payor_address, :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
       :check, :deposit_date, invoice_ids: []
     )
   end

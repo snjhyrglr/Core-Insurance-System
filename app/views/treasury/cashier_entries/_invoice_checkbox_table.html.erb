@@ -1,4 +1,5 @@
 <%= form_with url: new_payment_receipt_path, method: :get, data: { turbo_frame: "modal-lg" } do |f| %>
+  <%= f.hidden_field :life, value: true if params[:life].present? %>
   <%= f.submit "Create Collection Receipt", 
       class: small_btn("success mb-3")
   %>

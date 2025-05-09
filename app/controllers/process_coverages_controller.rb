@@ -68,9 +68,9 @@ class ProcessCoveragesController < ApplicationController
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
-      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)  
+      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
- 
+
       if params[:search].present?
         @process_coverages = @pc_table_index
         .joins(:group_remit)
@@ -115,7 +115,7 @@ class ProcessCoveragesController < ApplicationController
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = GroupRemit.where(id: LoanInsurance::Batch.where.not(old_cov_code: nil).distinct.pluck(:group_remit_id))
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
-  
+
       if params[:search].present?
         @process_coverages = @pc_table_index
         .joins(:group_remit)
@@ -681,7 +681,7 @@ class ProcessCoveragesController < ApplicationController
     result = @process_coverage.approval(current_user, @total_gross_prem, @status)
 
       respond_to do |format|
-        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp
+        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head
           format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
         elsif result == :for_head_approval || result == :with_deficiency
           format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
