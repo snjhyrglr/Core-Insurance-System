@@ -22,8 +22,7 @@
           <td class="text-center"><%= process_coverage.count_batches("all") %></td>
           <td class="text-end"><%= to_curr(group_remit.total_loan_amount("all")) %></td>
           <td class="text-end">
-            <%#= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due : group_remit.total_premium) %>
-            <%= to_curr(group_remit.total_premium) %>
+            <%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due : group_remit.total_premium) %>
           </td>
           <% if group_remit.agreement.unusable? %>
             <td class="text-end"><%= to_curr(group_remit.total_unused_prem("all")) %></td>
