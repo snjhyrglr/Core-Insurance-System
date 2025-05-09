@@ -209,7 +209,8 @@ def invoice_details
 
     bounding_box([35, bounds.top], width: 60, height: 10) do
       #stroke_bounds
-      text @entry.amount.to_s, size: 8, align: :center, style: :bold
+      # text @entry.amount.to_s, size: 8, align: :center, style: :bold
+      text @entry.deposit.to_s, size: 8, align: :center, style: :bold
     end
 
     bounding_box([100, bounds.top], width: 10, height: 10) do
