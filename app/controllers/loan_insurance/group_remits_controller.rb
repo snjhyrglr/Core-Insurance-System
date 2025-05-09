@@ -75,7 +75,10 @@
 
     def mis_return
       @process_coverage = @group_remit.process_coverage
-      
+
+      if @group_remit.update_attribute(:status, :pending)
+        redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
+      end
     end
 
     def submit

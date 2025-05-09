@@ -350,7 +350,7 @@ class GroupRemit < ApplicationRecord
       prem = 0
 
       loan_batches.each do |batch|
-        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium.to_s.to_f
       end
 
       return prem
