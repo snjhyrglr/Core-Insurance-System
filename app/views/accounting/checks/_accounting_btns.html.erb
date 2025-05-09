@@ -1,0 +1,48 @@
+<% if current_user.is_accountant? %>
+  <% if current_user.head? and check.for_approval? %>
+    <%= link_to filled_icon('check-circle', 'Approve'), 
+      post_entry_ledgers_path(check, e_t: check.entry_type), 
+      class: small_btn('success mt-1'), 
+      data: {turbo_confirm: "IMPORTANT: This process is not reversible. Approve voucher?", turbo_method: :get}, 
+      title: 'Approve' 
+    %>
+    <%= link_to icon('arrow-return-left', 'Return'), 
+      new_accounting_check_remark_path(check, e_t: check.entry_type, atn: :return), 
+      data: {turbo_frame: 'reg_form_modal' }, 
+      class: small_btn('warning mt-1'), 
+      title: 'Return Voucher' 
+    %>
+    <%= link_to filled_icon('x-circle', 'Cancel'), 
+      new_accounting_check_remark_path(check, e_t: check.entry_type, atn: :cancel), 
+      data: {turbo_frame: 'reg_form_modal' }, 
+      class: small_btn('danger mt-1'), 
+      title: 'Cancel Voucher' 
+    %>
+  <% else %>
+    <% if check.pending? %>
+      <%= link_to filled_icon('check-circle', 'Post'), 
+        for_approval_entry_ledgers_path(check, e_t: check.entry_type), 
+        class: small_btn('success mt-1'), 
+        data: {turbo_confirm: "Submit voucher for approval?", turbo_method: :get}, 
+        title: 'Post' 
+      %>
+      <%= link_to filled_icon('pencil', 'Edit'), 
+        edit_accounting_check_path(check, e_t: check.entry_type), 
+        class: small_btn('primary mt-1'), 
+        data: {turbo_frame: 'modal'}, 
+        title: 'Edit receipt'
+      %> 
+      <%= link_to filled_icon('x-circle', 'Cancel'), 
+        new_accounting_check_remark_path(check, e_t: check.entry_type), 
+        data: {turbo_frame: 'reg_form_modal' }, 
+        class: small_btn('danger mt-1'), 
+        title: 'Cancel Voucher'
+      %>
+    <% end %>
+  <% end %>
+  <%= link_to icon('card-list', 'Remarks'), 
+    accounting_check_remarks_path(check, e_t: check.entry_type), 
+    class: small_btn('danger mt-1'), 
+    data: {turbo_frame: 'reg_form_modal'} if check.remarks.present?
+  %>
+<% end %>

@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 // import { get } from "@rails/request.js"
 
 export default class extends Controller {
-  static targets = ["effectivityDate", "expiryDate", "terms"]
+  static targets = ["effectivityDate", "expiryDate", "terms", "grace_period"]
 
   connect() {
     this.calculateMonths();
@@ -26,6 +26,7 @@ export default class extends Controller {
     // Calculate base months difference
     let months = (expiryDate.getFullYear() - effectivityDate.getFullYear()) * 12 + 
                 (expiryDate.getMonth() - effectivityDate.getMonth());
+    let gp_value = this.grace_periodTarget.value;
     
     // Find the anniversary day (handling month length differences)
     const lastDayOfExpiryMonth = new Date(expiryDate.getFullYear(), expiryDate.getMonth() + 1, 0).getDate();
@@ -47,10 +48,24 @@ export default class extends Controller {
     }
     
     // Add a month if 15+ days leftover
-    if (leftoverDays >= 15) {
-      months += 1;
+    if (gp_value == "true") {
+      if (leftoverDays >= 30) {
+        months += 1;
+      }
+    } 
+    else {
+      if (leftoverDays >= 15) {
+        months += 1;
+      }
     }
+    // if (leftoverDays >= 30 && gp_value == "true") {
+    //   months += 1;
+    // } else if (leftoverDays >= 15) {
+    //   months += 1;
+    // }
     
+    // console.log(leftoverDays);
+    // console.log(gp_value == "true");
     return months;
   }
 }

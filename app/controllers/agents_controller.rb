@@ -24,7 +24,7 @@ class AgentsController < ApplicationController
 
 
      @agent = Agent.find(params[:id])
-    render json: @agent
+    # render json: @agent
   end
 
   # GET /agents/new
@@ -47,31 +47,31 @@ class AgentsController < ApplicationController
   def create
     @form = :agent
     @agent = Agent.new(agent_params)
-  
+
     # initialize other forms
     @coop_user = CoopUser.new()
     @coop_user.build_user
-  
+
     # new employee
     @employee = Employee.new()
     @employee.build_user
-  
+
     first_name = params[:agent][:first_name].strip.downcase
     last_name = params[:agent][:last_name].strip.downcase
-  
+
     # Find the existing agent by first_name and last_name (case-insensitive)
     existing_agent = Agent.where('LOWER(first_name) = ? AND LOWER(last_name) = ?', first_name, last_name).first
-  
+
     respond_to do |format|
       if existing_agent
         @agent = existing_agent
         @user = @agent.user # Check if agent already has an associated user
-  
+
         if @user.nil?
           # If the agent has no associated user, create one
           @user = User.new(user_params)
           @user.userable = @agent # Associate user with the agent
-  
+
           if @user.save
             flash[:notice] = "Agent email updated successfully. Wait for the admin to approve your account."
             format.html { redirect_to authenticated_root_path }
@@ -87,7 +87,7 @@ class AgentsController < ApplicationController
         # If agent does not exist, create a new agent and associate with a user
         @user = User.new(user_params)
         @user.userable = @agent
-        
+
         if @agent.save
           puts "\n\n\n\n\n"
           puts "User Successfully Saved"

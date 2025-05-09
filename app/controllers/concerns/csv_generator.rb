@@ -194,7 +194,7 @@ module CsvGenerator
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
 
-        gross = record.premium.to_s.to_f
+        gross = record.system_premium.to_s.to_f
         unuse = record.unused.present? ? record.unused.to_s.to_f : 0
         coop_sf = record.coop_sf_amount.present? ? record.coop_sf_amount.to_s.to_f : 0
         net = gross - (unuse + coop_sf)

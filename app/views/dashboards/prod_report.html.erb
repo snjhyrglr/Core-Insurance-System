@@ -2,7 +2,7 @@
 <div class="card mb-2">
   <div class="card-body">
     <%= form_with url: prod_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
-      <% analysts = [["All", 0]] + current_user.userable.get_team_members.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
+      <% analysts = [["All", 0]] + current_user.userable.branch.get_analysts.map { |analyst| [analyst.signed_fullname, analyst.id] } %>
       <% process_types = ProcessCoverage::STATUSES.map { |status| [status[0], status[1]] } %>
       <div class="row">
         <%= f.input :emp_id, as: :select, collection: analysts, 
@@ -67,7 +67,10 @@
               OR No. : <%= pc.group_remit&.official_receipt %> <br>
               OR Date : <%= month_day_year(pc.group_remit&.or_date) %>
             </td>
-            <td><%= pc.group_remit.agreement.cooperative %></td>
+            <td>
+              <%= pc.group_remit.agreement.cooperative %> <br>
+              <%= pc.group_remit&.name %>
+            </td>
             <td><%= pc.group_remit.agreement.plan %></td>
             <td><%= pc.group_remit.batches.count %></td>
             <td><%= pc.processor.present? ? pc.processor : "-" %></td>

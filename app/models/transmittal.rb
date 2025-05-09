@@ -1,7 +1,9 @@
 class Transmittal < ApplicationRecord
   attr_accessor :group_remit_ids
+
   has_many :transmittal_ors, dependent: :destroy
   has_many :transmittables, through: :transmittal_ors
+
   belongs_to :user
 
   validates_presence_of :code, :transmittal_type
@@ -17,12 +19,13 @@ class Transmittal < ApplicationRecord
         self.transmittal_ors.build(transmittable: obj)
       end
     else
-
       ids = group_remit_ids.split(" ")
       group_remits = GroupRemit.where(id: ids)
+
       group_remits.each do |gr|
         self.transmittal_ors.build(transmittable: gr)
       end
+
       self.save!
     end
   end
@@ -62,6 +65,6 @@ class Transmittal < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    ["transmittal_ors"]
+    ["transmittal_ors", "transmittables"]
   end
 end

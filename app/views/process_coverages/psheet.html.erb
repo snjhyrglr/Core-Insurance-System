@@ -127,7 +127,13 @@
           <% effectivity = agreement.is_lppi? ? @process_coverage.get_lppi_effective : @process_coverage.group_remit.effectivity_date %>
           <% expiry = agreement.is_lppi? ? @process_coverage.get_lppi_expiry : @process_coverage.group_remit.expiry_date %>
           <td><%= @process_coverage.group_remit.batches.where(insurance_status: :approved).count %></td>
-          <td><%= psheet_currency(@total_life_cov) %></td>
+          <td>
+            <% if agreement.is_lppi? %>
+              <%= psheet_currency(@process_coverage.group_remit.batches.where(insurance_status: :approved).sum(:loan_amount)) %>
+            <% else %>
+              <%= psheet_currency(@process_coverage.group_remit.batches.includes(agreement_benefit: :product_benefits).sum(:coverage_amount))%>
+            <% end %>
+          </td>
           <td><%= effectivity.strftime("%m/%d/%Y") %></td>
           <td><%= expiry.strftime("%m/%d/%Y") %></td>
           <td><%= psheet_currency(@process_coverage.group_remit.total_premium) %></td>
@@ -269,7 +275,7 @@
             <%# end %>
           </div>
         </div>
-        <% if @process_coverage.team.get_approver.user.get_und_authority_level < @process_coverage.group_remit.total_premium %>
+        <% if @process_coverage&.team&.get_approver&.user&.get_und_authority_level&.to_s.to_f < @process_coverage.group_remit.total_premium %>
           <div class="row mb-5">
             <div class="col-6 ps-5">
               <div class="mb-3">

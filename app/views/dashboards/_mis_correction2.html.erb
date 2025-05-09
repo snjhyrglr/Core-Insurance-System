@@ -1,0 +1,51 @@
+<div class="modal fade" id="misCorrection" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center" id="staticBackdropLabel">
+          MIS Correction
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <%= turbo_frame_tag "for_correction" do %>
+          <%= form_with(url: mis_dashboards_path, method: :get, data: { turbo: true }) do |f| %>
+            <div class="input-group mb-3 mt-2">
+              <%= f.text_field :search, placeholder: 'Search by Cooperative, OR No., and/or Batch Name', label: false, aria: { label: "Search", describedby: "button-addon2" }, class: "form-control" %>
+
+              <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
+                <%= bootstrap_icon "search" %>
+              <% end %>
+            </div>
+          <% end %>
+          <table class="table">
+            <thead>
+              <th>Reference</th>
+              <th>Cooperative</th>
+              <th>O.R. Number</th>
+              <th></th>
+            </thead>
+            <tbody>
+              <% if @for_correction2.count > 0 %>
+                <% @for_correction2.each do |group_remit| %>
+                  <%# coop_member = CoopMember.find(batch.coop_member_id)%>
+                  <tr>
+                    <td><%= group_remit.name %></td>
+                    <td><%= group_remit.agreement.cooperative %></td>
+                    <td><%= group_remit.official_receipt %></td>
+                    <td><%#= link_to "View Remark(s)", modal_remarks_process_coverage_path(batch.group_remit.process_coverage, batch: batch, batch_type: batch.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %></td>
+                    <td><%= link_to "View", loan_insurance_group_remit_path(group_remit, for_correction: true), class: "btn btn-sm btn-primary", target: '_blank', data: {turbo: false} %></td>
+                  </tr>
+                <% end %>
+              <% else %>
+                <tr>
+                  <td colspan=5 class="lead text-center">NO Record(s).</td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

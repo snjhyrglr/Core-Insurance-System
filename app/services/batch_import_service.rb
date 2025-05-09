@@ -76,23 +76,26 @@ class BatchImportService
         update_progress(total_members, progress_counter)
         next
       end
-      # checks if member is already in another group remit/batch remit
-      without_coverage_member = available_member_list.find_by(id: coop_member.id)
 
-      if without_coverage_member.nil?
-        previous_group_remit = @agreement.group_remits.joins(batches: :coop_member).where(coop_members: {id: coop_member.id}).order(effectivity_date: :desc).first
-        create_denied_member(member, "Member already exist in other batch or list: #{previous_group_remit.name}")
-        progress_counter += 1
-        update_progress(total_members, progress_counter)
-        next
-      end
+      unless @current_user.is_mis?
+        # checks if member is already in another group remit/batch remit
+        without_coverage_member = available_member_list.find_by(id: coop_member.id)
 
-      if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
-        unless row['Benefit Type'].present?
+        if without_coverage_member.nil?
+          previous_group_remit = @agreement.group_remits.joins(batches: :coop_member).where(coop_members: {id: coop_member.id}).order(effectivity_date: :desc).first
+          create_denied_member(member, "Member already exist in other batch or list: #{previous_group_remit.name}")
           progress_counter += 1
           update_progress(total_members, progress_counter)
-          create_denied_member(member, 'Missing benefit type')
           next
+        end
+
+        if @gyrt_ranking_plans.include?(@agreement.plan.acronym)
+          unless row['Benefit Type'].present?
+            progress_counter += 1
+            update_progress(total_members, progress_counter)
+            create_denied_member(member, 'Missing benefit type')
+            next
+          end
         end
       end
 
@@ -380,16 +383,23 @@ class BatchImportService
       @current_user.is_mis? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) && @group_remit.is_old_process? ? batch_hash[:premium] : nil
     )
 
-    if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age
+    if new_batch.recent? #FOR NEW
+      if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age
 
-      new_batch.insurance_status = :denied
+        new_batch.insurance_status = :denied
 
-      if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age && new_batch.new_record?
-        new_batch.batch_remarks.build(remark: 'Member age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
-      else
-        new_batch.batch_remarks.build(remark: 'Member age is below the minimum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
+        if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age && new_batch.new_record?
+          new_batch.batch_remarks.build(remark: 'Member age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
+        else
+          new_batch.batch_remarks.build(remark: 'Member age is below the minimum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
+        end
+
       end
-
+    else
+      #FOR RENEWAL
+      if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.exit_age
+        new_batch.batch_remarks.build(remark: 'Member age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
+      end
     end
 
     @group_remit.batches << new_batch

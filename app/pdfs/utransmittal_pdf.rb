@@ -90,7 +90,7 @@ class UtransmittalPdf < BasePdf
     }
 
 
-    table(report_data, report_data_options) do |table|
+    table(report_data, report_data_options.merge(width: bounds.width)) do |table|
     # test_status = table.rows(1..-1).column(-1)
 
       # table.row(0..1).border_width = 0.5
@@ -98,18 +98,18 @@ class UtransmittalPdf < BasePdf
       table.row(0).background_color = 'EDEFF5'
       # table.row(1..-1).column(1..2).align = :center
       # table.row(1).text_color = '465579'
-      table.row(0).size = 8
+      table.row(0).size = 10
       table.row(1..data_count).size = 6
       table.row(1..-1).padding = [10, 15]
       table.row(0).padding = [7, 15]
-      table.column(0).width = 90
-      table.column(1).width = 55
-      table.column(2).width = 50
-      table.column(3).width = 90
-      table.column(4).width = 50
-      table.column(5).width = 55
-      table.column(6).width = 70
-      table.column(7).width = 60
+      # table.column(0).width = 90
+      # table.column(1).width = 55
+      # table.column(2).width = 50
+      # table.column(3).width = 90
+      # table.column(4).width = 50
+      # table.column(5).width = 55
+      # table.column(6).width = 70
+      # table.column(7).width = 60
     end
 
     move_down 20

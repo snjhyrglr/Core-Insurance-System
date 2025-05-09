@@ -51,12 +51,12 @@ class ProcessRemarksController < ApplicationController
         end
       elsif current_user.rank == "head"
         if @max_amount >= @total_gross_prem
-          @rem_status = "approved"
+          @rem_status = params[:rem_status]
         else
           @rem_status = "for_vp_approval"
         end
       elsif current_user.rank == "senior_officer"
-        @rem_status = "approved"
+        @rem_status = params[:rem_status]
       end
 
     else
@@ -119,35 +119,35 @@ class ProcessRemarksController < ApplicationController
     respond_to do |format|
 
       if @process_remark.save!
-                
+
         if params[:process_remark][:process_status] == "Approve"
-          ActiveRecord::Base.transaction do
-            remittance = @process_coverage.group_remit
+          # ActiveRecord::Base.transaction do
+          #   remittance = @process_coverage.group_remit
 
-            if remittance.is_old_process?
-              # PaymentService.new(nil, current_user, group_remit: remittance)
-            else
-              @process_coverage.invoice_requests.create!
-              @process_coverage.update!(for_invoice: true)
-            end
+          #   if remittance.is_old_process?
+          #     # PaymentService.new(nil, current_user, group_remit: remittance)
+          #   else
+          #     @process_coverage.invoice_requests.create!
+          #     @process_coverage.update!(for_invoice: true)
+          #   end
 
-            if agreement.is_lppi?
-              remittance.batches.where(insurance_status: :denied).each do |batch|
-                if batch.unused_loan_id.present? && batch.unused_loan_id != 0
-                  LoanInsurance::Batch.find(batch.unused_loan_id).update(status: :recent)
-                end
-              end
-            end
-          end
+          #   if agreement.is_lppi?
+          #     remittance.batches.where(insurance_status: :denied).each do |batch|
+          #       if batch.unused_loan_id.present? && batch.unused_loan_id != 0
+          #         LoanInsurance::Batch.find(batch.unused_loan_id).update(status: :recent)
+          #       end
+          #     end
+          #   end
+          # end
 
           format.html { redirect_to approve_process_coverage_path(id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem])}
         elsif params[:process_remark][:process_status] == "Deny"
           format.html { redirect_to deny_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reassess"
-          format.html { redirect_to reassess_path(id: params[:process_remark][:process_coverage_id])}
+          format.html { redirect_to reassess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reprocess"
           format.html { redirect_to reprocess_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
-        elsif params[:process_remark][:process_status] == "For Head" || params[:process_remark][:process_status] == "For VP"          
+        elsif params[:process_remark][:process_status] == "For Head" || params[:process_remark][:process_status] == "For VP"
           # format.html { redirect_to process_coverage_path(id: params[:process_remark][:process_coverage_id])}
           format.html { redirect_to approve_process_coverage_path(id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem], status: params[:process_remark][:process_status])}
         else

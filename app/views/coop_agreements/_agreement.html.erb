@@ -1,6 +1,6 @@
 <div id="<%= dom_id(agreement) %>" class="row <%= flex_justify_align('between') %>">
   <div class="<%= flex_justify_align('', 'center') %> gap-3 flex-wrap">
-    <% @batch_remits.decorate.each do |batch_remit| %>
+    <% @batch_remits&.decorate.each do |batch_remit| %>
       <%= render 'batch_remit', agreement: agreement, batch_remit: batch_remit %>
     <% end %>
 

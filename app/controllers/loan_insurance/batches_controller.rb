@@ -51,7 +51,8 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def show_unuse_batch
     # @batch = LoanInsurance::Batch.find(params[:id])
-    @batch = LoanInsurance::Batch.find(params[:unused_id])
+    @batch = LoanInsurance::Batch.find(params[:id])
+    @prev_batch = LoanInsurance::Batch.find(@batch.unused_loan_id)
   end
 
   def modal_remarks
@@ -274,7 +275,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
             if changed_details.present?
               updated_details = changed_details.join(', ')
-              @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user)
+              @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user, status: :corrected)
             end
           end
         end
