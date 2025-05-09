@@ -469,10 +469,11 @@ class LoanInsurance::Batch < Batch
         self.system_premium = 0
       else
         if agreement.grace_period?
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-        else
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+          self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+          # else
+          #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) 
       end
 
       # if agreement.grace_period?
@@ -509,10 +510,11 @@ class LoanInsurance::Batch < Batch
         # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # self.system_premium = self.premium
         if agreement.grace_period?
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-        else
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+          self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) 
         end
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
@@ -661,14 +663,16 @@ class LoanInsurance::Batch < Batch
     # end
   end
 
-  def lppi_premium_paid
-    if group_remit.is_old_process?
-      return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : premium
+  def lppi_premium_paid #
+    if group_remit.is_old_process? 
+      # return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
+      return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
     else
       if invoice_id.present?
-        lppi_net_prem
+        premium
       else
-        0
+        # 0
+        return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
       end
     end
   end

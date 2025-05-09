@@ -34,7 +34,7 @@
                     <td><%= group_remit.agreement.cooperative %></td>
                     <td><%= group_remit.official_receipt %></td>
                     <td><%#= link_to "View Remark(s)", modal_remarks_process_coverage_path(batch.group_remit.process_coverage, batch: batch, batch_type: batch.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %></td>
-                    <td><%= link_to "View", loan_insurance_group_remit_path(group_remit, for_correction: true), class: "btn btn-sm btn-primary" %></td>
+                    <td><%= link_to "View", loan_insurance_group_remit_path(group_remit, for_correction: true), class: "btn btn-sm btn-primary", target: '_blank', data: {turbo: false} %></td>
                   </tr>
                 <% end %>
               <% else %>

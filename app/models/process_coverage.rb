@@ -51,6 +51,10 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
   }
 
+  scope :branch_for_reprocess_approval, -> (current_user){  
+    includes(:group_remit).where(reprocess_status: :reprocess_requested, branch: current_user.userable.branch).order(created_at: :asc)
+  }
+
   scope :for_process_analyst_coverages, -> (current_user) {
   includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
@@ -323,7 +327,7 @@ class ProcessCoverage < ApplicationRecord
   def self.team_process_coverages(team, current_user=nil)
     where(branch: current_user.userable.branch).order(created_at: :desc)
   end
-  
+
   def self.team_pc_for_approval(team, current_user=nil)
     where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
   end
@@ -349,7 +353,7 @@ class ProcessCoverage < ApplicationRecord
             received_team_process_coverages(current_user).where(group_remits: { mis_entry:1})
           else
             received_team_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
-          end        
+          end
         end
       elsif current_user.senior_officer?
         if mis_entry == 1
@@ -360,7 +364,7 @@ class ProcessCoverage < ApplicationRecord
                     index_cov_list(current_user.userable_id, :for_process, team, current_user)
                     .joins(:group_remit)
                     .where(group_remits: { mis_entry: [nil, 0] })
-        end        
+        end
       elsif current_user.analyst?
         if mis_entry == 1
           # index_cov_list(current_user.userable_id, :for_process, team, current_user)
@@ -368,9 +372,9 @@ class ProcessCoverage < ApplicationRecord
           received_team_process_coverages(current_user).where(group_remits: { mis_entry:1})
         else
           received_team_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
-        end        
+        end
       end
-    
+
     when "Evaluated"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "eval")
@@ -410,7 +414,7 @@ class ProcessCoverage < ApplicationRecord
         where(status: :reassess, created_at: start_date..end_date, branch: current_user.userable.branch)
       elsif current_user.analyst?
         where(status: :reassess, created_at: start_date..end_date, processor: current_user.userable)
-        
+
       end
     when "Denied"
       if current_user.head?
@@ -553,6 +557,8 @@ class ProcessCoverage < ApplicationRecord
         updated_status
       else
         if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
+          self.create_invoice_request
+
           if group_remit.with_deficiency? && group_remit.agreement.decorate.is_lppi?
             self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
             :with_deficiency
@@ -572,6 +578,8 @@ class ProcessCoverage < ApplicationRecord
       end
     elsif current_user.head?
       if net_premium <= current_user.get_und_authority_level
+        self.create_invoice_request
+        
         self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
         :approved_by_head
       else
@@ -579,6 +587,8 @@ class ProcessCoverage < ApplicationRecord
         :for_vp_approval
       end
     elsif current_user.senior_officer?
+      self.create_invoice_request
+
       self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_vp
 
@@ -586,7 +596,25 @@ class ProcessCoverage < ApplicationRecord
       self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_branch_head
     end
+  end
 
+  def create_invoice_request
+    ActiveRecord::Base.transaction do
+      gr = self.group_remit
+
+      unless gr.is_old_process?
+        self.invoice_requests.create!
+        self.update!(for_invoice: true)
+      end
+
+      if gr.agreement.decorate.is_lppi?
+        gr.loan_batches.where(insurance_status: :denied).each do |batch|
+          if batch.unused_loan_id.present? && batch.unused_loan_id != 0
+            LoanInsurance::Batch.find(batch.unused_loan_id).update(status: :recent)
+          end
+        end
+      end
+    end
   end
 
   def self.get_analyst_approved_pcs(current_user, pc_ids)

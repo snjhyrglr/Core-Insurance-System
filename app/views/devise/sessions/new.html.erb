@@ -42,7 +42,7 @@
         </div>
         <%- if devise_mapping.registerable? && controller_name != 'registrations' %>
           <small class="text-muted"> Feeling new around here? No problem at all! <br>
-            Click <%= link_to "Sign up", new_registration_path(resource_name), class: 'link-primary', data: {turbo_frame: 'modal-lg'} %> to join the gang and unlock all the perks.</small>
+            Click <%= link_to "Sign up", new_registration_path(resource_name), class: 'link-primary', data: {turbo_frame: 'modal-lg'} %> </small>
         <% end %>
       </div>
     </div>
