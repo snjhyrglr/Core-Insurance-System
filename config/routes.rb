@@ -366,6 +366,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
   resources :coop_agreements do
     post :migrate, on: :member
     resources :group_remits do
+      get :destroy_batches, on: :member  # Add this line to define the custom delete route
       resources :remittances, only: [:index]
     end
   end
