@@ -16,7 +16,7 @@
       <%#= f.association :geo_barangay, prompt: "Choose Barangay", label: "Barangay", input_html: { id: "brgy_id", data: { geography_target: "brgySelect" } },  wrapper_html: { class: "col-md-6" } %>
     </div>
     <div class="row">
-      <%= f.input :street %>
+      <%= f.input :street, label: "Whole Address" %>
       <%= f.input :tel_no, wrapper_html: { class: "col-md-6" } %>
       <%= f.input :tin, label: "TIN", wrapper_html: { class: "col-md-6" } %>
     </div>
