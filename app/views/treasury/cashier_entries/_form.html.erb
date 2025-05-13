@@ -24,17 +24,17 @@
         <div class="<%= flex_justify_align('center', 'center') %> w-100 gap-3">
           <input type="hidden" name="treasury_cashier_entry[vatable]" value="" autocomplete="off">
           <span class="d-flex gap-1 mb-3">
-            <input type="radio" value="true" name="treasury_cashier_entry[vatable]" id="treasury_cashier_entry_vat_true" data-action="input->hider#toggleVat" data-hider-target="vat" <%= 'checked' if entry.vatable? %>>
+            <input type="radio" value="true" name="treasury_cashier_entry[vatable]" id="treasury_cashier_entry_vat_true" data-action="input->hider#toggleVat" data-hider-target="vat" checked>
             <label class="collection_radio_buttons" for="treasury_cashier_entry_vat_true">VAT</label>
           </span>
           <span class="d-flex gap-1 mb-3">
-            <input type="radio" value="false" name="treasury_cashier_entry[vatable]" id="treasury_cashier_entry_vat_false" data-action="input->hider#toggleVat" data-hider-target="vatFalse" <%= 'checked' unless entry.vatable? %>>
+            <input type="radio" value="false" name="treasury_cashier_entry[vatable]" id="treasury_cashier_entry_vat_false" data-action="input->hider#toggleVat" data-hider-target="vatFalse">
             <label class="collection_radio_buttons" for="treasury_cashier_entry_vat_false">Non-VAT</label>
           </span>
         </div>
       </div>
     </div>
-    <hr>
+  <hr>
 
     <% if @group_remit.present? %>
       <%= f.hidden_field :global_entriable, value: @group_remit.to_global_id  %>
@@ -48,6 +48,21 @@
       <%= f.input :global_entriable, collection: @entriables, label_method: :to_s, value_method: :to_global_id, label: 'Name', error: '*Required',
         input_html: {data: { controller: "ts--select", action: 'change->cashier-entry#setSelectOptions'}} %>
       <%= f.input :address, label: 'Address' %>
+    <% end %>
+
+    <% if @nl_request.present? %>
+      <div class="row">
+        <%= f.input :policy_number, label: 'Policy Number', 
+          input_html: {value: @nl_request.policy_number}, 
+          wrapper_html: {class: 'col-6'},
+          readonly: true  
+        %>
+        <%= f.input :plan, label: 'Product', 
+          input_html: {value: @nl_request.plan}, 
+          wrapper_html: {class: 'col-6'},
+          readonly: true  
+        %>
+      </div>
     <% end %>
 
     <% unless @nl_request.present? || @life_invoice_request.present? %>
@@ -113,7 +128,7 @@
       </div>
     </div>
     <hr>
-    <%= f.input :particulars %>
+    <%= f.input :particulars, input_html: {value: @group_remit&.agreement&.plan || @nl_request&.plan} %>
   </div>
   <div class="form-actions text-center">
     <% if @group_remit.present? %> 
