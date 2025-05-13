@@ -279,6 +279,10 @@ Rails.application.routes.draw do
   resources :agents, only: [:show]
 
   resources :agents do
+    member do
+      get :agent_reg_details  # This adds /agents/:id/lookup
+    end
+
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
 
