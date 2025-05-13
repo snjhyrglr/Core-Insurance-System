@@ -650,6 +650,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :gen_csv, on: :collection
     get :set_processor, on: :member
     get :search, on: :collection
+    patch :recompute_coop_sf, on: :member
   end
 
   get "product_csv", to: "process_coverages#product_csv"

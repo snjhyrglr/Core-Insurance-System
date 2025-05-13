@@ -308,10 +308,11 @@ class ProcessCoveragesController < ApplicationController
 
   def set_processor
     @team = @process_coverage.group_remit.agreement.team
+    @approver = @team.present? ? @team.get_approver : current_user.userable.get_approver
 
     respond_to do |format|
       if @process_coverage.processor.nil?
-        @process_coverage.update(processor: current_user.userable, approver: @team.get_approver)
+        @process_coverage.update(processor: current_user.userable, approver: @approver)
         # @process_coverage.update(processor: current_user.userable, approver: @process_coverage.group_remit.team.get_approver)
         format.html { redirect_to @process_coverage, notice: "Processor has been set." }
       else
@@ -611,6 +612,21 @@ class ProcessCoveragesController < ApplicationController
 
   end
 
+
+def recompute_coop_sf
+  @process_coverage = ProcessCoverage.find(params[:id])
+  @process_coverage.group_remit.loan_batches.includes(:rate).each do |batch|
+    coop_sf_percentage = batch.rate&.coop_sf.to_d || 0
+    coop_sf_decimal = coop_sf_percentage / 100
+    batch.coop_sf_amount = batch.system_premium * coop_sf_decimal
+    batch.save!
+  end
+
+  redirect_to @process_coverage, notice: "Recomputed successfully"
+end
+
+  
+  
   def update_batch_prem
     # raise 'errors'
     @group_remit = @process_coverage.group_remit
