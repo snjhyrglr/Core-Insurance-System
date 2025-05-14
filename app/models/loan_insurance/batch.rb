@@ -678,7 +678,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_premium_due
-    prem = group_remit.is_old_process? ? premium : system_premium
+    # prem = group_remit.is_old_process? ? premium : system_premium
+    prem = system_premium
     return adjusted_prem > 0 ? adjusted_prem : prem
   end
 

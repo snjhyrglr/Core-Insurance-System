@@ -78,7 +78,7 @@
           </div>
           <div class="card-footer">
             <small class="text-dark">
-              <%= content_tag :a, "See Details",  
+              <%= content_tag :a, "See Details", "#", 
                   data: {bs_toggle: "modal",
                     bs_target: "#lppiModal"
                   }
@@ -113,11 +113,7 @@
         </div>
         <div class="card-footer">
           <small class="text-dark">
-            <%= content_tag :a, "See Details",  
-								data: {bs_toggle: "modal",
-									bs_target: "#toSubmitModal"
-								}
-              %>
+              <%= link_to "See Details", "#", data: { bs_toggle: "modal", bs_target: "#toSubmitModal"}, class: "text-dark" %>
           </small>
         </div>
       </div>

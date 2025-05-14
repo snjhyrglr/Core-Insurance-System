@@ -1264,12 +1264,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
-    t.bigint "benefit_id"
     t.integer "age"
-    t.decimal "rate", precision: 10, scale: 6
+    t.decimal "life_rate", precision: 12, scale: 6
+    t.decimal "add_rate", precision: 12, scale: 6
+    t.decimal "tpd_rate", precision: 12, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", force: :cascade do |t|
