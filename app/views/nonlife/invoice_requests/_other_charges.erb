@@ -1,0 +1,89 @@
+<div class="<%= flex_justify_align('between') %>">
+  <%= content_tag :span, 'Taxes & Charges' %>
+</div>
+
+<div class="text-secondary small ps-3">
+  <% if req.dst != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'DST' %>
+      <%= content_tag :span, "#{to_curr(req.dst)}" %>
+    </div>
+  <% end %>
+  
+  <% if req.lgt != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'LGT' %>
+      <%= content_tag :span, "#{to_curr(req.lgt)}" %>
+    </div>
+  <% end %>
+
+  <% if req.pt != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'PT' %>
+      <%= content_tag :span, "#{to_curr(req.pt)}" %>
+    </div>
+  <% end %>
+
+  <% if req.ra != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'RA' %>
+      <%= content_tag :span, "#{to_curr(req.ra)}" %>
+    </div>
+  <% end %>
+
+  <% if req.coc_vf != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'COC VF' %>
+      <%= content_tag :span, "#{to_curr(req.coc_vf)}" %>
+    </div>
+  <% end %>
+
+  <% if req.coc_sys != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'COC SYS' %>
+      <%= content_tag :span, "#{to_curr(req.coc_sys)}" %>
+    </div>
+  <% end %>
+
+  <% if req.coc_oth != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'COC OTH' %>
+      <%= content_tag :span, "#{to_curr(req.coc_oth)}" %>
+    </div>
+  <% end %>
+
+  <% if req.coc_bc != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'COC BC' %>
+      <%= content_tag :span, "#{to_curr(req.coc_bc)}" %>
+    </div>
+  <% end %>
+
+  <% if req.fst != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'FST' %>
+      <%= content_tag :span, "#{to_curr(req.fst)}" %>
+    </div>
+  <% end %>
+
+  <% if req.nf != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'NF' %>
+      <%= content_tag :span, "#{to_curr(req.nf)}" %>
+    </div>
+  <% end %>
+
+  <% if req.sf != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'SF' %>
+      <%= content_tag :span, "#{to_curr(req.sf)}" %>
+    </div>
+  <% end %>
+
+  <% if req.oth != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'OTH' %>
+      <%= content_tag :span, "#{to_curr(req.oth)}" %>
+    </div>
+  <% end %>
+</div>

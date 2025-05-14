@@ -85,6 +85,16 @@
     </div>
   <% end %>
 </div>
-<% if process_coverage.group_remit.under_review? %>
-  <%= link_to "FOR MIS EDIT", mis_return_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-primary", onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
-<% end %>
+<div class="d-flex">
+  <%= link_to "FOR MIS EDIT", 
+      mis_return_loan_insurance_group_remit_path(process_coverage.group_remit), 
+      class: "btn btn-sm btn-primary me-2", 
+      onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
+
+  <%= button_to "Recompute Coop SF",
+      recompute_coop_sf_process_coverage_path(@process_coverage),
+      method: :patch,
+      class: "btn btn-sm btn-warning",
+      form: { data: { turbo: false } },
+      onclick: "return confirm('Recompute all coverages?')" %>
+</div>
