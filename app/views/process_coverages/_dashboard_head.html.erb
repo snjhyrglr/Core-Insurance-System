@@ -93,7 +93,7 @@
                 <%= @for_approval_pcs.count %>
               </div>
               <div class="col-2">
-                <%= link_to "View", cov_list_process_coverages_path(cov_type: "head approval", current_date: @current_date, date_type: "yearly", title: "FOR APPROVAL"), class: "btn btn-sm btn-primary", data: {turbo_frame: "remote_modal"} %>
+                <%= link_to "View", "#", class: "btn btn-sm btn-primary", data: { bs_toggle: "modal", bs_target: "#for_approval" } %>
               </div>
             </div>
             <div class="row">
@@ -177,3 +177,6 @@
 </div>
 <%= render "process_coverages/partials/reprocess" %>
 <%= render "process_coverages/partials/for_approval" %>
+
+
+<%= console %>
