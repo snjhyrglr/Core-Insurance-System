@@ -79,8 +79,12 @@ class LoanInsurance::GroupRemit < GroupRemit
   end
 
   def unused_premium_without_ors
+    for_invoice_batches = batches.where(invoice_id: nil)
+    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
+
     if self.instance_of?(LoanInsurance::GroupRemit)
-      batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
+      unused = approved_batches.sum(:unused) - approved_batches.sum(:excess)
+      unused < 0 ? 0 : unused
     else
       0.0
     end
