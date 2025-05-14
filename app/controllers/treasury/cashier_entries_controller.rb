@@ -52,7 +52,6 @@ class Treasury::CashierEntriesController < ApplicationController
 end
 
   def new
-    # group_remit_id = params[:gr_id]
     if params[:req_id].present?
       @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])
       @group_remit          = @life_invoice_request.invoicable.group_remit
@@ -61,6 +60,13 @@ end
       @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
       @deposit              = @group_remit.invoice_form_net_premium
     end
+    
+    @entry = Treasury::CashierEntry.new(
+      or_no:        Treasury::CashierEntry.last_or_series(current_user.userable.branch),
+      or_date:      Date.today,
+      particulars:  @group_remit.present? ? @group_remit.agreement.plan.name : nil
+    )
+    # group_remit_id = params[:gr_id]
 
     if params[:nl_id].present?
       @nl_request     = Nonlife::InvoiceRequest.find(params[:nl_id])
@@ -68,12 +74,6 @@ end
       @amount         = @nl_request&.amount
       @deposit        = @nl_request&.amount
     end
-
-    @entry = Treasury::CashierEntry.new(
-                                      or_no:        Treasury::CashierEntry.last_or_series(current_user.userable.branch),
-                                      or_date:      Date.today,
-                                      particulars:  @group_remit.present? ? @group_remit.agreement.plan.name : nil
-                                    )
   end
 
   def create
