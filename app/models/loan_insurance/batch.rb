@@ -671,8 +671,8 @@ class LoanInsurance::Batch < Batch
       if invoice_id.present?
         premium
       else
-        # 0
-        return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+        0
+        # return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
       end
     end
   end
