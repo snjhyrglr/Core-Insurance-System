@@ -20,7 +20,7 @@ class Nonlife::InvoiceRequest < LifeInvoiceRequest
   end
 
   def other_charges_total
-    dst.to_f + lgt.to_f + pt.to_f + ra.to_f + coc_vf.to_f + coc_sys.to_f + coc_oth.to_f + coc_bc.to_f + nf.to_f + sf.to_f + oth.to_f
+    dst.to_f + lgt.to_f + pt.to_f + ra.to_f + coc_vf.to_f + coc_sys.to_f + coc_oth.to_f + coc_bc.to_f + nf.to_f + sf.to_f + oth.to_f + fst.to_f
   end
 
   def get_address
