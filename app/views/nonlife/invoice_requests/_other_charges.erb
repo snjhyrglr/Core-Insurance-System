@@ -59,6 +59,13 @@
     </div>
   <% end %>
 
+  <% if req.fst != 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <%= content_tag :span, 'FST' %>
+      <%= content_tag :span, "#{to_curr(req.fst)}" %>
+    </div>
+  <% end %>
+
   <% if req.nf != 0 %>
     <div class="<%= flex_justify_align('between') %>">
       <%= content_tag :span, 'NF' %>
