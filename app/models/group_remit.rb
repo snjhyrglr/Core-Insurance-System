@@ -377,7 +377,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_premiums_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
+    for_invoice_batches = batches.where(invoice_id: nil)
+    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
     prem = 0
     # prem = approved_batches.sum(:premium)
     if self.type == "LoanInsurance::GroupRemit"
@@ -396,7 +397,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def coop_commission_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
+    for_invoice_batches = batches.where(invoice_id: nil)
+    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
     coop_prem = 0
     # coop_prem = approved_batches.sum(:coop_sf_amount)
     if self.type == "LoanInsurance::GroupRemit"
@@ -415,7 +417,8 @@ class GroupRemit < ApplicationRecord
   end
 
   def agent_commission_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
+    for_invoice_batches = batches.where(invoice_id: nil)
+    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
     agent_prem = approved_batches.sum(:agent_sf_amount)
 
     if self.instance_of?(Remittance)
@@ -956,10 +959,12 @@ class GroupRemit < ApplicationRecord
       filtered_batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
         coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-        unused  += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
+        unused  += final_unuse
       end
 
-      prem - unused - coop_sf
+      prem - coop_sf - unused
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
