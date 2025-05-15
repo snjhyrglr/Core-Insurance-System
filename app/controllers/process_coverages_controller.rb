@@ -4,7 +4,19 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form ]
+
+  def transfer_form
+
+  end
+
+  def branch_transfer
+    @branch = Branch.find(params[:process_coverage][:branch])
+
+    if @process_coverage.update(branch: @branch)
+      redirect_to @process_coverage, notice: "Remittance Transferred to #{@branch.name}."
+    end
+  end
 
   def search
     @title = params[:title]
