@@ -32,7 +32,8 @@ class User < ApplicationRecord
     head: 2,
     senior_officer: 3,
     medical_director: 4,
-    branch_head: 5
+    branch_head: 5,
+    life_ops_head: 6
   }
 
   attribute :admin, :boolean, default: false

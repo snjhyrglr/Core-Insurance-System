@@ -177,6 +177,11 @@ class DashboardsController < ApplicationController
     render :index
   end
 
+  def life_ops_head
+    @process_coverages = ProcessCoverage.get_received_per_territories
+    
+  end
+
   def csa
     @user_levels = current_user.user_levels.where(active: 1) if current_user
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?

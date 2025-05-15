@@ -120,7 +120,7 @@ class ProcessCoveragesController < ApplicationController
       @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
 
       @other_members_pcs = @overall_coverages.where.not(processor: current_user.userable)
 
@@ -206,6 +206,50 @@ class ProcessCoveragesController < ApplicationController
         date_from = Date.strptime(params[:date_from], "%Y-%m-%d")
         date_to = Date.strptime(params[:date_to], "%Y-%m-%d")
         @process_coverages = @process_coverages_x.where(status: params[:process_type], created_at: params[:date_from]..params[:date_to])
+      end
+
+      if params[:status].present?
+        @process_coverages = @process_coverages_x.where(status: params[:status])
+      end
+
+    elsif current_user.life_ops_head?
+      teams = Employee.where(branch: current_user.userable.branch)
+
+      @overall_coverages = ProcessCoverage.where(branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+      @approved_coverages = @overall_coverages.where(status: :approved)
+      @denied_coverages = @overall_coverages.where(status: :denied)
+      @on_process_coverages = @overall_coverages.where(status: :for_process)
+
+      @process_coverages_x = ProcessCoverage.get_received_per_territories(current_user)
+      @for_process_coverages = @process_coverages_x.where(status: :for_process)
+      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
+      @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
+      @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
+      @reassess_coverages = @process_coverages_x.where(status: :reassess)
+      @denied_process_coverages = @process_coverages_x.where(status: :denied)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user, true)
+
+      @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
+      @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
+
+      if params[:search].present?
+        @process_coverages = @pc_table_index
+        .joins(:group_remit)
+        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+               search: "%#{params[:search]}%")
+
+
+      else
+        @process_coverages = @pc_table_index
+      end
+
+      if params[:emp_id].present?
+        date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+        date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+        @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
       end
 
       if params[:status].present?
