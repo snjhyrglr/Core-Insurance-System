@@ -40,6 +40,7 @@ class PrintableInvoicePdf < Prawn::Document
         bounding_box([0, y_position], width: 160) { settlement_table_2 }
         bounding_box([0, y_position], width: 320) { invoice_details_2 }
       end
+
     end
   end
 
@@ -76,21 +77,18 @@ class PrintableInvoicePdf < Prawn::Document
 
   def settlement_table
     bounding_box([10, cursor], width: 160, height: 180) do
-      #stroke_bounds
       table_data = [
         [" ", " "],
         ["", ""],
         ["", ""],
-        [" ", "#{@entry.amount}"],
+        [" ", @view.psheet_currency(@entry.amount)],
         ["", ""],
-        [" ", "#{@entry.service_fee}"],
-        [" ", "#{@entry.withholding_tax}"],
-        [" ", "#{@entry.unuse}"],
+        [" ", @view.psheet_currency(@entry.service_fee)],
+        [" ", @view.psheet_currency(@entry.withholding_tax)],
+        [" ", @view.psheet_currency(@entry.unuse)],
         ["", ""],
         ["", ""],
-        [" ", "#{@entry.deposit}"],
-        # [{ content: "Form of Payment", colspan: 2 }],
-        # [{ content: " ", colspan: 2 }],
+        [" ", @view.psheet_currency(@entry.deposit)],
       ]
 
       table(table_data, position: :center, width: 160) do |t|
@@ -99,7 +97,6 @@ class PrintableInvoicePdf < Prawn::Document
         t.rows(0..1).size = 8
         t.rows(0..1).style(align: :center)
         t.rows(2..-2).size = 7
-        #t.row(6).size = 4.5
         t.row(5..9).column(0).padding = [3, 3, 0, 20]
         t.columns(1).style(align: :center)
       end
@@ -132,7 +129,8 @@ class PrintableInvoicePdf < Prawn::Document
           text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
         end
 
-      bounding_box([40, cursor], width: 280, height: 15) do
+      bounding_box([40, cursor], width: 300, height: 15) do
+        #stroke_bounds
         text " <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
       end
 
@@ -162,7 +160,6 @@ class PrintableInvoicePdf < Prawn::Document
   end
 end
 
-
     bounding_box([200, bounds.bottom], width: 150) do
       #stroke_bounds
       text " <b>#{@entry.employee.get_fullname} </b>", size: 8, align: :left, inline_format: true
@@ -174,42 +171,36 @@ end
   end
 end
 
-#VAT LAYOUT
+# ------------------ VAT ------------------ #
+
 def settlement_table_2
-  bounding_box([10, cursor], width: 160, height: 180) do
-    #stroke_bounds
-    # Table Data
-    table_data = [
-      [{ content: " ", colspan: 2, align: :center }],
-      [" ", " "],
-      ["", ""],
-      [" ", "#{@entry.amount}"],
-      [" ", "#{@entry.service_fee}"],
-      [" ", "#{@entry.withholding_tax}"],
-      [" ", "#{@entry.deposit}"],
-      ["", ""],
-      ["", ""],
-      ["", ""],
-      [" ", "#{@entry.vatable_amount}"],
-      [" ", "#{@entry.vat_exempt}"],
-      [" ", "#{@entry.zero_rated}"],
-      [" ", "#{@entry.vat}"],
-      [" ", "#{@entry.amount}"],
+    bounding_box([10, cursor], width: 160, height: 180) do
+      table_data = [
+        [{ content: " ", colspan: 2, align: :center }],
+        [" ", " "],
+        ["", ""],
+        [" ", @view.psheet_currency(@entry.amount)],
+        [" ", @view.psheet_currency(@entry.service_fee)],
+        [" ", @view.psheet_currency(@entry.withholding_tax)],
+        [" ", @view.psheet_currency(@entry.deposit)],
+        ["", ""],
+        ["", ""],
+        ["", ""],
+        [" ", @view.psheet_currency(@entry.vatable_amount)],
+        [" ", @view.psheet_currency(@entry.vat_exempt)],
+        [" ", @view.psheet_currency(@entry.zero_rated)],
+        [" ", @view.psheet_currency(@entry.vat)],
+        [" ", @view.psheet_currency(@entry.amount)],
+      ]
 
-    ]
-
-    # Table Layout and Styling
-    table(table_data, position: :center, width: 160) do |t|
-      t.column_widths = [80, 80]
-      t.cell_style = { padding: [2, 2, 2, 2], borders: [] }
-
-      t.rows(2..-1).size = 7
-
-      t.columns(1).style(align: :center)
-
+      table(table_data, position: :center, width: 160) do |t|
+        t.column_widths = [80, 80]
+        t.cell_style = { padding: [2, 2, 2, 2], borders: [] }
+        t.rows(2..-1).size = 7
+        t.columns(1).style(align: :center)
+      end
     end
   end
-end
 
 def invoice_details_2
   bounding_box([225, cursor], width: 320, height: 150) do
@@ -241,7 +232,6 @@ def invoice_details_2
       end
     end
 
-# Ilagay ang buong address sa ilalim
       bounding_box([0, cursor], width: 320, height: 25) do
         #stroke_bounds
         text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
@@ -252,7 +242,7 @@ def invoice_details_2
         text " ", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([40, cursor], width: 280, height: 15) do
+    bounding_box([40, cursor], width: 300, height: 15) do
       #stroke_bounds
       text "<b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end
@@ -263,7 +253,7 @@ def invoice_details_2
 
     bounding_box([20, bounds.top - 10], width: 60, height: 10) do
       #stroke_bounds
-      text @entry.amount.to_s, size: 8, align: :center, style: :bold
+      text @view.psheet_currency(@entry.deposit), size: 8, align: :center, style: :bold
     end
 
     bounding_box([100, bounds.top], width: 10, height: 10) do
@@ -282,7 +272,6 @@ def invoice_details_2
     end
   end
 end
-
 
     bounding_box([200, bounds.bottom], width: 150) do
       #stroke_bounds
