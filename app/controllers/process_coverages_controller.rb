@@ -4,7 +4,7 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form recompute ]
 
   def transfer_form
 
@@ -625,19 +625,28 @@ class ProcessCoveragesController < ApplicationController
   end
 
 
-def recompute_coop_sf
-  @process_coverage = ProcessCoverage.find(params[:id])
-  @process_coverage.group_remit.loan_batches.includes(:rate).each do |batch|
-    coop_sf_percentage = batch.rate&.coop_sf.to_d || 0
-    coop_sf_decimal = coop_sf_percentage / 100
-    batch.coop_sf_amount = batch.system_premium * coop_sf_decimal
-    batch.save!
+  def recompute_coop_sf
+    @process_coverage = ProcessCoverage.find(params[:id])
+    @process_coverage.group_remit.loan_batches.includes(:rate).each do |batch|
+      coop_sf_percentage = batch.rate&.coop_sf.to_d || 0
+      coop_sf_decimal = coop_sf_percentage / 100
+      batch.coop_sf_amount = batch.system_premium * coop_sf_decimal
+      batch.save!
+    end
+
+    redirect_to @process_coverage, notice: "Recomputed successfully"
   end
 
-  redirect_to @process_coverage, notice: "Recomputed successfully"
-end
+  def recompute
+    @group_remit = @process_coverage.group_remit
+    @ctr = @group_remit.batches.recompute
 
-  
+    if @ctr > 0
+      redirect_to @process_coverage, noticeL: "#{@ctr} coverages has been recomputed."
+    else
+      redirect_to @process_coverage, alert: "No coverages has been recomputed."
+    end
+  end
   
   def update_batch_prem
     # raise 'errors'

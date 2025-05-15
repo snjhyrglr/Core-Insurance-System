@@ -100,6 +100,13 @@
       form: { data: { turbo: false } },
       onclick: "return confirm('Recompute all coverages?')" %>
 
+  <%= button_to "Recompute",
+      recompute_process_coverage_path(@process_coverage),
+      method: :patch,
+      class: "btn btn-sm btn-warning me-2",
+      form: { data: { turbo: false } },
+      onclick: "return confirm('Recompute all coverages?')" %>
+
   <% if current_user.admin? && ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
     <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(@process_coverage),
         class: "btn btn-sm btn-primary",
