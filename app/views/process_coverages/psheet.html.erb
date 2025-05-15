@@ -262,12 +262,21 @@
             </div>
             <span class="text-uppercase fw-bold">
               <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
-              <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
+              <% if @process_coverage.group_remit.agreement.teams.present? %>
+                <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
+              <% else %>
+                <%= @process_coverage.branch.p_sheet_approver("name").titleize %>
+              <% end %>
+              
             </span>
             <div>
               <span class="text-uppercase fst-italic">
                 <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee.designation %>
-                <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").titleize %>
+                <% if @process_coverage.group_remit.agreement.teams.present? %>
+                  <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("designation").titleize %>
+                <% else %>
+                  <%= @process_coverage.branch.p_sheet_approver("designation").titleize %>
+                <% end %>
               </span>
             </div>
             <%# if @process_coverage.approved? && @process_coverage.group_remit.batches.where.not(insurance_status: :approved).count > 0 %>
