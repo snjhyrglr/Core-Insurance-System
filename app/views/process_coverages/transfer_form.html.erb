@@ -1,0 +1,13 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal-header">
+    <%= content_tag :h5, "TRANSFER FORM", class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+
+  <div class="modal-body">
+    <%= simple_form_for(@process_coverage, url: branch_transfer_process_coverage_path) do |f| %>
+      <%= f.input :branch, collection: Branch.select_transfer(@process_coverage.branch_id) %>
+      <%= f.submit "Update", class: "btn btn-sm btn-success" %>
+    <% end %>
+  </div>
+<% end %>

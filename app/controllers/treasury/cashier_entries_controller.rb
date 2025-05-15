@@ -60,7 +60,7 @@ end
       @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
       @deposit              = @group_remit.invoice_form_net_premium
     end
-    
+
     @entry = Treasury::CashierEntry.new(
       or_no:        Treasury::CashierEntry.last_or_series(current_user.userable.branch),
       or_date:      Date.today,
@@ -79,14 +79,16 @@ end
   def create
     @entry        = Treasury::CashierEntry.new(entry_params)
     @entry.branch = current_user.userable.branch
+    @req_id       = entry_params[:req_id]
+    @nl_id        = entry_params[:nl_id]
 
-    if entry_params[:nl_id].present?
-      @nl_request    = Nonlife::InvoiceRequest.find(entry_params[:nl_id])
+    if @nl_id.present?
+      @nl_request    = Nonlife::InvoiceRequest.find(@nl_id)
       @entry.vatable = true if @nl_request.vat > 0
       @amount        = @nl_request&.amount
       @deposit       = @nl_request&.amount
-    elsif entry_params[:req_id].present?
-      @life_invoice_request = LifeInvoiceRequest.find(entry_params[:req_id])
+    elsif @req_id.present?
+      @life_invoice_request = LifeInvoiceRequest.find(@req_id)
       @group_remit          = @life_invoice_request.invoicable.group_remit
       @entry.coop_branch    = @group_remit.coop_branch
       @amount               = @group_remit.get_approved_premiums_without_ors
@@ -111,6 +113,9 @@ end
   end
 
   def edit
+    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(@entry.entriable_type)
+    @life_invoice_request = @entry.invoice_request_tracker&.trackable
+
     set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
 
     if @entry.for_nonlife?
@@ -119,6 +124,9 @@ end
   end
 
   def update
+    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(@entry.entriable_type)
+    @life_invoice_request = @entry.invoice_request_tracker&.trackable
+
     if @entry.update(entry_params)
       @entry.set_net_amount
 

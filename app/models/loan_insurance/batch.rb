@@ -34,6 +34,11 @@ class LoanInsurance::Batch < Batch
 
   #* Class Methods *#
 
+  def self.recompute
+    batches.each do |batch|
+    end
+  end
+
   def self.total_premium
     prem = 0
     paid_coverages.each do |batch|
@@ -671,14 +676,15 @@ class LoanInsurance::Batch < Batch
       if invoice_id.present?
         premium
       else
-        # 0
-        return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+        0
+        # return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
       end
     end
   end
 
   def lppi_premium_due
-    prem = group_remit.is_old_process? ? premium : system_premium
+    # prem = group_remit.is_old_process? ? premium : system_premium
+    prem = system_premium
     return adjusted_prem > 0 ? adjusted_prem : prem
   end
 

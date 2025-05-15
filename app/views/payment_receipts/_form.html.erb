@@ -10,11 +10,11 @@
           <div class="<%= flex_justify_align('around', 'center') %> w-100 gap-5">
             <input type="hidden" name="payment_receipt[vatable]" value="" autocomplete="off">
             <span class="d-flex gap-1 mb-3">
-              <input type="radio" value="true" name="payment_receipt[vatable]" id="payment_receipt_vat_true" <%= 'checked' if @payment_receipt.vatable? || @invoices.first.nil? || (@invoices.first.present? && @invoices.first.vatable?) %>>
+              <input type="radio" value="true" name="payment_receipt[vatable]" id="payment_receipt_vat_true" checked >
               <label class="collection_radio_buttons" for="payment_receipt_vat_true">VAT</label>
             </span>
             <span class="d-flex gap-1 mb-3">
-              <input type="radio" value="false" name="payment_receipt[vatable]" id="payment_receipt_vat_false" <%= 'checked' if @invoices.first.present? && !@invoices.first.vatable? %>>
+              <input type="radio" value="false" name="payment_receipt[vatable]" id="payment_receipt_vat_false">
               <label class="collection_radio_buttons" for="payment_receipt_vat_false">Non-VAT</label>
             </span>
           </div>
@@ -64,6 +64,6 @@
   </div>
 
   <div class="form-actions text-center">
-    <%= f.button :submit, "Create Collection Receipt", class: 'btn-success' %>
+    <%= f.button :submit, "#{@payment_receipt.persisted? ? 'Update' : 'Create'} Receipt", class: 'btn-success' %>
   </div>
 <% end %>
