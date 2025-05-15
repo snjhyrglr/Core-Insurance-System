@@ -285,7 +285,11 @@ class ProcessCoverage < ApplicationRecord
   def get_or_number
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_no
     if group_remit.mis_entry?
-      group_remit&.official_receipt
+      if group_remit&.official_receipt.present?
+        group_remit&.official_receipt
+      else
+        group_remit.cashier_entries&.first&.or_no
+      end
     else
       approved_payments = self.group_remit.payments.approved
       approved_payments.first.nil? ? "(No O.R.)" : approved_payments.first.entries.first&.or_no
