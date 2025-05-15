@@ -300,7 +300,7 @@ class ProcessCoverage < ApplicationRecord
     else
       if group_remit.mis_entry?
         if group_remit.cashier_entries.present?
-          group_remit.cashier_entries&.or_date
+          group_remit.cashier_entries&.first&.or_date
         else
           group_remit&.or_date
         end
