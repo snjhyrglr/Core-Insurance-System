@@ -26,6 +26,7 @@ class LoanInsurance::RatesController < ApplicationController
   def create
     @agreement = Agreement.find(params[:agreement])
     @rate = @agreement.loan_rates.build(rate_params)
+    @rate.creator_id = current_user.id
 
     if @rate.save
       redirect_to @agreement, notice: "#{@agreement.plan.acronym} Rate was successfully added."
@@ -38,6 +39,7 @@ class LoanInsurance::RatesController < ApplicationController
   def update
     @rate.monthly_rate = rate_params[:annual_rate].to_d / 12
     @rate.daily_rate = rate_params[:annual_rate].to_d / 365
+    @rate.editor_id = current_user.id
 
     if @rate.update(rate_params)
       # redirect_to @rate, notice: "Rate was successfully updated."

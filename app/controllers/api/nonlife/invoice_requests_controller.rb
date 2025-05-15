@@ -14,6 +14,7 @@ class Api::Nonlife::InvoiceRequestsController < ApplicationController
     @request.coc_bc = request_params[:other_charges][:coc_bc].to_f.presence
     @request.nf = request_params[:other_charges][:nf].to_f.presence
     @request.sf = request_params[:other_charges][:sf].to_f.presence
+    @request.fst = request_params[:other_charges][:fst].to_f.presence
     @request.oth = request_params[:other_charges][:oth].to_f.presence
     if @request.save
       render json: { message: "Request created!" }, status: :created
@@ -54,6 +55,7 @@ class Api::Nonlife::InvoiceRequestsController < ApplicationController
         :coc_bc,
         :nf,
         :sf,
+        :fst,
         :oth
       ]
     )

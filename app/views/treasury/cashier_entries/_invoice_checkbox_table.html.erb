@@ -1,8 +1,8 @@
-<%= form_with url: new_payment_receipt_path, method: :get, data: { turbo_frame: "modal-lg", controller: "payment-receipt" } do |f| %>
+<%= form_with url: new_payment_receipt_path, method: :get, data: { turbo_frame: "modal-lg" } do |f| %>
+  <%= f.hidden_field :life, value: true if params[:life].present? %>
   <%= f.submit "Create Collection Receipt", 
-      class: small_btn("success mb-3"),
-      disabled: true,
-      data: { payment_receipt_target: "submit" } %>
+      class: small_btn("success mb-3")
+  %>
 
   <table class="<%= table_sm_hoverable %>">
     <thead class="table-dark">
@@ -26,8 +26,8 @@
               <%= check_box_tag "entry_ids[]", 
                   entry.id, 
                   false, 
-                  class: "form-check-input",
-                  data: { action: "change->payment-receipt#checkboxChanged" } %>
+                  class: "form-check-input"
+              %>
             </td>
             <td><%= entry.product_category&.titleize %></td>
             <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: "index"), class: "text-primary" %></td>

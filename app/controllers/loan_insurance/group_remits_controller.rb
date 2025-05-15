@@ -3,7 +3,7 @@
     include CsvGenerator
 
     before_action :set_agreement, only: %i[index new create show sii_index]
-    before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
+    before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return]
 
     def index
       # Ensure an agreement ID is present in the search parameters
@@ -73,6 +73,13 @@
 
     end
 
+    def mis_return
+      @process_coverage = @group_remit.process_coverage
+
+      if @group_remit.update_attribute(:status, :pending)
+        redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
+      end
+    end
 
     def submit
       if @group_remit.batches.empty?

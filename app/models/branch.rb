@@ -20,6 +20,11 @@ class Branch < ApplicationRecord
     #   "#{street}, #{geo_municipality.name}, #{geo_province.name}, #{geo_region.name}"
     # end
     # street = self.street if !self.street.blank?
-    [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(', ')
+    # [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(', ')
+    street
+  end
+
+  def get_analysts
+    employees.includes(:user).where(user: { rank: :analyst})
   end
 end

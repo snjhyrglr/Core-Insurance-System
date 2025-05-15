@@ -469,10 +469,11 @@ class LoanInsurance::Batch < Batch
         self.system_premium = 0
       else
         if agreement.grace_period?
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-        else
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+          self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+          # else
+          #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
       end
 
       # if agreement.grace_period?
@@ -509,10 +510,11 @@ class LoanInsurance::Batch < Batch
         # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # self.system_premium = self.premium
         if agreement.grace_period?
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-        else
-          self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+          self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
+          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
@@ -661,14 +663,16 @@ class LoanInsurance::Batch < Batch
     # end
   end
 
-  def lppi_premium_paid
+  def lppi_premium_paid #
     if group_remit.is_old_process?
-      return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
+      # return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
+      return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
     else
       if invoice_id.present?
-        lppi_net_prem
+        premium
       else
-        0
+        # 0
+        return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
       end
     end
   end
@@ -698,12 +702,10 @@ class LoanInsurance::Batch < Batch
     prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : system_premium.to_s.to_f
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
     unuse = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : self.unused.to_s.to_f
-  
-    puts "DEBUG => prem: #{prem}, coop_sf: #{coop_sf}, unuse: #{unuse}, net: #{prem - unuse - coop_sf}"
-    
-    prem - unuse - coop_sf
+    unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
+    prem - coop_sf - unuse
   end
-  
+
 
   def check_fme(current_user)
     total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount

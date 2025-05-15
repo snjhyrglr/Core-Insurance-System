@@ -80,6 +80,12 @@
           <span class="small fw-bold col-2"><%= entry.life? ? "Plan" : "Product" %>: </span>
           <span class="small col-10"><%= entry.agreement&.plan %></span>
         </div>
+        <% if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(entry.entriable_type) %>
+          <div class="row mb-3">
+            <span class="small fw-bold col-2">Code: </span>
+            <span class="small col-10"><%= entry.entriable %></span>
+          </div>
+        <% end %>
         <div class="row mb-3">
           <span class="small fw-bold col-2">Agent: </span>
           <span class="small col-10"><%= entry.show_agent.to_s.upcase %></span>

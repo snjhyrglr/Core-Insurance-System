@@ -3,7 +3,8 @@ module BatchesLoader
 
   included do
     def load_batches
-      batches = current_user.is_treasurer? ? @group_remit.batches.where.missing(:invoice).approved : @group_remit.batches
+      for_invoice_batches = @group_remit.batches.where.missing(:invoice)
+      batches = current_user.is_treasurer? ? for_invoice_batches.approved.or(for_invoice_batches.reconsidered) : @group_remit.batches
 
       batches_eager_loaded = batches.includes(
         {coop_member: :member, batch_dependents: :member_dependent, batch_beneficiaries: :member_dependent},
@@ -26,7 +27,7 @@ module BatchesLoader
       elsif params[:without_prem].present?
         @f_batches = @group_remit.batches.where(premium: 0)
       elsif params[:for_correction].present?
-        @f_batches = @group_remit.batches_for_correction(created_at: :desc)
+        @f_batches = @group_remit.batches_for_correction.order(created_at: :desc)
       else
         @f_batches = batches_eager_loaded
       end

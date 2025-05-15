@@ -5,7 +5,8 @@ class GroupRemitsController < InheritedResources::Base
   include BatchesLoader
 
   before_action :authenticate_user!
-  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary]
+  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches]
+  
   # before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -165,6 +166,15 @@ class GroupRemitsController < InheritedResources::Base
     end
   end
 
+  def destroy_batches
+    # Your logic to destroy batches goes here
+    if @group_remit.batches.destroy_all
+      redirect_to coop_agreement_group_remit_remittances_path(@group_remit.agreement.id, @group_remit.id), alert: "Members cleared"
+    else
+      redirect_to coop_agreement_group_remit_remittances_path(@group_remit.agreement.id, @group_remit.id), alert: "Failed to clear members"
+    end
+  end
+  
   def gyrt_summary
     @batches = @group_remit.batches
 
@@ -233,5 +243,10 @@ class GroupRemitsController < InheritedResources::Base
     @process_coverage.set_default_attributes
     group_remit.create_notification
     group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
+  end
+
+  def set_group_remit_and_agreement
+    @group_remit = GroupRemit.find(params[:id])  # Ensure you fetch the correct group_remit
+    @coop_agreement = @group_remit.coop_agreement
   end
 end

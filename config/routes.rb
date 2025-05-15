@@ -279,6 +279,10 @@ Rails.application.routes.draw do
   resources :agents, only: [:show]
 
   resources :agents do
+    member do
+      get :agent_reg_details  # This adds /agents/:id/lookup
+    end
+
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
 
@@ -362,6 +366,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
   resources :coop_agreements do
     post :migrate, on: :member
     resources :group_remits do
+      get :destroy_batches, on: :member  # Add this line to define the custom delete route
       resources :remittances, only: [:index]
     end
   end
@@ -457,6 +462,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :group_remits do
       get :submit, on: :member
       get :edit_or, on: :member
+      get :mis_return, on: :member
 
       get :sii_index, on: :collection
       get 'lppi_summary', on: :member
@@ -645,6 +651,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :gen_csv, on: :collection
     get :set_processor, on: :member
     get :search, on: :collection
+    patch :recompute_coop_sf, on: :member
   end
 
   get "product_csv", to: "process_coverages#product_csv"

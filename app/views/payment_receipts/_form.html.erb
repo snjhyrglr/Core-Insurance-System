@@ -2,16 +2,45 @@
 <%= simple_form_for(@payment_receipt) do |f| %>
   <div class="form-inputs mb-3">
     <div class="row">
-      <%= f.input :receipt_no, wrapper_html: {class: "col-3"}, error: "*Required" %>
+      <%= f.hidden_field :product_type, value: @product_type %>
+      <%= f.input :receipt_no, wrapper_html: {class: "col-3"} %>
       <%= f.input :receipt_date, as: :string, input_html: { type: 'date', value: Date.today }, label: 'Receipt Date', wrapper_html: {class: "col-3"}, error: "*Required" %>
-      <div class="<%= flex_justify_align('center', 'end') %> gap-5 col-3">
-        <%= f.input :cash, errors: '' %>
-        <%= f.input :check, errors: '' %>
+      <div class="col-6 <%= flex_justify_align('around', 'center', true) %>">
+        <div class="<%= flex_justify_align('around', 'center', true) %>">
+          <div class="<%= flex_justify_align('around', 'center') %> w-100 gap-5">
+            <input type="hidden" name="payment_receipt[vatable]" value="" autocomplete="off">
+            <span class="d-flex gap-1 mb-3">
+              <input type="radio" value="true" name="payment_receipt[vatable]" id="payment_receipt_vat_true" <%= 'checked' if @payment_receipt.vatable? || @invoices.first.nil? || (@invoices.first.present? && @invoices.first.vatable?) %>>
+              <label class="collection_radio_buttons" for="payment_receipt_vat_true">VAT</label>
+            </span>
+            <span class="d-flex gap-1 mb-3">
+              <input type="radio" value="false" name="payment_receipt[vatable]" id="payment_receipt_vat_false" <%= 'checked' if @invoices.first.present? && !@invoices.first.vatable? %>>
+              <label class="collection_radio_buttons" for="payment_receipt_vat_false">Non-VAT</label>
+            </span>
+          </div>
+        </div>
+        <div class="<%= flex_justify_align('around', 'end') %> gap-5">
+          <%= f.input :cash, errors: '' %>
+          <%= f.input :check, errors: '' %>
+        </div>
       </div>
     </div>
-    <%= f.input :dummy_payor, label: 'Payor', input_html: {value: @invoices.first.coop}, disabled: true  %>
-    <%= f.input :payor_address, label: 'Address', input_html: {value: @invoices.first.address} %>
 
+    <% if @coop.present? %>
+      <%= f.input :dummy_payor, 
+          label: 'Payor', 
+          input_html: {value: @coop}, 
+          disabled: true  
+      %>
+    <% else %>
+      <%= f.input :payor, as: :select, collection: @payors, label_method: :to_s, value_method: :to_s, 
+        label: "Payor", 
+        input_html: { data: { controller: "ts--select" }}, 
+        error: "*Required"
+      %>
+    <% end %>
+
+    <%= f.input :payor_address, label: 'Address', input_html: {value: @address } %>
     <%= f.association :accountable, collection: @bank_accounts, label: "Deposited To", 
         input_html: { data: { controller: "ts--select" }}, error: "*Required"
       %>
