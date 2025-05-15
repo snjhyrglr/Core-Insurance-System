@@ -102,7 +102,7 @@
 
   <%= button_to "Recompute",
       recompute_process_coverage_path(@process_coverage),
-      method: :patch,
+      method: :get,
       class: "btn btn-sm btn-warning me-2",
       form: { data: { turbo: false } },
       onclick: "return confirm('Recompute all coverages?')" %>
