@@ -119,6 +119,8 @@ class Batch < ApplicationRecord
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
 
+    batch.effectivity_date = Date.today if batch.effectivity_date.nil?
+    batch.expiry_date = group_remit.expiry_date if batch.expiry_date.nil?
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
                     self.compute_terms(batch.expiry_date, batch.effectivity_date)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
@@ -128,13 +130,16 @@ class Batch < ApplicationRecord
                   end
 
     # Calculate expiry date directly based on effectivity date and terms
-    if batch.effectivity_date.present? && batch.terms.present?
-      batch.expiry_date = batch.effectivity_date.advance(months: batch.terms).prev_day
-    elsif group_remit.effectivity_date.present? && group_remit.terms.present?
-      batch.expiry_date = group_remit.effectivity_date.advance(months: group_remit.terms).prev_day
-    else
-      batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
-    end
+    # if batch.effectivity_date.present? && batch.terms.present?
+    #   # batch.expiry_date = batch.effectivity_date.advance(months: batch.terms).prev_day
+    #   batch.expiry_date = batch.effectivity_date
+    # elsif group_remit.effectivity_date.present? && group_remit.terms.present?
+    #   # batch.expiry_date = group_remit.effectivity_date.advance(months: group_remit.terms).prev_day
+    #   batch.expiry_date = group_remit.effectivity_date
+    # else
+    #   batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
+    # end
+
 
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
@@ -142,10 +147,6 @@ class Batch < ApplicationRecord
     batch.birthdate = coop_member.member.birth_date
     batch.civil_status = coop_member.member.civil_status
     batch.age = batch.member_details.age(batch.effectivity_date)
-
-    if batch.effectivity_date.nil?
-      batch.effectivity_date = ["single", "multiple"].include?(agreement.anniversary_type.downcase) ? Date.today : group_remit.effectivity_date
-    end
 
     check_plan(agreement, batch, rank, group_remit, premium)
 

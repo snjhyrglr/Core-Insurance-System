@@ -101,11 +101,11 @@ end
 
   # PATCH/PUT /payment_receipts/1
   def update
-    @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
+    @payors                 = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
     @payment_receipt.editor = current_user
-    @invoices = @payment_receipt.invoices
-    @coop            = @invoices.first&.coop
-    @address         = @invoices.first&.address
+    @invoices               = @payment_receipt.invoices
+    @coop                   = @invoices.first&.coop
+    @address                = @invoices.first&.address
 
     if @payment_receipt.update(payment_receipt_params)
       redirect_to @payment_receipt, notice: "Payment receipt was successfully updated.", status: :see_other

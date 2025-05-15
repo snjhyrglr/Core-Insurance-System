@@ -5,18 +5,23 @@ class DownloadableInvoicePdf < Prawn::Document
       page_layout: :portrait,
       margin: [15, 35, 10, 35]
     )
+
     @entry = entry
     @view = view_context
     @host = host
+
     self.font_families.update("Roboto" => {
       :normal => Rails.root.join("app/assets/fonts/Roboto/Roboto-Regular.ttf"),
       :italic => Rails.root.join("app/assets/fonts/Roboto/Roboto-Italic.ttf"),
       :bold => Rails.root.join("app/assets/fonts/Roboto/Roboto-Bold.ttf"),
       :bold_italic => Rails.root.join("app/assets/fonts/Roboto/Roboto-BoldItalic.ttf")
-    })
+    }
+  )
     font "Roboto", size: 9
+
     @h = bounds.height
     @w = bounds.right
+
     half_sheet_layout("PR")
   end
 
@@ -76,7 +81,8 @@ bounding_box([35, cursor - 5], width: @w, height: 20) do
   end
 end
 
-#NON-VAT LAYOUT
+# ------------------ NON-VAT ------------------ #
+
 def settlement_table
   bounding_box([20, cursor - 10], width: 160, height: 180) do
     #stroke_bounds
@@ -85,15 +91,15 @@ def settlement_table
       ["Quantity", "Unit Cost"],
       ["", ""],
       ["", ""],
-      ["Total Sales", "#{@entry.amount}"],
+      ["Total Sales", @view.psheet_currency(@entry.amount)],
       ["Less:", ""],
-      ["    Discount", "#{@entry.service_fee}"],
+      ["    Discount", @view.psheet_currency(@entry.service_fee)],
       ["    (SC/PWD/NAAC/MOV/SP)", ""],
-      ["    Withholding Tax", "#{@entry.withholding_tax}"],
+      ["    Withholding Tax", @view.psheet_currency(@entry.withholding_tax)],
       ["", ""],
-      ["Others", "#{@entry.unuse}"],
+      ["Others", @view.psheet_currency(@entry.unuse)],
       ["", ""],
-      ["Total Amount Due", "#{@entry.deposit}"],
+      ["Total Amount Due", @view.psheet_currency(@entry.deposit)],
       ["", ""],
       ["", ""],
       ["", ""],
@@ -122,7 +128,6 @@ def settlement_table
       t.row(-1).columns(0..1).borders = [:left, :right, :bottom]
       t.row(-2).columns(0..1).borders = [:left, :right, :top]
 
-      #Total Amoubt Due
       t.rows(11).style(align: :left, font_style: :bold)
 
       t.columns(1).style(align: :center)
@@ -192,13 +197,12 @@ def invoice_details
       end
     end
 
-# Ilagay ang buong address sa ilalim
       bounding_box([0, cursor], width: 320, height: 30) do
         #stroke_bounds
         text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([0, cursor], width: 320, height: 15) do
+    bounding_box([0, cursor], width: 370, height: 15) do
       #stroke_bounds
       text "the sum of <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end
@@ -210,7 +214,7 @@ def invoice_details
     bounding_box([35, bounds.top], width: 60, height: 10) do
       #stroke_bounds
       # text @entry.amount.to_s, size: 8, align: :center, style: :bold
-      text @entry.deposit.to_s, size: 8, align: :center, style: :bold
+      text @view.to_number(@entry.deposit.to_s), size: 8, align: :center, style: :bold
     end
 
     bounding_box([100, bounds.top], width: 10, height: 10) do
@@ -248,7 +252,8 @@ end
   end
 end
 
-#VAT LAYOUT
+# ------------------ VAT ------------------ #
+
 def settlement_table_2
   bounding_box([20, cursor - 10], width: 160, height: 180) do
     #stroke_bounds
@@ -257,18 +262,18 @@ def settlement_table_2
       [{ content: "In settlement of the following:", colspan: 2, align: :center }],
       ["Invoice No.", "Amount"],
       ["", ""],
-      ["Total Sales", "#{@entry.amount}"],
-      ["Less: SC/PWD Discount", "#{@entry.service_fee}"],
-      ["Withholding Tax", "#{@entry.withholding_tax}"],
-      ["Total Amount Due", "#{@entry.deposit}"],
+      ["Total Sales", @view.psheet_currency(@entry.amount)],
+      ["Less: SC/PWD Discount", @view.psheet_currency(@entry.service_fee)],
+      ["Withholding Tax", @view.psheet_currency(@entry.withholding_tax)],
+      ["Total Amount Due", @view.psheet_currency(@entry.deposit)],
       ["", ""],
       ["", ""],
       ["", ""],
-      ["VATable Sales", "#{@entry.vatable_amount}"],
-      ["VAT-Exempt Sales", "#{@entry.vat_exempt}"],
-      ["Zero Rated Sales", "#{@entry.zero_rated}"],
-      ["Value Added Tax", "#{@entry.vat}"],
-      ["Total Sales", "#{@entry.amount}"],
+      ["VATable Sales", @view.psheet_currency(@entry.vatable_amount)],
+      ["VAT-Exempt Sales", @view.psheet_currency(@entry.vat_exempt)],
+      ["Zero Rated Sales", @view.psheet_currency(@entry.zero_rated)],
+      ["Value Added Tax", @view.psheet_currency(@entry.vat)],
+      ["Total Sales", @view.psheet_currency(@entry.amount)],
       ["", ""],
       [{ content: "Form of Payment", colspan: 2 }],
       [{ content: " ", colspan: 2 }],
@@ -363,7 +368,6 @@ def invoice_details_2
       end
     end
 
-# Ilagay ang buong address sa ilalim
       bounding_box([0, cursor], width: 320, height: 30) do
         #stroke_bounds
         text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
@@ -374,7 +378,7 @@ def invoice_details_2
         text "engaged in the business style of <b>", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([0, cursor], width: 320, height: 15) do
+    bounding_box([0, cursor], width: 370, height: 15) do
       #stroke_bounds
       text "the sum of <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end
@@ -385,7 +389,7 @@ def invoice_details_2
 
     bounding_box([35, bounds.top], width: 60, height: 10) do
       #stroke_bounds
-      text @entry.amount.to_s, size: 8, align: :center, style: :bold
+      text @view.psheet_currency(@entry.deposit), size: 8, align: :center, style: :bold
     end
 
     bounding_box([100, bounds.top], width: 10, height: 10) do
@@ -423,14 +427,12 @@ end
   end
 end
 
-def footer_text
-  bounding_box([35, cursor - 70], width: bounds.right - 70) do
-    #stroke_bounds
-    move_down 3
-    text '"<b><u>THIS DOCUMENT IS NOT VALID FOR CLAIMING INPUT TAXES</u></b>"',
-         size: 9, align: :center, inline_format: true
+  def footer_text
+    bounding_box([35, cursor - 70], width: bounds.right - 70) do
+      #stroke_bounds
+      move_down 3
+      text '"<b><u>THIS DOCUMENT IS NOT VALID FOR CLAIMING INPUT TAXES</u></b>"',
+           size: 9, align: :center, inline_format: true
+    end
   end
-end
-
-
 end
