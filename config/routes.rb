@@ -646,6 +646,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection
     patch :set_group_pc, on: :collection
+    patch :branch_transfer, on: :member
+    get :transfer_form, on: :member
     get :transfer_to_md, on: :member
     get :und, on: :collection
     get :gen_csv, on: :collection
