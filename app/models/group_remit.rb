@@ -850,7 +850,7 @@ class GroupRemit < ApplicationRecord
       coop_sf = 0
       # unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
         # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
