@@ -1,6 +1,6 @@
 <!-- New Member form Modal -->
 <!-- Necessary for both Coop and MIS batch enrollment please don't remove -->
-<% if mis_user?(current_user) or current_user.userable_type == 'Agent' %>
+<% if current_user.is_mis? or current_user.userable_type == 'Agent' %>
   <%=  render 'coop_members/member_import_modal' %>
 <% elsif current_user.userable_type == "CoopUser" %>
   <%=  render 'member_import_modal' %>
@@ -13,7 +13,7 @@
     <div class="d-flex gap-1 mb-3">
       <!-- Necessary for both Coop and MIS batch enrollment please don't remove  -->
       <div class="mb-1">
-        <% if mis_user?(current_user) or current_user.userable_type == 'Agent' %>
+        <% if current_user.is_mis? or current_user.userable_type == 'Agent' %>
           <%= render 'coop_members/member_import_btn' %>
         <% elsif current_user.userable_type == "CoopUser" %>
           <%= render 'member_import_btn' %>
@@ -40,7 +40,7 @@
           data: {
             turbo_frame: "modal-xl"
           } %>
-    <%= search_form_for @q, url: mis_user?(current_user) || current_user.userable_type == "Employee" ? cooperative_path(@cooperative.id) : coop_members_path(cooperative_id: @cooperative.id), method: :get do |f| %>
+    <%= search_form_for @q, url: current_user.is_mis? || current_user.userable_type == "Employee" ? cooperative_path(@cooperative.id) : coop_members_path(cooperative_id: @cooperative.id), method: :get do |f| %>
       <div class="form-group d-flex gap-1">
         <%= f.search_field :first_name_or_middle_name_or_last_name_or_email_or_mobile_number_or_coop_members_full_name_cont, placeholder: "Member Name", class: "form-control" %>
         <%= button_tag(type: 'submit', class: small_btn('warning text-dark'), style: "width: 40px") do %>

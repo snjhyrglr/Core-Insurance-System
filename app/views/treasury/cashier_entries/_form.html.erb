@@ -6,16 +6,16 @@
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
 
-      <% if entry.product_category.present? %>
-        <%= f.hidden_field :product_category, value: entry.product_category %>
-      <% elsif params[:nl_id].present? || @nl_request.present? %>
-        <%= f.hidden_field :nl_id, value: (params[:nl_id].presence || @nl_request&.id) %>
+      <% if @nl_id.present? || @nl_request.present? %>
+        <%= f.hidden_field :nl_id, value: (@nl_id.presence || @nl_request&.id) %>
         <%= f.hidden_field :product_category, value: :nonlife %>
-      <% elsif params[:req_id].present? || @life_invoice_request.present? %>
-        <%= f.hidden_field :req_id, value: (params[:req_id].presence || @life_invoice_request&.id) %>
+      <% elsif @req_id.present? || @life_invoice_request.present? %>
+        <%= f.hidden_field :req_id, value: (@req_id.presence || @life_invoice_request&.id) %>
         <%= f.hidden_field :product_category, value: :life %>
       <% elsif params[:nl].present? %>
         <%= f.hidden_field :product_category, value: :nonlife %>
+      <% elsif entry.product_category.present? %>
+        <%= f.hidden_field :product_category, value: entry.product_category %>
       <% else %>
         <%= f.hidden_field :product_category, value: :life %>
       <% end %>
@@ -128,13 +128,14 @@
       </div>
     </div>
     <hr>
-    <%= f.input :particulars, input_html: {value: @group_remit&.agreement&.plan || @nl_request&.plan} %>
+    <% particulars = entry.persisted? ? entry.particulars : @group_remit&.agreement&.plan || @nl_request&.plan %>
+    <%= f.input :particulars, input_html: {value: particulars} %>
   </div>
   <div class="form-actions text-center">
-    <% if @group_remit.present? %> 
-      <%= f.button :submit, 'Add Entry', class: 'btn-primary', data: {turbo_confirm: 'Create invoice?', turbo_method: :get} %>
-    <% else %>
-      <%= f.button :submit, "#{entry.persisted? ? 'Update' : 'Add'}", class: 'btn-primary' %>
+    <% if entry.persisted? %>
+      <%= f.button :submit, "Update", class: 'btn-primary' %>
+    <% else%> 
+      <%= f.button :submit, 'Add Invoice', class: 'btn-primary', data: {turbo_confirm: 'Create invoice?', turbo_method: :get} %>
     <% end %>
   </div>
 <% end %>
