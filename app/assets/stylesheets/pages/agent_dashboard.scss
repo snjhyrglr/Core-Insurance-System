@@ -1,0 +1,63 @@
+.dashboard-card {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: #f9fafb;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+  }
+  
+  .dashboard-card .card-body {
+    padding: 1.5rem;
+    flex-grow: 1;
+  }
+  
+  .dashboard-card .card-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #6c757d;
+  }
+  
+  .dashboard-card .card-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #212529;
+    margin-top: 0.25rem;
+  }
+  
+  .dashboard-card .card-footer {
+    padding: 0.75rem 1.5rem;
+    background-color: transparent;
+    border-top: none;
+  }
+  
+  .dashboard-icon {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+  }
+  
+  .card-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0d6efd;
+    text-decoration: none;
+  }
+  
+  .card-link:hover {
+    text-decoration: underline;
+  }
+  
+  .section-header {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    color: #333;
+  }
