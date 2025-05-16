@@ -179,6 +179,7 @@
       end
 
       @group_remit = @agreement.group_remits.new
+      @group_remit.creator_id = current_user.id
       @reference_receipt = ReferenceReceipt.new
 
 
