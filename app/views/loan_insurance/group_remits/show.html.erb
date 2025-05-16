@@ -21,19 +21,18 @@
             <%= content_tag :span, @group_remit.status_text, class: @group_remit.status_badge %>
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
-<% if @group_remit.reference_receipt&.ref_no.present? %>
-  <div class="d-flex flex-column align-items-start mt-2 ms-6">
-    <p class="text-muted mb-1">
-      <strong>Reference No:</strong> <%= @group_remit.reference_receipt.ref_no %>
-    </p>
-    <p class="text-muted mb-0">
-      <strong>Deposited Amount:</strong>
-      ₱<%= number_with_precision(@group_remit.reference_receipt.amount, precision: 2, delimiter: ',') %>
-    </p>
-  </div>
-<% end %>
 
-
+          <% if @group_remit.reference_receipt&.ref_no.present? %>
+            <div class="d-flex flex-column align-items-start mt-2 ms-6">
+              <p class="text-muted mb-1">
+                <strong>Reference No:</strong> <%= @group_remit.reference_receipt.ref_no %>
+              </p>
+              <p class="text-muted mb-0">
+                <strong>Deposited Amount:</strong>
+                ₱<%= number_with_precision(@group_remit.reference_receipt.amount, precision: 2, delimiter: ',') %>
+              </p>
+            </div>
+          <% end %>
 
           <% if group_remit_is_payable?(@group_remit) %>
             <%= render 'group_remits/payment', group_remit: @group_remit %>  

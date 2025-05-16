@@ -11,152 +11,192 @@
 
 <body id="page-top">
             <!-- Begin Page Content -->
-            <div class="container-fluid">
+           <div class="container-fluid py-4">
+  <!-- Territory & Region Info -->
+  <div class="text-center mb-3">
+    <h2 class="fw-bold mb-1">
+      <%= @territory.present? ? "#{@territory} Territory" : "Territory" %>
+    </h2>
+    <h5 class="text-muted"><%= @region_name %></h5>
+  </div>
 
-          <h2 class="text-center"><%= @territory.present? ? "#{@territory} Territory" : "#{@territory} Territory" %></h2>
-          <h3 class ="text-center"><%= @region_name %></h3>
+  <!-- Page Title -->
+  <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+    <h3 class="fw-semibold mb-0">Agent Dashboard</h3>
+    
+    <!-- Filter Dropdown -->
+    <div class="dropdown">
+      <button class="btn btn-outline-primary dropdown-toggle" type="button" id="regionFilterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        Filter Region
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="regionFilterDropdown">
+        <% GeoRegion.where(id: @target_region).each do |region| %>
+          <li>
+            <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+</div>
 
-                <!-- Content Row -->
-                 <div class="container-fluid px-4">
-          <h1 class="mt-4">Agent Dashboard</h1>
-        <div class="mt-2">
-            <%= render 'shared/filter_btn' do %>
-             <% GeoRegion.where(id: @target_region).each do |region| %>
-                <%= link_to region.name, agent_dashboards_path(region: region.id), class: "dropdown-item status-filter", data: { turbo: false } %>
-              <% end %>
-            <% end %>
-        </div>
-
-
+        <!-- 🟠 PENDING TRANSACTIONS -->
+        <h5 class="section-header">Pending Transactions</h5>
         <div class="row">
-        <div class="col-xl-3 col-md-6">
-            <div class="card bg-danger text-white mb-3 shadow-sm" style="min-height: 100px;">
-                <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">Total Target Premium:</div>
-                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                    <%= number_to_currency(@targets.where(fiscal_year: @selected_fiscal_year).sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                  </p>
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-receipt dashboard-icon text-warning"></i>
+                  <span class="card-title">For Collection Receipt (CR)</span>
                 </div>
-
-
-                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                <a class="small text-white text-decoration-none fw-semibold" href="#sales_breakdown">View Details</a>
-                <i class="fas fa-angle-right"></i>
-                </div>
+                <div class="card-value"><%= @for_receipts.size %></div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <%= link_to "View", agents_collection_receipts_for_receipts_path, class: "card-link" %>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
             </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-            <div class="card bg-primary text-white mb-3 shadow-sm" style="min-height: 100px;">
-                <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">Total Gross Premium</div>
-                      <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                        <%= number_to_currency(@total_gross_premium, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                      </p>
+          </div>
+        
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-file-invoice dashboard-icon text-info"></i>
+                  <span class="card-title">For Invoice</span>
                 </div>
-                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                <a class="small text-white text-decoration-none fw-semibold" href="#sales_chart">View Details</a>
-                </div>
+                <div class="card-value"><%= @total_invoices %></div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <%= link_to "View Details", agents_remits_for_ors_index_path, class: "card-link" %>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
             </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6">
-        <div class="card text-white bg-success mb-3 shadow-sm" style="min-height: 100px;">  <%# Green for Total Commission %>
-            <div class="card-body p-2">
-                <div class="fw-semibold" style="font-size: 0.9rem;">Total Agent Commission:</div>
-                <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                    <%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                </p>
+          </div>
+        
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-user-check dashboard-icon text-info"></i>
+                  <span class="card-title">For Underwriting</span>
+                </div>
+                <div class="card-value"><%= @for_underwriting_count %></div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <%= link_to "View Details", agents_for_underwriting_index_path, class: "card-link" %>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
             </div>
-        </div>
-    </div>
-    
-    <div class="col-xl-3 col-md-6">
-        <div class="card text-white" style="background-color: #fd7e14; min-height: 100px;"> <%# Orange for Pending Commission %>
-            <div class="card-body p-2">
-                <div class="fw-semibold" style="font-size: 0.9rem;">Pending Agent Commission:</div>
-                <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-                    <%= number_to_currency(@pending_agent_com, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
-                </p>
+          </div>
+        
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-wallet dashboard-icon text-danger"></i>
+                  <span class="card-title">Pending Agent Commission</span>
+                </div>
+                <div class="card-value">
+                  <%= number_to_currency(@pending_agent_com, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                </div>
+              </div>
             </div>
+          </div>
         </div>
-    </div>
-
-
-    <div class="col-xl-3 col-md-6">
-    <div class="card bg-secondary text-white mb-3 shadow-sm" style="min-height: 100px;">
-        <div class="card-body p-2">
-            <div class="fw-semibold" style="font-size: 0.9rem;">Total Collection Receipts</div>
-              <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-              <%= @total_life_collection_receipts.count %>
-              </p>
-        </div>
-        <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-            <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "small text-white text-decoration-none fw-semibold" %>
-            <i class="fas fa-angle-right"></i>
-        </div>
-    </div>
-</div>
-
-    <div class="col-xl-3 col-md-6">
-    <div class="card bg-secondary text-white mb-3 shadow-sm" style="min-height: 100px;">
-        <div class="card-body p-2">
-            <div class="fw-semibold" style="font-size: 0.8rem;">Total Collection Receipts (OLD PROCESS)</div>
-              <p class="fw-bold mb-0" style="font-size: 1.2rem;"> 
-              <%= @total_old_process %>
-              </p>
-        </div>
-        <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-            <%= link_to "See Collection Receipts", agents_old_process_receipts_index_path	, class: "small text-white text-decoration-none fw-semibold" %>
-            <i class="fas fa-angle-right"></i>
-        </div>
-    </div>
-</div>
-
-    
-    
-        <div class="col-xl-3 col-md-6">
-            <div class="card bg-warning text-white mb-3 shadow-sm" style="min-height: 100px;">
-                <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">For Collection Receipt (CR)</div>
-                  <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@for_receipts.size %> </p>
+        
+        <hr class="my-4">
+        
+        <h5 class="section-header">Completed Transactions</h5>
+        <div class="row">
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-coins dashboard-icon text-primary"></i>
+                  <span class="card-title">Total Gross Premium</span>
                 </div>
-                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                    <%= link_to "View", agents_collection_receipts_for_receipts_path, class: "small text-white text-decoration-none fw-semibold" %>
-                    <i class="fas fa-angle-right"></i>
+                <div class="card-value">
+                  <%= number_to_currency(@total_gross_premium, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
                 </div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <a class="card-link" href="#sales_chart">View Details</a>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
             </div>
-        </div>
-    
-        <div class="col-xl-3 col-md-6">
-            <div class="card bg-info text-white mb-3 shadow-sm" style="min-height: 100px;">
-                <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">For Invoice</div>                      
-                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@total_invoices %> </p>  
+          </div>
+        
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-hand-holding-usd dashboard-icon text-success"></i>
+                  <span class="card-title">Total Agent Commission</span>
                 </div>
-                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                    <%= link_to "View Details", agents_remits_for_ors_index_path, class: "small text-white text-decoration-none fw-semibold" %>
-                    <i class="fas fa-angle-right"></i>
+                <div class="card-value">
+                  <%= number_to_currency(@total_computed_agent_sf, unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
                 </div>
+              </div>
             </div>
-        </div>
-    </div>
-
-      <div class="col-xl-3 col-md-6">
-            <div class="card bg-info text-white mb-3 shadow-sm" style="min-height: 100px;">
-                <div class="card-body p-2">
-                    <div class="fw-semibold" style="font-size: 0.9rem;">For Underwriting </div>                      
-                    <p class="fw-bold mb-0" style="font-size: 1.2rem;"> <%=@for_underwriting_count %> </p>  
+          </div>
+        
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-file-invoice-dollar dashboard-icon text-secondary"></i>
+                  <span class="card-title">Total Collection Receipts</span>
                 </div>
-                <div class="card-footer py-1 d-flex align-items-center justify-content-between">
-                    <%= link_to "View Details", agents_for_underwriting_index_path, class: "small text-white text-decoration-none fw-semibold" %>
-                    <i class="fas fa-angle-right"></i>
-                </div>
+                <div class="card-value"><%= @total_life_collection_receipts.count %></div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <%= link_to "See Collection Receipts", agents_collection_receipts_index_path, class: "card-link" %>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
             </div>
+          </div>
+        
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-archive dashboard-icon text-secondary"></i>
+                  <span class="card-title">Total Collection Receipts (OLD PROCESS)</span>
+                </div>
+                <div class="card-value"><%= @total_old_process %></div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <%= link_to "See Collection Receipts", agents_old_process_receipts_index_path, class: "card-link" %>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
+            </div>
+          </div>
         </div>
-    </div>
-
-
+        
+        <hr class="my-4">
+        
+        <h5 class="section-header">Performance Goals</h5>
+        <div class="row">
+          <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-bullseye dashboard-icon text-danger"></i>
+                  <span class="card-title">Total Target Premium</span>
+                </div>
+                <div class="card-value">
+                  <%= number_to_currency(@targets.where(fiscal_year: @selected_fiscal_year).sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
+                </div>
+              </div>
+              <div class="card-footer d-flex justify-content-between align-items-center">
+                <a class="card-link" href="#sales_breakdown">View Details</a>
+                <i class="fas fa-angle-right text-muted"></i>
+              </div>
+            </div>
+          </div>
+        </div>
 
 <!-- CLAIMS -->    
     <hr class="my-4">
