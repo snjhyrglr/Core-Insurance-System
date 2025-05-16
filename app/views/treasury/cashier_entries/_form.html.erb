@@ -35,7 +35,6 @@
       </div>
     </div>
   <hr>
-
     <% if @group_remit.present? %>
       <%= f.hidden_field :global_entriable, value: @group_remit.to_global_id  %>
       <%= f.input :dummy_payee, label: 'Name', input_html: {value: @group_remit.agreement.cooperative}, disabled: true  %>
@@ -47,6 +46,7 @@
     <% else %>
       <%= f.input :global_entriable, collection: @entriables, label_method: :to_s, value_method: :to_global_id, label: 'Name', error: '*Required',
         input_html: {data: { controller: "ts--select", action: 'change->cashier-entry#setSelectOptions'}} %>
+      <%= f.input :fao, label: 'FAO' %>
       <%= f.input :address, label: 'Address' %>
     <% end %>
 
