@@ -118,7 +118,6 @@ class Batch < ApplicationRecord
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
-
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
                     self.compute_terms(batch.expiry_date, batch.effectivity_date)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
