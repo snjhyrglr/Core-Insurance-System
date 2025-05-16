@@ -15,6 +15,12 @@
         title: "Download PDF"
     %>
   <% end %>
+
+  <% if @entry.remittance? && @entry.posted? %>
+    <%= link_to lppi_summary_loan_insurance_group_remit_path(@entry.entriable, invoice_id: @entry.id), class: small_btn('outline-primary'), target: '_blank', title: 'Summary Report' do %>
+      <i class="bi bi-download"></i> Summary
+    <% end %>
+  <% end %>
 </div>
 
 <%= render "payments/entries/cashier_entry", entry: @entry, coop: @coop, payment: @payment %>
