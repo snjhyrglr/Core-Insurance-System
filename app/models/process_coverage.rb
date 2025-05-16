@@ -73,6 +73,8 @@ class ProcessCoverage < ApplicationRecord
     where.not(processor: current_user.userable).where(branch: current_user.userable.branch)
   }
 
+  scope :without_branch, -> { where(branch: nil).where.not(status: :migrated) }
+
 
   # audited
   # has_associated_audits
@@ -355,6 +357,8 @@ class ProcessCoverage < ApplicationRecord
       if current_user.senior_officer?
         all
       end
+    when "Without Branch"
+      without_branch
     when "Others"
       other_members_selected(current_user)
     when "Overall"
@@ -400,14 +404,16 @@ class ProcessCoverage < ApplicationRecord
           received_territory_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
         end
       end
-
+    when "Reprocess"
+      branch_for_reprocess_approval(current_user)
     when "Evaluated"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "eval")
       end
     when "Selected"
       if current_user.analyst?
-        cov_list_analyst(current_user.userable, "", "selected", encoded_by)
+        # cov_list_analyst(current_user.userable, "", "selected", encoded_by)
+        where(processor: current_user.userable, status: [:for_process, :pending])
       end
     when "Processed"
       if current_user.analyst?
@@ -466,7 +472,7 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head?
         with_pending_members_head(current_user)
       end
-    when "head approval" then ProcessCoverage.for_head_approvals(current_user)
+    when "head approval" then ProcessCoverage.team_pc_for_approval(current_user.userable.branch, current_user)
     when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
 
     end

@@ -218,6 +218,7 @@ Rails.application.routes.draw do
       get :mis
       get :or_report
       get :prod_report
+      get :assign_branch
       get :prod_summary
       get :treasury
     end

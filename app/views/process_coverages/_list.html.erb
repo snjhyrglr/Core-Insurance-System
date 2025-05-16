@@ -39,6 +39,9 @@
                   <small><%= pc.group_remit.agreement.agent %></small> <br>
                 <% end %>
                 <small>Status: <%= process_status(pc.status) %></small> <br>
+                <% if not pc.reprocess_status.nil? %>
+                  <%= content_tag :small, "FOR REPROCESS", class: "lead text-warning bg-dark" %> <br>
+                <% end %>
                 <small>Underwriting Analyst: <b><%= pc.processor %></b></small><br>
                 <small>Entry Type: <%= entry_type(pc.group_remit.mis_entry) %></small>
                 <% if pc.group_remit.mis_entry? %>
