@@ -127,7 +127,7 @@ class PrintableInvoicePdf < Prawn::Document
         end
 
         bounding_box([0, cursor], width: 320, height: 35) do
-          text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
+          text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
         end
 
       bounding_box([40, cursor], width: 300, height: 15) do
@@ -236,7 +236,7 @@ def invoice_details_2
 
       bounding_box([0, cursor], width: 320, height: 25) do
         #stroke_bounds
-        text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
+        text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
       end
 
       bounding_box([0, cursor], width: 320, height: 15) do
