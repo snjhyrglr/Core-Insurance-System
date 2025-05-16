@@ -152,7 +152,7 @@ bounding_box([35, cursor], width: @w - 70) do
   invoice = @payment_receipt.invoices.first
   cashier_entry = Treasury::CashierEntry.find_by(id: invoice&.id)
 
-  formatted_amount = sprintf('%.2f', cashier_entry&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
+  formatted_amount = sprintf('%.2f', @payment_receipt&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
 
   data = [
     [' ', ' '],
