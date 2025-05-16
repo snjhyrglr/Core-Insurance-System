@@ -262,10 +262,11 @@
             </div>
             <span class="text-uppercase fw-bold">
               <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
-              <% if @process_coverage.group_remit.agreement.teams.present? %>
-                <%= @process_coverage.group_remit.agreement.teams.first.p_sheet_approver("name").titleize %>
+              <%# if @process_coverage.group_remit.agreement.teams.present? %>
+              <% if @process_coverage.processor == @process_coverage.who_approved %>
+                <%= @process_coverage&.processor&.titleize %>
               <% else %>
-                <%= @process_coverage.branch.p_sheet_approver("name").titleize %>
+                <%= @process_coverage&.processor&.designation %>
               <% end %>
               
             </span>
