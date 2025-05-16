@@ -140,7 +140,7 @@ end
 
   def for_cancellation
     @entry.update(status: :for_cancellation)
-    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice for cancellation"
+    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice sent for cancellation"
   end
 
   def cancel
