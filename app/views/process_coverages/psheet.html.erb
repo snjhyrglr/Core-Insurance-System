@@ -284,18 +284,19 @@
             <%# end %>
           </div>
         </div>
-        <% if @process_coverage&.team&.get_approver&.user&.get_und_authority_level&.to_s.to_f < @process_coverage.group_remit.total_premium %>
+        <%# if @process_coverage&.team&.get_approver&.user&.get_und_authority_level&.to_s.to_f < @process_coverage.group_remit.total_premium %>
+        <% if @process_coverage.branch.territory.coso_und_amount < @process_coverage.group_remit.total_premium %>
           <div class="row mb-5">
             <div class="col-6 ps-5">
               <div class="mb-3">
                 <span class="text-uppercase">Approved by:</span>
               </div>
               <span class="text-uppercase fw-bold">
-                <%= @process_coverage.group_remit.agreement.teams.first.branch&.territory&.coso %>
+                <%= @process_coverage.branch&.territory&.coso %>
               </span>
               <div>
                 <span class="text-uppercase fst-italic">
-                  <%= @process_coverage.group_remit.agreement.teams.first.branch&.territory&.coso.designation.titleize %>
+                  <%= @process_coverage.branch&.territory&.coso.designation.titleize %>
                 </span>
               </div>
             </div>
