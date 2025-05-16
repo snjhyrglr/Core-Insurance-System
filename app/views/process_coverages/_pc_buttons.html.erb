@@ -94,7 +94,7 @@
   <% end %>
 
   <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
-    <%= button_to "Recompute Coop SF",
+    <%#= button_to "Recompute Coop SF",
         recompute_coop_sf_process_coverage_path(@process_coverage),
         method: :patch,
         class: "btn btn-sm btn-warning me-2",

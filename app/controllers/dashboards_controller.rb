@@ -10,6 +10,7 @@ class DashboardsController < ApplicationController
     start_date = params[:start_date]
     end_date = params[:end_date]
     @process_coverages = ProcessCoverage.where(process_date: nil)
+    @process_coverages_without_branch = ProcessCoverage.where(branch: nil).where.not(status: :migrated)
 
     if start_date.present? && end_date.present?
       @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
@@ -429,6 +430,10 @@ class DashboardsController < ApplicationController
     @agreement_request = AgreementRequest.all
 
     render :index
+  end
+
+  def assign_branch
+    @process_coverages_without_branch = ProcessCoverage.without_branch
   end
 
   def prod_report
