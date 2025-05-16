@@ -6,7 +6,7 @@ class GroupRemitsController < InheritedResources::Base
 
   before_action :authenticate_user!
   before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches]
-  
+
   # before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -174,9 +174,11 @@ class GroupRemitsController < InheritedResources::Base
       redirect_to coop_agreement_group_remit_remittances_path(@group_remit.agreement.id, @group_remit.id), alert: "Failed to clear members"
     end
   end
-  
+
   def gyrt_summary
     @batches = @group_remit.batches
+    invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if params[:invoice_id].present?
+    @batches = invoice.batches if invoice.present?
 
     if @batches.empty?
       redirect_to @group_remit, alert: "No listings to be download."

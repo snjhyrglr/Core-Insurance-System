@@ -49,7 +49,7 @@
 
     def lppi_summary
       @batches = @group_remit.get_filtered_batches(params[:type])
-      invoice = Treasury::CashierEntry.find(params[:invoice_id]) if  params[:invoice_id].present?
+      invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if  params[:invoice_id].present?
       @batches = invoice.loan_batches if invoice.present?
 
       if @batches.empty?

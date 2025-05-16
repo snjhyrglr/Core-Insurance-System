@@ -64,7 +64,7 @@ module CsvGenerator
           plan,
           d&.total_premium_due("all"),
           d&.total_coop_comm("all"),
-          d&.total_unused_prem("all"),  
+          d&.total_unused_prem("all"),
           d&.total_premium_paid("all")
           # d&.branch&.name
         ]
@@ -181,13 +181,15 @@ module CsvGenerator
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
-     
+
       if current_user.userable_type == "Employee"
         und_header(csv, process_coverage)
       end
 
       header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
+
+      total_unused = 0
 
       data.each_with_index do |record, index|
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
@@ -197,6 +199,9 @@ module CsvGenerator
         gross = record.system_premium.to_s.to_f
         unuse = record.unused.present? ? record.unused.to_s.to_f : 0
         coop_sf = record.coop_sf_amount.present? ? record.coop_sf_amount.to_s.to_f : 0
+        excess = record.excess.present? ? record.excess.to_s.to_f : 0
+        unuse = (unuse - excess) > 0 ? (unuse - excess) : 0
+        total_unused += unuse
         net = gross - (unuse + coop_sf)
 
         total_net += net
@@ -223,9 +228,10 @@ module CsvGenerator
       end
       empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
-      csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? data.sum(:unused) : nil, data.sum(:coop_sf_amount), total_net]
+
+      csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? total_unused : nil, data.sum(:coop_sf_amount), total_net]
     end
-    
+
     csv_data
   end
 
@@ -233,7 +239,7 @@ module CsvGenerator
     # raise 'errors'
     total_net = 0
     csv_data = CSV.generate(headers: true) do |csv|
-      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", "Coop SF", "Net Prem"]
+      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Insurance", "Gross Prem", "Coop SF", "Net Prem"]
       csv << header_row
 
       data.each_with_index do |record, index|
@@ -259,13 +265,14 @@ module CsvGenerator
           view_context.month_day_year(record.expiry_date),
           record.terms,
           view_context.batch_status_report(record.status),
+          record.insurance_status.upcase,
           gross,
           coop_sf,
           net
         ]
       end
 
-      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", "Coop SF", "Net Prem"].count - 4
+      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Effectivity", "Expiry", "Terms", "Status", "Insurance", "Gross Prem", "Coop SF", "Net Prem"].count - 4
       empty_columns = [""] * empty_columns_count
       csv << empty_columns + ["TOTAL: ", data.sum(:premium), data.sum(:coop_sf_amount), total_net]
     end
@@ -336,9 +343,9 @@ module CsvGenerator
     csv << ["ADDRESS: ", address]
     marketing = process_coverage.group_remit.agreement.agent
     csv << ["MARKETING: ", marketing]
-    plan = process_coverage.group_remit.agreement.plan.acronym 
+    plan = process_coverage.group_remit.agreement.plan.acronym
     csv << ["PLAN: ", plan]
-    date_processed = view_context.month_day_year(process_coverage.process_date) 
+    date_processed = view_context.month_day_year(process_coverage.process_date)
     csv << ["DATE PROCESSED: ", date_processed]
     csv << []
   end
