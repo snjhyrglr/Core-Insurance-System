@@ -186,7 +186,6 @@ class GroupRemitsController < InheritedResources::Base
       gyrt_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}")
     end
     # generate_csv(data, filename, balance = nil)
-
   end
 
   private
