@@ -380,6 +380,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :renewal, on: :member
     get :gyrt_summary, on: :member
     get :for_ors, on: :collection
+    get :mis_return, on: :member
+    get :und_return, on: :member
 
     resources :batches do
       get :health_dec, on: :member

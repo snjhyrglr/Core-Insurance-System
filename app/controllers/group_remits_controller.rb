@@ -5,8 +5,7 @@ class GroupRemitsController < InheritedResources::Base
   include BatchesLoader
 
   before_action :authenticate_user!
-  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches]
-
+  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches mis_return und_return]
   # before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -52,6 +51,23 @@ class GroupRemitsController < InheritedResources::Base
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @cooperative = @agreement.cooperative
     @group_remits = @agreement.group_remits
+  end
+
+  def mis_return
+    @process_coverage = @group_remit.process_coverage
+
+    if @group_remit.update_attribute(:status, :pending)
+      redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
+    end
+  end
+
+  def und_return
+    @process_coverage = @group_remit.process_coverage
+
+    if @group_remit.update_attribute(:status, :under_review)
+      @group_remit.update_encoded_batches_to_for_review
+      redirect_to @group_remit, notice: "Remittance returned to Underwriting for review."
+    end
   end
 
   def for_ors
