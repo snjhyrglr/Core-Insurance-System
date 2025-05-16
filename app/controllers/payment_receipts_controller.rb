@@ -60,12 +60,6 @@ end
     @bank_accounts   = @product_type == :nonlife ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
   end
 
-  # GET /payment_receipts/1/edit
-  def edit
-    @invoices = @payment_receipt.invoices
-    @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
-  end
-
   # POST /payment_receipts
   def create
     @product_type                     = params[:payment_receipt][:product_type]
@@ -78,16 +72,17 @@ end
     @payment_receipt.product_category = @product_type  # @invoices.first.product_category
     @payment_receipt.vatable          = @invoices.first.present? ? @invoices.first.vatable : payment_receipt_params[:vatable]
     @payment_receipt.payor            = @invoices.first.present? ? @invoices.first.payor_name : payment_receipt_params[:payor]
-    # @payment_receipt.payor_address = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
-    # @payment_receipt.payor_tin = @invoices.first.payor_tin
-
-    if @payment_receipt.save!
+    # @payment_receipt.payor_address  = @invoices.first.nonlife? ? @invoices.first.entriable.get_address : @invoices.first.coop.get_address
+    # @payment_receipt.payor_tin      = @invoices.first.payor_tin
+    if @payment_receipt.save
       @invoices.each do |invoice|
         Treasury::InvoiceReceipt.create!(invoice: invoice, payment_receipt: @payment_receipt)
       end
 
       redirect_to @payment_receipt, notice: "Collection Receipt created."
     else
+      @coop            = @invoices.first&.coop
+      @address         = @invoices.first&.address
       @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
       @bank_accounts   = @product_type == :nonlife ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
 
@@ -95,15 +90,27 @@ end
     end
   end
 
+  # GET /payment_receipts/1/edit
+  def edit
+    @invoices = @payment_receipt.invoices
+    @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
+    @coop            = @invoices.first&.coop
+    @address         = @invoices.first&.address
+    @bank_accounts   = @payment_receipt.nonlife?  ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+  end
+
   # PATCH/PUT /payment_receipts/1
   def update
+    @payors                 = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
     @payment_receipt.editor = current_user
-    @invoices = @payment_receipt.invoices
+    @invoices               = @payment_receipt.invoices
+    @coop                   = @invoices.first&.coop
+    @address                = @invoices.first&.address
 
     if @payment_receipt.update(payment_receipt_params)
       redirect_to @payment_receipt, notice: "Payment receipt was successfully updated.", status: :see_other
     else
-      @bank_accounts = @invoices.first.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+      @bank_accounts = @payment_receipt.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
       render :edit, status: :unprocessable_entity
     end
   end

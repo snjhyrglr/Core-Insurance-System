@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
+ActiveRecord::Schema[7.0].define(version: 2025_05_16_031014) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1263,15 +1263,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.index ["benefit_id"], name: "index_gyrt_rate_multipliers_on_benefit_id"
   end
 
-
   create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "benefit_id"
     t.integer "age"
-    t.decimal "life_rate", precision: 12, scale: 6
-    t.decimal "add_rate", precision: 12, scale: 6
-    t.decimal "tpd_rate", precision: 12, scale: 6
+    t.decimal "rate", precision: 10, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2481,6 +2479,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.bigint "editor_id"
     t.string "address"
     t.string "policy_number"
+    t.string "fao"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"

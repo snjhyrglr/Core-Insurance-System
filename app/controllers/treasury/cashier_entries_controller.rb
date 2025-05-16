@@ -28,7 +28,7 @@ class Treasury::CashierEntriesController < ApplicationController
   @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
 
   respond_to do |format|
-    format.html  # This will render your regular HTML view
+    format.html
     format.pdf do
       action = params[:action_type] || 'download'
 
@@ -60,7 +60,7 @@ end
       @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
       @deposit              = @group_remit.invoice_form_net_premium
     end
-    
+
     @entry = Treasury::CashierEntry.new(
       or_no:        Treasury::CashierEntry.last_or_series(current_user.userable.branch),
       or_date:      Date.today,
@@ -79,14 +79,16 @@ end
   def create
     @entry        = Treasury::CashierEntry.new(entry_params)
     @entry.branch = current_user.userable.branch
+    @req_id       = entry_params[:req_id]
+    @nl_id        = entry_params[:nl_id]
 
-    if entry_params[:nl_id].present?
-      @nl_request    = Nonlife::InvoiceRequest.find(entry_params[:nl_id])
+    if @nl_id.present?
+      @nl_request    = Nonlife::InvoiceRequest.find(@nl_id)
       @entry.vatable = true if @nl_request.vat > 0
       @amount        = @nl_request&.amount
       @deposit       = @nl_request&.amount
-    elsif entry_params[:req_id].present?
-      @life_invoice_request = LifeInvoiceRequest.find(entry_params[:req_id])
+    elsif @req_id.present?
+      @life_invoice_request = LifeInvoiceRequest.find(@req_id)
       @group_remit          = @life_invoice_request.invoicable.group_remit
       @entry.coop_branch    = @group_remit.coop_branch
       @amount               = @group_remit.get_approved_premiums_without_ors
@@ -111,6 +113,9 @@ end
   end
 
   def edit
+    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(@entry.entriable_type)
+    @life_invoice_request = @entry.invoice_request_tracker&.trackable
+
     set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
 
     if @entry.for_nonlife?
@@ -119,6 +124,9 @@ end
   end
 
   def update
+    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(@entry.entriable_type)
+    @life_invoice_request = @entry.invoice_request_tracker&.trackable
+
     if @entry.update(entry_params)
       @entry.set_net_amount
 
@@ -132,7 +140,7 @@ end
 
   def for_cancellation
     @entry.update(status: :for_cancellation)
-    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice for cancellation"
+    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice sent for cancellation"
   end
 
   def cancel
@@ -208,7 +216,7 @@ end
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao
     )
   end
 

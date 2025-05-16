@@ -49,6 +49,8 @@
 
     def lppi_summary
       @batches = @group_remit.get_filtered_batches(params[:type])
+      invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if  params[:invoice_id].present?
+      @batches = invoice.loan_batches if invoice.present?
 
       if @batches.empty?
         redirect_to @group_remit.process_coverage, alert: "No listings to be download."

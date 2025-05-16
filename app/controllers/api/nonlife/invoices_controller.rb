@@ -13,7 +13,6 @@ class Api::Nonlife::InvoicesController < ApplicationController
 
   def set_invoices
     @invoices = Treasury::CashierEntry
-                .where(entriable_type: "Nonlife::InvoiceRequest")
                 .nonlife
                 .includes(:branch, :employee)
   end
