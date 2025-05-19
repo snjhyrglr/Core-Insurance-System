@@ -145,6 +145,7 @@ class BatchesController < ApplicationController
       redirect_to process_coverage_path(@process_coverage), alert: "No batches have been approved!"
     end
 
+
   end
 
   def show
@@ -264,6 +265,14 @@ class BatchesController < ApplicationController
       else
         format.html { render :edit, status: :unprocessable_entity }
       end
+    end
+  end
+
+  def destroy_batches
+    if @batch.destroy_all
+      redirect_to coop_agreement_group_remit_remittances_path(@group_remit.coop_agreement_id, @group_remit.id), alert: "Members cleared"
+    else
+      redirect_to coop_agreement_group_remit_remittances_path(@group_remit.coop_agreement_id, @group_remit.id), alert: "Failed to clear members"
     end
   end
 

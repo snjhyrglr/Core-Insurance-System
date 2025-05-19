@@ -35,7 +35,7 @@ if (agentSelect) {
     console.log('Agent selected:', agentId);
 
     if (agentId) {
-      const url = `/agents/${agentId}.json`;
+      const url = `/agents/${agentId}/agent_reg_details.json`;
 
       fetch(url)
         .then(response => response.json())

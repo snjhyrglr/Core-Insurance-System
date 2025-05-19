@@ -218,6 +218,7 @@ Rails.application.routes.draw do
       get :mis
       get :or_report
       get :prod_report
+      get :assign_branch
       get :prod_summary
       get :treasury
     end
@@ -279,6 +280,10 @@ Rails.application.routes.draw do
   resources :agents, only: [:show]
 
   resources :agents do
+    member do
+      get :agent_reg_details  # This adds /agents/:id/lookup
+    end
+
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
 
@@ -362,6 +367,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
   resources :coop_agreements do
     post :migrate, on: :member
     resources :group_remits do
+      get :destroy_batches, on: :member  # Add this line to define the custom delete route
       resources :remittances, only: [:index]
     end
   end
@@ -375,6 +381,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :renewal, on: :member
     get :gyrt_summary, on: :member
     get :for_ors, on: :collection
+    get :mis_return, on: :member
+    get :und_return, on: :member
 
     resources :batches do
       get :health_dec, on: :member
@@ -549,7 +557,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :cashier_entries do
       get :print, on: :member
       get :download, on: :member
-      get :cancel, on: :member
+      patch :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member
@@ -641,11 +649,15 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection
     patch :set_group_pc, on: :collection
+    patch :branch_transfer, on: :member
+    get :transfer_form, on: :member
+    get :recompute, on: :member
     get :transfer_to_md, on: :member
     get :und, on: :collection
     get :gen_csv, on: :collection
     get :set_processor, on: :member
     get :search, on: :collection
+    patch :recompute_coop_sf, on: :member
   end
 
   get "product_csv", to: "process_coverages#product_csv"

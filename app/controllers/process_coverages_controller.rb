@@ -4,7 +4,19 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form recompute ]
+
+  def transfer_form
+
+  end
+
+  def branch_transfer
+    @branch = Branch.find(params[:process_coverage][:branch])
+
+    if @process_coverage.update(branch: @branch)
+      redirect_to @process_coverage, notice: "Remittance Transferred to #{@branch.name}."
+    end
+  end
 
   def search
     @title = params[:title]
@@ -108,7 +120,7 @@ class ProcessCoveragesController < ApplicationController
       @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
       @denied_process_coverages = @process_coverages_x.where(status: :denied)
-      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
 
       @other_members_pcs = @overall_coverages.where.not(processor: current_user.userable)
 
@@ -194,6 +206,50 @@ class ProcessCoveragesController < ApplicationController
         date_from = Date.strptime(params[:date_from], "%Y-%m-%d")
         date_to = Date.strptime(params[:date_to], "%Y-%m-%d")
         @process_coverages = @process_coverages_x.where(status: params[:process_type], created_at: params[:date_from]..params[:date_to])
+      end
+
+      if params[:status].present?
+        @process_coverages = @process_coverages_x.where(status: params[:status])
+      end
+
+    elsif current_user.life_ops_head?
+      teams = Employee.where(branch: current_user.userable.branch)
+
+      @overall_coverages = ProcessCoverage.where(branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+      @approved_coverages = @overall_coverages.where(status: :approved)
+      @denied_coverages = @overall_coverages.where(status: :denied)
+      @on_process_coverages = @overall_coverages.where(status: :for_process)
+
+      @process_coverages_x = ProcessCoverage.get_received_per_territories(current_user)
+      @for_process_coverages = @process_coverages_x.where(status: :for_process)
+      @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
+      @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
+      @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
+      @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
+      @reassess_coverages = @process_coverages_x.where(status: :reassess)
+      @denied_process_coverages = @process_coverages_x.where(status: :denied)
+      @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user, true)
+
+      @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+      @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
+      @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
+
+      if params[:search].present?
+        @process_coverages = @pc_table_index
+        .joins(:group_remit)
+        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+               search: "%#{params[:search]}%")
+
+
+      else
+        @process_coverages = @pc_table_index
+      end
+
+      if params[:emp_id].present?
+        date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+        date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
+        @process_coverages = @process_coverages_x.where(processor_id: params[:emp_id], status: params[:process_type], created_at: date_from..date_to)
       end
 
       if params[:status].present?
@@ -308,10 +364,11 @@ class ProcessCoveragesController < ApplicationController
 
   def set_processor
     @team = @process_coverage.group_remit.agreement.team
+    @approver = @team.present? ? @team.get_approver : current_user.userable.get_approver
 
     respond_to do |format|
       if @process_coverage.processor.nil?
-        @process_coverage.update(processor: current_user.userable, approver: @team.get_approver)
+        @process_coverage.update(processor: current_user.userable, approver: @approver)
         # @process_coverage.update(processor: current_user.userable, approver: @process_coverage.group_remit.team.get_approver)
         format.html { redirect_to @process_coverage, notice: "Processor has been set." }
       else
@@ -349,7 +406,7 @@ class ProcessCoveragesController < ApplicationController
     )
 
     if params[:search].present?
-      @process_coverages = @process_coverages.joins(group_remit: { agreement: [:cooperative, :plan, :agent] }).where(
+      @process_coverages = @process_coverages.left_joins(group_remit: { agreement: [:cooperative, :plan, :agent] }).where(
         "process_coverages.id LIKE :q OR group_remits.name LIKE :q OR group_remits.description LIKE :q OR agreements.moa_no LIKE :q OR cooperatives.name LIKE :q OR agreements.description LIKE :q OR plans.name LIKE :q OR plans.acronym LIKE :q OR cooperatives.acronym LIKE :q OR group_remits.official_receipt LIKE :q OR agents.first_name LIKE :q OR agents.last_name LIKE :q",
         q: "%#{params[:search]}%"
       )
@@ -611,6 +668,30 @@ class ProcessCoveragesController < ApplicationController
 
   end
 
+
+  def recompute_coop_sf
+    @process_coverage = ProcessCoverage.find(params[:id])
+    @process_coverage.group_remit.loan_batches.includes(:rate).each do |batch|
+      coop_sf_percentage = batch.rate&.coop_sf.to_d || 0
+      coop_sf_decimal = coop_sf_percentage / 100
+      batch.coop_sf_amount = batch.system_premium * coop_sf_decimal
+      batch.save!
+    end
+
+    redirect_to @process_coverage, notice: "Recomputed successfully"
+  end
+
+  def recompute
+    @group_remit = @process_coverage.group_remit
+    @ctr = @group_remit.batches.recompute(@group_remit.batches, current_user)
+
+    if @ctr > 0
+      redirect_to @process_coverage, notice: "#{@ctr} coverages has been recomputed."
+    else
+      redirect_to @process_coverage, alert: "No coverages has been recomputed."
+    end
+  end
+  
   def update_batch_prem
     # raise 'errors'
     @group_remit = @process_coverage.group_remit

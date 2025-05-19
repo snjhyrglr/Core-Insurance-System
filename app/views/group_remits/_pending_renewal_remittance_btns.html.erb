@@ -1,7 +1,13 @@
 <div class="d-flex gap-1">
   <% unless gr_is_not_created_by_user?(@group_remit, current_user) %>
-    <%= button_to submit_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit list?' } do %>
-      <i class='bi bi-send-fill'></i> Submit
+    <% if @group_remit.process_coverage.present? %>
+      <%= button_to und_return_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Return to Underwriting?' } do %>
+        <i class='bi bi-send-fill'></i> Return
+      <% end %>
+    <% else %>
+      <%= button_to submit_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit list?' } do %>
+        <i class='bi bi-send-fill'></i> Submit
+      <% end %>
     <% end %>
 
     <% unless @group_remit.for_renewal? %>
@@ -14,6 +20,8 @@
   <% if @current_user.is_mis? %>
     <%= link_to "<i class='bi bi-pencil'></i> Add Invoice".html_safe, edit_group_remit_path(@group_remit), class: small_btn('success'), data: {turbo_frame: 'modal'} %>
   <% end %>
+
+  <%= remove_gyrt_members_btn(@group_remit) %>
   
   <%  if @group_remit.denied_members.present? %>
     <%= link_to group_remit_denied_members_path(@group_remit), class: "ms-3 #{small_btn('outline-danger')} position-relative" do %>
@@ -25,3 +33,4 @@
     <% end %>
   <% end %>
 </div>
+

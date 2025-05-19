@@ -11,7 +11,8 @@
     %>
   <% end %>
 
-  <%= link_to "Summary Report", gyrt_summary_group_remit_path, class: "btn btn-sm btn-success" if under_review_or_paid_remittance?(@group_remit) && !current_user.is_treasurer? %>
+  <%#= link_to "Summary Report", gyrt_summary_group_remit_path, class: "btn btn-sm btn-success" if under_review_or_paid_remittance?(@group_remit) && !current_user.is_treasurer? %>
+  <%= link_to "Summary", gyrt_summary_group_remit_path(@group_remit), class: "btn btn-sm btn-success" %>
   <%= render 'insured_benefits_btns' if @group_remit.is_batch_remit? %>
   
   <% if @group_remit.process_coverage&.for_invoice? && current_user.is_treasurer? && !@group_remit.cashier_entries.pending.present? %>

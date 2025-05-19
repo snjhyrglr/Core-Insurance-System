@@ -75,6 +75,15 @@ class Employee < ApplicationRecord
     end
   end
 
+  def und_auth_amount
+    u_level = user.user_levels.left_joins(:authority_level).find_by(user_levels: { active: true}, authority_level: { entry_type: :underwriting})
+    if u_level.present?
+      u_level.authority_level.maxAmount.to_s.to_f
+    else
+      0
+    end
+  end
+
   # def signed_fullname
   #   if first_name.present?
   #     "#{first_name} #{middle_name[0]} #{last_name}".titleize

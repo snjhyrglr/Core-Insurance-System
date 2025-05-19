@@ -34,6 +34,38 @@ class LoanInsurance::Batch < Batch
 
   #* Class Methods *#
 
+  def self.recompute(batches, current_user=nil)
+    agreement = batches.first.group_remit.agreement
+    ctr = 0
+    batches.each do |batch|
+      if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
+        batch.rate = batch.send(:find_loan_rate, agreement) 
+      else
+        rem = batch.send(:find_loan_rate, agreement).to_s
+        batch.pending!
+        batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
+        next
+      end
+    
+      if batch.group_remit.mis_entry?
+        batch.compute_premium(batch.premium, agreement)
+      else
+        batch.compute_premium(nil, batch.group_remit.agreement)
+      end
+
+      batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due).truncate(3)
+
+      if batch.group_remit.agreement.comm_type == "Net Commission"
+        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due - batch.coop_sf_amount)
+      else
+        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due)
+      end
+
+      ctr += 1 if batch.save! 
+    end
+    return ctr
+  end
+
   def self.total_premium
     prem = 0
     paid_coverages.each do |batch|
@@ -473,7 +505,7 @@ class LoanInsurance::Batch < Batch
           # else
           #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
-        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) 
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
       end
 
       # if agreement.grace_period?
@@ -512,7 +544,7 @@ class LoanInsurance::Batch < Batch
         if agreement.grace_period?
           self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
-          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) 
+          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
         self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         self.premium = self.system_premium
@@ -664,21 +696,22 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_premium_paid #
-    if group_remit.is_old_process? 
+    if group_remit.is_old_process?
       # return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
       return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
     else
       if invoice_id.present?
         premium
       else
-        # 0
-        return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+        0
+        # return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
       end
     end
   end
 
   def lppi_premium_due
-    prem = group_remit.is_old_process? ? premium : system_premium
+    # prem = group_remit.is_old_process? ? premium : system_premium
+    prem = system_premium
     return adjusted_prem > 0 ? adjusted_prem : prem
   end
 
@@ -702,10 +735,10 @@ class LoanInsurance::Batch < Batch
     prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : system_premium.to_s.to_f
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
     unuse = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : self.unused.to_s.to_f
-      
-    prem - unuse - coop_sf
+    unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
+    prem - coop_sf - unuse
   end
-  
+
 
   def check_fme(current_user)
     total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount

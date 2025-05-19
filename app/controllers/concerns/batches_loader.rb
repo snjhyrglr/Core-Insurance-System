@@ -3,7 +3,8 @@ module BatchesLoader
 
   included do
     def load_batches
-      batches = current_user.is_treasurer? ? @group_remit.batches.where.missing(:invoice).approved : @group_remit.batches
+      for_invoice_batches = @group_remit.batches.where.missing(:invoice)
+      batches = current_user.is_treasurer? ? for_invoice_batches.approved.or(for_invoice_batches.reconsidered) : @group_remit.batches
 
       batches_eager_loaded = batches.includes(
         {coop_member: :member, batch_dependents: :member_dependent, batch_beneficiaries: :member_dependent},

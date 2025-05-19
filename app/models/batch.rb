@@ -118,28 +118,35 @@ class Batch < ApplicationRecord
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
+
+    batch.effectivity_date = Date.today if batch.effectivity_date.nil?
+    batch.expiry_date = group_remit.expiry_date if batch.expiry_date.nil?
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
-                    # (batch.expiry_date.year - batch.effectivity_date.year) * 12 + (batch.expiry_date.month - batch.effectivity_date.month) + ((batch.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
-                    # ((batch.expiry_date - batch.effectivity_date.year) / (365/12)).to_f.round
                     self.compute_terms(batch.expiry_date, batch.effectivity_date)
                   elsif batch.effectivity_date.present? && group_remit.expiry_date.present?
-                    # (group_remit.expiry_date.year - batch.effectivity_date.year) * 12 + (group_remit.expiry_date.month - batch.effectivity_date.month) + ((group_remit.expiry_date.day - batch.effectivity_date.day) >= 15 ? 1 : 0)
                     self.compute_terms(group_remit.expiry_date, group_remit.effectivity_date)
                   else
                     group_remit.terms
                   end
 
-    batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
+    # Calculate expiry date directly based on effectivity date and terms
+    # if batch.effectivity_date.present? && batch.terms.present?
+    #   # batch.expiry_date = batch.effectivity_date.advance(months: batch.terms).prev_day
+    #   batch.expiry_date = batch.effectivity_date
+    # elsif group_remit.effectivity_date.present? && group_remit.terms.present?
+    #   # batch.expiry_date = group_remit.effectivity_date.advance(months: group_remit.terms).prev_day
+    #   batch.expiry_date = group_remit.effectivity_date
+    # else
+    #   batch.expiry_date = group_remit.expiry_date unless agreement.anniversary_type.downcase == 'multiple'
+    # end
+
+
     batch.first_name = coop_member.member.first_name
     batch.middle_name = coop_member.member&.middle_name
     batch.last_name = "#{coop_member.member.last_name}#{coop_member.member.suffix.present? ? " #{coop_member.member.suffix}" : ""}"
     batch.birthdate = coop_member.member.birth_date
     batch.civil_status = coop_member.member.civil_status
     batch.age = batch.member_details.age(batch.effectivity_date)
-
-    if batch.effectivity_date.nil?
-      batch.effectivity_date = ["single", "multiple"].include?(agreement.anniversary_type.downcase) ? Date.today : group_remit.effectivity_date
-    end
 
     check_plan(agreement, batch, rank, group_remit, premium)
 
@@ -195,10 +202,13 @@ class Batch < ApplicationRecord
 
   def self.compute_gross_premium
     # gross_prem = sum(:premium)
-    approved_batches = self.approved
+    # approved_batches = self.approved
+    approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     gross_prem = 0
+
     approved_batches.each do |batch|
-      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
+      due = batch.system_premium.to_f > 0 ? batch.system_premium.to_f : batch.premium
+      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0 ? batch.adjusted_prem : due
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -233,10 +243,12 @@ class Batch < ApplicationRecord
   end
 
   def self.compute_net_premium
-    approved_batches = self.approved
+    # approved_batches = self.approved
+    approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     net_prem = 0
     approved_batches.each do |batch|
-      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+      due = batch.system_premium.to_f > 0 ? batch.system_premium.to_f : batch.premium
+      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : due
     end
     # net_prem = approved_batches.sum(:premium)
     net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch

@@ -56,6 +56,16 @@ module GroupRemitHelper
     destroy_batches_loan_insurance_group_remit_path(group_remit),
       data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
   end
+  
+  def remove_gyrt_members_btn(group_remit)
+    link_to "<i class='bi bi-arrow-clockwise'></i> Clear Members".html_safe,
+    destroy_batches_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit.id),
+      data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
+  end
+
+  
+  
+
 
   def render_lppi_form(group_remit, batch, coop_members_select_options)
     plan = group_remit.agreement.plan.acronym

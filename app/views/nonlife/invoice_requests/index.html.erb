@@ -23,21 +23,22 @@
   <div class="card <%= border_color(req) %>">
     <div class="card-header <%= "#{flex_justify_align('between')} #{bg_color(req)}" %> ">
       <div class="<%= flex_justify_align('','', true) %>">
-        <span class="text-light small">Request Date </span>
+        <span class="text-primary small">Request Date </span>
         <%= content_tag :span, short_month_day_year(req.created_at) %>
       </div>
-      <div class="<%= flex_justify_align('','center') %>">
+      <div class="<%= flex_justify_align('','center', true) %>">
+        <span class="text-primary small">Request ID: <%= req.id %></span>
         <%= content_tag :h5, req.policyholder_name, class: "mb-0" %>
       </div>
       <div class="<%= flex_justify_align('','end', true) %>">
         <%= content_tag :h5, req.branch_code, class: "mb-0" %>
-        <%= content_tag :span, "By: #{req.requestor_name}", class: "text-light small" %>
+        <%= content_tag :span, "By: #{req.requestor_name}", class: "text-primary small" %>
       </div>
     </div>
     <div class="card-body row">
       <div class="col-4 <%= flex_justify_align("start", "start", true) %> gap-3">
         <div class="d-flex" style="">
-          <%= content_tag :span, 'Plan', style: "width: 200px;" %>
+          <%= content_tag :span, 'Product', style: "width: 200px;" %>
           <%= content_tag :span, req.plan, class: "fw-bolder" %>
         </div>
         <div class="d-flex" style="">
@@ -64,10 +65,7 @@
           <%= content_tag :span, 'Base Premium' %>
           <%= content_tag :span, to_curr(req.net_amount) %>
         </div>
-        <div class="<%= flex_justify_align('between') %>">
-          <%= content_tag :span, 'Other Charges' %>
-          <%= content_tag :span, "#{to_curr(req.other_charges_total)}" %>
-        </div>
+        <%= render 'other_charges', req: req if req.other_charges_total != 0 %>
         <% if req.vat > 0 %>
           <div class="<%= flex_justify_align('between') %>">
             <%= content_tag :span, 'VAT' %>

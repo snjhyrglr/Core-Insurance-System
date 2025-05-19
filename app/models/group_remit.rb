@@ -350,7 +350,7 @@ class GroupRemit < ApplicationRecord
       prem = 0
 
       loan_batches.each do |batch|
-        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.premium.to_s.to_f
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium.to_s.to_f
       end
 
       return prem
@@ -377,53 +377,56 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_premiums_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
     prem = 0
-    # prem = approved_batches.sum(:premium)
+
     if self.type == "LoanInsurance::GroupRemit"
-      approved_batches.each do |batch|
+      approved_batches_without_ors.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
       end
     else
-      prem = approved_batches.sum(:premium)
+      prem = approved_batches_without_ors.sum(:premium)
     end
 
     if self.instance_of?(Remittance)
-      prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+      prem += approved_batches_without_ors.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
     end
 
     prem
   end
 
   def coop_commission_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
     coop_prem = 0
-    # coop_prem = approved_batches.sum(:coop_sf_amount)
+
     if self.type == "LoanInsurance::GroupRemit"
-      approved_batches.each do |batch|
+      approved_batches_without_ors.each do |batch|
         coop_prem += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
       end
     else
-      prem = approved_batches.sum(:coop_sf_amount)
+      coop_prem = approved_batches_without_ors.sum(:coop_sf_amount)
     end
 
     if self.instance_of?(Remittance)
-      coop_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
+      coop_prem += approved_batches_without_ors.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
     end
 
     coop_prem
   end
 
   def agent_commission_without_ors
-    approved_batches = batches.approved.where(invoice_id: nil)
-    agent_prem = approved_batches.sum(:agent_sf_amount)
+    agent_prem = approved_batches_without_ors.sum(:agent_sf_amount)
 
     if self.instance_of?(Remittance)
-      agent_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:agent_sf_amount) }
+      agent_prem += approved_batches_without_ors.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:agent_sf_amount) }
     end
 
     agent_prem
   end
+
+  def approved_batches_without_ors
+    for_invoice_batches = batches.where(invoice_id: nil)
+    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
+  end
+
 
   def get_net_premiums_without_ors
     net_prem = get_approved_premiums_without_ors
@@ -847,7 +850,7 @@ class GroupRemit < ApplicationRecord
       coop_sf = 0
       # unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
+        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
         # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
@@ -925,6 +928,15 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def coop_comm_system_prem
+    coop_sf = 0
+    batches.each do |b|
+      coop_sf += b.system_premium * (b.rate&.coop_sf&.to_s.to_f / 100)
+    end
+
+    coop_sf
+  end
+
   def total_excess(type)
     case type
     when "all"
@@ -955,11 +967,13 @@ class GroupRemit < ApplicationRecord
       unused = 0
       filtered_batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-        unused  += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.group_remit.is_old_process? ? batch.system_premium * (batch.rate&.coop_sf&.to_s.to_f / 100) : batch.coop_sf_amount.to_s.to_f
+        initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
+        unused  += final_unuse
       end
 
-      prem - unused - coop_sf
+      prem - coop_sf - unused
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end

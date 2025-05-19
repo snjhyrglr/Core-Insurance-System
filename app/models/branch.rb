@@ -16,10 +16,53 @@ class Branch < ApplicationRecord
     #   "#{street}, #{geo_municipality.name}, #{geo_province.name}, #{geo_region.name}"
     # end
     # street = self.street if !self.street.blank?
-    [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(', ')
+    # [street, geo_barangay&.name, geo_municipality&.name, geo_province&.name, geo_region&.name].compact.join(', ')
+    street
   end
 
   def get_analysts
     employees.includes(:user).where(user: { rank: :analyst})
+  end
+
+  def self.select_transfer(branch_id)
+    where.not(id: branch_id)
+  end
+
+  def p_sheet_approver(type)
+    case type
+    when "name"
+      case id
+        when 1 then "Glady Jean De Vera"
+        when 2 then "Joanna Mae Cruz"
+        when 3 then "Sylvia Quinesio"
+        when 4 then "Gay Marie Sayloon"
+        when 5 then "Kyle Rod De Leon"
+        end
+      when "designation"
+        case id
+        when 1 then "Underwriting Head"
+        when 2 then "Underwriting Supervisor"
+        when 3 then "COSO for Visayas"
+        when 4 then "Underwriting & Claims Supervisor (Life)"
+        when 5 then "Underwriting & Claims Supervisor (Life)"
+      end
+    end
+  end
+
+  def p_sheet_coso(branch_id, type)
+    case type
+    when "name"
+      case branch_id
+      when 1,6 then "Cecilia M. Laguna"
+      when 2 then "Sylvia Quinesio"
+      when 3,4,5 then "Jackelyn P. Ballena"
+      end
+    when "designation"
+      case branch_id
+      when 1,6 then "COSO for Mindanao"
+      when 2 then "COSO for Visayas"
+      when 3,4,5 then "COSO For Luzon"
+      end
+    end
   end
 end
