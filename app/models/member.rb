@@ -183,7 +183,7 @@ class Member < ApplicationRecord
   end
 
   def check_birthdate
-    unless birth_date == Date.parse("0001-01-01")
+    unless birth_date == Date.parse("0001-01-01") || birth_date == Date.parse("1900-01-01")
       if age < 0 || age > 120
         errors.add(:birth_date, "invalid (#{birth_date})")
       end
