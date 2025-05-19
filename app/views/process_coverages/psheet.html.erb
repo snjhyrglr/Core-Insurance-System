@@ -254,7 +254,7 @@
       <%# if not @process_coverage.who_approved == current_user.userable %>
       <%# end %>
       <% if session[:max_amount] <= @process_coverage.group_remit.total_premium %>
-        <% if !@process_coverage.processor == @process_coverage.who_approved %>
+        <% if @process_coverage.processor != @process_coverage.who_approved %>
           <div class="row mb-5">
             <div class="col-6 ps-5">
               <div class="mb-3">
@@ -264,7 +264,7 @@
                 <%#= @process_coverage.processor.teams.first.employee_teams.find_by(head: true).employee %>
                 <%# if @process_coverage.group_remit.agreement.teams.present? %>
                 <%# if @process_coverage.who_approved == @process_coverage.who_approved %>
-                <%= @process_coverage.who_approved&.titleize %>
+                <%= @process_coverage.who_approved&.get_fullname&.titleize %>
                 <%# end %>
               </span>
               <div>
@@ -283,22 +283,24 @@
         <% end %>
         
         <%# if @process_coverage&.team&.get_approver&.user&.get_und_authority_level&.to_s.to_f < @process_coverage.group_remit.total_premium %>
-        <% if @process_coverage.branch.territory.coso_und_amount < @process_coverage.group_remit.total_premium %>
-          <div class="row mb-5">
-            <div class="col-6 ps-5">
-              <div class="mb-3">
-                <span class="text-uppercase">Approved by:</span>
-              </div>
-              <span class="text-uppercase fw-bold">
-                <%= @process_coverage.branch&.territory&.coso %>
-              </span>
-              <div>
-                <span class="text-uppercase fst-italic">
-                  <%= @process_coverage.branch&.territory&.coso.designation.titleize %>
+        <% if @process_coverage.who_approved.und_auth_amount > @process_coverage.group_remit.total_premium %>
+          <% if @process_coverage.branch.territory.coso_und_amount < @process_coverage.group_remit.total_premium %>
+            <div class="row mb-5">
+              <div class="col-6 ps-5">
+                <div class="mb-3">
+                  <span class="text-uppercase">Approved by:</span>
+                </div>
+                <span class="text-uppercase fw-bold">
+                  <%= @process_coverage.branch&.territory&.coso %>
                 </span>
+                <div>
+                  <span class="text-uppercase fst-italic">
+                    <%= @process_coverage.branch&.territory&.coso.designation.titleize %>
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          <% end %>
         <% end %>
       <% end %>
     </div>
