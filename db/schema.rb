@@ -1264,12 +1264,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_16_031014) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
-    t.bigint "benefit_id"
     t.integer "age"
-    t.decimal "rate", precision: 10, scale: 6
+    t.decimal "life_rate", precision: 12, scale: 6
+    t.decimal "add_rate", precision: 12, scale: 6
+    t.decimal "tpd_rate", precision: 12, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", force: :cascade do |t|
@@ -1403,7 +1403,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_16_031014) do
     t.decimal "unused", precision: 10, scale: 2
     t.decimal "premium", precision: 10, scale: 2
     t.decimal "premium_due", precision: 10, scale: 2
-    t.decimal "coop_sf_amount", precision: 10, scale: 3
+    t.decimal "coop_sf_amount", precision: 10, scale: 2
     t.decimal "agent_sf_amount", precision: 10, scale: 2
     t.boolean "valid_health_dec", default: false
     t.decimal "loan_amount", precision: 10, scale: 2
