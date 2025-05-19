@@ -103,7 +103,7 @@
 
     <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
       <%= button_to "Recompute",
-          recompute_process_coverage_path(@process_coverage),
+          recompute_process_coverage_path(process_coverage),
           method: :get,
           class: "btn btn-sm btn-warning me-2",
           form: { data: { turbo: false } },
@@ -113,7 +113,7 @@
 
 
   <% if current_user.admin? && ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
-    <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(@process_coverage),
+    <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(process_coverage),
         class: "btn btn-sm btn-primary",
         onclick: "return confirm('Are you sure?')", data: { turbo_frame: "modal" } %>
   <% end %>
