@@ -931,7 +931,7 @@ class GroupRemit < ApplicationRecord
   def coop_comm_system_prem
     coop_sf = 0
     batches.each do |b|
-      coop_sf += b.system_premium * (b.rate.coop_sf / 100)
+      coop_sf += b.system_premium * (b.rate.coop_sf.to_s.to_f / 100)
     end
 
     coop_sf
