@@ -60,7 +60,7 @@
     </div>
 
     <%= f.hidden_field :invoice_ids, value: @invoices.pluck(:id) %>
-    <%= f.input :particulars, error: "*Required" %>
+    <%= f.input :particulars, error: "*Required", input_html: {value: "#{@invoices.first.particulars if @invoices.first.present?}"} %>
   </div>
 
   <div class="form-actions text-center">

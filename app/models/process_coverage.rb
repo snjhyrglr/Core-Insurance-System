@@ -47,6 +47,15 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
+  scope :received_territory_process_coverages, -> (current_user) {
+    # where(status: :for_process, processor: nil, team: current_user.userable.teams)
+    includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch.territory.branches.pluck(:id)).order(created_at: :asc)
+  }
+
+  scope :get_received_per_territories, -> (current_user) {
+    includes(:group_remit).where(status: :for_process, processor: nil, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+  }
+
   scope :selected_team_process_coverage, -> (current_user){
     includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
   }
@@ -332,8 +341,12 @@ class ProcessCoverage < ApplicationRecord
     where(branch: current_user.userable.branch).order(created_at: :desc)
   end
 
-  def self.team_pc_for_approval(team, current_user=nil)
-    where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
+  def self.team_pc_for_approval(team, current_user=nil, territory=nil)
+    if territory.nil?
+      where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
+    else
+      where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), status: :for_head_approval).order(process_date: :asc)
+    end
   end
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil, mis_entry = nil)
     team = current_user.userable.teams
@@ -377,6 +390,15 @@ class ProcessCoverage < ApplicationRecord
         else
           received_team_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
         end
+      elsif current_user.life_ops_head?
+        if mis_entry == 1
+          # index_cov_list(current_user.userable_id, :for_process, team, current_user)
+          # .joins(:group_remit)
+          # .where(group_remits: { mis_entry: 1 })
+          received_territory_process_coverages(current_user).where(group_remits: { mis_entry:1})
+        else
+          received_territory_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
+        end
       end
 
     when "Evaluated"
@@ -394,6 +416,8 @@ class ProcessCoverage < ApplicationRecord
     when "Denied"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "denied")
+      elsif current_user.life_ops_head?
+        where(status: :denied, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :denied, team, current_user)
       end
@@ -404,6 +428,8 @@ class ProcessCoverage < ApplicationRecord
         where(status: :approved, created_at: start_date..end_date)
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, "", "approved")
+      elsif current_user.life_ops_head?
+        where(status: :approved, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       end
     when "Reconsider"
       if current_user.head?

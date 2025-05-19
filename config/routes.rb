@@ -380,6 +380,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :renewal, on: :member
     get :gyrt_summary, on: :member
     get :for_ors, on: :collection
+    get :mis_return, on: :member
+    get :und_return, on: :member
 
     resources :batches do
       get :health_dec, on: :member
@@ -554,7 +556,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     resources :cashier_entries do
       get :print, on: :member
       get :download, on: :member
-      get :cancel, on: :member
+      patch :cancel, on: :member
       get :for_approval_index, on: :collection
       post :get_coop_branch_and_plan, on: :collection
       get :commission_breakdown, on: :member

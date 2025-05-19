@@ -5,8 +5,7 @@ class GroupRemitsController < InheritedResources::Base
   include BatchesLoader
 
   before_action :authenticate_user!
-  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches]
-  
+  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches mis_return und_return]
   # before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -52,6 +51,23 @@ class GroupRemitsController < InheritedResources::Base
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @cooperative = @agreement.cooperative
     @group_remits = @agreement.group_remits
+  end
+
+  def mis_return
+    @process_coverage = @group_remit.process_coverage
+
+    if @group_remit.update_attribute(:status, :pending)
+      redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
+    end
+  end
+
+  def und_return
+    @process_coverage = @group_remit.process_coverage
+
+    if @group_remit.update_attribute(:status, :under_review)
+      @group_remit.update_encoded_batches_to_for_review
+      redirect_to @group_remit, notice: "Remittance returned to Underwriting for review."
+    end
   end
 
   def for_ors
@@ -174,9 +190,11 @@ class GroupRemitsController < InheritedResources::Base
       redirect_to coop_agreement_group_remit_remittances_path(@group_remit.agreement.id, @group_remit.id), alert: "Failed to clear members"
     end
   end
-  
+
   def gyrt_summary
     @batches = @group_remit.batches
+    invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if params[:invoice_id].present?
+    @batches = invoice.batches if invoice.present?
 
     if @batches.empty?
       redirect_to @group_remit, alert: "No listings to be download."
@@ -184,7 +202,6 @@ class GroupRemitsController < InheritedResources::Base
       gyrt_summary_csv(@batches, "#{@group_remit.name}-#{@group_remit.agreement.plan.acronym}")
     end
     # generate_csv(data, filename, balance = nil)
-
   end
 
   private

@@ -177,7 +177,8 @@ def invoice_details
       text "Received from", size: 8, inline_format: true
 
       bounding_box([60, bounds.top], width: 260, height: 30) do
-      text "<b> #{@entry.payor_name}</b>", size: 8, inline_format: true
+      fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
+      text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
       move_down 10
     end
   end
@@ -199,7 +200,7 @@ def invoice_details
 
       bounding_box([0, cursor], width: 320, height: 30) do
         #stroke_bounds
-        text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
+        text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
       end
 
     bounding_box([0, cursor], width: 370, height: 15) do
@@ -348,7 +349,8 @@ def invoice_details_2
       text "Received from", size: 8, inline_format: true
 
       bounding_box([60, bounds.top], width: 260, height: 30) do
-      text "<b> #{@entry.payor_name}</b>", size: 8, inline_format: true
+      fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
+      text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
       move_down 10
     end
   end
@@ -370,7 +372,7 @@ def invoice_details_2
 
       bounding_box([0, cursor], width: 320, height: 30) do
         #stroke_bounds
-        text "<b>#{@entry.payor_address}</b>", size: 8, align: :left, inline_format: true
+        text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
       end
 
       bounding_box([0, cursor], width: 320, height: 15) do

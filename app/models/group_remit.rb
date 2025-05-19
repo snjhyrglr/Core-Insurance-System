@@ -377,56 +377,56 @@ class GroupRemit < ApplicationRecord
   end
 
   def get_approved_premiums_without_ors
-    for_invoice_batches = batches.where(invoice_id: nil)
-    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
     prem = 0
-    # prem = approved_batches.sum(:premium)
+
     if self.type == "LoanInsurance::GroupRemit"
-      approved_batches.each do |batch|
+      approved_batches_without_ors.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium.to_s.to_f
       end
     else
-      prem = approved_batches.sum(:premium)
+      prem = approved_batches_without_ors.sum(:premium)
     end
 
     if self.instance_of?(Remittance)
-      prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
+      prem += approved_batches_without_ors.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:premium) }
     end
 
     prem
   end
 
   def coop_commission_without_ors
-    for_invoice_batches = batches.where(invoice_id: nil)
-    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
     coop_prem = 0
-    # coop_prem = approved_batches.sum(:coop_sf_amount)
+
     if self.type == "LoanInsurance::GroupRemit"
-      approved_batches.each do |batch|
+      approved_batches_without_ors.each do |batch|
         coop_prem += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
       end
     else
-      prem = approved_batches.sum(:coop_sf_amount)
+      coop_prem = approved_batches_without_ors.sum(:coop_sf_amount)
     end
 
     if self.instance_of?(Remittance)
-      coop_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
+      coop_prem += approved_batches_without_ors.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:coop_sf_amount) }
     end
 
     coop_prem
   end
 
   def agent_commission_without_ors
-    for_invoice_batches = batches.where(invoice_id: nil)
-    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
-    agent_prem = approved_batches.sum(:agent_sf_amount)
+    agent_prem = approved_batches_without_ors.sum(:agent_sf_amount)
 
     if self.instance_of?(Remittance)
-      agent_prem += approved_batches.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:agent_sf_amount) }
+      agent_prem += approved_batches_without_ors.includes(:batch_dependents).sum {|batch| batch.batch_dependents.approved.where(invoice_id: nil).sum(:agent_sf_amount) }
     end
 
     agent_prem
   end
+
+  def approved_batches_without_ors
+    for_invoice_batches = batches.where(invoice_id: nil)
+    approved_batches = for_invoice_batches.approved.or(for_invoice_batches.reconsidered)
+  end
+
 
   def get_net_premiums_without_ors
     net_prem = get_approved_premiums_without_ors
