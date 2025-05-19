@@ -87,14 +87,14 @@
 </div>
 <div class="d-flex">
   <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) && process_coverage.group_remit.under_review? %>
-    <%= link_to "RETURN TO MIS", 
-        mis_return_group_remit_path(process_coverage.group_remit), 
-        class: "btn btn-sm btn-primary me-2", 
+    <%= link_to "RETURN TO MIS",
+        mis_return_group_remit_path(process_coverage.group_remit),
+        class: "btn btn-sm btn-primary me-2",
         onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
   <% end %>
 
   <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
-    <%= button_to "Recompute Coop SF",
+    <%#= button_to "Recompute Coop SF",
         recompute_coop_sf_process_coverage_path(@process_coverage),
         method: :patch,
         class: "btn btn-sm btn-warning me-2",
@@ -103,7 +103,7 @@
 
     <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
       <%= button_to "Recompute",
-          recompute_process_coverage_path(@process_coverage),
+          recompute_process_coverage_path(process_coverage),
           method: :get,
           class: "btn btn-sm btn-warning me-2",
           form: { data: { turbo: false } },
@@ -113,7 +113,7 @@
 
 
   <% if current_user.admin? && ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
-    <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(@process_coverage),
+    <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(process_coverage),
         class: "btn btn-sm btn-primary",
         onclick: "return confirm('Are you sure?')", data: { turbo_frame: "modal" } %>
   <% end %>

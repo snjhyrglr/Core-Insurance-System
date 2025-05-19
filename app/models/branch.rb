@@ -6,10 +6,6 @@ class Branch < ApplicationRecord
   belongs_to :territory, optional: true
   has_many :geo_regions
 
-  belongs_to :geo_region, optional: true
-  belongs_to :geo_province, optional: true
-  belongs_to :geo_municipality, optional: true
-  belongs_to :geo_barangay, optional: true
 
   def to_s
     name
