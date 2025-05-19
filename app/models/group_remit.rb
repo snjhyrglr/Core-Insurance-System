@@ -931,7 +931,7 @@ class GroupRemit < ApplicationRecord
   def coop_comm_system_prem
     coop_sf = 0
     batches.each do |b|
-      coop_sf += b.system_premium * (b.rate.coop_sf.to_s.to_f / 100)
+      coop_sf += b.system_premium * (b.rate&.coop_sf&.to_s.to_f / 100)
     end
 
     coop_sf
@@ -967,7 +967,7 @@ class GroupRemit < ApplicationRecord
       unused = 0
       filtered_batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.group_remit.is_old_process? ? batch.system_premium * (batch.rate.coop_sf.to_s.to_f / 100) : batch.coop_sf_amount.to_s.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.group_remit.is_old_process? ? batch.system_premium * (batch.rate&.coop_sf&.to_s.to_f / 100) : batch.coop_sf_amount.to_s.to_f
         initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
         unused  += final_unuse
