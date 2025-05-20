@@ -5,6 +5,9 @@ class CoopUser < ApplicationRecord
   # validates :mobile_number, presence: true, format: { with: VALID_PH_MOBILE_NUMBER_REGEX, message: "must be a valid Philippine mobile number" }
 
   belongs_to :cooperative
+  has_one :geo_region, through: :cooperative
+  has_one :branch, through: :geo_region
+  has_one :territory, through: :branch
   belongs_to :coop_branch, optional: true
   has_one :user, as: :userable, dependent: :destroy
 
