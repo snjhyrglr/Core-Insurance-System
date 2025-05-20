@@ -34,6 +34,11 @@ class LoanInsurance::Batch < Batch
 
   #* Class Methods *#
 
+  def self.recompute
+    batches.each do |batch|
+    end
+  end
+
   def self.total_premium
     prem = 0
     paid_coverages.each do |batch|
