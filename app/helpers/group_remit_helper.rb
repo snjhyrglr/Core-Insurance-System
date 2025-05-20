@@ -24,23 +24,31 @@ module GroupRemitHelper
   #** LPPI **#
 
   def render_lppi_submit_btn(group_remit)
-    if current_user.is_mis? and group_remit.batches.where(premium: 0).exists?
-      content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please complete coverages without premium", style: "cursor: pointer" do
-        content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
-          "Submit"
-        end
-      end
-    elsif group_remit.complete_health_decs?
-      button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit this batch?' } do
-        "<i class='bi bi-send-fill'></i> Submit".html_safe
+
+    if @group_remit.process_coverage.present?
+      button_to und_return_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Return to Underwriting?' } do
+        "<i class='bi bi-send-fill'></i> Return".html_safe
       end
     else
-      content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please answer all health declaration", style: "cursor: pointer" do
-        content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
-          "Submit"
+      if current_user.is_mis? and group_remit.batches.where(premium: 0).exists?
+        content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please complete coverages without premium", style: "cursor: pointer" do
+          content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
+            "Submit"
+          end
+        end
+      elsif group_remit.complete_health_decs?
+        button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit this batch?' } do
+          "<i class='bi bi-send-fill'></i> Submit".html_safe
+        end
+      else
+        content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please answer all health declaration", style: "cursor: pointer" do
+          content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
+            "Submit"
+          end
         end
       end
     end
+
   end
 
   def render_lppi_delete_btn(group_remit)

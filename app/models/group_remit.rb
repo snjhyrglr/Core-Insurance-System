@@ -752,9 +752,11 @@ class GroupRemit < ApplicationRecord
 
   def update_encoded_batches_to_for_review
     batches.encoded.update(insurance_status: :for_review)
-    batches.includes(:batch_dependents).each {|batch|
-      batch.batch_dependents.encoded.update(insurance_status: :for_review)
-    }
+    unless type == "LoanInsurance::GroupRemit"
+      batches.includes(:batch_dependents).each {|batch|
+        batch.batch_dependents.encoded.update(insurance_status: :for_review)
+      }
+    end
   end
 
   def with_deficiency?
