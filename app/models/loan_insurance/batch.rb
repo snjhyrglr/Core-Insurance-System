@@ -42,7 +42,7 @@ class LoanInsurance::Batch < Batch
         batch.rate = batch.send(:find_loan_rate, agreement) 
       else
         rem = batch.send(:find_loan_rate, agreement).to_s
-          batch.pending! if ("for_review", "pending").include?(batch.insurance_status)
+          batch.pending! if ["for_review", "pending"].include?(batch.insurance_status)
           batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
         next
       end
