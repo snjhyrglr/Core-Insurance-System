@@ -26,6 +26,7 @@ class DashboardsController < ApplicationController
       @group_remits = GroupRemit.all
       @finish_process = ProcessCoverage.where.not(process_date: nil)
     end
+    @territory = Territory.all
     # raise "errors"
     render :index
   end

@@ -1,4 +1,22 @@
-
+<div class="mb-3">
+    <div class="row">
+        <div class="card-group">
+            <% @territory.each do |t| %>
+                <div class="card col-md-4">
+                    <div class="card-header"><strong><%= t.name %></strong></div>
+                    <ul class="list-group list-group-flush">
+                        
+                        <li class="list-group-item d-flex justify-content-between"><span>Cooperative:</span> <span><%= num_delimit(t.cooperatives.count) %></span></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Co-op Users:</span> <span><%= num_delimit(t.coop_users.count) %></span></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Agreements:</span> <span><%= num_delimit(t.agreements.count) %></span></li>
+                        <li class="list-group-item d-flex justify-content-between"><span>Agent Users:</span> <span><%= num_delimit(t.agents.count) %></span></li>
+                        
+                    </ul>
+                </div>
+            <% end %>
+        </div>
+    </div>
+</div>
 <div class="row">
   <div class="col-md-4">
     <div class="card text-dark bg-info mb-3">
@@ -18,15 +36,6 @@
       </div>
     </div>
 
-    <div class="card text-dark bg-warning mb-3">
-    <div class="card-body">
-      <h4 class="card-title">Agreement Request</h3>
-      <h2><%= num_delimit(@agreement_request.pending.count) %></h2>
-    </div>
-    <div class="card-footer"><small>
-        <%= link_to "View request", agreement_requests_url, class: "link-secondary" %> 
-    </small></div>
-    </div>
 
     <div class="card text-dark bg-light mb-3">
       <div class="card-body">    
@@ -129,4 +138,6 @@
     </div>
   </div>
 </div>
+
+
 
