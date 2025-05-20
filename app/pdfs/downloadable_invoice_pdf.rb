@@ -203,7 +203,7 @@ def invoice_details
         text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([0, cursor], width: 370, height: 15) do
+    bounding_box([0, cursor], width: 370, height: 20) do
       #stroke_bounds
       text "the sum of <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end
@@ -380,7 +380,7 @@ def invoice_details_2
         text "engaged in the business style of <b>", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([0, cursor], width: 370, height: 15) do
+    bounding_box([0, cursor], width: 370, height: 20) do
       #stroke_bounds
       text "the sum of <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end
