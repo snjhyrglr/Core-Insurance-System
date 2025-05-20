@@ -556,7 +556,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    if self.group_remit.mis_entry?
+    if self.group_remit.mis_entry? && self.group_remit.is_old_process?
       # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
       if self.system_premium.present? && self.system_premium != self.premium
         if system_premium > (self.premium + self.grace_period_prem)
