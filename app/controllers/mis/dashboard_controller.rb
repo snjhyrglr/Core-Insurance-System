@@ -39,6 +39,7 @@ class Mis::DashboardController < ApplicationController
       when 'enc'
         GroupRemit.mis_entries
       when 'nt'
+        binding.pry
         GroupRemit.mis_entries(params[:e])
                   .untransmitted
                   .encoded_within_date_range(params[:date_from], params[:date_to])
