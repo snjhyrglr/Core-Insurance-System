@@ -10,6 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
+
 ActiveRecord::Schema[7.0].define(version: 2025_05_19_052803) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
@@ -1400,11 +1401,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_19_052803) do
     t.date "date_release"
     t.date "date_mature"
     t.integer "terms"
-    t.decimal "unused", precision: 10, scale: 2
-    t.decimal "premium", precision: 10, scale: 2
-    t.decimal "premium_due", precision: 10, scale: 2
-    t.decimal "coop_sf_amount", precision: 10, scale: 2
-    t.decimal "agent_sf_amount", precision: 10, scale: 2
+    t.decimal "unused", precision: 15, scale: 4
+    t.decimal "premium", precision: 15, scale: 4
+    t.decimal "premium_due", precision: 15, scale: 4
+    t.decimal "coop_sf_amount", precision: 15, scale: 4
+    t.decimal "agent_sf_amount", precision: 15, scale: 4
     t.boolean "valid_health_dec", default: false
     t.decimal "loan_amount", precision: 10, scale: 2
     t.bigint "loan_insurance_rate_id"
@@ -1427,13 +1428,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_19_052803) do
     t.string "civil_status"
     t.bigint "process_claim_id"
     t.string "reference_id"
-    t.decimal "system_premium", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_prem", precision: 10, scale: 2, default: "0.0"
+    t.decimal "system_premium", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_prem", precision: 15, scale: 4, default: "0.0"
     t.decimal "adjusted_cov", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_unuse", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_coop_sf", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_agent_sf", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_premium_due", precision: 10, scale: 2, default: "0.0"
+    t.decimal "adjusted_unuse", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_coop_sf", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_agent_sf", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_premium_due", precision: 15, scale: 4, default: "0.0"
     t.decimal "system_unused", precision: 15, scale: 2, default: "0.0"
     t.string "old_cov_code"
     t.string "old_mem_code"
