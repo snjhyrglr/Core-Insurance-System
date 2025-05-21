@@ -34,19 +34,27 @@ class LoanInsurance::Batch < Batch
 
   #* Class Methods *#
 
-  def self.recompute(batches)
+  def self.recompute(batches, current_user=nil)
     agreement = batches.first.group_remit.agreement
     ctr = 0
     batches.each do |batch|
-      batch.rate = batch.send(:find_loan_rate, agreement)
-
+      if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
+        batch.rate = batch.send(:find_loan_rate, agreement) 
+      else
+        rem = batch.send(:find_loan_rate, agreement).to_s
+          batch.pending! if ["for_review", "pending"].include?(batch.insurance_status)
+          batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
+        next
+      end
+    
       if batch.group_remit.mis_entry?
         batch.compute_premium(batch.premium, agreement)
       else
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
 
-      batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
+      batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)  
+      # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
       if batch.group_remit.agreement.comm_type == "Net Commission"
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due - batch.coop_sf_amount)
@@ -548,7 +556,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    if self.group_remit.mis_entry?
+    if self.group_remit.mis_entry? && self.group_remit.is_old_process?
       # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
       if self.system_premium.present? && self.system_premium != self.premium
         if system_premium > (self.premium + self.grace_period_prem)

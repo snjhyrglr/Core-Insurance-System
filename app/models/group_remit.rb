@@ -752,9 +752,11 @@ class GroupRemit < ApplicationRecord
 
   def update_encoded_batches_to_for_review
     batches.encoded.update(insurance_status: :for_review)
-    batches.includes(:batch_dependents).each {|batch|
-      batch.batch_dependents.encoded.update(insurance_status: :for_review)
-    }
+    unless type == "LoanInsurance::GroupRemit"
+      batches.includes(:batch_dependents).each {|batch|
+        batch.batch_dependents.encoded.update(insurance_status: :for_review)
+      }
+    end
   end
 
   def with_deficiency?
@@ -885,7 +887,8 @@ class GroupRemit < ApplicationRecord
     if is_old_process?
       scope = batches
       scope = scope.send(status) if status.present?
-      scope.sum(:premium_due) - scope.sum(:coop_sf_amount)
+      # scope.sum(:premium_due) - scope.sum(:coop_sf_amount)
+      scope.sum(:premium)
     end
   end
 
@@ -928,6 +931,15 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def coop_comm_system_prem
+    coop_sf = 0
+    batches.each do |b|
+      coop_sf += b.system_premium * (b.rate&.coop_sf&.to_s.to_f / 100)
+    end
+
+    coop_sf
+  end
+
   def total_excess(type)
     case type
     when "all"
@@ -958,7 +970,7 @@ class GroupRemit < ApplicationRecord
       unused = 0
       filtered_batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.group_remit.is_old_process? ? batch.system_premium * (batch.rate&.coop_sf&.to_s.to_f / 100) : batch.coop_sf_amount.to_s.to_f
         initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
         unused  += final_unuse

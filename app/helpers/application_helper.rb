@@ -346,4 +346,13 @@ module ApplicationHelper
       "text-success"
     end
   end
+
+  def count_decimal(num)
+    str = num.to_s
+    if str.include?('.')
+      str.split('.').last.size
+    else
+      0
+    end
+  end
 end
