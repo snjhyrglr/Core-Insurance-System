@@ -887,7 +887,8 @@ class GroupRemit < ApplicationRecord
     if is_old_process?
       scope = batches
       scope = scope.send(status) if status.present?
-      scope.sum(:premium_due) - scope.sum(:coop_sf_amount)
+      # scope.sum(:premium_due) - scope.sum(:coop_sf_amount)
+      scope.sum(:premium)
     end
   end
 
