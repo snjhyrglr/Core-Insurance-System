@@ -238,6 +238,8 @@ class ProcessCoverage < ApplicationRecord
       self.group_remit.batches.where(insurance_status: :denied).count
     when "pending"
       self.group_remit.batches.where(insurance_status: :pending).count
+    when "reconsidered"
+      self.group_remit.batches.where(insurance_status: :reconsidered).count
     when "over"
       self.group_remit.batches.where(payment_category: :over_payment).count
     when "under"
