@@ -1,7 +1,7 @@
 class Member < ApplicationRecord
   attr_accessor :denied_enrollee_id
 
-  before_save
+  # before_save
 
   before_validation :uppercase_fields, :check_birthdate#, :validate_phone_format
   belongs_to :geo_region, optional: true
@@ -11,7 +11,7 @@ class Member < ApplicationRecord
 
   validates_presence_of :last_name, :first_name, :birth_date
   # validates_presence_of :civil_status, :gender, if: :new_record?
-  validates_presence_of :gender, if: :new_record?
+  # validates_presence_of :gender, if: :new_record?
 
   # validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }
 

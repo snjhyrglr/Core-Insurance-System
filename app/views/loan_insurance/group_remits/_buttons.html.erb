@@ -37,18 +37,16 @@
     </div>
   <% end %>
 
-  <% if @group_remit.under_review? || @group_remit.for_payment? || @group_remit.paid? %>
-    <%= link_to lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') do %>
-      <i class="bi bi-download"></i> Summary Report
-    <% end %>
-
-      <% if current_user.is_agent? && @group_remit.or_number.blank? %>
-  <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-success", data: { turbo_frame: 'modal' } do %>
-    <i class="bi bi-pencil-square"></i> <%= "Add Deposit Slip" %>
+  <%= link_to lppi_summary_loan_insurance_group_remit_path, class: small_btn('success') do %>
+    <i class="bi bi-download"></i> Summary Report
   <% end %>
-<% end %>
 
-
+  <% if @group_remit.under_review? || @group_remit.for_payment? || @group_remit.paid? %>
+    <% if current_user.is_agent? && @group_remit.or_number.blank? %>
+      <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-success", data: { turbo_frame: 'modal' } do %>
+        <i class="bi bi-pencil-square"></i> <%= "Add Deposit Slip" %>
+      <% end %>
+    <% end %>
   <% end %>
 
   <% if @group_remit.process_coverage&.for_invoice? && current_user.is_treasurer? && !@group_remit.cashier_entries.pending.present? %>
