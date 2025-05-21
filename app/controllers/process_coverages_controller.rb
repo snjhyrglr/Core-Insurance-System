@@ -691,7 +691,7 @@ class ProcessCoveragesController < ApplicationController
       redirect_to @process_coverage, alert: "No coverages has been recomputed."
     end
   end
-  
+
   def update_batch_prem
     # raise 'errors'
     @group_remit = @process_coverage.group_remit
@@ -823,7 +823,7 @@ class ProcessCoveragesController < ApplicationController
 
   def reprocess
     result = @process_coverage.update_reprocess(current_user, params[:status])
-
+    binding.pry
     if result == :requested
       msg = "Request to reprocess submitted."
     elsif result == :approved
