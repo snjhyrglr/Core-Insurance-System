@@ -85,8 +85,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @pc_table_index
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
       .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -130,8 +129,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @pc_table_index
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
         .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -193,8 +191,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @process_coverages_x
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
         .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -236,8 +233,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @pc_table_index
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
       .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 

@@ -65,7 +65,7 @@ class ProcessCoverage < ApplicationRecord
   }
 
   scope :for_process_analyst_coverages, -> (current_user) {
-  includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
+    includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
 
   scope :other_members_selected, -> (current_user) {
