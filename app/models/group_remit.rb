@@ -752,9 +752,11 @@ class GroupRemit < ApplicationRecord
 
   def update_encoded_batches_to_for_review
     batches.encoded.update(insurance_status: :for_review)
-    batches.includes(:batch_dependents).each {|batch|
-      batch.batch_dependents.encoded.update(insurance_status: :for_review)
-    }
+    unless type == "LoanInsurance::GroupRemit"
+      batches.includes(:batch_dependents).each {|batch|
+        batch.batch_dependents.encoded.update(insurance_status: :for_review)
+      }
+    end
   end
 
   def with_deficiency?
@@ -885,7 +887,8 @@ class GroupRemit < ApplicationRecord
     if is_old_process?
       scope = batches
       scope = scope.send(status) if status.present?
-      scope.sum(:premium_due) - scope.sum(:coop_sf_amount)
+      # scope.sum(:premium_due) - scope.sum(:coop_sf_amount)
+      scope.sum(:premium)
     end
   end
 

@@ -45,8 +45,8 @@ class LoanInsurance::Batch < Batch
         batch.rate = batch.send(:find_loan_rate, agreement) 
       else
         rem = batch.send(:find_loan_rate, agreement).to_s
-        batch.pending!
-        batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
+          batch.pending! if ["for_review", "pending"].include?(batch.insurance_status)
+          batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
         next
       end
       if batch.group_remit.agreement.id == 873
@@ -567,7 +567,7 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    if self.group_remit.mis_entry?
+    if self.group_remit.mis_entry? && self.group_remit.is_old_process?
       # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
       if self.system_premium.present? && self.system_premium != self.premium
         if system_premium > (self.premium + self.grace_period_prem)

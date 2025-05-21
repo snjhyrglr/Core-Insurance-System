@@ -664,6 +664,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.head?
       if status == "approve"
         self.update(reprocess_status: :reprocess_approved, reprocess: true, status: :for_process)
+        group_remit.under_review!
         return :approved
       else
         self.update(reprocess_status: :reprocess_denied)
