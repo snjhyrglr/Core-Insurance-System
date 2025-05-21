@@ -35,6 +35,9 @@ class LoanInsurance::Batch < Batch
   #* Class Methods *#
 
   def self.recompute(batches, current_user=nil)
+
+    # Agreement ID = 873 is special case for DIVISORIA TRADERS DEVELOPMENT COOPERATIVE that computes premium by days not by terms
+  
     agreement = batches.first.group_remit.agreement
     ctr = 0
     batches.each do |batch|
@@ -46,9 +49,10 @@ class LoanInsurance::Batch < Batch
         batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
         next
       end
-    
-      if batch.group_remit.mis_entry?
-        batch.compute_premium(batch.premium, agreement)
+      if batch.group_remit.agreement.id == 873
+        batch.compute_premium(batch.premium, batch.group_remit.agreement)
+      elsif batch.group_remit.mis_entry?
+        batch.compute_premium(batch.premium, batch.group_remit.agreement)
       else
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
@@ -547,7 +551,14 @@ class LoanInsurance::Batch < Batch
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
-        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+
+
+        if agreement.id == 873
+          self.system_premium = (loan_amount / 1000.0) * ((rate.annual_rate / 365.0) * 100)
+        else
+          self.system_premium = (loan_amount / 1000.0) * ((rate.annual_rate / 12) * terms)
+        end
+
         self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
