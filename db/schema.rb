@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
+ActiveRecord::Schema[7.0].define(version: 2025_05_20_003845) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -438,7 +438,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
-    t.bigint "agreement_benefit_id", null: false
+    t.bigint "agreement_benefit_id"
     t.boolean "valid_health_dec", default: false
     t.boolean "below_nel", default: false
     t.integer "duration"
@@ -1264,12 +1264,12 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
-    t.bigint "benefit_id"
     t.integer "age"
-    t.decimal "rate", precision: 10, scale: 6
+    t.decimal "life_rate", precision: 12, scale: 6
+    t.decimal "add_rate", precision: 12, scale: 6
+    t.decimal "tpd_rate", precision: 12, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", force: :cascade do |t|
@@ -1400,11 +1400,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.date "date_release"
     t.date "date_mature"
     t.integer "terms"
-    t.decimal "unused", precision: 10, scale: 2
-    t.decimal "premium", precision: 10, scale: 2
-    t.decimal "premium_due", precision: 10, scale: 2
-    t.decimal "coop_sf_amount", precision: 10, scale: 2
-    t.decimal "agent_sf_amount", precision: 10, scale: 2
+    t.decimal "unused", precision: 15, scale: 4
+    t.decimal "premium", precision: 15, scale: 4
+    t.decimal "premium_due", precision: 15, scale: 4
+    t.decimal "coop_sf_amount", precision: 15, scale: 4
+    t.decimal "agent_sf_amount", precision: 15, scale: 4
     t.boolean "valid_health_dec", default: false
     t.decimal "loan_amount", precision: 10, scale: 2
     t.bigint "loan_insurance_rate_id"
@@ -1427,13 +1427,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.string "civil_status"
     t.bigint "process_claim_id"
     t.string "reference_id"
-    t.decimal "system_premium", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_prem", precision: 10, scale: 2, default: "0.0"
+    t.decimal "system_premium", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_prem", precision: 15, scale: 4, default: "0.0"
     t.decimal "adjusted_cov", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_unuse", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_coop_sf", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_agent_sf", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_premium_due", precision: 10, scale: 2, default: "0.0"
+    t.decimal "adjusted_unuse", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_coop_sf", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_agent_sf", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_premium_due", precision: 15, scale: 4, default: "0.0"
     t.decimal "system_unused", precision: 15, scale: 2, default: "0.0"
     t.string "old_cov_code"
     t.string "old_mem_code"
@@ -1509,7 +1509,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.decimal "markup_rate", precision: 10, scale: 6
     t.decimal "markup_sf", precision: 10, scale: 4
     t.decimal "grace_period_rate", precision: 10, scale: 2, default: "0.0"
+    t.bigint "creator_id"
+    t.bigint "editor_id"
     t.index ["agreement_id"], name: "index_loan_insurance_rates_on_agreement_id"
+    t.index ["creator_id"], name: "index_loan_insurance_rates_on_creator_id"
+    t.index ["editor_id"], name: "index_loan_insurance_rates_on_editor_id"
   end
 
   create_table "loan_insurance_rates_copy1", charset: "utf8mb4", force: :cascade do |t|
@@ -1545,6 +1549,29 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.boolean "principal_amount"
     t.index ["benefit_id"], name: "index_loan_insurance_riders_on_benefit_id"
     t.index ["rate_id"], name: "index_loan_insurance_riders_on_rate_id"
+  end
+
+  create_table "lppi_proposals", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "cooperative_id"
+    t.boolean "with_overage"
+    t.boolean "with_tpd"
+    t.boolean "with_adb"
+    t.boolean "with_add"
+    t.decimal "regular_rate", precision: 10, scale: 4
+    t.decimal "total_regular_rate", precision: 10, scale: 4
+    t.integer "overage_min_age"
+    t.integer "overage_max_age"
+    t.string "creator_type"
+    t.bigint "creator_id"
+    t.string "editor_type"
+    t.bigint "editor_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.decimal "agent_comm_regular", precision: 10, scale: 4
+    t.decimal "coop_comm_regular", precision: 10, scale: 4
+    t.index ["cooperative_id"], name: "index_lppi_proposals_on_cooperative_id"
+    t.index ["creator_type", "creator_id"], name: "index_lppi_proposals_on_creator"
+    t.index ["editor_type", "editor_id"], name: "index_lppi_proposals_on_editor"
   end
 
   create_table "lppi_rate_matrices", charset: "utf8mb4", force: :cascade do |t|
@@ -1669,6 +1696,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.decimal "nf", precision: 10, scale: 2
     t.decimal "sf", precision: 10, scale: 2
     t.decimal "oth", precision: 10, scale: 2
+    t.decimal "fst", precision: 10
   end
 
   create_table "noticed_events", charset: "utf8mb4", force: :cascade do |t|
@@ -1985,10 +2013,10 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.date "reprocess_date"
     t.integer "reprocess_status"
     t.boolean "for_invoice", default: false
-    t.bigint "batch_id"
+    t.bigint "branch_id"
     t.index ["agent_id"], name: "index_process_coverages_on_agent_id"
     t.index ["approver_id"], name: "index_process_coverages_on_approver_id"
-    t.index ["batch_id"], name: "index_process_coverages_on_batch_id"
+    t.index ["branch_id"], name: "index_process_coverages_on_branch_id"
     t.index ["group_remit_id"], name: "index_process_coverages_on_group_remit_id"
     t.index ["processor_id"], name: "index_process_coverages_on_processor_id"
     t.index ["team_id"], name: "index_process_coverages_on_team_id"
@@ -2342,6 +2370,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
+  create_table "transferred_businesses", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
   create_table "transmittal_ors", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2445,6 +2482,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.integer "product_category", default: 2
     t.bigint "editor_id"
     t.string "address"
+    t.string "policy_number"
+    t.string "fao"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -2544,6 +2583,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
     t.boolean "admin", default: false
     t.boolean "approved", default: false
     t.integer "rank"
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -2654,6 +2698,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
   add_foreign_key "loan_insurance_details", "loan_insurance_retentions"
   add_foreign_key "loan_insurance_loans", "cooperatives"
   add_foreign_key "loan_insurance_rates", "agreements"
+  add_foreign_key "loan_insurance_rates", "users", column: "creator_id"
+  add_foreign_key "loan_insurance_rates", "users", column: "editor_id"
   add_foreign_key "loan_insurance_rates_copy1", "agreements", name: "loan_insurance_rates_copy1_ibfk_1"
   add_foreign_key "loan_insurance_riders", "benefits"
   add_foreign_key "loan_insurance_riders", "loan_insurance_rates", column: "rate_id"
@@ -2698,6 +2744,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_04_28_024434) do
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
   add_foreign_key "territories", "employees", column: "coso_id"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"
