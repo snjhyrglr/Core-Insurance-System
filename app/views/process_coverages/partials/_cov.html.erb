@@ -86,7 +86,7 @@
   </td>
 
   <td>
-    <% if (!cov.invoice_id.present?) && process_coverage.user_checking_action?(current_user) && process_coverage.group_remit.under_review? %>
+    <% if (!cov.invoice_id.present?) && process_coverage.user_checking_action?(current_user) && (process_coverage.group_remit.under_review? || process_coverage.group_remit.with_substandard_members?) %>
       <%# if !process_coverage.approved? and process_coverage.processor == current_user.userable && !cov.invoice_id.present? %>
       <div class="dropdown">
         <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
