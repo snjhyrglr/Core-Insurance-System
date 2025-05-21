@@ -57,6 +57,7 @@ class GroupRemitsController < InheritedResources::Base
     @process_coverage = @group_remit.process_coverage
 
     if @group_remit.update_attribute(:status, :pending)
+      @process_coverage.process_remarks.create!(remark: "Remittance returned to MIS", user: current_user.userable)
       redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
     end
   end
@@ -66,6 +67,7 @@ class GroupRemitsController < InheritedResources::Base
 
     if @group_remit.update_attribute(:status, :under_review)
       @group_remit.update_encoded_batches_to_for_review
+      @process_coverage.process_remarks.create!(remark: "Remittance returned to UND", user: current_user.userable)
       redirect_to @group_remit, notice: "Remittance returned to Underwriting for review."
     end
   end
