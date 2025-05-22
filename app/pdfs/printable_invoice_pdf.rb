@@ -130,7 +130,7 @@ class PrintableInvoicePdf < Prawn::Document
           text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
         end
 
-      bounding_box([40, cursor], width: 300, height: 15) do
+      bounding_box([40, cursor], width: 300, height: 20) do
         #stroke_bounds
         text " <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
       end
@@ -244,7 +244,7 @@ def invoice_details_2
         text " ", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([40, cursor], width: 300, height: 15) do
+    bounding_box([40, cursor], width: 300, height: 20) do
       #stroke_bounds
       text "<b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end

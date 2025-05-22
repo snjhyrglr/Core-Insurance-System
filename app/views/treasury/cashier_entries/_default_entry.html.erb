@@ -21,7 +21,7 @@
       <% when 'LoanInsurance::GroupRemit' then lppi_summary_loan_insurance_group_remit_path(@entry.entriable, invoice_id: @entry.id) %>
       <% when 'Remittance' then gyrt_summary_group_remit_path(@entry.entriable, invoice_id: @entry.id) %>
     <% end %>
-    
+
     <%= link_to summary_link, class: small_btn('outline-primary'), title: 'Summary Report' do %>
       <i class="bi bi-download"></i> Summary
     <% end %>
