@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
+ActiveRecord::Schema[7.0].define(version: 2025_05_20_003845) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -904,6 +904,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.datetime "updated_at", null: false
     t.bigint "cooperative_id", null: false
     t.bigint "coop_branch_id", null: false
+    t.boolean "admin", default: false, null: false
     t.index ["coop_branch_id"], name: "index_coop_users_on_coop_branch_id"
     t.index ["cooperative_id"], name: "index_coop_users_on_cooperative_id"
   end
@@ -1226,9 +1227,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.decimal "approved_premium", precision: 15, scale: 2
     t.boolean "is_old_process", default: true
     t.bigint "reference_receipt_id"
+    t.bigint "creator_id"
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"
+    t.index ["creator_id"], name: "index_group_remits_on_creator_id"
     t.index ["official_receipt", "or_date"], name: "idx_gr_receipt_date"
     t.index ["reference_receipt_id"], name: "index_group_remits_on_reference_receipt_id"
   end
@@ -1263,15 +1266,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.index ["benefit_id"], name: "index_gyrt_rate_multipliers_on_benefit_id"
   end
 
-
   create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "benefit_id"
     t.integer "age"
-    t.decimal "life_rate", precision: 12, scale: 6
-    t.decimal "add_rate", precision: 12, scale: 6
-    t.decimal "tpd_rate", precision: 12, scale: 6
+    t.decimal "rate", precision: 10, scale: 6
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["benefit_id"], name: "index_gyrt_rates_on_benefit_id"
   end
 
   create_table "health_dec_questions", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1402,11 +1403,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.date "date_release"
     t.date "date_mature"
     t.integer "terms"
-    t.decimal "unused", precision: 10, scale: 2
-    t.decimal "premium", precision: 10, scale: 2
-    t.decimal "premium_due", precision: 10, scale: 2
-    t.decimal "coop_sf_amount", precision: 10, scale: 2
-    t.decimal "agent_sf_amount", precision: 10, scale: 2
+    t.decimal "unused", precision: 15, scale: 4
+    t.decimal "premium", precision: 15, scale: 4
+    t.decimal "premium_due", precision: 15, scale: 4
+    t.decimal "coop_sf_amount", precision: 15, scale: 4
+    t.decimal "agent_sf_amount", precision: 15, scale: 4
     t.boolean "valid_health_dec", default: false
     t.decimal "loan_amount", precision: 10, scale: 2
     t.bigint "loan_insurance_rate_id"
@@ -1429,13 +1430,13 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.string "civil_status"
     t.bigint "process_claim_id"
     t.string "reference_id"
-    t.decimal "system_premium", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_prem", precision: 10, scale: 2, default: "0.0"
+    t.decimal "system_premium", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_prem", precision: 15, scale: 4, default: "0.0"
     t.decimal "adjusted_cov", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_unuse", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_coop_sf", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_agent_sf", precision: 10, scale: 2, default: "0.0"
-    t.decimal "adjusted_premium_due", precision: 10, scale: 2, default: "0.0"
+    t.decimal "adjusted_unuse", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_coop_sf", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_agent_sf", precision: 15, scale: 4, default: "0.0"
+    t.decimal "adjusted_premium_due", precision: 15, scale: 4, default: "0.0"
     t.decimal "system_unused", precision: 15, scale: 2, default: "0.0"
     t.string "old_cov_code"
     t.string "old_mem_code"
@@ -2481,6 +2482,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.bigint "editor_id"
     t.string "address"
     t.string "policy_number"
+    t.string "fao"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -2580,6 +2582,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
     t.boolean "admin", default: false
     t.boolean "approved", default: false
     t.integer "rank"
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -2672,6 +2679,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_09_035959) do
   add_foreign_key "group_remits", "agreements"
   add_foreign_key "group_remits", "coop_branches"
   add_foreign_key "group_remits", "reference_receipts"
+  add_foreign_key "group_remits", "users", column: "creator_id"
   add_foreign_key "health_dec_subquestions", "health_decs"
   add_foreign_key "invoice_receipts", "payment_receipts"
   add_foreign_key "invoice_receipts", "treasury_cashier_entries", column: "invoice_id"

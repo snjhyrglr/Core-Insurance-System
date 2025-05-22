@@ -18,9 +18,8 @@
 
       # Apply the search query with proper includes (eager load reference_receipt)
       @q = if current_user.is_coop_user? && @agreement.present?
-             loan_remittances.where(coop_branch: current_user.userable.coop_branch)
-                             .includes(:reference_receipt)  # Eager load reference_receipt
-                             .ransack(params[:q])
+        loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
+                         .ransack(params[:q])
            else
              loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
                              .ransack(params[:q])

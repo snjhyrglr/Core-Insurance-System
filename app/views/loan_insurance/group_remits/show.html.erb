@@ -111,8 +111,17 @@
       </thead>
 
       <tbody id="batches_body">
+      <% if current_user.is_coop_user? %>
+        <% if current_user.userable.admin? %>
         <%= render_batches(@group_remit, @batches, @agreement) %>
-      </tbody>
+      <% else %>
+        <% user_batches = @batches.where(creator_id: current_user.id) %>
+          <%= render_batches(@group_remit, user_batches, @agreement) %>
+      <% end %>
+    <% else %>
+        <%= render_batches(@group_remit, @batches, @agreement) %>
+    <% end %>
+          </tbody>
     </table>
   <% end %>
 </div>
