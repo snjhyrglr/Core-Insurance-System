@@ -53,7 +53,7 @@ class LoanInsurance::Batch < Batch
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
 
-      batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)  
+      batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
       # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
       if batch.group_remit.agreement.comm_type == "Net Commission"
@@ -733,9 +733,10 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
-    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_s.to_f : system_premium.to_s.to_f
-    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_s.to_f : coop_sf_amount.to_s.to_f
-    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_s.to_f : self.unused.to_s.to_f
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_f : system_premium.to_f
+    prem += grace_period_prem.to_f
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_f : coop_sf_amount.to_f
+    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_f : self.unused.to_f
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
     prem - coop_sf - unuse
   end
