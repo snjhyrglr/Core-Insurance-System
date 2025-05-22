@@ -17,6 +17,7 @@
   </small>
 </td>
 <td><strong><%= process_claim.agreement.plan %></strong> <%= content_tag :span, 'Micro', class: 'badge rounded-pill bg-warning text-dark' if process_claim.agreement.plan.micro %> <br>
+  <%= process_claim.agreement.moa_name %>
   <% if process_claim.agreement_benefit&.name.present? %>
     <%= content_tag :small, process_claim.agreement_benefit.name %><br>
   <% end %>
