@@ -60,12 +60,12 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
   }
 
-  scope :branch_for_reprocess_approval, -> (current_user){  
+  scope :branch_for_reprocess_approval, -> (current_user){
     includes(:group_remit).where(reprocess_status: :reprocess_requested, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
   scope :for_process_analyst_coverages, -> (current_user) {
-  includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
+    includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
 
   scope :other_members_selected, -> (current_user) {
@@ -238,6 +238,8 @@ class ProcessCoverage < ApplicationRecord
       self.group_remit.batches.where(insurance_status: :denied).count
     when "pending"
       self.group_remit.batches.where(insurance_status: :pending).count
+    when "reconsidered"
+      self.group_remit.batches.where(insurance_status: :reconsidered).count
     when "over"
       self.group_remit.batches.where(payment_category: :over_payment).count
     when "under"
@@ -615,7 +617,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.head?
       if net_premium <= current_user.get_und_authority_level
         self.create_invoice_request
-        
+
         self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
         :approved_by_head
       else
@@ -661,7 +663,7 @@ class ProcessCoverage < ApplicationRecord
     if current_user.analyst?
       self.update(reprocess_status: :reprocess_requested)
       return :requested
-    elsif current_user.head?
+    elsif current_user.head? || current_user.branch_head?
       if status == "approve"
         self.update(reprocess_status: :reprocess_approved, reprocess: true, status: :for_process)
         group_remit.under_review!

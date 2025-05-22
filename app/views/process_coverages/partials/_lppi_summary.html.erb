@@ -82,6 +82,10 @@
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("pending")) %></td>
           <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_paid("pending") : group_remit.total_premium_paid("pending")) %></td>
         </tr>
+        <tr>
+          <td>Reconsidered</td>
+          <td class="text-center"><%= to_curr(process_coverage.count_batches("reconsidered")) %></td>
+        </tr>
         <%# if group_remit.batches.where(payment_category: :over_payment).count > 0 %>
           <!--tr>
             <td>Overpaid</td>

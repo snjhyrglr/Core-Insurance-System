@@ -281,7 +281,7 @@
             </div>
           </div>
         <% end %>
-        
+
         <%# if @process_coverage&.team&.get_approver&.user&.get_und_authority_level&.to_s.to_f < @process_coverage.group_remit.total_premium %>
         <% if @process_coverage.who_approved.und_auth_amount > @process_coverage.group_remit.total_premium %>
           <% if @process_coverage.branch.territory.coso_und_amount < @process_coverage.group_remit.total_premium %>

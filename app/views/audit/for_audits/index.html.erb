@@ -23,7 +23,7 @@
       <% if @vouchers.present? %> 
         <% @vouchers.each do |voucher| %>
           <tr>
-            <td><%= voucher.product_category.titleize %></td>
+            <td><%= voucher.product_category&.titleize %></td>
             <td class="align-middle" style="min-width: 100px">
               <% if voucher.type == "Accounting::Check" %>
                 <%= link_to accounting_check_path(voucher), title: 'Show' do %>
