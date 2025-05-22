@@ -56,6 +56,8 @@ class CoopUsersController < ApplicationController
         # re-initialize the cooperative and branches
         @cooperatives = Cooperative.all.pluck(:name, :id)
         @branches = @coop_user&.cooperative.nil? ? [] : @coop_user&.cooperative&.coop_branches.order(:name)
+        @available_agents = Agent.order(:last_name)
+
         format.html { render 'devise/registrations/new', status: :unprocessable_entity }
       end
     end
