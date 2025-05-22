@@ -39,14 +39,14 @@ class LoanInsurance::Batch < Batch
     ctr = 0
     batches.each do |batch|
       if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
-        batch.rate = batch.send(:find_loan_rate, agreement) 
+        batch.rate = batch.send(:find_loan_rate, agreement)
       else
         rem = batch.send(:find_loan_rate, agreement).to_s
           batch.pending! if ["for_review", "pending"].include?(batch.insurance_status)
           batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
         next
       end
-    
+
       if batch.group_remit.mis_entry?
         batch.compute_premium(batch.premium, agreement)
       else
@@ -62,7 +62,7 @@ class LoanInsurance::Batch < Batch
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due)
       end
 
-      ctr += 1 if batch.save! 
+      ctr += 1 if batch.save!
     end
     return ctr
   end
