@@ -12,8 +12,10 @@
     <%= content_tag :small, "#{batch.terms}" %>
   </td>
   <td class="align-middle text-end">
-    <%= content_tag :small, "#{to_curr(batch.loan_amount)}" %> <br>
-    <%= content_tag :small, "#{to_curr(batch.adjusted_cov)}", class: "text-warning sm-green-text" if batch.adjusted_cov > 0 %>
+    <div class="<%= flex_justify_align('end', 'end', true) %>">
+      <%= content_tag :small, "#{to_curr(batch.adjusted_cov)}" if batch.adjusted_cov > 0 %>
+      <%= content_tag :small, "#{to_curr(batch.loan_amount)}", class: batch.adjusted_cov > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %>
+    </div>
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">

@@ -52,7 +52,7 @@
 	<% end %>
 
 	<% if unsubmitted_remittance?(group_remit) %>
-		<% if eligible_for_health_declaration?(batch, agreement, life_benefit) %>
+		<% unless batch.batch_health_decs.exists? %>
 			<%= link_to new_group_remit_batch_health_declaration_path(group_remit, batch),
 				class: small_btn('warning'), 
 				title: 'Health Declaration Form',
