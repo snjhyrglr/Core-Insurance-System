@@ -679,11 +679,7 @@ class ProcessCoveragesController < ApplicationController
 
   def recompute
     @group_remit = @process_coverage.group_remit
-<<<<<<< HEAD
-    @ctr = @group_remit.batches.recompute(@group_remit.batches)
-=======
     @ctr = @group_remit.batches.recompute(@group_remit.batches, current_user)
->>>>>>> origin/main
 
     if @ctr > 0
       redirect_to @process_coverage, notice: "#{@ctr} coverages has been recomputed."
