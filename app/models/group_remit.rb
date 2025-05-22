@@ -872,7 +872,8 @@ class GroupRemit < ApplicationRecord
       prem = 0
 
       scope.each do |batch|
-        prem += batch.adjusted_prem.to_s.to_f > 0 ? batch.adjusted_prem.to_s.to_f : batch.system_premium.to_s.to_f
+        prem += batch.adjusted_prem.to_f > 0 ? batch.adjusted_prem.to_f : batch.system_premium.to_f
+        prem += batch.grace_period_prem.to_f
       end
 
       prem
@@ -897,7 +898,7 @@ class GroupRemit < ApplicationRecord
     scope = scope.send(status) if status.present?
     batch_with_system_prem = scope.where("system_premium > 0")
     batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
-    batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium)
+    batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium) + scope.sum(:grace_period_prem)
   end
 
 
@@ -922,7 +923,7 @@ class GroupRemit < ApplicationRecord
     if self.type == "LoanInsurance::GroupRemit"
       coop_sf = 0
       filtered_batches.each do |batch|
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf.to_f : batch.coop_sf_amount.to_f
       end
 
       coop_sf
@@ -934,7 +935,8 @@ class GroupRemit < ApplicationRecord
   def coop_comm_system_prem
     coop_sf = 0
     batches.each do |b|
-      coop_sf += b.system_premium * (b.rate&.coop_sf&.to_s.to_f / 100)
+      # coop_sf += b.system_premium.to_f * (b.rate&.coop_sf&.to_f / 100)
+      coop_sf += b.coop_sf_amount.to_f
     end
 
     coop_sf
@@ -968,10 +970,11 @@ class GroupRemit < ApplicationRecord
       prem = 0
       coop_sf = 0
       unused = 0
+
       filtered_batches.each do |batch|
         prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_f
         prem += batch.grace_period_prem.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.group_remit.is_old_process? ? batch.system_premium * (batch.rate&.coop_sf&.to_f / 100) : batch.coop_sf_amount.to_f
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_f
         initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_f
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
         unused  += final_unuse
