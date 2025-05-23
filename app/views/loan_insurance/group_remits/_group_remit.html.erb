@@ -3,7 +3,9 @@
   <td class="align-middle text-start"><%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %></td>
   <td class="align-middle text-start"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
   <td class="align-middle text-start"><%= short_month_day_year group_remit.date_submitted %></td>
+  <% unless current_user.is_coop_user? %>
   <td class="align-middle text-start"><%= group_remit.coop_branch %></td>
+<% end %>
   <td class="align-middle text-end"><%= to_curr(group_remit.compute_gross_premium) %></td>
   <% if group_remit.agreement.plan.acronym == "LPPI" %>
     <td class="align-middle text-end"><%= to_curr(group_remit.get_unused_premiums(current_user)) %></td>

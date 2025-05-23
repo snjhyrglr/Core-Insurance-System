@@ -64,7 +64,9 @@
         <th class="text-start" scope="col">Reference No.</th>
         <th class="text-start" scope="col">OR #</th>
         <th class="text-start" scope="col">Date Submitted</th>
-        <th class="text-start" scope="col">Branch</th>
+        <% unless current_user.is_coop_user? %>
+          <th class="text-start" scope="col">Branch</th>
+        <% end %>
         <th class="text-end" scope="col">Gross</th>
         <th class="text-end" scope="col">Unused Premiums</th>
         <th class="text-end" scope="col">Net</th>
