@@ -430,7 +430,6 @@ class LoanInsurance::Batch < Batch
   def calculate_values(agreement, loan_rate, encoded_premium = nil, encoded_unused = nil, current_user = nil)
     compute_premium(encoded_premium, agreement, current_user)
 
-
     self.excess = 0 # reset excess value
 
     if encoded_unused and encoded_unused > 0
@@ -449,7 +448,8 @@ class LoanInsurance::Batch < Batch
       end
     end
 
-    self.premium_due = (premium.to_f + grace_period_prem.to_f) - unused.to_f
+    # self.premium_due = (premium.to_f + grace_period_prem.to_f) - unused.to_f
+    self.premium_due = premium.to_f - unused.to_f
 
     if self.premium_due < 0
       self.excess = self.premium_due.abs
@@ -523,7 +523,7 @@ class LoanInsurance::Batch < Batch
           # else
           #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
-        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem
       end
 
       # if agreement.grace_period?
@@ -564,9 +564,8 @@ class LoanInsurance::Batch < Batch
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
-
-   
-        self.system_premium = (loan_amount / 1000.0) * ((rate.annual_rate / 12) * terms)
+        
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem
         self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
@@ -578,10 +577,10 @@ class LoanInsurance::Batch < Batch
     if self.group_remit.mis_entry? && self.group_remit.is_old_process?
       # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
       if self.system_premium.present? && self.system_premium != self.premium
-        if system_premium > (self.premium + self.grace_period_prem)
+        if system_premium > (self.premium)
           self.payment_category = :under_payment
           self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
-        elsif system_premium < (self.premium + self.grace_period_prem)
+        elsif system_premium < (self.premium)
           self.payment_category = :over_payment
           self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
         end
@@ -718,10 +717,15 @@ class LoanInsurance::Batch < Batch
   def lppi_premium_paid #
     if group_remit.is_old_process?
       # return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
-      return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+      # return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
+      # premium_due
+      self.lppi_net_prem
     else
-      if invoice_id.present?
-        premium
+      receipt = invoice&.payment_receipts&.posted
+
+      if receipt.present?
+        # premium_due
+        self.lppi_net_prem
       else
         0
         # return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
@@ -731,7 +735,7 @@ class LoanInsurance::Batch < Batch
 
   def lppi_premium_due
     # prem = group_remit.is_old_process? ? premium : system_premium
-    prem = system_premium
+    prem = group_remit.is_old_process?  ? premium : system_premium
     return adjusted_prem > 0 ? adjusted_prem : prem
   end
 
@@ -752,8 +756,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_net_prem
-    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_f : system_premium.to_f
-    prem += grace_period_prem.to_f
+    batch_prem = group_remit.is_old_process? ? premium : system_premium
+    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_f : batch_prem.to_f
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_f : coop_sf_amount.to_f
     unuse = adjusted_unuse > 0 ? adjusted_unuse.to_f : self.unused.to_f
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
