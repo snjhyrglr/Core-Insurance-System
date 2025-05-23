@@ -37,7 +37,7 @@
   <% end %>
 <% end %>
 <% if group_remit.pending? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit) or group_remit_by_agent?(group_remit)) %>
-  <% if batch_presenter.require_health_dec? %>
+  <% unless batch.health_declaration.exists?  %>
     <%= link_to new_group_remit_batch_health_declaration_path(group_remit, batch, batch_type: batch.class.name),
 				class: small_btn('warning'), 
 				title: 'Health Declaration Form',

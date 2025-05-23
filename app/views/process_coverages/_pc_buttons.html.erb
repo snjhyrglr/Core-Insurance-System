@@ -35,17 +35,6 @@
             <%# end %>
           </div -->
           <%# end %>
-          <div class="col-auto">
-            <% if agreement.is_lppi? %>
-                <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-                  <%= bootstrap_icon "box-arrow-down" %> Summary Report
-                <% end %>
-            <% else %>
-                <%= link_to gyrt_summary_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
-                  <%= bootstrap_icon "box-arrow-down" %> Summary Report
-                <% end %>
-            <% end %>
-          </div>
           <% if process_coverage.group_remit.with_deficiency? && agreement.is_lppi? %>
             <div class="col-auto">
               <div class="dropdown">
@@ -80,41 +69,60 @@
               </div>
             </div>
           <% end %>
+          <div class="col-auto">
+            <div class="dropdown">
+              <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton3" data-bs-toggle="dropdown" aria-expanded="false">
+                Other Options
+              </button>
+              <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) && process_coverage.group_remit.under_review? %>
+                  <%= link_to "RETURN TO MIS", 
+                      mis_return_group_remit_path(process_coverage.group_remit), 
+                      class: "dropdown-item", 
+                      onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
+                <% end %>
+
+                <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
+                  <%#= button_to "Recompute Coop SF",
+                      recompute_coop_sf_process_coverage_path(@process_coverage),
+                      method: :patch,
+                      class: "btn btn-sm btn-warning me-2",
+                      form: { data: { turbo: false } },
+                      onclick: "return confirm('Recompute all coverages?')" %>
+
+                  <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
+                    <%= button_to "Recompute",
+                        recompute_process_coverage_path(process_coverage),
+                        method: :get,
+                        class: "dropdown-item",
+                        form: { data: { turbo: false } },
+                        onclick: "return confirm('Recompute all coverages?')" %>
+                  <% end %>
+                <% end %>
+
+
+                <% if current_user.admin? && ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
+                  <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(process_coverage),
+                      class: "dropdown-item",
+                      onclick: "return confirm('Are you sure?')", data: { turbo_frame: "modal" } %>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+          <div class="col-auto">
+            <% if agreement.is_lppi? %>
+              <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+                <%= bootstrap_icon "box-arrow-down" %> Summary Report
+              <% end %>
+            <% else %>
+              <%= link_to gyrt_summary_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
+                <%= bootstrap_icon "box-arrow-down" %> Summary Report
+              <% end %>
+            <% end %>
+          </div>
         </div>
       </div>
     </div>
   <% end %>
 </div>
-<div class="d-flex">
-  <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) && process_coverage.group_remit.under_review? %>
-    <%= link_to "RETURN TO MIS", 
-        mis_return_group_remit_path(process_coverage.group_remit, user: current_user.userable.last_name), 
-        class: "btn btn-sm btn-primary me-2", 
-        onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
-  <% end %>
 
-  <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
-    <%#= button_to "Recompute Coop SF",
-        recompute_coop_sf_process_coverage_path(@process_coverage),
-        method: :patch,
-        class: "btn btn-sm btn-warning me-2",
-        form: { data: { turbo: false } },
-        onclick: "return confirm('Recompute all coverages?')" %>
-
-    <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
-      <%= button_to "Recompute",
-          recompute_process_coverage_path(process_coverage),
-          method: :get,
-          class: "btn btn-sm btn-warning me-2",
-          form: { data: { turbo: false } },
-          onclick: "return confirm('Recompute all coverages?')" %>
-    <% end %>
-  <% end %>
-
-
-  <% if current_user.admin? && ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
-    <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(process_coverage),
-        class: "btn btn-sm btn-primary",
-        onclick: "return confirm('Are you sure?')", data: { turbo_frame: "modal" } %>
-  <% end %>
-</div>
