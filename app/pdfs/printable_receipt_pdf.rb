@@ -1,7 +1,7 @@
 class PrintableReceiptPdf < Prawn::Document
   def initialize(payment_receipt, view_context, host)
     super(
-      page_size: [612, 396],
+      page_size: 'LETTER',
       page_layout: :portrait,
       margin: [15, 35, 10, 35]
     )
