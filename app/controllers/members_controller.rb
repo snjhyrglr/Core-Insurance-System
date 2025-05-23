@@ -33,6 +33,11 @@ class MembersController < InheritedResources::Base
     @batches = @member.aggregate_loan
   end
 
+  def search
+    @q = Member.ransack(params[:q])
+    @members = @q.result
+  end
+
   def new
     # byebug
     # if params[:coop_id].present?

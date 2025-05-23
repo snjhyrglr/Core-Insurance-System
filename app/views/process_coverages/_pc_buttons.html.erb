@@ -88,7 +88,7 @@
 <div class="d-flex">
   <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) && process_coverage.group_remit.under_review? %>
     <%= link_to "RETURN TO MIS", 
-        mis_return_group_remit_path(process_coverage.group_remit), 
+        mis_return_group_remit_path(process_coverage.group_remit, user: current_user.userable.last_name), 
         class: "btn btn-sm btn-primary me-2", 
         onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
   <% end %>
