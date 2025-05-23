@@ -40,11 +40,11 @@ class Treasury::CashierEntryDecorator < ApplicationDecorator
     end
   end
 
-  def cancel_path
+  def cancel_path(is_return: false)
     if remittance?
       cancel_payment_entry_path(object.entriable, object)
     else
-      cancel_treasury_cashier_entry_path(object)
+      cancel_treasury_cashier_entry_path(object, is_return: is_return)
     end
   end
 

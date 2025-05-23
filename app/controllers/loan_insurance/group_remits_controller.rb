@@ -3,7 +3,7 @@
     include CsvGenerator
 
     before_action :set_agreement, only: %i[index new create show sii_index]
-    before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return]
+    before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
 
     def index
       # Ensure an agreement ID is present in the search parameters
@@ -48,6 +48,8 @@
 
     def lppi_summary
       @batches = @group_remit.get_filtered_batches(params[:type])
+      invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if  params[:invoice_id].present?
+      @batches = invoice.loan_batches if invoice.present?
 
       if @batches.empty?
         redirect_to @group_remit.process_coverage, alert: "No listings to be download."
@@ -70,14 +72,6 @@
       end
       # generate_csv(data, filename, balance = nil)
 
-    end
-
-    def mis_return
-      @process_coverage = @group_remit.process_coverage
-
-      if @group_remit.update_attribute(:status, :pending)
-        redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
-      end
     end
 
     def submit

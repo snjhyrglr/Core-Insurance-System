@@ -47,22 +47,33 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
+  scope :received_territory_process_coverages, -> (current_user) {
+    # where(status: :for_process, processor: nil, team: current_user.userable.teams)
+    includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch.territory.branches.pluck(:id)).order(created_at: :asc)
+  }
+
+  scope :get_received_per_territories, -> (current_user) {
+    includes(:group_remit).where(status: :for_process, processor: nil, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+  }
+
   scope :selected_team_process_coverage, -> (current_user){
     includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
   }
 
-  scope :branch_for_reprocess_approval, -> (current_user){  
+  scope :branch_for_reprocess_approval, -> (current_user){
     includes(:group_remit).where(reprocess_status: :reprocess_requested, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
   scope :for_process_analyst_coverages, -> (current_user) {
-  includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
+    includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
   }
 
   scope :other_members_selected, -> (current_user) {
     # where.not(processor: current_user.userable).where(team: current_user.userable.teams)
     where.not(processor: current_user.userable).where(branch: current_user.userable.branch)
   }
+
+  scope :without_branch, -> { where(branch: nil).where.not(status: :migrated) }
 
 
   # audited
@@ -227,6 +238,8 @@ class ProcessCoverage < ApplicationRecord
       self.group_remit.batches.where(insurance_status: :denied).count
     when "pending"
       self.group_remit.batches.where(insurance_status: :pending).count
+    when "reconsidered"
+      self.group_remit.batches.where(insurance_status: :reconsidered).count
     when "over"
       self.group_remit.batches.where(payment_category: :over_payment).count
     when "under"
@@ -332,8 +345,12 @@ class ProcessCoverage < ApplicationRecord
     where(branch: current_user.userable.branch).order(created_at: :desc)
   end
 
-  def self.team_pc_for_approval(team, current_user=nil)
-    where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
+  def self.team_pc_for_approval(team, current_user=nil, territory=nil)
+    if territory.nil?
+      where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
+    else
+      where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), status: :for_head_approval).order(process_date: :asc)
+    end
   end
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil, mis_entry = nil)
     team = current_user.userable.teams
@@ -342,6 +359,8 @@ class ProcessCoverage < ApplicationRecord
       if current_user.senior_officer?
         all
       end
+    when "Without Branch"
+      without_branch
     when "Others"
       other_members_selected(current_user)
     when "Overall"
@@ -377,15 +396,26 @@ class ProcessCoverage < ApplicationRecord
         else
           received_team_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
         end
+      elsif current_user.life_ops_head?
+        if mis_entry == 1
+          # index_cov_list(current_user.userable_id, :for_process, team, current_user)
+          # .joins(:group_remit)
+          # .where(group_remits: { mis_entry: 1 })
+          received_territory_process_coverages(current_user).where(group_remits: { mis_entry:1})
+        else
+          received_territory_process_coverages(current_user).where(group_remits: { mis_entry: [nil, 0] })
+        end
       end
-
+    when "Reprocess"
+      branch_for_reprocess_approval(current_user)
     when "Evaluated"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "eval")
       end
     when "Selected"
       if current_user.analyst?
-        cov_list_analyst(current_user.userable, "", "selected", encoded_by)
+        # cov_list_analyst(current_user.userable, "", "selected", encoded_by)
+        where(processor: current_user.userable, status: [:for_process, :pending])
       end
     when "Processed"
       if current_user.analyst?
@@ -394,6 +424,8 @@ class ProcessCoverage < ApplicationRecord
     when "Denied"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "denied")
+      elsif current_user.life_ops_head?
+        where(status: :denied, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :denied, team, current_user)
       end
@@ -404,6 +436,8 @@ class ProcessCoverage < ApplicationRecord
         where(status: :approved, created_at: start_date..end_date)
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, "", "approved")
+      elsif current_user.life_ops_head?
+        where(status: :approved, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       end
     when "Reconsider"
       if current_user.head?
@@ -440,7 +474,7 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head?
         with_pending_members_head(current_user)
       end
-    when "head approval" then ProcessCoverage.for_head_approvals(current_user)
+    when "head approval" then ProcessCoverage.team_pc_for_approval(current_user.userable.branch, current_user)
     when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
 
     end
@@ -583,7 +617,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.head?
       if net_premium <= current_user.get_und_authority_level
         self.create_invoice_request
-        
+
         self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
         :approved_by_head
       else
@@ -629,9 +663,10 @@ class ProcessCoverage < ApplicationRecord
     if current_user.analyst?
       self.update(reprocess_status: :reprocess_requested)
       return :requested
-    elsif current_user.head?
+    elsif current_user.head? || current_user.branch_head?
       if status == "approve"
         self.update(reprocess_status: :reprocess_approved, reprocess: true, status: :for_process)
+        group_remit.under_review!
         return :approved
       else
         self.update(reprocess_status: :reprocess_denied)

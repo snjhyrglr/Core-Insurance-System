@@ -1,7 +1,13 @@
 <div class="d-flex gap-1">
   <% unless gr_is_not_created_by_user?(@group_remit, current_user) %>
-    <%= button_to submit_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit list?' } do %>
-      <i class='bi bi-send-fill'></i> Submit
+    <% if @group_remit.process_coverage.present? %>
+      <%= button_to und_return_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Return to Underwriting?' } do %>
+        <i class='bi bi-send-fill'></i> Return
+      <% end %>
+    <% else %>
+      <%= button_to submit_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit list?' } do %>
+        <i class='bi bi-send-fill'></i> Submit
+      <% end %>
     <% end %>
 
     <% unless @group_remit.for_renewal? %>

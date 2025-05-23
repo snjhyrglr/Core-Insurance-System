@@ -1,29 +1,31 @@
 <hr style="opacity: 1; border-color: black !important">
-<div class="<%= flex_justify_align('between') %>">
-  <span class="small">Total Sales</span>
-  <span class="small"><%= to_curr(entry.amount) %></span>
+<div class="mb-3">
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Total Sales</span>
+    <span class="small fw-bolder"><%= to_curr(entry.amount) %></span>
+  </div>
+
+  <% if entry.service_fee.present? && entry.service_fee > 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <span class="small">Service Fee</span>
+      <span class="small fw-bolder">(<%= to_curr(entry.service_fee) %>)</span>
+    </div>
+  <% end %>
+
+  <% if entry.discount > 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <span class="small">Discount</span>
+      <span class="small fw-bolder">(<%= to_curr(entry.discount) %>)</span>
+    </div>
+  <% end %>
+
+  <% if entry.withholding_tax > 0 %>
+    <div class="<%= flex_justify_align('between') %>">
+      <span class="small">Withholding Tax</span>
+      <span class="small fw-bolder">(<%= to_curr(entry.withholding_tax) %>)</span>
+    </div>
+  <% end %>
 </div>
-
-<% if entry.service_fee.present? && entry.service_fee > 0 %>
-  <div class="<%= flex_justify_align('between') %>">
-    <span class="small">Service Fee</span>
-    <span class="small">(<%= to_curr(entry.service_fee) %>)</span>
-  </div>
-<% end %>
-
-<% if entry.discount > 0 %>
-  <div class="<%= flex_justify_align('between') %>">
-    <span class="small">Discount</span>
-    <span class="small">(<%= to_curr(entry.discount) %>)</span>
-  </div>
-<% end %>
-
-<% if entry.withholding_tax > 0 %>
-  <div class="<%= flex_justify_align('between') %>">
-    <span class="small">Withholding Tax</span>
-    <span class="small">(<%= to_curr(entry.withholding_tax) %>)</span>
-  </div>
-<% end %>
 
 <% if entry.vatable? %>
   <div class="<%= flex_justify_align('between') %>">
@@ -75,7 +77,7 @@
 <% end %>
 
 <hr style="opacity: 1; border-color: black !important">
-<div class="<%= flex_justify_align('between') %>">
+<div class="<%= flex_justify_align('between') %> fw-bolder">
   <span class="small">Amount Due</span>
   <span class="small"><%= to_curr(entry.deposit) %></span>
 </div>

@@ -93,7 +93,6 @@ end
     bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
       font_size(11) { text " ", style: :bold, align: :center }
       move_down 3
-      font_size(14) { text "#{@payment_receipt.receipt_no}", color: 'CC0000', align: :center }
     end
   end
 end
@@ -152,7 +151,7 @@ bounding_box([35, cursor], width: @w - 70) do
   invoice = @payment_receipt.invoices.first
   cashier_entry = Treasury::CashierEntry.find_by(id: invoice&.id)
 
-  formatted_amount = sprintf('%.2f', cashier_entry&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
+  formatted_amount = sprintf('%.2f', @payment_receipt&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
 
   data = [
     [' ', ' '],
