@@ -179,7 +179,11 @@ module CsvGenerator
 
   def lppi_report(data, unusable = false, process_coverage=nil)
     # raise 'errors'
-    total_net = 0
+    total_net = 0.0
+    total_gross = 0.0
+    total_unused = 0.0
+    total_coop_sf = 0.0
+
     csv_data = CSV.generate(headers: true) do |csv|
 
       if current_user.userable_type == "Employee"
@@ -189,22 +193,24 @@ module CsvGenerator
       header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
-      total_unused = 0
 
       data.each_with_index do |record, index|
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
 
-        gross = record.group_remit.is_old_process? ? record.premium.to_s.to_f : record.system_premium.to_s.to_f
-        unuse = record.unused.present? ? record.unused.to_s.to_f : 0
-        coop_sf = record.coop_sf_amount.present? ? record.coop_sf_amount.to_s.to_f : 0
-        excess = record.excess.present? ? record.excess.to_s.to_f : 0
+        gross = record.group_remit.is_old_process? ? record.premium.to_d : record.system_premium.to_d
+        unuse = record.unused.present? ? record.unused.to_d : 0
+        coop_sf = record.coop_sf_amount.present? ? record.coop_sf_amount.to_d : 0
+        excess = record.excess.present? ? record.excess.to_d : 0
         unuse = (unuse - excess) > 0 ? (unuse - excess) : 0
         total_unused += unuse
         net = gross - (unuse + coop_sf)
 
+        total_gross += gross
         total_net += net
+        total_coop_sf += coop_sf
+
         csv << [
           index + 1,
           last_name,
@@ -214,22 +220,22 @@ module CsvGenerator
           record.birthdate,
           record.age,
           record.coop_member.member.gender,
-          record&.loan_amount,
+          record&.loan_amount.round(2),
           record&.loan&.name,
           view_context.month_day_year(record.effectivity_date),
           view_context.month_day_year(record.expiry_date),
           record.terms,
           view_context.batch_status_report(record.status),
-          gross,
-          unusable ? unuse : '-',
-          coop_sf,
-          net
+          gross.round(2),
+          unusable ? unuse.round(2) : '-',
+          coop_sf.round(2),
+          net.round(2)
         ]
       end
       empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
 
-      csv << empty_columns + ["TOTAL: ", data.sum(:premium), unusable ? total_unused : nil, data.sum(:coop_sf_amount), total_net]
+      csv << empty_columns + ["TOTAL: ", total_gross.round(2), unusable ? total_unused.round(2) : nil, total_coop_sf.round(2), total_net.round(2)]
     end
 
     csv_data
