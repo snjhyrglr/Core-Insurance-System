@@ -32,9 +32,9 @@ class PaymentReceiptsController < ApplicationController
 
       case action
       when 'download'
-        pdf = PaymentReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
+        pdf = DownloadableReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
         send_data pdf.render,
-          filename: "payment_receipt_#{@payment_receipt.id}.pdf",
+          filename: "downloadable_receipt_#{@payment_receipt.id}.pdf",
           type: 'application/pdf',
           disposition: 'inline'
 
