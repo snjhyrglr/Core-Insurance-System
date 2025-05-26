@@ -301,7 +301,7 @@ class ProcessCoverage < ApplicationRecord
       if group_remit&.official_receipt.present?
         group_remit&.official_receipt
       else
-        group_remit.cashier_entries&.first&.or_no
+        group_remit.cashier_entries&.posted&.first&.or_no
       end
     else
       approved_payments = self.group_remit.payments.approved

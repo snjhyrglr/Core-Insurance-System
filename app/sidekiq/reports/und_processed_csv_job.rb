@@ -86,7 +86,7 @@ class Reports::UndProcessedCsvJob
   def csv_headers
     ["Code", "Reference#", "Invoice No.", "Invoice Date", "Cooperative", "Plan", "Marketing",
      "Member Count", "Gross Premium", "Coop Service Fee", "Unused", "Net Premium",
-     "Region", "Date", "Processor", "Status", "MIS Status", "C.R."]
+     "Region", "Date", "Processor", "Status", "MIS Status", "C.R.", "Old Process?"]
   end
 
   def build_csv_row(record)
@@ -103,6 +103,7 @@ class Reports::UndProcessedCsvJob
         ["NO C.R."]
       end
     end
+    old_process = group_remit.is_old_process? ? true : false
     [
       record.id,
       group_remit&.name,
@@ -122,6 +123,7 @@ class Reports::UndProcessedCsvJob
       record.status,
       record.group_remit.status,
       receipts,
+      old_process
     ]
   end
 
