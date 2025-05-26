@@ -147,13 +147,13 @@ end
     is_return = params[:is_return] == "true" ? true : false
 
     ActiveRecord::Base.transaction do
-    tracker = @entry.invoice_request_tracker
+      tracker = @entry.invoice_request_tracker
 
-    if is_return
-      @entry.update(post_date: nil)
-    else
-      @entry.update(cancelled_date: Date.today, editor: current_user)
-    end
+      if is_return
+        @entry.update(post_date: nil)
+      else
+        @entry.update(cancelled_date: Date.today, editor: current_user)
+      end
 
       if tracker.present?
         is_return ? tracker.trackable.invoice_issued! : tracker.trackable.invoice_cancelled!

@@ -61,7 +61,6 @@ class GroupRemit < ApplicationRecord
   # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
 
-
   has_one :process_coverage, dependent: :destroy
   # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   has_one :progress_tracker, as: :trackable, dependent: :destroy
@@ -106,7 +105,7 @@ class GroupRemit < ApplicationRecord
     self.or_date || self.cashier_entries&.or_date
   end
 
-  def plan_acronym
+pa  def plan_acronym
     agreement.plan.acronym
   end
 

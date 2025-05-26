@@ -28,6 +28,7 @@
               <% end %>
             </div>
           <% end %>
+
           <%# if current_user.head? && process_coverage.for_head_approval? %>
           <!-- div class="col-auto">
           <%#= link_to new_process_remark_path(ref: process_coverage, pro_status: "Reassess", rem_status: "reassess"), title: "Reassess", class: "btn btn-sm btn-primary mb-2", data: { turbo_frame: "remote_modal" } do %>
@@ -35,6 +36,7 @@
             <%# end %>
           </div -->
           <%# end %>
+          
           <% if process_coverage.group_remit.with_deficiency? && agreement.is_lppi? %>
             <div class="col-auto">
               <div class="dropdown">

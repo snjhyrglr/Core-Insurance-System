@@ -47,7 +47,7 @@ class Batch < ApplicationRecord
   scope :coop_member, -> { joins(:member).where("members.coop_member = ?", true) }
   scope :paid_coverages, -> { approved.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) }
 
-  belongs_to :coop_member
+  beaongs_to :coop_member
   belongs_to :member, optional: true
   belongs_to :agreement_benefit, optional: true, counter_cache: true
   belongs_to :invoice, class_name: "Treasury::CashierEntry", foreign_key: "invoice_id", optional: true

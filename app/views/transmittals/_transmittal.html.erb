@@ -50,10 +50,10 @@
             <td class="text-center"><%= val.transmittable&.official_receipt %></td>
             <td><%= val.transmittable&.get_or_date %></td>
             <td><%= val.transmittable&.cooperative %></td>
-            <td><%= val.transmittable&.agreement.plan.acronym %></td>
-            <td class="text-center"><%= val.transmittable&.batches.count %></td>
-            <td class="text-end"><%= to_curr val.transmittable&.batches.sum(:premium) %></td>
-            <td><%= val.transmittable&.status.titleize %></td>
+            <td><%= val.transmittable&.agreement&.plan&.acronym %></td>
+            <td class="text-center"><%= val.transmittable&.batches&.count %></td>
+            <td class="text-end"><%= to_curr val.transmittable&.batches&.sum(:premium) %></td>
+            <td><%= val.transmittable&.status&.titleize %></td>
             <!--
               <% if current_user == transmittal.user  %>
                 <td>

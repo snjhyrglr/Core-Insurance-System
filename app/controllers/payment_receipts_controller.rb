@@ -129,13 +129,19 @@ end
   end
 
   def cancel
-    if @payment_receipt.update(status: :cancelled, cancelled_date: Date.today, editor: current_user)
-      tracker = @payment_receipt.invoices.first.invoice_request_tracker
-      PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
-      @payment_receipt.invoice_receipts.destroy_all
+    is_return = params[:is_return] == "true" ? true : false
+
+    if is_return
+      @payment_receipt.update(status: :pending, cancelled_date: nil, editor: current_user)
+    else
+      if @payment_receipt.update(status: :cancelled, cancelled_date: Date.today, editor: current_user)
+        tracker = @payment_receipt.invoices.first.invoice_request_tracker
+        PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
+        @payment_receipt.invoice_receipts.destroy_all
+      end
     end
 
-    redirect_to @payment_receipt, alert: "Collection receipt cancelled.", status: :see_other
+    redirect_to @payment_receipt, alert: "Collection receipt #{is_return ? 'returned' : 'cancelled'}.", status: :see_other
   end
 
   def render_payment_uploader
