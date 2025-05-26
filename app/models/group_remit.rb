@@ -105,7 +105,7 @@ class GroupRemit < ApplicationRecord
     self.or_date || self.cashier_entries&.or_date
   end
 
-pa  def plan_acronym
+  def plan_acronym
     agreement.plan.acronym
   end
 
