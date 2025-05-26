@@ -107,6 +107,7 @@
           
           <th class="text-end" scope="col">Premium Due</th>
           <th class="text-center" scope="col"></th>
+          <th> Branch </th>
         </tr>
       </thead>
 
@@ -138,10 +139,23 @@
         <% end %>
       <% end %>
 
+<% if current_user.is_coop_user? && current_user.userable.admin? %>
+  <div class="card flex-grow-1">
+    <div class="card-body">
+      <%= render "remit_summary", group_remit: @group_remit, agreement: @agreement %>
     </div>
   </div>
+<% end %>
+
+
+                    
+
+
+    </div>
+
+          
+
+  </div>
 </div>
-
-
 
 
