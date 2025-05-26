@@ -176,7 +176,8 @@ def invoice_details
       bounding_box([0, bounds.top], width: 55, height: 30) do
       text "Received from", size: 8, inline_format: true
 
-      bounding_box([60, bounds.top], width: 260, height: 30) do
+      bounding_box([60, bounds.top], width: 300, height: 30) do
+      #stroke_bounds
       fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
       text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
       move_down 10
@@ -348,7 +349,8 @@ def invoice_details_2
       bounding_box([0, bounds.top], width: 55, height: 30) do
       text "Received from", size: 8, inline_format: true
 
-      bounding_box([60, bounds.top], width: 260, height: 30) do
+      bounding_box([60, bounds.top], width: 300, height: 30) do
+      #stroke_bounds
       fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
       text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
       move_down 10
