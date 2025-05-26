@@ -35,7 +35,7 @@ class MembersController < InheritedResources::Base
 
   def search
     @q = Member.ransack(params[:q])
-    @members = @q.result
+    @members = @q.result if @q.present?
   end
 
   def new
