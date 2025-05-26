@@ -45,7 +45,7 @@ class PaymentService
         end
 
         unless @group_remit.is_old_process?
-          @group_remit.cashier_entries << invoice
+          # @group_remit.cashier_entries << invoice
           @group_remit.process_coverage.update(for_invoice: true)
         end
       end
