@@ -34,8 +34,8 @@ class LoanInsurance::GroupRemit < GroupRemit
     end
   end
 
-  def compute_net_premium
-    net = compute_gross_premium - compute_coop_commission - compute_denied_premium
+  def compute_net_premium(user = nil)
+    net = compute_gross_premium(user) - compute_coop_commission(user) - compute_denied_premium
 
     # if self.paid? || self.for_payment?
     #   net -= approved_unused_premium_total
@@ -147,6 +147,28 @@ class LoanInsurance::GroupRemit < GroupRemit
   #     end
   #   end
   # end
+
+  def save_coop_remit
+    group_remit = GroupRemit.find(params[:id])
+    coop_branch_id = current_user.userable.coop_branch.id
+  
+    coop_input = CoopInputStatus.new(
+      group_remit_id: group_remit.id,  # pass id, not object
+      coop_branch_id: coop_branch_id,
+      status: 1
+    )
+  
+    if coop_input.save
+      redirect_to group_remit_path(group_remit), notice: "Input saved successfully. (Status: #{coop_input.status})"
+    else
+      error_messages = coop_input.errors.full_messages.join(", ")
+      redirect_to group_remit_path(group_remit), alert: "Failed to save input status: #{error_messages}"
+    end
+  end
+  
+  
+  
+
 
   def get_for_nmls
     batches.joins(:coop_member).select do |batch|

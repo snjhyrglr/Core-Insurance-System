@@ -24,7 +24,7 @@ class AgentsController < ApplicationController
 
 
      @agent = Agent.find(params[:id])
-    render json: @agent
+    # render json: @agent
   end
 
   def agent_reg_details

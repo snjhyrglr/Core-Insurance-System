@@ -204,6 +204,8 @@ class Batch < ApplicationRecord
     # gross_prem = sum(:premium)
     # approved_batches = self.approved
     approved_batches = self.where(insurance_status: [:approved, :reconsidered])
+
+
     gross_prem = 0
 
     approved_batches.each do |batch|

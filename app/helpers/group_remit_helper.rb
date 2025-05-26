@@ -40,6 +40,10 @@ module GroupRemitHelper
         button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit this batch?' } do
           "<i class='bi bi-send-fill'></i> Submit".html_safe
         end
+      
+        
+      
+
       else
         content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please answer all health declaration", style: "cursor: pointer" do
           content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
@@ -50,6 +54,47 @@ module GroupRemitHelper
     end
 
   end
+  
+  def render_save_lppi_remit_button(group_remit)
+    return unless group_remit.is_pending_or_renewal?
+  
+    coop_branch_id = current_user.userable.coop_branch.id
+    coop_id = current_user.userable.cooperative_id
+  
+    input_status = CoopInputStatus.where(
+      group_remit_id: group_remit.id,
+      coop_branch_id: coop_branch_id,
+      cooperative_id: coop_id
+    ).order(created_at: :desc).first
+    
+
+    puts "DEBUG: input_status = #{input_status.inspect}"
+
+
+    if input_status&.saved?
+      # Render "Undo Save" button
+      button_to(
+        undo_save_lppi_remit_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit),
+        method: :post,
+        data: { turbo_confirm: 'Undo Save and allow editing?' },
+        class: small_btn('warning')
+      ) do
+        "<i class='bi bi-arrow-counterclockwise'></i> Undo Save".html_safe
+      end
+    else
+      # Render "Save" button
+      button_to(
+        save_lppi_remit_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit),
+        method: :post,
+        data: { turbo_confirm: 'Save Remittance?' },
+        class: small_btn('primary')
+      ) do
+        "<i class='bi bi-save-fill'></i> Save".html_safe
+      end
+    end
+  end
+  
+
 
   def render_lppi_delete_btn(group_remit)
     if group_remit.is_pending_or_renewal?

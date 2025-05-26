@@ -9,6 +9,10 @@
             <%= render_lppi_submit_btn(@group_remit) %>
         <% end %>
 
+      <% if current_user.is_coop_user? && !current_user.userable.admin? %>
+          <%= render_save_lppi_remit_button(@group_remit) %>
+      <% end %>
+
         <% if current_user.is_mis? && @group_remit.or_number.blank? && @group_remit.is_old_process? %>
           <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
             <i class="bi bi-pencil-square"></i> <%= "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} Invoice" %>
