@@ -4,8 +4,8 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       remit_name: { source: "GroupRemit.name", cond: :like },
       invoice: { source: "GroupRemit.official_receipt", cond: :eq },
       premium: { source: "premium", searchable: false, orderable: true },
-      or_date: {source: "GroupRemit.or_date", cond: :eq},
-      status: {source: "GroupRemit.status", cond: :eq}
+      agent_commission: {source: "agent_commission", searchable: false, orderable: true},
+      or_date: {source: "GroupRemit.or_date", cond: :eq}    
     }
   end
 
@@ -17,8 +17,10 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
         premium: ActionController::Base.helpers.number_to_currency(
           record.attributes['premium'], unit: "₱", precision: 2, delimiter: ","
         ),
-        or_date: record.or_date,
-        status: record.status.humanize
+        agent_commission: ActionController::Base.helpers.number_to_currency(
+          record.attributes['agent_commission'], unit: "₱", precision: 2, delimiter: ","
+        ),        
+        or_date: record.or_date      
       }
     end
   end
@@ -60,7 +62,15 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
           WHEN group_remits.type = 'Remittance' THEN
             COALESCE(SUM(batches.premium), 0)
           ELSE 0
-        END AS premium"
+        END AS premium",
+
+        "CASE
+        WHEN group_remits.type = 'LoanInsurance::GroupRemit' THEN
+          COALESCE(SUM(loan_insurance_batches.agent_sf_amount), 0)
+        WHEN group_remits.type = 'Remittance' THEN
+          COALESCE(SUM(batches.agent_sf_amount), 0)
+        ELSE 0
+      END AS agent_commission"
       )
   end
 end
