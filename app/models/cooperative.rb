@@ -157,6 +157,15 @@ class Cooperative < ApplicationRecord
     name
   end
 
+  def self.find_coop(coop_id, old_code, cooperatives)
+    coop = cooperatives[coop_id]
+    unless coop
+      puts "WARNING: No cooperative found for ID: #{coop_id}, old_code: #{old_code}"
+      return nil
+    end
+    coop
+  end
+
   private
 
   def upcase_name
