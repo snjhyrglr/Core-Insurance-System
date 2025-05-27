@@ -184,7 +184,7 @@ end
   # end
 
   def new_invoices
-    @invoices = Treasury::CashierEntry.posted.without_receipts
+    @invoices = Treasury::CashierEntry.posted.without_receipts.by_branch(current_user.userable.branch)
   end
 
   def add_invoices
