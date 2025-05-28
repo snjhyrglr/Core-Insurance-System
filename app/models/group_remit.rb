@@ -784,7 +784,11 @@ class GroupRemit < ApplicationRecord
       batches.where(payment_category: :over_payment).sum(:loan_amount)
     when "under"
       batches.where(payment_category: :under_payment).sum(:loan_amount)
+    when "reconsidered"
+      batches.where(insurance_status: :reconsidered).sum(:loan_amount)
     end
+
+
   end
 
   def total_unused_prem(type)
@@ -922,6 +926,8 @@ class GroupRemit < ApplicationRecord
       batches.where(payment_category: :pending)#.sum(:coop_sf_amount)
     when "under"
       batches.where(payment_category: :under)#.sum(:coop_sf_amount)
+    when "reconsidered"
+      batches.where(insurance_status: :reconsidered)
     end
 
     if self.type == "LoanInsurance::GroupRemit"
@@ -968,6 +974,7 @@ class GroupRemit < ApplicationRecord
     when "pending" then batches.where(insurance_status: :pending)
     when "over" then batches.where(payment_category: :over)
     when "under" then batches.where(payment_category: :under)
+    when "reconsidered" then batches.where(insurance_status: :reconsidered)
     end
 
     filtered_batches = filtered_batches.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) if paid
