@@ -81,7 +81,7 @@
                   <%= link_to "RETURN TO MIS", 
                       mis_return_group_remit_path(process_coverage.group_remit), 
                       class: "dropdown-item", 
-                      onclick: "return confirm('Are you sure do you want to transfer to MIS?')" %>
+                      data: {turbo_method: :get, turbo_confirm: "return confirm('Are you sure do you want to transfer to MIS?')" } %>
                 <% end %>
 
                 <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
@@ -98,7 +98,7 @@
                         method: :get,
                         class: "dropdown-item",
                         form: { data: { turbo: false } },
-                        onclick: "return confirm('Recompute all coverages?')" %>
+                        data: {turbo_method: :get, turbo_confirm: "return confirm('Recompute all coverages?')" } %>
                   <% end %>
                 <% end %>
 
@@ -106,7 +106,7 @@
                 <% if current_user.admin? && ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
                   <%= link_to "TRANSFER BRANCH", transfer_form_process_coverage_path(process_coverage),
                       class: "dropdown-item",
-                      onclick: "return confirm('Are you sure?')", data: { turbo_frame: "modal" } %>
+                       data: {turbo_method: :get, turbo_confirm: "return confirm('Are you sure?')" } %>
                 <% end %>
               </ul>
             </div>

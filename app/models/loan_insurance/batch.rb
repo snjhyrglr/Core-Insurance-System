@@ -836,7 +836,7 @@ class LoanInsurance::Batch < Batch
       leftover_days = (expiry_date - month_anniversary).to_i
     end
 
-    months += 1 if leftover_days >= 15
+    months += 1 if leftover_days > 15
     months
   end
 
