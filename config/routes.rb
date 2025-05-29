@@ -651,6 +651,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     patch :update_batch_selected, on: :collection
     patch :set_group_pc, on: :collection
     patch :branch_transfer, on: :member
+    patch :submit_for_invoice, on: :member
     get :transfer_form, on: :member
     get :recompute, on: :member
     get :transfer_to_md, on: :member

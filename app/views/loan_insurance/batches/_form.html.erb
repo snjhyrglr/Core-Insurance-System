@@ -20,7 +20,7 @@
   
   <div class="<%= flex_justify_align('start', 'start') %> gap-2" style="height: auto;">
     <div class="form-inputs mb-3  "  >
-      <% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
+      <% if (batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0) || batch.group_remit.pending? %>
         <div class="row">
           <%= f.input :last_name, label: "Last Name" %>
           <%= f.input :first_name, label: "First Name" %>
