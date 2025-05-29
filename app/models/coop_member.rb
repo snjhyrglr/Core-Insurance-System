@@ -28,6 +28,7 @@ class CoopMember < ApplicationRecord
   belongs_to :coop_branch, optional: true
   belongs_to :member
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "coop_member_id", dependent: :destroy
+  has_many :batch_remarks, through: :loan_batches
   has_many :batch_health_decs, through: :loan_batches
   has_many :batches, dependent: :destroy
   has_many :batch_remits, through: :batches
@@ -62,6 +63,10 @@ class CoopMember < ApplicationRecord
 
   def birthdate
     self.member.birth_date
+  end
+
+  def for_correction
+    joins(batches)
   end
 
   def active_loans(group_remit, loan_type = nil)
