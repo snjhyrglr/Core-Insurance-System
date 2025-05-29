@@ -57,7 +57,8 @@ class PrintableReceiptPdf < Prawn::Document
 end
 
 def pr_block
-  bounding_box([35, cursor - 25], width: @w, height: 70) do
+  bounding_box([35, cursor - 25], width: @w - 70, height: 70) do
+    #stroke_bounds
     bounding_box([0, bounds.top], width: @w / 2, height: 70) do
       text_box "#{@view.l(@payment_receipt.receipt_date, format: :long)}",
                at: [55, bounds.top],
@@ -78,7 +79,7 @@ def pr_block
     bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
       font_size(11) { text " ", style: :bold, align: :center }
       move_down 3
-      font_size(14) { text "#{@payment_receipt.receipt_no}", color: 'CC0000', align: :center }
+      font_size(14) { text " ", color: 'CC0000', align: :center }
     end
   end
 end
@@ -117,8 +118,6 @@ move_down 8
 bounding_box([35, cursor], width: @w - 70) do
 
   invoice = @payment_receipt.invoices.first
-  cashier_entry = Treasury::CashierEntry.find_by(id: invoice&.id)
-
   formatted_amount = sprintf('%.2f', @payment_receipt&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
 
   data = [
@@ -164,6 +163,7 @@ bounding_box([35, cursor], width: @w - 70) do
              size: 10,
              style: :bold
   end
+
 end
 end
 
