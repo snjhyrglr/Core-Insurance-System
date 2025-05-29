@@ -221,6 +221,7 @@ Rails.application.routes.draw do
       get :assign_branch
       get :prod_summary
       get :treasury
+      get :sales_marketing
     end
   end
 

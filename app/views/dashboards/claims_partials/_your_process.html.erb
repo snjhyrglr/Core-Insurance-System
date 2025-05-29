@@ -4,7 +4,7 @@
         <div class="card bg-primary">
             <div class="card-body">
                 <p class="text-light card-title">YOUR PROCESS</p>
-                <% your_process = @process_claims.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } ) %>
+                <% your_process = process_claims.joins(:claim_approvers).where(claim_route: :evaluator_review, claim_approvers: { user: current_user } ) %>
                 <h2 class="text-light"><%= your_process.count %></h2>
                 <small class="text-light"><%= to_currency(your_process.to_a.sum(&:get_benefit_claim_total)) %></small>
             </div>
@@ -14,7 +14,7 @@
         <div class="card bg-primary">
             <div class="card-body">
                 <p class="text-light card-title">YOUR PROCESS</p>
-                <% your_process = @process_claims.includes(geo_region: :branch)
+                <% your_process = process_claims.includes(geo_region: :branch)
                                             .where(user_id: current_user, branches: { id: @my_branch.id })
                                             .where.not(entry_type: :coop)
                                             .where.not(claim_route: :released) %>
@@ -27,7 +27,7 @@
     <div class="card">
         <div class="card-body">
             <p class="card-title">COOP PROCESS</p>
-            <% coop_process = @process_claims.includes(geo_region: :branch)
+            <% coop_process = process_claims.includes(geo_region: :branch)
                                         .where(user_id: current_user, entry_type: :coop, branches: { id: @my_branch.id })
                                         .where.not(claim_route: :released) %>
             <h2 class="text-dark"><%= coop_process.count %></h2>
@@ -38,7 +38,7 @@
     <div class="card bg-info">
         <div class="card-body">
             <p class="text-dark card-title">RELEASE</p>
-            <% process_released = @process_claims.includes(geo_region: :branch)
+            <% process_released = process_claims.includes(geo_region: :branch)
                                         .where(user_id: current_user, claim_route: :released, branches: { id: @my_branch.id }) %>
             <h2 class="text-dark"><%= process_released.count %></h2>
             <small class="text-dark"><%= to_currency(process_released.to_a.sum(&:get_benefit_claim_total)) %></small>

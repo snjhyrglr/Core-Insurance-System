@@ -138,11 +138,18 @@ class ClaimsPdf < Prawn::Document
         bounding_box([50, y_position], width: 180) do
           text @pc.agreement.plan.name, size: 9
         end
-        y_position -=10
-        bounding_box([50, y_position], width: 180) do
-          text @pc.agreement.moa_name, size: 9
+        if @pc.agreement_benefit.present?
+          move_down 10
+          bounding_box([50, cursor], width: 180) do
+            text @pc.agreement_benefit.name, size: 8
+          end
         end
-        move_down 10
+        if @pc.agreement.moa_name.present? 
+          move_down 10
+          bounding_box([50, cursor], width: 180) do
+            text @pc.agreement.moa_name, size: 8
+          end
+        end
         data = [['Benefit(s)', 'Amount']]
         @pc.claim_benefits.each do |cb|
           data += [["#{cb.benefit.name}","#{num_format(cb.amount)}"]]

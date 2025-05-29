@@ -1,142 +1,72 @@
 
+
 <%= content_tag :h1, "#{@territory.name} Territory" %>
 <%= render 'dashboards/claims_partials/fiscal_year' %>
-<div class="row">
-  <div class="col-md-12 mb-3">
-    <div class="card">
-      <div class="card-header lead fw-bolder">AGREEMENTS</div>
-      <div class="card-body d-flex gap-2">
-        <div class="card-group h-100 col-9">
-          <div class="card bg-light">
+<%= render 'dashboards/coso_partials/agreement_coop' %>
+
+<% @territory.branches.each do |branch| %>
+<%= content_tag :h5, branch.name %>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header lead fw-bolder">UNDERWRITING</div>
+        <div class="card-body">
+          <div class="card-group h-100">
+            <div class="card bg-info">
+              <div class="card-body">
+                <p class="text-dark card-title">OVERALL</p>
+                <h2 class="text-dark"><%= @process_coverages.count %></h2>
+              </div>
+              <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "All", current_date: @current_date, date_type: "yearly", title: "OVERALL"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
+            </div>
+            <div class="card bg-success">
+              <div class="card-body">
+                <p class="text-light card-title">APPROVED</p>
+                <h2 class="text-light"><%= @approved_pcs.count %></h2>
+              </div>
+              <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Approved", current_date: @current_date, date_type: "yearly", title: "APPROVED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
+            </div>
+            <div class="card bg-danger">
+              <div class="card-body">
+                <p class="text-light card-title">DENIED</p>
+                <h2 class="text-light"><%= @denied_pcs.count %></h2>
+              </div>
+              <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Denied", current_date: @current_date, date_type: "yearly", title: "DENIED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
+            </div>
+          </div>
+          <div class="card text-light bg-secondary h-100 mt-2">
             <div class="card-body">
-              <p class="text-dark card-title">OVERALL</p>
-              <h2 class="text-primary"><%= @agreements.count %></h2>
-            </div>
-            <div class="card-footer">
-              <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, agreements_path, class: "text-muted small" %>
-            </div>
-          </div>
-          <div class="card bg-light">
-            <div class="card-body">
-              <p class="text-dark card-title">LPPI</p>
-              <h2 class="text-dark"><%= @lppi_agreements.count %></h2>
-            </div>
-            <div class="card-footer">
-              <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, agreements_path, class: "text-muted small" %>
-            </div>
-          </div>
-          <div class="card bg-light">
-            <div class="card-body">
-              <p class="text-dark card-title">GYRT</p>
-              <h2 class="text-dark"><%= @gyrt_agreements.count %></h2>
-            </div>
-            <div class="card-footer">
-              <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, agreements_path, class: "text-muted small" %>
-            </div>
-          </div>
-          <div class="card bg-light">
-            <div class="card-body">
-              <p class="text-dark card-title">OTHER PLANS</p>
-              <h2 class="text-dark"><%= @other_agreements.count %></h2>
-            </div>
-            <div class="card-footer">
-              <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, agreements_path, class: "text-muted small" %>
-            </div>
-          </div>
-        </div>
-        <div class="card bg-light col-3">
-          <div class="card-body">
-            <p class="text-dark card-title">COOPERATIVES</p>
-            <h2 class="text-primary"><%= num_delimit(@cooperatives.with_agreements_per_territory(current_user).count) %></h2>
-          </div>
-          <div class="card-footer">
-            <%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, cooperatives_path(s: "coso" ), class: "text-muted small" %>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <!--
-  <div class="col-md-4">
-    <div class="row">
-      <div class="col-md-12 mb-3">
-        <div class="card text-dark bg-info h-100">
-          <div class="card-body">
-            <% if @pending_pcs.where(status: :for_vp_approval).count == 0 %>
-              <h5 class="card-title">Great news,</h5>
-              <small class="text-muted">You currently have no pending processing sheet for evaluation. Keep up the excellent work!</small>
-            <% else %>
-              <h5 class="card-title">For C.O.S.O. Approval</h5>
-              <small>While you were away, the following claims have been assigned to you for evaluation:</small><br>
-              <h2 class="text-center mt-3"><%= link_to @pending_pcs.where(status: :for_vp_approval).count, cov_list_process_coverages_path(cov_type: "vp approval", current_date: @current_date, date_type: "yearly", title: "For C.O.S.O. Approval"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></h2>
-            <% end %>
-          </div>
-          <div class="card-footer">
-              <%#= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, index_show_claims_process_claims_path(p: get_route_evaluators), class: "text-dark" %>     
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  -->
-</div>
-<div class="row">
-  <div class="col-md-6 mb-3">
-    <div class="card">
-      <div class="card-header lead fw-bolder">UNDERWRITING</div>
-      <div class="card-body">
-        <div class="card-group h-100">
-          <div class="card bg-info">
-            <div class="card-body">
-              <p class="text-dark card-title">OVERALL</p>
-              <h2 class="text-dark"><%= @process_coverages.count %></h2>
-            </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "All", current_date: @current_date, date_type: "yearly", title: "OVERALL"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
-          </div>
-          <div class="card bg-success">
-            <div class="card-body">
-              <p class="text-light card-title">APPROVED</p>
-              <h2 class="text-light"><%= @approved_pcs.count %></h2>
-            </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Approved", current_date: @current_date, date_type: "yearly", title: "APPROVED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
-          </div>
-          <div class="card bg-danger">
-            <div class="card-body">
-              <p class="text-light card-title">DENIED</p>
-              <h2 class="text-light"><%= @denied_pcs.count %></h2>
-            </div>
-            <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Denied", current_date: @current_date, date_type: "yearly", title: "DENIED"), class: "text-light", data: {turbo_frame: "remote_modal"} %></small></div>
-          </div>
-        </div>
-        <div class="card text-light bg-secondary h-100 mt-2">
-          <div class="card-body">
-            <% if current_user.userable.employee_teams.nil? %>
-              <h5 class="card-title">Join a team!!!</h5>
-            <% else %>
-              <% if @for_coso_approval.count == 0 %>
-                <h5 class="card-title">Great news,</h5>
-                <small class="text-light">You currently have no pending processing sheet for evaluation. Keep up the excellent work!</small>
+              <% if current_user.userable.employee_teams.nil? %>
+                <h5 class="card-title">Join a team!!!</h5>
               <% else %>
-                <h5 class="card-title">For Evaluation</h5>
-                <small>While you were away, the following processing sheet have been assigned to you for evaluation:</small><br>
-                <h2 class="text-center mt-3"><%= link_to @for_coso_approval.count, cov_list_process_coverages_path(cov_type: "vp approval", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-light", data: {turbo_frame: "remote_modal"} %></h2>
+                <% if @for_coso_approval.count == 0 %>
+                  <h5 class="card-title">Great news,</h5>
+                  <small class="text-light">You currently have no pending processing sheet for evaluation. Keep up the excellent work!</small>
+                <% else %>
+                  <h5 class="card-title">For Evaluation</h5>
+                  <small>While you were away, the following processing sheet have been assigned to you for evaluation:</small><br>
+                  <h2 class="text-center mt-3"><%= link_to @for_coso_approval.count, cov_list_process_coverages_path(cov_type: "vp approval", current_date: @current_date, date_type: "yearly", title: "PENDING"), class: "text-light", data: {turbo_frame: "remote_modal"} %></h2>
+                <% end %>
               <% end %>
-            <% end %>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="col-md-6 mb-3">
-    <div class="card">
-      <div class="card-header lead fw-bold">CLAIMS</div>
-      <div class="card-body">
-        <%= render 'dashboards/claims_partials/for_evaluate' %>
-        <%= render 'dashboards/claims_partials/for_process' %>
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header lead fw-bold">CLAIMS</div>
+        <div class="card-body">
+         <% @claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                            .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: branch.id }) %>
+          <%= render 'dashboards/claims_partials/for_evaluate', evaluate: @claims.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user }) %>
+          <%= render 'dashboards/claims_partials/for_process', claims: @claims %>
+          <%= render 'dashboards/claims_partials/ca_status', branch: branch, claims: @claims %>
+        </div>
       </div>
     </div>
   </div>
-</div>
+<% end %>
 
 <div class="card">
   <div class="card-header">Premium vs Claims</div>
