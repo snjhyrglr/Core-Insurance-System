@@ -13,6 +13,7 @@
       <th class="text-end">Sum Insured</th>
       <th class="text-end">Premium</th>
       <th class="text-end">Unused</th>
+      <th class="text-end">Status</th>
     </tr>
   </thead>
   <tbody>
@@ -34,6 +35,10 @@
         <td class="text-end">
           <%= number_to_currency(batches.sum { |b| b.unused || 0 }, unit: "₱", precision: 2) %>
         </td>
+        <td class="text-end">
+            <%= @group_remit.branch_status_for(batches.first.coop_member.coop_branch_id) %>
+        </td>
+
       </tr>
     <% end %>
   </tbody>

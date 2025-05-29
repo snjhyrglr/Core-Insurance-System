@@ -139,8 +139,10 @@
       @coop_members_select_options ||= begin
         @coop_members = if current_user.is_coop_user? && current_user.userable.admin?
                           @cooperative.coop_members
-                        else
+                        elsif current_user.is_coop_user? && !current_user.userable.admin?
                           @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
+                        else 
+                          @cooperative.coop_members
                         end
 
         @coop_members.includes(:coop_branch).map { |member|
@@ -328,10 +330,20 @@ end
     end
 
     def destroy_batches
-      if @group_remit.batches.destroy_all
+      if @current_user.is_coop_user?
+        batches = @group_remit.batches.where(creator_id: @current_user.id)
+      else
+        batches = @group_remit.batches
+      end
+    
+      if batches.any?
+        batches.destroy_all
         redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Members cleared"
+      else
+        redirect_to loan_insurance_group_remit_path(@group_remit), alert: "No members to clear"
       end
     end
+    
 
     private
     # create a secure params

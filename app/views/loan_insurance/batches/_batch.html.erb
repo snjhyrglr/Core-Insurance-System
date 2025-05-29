@@ -50,13 +50,19 @@
       <%= content_tag :small, to_curr(batch.adjusted_prem - batch.adjusted_coop_sf), class: "text-danger" %>
     <% end %>
   </td>
+
+
   <td class="align-middle text-end ps-4">
-    <%= render 'loan_insurance/batches/action_buttons', 
-			group_remit: group_remit,
-			batch: batch,
-			agreement: agreement,
-      member: batch.member_details
-		%>
-  </td>
+  <%= render 'loan_insurance/batches/action_buttons', 
+    group_remit: group_remit,
+    batch: batch,
+    agreement: agreement,
+    member: batch.member_details,
+    disabled: !group_remit.should_render_buttons_for?(current_user)
+  %>
+</td>
+
+  
+
   <td> <%= batch.coop_member.coop_branch %> </td>
 </tr>

@@ -167,8 +167,21 @@ class LoanInsurance::GroupRemit < GroupRemit
   end
   
   
+  def should_render_buttons_for?(user)
+    return true unless user.is_coop_user?
   
-
+    coop_branch_id = user.userable.try(:coop_branch)&.id
+    coop_id = user.userable.try(:cooperative_id)
+  
+    input_status = CoopInputStatus.where(
+      group_remit_id: id,
+      coop_branch_id: coop_branch_id,
+      cooperative_id: coop_id
+    ).order(created_at: :desc).first
+  
+    !input_status&.saved?
+  end
+  
 
   def get_for_nmls
     batches.joins(:coop_member).select do |batch|

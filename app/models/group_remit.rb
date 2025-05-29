@@ -581,6 +581,9 @@ end
     end
   end
 
+
+
+
   def batches_with_incorrect_prem
     batches.where("premium != system_premium").where("system_premium > 0")
   end
@@ -1027,6 +1030,11 @@ end
         .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
         .count("DISTINCT group_remits.id")
   end
+
+  def branch_status_for(coop_branch_id)
+    coop_input_statuses.find_by(coop_branch_id: coop_branch_id)&.status
+  end
+
 
 
 

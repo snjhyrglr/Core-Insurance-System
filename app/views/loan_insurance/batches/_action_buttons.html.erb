@@ -1,96 +1,85 @@
-<% batch_presenter = BatchPresenter.new(batch, agreement) %>
+<% disabled = local_assigns[:disabled] %>
 
-<div  class="d-flex gap-1 flex-wrap" style="width: 110px">
-  <%#= link_to loan_insurance_batch_path(batch),
-		data: {turbo_frame: "modal-xl"}, 
-		class: small_btn('outline-primary'), 
-		title: 'View' do
-		<i class="bi bi-eye-fill"></i>
-	%>
-  <%# end %>
-  <%= link_to loan_insurance_history_index_path(coop_member_id: batch.coop_member_id),
-		data: {turbo: false}, 
-		class: small_btn('outline-primary'),
-		title: 'History' do
-	%>
-  <i class="bi bi-clock-history"></i>
-<% end %>
-<% if batch.remarks.exists? %>
-  <%= link_to modal_remarks_loan_insurance_batch_path(batch), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>
-    <i class="bi bi-card-list"></i>
-  <% end %>
-<% end %>
-<% if batch.health_declaration.exists? %>
-  <%= link_to health_dec_group_remit_batch_path(group_remit, batch, batch_type: batch.class.name), 
-			class: small_btn('outline-primary'), 
-			title: 'Health Declaration Form',
-			data: { turbo_frame: "reg_form_modal_xl" } do %>
-    <i class="bi bi-file-earmark-medical"></i>
-  <% end %>
-<% end %>
-<% #if batch.substandard == false && batch.batch_remarks.where(status: [:prem_adjust, :cov_adjust]).count > 0 %>
-<% if batch.substandard == true && batch.adjusted_coverages.count > 0 %>
-  <%= link_to adjustments_loan_insurance_batch_path(batch),
-				class: small_btn('outline-primary'),
-				title: "Substandard",
-				data: { turbo_frame: "reg_form_modal_xl"} do %>
-    <%= bootstrap_icon "plus-slash-minus" %>
-  <% end %>
-<% end %>
-<% if group_remit.pending? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit) or group_remit_by_agent?(group_remit)) %>
-  <% unless batch.health_declaration.exists?  %>
-    <%= link_to new_group_remit_batch_health_declaration_path(group_remit, batch, batch_type: batch.class.name),
-				class: small_btn('warning'), 
-				title: 'Health Declaration Form',
-				data: { turbo_frame: "reg_form_modal_xl" } do %>
-      <i class="bi bi-file-earmark-medical"></i>
+<div class="d-flex gap-1 flex-wrap" style="width: 110px">
+  <% unless disabled %>
+    <%= link_to loan_insurance_history_index_path(coop_member_id: batch.coop_member_id),
+      data: { turbo: false },
+      class: small_btn('outline-primary'),
+      title: 'History' do %>
+      <i class="bi bi-clock-history"></i>
     <% end %>
-  <% end %>
-  <% unless batch.terminated? %>
-    <%= link_to edit_loan_insurance_batch_path(batch, group_remit_id: group_remit.id, edit: true),
-				data: {turbo_frame: "modal"}, 
-				class: small_btn('outline-primary'), 
-				title: 'Edit' do
-			%>
-    <i class="bi bi-pencil-square"></i>
-  <% end %>
-  <%= button_to loan_insurance_batch_path(batch), 
-				method: :delete,
-				title: 'Delete',
-				form: { 
-				data: { turbo_frame: "_top", 
-				turbo_confirm: "Delete entry: #{member.last_name}, #{member.first_name} #{member.middle_name}?" } 
-				}, 
-				class: small_btn('outline-danger') do %>
-    <i class="bi bi-trash-fill"></i>
-  <% end %>
-  <% if batch.unused_loan_id and batch.unused_loan_id != 0 %>
-    <% batch = batch.decorate %>
-    <%= button_to remove_unused_loan_insurance_batch_path(batch), 
-					title: 'Remove unused premium',
-					method: :get,
-					data: { turbo_frame: "_top", 
-					turbo_confirm: "Remove unused for #{member.last_name}, #{member.first_name} #{member.middle_name}? \n\nPrevious loan details:\nLoan type: #{batch.prev_loan_type}\nLoan amount: #{to_curr(batch.prev_loan_amount)}\nEffectivity date: #{month_day_year(batch.prev_loan_eff_date)} " },
-					class: small_btn('outline-danger') do %>
-      <i class="bi bi-calendar2-x"></i>
+
+    <% if batch.remarks.exists? %>
+      <%= link_to modal_remarks_loan_insurance_batch_path(batch), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>
+        <i class="bi bi-card-list"></i>
+      <% end %>
     <% end %>
+
+    <% if batch.health_declaration.exists? %>
+      <%= link_to health_dec_group_remit_batch_path(group_remit, batch, batch_type: batch.class.name), 
+        class: small_btn('outline-primary'), 
+        title: 'Health Declaration Form',
+        data: { turbo_frame: "reg_form_modal_xl" } do %>
+        <i class="bi bi-file-earmark-medical"></i>
+      <% end %>
+    <% end %>
+
+    <% if batch.substandard? && batch.adjusted_coverages.any? %>
+      <%= link_to adjustments_loan_insurance_batch_path(batch),
+        class: small_btn('outline-primary'),
+        title: "Substandard",
+        data: { turbo_frame: "reg_form_modal_xl"} do %>
+        <%= bootstrap_icon "plus-slash-minus" %>
+      <% end %>
+    <% end %>
+
+    <% if group_remit.pending? && (group_remit_by_mis?(group_remit) || group_remit_by_coop?(group_remit) || group_remit_by_agent?(group_remit)) %>
+      <% unless batch.health_declaration.exists? %>
+        <%= link_to new_group_remit_batch_health_declaration_path(group_remit, batch, batch_type: batch.class.name),
+          class: small_btn('warning'),
+          title: 'Health Declaration Form',
+          data: { turbo_frame: "reg_form_modal_xl" } do %>
+          <i class="bi bi-file-earmark-medical"></i>
+        <% end %>
+      <% end %>
+
+      <% unless batch.terminated? %>
+        <%= link_to edit_loan_insurance_batch_path(batch, group_remit_id: group_remit.id, edit: true),
+          data: { turbo_frame: "modal" },
+          class: small_btn('outline-primary'),
+          title: 'Edit' do %>
+          <i class="bi bi-pencil-square"></i>
+        <% end %>
+
+        <%= button_to loan_insurance_batch_path(batch),
+          method: :delete,
+          title: 'Delete',
+          form: {
+            data: {
+              turbo_frame: "_top",
+              turbo_confirm: "Delete entry: #{member.last_name}, #{member.first_name} #{member.middle_name}?"
+            }
+          },
+          class: small_btn('outline-danger') do %>
+          <i class="bi bi-trash-fill"></i>
+        <% end %>
+
+        <% if batch.unused_loan_id.present? && batch.unused_loan_id != 0 %>
+          <% batch = batch.decorate %>
+          <%= button_to remove_unused_loan_insurance_batch_path(batch),
+            title: 'Remove unused premium',
+            method: :get,
+            data: {
+              turbo_frame: "_top",
+              turbo_confirm: "Remove unused for #{member.last_name}, #{member.first_name} #{member.middle_name}?\n\nPrevious loan details:\nLoan type: #{batch.prev_loan_type}\nLoan amount: #{to_curr(batch.prev_loan_amount)}\nEffectivity date: #{month_day_year(batch.prev_loan_eff_date)}"
+            },
+            class: small_btn('outline-danger') do %>
+            <i class="bi bi-calendar2-x"></i>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <span class="text-muted small">Locked</span>
   <% end %>
-<% end %>
-<% end %>
-<% if batch.remarks_correction("for_correction").count > 0 && batch.remarks_correction("corrected").count == 0 %>
-  <%#= link_to edit_birthdate_loan_insurance_batch_path(batch, group_remit_id: group_remit.id),
-			data: {turbo_frame: "modal"}, 
-			class: small_btn('outline-primary'), 
-			title: 'Edit' do
-			%>
-  <!--i class="bi bi-pencil-square"></i-->
-  <%# end %>
-  <%= link_to edit_loan_insurance_batch_path(batch, group_remit_id: group_remit.id, edit: true),
-			data: {turbo_frame: "modal"}, 
-			class: small_btn('outline-primary'), 
-			title: 'Edit' do
-		%>
-  <i class="bi bi-pencil-square"></i>
-<% end %>
-<% end %>
 </div>

@@ -58,13 +58,17 @@
       </div>
       <div class="<%= flex_justify_align('center') %> gap-5">
 
-        <% if group_remit_is_enrollable?(@group_remit) %>
+      
+        <% if group_remit_is_enrollable?(@group_remit, @current_user) %>
+ 
           <div class="card d-flex">
             <div class="card-header" style="width: 100%;">
               <div class="text-center">
                 <%= content_tag :span, "Enrollment Form", class: 'text-primary' %>
+
               </div>
             </div>
+
             <div class="card-body" >
               <%= render_lppi_form(@group_remit, @batch, @coop_members_select_options) %>
             </div>
