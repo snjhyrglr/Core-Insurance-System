@@ -1,9 +1,20 @@
 
-<%#= search_form_for @q, url: search_members_path, method: :get do |f| %>
+<%= search_form_for @q, url: search_members_path, builder: SimpleForm::FormBuilder, method: :get do |f| %>
   <%#= f.label :last_name_or_first_name_or_cont %>
   <%#= f.search_field :last_name_or_first_name_cont %>
-  <%#= f.submit "Search" %>
-<%# end %>
+
+  <div class="col-5">
+    <div class="input-group mb-3">
+      <%= f.text_field :last_name_or_first_name_cont, label: false, class: "form-control", placeholder: "Search by name..", aria: { label: "Search", describedby: "button-addon2" } %>
+      <%= button_tag type: 'submit', class: "btn btn-outline-success" do %>
+        <%= bootstrap_icon "search" %>
+      <% end %>
+      <%= link_to search_members_path, class: "btn btn-outline-secondary" do %>
+        <%= bootstrap_icon "arrow-counterclockwise" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
 
 
 <table class="table mt-2">
@@ -17,14 +28,20 @@
     </tr>
   </thead>
   <tbody>
-    <%# @members.each do |member| %>
+    <% if @members.present? %>
+      <% @members.each do |member| %>
+        <tr>
+          <td><%= member.last_name %></td>
+          <td><%= member.first_name %></td>
+          <td><%= member.middle_name %></td>
+          <td><%= member.birth_date %></td>
+          <td><%= link_to "View", show_coverages_member_path(member) %></td>
+        </tr>
+      <% end %>
+    <% else %>
       <tr>
-        <td><%#= member.last_name %></td>
-        <td><%#= member.first_name %></td>
-        <td><%#= member.middle_name %></td>
-        <td><%#= member.birth_date %></td>
-        <td><%#= link_to "View", show_coverages_member_path(member) %></td>
+        <td colspan=5 class="lead text-center">NO RECORD(S).</td>
       </tr>
-    <%# end %>
+    <% end %>
   </tbody>
 </table>
