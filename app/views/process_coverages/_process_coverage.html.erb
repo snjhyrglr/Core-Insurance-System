@@ -39,7 +39,6 @@
                 <% if process_coverage.group_remit.remarks.present? %>
                   <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
                 <% end %>
-                <!-- temporary removed 
                 <% if group_remit.refund_amount && group_remit.mis_entry? %>
                   <div class="card">
                     <div class="card-header">
@@ -83,7 +82,6 @@
                     </div>
                   </div>
                 <% end %>
-                -->
               </div>
             </div>
           </div>
