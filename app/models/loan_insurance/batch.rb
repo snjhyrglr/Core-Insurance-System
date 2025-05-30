@@ -67,6 +67,7 @@ class LoanInsurance::Batch < Batch
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due)
       end
 
+
       ctr += 1 if batch.save!
     end
     return ctr

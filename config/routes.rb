@@ -347,6 +347,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     collection do
       post :import
       get :search
+      get :reindex
     end
     get :show_coverages, on: :member
     get :show_aggregate_loans, on: :member

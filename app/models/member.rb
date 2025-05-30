@@ -1,7 +1,13 @@
 class Member < ApplicationRecord
   include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+  ActiveRecord_Relation.include Pagy::Meilisearch
 
   meilisearch do
+
+    attribute :cooperatives do 
+      self.cooperatives.collect(&:name)
+    end
   end
 
   attr_accessor :denied_enrollee_id
@@ -26,6 +32,8 @@ class Member < ApplicationRecord
 
   has_many :member_dependents, dependent: :destroy
   accepts_nested_attributes_for :coop_members
+
+  scope :meilisearch_import, -> { includes(:cooperatives) }
 
 
   def unselected_dependents(selected_dependent_ids)
