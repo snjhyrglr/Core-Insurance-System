@@ -2,12 +2,15 @@
   <%= link_to '<i class="bi bi-chevron-left"></i>'.html_safe, :back, class: small_btn("secondary") %>
 
   <% if @entry.posted? %>
-    <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe,
-        treasury_cashier_entry_path(@entry, format: :pdf, action_type: 'print'),
-        class: small_btn("outline-primary"),
-        target: "_blank",
-        title: "Print"
-    %>
+    <% if can? :manage, @entry %>
+      <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe,
+          treasury_cashier_entry_path(@entry, format: :pdf, action_type: 'print'),
+          class: small_btn("outline-primary"),
+          target: "_blank",
+          title: "Print"
+      %>
+    <% end %>
+    
     <%= link_to '<i class="bi bi-filetype-pdf"></i>'.html_safe,
         treasury_cashier_entry_path(@entry, format: :pdf, action_type: 'download'),
         class: small_btn("outline-primary"),
@@ -21,7 +24,7 @@
       <% when 'LoanInsurance::GroupRemit' then lppi_summary_loan_insurance_group_remit_path(@entry.entriable, invoice_id: @entry.id) %>
       <% when 'Remittance' then gyrt_summary_group_remit_path(@entry.entriable, invoice_id: @entry.id) %>
     <% end %>
-    
+
     <%= link_to summary_link, class: small_btn('outline-primary'), title: 'Summary Report' do %>
       <i class="bi bi-download"></i> Summary
     <% end %>

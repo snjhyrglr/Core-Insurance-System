@@ -53,14 +53,16 @@
   <!-- PREMIUM DUE -->
   <td class="text-end">
     <%= to_curr(cov.lppi_premium_due) %>
-    <% if cov.lppi_premium_due != cov.system_premium and !cov.group_remit.is_old_process? %>
+    <% if cov.lppi_premium_due != cov.system_premium %>
       <br>
       <%= content_tag :small, "System Due: #{to_curr(cov.system_premium)}", class: cov.lppi_premium_due < cov.system_premium ? "text-danger" : "text-success" %>    
   <% end %>
   </td>
-  <% if process_coverage.group_remit.agreement.grace_period? %>
-    <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
-  <% end %>
+  <!--
+    <% if process_coverage.group_remit.agreement.grace_period? %>
+      <td class="text-end"><%= to_curr(cov.grace_period_prem) %></td>
+    <% end %>
+  -->
   
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
@@ -79,14 +81,16 @@
   <!-- PREMIUM PAID -->
   <td class="text-end">
     <%= to_curr(cov.lppi_premium_paid) %>
+    <!--
     <% if (cov.under_payment? || cov.over_payment?) && cov.lppi_premium_paid > 0 %>
       <br>
       <%= content_tag :small, to_curr(cov.get_under_over_payment), class: cov.under_payment? ? "text-danger" : "text-success" %>
     <% end %>
+    -->
   </td>
 
   <td>
-    <% if (!cov.invoice_id.present?) && process_coverage.user_checking_action?(current_user) %>
+    <% if (!cov.invoice_id.present?) && process_coverage.user_checking_action?(current_user) && (process_coverage.group_remit.under_review? || process_coverage.group_remit.with_substandard_members?) %>
       <%# if !process_coverage.approved? and process_coverage.processor == current_user.userable && !cov.invoice_id.present? %>
       <div class="dropdown">
         <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">

@@ -28,10 +28,10 @@
             <td class="text-end"><%= to_curr(group_remit.total_unused_prem("all")) %></td>
             <td class="text-end"><%= to_curr(group_remit.total_excess("all"))%></td>
           <% end %>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.coop_comm_system_prem:  group_remit.total_coop_comm("all")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.coop_comm_system_prem : group_remit.total_coop_comm("all")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("all")) %></td>
           <td class="text-end">
-            <%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_paid : group_remit.total_premium_paid("all")) %>
+            <%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium('all') : group_remit.total_premium_paid("all")) %>
           </td>
         </tr>
         <tr>
@@ -39,8 +39,8 @@
           <td class="text-center"><%= process_coverage.count_batches("approved") %></td>
           <td class="text-end"><%= to_curr(group_remit.total_loan_amount("approved")) %></td>
           <td class="text-end">
-            <%#= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("approved") : group_remit.total_premium("approved")) %>
-            <%= to_curr(group_remit.total_premium("approved")) %>
+            <%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("approved") : group_remit.total_premium("approved")) %>
+            <%# <%= to_curr(group_remit.total_premium("approved")) %>
           </td>
           <% if group_remit.agreement.unusable? %>
             <td class="text-end"><%= to_curr(group_remit.total_unused_prem("approved")) %></td>
@@ -48,15 +48,15 @@
           <% end %>
           <td class="text-end"><%= to_curr(group_remit.total_coop_comm("approved")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("approved")) %></td>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_paid("approved") : group_remit.total_premium_paid("approved")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("approved") : group_remit.total_premium_paid("approved")) %></td>
         </tr>
         <tr>
           <td>Denied</td>
           <td class="text-center"><%= process_coverage.count_batches("denied") %></td>
           <td class="text-end"><%= to_curr(group_remit.total_loan_amount("denied")) %></td>
           <td class="text-end">
-            <%#= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("denied") : group_remit.total_premium("denied")) %>
-            <%= to_curr(group_remit.total_premium("denied")) %>
+            <%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("denied") : group_remit.total_premium("denied")) %>
+            <%#= to_curr(group_remit.total_premium("denied")) %>
           </td>
           <% if group_remit.agreement.unusable? %>
             <td class="text-end"><%= to_curr(group_remit.total_unused_prem("denied")) %></td>
@@ -64,15 +64,15 @@
           <% end %>
           <td class="text-end"><%= to_curr(group_remit.total_coop_comm("denied")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("denied")) %></td>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_paid("denied") : group_remit.total_premium_paid("denied")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("denied") : group_remit.total_premium_paid("denied")) %></td>
         </tr>
         <tr>
           <td>Pending</td>
           <td class="text-center"><%= process_coverage.count_batches("pending") %></td>
           <td class="text-end"><%= to_curr(group_remit.total_loan_amount("pending")) %></td>
           <td class="text-end">
-            <%#= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("pending") : group_remit.total_premium("pending")) %>
-            <%= to_curr(group_remit.total_premium("pending")) %>
+            <%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("pending") : group_remit.total_premium("pending")) %>
+            <%#= to_curr(group_remit.total_premium("pending")) %>
           </td>
           <% if group_remit.agreement.unusable? %>
             <td class="text-end"><%= to_curr(group_remit.total_unused_prem("pending")) %></td>
@@ -80,7 +80,29 @@
           <% end %>
           <td class="text-end"><%= to_curr(group_remit.total_coop_comm("pending")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("pending")) %></td>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_paid("pending") : group_remit.total_premium_paid("pending")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("pending") : group_remit.total_premium_paid("pending")) %></td>
+        </tr>
+        <tr>
+          <td>Reconsidered</td>
+          <td class="text-center"><%= process_coverage.count_batches("reconsidered") %></td>
+          <td class="text-end"><%= to_curr(group_remit.total_loan_amount("reconsidered")) %></td>
+          <td class="text-end">
+            <%#= to_curr(group_remit.is_old_process? ? group_remit.summary_prem_due("reconsidered") : group_remit.total_premium("reconsidered")) %>
+            <%= to_curr(group_remit.total_premium("reconsidered")) %>
+          </td>
+          <% if group_remit.agreement.unusable? %>
+          <td class="text-end"><%= to_curr(group_remit.total_unused_prem("reconsidered")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.total_excess("reconsidered"))%></td>
+        <% end %>
+        <td class="text-end"><%= to_curr(group_remit.total_coop_comm("reconsidered")) %></td>
+        <td class="text-end"><%= to_curr(group_remit.total_net_premium("reconsidered")) %></td>
+        <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("reconsidered") : group_remit.total_premium_paid("reconsidered")) %></td>
+
+
+
+        
+
+
         </tr>
         <%# if group_remit.batches.where(payment_category: :over_payment).count > 0 %>
           <!--tr>
@@ -100,31 +122,34 @@
         <%# end %>
       </tbody>
     </table>
-    <table class="table">
-      <h6 class="fw-bold">TOTAL PAID COVERAGES</h6>
-      <thead>
-        <tr>
-          <th scope="col" class="text-end">Coverage</th>
-          <th scope="col" class="text-end">Due</th>
-          <th scope="col" class="text-end">Unuse</th>
-          <th scope="col" class="text-end">Excess</th>
-          <th scope="col" class="text-end">Coop SF</th>
-          <th scope="col" class="text-end">Net</th>
-          <th scope="col" class="text-end">Paid</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <% paid_batches = group_remit.batches.paid_coverages %>
-          <td class="text-end"><%= to_curr(paid_batches.sum(:loan_amount)) %></td>
-          <td class="text-end"><%= to_curr(group_remit.total_premium("approved")) %></td>   
-          <td class="text-end"><%= to_curr(paid_batches.sum(:unused)) %></td>
-          <td class="text-end text-success"><%= to_curr(paid_batches.sum(:excess)) %></td>
-          <td class="text-end"><%= to_curr(paid_batches.total_coop_sf) %></td>
-          <td class="text-end"><%= to_curr(paid_batches.compute_net_premium) %></td>
-          <td class="text-end"><%= to_curr(paid_batches.compute_net_premium) %></td>
-        </tr>
-      </tbody>
-    </table>
+    <% unless group_remit.is_old_process? %>
+      <table class="table">
+        <h6 class="fw-bold">TOTAL PAID COVERAGES</h6>
+        <thead>
+          <tr>
+            <th scope="col" class="text-end">Coverage</th>
+            <th scope="col" class="text-end">Due</th>
+            <th scope="col" class="text-end">Unuse</th>
+            <th scope="col" class="text-end">Excess</th>
+            <th scope="col" class="text-end">Coop SF</th>
+            <th scope="col" class="text-end">Net</th>
+            <th scope="col" class="text-end">Paid</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <% paid_batches = group_remit.batches.paid_coverages %>
+            <td class="text-end"><%= to_curr(paid_batches.sum(:loan_amount)) %></td>
+            <td class="text-end"><%= to_curr(group_remit.total_premium("approved")) %></td>   
+            <td class="text-end"><%= to_curr(paid_batches.sum(:unused)) %></td>
+            <td class="text-end text-success"><%= to_curr(paid_batches.sum(:excess)) %></td>
+            <td class="text-end"><%= to_curr(paid_batches.total_coop_sf) %></td>
+            <td class="text-end"><%= to_curr(paid_batches.compute_net_premium) %></td>
+            <td class="text-end"><%= to_curr(paid_batches.compute_net_premium) %></td>
+          </tr>
+        </tbody>
+      </table>
+    <% end %>
   </div>
 </div>
+

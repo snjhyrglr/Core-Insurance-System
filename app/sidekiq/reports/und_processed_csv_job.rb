@@ -84,32 +84,48 @@ class Reports::UndProcessedCsvJob
   end
 
   def csv_headers
-    ["Code", "Reference#", "O.R. No.", "O.R. Date", "Cooperative", "Plan", "Marketing",
+    ["Code", "Reference#", "Invoice No.", "Invoice Date", "Cooperative", "Plan", "Marketing",
      "Member Count", "Gross Premium", "Coop Service Fee", "Unused", "Net Premium",
-     "Region", "Date", "Processor", "Status"]
+     "Region", "Date", "Processor", "Status", "MIS Status", "C.R.", "Old Process?"]
   end
 
   def build_csv_row(record)
     group_remit = record.group_remit
     agreement = group_remit&.agreement
-
+    invoice = record.get_or_number
+    invoice_date = record.get_or_date
+    receipts = group_remit.cashier_entries.flat_map do |entry|
+      if entry.payment_receipts.present?
+        entry.payment_receipts.map do |cr|
+          "#{cr.receipt_no} - #{cr.receipt_date}" # or just cr.receipt_no if you want only the number
+        end
+      else
+        ["NO C.R."]
+      end
+    end
+    old_process = group_remit.is_old_process? ? true : false
     [
       record.id,
       group_remit&.name,
-      group_remit&.official_receipt,
-      group_remit&.or_date,
+      invoice,
+      invoice_date,
       group_remit&.cooperative,
       agreement&.plan,
       agreement&.agent,
       group_remit&.count_batches,
-      group_remit&.total_premium_paid("all"),
-      group_remit&.total_coop_comm("all"),
+      # group_remit&.total_premium_paid("all")
+      group_remit.is_old_process? ? group_remit.summary_prem_due : group_remit.total_premium,
+      # group_remit&.total_coop_comm("all"),
+      group_remit.is_old_process? ? group_remit.coop_comm_system_prem : group_remit.total_coop_comm("all"),
       group_remit&.total_unused_prem("all"),
-      group_remit&.total_premium_due("all"),
+      group_remit.is_old_process? ? group_remit.total_net_premium('all') : group_remit.total_premium_paid("all"),
       agreement&.cooperative&.geo_region,
       record.created_at,
       record&.processor,
-      record.status
+      record.status,
+      record.group_remit.status,
+      receipts,
+      old_process
     ]
   end
 

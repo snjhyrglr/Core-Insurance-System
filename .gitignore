@@ -22,6 +22,7 @@ config/secrets.yml
 /public/uploads/*
 /config/database.yml
 /config/.DS_Store
+/data.ms/*
 ```
 
 /config/credentials/production.key

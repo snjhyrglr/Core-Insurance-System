@@ -1,5 +1,5 @@
 class Treasury::CashierEntriesController < ApplicationController
-  before_action :set_entry, only: %i[ show edit update cancel download print commission_breakdown]
+  before_action :set_entry, only: %i[ show edit update cancel return_to_pending download print commission_breakdown]
   before_action :set_entriables, only: %i[ new create edit update]
 
   def index
@@ -144,12 +144,19 @@ end
   end
 
   def cancel
+    is_return = params[:is_return] == "true" ? true : false
+
     ActiveRecord::Base.transaction do
-    tracker = @entry.invoice_request_tracker
-    @entry.update(cancelled_date: Date.today, editor: current_user)
+      tracker = @entry.invoice_request_tracker
+
+      if is_return
+        @entry.update(post_date: nil)
+      else
+        @entry.update(cancelled_date: Date.today, editor: current_user)
+      end
 
       if tracker.present?
-        tracker.trackable.invoice_cancelled!
+        is_return ? tracker.trackable.invoice_issued! : tracker.trackable.invoice_cancelled!
 
         if tracker.trackable_type == "LifeInvoiceRequest"
           batches = @entry.entriable_type == "LoanInsurance::GroupRemit" ? @entry.loan_batches : @entry.batches
@@ -160,9 +167,12 @@ end
       @entry.general_ledgers.update_all(transaction_date: nil)
     end
 
-    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice cancelled" if @entry.cancelled!
+    if is_return
+      redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice returned" if @entry.pending!
+    else
+      redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice cancelled" if @entry.cancelled!
+    end
   end
-
 
   def download
     @receipt = @entry

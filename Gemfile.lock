@@ -254,6 +254,10 @@ GEM
       activesupport (>= 5.2)
     hashery (2.1.2)
     htmlentities (4.3.4)
+    httparty (0.23.1)
+      csv
+      mini_mime (>= 1.0.0)
+      multi_xml (>= 0.5.2)
     humanize (3.1.0)
     i18n (1.14.7)
       concurrent-ruby (~> 1.0)
@@ -309,10 +313,18 @@ GEM
       net-smtp
     marcel (1.0.4)
     matrix (0.4.2)
+    meilisearch (0.32.0)
+      httparty (~> 0.22)
+    meilisearch-rails (0.16.0)
+      meilisearch (~> 0.32.0)
+      mutex_m (~> 0.2)
     method_source (1.1.0)
     mini_magick (4.13.2)
     mini_mime (1.1.5)
     minitest (5.25.4)
+    multi_xml (0.7.1)
+      bigdecimal (~> 3.1)
+    mutex_m (0.3.0)
     mysql2 (0.5.6)
     net-imap (0.5.6)
       date
@@ -609,6 +621,7 @@ PLATFORMS
   arm64-darwin-21
   arm64-darwin-22
   arm64-darwin-23
+  arm64-darwin-24
   x86_64-linux
 
 DEPENDENCIES
@@ -650,6 +663,7 @@ DEPENDENCIES
   jquery-rails
   letter_opener
   matrix (~> 0.4.2)
+  meilisearch-rails
   mysql2 (~> 0.5.5)
   nokogiri (~> 1.18.2)
   noticed (~> 2.4)

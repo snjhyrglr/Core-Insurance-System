@@ -174,6 +174,56 @@
           </div>
         <% end %>
         -->
+        <% if process_coverage.approved? %>
+          <hr>
+          <div class="row mb-3">
+            <div class="col-3">SUBMIT TO TREASURY</div>
+            <div class="col-2">:</div>
+            <div class="col-6">
+              <%= link_to "Submit", submit_for_invoice_process_coverage_path(process_coverage), 
+                data: { turbo_method: :patch, turbo_confirm: "return confirm('Are you sure?')" }, 
+                class: "link-primary" 
+              %>
+            </div>
+          </div>
+          <% if process_coverage.invoice_requests.present? %>
+            <div class="row">
+              <div class="col-3">SUBMITTED REQUESTS: </div>
+              <div class="col-12">
+                <% process_coverage.invoice_requests.each do |req| %>
+                  <div class="row">
+                    <div class="col-3">
+                      <%= "ID: #{req.id}" %>
+                    </div>
+                    <div class="col-3">
+                      <%= "Status: #{req.status.humanize.upcase}" %>
+                    </div>
+                    <div class="col-3">
+                      <% invoice = req.invoices.posted&.last %>
+                      <span>Invoice:</span>
+                      <% if invoice.present? %>
+                        <span><%= invoice.or_no %></span>
+                        <%= link_to "(show)", invoice, target: '_blank', class: 'small' %>
+                      <% else %>
+                        <span class="text-danger">NONE</span>
+                      <% end %>
+                    </div>
+                    <div class="col-3">
+                      <% receipt = invoice&.payment_receipts&.posted&.last %>
+                      <span>Receipt:</span>
+                      <% if receipt.present? %>
+                        <span><%= receipt.receipt_no %></span>
+                        <%= link_to "(show)", receipt, target: '_blank', class: 'small' %>
+                      <% else %>
+                        <span class="text-danger">NONE</span>
+                      <% end %>         
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
       </div>
     </div>
   </div>

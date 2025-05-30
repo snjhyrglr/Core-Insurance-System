@@ -4,7 +4,13 @@ class ProcessCoveragesController < ApplicationController
   before_action :authenticate_user!
   before_action :check_emp_department, except: :modal_remarks
   before_action :set_process_coverage,
-  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form recompute ]
+  only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form recompute submit_for_invoice]
+
+  def submit_for_invoice
+    if @process_coverage.create_invoice_request
+      redirect_to @process_coverage, notice: "Process Coverage is for Invoicing."
+    end
+  end
 
   def transfer_form
 
@@ -85,8 +91,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @pc_table_index
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
       .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -130,8 +135,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @pc_table_index
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
         .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -193,8 +197,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @process_coverages_x
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
         .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -236,8 +239,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         @process_coverages = @pc_table_index
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
       .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
                search: "%#{params[:search]}%")
 
@@ -691,7 +693,7 @@ class ProcessCoveragesController < ApplicationController
       redirect_to @process_coverage, alert: "No coverages has been recomputed."
     end
   end
-  
+
   def update_batch_prem
     # raise 'errors'
     @group_remit = @process_coverage.group_remit
@@ -823,7 +825,7 @@ class ProcessCoveragesController < ApplicationController
 
   def reprocess
     result = @process_coverage.update_reprocess(current_user, params[:status])
-
+    binding.pry
     if result == :requested
       msg = "Request to reprocess submitted."
     elsif result == :approved

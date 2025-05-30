@@ -109,7 +109,8 @@ class PrintableInvoicePdf < Prawn::Document
 
         bounding_box([0, bounds.top], width: 55, height: 30) do
           text " ", size: 8, inline_format: true
-        bounding_box([60, bounds.top], width: 260, height: 30) do
+        bounding_box([60, bounds.top], width: 290, height: 30) do
+          #stroke_bounds
           fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
           text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
         move_down 10
@@ -127,10 +128,10 @@ class PrintableInvoicePdf < Prawn::Document
         end
 
         bounding_box([0, cursor], width: 320, height: 35) do
-          text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
+          text "<b>#{@entry.address.present? ? @entry.address : @entry.coop.get_address}</b>", size: 8, align: :left, inline_format: true
         end
 
-      bounding_box([40, cursor], width: 300, height: 15) do
+      bounding_box([40, cursor], width: 300, height: 20) do
         #stroke_bounds
         text " <b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
       end
@@ -211,7 +212,8 @@ def invoice_details_2
       bounding_box([0, bounds.top], width: 55, height: 25) do
       text " ", size: 8, inline_format: true
 
-      bounding_box([60, bounds.top], width: 260, height: 25) do
+      bounding_box([60, bounds.top], width: 290, height: 25) do
+      #stroke_bounds
       fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
       text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
       move_down 10
@@ -236,7 +238,7 @@ def invoice_details_2
 
       bounding_box([0, cursor], width: 320, height: 25) do
         #stroke_bounds
-        text "<b>#{@entry.address}</b>", size: 8, align: :left, inline_format: true
+        text "<b>#{@entry.address.present? ? @entry.address : @entry.coop.get_address}</b>", size: 8, align: :left, inline_format: true
       end
 
       bounding_box([0, cursor], width: 320, height: 15) do
@@ -244,7 +246,7 @@ def invoice_details_2
         text " ", size: 8, align: :left, inline_format: true
       end
 
-    bounding_box([40, cursor], width: 300, height: 15) do
+    bounding_box([40, cursor], width: 300, height: 20) do
       #stroke_bounds
       text "<b> #{@entry.amount_to_words}</b>", size: 8, align: :left, inline_format: true
     end
