@@ -57,7 +57,7 @@ class EmployeesController < ApplicationController
   def update
     respond_to do |format|
       if @employee.update(employee_params)
-        format.html { redirect_to authenticated_root_path, notice: "Employee details updated!" }
+        format.html { redirect_to request.referrer, notice: "Employee details updated!" }
         format.json { render :show, status: :ok, location: @employee }
       else
         format.html { render :edit, status: :unprocessable_entity }

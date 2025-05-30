@@ -110,6 +110,15 @@ class Agreement < ApplicationRecord
     .where('cooperatives.name LIKE ? OR plans.name LIKE ? OR agreements.moa_no LIKE ? OR plans.acronym LIKE ?', "%#{params}%", "%#{params}%", "%#{params}%", "%#{params}%")
   end
 
+  def self.agreement_init(coop, agreements)
+    agreement = agreements[coop.id]
+    unless agreement
+      puts "WARNING: No agreement found for cooperative: #{coop.name} (ID: #{coop.id})"
+      return nil
+    end
+    agreement
+  end
+
   # * Instance Methods *#
 
   def to_s

@@ -41,7 +41,6 @@ class Treasury::CashierEntry < ApplicationRecord
 
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
 
-
   ORS = Treasury::CashierEntry.all.to_a
 
   scope :by_status, ->(status) { where(status: status) if status.present? }

@@ -63,7 +63,6 @@ class GroupRemit < ApplicationRecord
   # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
 
-
   has_one :process_coverage, dependent: :destroy
   # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   has_one :progress_tracker, as: :trackable, dependent: :destroy
@@ -794,7 +793,11 @@ end
       batches.where(payment_category: :over_payment).sum(:loan_amount)
     when "under"
       batches.where(payment_category: :under_payment).sum(:loan_amount)
+    when "reconsidered"
+      batches.where(insurance_status: :reconsidered).sum(:loan_amount)
     end
+
+
   end
 
   def total_unused_prem(type)
@@ -926,6 +929,8 @@ end
       batches.where(payment_category: :pending)#.sum(:coop_sf_amount)
     when "under"
       batches.where(payment_category: :under)#.sum(:coop_sf_amount)
+    when "reconsidered"
+      batches.where(insurance_status: :reconsidered)
     end
 
     if self.type == "LoanInsurance::GroupRemit"
@@ -962,6 +967,7 @@ end
     when "pending" then batches.where(insurance_status: :pending)
     when "over" then batches.where(payment_category: :over)
     when "under" then batches.where(payment_category: :under)
+    when "reconsidered" then batches.where(insurance_status: :reconsidered)
     end
 
     if self.type == "LoanInsurance::GroupRemit"

@@ -1,0 +1,30 @@
+<div class="card mb-3">
+  <ul class="nav nav-tabs">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" data-bs-toggle="tab" id="territory-tab" type="button" data-bs-target="#territory" role="tab" aria-controls="territory"><%= @territory.name %></button>
+    </li>
+    <% @territory.branches.each do |b| %>
+        <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" id=<%= "#{b.name}-tab" %> type="button" data-bs-target=<%= "##{b.name.downcase}" %> role="tab" aria-controls=<%= "#{b.name.downcase}" %> aria-current="page"><%= b.name %></button>
+        </li>
+    <% end %>
+  </ul>
+  <div class="tab-content container mt-3" id="myTabControl">
+    <div class="tab-pane fade show active" role="tabpanel" id="territory" aria-labelledby="territory-tab">
+        <%= render 'dashboards/coso_partials/agreement_group', agreements: @agreements, cooperatives: @cooperatives %>
+        <%= render 'dashboards/claims_partials/for_process', claims: @process_claims %>
+        
+    </div>
+    <% @territory.branches.each do |b| %>
+        <div class="tab-pane fade show" role="tabpanel" id=<%= "#{b.name.downcase}" %> aria-labelledby=<%= "#{b.name.downcase}-tab" %>>
+            <% @ba = Agreement.joins(geo_region: :branch).where(branches: { id: b.id }) %>
+            <% @bc = Cooperative.joins(geo_region: :branch).where(branches: { id: b.id }) %>
+            <%= render 'dashboards/coso_partials/agreement_group', agreements: @ba, cooperatives: @bc %>
+            <% @claims = Claims::ProcessClaim.joins(geo_region: :branch)
+                                                .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: b.id }) %>
+            <%= render 'dashboards/claims_partials/for_process', claims: @claims %>
+            <%#= render 'dashboards/claims_partials/ca_status', branch: b, claims: @claims %>
+        </div>
+    <% end %>
+  </div>
+</div>

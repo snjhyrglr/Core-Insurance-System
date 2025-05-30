@@ -77,6 +77,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   # GET /loan_insurance/batches/1/edit
   def edit
+    @edit = true
   end
 
   def edit_birthdate
@@ -245,12 +246,11 @@ class LoanInsurance::BatchesController < ApplicationController
             middle_name: [@batch.middle_name, middle_name],
           }
         end
-
         @batch.update!(batch_params)
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         @batch.rate = nil
-
+        
         if for_correction?
           @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
         end
@@ -258,14 +258,12 @@ class LoanInsurance::BatchesController < ApplicationController
         encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
         result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
-
         case result
         when :no_rate_for_amount
           raise ActiveRecord::RangeError
         when :no_dates
           raise ActiveRecord::RecordInvalid
         end
-
         if @batch.save!
           if for_correction?
             changed_details = new_details.map do |key, (old_val, new_val)|
@@ -517,6 +515,8 @@ class LoanInsurance::BatchesController < ApplicationController
   end
 
   def for_correction?
-    @batch.remarks_correction("for_correction").count > 0 && @batch.remarks_correction("corrected").count == 0
+    @coop_member = @batch.coop_member
+    @coop_member.batch_remarks.present?
+    # @batch.remarks_correction("for_correction").count > 0 && @batch.remarks_correction("corrected").count == 0
   end
 end

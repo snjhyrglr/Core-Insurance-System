@@ -221,6 +221,7 @@ Rails.application.routes.draw do
       get :assign_branch
       get :prod_summary
       get :treasury
+      get :sales_marketing
     end
   end
 
@@ -346,6 +347,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
   resources :members do
     collection do
       post :import
+      get :search
+      get :reindex
     end
     get :show_coverages, on: :member
     get :show_aggregate_loans, on: :member
@@ -655,6 +658,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     patch :update_batch_selected, on: :collection
     patch :set_group_pc, on: :collection
     patch :branch_transfer, on: :member
+    patch :submit_for_invoice, on: :member
     get :transfer_form, on: :member
     get :recompute, on: :member
     get :transfer_to_md, on: :member

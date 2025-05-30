@@ -1,9 +1,20 @@
 class Member < ApplicationRecord
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+  ActiveRecord_Relation.include Pagy::Meilisearch
+
+  meilisearch do
+
+    attribute :cooperatives do 
+      self.cooperatives.collect(&:name)
+    end
+  end
+
   attr_accessor :denied_enrollee_id
 
   # before_save
 
-  before_validation :uppercase_fields, :check_birthdate#, :validate_phone_format
+  before_validation :uppercase_fields#, :check_birthdate#, :validate_phone_format
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true
@@ -21,6 +32,8 @@ class Member < ApplicationRecord
 
   has_many :member_dependents, dependent: :destroy
   accepts_nested_attributes_for :coop_members
+
+  scope :meilisearch_import, -> { includes(:cooperatives) }
 
 
   def unselected_dependents(selected_dependent_ids)
