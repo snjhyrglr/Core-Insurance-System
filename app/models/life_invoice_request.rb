@@ -2,6 +2,7 @@ class LifeInvoiceRequest < ApplicationRecord
   belongs_to :invoicable, polymorphic: true, optional: true
 
   has_many :invoice_trackers, as: :trackable, dependent: :destroy, class_name: "InvoiceRequestTracker"
+  has_many :invoices, through: :invoice_trackers, source: :invoice
 
   scope :for_invoice_remittances, -> (employee) {
     where(invoicable: ProcessCoverage.joins(:processor).where(employees: { branch_id: employee.branch_id }))
