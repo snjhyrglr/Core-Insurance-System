@@ -57,8 +57,10 @@
       <div class="card">
         <div class="card-header lead fw-bold">CLAIMS</div>
         <div class="card-body">
-         <% @claims = Claims::ProcessClaim.joins(geo_region: :branch)
+         <%# @claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: branch.id }) %>
+          <% @claims = branch.process_claims.where(date_file: @fiscal_year.start_date..@fiscal_year.end_date) %>
+
           <%= render 'dashboards/claims_partials/for_evaluate', evaluate: @claims.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user }) %>
           <%= render 'dashboards/claims_partials/for_process', claims: @claims %>
           <%= render 'dashboards/claims_partials/ca_status', branch: branch, claims: @claims %>
@@ -71,14 +73,14 @@
 <div class="card">
   <div class="card-header">Premium vs Claims</div>
   <div class="card-body">
-    <%= render 'dashboards/coso_partials/regions_premium_targets' %>
+    <%#= render 'dashboards/coso_partials/regions_premium_targets' %>
   </div>
 </div>
 
 <div class="card">
   <div class="card-header">Claims</div>
   <div class="card-body">
-    <%= render 'dashboards/coso_partials/regions_claims' %>
+    <%#= render 'dashboards/coso_partials/regions_claims' %>
   </div>
 </div>
 <!--

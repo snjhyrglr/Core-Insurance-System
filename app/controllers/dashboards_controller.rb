@@ -146,7 +146,7 @@ class DashboardsController < ApplicationController
     # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
 
 
-    @coop_messages = Claims::ClaimRemark.where(coop: 1)
+    # @coop_messages = Claims::ClaimRemark.where(coop: 1)
     @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)

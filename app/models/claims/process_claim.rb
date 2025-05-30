@@ -363,4 +363,6 @@ reg.get_claim_amount('cover'), reg.claim_type, reg.cause, reg.claim_type_nature,
   has_many :claim_documents
   accepts_nested_attributes_for :claim_documents
 
+  ModePayment = ["Bank Transfer", "Check", "Claims Fund", "Petty Cash"]
+
 end
