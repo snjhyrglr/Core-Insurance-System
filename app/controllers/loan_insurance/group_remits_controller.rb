@@ -16,14 +16,20 @@
       # Get loan remittances for the agreement, ordered by creation date
       loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
 
-      # Apply the search query with proper includes (eager load reference_receipt)
-      @q = if current_user.is_coop_user? && @agreement.present?
-        loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
-                         .ransack(params[:q])
-           else
-             loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
-                             .ransack(params[:q])
-           end
+      if current_user.is_coop_user?
+        coop_id = current_user.userable.cooperative_id
+        admin_user = CoopUser.find_by(cooperative_id: coop_id, admin: true)
+        @admin_user_acc = admin_user&.user
+      
+        # 🛑 Filter for only admin-created group remits if NOT a coop admin
+        unless current_user.userable.admin?
+          loan_remittances = @agreement.group_remits.where(creator_id: @admin_user_acc)
+        end
+      end
+      
+
+
+      @q = loan_remittances.includes(:reference_receipt).ransack(params[:q])
 
       # Get the results of the search query with distinct values
       @group_remits = @q.result(distinct: true)
