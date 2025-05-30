@@ -301,7 +301,7 @@ class ProcessCoverage < ApplicationRecord
       if group_remit&.official_receipt.present?
         group_remit&.official_receipt
       else
-        group_remit.cashier_entries&.first&.or_no
+        group_remit.cashier_entries&.posted&.first&.or_no
       end
     else
       approved_payments = self.group_remit.payments.approved
@@ -595,7 +595,7 @@ class ProcessCoverage < ApplicationRecord
         updated_status
       else
         if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
-          self.create_invoice_request
+          # self.create_invoice_request
 
           if group_remit.with_deficiency? && group_remit.agreement.decorate.is_lppi?
             self.update!(status: :approved, who_processed: current_user.userable, who_approved: current_user.userable.get_approver, process_date: Date.today, evaluate_date: Date.today)
@@ -616,7 +616,7 @@ class ProcessCoverage < ApplicationRecord
       end
     elsif current_user.head?
       if net_premium <= current_user.get_und_authority_level
-        self.create_invoice_request
+        # self.create_invoice_request
 
         self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
         :approved_by_head
@@ -625,7 +625,7 @@ class ProcessCoverage < ApplicationRecord
         :for_vp_approval
       end
     elsif current_user.senior_officer?
-      self.create_invoice_request
+      # self.create_invoice_request
 
       self.update!(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_vp

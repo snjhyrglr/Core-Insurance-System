@@ -9,13 +9,22 @@
           <%= image_tag 'cis_logo.png', width: 150, class: 'mb-2 mb-lg-0 me-2' %>
           <div class="" style="max-width: 500px;">
             <% if current_user %>
-              <%= "#{truncate(nav_header(current_user)&.upcase, length: 65)} " %>
+              <%#= "#{truncate(nav_header(current_user)&.upcase, length: 65)} " %>
             <% end %>
           </div>
         </a>
       <% end %>
       <span class="navbar-text">
-        <%= current_user.userable.branch if current_user.userable_type == "Employee" %>
+        <% if current_user.userable_type == "Employee" %>
+          <% if current_user.is_coso? %>
+            <%= current_user.userable.branch.territory %> Territory
+          <% else %>
+            <%= current_user.userable.branch %>
+          <% end %>
+
+        <% elsif current_user.userable_type == "CoopUser" %>
+          <%= current_user.userable.coop_branch %>
+        <% end %>
       </span>
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         <% if current_user %>

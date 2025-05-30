@@ -21,6 +21,12 @@ class MembersController < InheritedResources::Base
     end
   end
 
+  def reindex
+    Member.reindex!
+
+    redirect_to search_members_path, notice: "Members reindex done."
+  end
+
   def show_coverages
     @for_modal = params[:pro_cov].present? ? true : false
     @lppi_batches = LoanInsurance::Batch.get_member_lppi_coverages(@member).order(effectivity_date: :desc)
@@ -31,6 +37,15 @@ class MembersController < InheritedResources::Base
     @title = "Aggregate Loans of #{@member}"
 
     @batches = @member.aggregate_loan
+  end
+
+  def search
+    # if params[:q]
+    #   @q = Member.pagy_search(params[:q])
+    #   @pagy, @members = pagy_meilisearch(@q, items: 10)
+    # end
+    @q = Member.ransack(params[:q])
+    @members = @q.result if params[:q].present? && params[:q].values.any?(&:present?)
   end
 
   def new

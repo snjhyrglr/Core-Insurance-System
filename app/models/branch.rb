@@ -5,6 +5,8 @@ class Branch < ApplicationRecord
   # has_many :geo_regions
   belongs_to :territory, optional: true
   has_many :geo_regions
+  has_many :cooperatives, through: :geo_regions
+  has_many :process_claims, through: :cooperatives
 
 
   def to_s
@@ -21,7 +23,7 @@ class Branch < ApplicationRecord
   end
 
   def get_analysts
-    employees.includes(:user).where(user: { rank: :analyst})
+    employees.includes(:user).where(user: { rank: :analyst })
   end
 
   def self.select_transfer(branch_id)

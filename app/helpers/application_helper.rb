@@ -135,6 +135,21 @@ module ApplicationHelper
     end
   end
 
+  def group_remit_status(val)
+    case val
+      when "pending" then content_tag(:span, "Pending", class: "text-secondary")
+      when "under_review" then content_tag(:span, "Under Review", class: "text-secondary")
+      when "for_payment" then content_tag(:span, "For Payment", class: "text-secondary")
+      when "payment_verification" then content_tag(:span, "Payment Verification", class: "text-secondary")
+      when "paid" then content_tag(:span, "Paid", class: "text-secondary")
+      when "for_renewal" then content_tag(:span, "For Renewal", class: "text-secondary")
+      when "expired" then content_tag(:span, "Expired", class: "text-secondary")
+      when "with_pending_members" then content_tag(:span, "With Pending Members", class: "text-secondary")
+      when "with_substandard_members" then content_tag(:span, "With Substandard Members", class: "text-secondary")
+      when "reupload_payment" then content_tag(:span, "Reupload Payment", class: "text-secondary")
+    end
+  end
+
   def process_status(val)
     case val
       when "pending" then content_tag(:span, "Pending", class: "text-secondary")

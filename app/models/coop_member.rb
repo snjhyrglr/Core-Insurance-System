@@ -28,6 +28,7 @@ class CoopMember < ApplicationRecord
   belongs_to :coop_branch, optional: true
   belongs_to :member
   has_many :loan_batches, class_name: "LoanInsurance::Batch", foreign_key: "coop_member_id", dependent: :destroy
+  has_many :batch_remarks, through: :loan_batches
   has_many :batch_health_decs, through: :loan_batches
   has_many :batches, dependent: :destroy
   has_many :batch_remits, through: :batches
@@ -64,14 +65,17 @@ class CoopMember < ApplicationRecord
     self.member.birth_date
   end
 
+  def for_correction
+    joins(batches)
+  end
+
   def active_loans(group_remit, loan_type = nil)
     unused_ids = group_remit.batches.pluck(:unused_loan_id).compact
 
     active_loans = self.loan_batches.joins(:group_remit)
                         .where(group_remit: { status: :paid })
-                        .where(insurance_status: :approved)
-                        .where.not(status: :expired)
-                        .where.not(status: :terminated)
+                        .where(insurance_status: [:approved, :with_discrepancy, :reconsidered])
+                        .where.not(status: [:expired, :terminated])
                         .where.not(group_remit: group_remit)
                         .where.not(id: unused_ids)
 
@@ -80,7 +84,6 @@ class CoopMember < ApplicationRecord
     else
       active_loans
     end
-
   end
 
   def loans
@@ -119,5 +122,22 @@ class CoopMember < ApplicationRecord
 
   def get_ri_batches(ri_start, ri_end)
     loan_batches.where.not(loan_insurance_batches: { status: [:terminated, :expired] }).where("(loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?) OR (loan_insurance_batches.effectivity_date <= ? and loan_insurance_batches.expiry_date >= ?)", ri_start, ri_start, ri_end, ri_end)
+  end
+
+  def self.find_or_create_coop_member(cooperative, coop_branch, member, old_mem_code, creator, coop_members)
+    key = "#{cooperative.id}_#{member.id}"
+    return coop_members[key] if coop_members[key]
+  
+    coop_member = find_or_create_by!(
+      cooperative: cooperative,
+      member: member
+    ) do |cm|
+      cm.coop_branch = coop_branch
+      cm.created_by = creator.user
+      cm.creator_type = "User"
+      cm.import_type = :migrate
+    end
+    
+    coop_members[key] = coop_member
   end
 end

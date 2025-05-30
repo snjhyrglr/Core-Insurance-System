@@ -32,9 +32,9 @@ class PaymentReceiptsController < ApplicationController
 
       case action
       when 'download'
-        pdf = PaymentReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
+        pdf = DownloadableReceiptPdf.new(@payment_receipt, view_context, request.host_with_port)
         send_data pdf.render,
-          filename: "payment_receipt_#{@payment_receipt.id}.pdf",
+          filename: "downloadable_receipt_#{@payment_receipt.id}.pdf",
           type: 'application/pdf',
           disposition: 'inline'
 
@@ -129,13 +129,22 @@ end
   end
 
   def cancel
-    if @payment_receipt.update(status: :cancelled, cancelled_date: Date.today, editor: current_user)
-      tracker = @payment_receipt.invoices.first.invoice_request_tracker
-      PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
-      @payment_receipt.invoice_receipts.destroy_all
+    is_return = params[:is_return] == "true" ? true : false
+
+    ActiveRecord::Base.transaction do
+      if is_return
+        @payment_receipt.update(status: :pending, post_date: nil, editor: current_user)
+      else
+        if @payment_receipt.update(status: :cancelled, cancelled_date: Date.today, editor: current_user)
+          @payment_receipt.invoice_receipts.destroy_all
+        end
+      end
+
+      cancel_payment
+      @payment_receipt.general_ledgers.update_all(transaction_date: nil)
     end
 
-    redirect_to @payment_receipt, alert: "Collection receipt cancelled.", status: :see_other
+    redirect_to @payment_receipt, alert: "Collection receipt #{is_return ? 'returned' : 'cancelled'}.", status: :see_other
   end
 
   def render_payment_uploader
@@ -175,7 +184,7 @@ end
   # end
 
   def new_invoices
-    @invoices = Treasury::CashierEntry.posted.without_receipts
+    @invoices = Treasury::CashierEntry.posted.without_receipts.by_branch(current_user.userable.branch)
   end
 
   def add_invoices
@@ -201,5 +210,10 @@ end
       :payor, :vatable, :payor_address, :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
       :check, :deposit_date, invoice_ids: []
     )
+  end
+
+  def cancel_payment
+    tracker = @payment_receipt.invoices.first.invoice_request_tracker
+    PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
   end
 end

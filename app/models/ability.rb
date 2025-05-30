@@ -59,6 +59,8 @@ class Ability
 
     if user.is_treasurer?
       can :manage, Treasury::BusinessCheck
+      can :manage, Treasury::CashierEntry
+      can :manage, PaymentReceipt
     end
 
     if user.is_coop_user?

@@ -49,12 +49,15 @@
   <table class="table mt-2">
     <thead>
       <th>#</th>
-      <th>O.R. Details</th>
+      <th>Invoice Details</th>
       <th>Cooperative</th>
       <th>Plan</th>
       <th>Count</th>
+      <th>Premium</th>
       <th>Analyst</th>
-      <th>Status</th>
+      <th>UND Status</th>
+      <th>MIS Status</th>
+      <th>Collection Receipt</th>
       <th>Created at</th>
     </thead>
     <tbody>
@@ -64,8 +67,8 @@
           <tr>
             <td><%= absolute_index + 1 %></td>
             <td>
-              OR No. : <%= pc.group_remit&.official_receipt %> <br>
-              OR Date : <%= month_day_year(pc.group_remit&.or_date) %>
+              Invoice No. : <%= pc.get_or_number %> <br>
+              Invoice Date : <%= month_day_year(pc.get_or_date) %>
             </td>
             <td>
               <%= pc.group_remit.agreement.cooperative %> <br>
@@ -73,14 +76,27 @@
             </td>
             <td><%= pc.group_remit.agreement.plan %></td>
             <td><%= pc.group_remit.batches.count %></td>
+            <td><%= to_number(pc.group_remit.total_premium) %></td>
             <td><%= pc.processor.present? ? pc.processor : "-" %></td>
             <td><%= process_status(pc.status) %></td>
+            <td><%= group_remit_status(pc.group_remit.status) %></td>
+            <td>
+              <% pc.group_remit.cashier_entries.each do |entry| %>
+                <% if entry.payment_receipts.present? %>
+                  <% entry.payment_receipts.each do |cr| %>
+                    <%= cr.receipt_no %>
+                  <% end %>
+                <% else %>
+                  NO C.R.
+                <% end %>
+              <% end %>
+            </td>
             <td><%= month_day_year(pc.created_at) %></td>
           </tr>
         <% end %>
       <% else %>
         <tr>
-          <td colspan=8 class="lead text-center"> NO RECORD(S). </td>
+          <td colspan=9 class="lead text-center"> NO RECORD(S). </td>
         </tr>
       <% end %>
     </tbody>

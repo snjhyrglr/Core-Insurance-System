@@ -23,10 +23,14 @@ class PrintableReceiptPdf < Prawn::Document
   def half_sheet_layout(copy_for)
     bounding_box([0, bounds.top], width: @w, height: @h) do
       letterhead
-      pr_block
-      #transparent(0.2) { stroke_horizontal_line bounds.left, bounds.right, at: cursor + 25 }
+
+      move_down -8
+       pr_block
+
+      move_down -20
       name_block
-      #transparent(0.2) { stroke_horizontal_line bounds.left, bounds.right, at: cursor }
+
+      move_down 20
       amount_table
       signature_block
       footer_text
@@ -47,44 +51,30 @@ class PrintableReceiptPdf < Prawn::Document
         text " ", inline_format: true, align: :center
         text " ", inline_format: true, align: :center
 
-        invoice = @payment_receipt.invoices.first
-        cashier_entry = Treasury::CashierEntry.find_by(id: invoice&.id)
+        cashier_entry = @payment_receipt.cashier_entry if @payment_receipt.respond_to?(:cashier_entry)
         vat_status = cashier_entry&.vatable? ? "VAT" : "NON-VAT"
 
-        text " ", inline_format: true, align: :center
+        text "", inline_format: true, align: :center
       end
     end
   end
 end
 
-  def pr_block
-  bounding_box([35, cursor - 25], width: @w, height: 70) do
+def pr_block
+  bounding_box([bounds.left - 25, cursor - 30], width: 380, height: 70) do
+    #stroke_bounds
     bounding_box([0, bounds.top], width: @w / 2, height: 70) do
-
-      #text "<b>Payment Date:</b> #{@view.l(@payment_receipt.receipt_date, format: :long)}", size: 8, inline_format: true
       text_box "#{@view.l(@payment_receipt.receipt_date, format: :long)}",
                at: [55, bounds.top],
                size: 8
 
-      # For Cash checkbox
-      if @payment_receipt.cash
-        fill_color '000000'  # Black
-        fill_rectangle [13, bounds.top - 13], 10, 10
-        #stroke_rectangle [13, bounds.top - 13], 10, 10
-      else
-        #stroke_rectangle [13, bounds.top - 13], 10, 10
-      end
+      # Cash checkbox
+      #stroke_rectangle [13, bounds.top - 13], 10, 10
+      fill_rectangle [13, bounds.top - 13], 10, 10 if @payment_receipt.cash
 
-      # For Check checkbox
-      if @payment_receipt.check
-        fill_color '000000'  # Black
-        fill_rectangle [13, bounds.top - 26], 10, 10
-        #stroke_rectangle [13, bounds.top - 26], 10, 10
-      else
-        #stroke_rectangle [13, bounds.top - 26], 10, 10
-      end
-
-      fill_color '000000'
+      # Check checkbox
+      #stroke_rectangle [13, bounds.top - 26], 10, 10
+      fill_rectangle [13, bounds.top - 26], 10, 10 if @payment_receipt.check
 
       draw_text " ", size: 8, at: [25, bounds.top - 20]
       draw_text " ", size: 8, at: [25, bounds.top - 35]
@@ -93,39 +83,24 @@ end
     bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
       font_size(11) { text " ", style: :bold, align: :center }
       move_down 3
+      font_size(14) { text " ", color: 'CC0000', align: :center }
     end
   end
 end
 
-  def name_block
-  bounding_box([35, bounds.top - 126], width: @w - 70) do
+def name_block
+  #bounding_box([35, bounds.top - 126], width: @w - 70) do
+  bounding_box([35, cursor - 10], width: @w - 70) do
     text " ", size: 9, style: :bold, align: :left
     move_down 3
     bounding_box([13, cursor], width: bounds.width) do
-
-      cashier_entry = Treasury::CashierEntry.find_by(id: @payment_receipt.invoices.first.id)
-
-      entriable = GlobalID::Locator.locate(cashier_entry.global_entriable)
-
-      # if cashier_entry.nonlife_insurance?
-      #   name = entriable.policyholder_name
-      #   address = entriable.policyholder_address&.gsub('<br>', ', ')
-      # else
-      #   name = cashier_entry.coop.name
-      #   address = cashier_entry.coop.get_address&.gsub("\n", ', ')
-      # end
-
-      if cashier_entry.product_category == "nonlife"
-        name = entriable.policyholder_name
-        address = entriable.get_address
-      else
-        name = cashier_entry.coop.name
-        address = cashier_entry.coop.get_address&.gsub("\n", ', ')
-      end
+      name = @payment_receipt.payor
+      address = @payment_receipt.try(:payor_address) || 'N/A'
+      tin = @payment_receipt.try(:tin_number) || 'N/A'
 
       data = [
         [" ", " ", name],
-        [" ", " ", (entriable.try(:tin_number) || 'N/A')],
+        [" ", " ", tin],
         [" ", " ", address.to_s.gsub(/,\s+/, ', ')]
       ]
 
@@ -140,7 +115,6 @@ end
       end
     end
     move_down 2
-    #transparent(0.2) { stroke_horizontal_line bounds.left, bounds.right, at: cursor }
   end
 end
 
@@ -149,8 +123,6 @@ move_down 8
 bounding_box([35, cursor], width: @w - 70) do
 
   invoice = @payment_receipt.invoices.first
-  cashier_entry = Treasury::CashierEntry.find_by(id: invoice&.id)
-
   formatted_amount = sprintf('%.2f', @payment_receipt&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
 
   data = [
@@ -196,6 +168,7 @@ bounding_box([35, cursor], width: @w - 70) do
              size: 10,
              style: :bold
   end
+
 end
 end
 
