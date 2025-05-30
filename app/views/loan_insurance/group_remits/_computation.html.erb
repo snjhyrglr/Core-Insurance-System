@@ -1,6 +1,26 @@
 <% for_invoice_batches = @group_remit.batches.where.missing(:invoice) %>
-<% batches = current_user.is_treasurer? ? for_invoice_batches.approved.or(for_invoice_batches.reconsidered) : @group_remit.batches %>
-<% group_batches = current_user.is_treasurer? ? batches : group_remit %>
+<% coop_batches =
+  if (current_user.is_coop_user? && current_user.userable.admin?) || @group_remit.creator_id == current_user.id
+    @group_remit.batches
+  elsif current_user.is_coop_user?
+    @group_remit.batches.where(creator_id: current_user.id)
+  else
+    @group_remit.batches 
+  end
+%>
+<% batches = current_user.is_treasurer? ? for_invoice_batches.approved.or(for_invoice_batches.reconsidered) : coop_batches %>
+
+<% remit =  
+  if current_user.is_coop_user? && current_user.userable.admin?
+    group_remit
+  elsif current_user.is_coop_user?
+    group_remit.batches.where(creator_id: current_user.id)
+  else
+    group_remit
+  end
+%>
+
+<% group_batches = current_user.is_treasurer? ? batches : remit %>
 
 <div class="card pt-4" style="max-height: 300px; width: 500px; margin-left: auto">
   <div class="card-body">
@@ -22,7 +42,7 @@
         <div style="width: 100%">
           <div class="d-flex justify-content-between">
             <%= content_tag :h6, "Gross premium" %>
-            <%= content_tag :h6, "#{to_curr(group_batches.compute_gross_premium)}"%>
+            <%= content_tag :h6, display_gross_premium(group_batches, batches) %>
           </div>
           <div class="text-secondary d-flex justify-content-between">
           </div>           
@@ -35,7 +55,7 @@
           <% if agreement.loan_rates.with_coop_service_fee.present? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Coop service fee", style: "font-size: .8rem" %>
-              <%= content_tag :small, "(#{to_curr(group_batches.compute_coop_commission)})" %>
+              <%= content_tag :small, "(#{to_curr(display_coop_service_fee(group_batches))})" %>
             </div>     
           <% end %>
           <% unless current_user.is_treasurer? %>
@@ -49,7 +69,7 @@
       <hr>
       <div class="<%= flex_justify_align('between') %>">
         <%= content_tag :h6, "Net Premium", style: "width: 200px;", class: 'text-primary' %>
-        <%= content_tag :h6, "#{number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)}", style: "color: var(--bs-blue);"%>
+          <%= content_tag :h6, display_net_premium(group_batches, batches), style: "color: var(--bs-blue);" %>
       </div>
 
       <% if group_remit.total_excess_premium > 0 && current_user.is_mis? %>
@@ -60,3 +80,4 @@
       <% end %>
   </div>
 </div>
+

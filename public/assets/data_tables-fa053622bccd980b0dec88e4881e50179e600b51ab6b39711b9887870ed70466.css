@@ -1,0 +1,110 @@
+/* line 1, app/assets/stylesheets/data_tables.scss */
+.dt-layout-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  /* Search takes remaining space, entries stay fixed */
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+/* line 11, app/assets/stylesheets/data_tables.scss */
+.dt-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+}
+
+/* line 18, app/assets/stylesheets/data_tables.scss */
+.dt-length {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* General Pagination Container */
+/* line 26, app/assets/stylesheets/data_tables.scss */
+.dt-paging.paging_full_numbers {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+/* Styling the individual pagination buttons */
+/* line 37, app/assets/stylesheets/data_tables.scss */
+.dt-paging-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #007bff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Highlighting the active page */
+/* line 52, app/assets/stylesheets/data_tables.scss */
+.dt-paging-button.current {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+/* Hover effect for buttons */
+/* line 59, app/assets/stylesheets/data_tables.scss */
+.dt-paging-button:hover:not(.disabled) {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+/* Disabled button styles */
+/* line 66, app/assets/stylesheets/data_tables.scss */
+.dt-paging-button.disabled {
+  background-color: #f1f1f1;
+  color: #ccc;
+  cursor: not-allowed;
+  border-color: #ddd;
+}
+
+/* Specific styles for First, Previous, Next, and Last buttons */
+/* line 74, app/assets/stylesheets/data_tables.scss */
+.dt-paging-button.first, .dt-paging-button.previous, .dt-paging-button.next, .dt-paging-button.last {
+  background-color: #f8f9fa;
+  color: #007bff;
+  border: 1px solid #ddd;
+}
+
+/* line 80, app/assets/stylesheets/data_tables.scss */
+.dt-paging-button.first:hover, .dt-paging-button.previous:hover, .dt-paging-button.next:hover, .dt-paging-button.last:hover {
+  background-color: #007bff;
+  color: #fff;
+  border-color: #007bff;
+}
+
+/* Mobile-Friendly */
+@media (max-width: 768px) {
+  /* line 91, app/assets/stylesheets/data_tables.scss */
+  .dt-layout-row {
+    grid-template-columns: 1fr;
+    /* Stack on mobile */
+    gap: 10px;
+  }
+  /* line 96, app/assets/stylesheets/data_tables.scss */
+  .dt-search,
+.dt-length {
+    justify-content: center;
+  }
+}

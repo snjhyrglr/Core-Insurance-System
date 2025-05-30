@@ -1,5 +1,10 @@
 <% @group_remit.status_mappings.each do |status, attributes| %>
-  <% batches = @group_remit.batches.send(status) %>
+  
+  <%if current_user.is_coop_user? && !current_user.userable.admin? %>
+    <% batches = @group_remit.batches.where(creator_id: current_user.id).send(status) %>
+    <% else %>
+    <% batches = @group_remit.batches.send(status) %>
+  <% end %>
   <%= link_to loan_insurance_group_remit_path(@group_remit, insurance_status: status), class: "mb-3 #{ps_relative_btn("outline-primary")}" do %>
     <%= attributes[:label] %>
 

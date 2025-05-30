@@ -3,7 +3,7 @@
     include CsvGenerator
 
     before_action :set_agreement, only: %i[index new create show sii_index]
-    before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected]
+    before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return]
 
     def index
       # Ensure an agreement ID is present in the search parameters
@@ -16,15 +16,20 @@
       # Get loan remittances for the agreement, ordered by creation date
       loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
 
-      # Apply the search query with proper includes (eager load reference_receipt)
-      @q = if current_user.is_coop_user? && @agreement.present?
-             loan_remittances.where(coop_branch: current_user.userable.coop_branch)
-                             .includes(:reference_receipt)  # Eager load reference_receipt
-                             .ransack(params[:q])
-           else
-             loan_remittances.includes(:reference_receipt)  # Eager load reference_receipt
-                             .ransack(params[:q])
-           end
+      if current_user.is_coop_user?
+        coop_id = current_user.userable.cooperative_id
+        admin_user = CoopUser.find_by(cooperative_id: coop_id, admin: true)
+        @admin_user_acc = admin_user&.user
+      
+        # 🛑 Filter for only admin-created group remits if NOT a coop admin
+        unless current_user.userable.admin?
+          loan_remittances = @agreement.group_remits.where(creator_id: @admin_user_acc)
+        end
+      end
+      
+
+
+      @q = loan_remittances.includes(:reference_receipt).ransack(params[:q])
 
       # Get the results of the search query with distinct values
       @group_remits = @q.result(distinct: true)
@@ -49,8 +54,6 @@
 
     def lppi_summary
       @batches = @group_remit.get_filtered_batches(params[:type])
-      invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if  params[:invoice_id].present?
-      @batches = invoice.loan_batches if invoice.present?
 
       if @batches.empty?
         redirect_to @group_remit.process_coverage, alert: "No listings to be download."
@@ -73,6 +76,14 @@
       end
       # generate_csv(data, filename, balance = nil)
 
+    end
+
+    def mis_return
+      @process_coverage = @group_remit.process_coverage
+
+      if @group_remit.update_attribute(:status, :pending)
+        redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
+      end
     end
 
     def submit
@@ -132,9 +143,11 @@
 
       # Memoize @coop_members_select_options to avoid repeated computation
       @coop_members_select_options ||= begin
-        @coop_members = if current_user.is_coop_user?
+        @coop_members = if current_user.is_coop_user? && current_user.userable.admin?
+                          @cooperative.coop_members
+                        elsif current_user.is_coop_user? && !current_user.userable.admin?
                           @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
-                        else
+                        else 
                           @cooperative.coop_members
                         end
 
@@ -173,6 +186,7 @@
       end
 
       @group_remit = @agreement.group_remits.new
+      @group_remit.creator_id = current_user.id
       @reference_receipt = ReferenceReceipt.new
 
 
@@ -322,10 +336,20 @@ end
     end
 
     def destroy_batches
-      if @group_remit.batches.destroy_all
+      if @current_user.is_coop_user?
+        batches = @group_remit.batches.where(creator_id: @current_user.id)
+      else
+        batches = @group_remit.batches
+      end
+    
+      if batches.any?
+        batches.destroy_all
         redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Members cleared"
+      else
+        redirect_to loan_insurance_group_remit_path(@group_remit), alert: "No members to clear"
       end
     end
+    
 
     private
     # create a secure params

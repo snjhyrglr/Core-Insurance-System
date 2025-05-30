@@ -7,6 +7,7 @@ class CoopBranch < ApplicationRecord
   has_many :coop_members
   has_many :group_remits
   has_many :process_claims, through: :cooperative
+  has_many :batch_input_statuses
 
   belongs_to :cooperative
   belongs_to :coop_type, optional: true

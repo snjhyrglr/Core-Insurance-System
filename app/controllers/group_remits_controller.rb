@@ -193,6 +193,53 @@ class GroupRemitsController < InheritedResources::Base
     end
   end
 
+  def save_lppi_remit
+    group_remit = GroupRemit.find(params[:id])
+    coop_branch_id = current_user.userable.coop_branch.id
+    cooperative = current_user.userable.cooperative
+  
+    coop_input = CoopInputStatus.find_or_initialize_by(
+      group_remit_id: group_remit.id,
+      coop_branch_id: coop_branch_id,
+      cooperative: cooperative
+    )
+  
+    coop_input.status = 1
+  
+    if coop_input.save
+      redirect_to coop_agreement_group_remit_remittances_path(group_remit.agreement_id, group_remit.id), notice: "Remittance Saved"
+    else
+      error_messages = coop_input.errors.full_messages.join(', ')
+      redirect_to coop_agreement_group_remit_remittances_path(group_remit.agreement_id, group_remit.id),
+                  alert: "Error saving: #{error_messages}"
+    end
+  end
+  
+
+  def undo_save_lppi_remit
+    coop_branch_id = current_user.userable.coop_branch.id
+    group_remit = GroupRemit.find(params[:id])
+  
+    input_status = CoopInputStatus.where(
+      group_remit_id: group_remit.id,
+      coop_branch_id: coop_branch_id,
+      cooperative_id: current_user.userable.cooperative_id
+    ).order(created_at: :desc).first
+  
+    if input_status&.saved?
+      input_status.update(status: :pending)
+      redirect_to coop_agreement_group_remit_remittances_path(group_remit.agreement_id, group_remit.id),
+                  notice: "Remittance unlocked. You may now add or edit members."
+    else
+      error_messages = input_status&.errors&.full_messages&.join(', ') || "Invalid state"
+      redirect_to coop_agreement_group_remit_remittances_path(group_remit.agreement_id, group_remit.id),
+                  alert: "Error saving: #{error_messages}"
+    end
+  end
+  
+
+ 
+
   def gyrt_summary
     @batches = @group_remit.batches
     invoice = @group_remit.cashier_entries.find(params[:invoice_id]) if params[:invoice_id].present?

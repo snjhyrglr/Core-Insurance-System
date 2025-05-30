@@ -370,4 +370,40 @@ module ApplicationHelper
       0
     end
   end
+
+  def display_gross_premium(group_batches, coop_batches)
+    if current_user.is_coop_user? && !current_user.userable.admin?
+      to_curr(coop_batches.sum(:system_premium))
+    else
+      to_curr(group_batches.compute_gross_premium)
+    end
+  end
+
+  def display_unused_premium(group_batches)
+    to_curr(group_batches.get_unused_premiums(current_user))
+  end
+
+  def display_coop_service_fee(group_batches)
+    to_curr(group_batches.compute_coop_commission)
+  end
+
+  def display_denied_premium(group_batches, group_remit)
+    label = group_remit.pending? ? "For review" : "Denied"
+    amount = to_curr(group_batches.get_denied_principal_premiums)
+    content_tag(:span, "(#{amount})", style: "font-size: .8rem; color: var(--bs-red)")
+  end
+
+  def display_net_premium(group_batches, coop_batches)
+    if current_user.is_coop_user? && !current_user.userable.admin?
+      gross = coop_batches.sum(:system_premium)
+      denied = group_batches.get_denied_principal_premiums
+      coop_sf = group_batches.compute_coop_commission
+      net = gross - denied - coop_sf
+      to_curr(net)
+    else
+      number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)
+    end
+  end
+  
+
 end
