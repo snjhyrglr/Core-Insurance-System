@@ -488,7 +488,7 @@ class LoanInsurance::Batch < Batch
 
     # Agreement ID = 873 is special case for DIVISORIA TRADERS DEVELOPMENT COOPERATIVE that computes premium by days not by terms
 
-    if (873, 1188).include?(agreement.id)
+    if [873, 1188].include?(agreement.id)
     # if agreement.id == 873
       days = (expiry_date - effectivity_date).to_i
       self.system_premium = (loan_amount / 1000.0) * ((rate.annual_rate / 365.0) * days)
