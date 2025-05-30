@@ -62,6 +62,10 @@
                   flatpickr_max_date: Time.zone.now,
                   flatpickr_next_arrow: "Next",
                   flatpickr_prev_arrow: "Prev" } } %>
+            <% if @process_claim.released? %>
+              <%= f.input :date_release, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
+              <%= f.input :mode_payment, collection: Claims::ProcessClaim::ModePayment, label: "Mode of Payment", wrapper_html: { class: "col-md-6" } %>
+            <% end %>
             <%= f.input :date_file, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
             <%= f.input :date_incident, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-6' } %>
             <%= f.association :claim_type, prompt: "Select claim type", collection: Claims::ClaimType.order(:name), wrapper_html: { class: 'col-md-6' }, input_html: { id: "type_id", data: { action: "change->claims#toggleTargets", claims_target: "typeSelect" } } %>
