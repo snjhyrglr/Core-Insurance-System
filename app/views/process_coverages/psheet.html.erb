@@ -136,7 +136,7 @@
           </td>
           <td><%= effectivity.strftime("%m/%d/%Y") %></td>
           <td><%= expiry.strftime("%m/%d/%Y") %></td>
-          <td><%= psheet_currency(@process_coverage.group_remit.total_premium) %></td>
+          <td><%= psheet_currency(@process_coverage.group_remit.total_premium("approved")) %></td>
         </tbody>
       </table>
     </div>
@@ -186,7 +186,7 @@
             <div>Less Service Fee (<%= @process_coverage.group_remit.agreement.coop_sf %>)</div>
           </div>
           <div class="col-4">
-            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium) %></div>
+            <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium("approved")) %></div>
             <div class="text-end"><%= @process_coverage.group_remit.type == "LoanInsurance::GroupRemit" ? psheet_currency(@process_coverage.group_remit.get_unused_premiums) : 0 %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("psheet")) %></div>
           </div>

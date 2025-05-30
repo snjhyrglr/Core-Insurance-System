@@ -1,13 +1,15 @@
 <div class="mb-1">
-  <%= link_to '<i class="bi bi-chevron-left"></i>'.html_safe, payment_receipts_path, class: small_btn("secondary") %>
+  <%= link_to '<i class="bi bi-chevron-left"></i>'.html_safe, :back, class: small_btn("secondary") %>
 
   <% unless @payment_receipt.cancelled? %>
-    <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe,
-        payment_receipt_path(@payment_receipt, format: :pdf, action_type: 'print'),
-        class: small_btn("outline-primary"),
-        target: "_blank",
-        title: "Print"
-    %>
+    <% if can? :manage, @payment_receipt %>
+      <%= link_to '<i class="bi bi-printer-fill"></i>'.html_safe,
+          payment_receipt_path(@payment_receipt, format: :pdf, action_type: 'print'),
+          class: small_btn("outline-primary"),
+          target: "_blank",
+          title: "Print"
+      %>
+    <% end %>
     <%= link_to '<i class="bi bi-filetype-pdf"></i>'.html_safe,
         payment_receipt_path(@payment_receipt, format: :pdf, action_type: 'download'),
         class: small_btn("outline-primary"),
@@ -15,17 +17,25 @@
         title: "Download PDF"
     %>
 
-    <%= link_to "Add Invoices", new_invoices_payment_receipt_path(@payment_receipt), class: small_btn("success ms-2"), title: "Add Invoices", data: {turbo_frame: 'modal-lg'} unless @payment_receipt.posted? %>
+    <% if can? :manage, @payment_receipt %>
+      <%= link_to "Add Invoices", new_invoices_payment_receipt_path(@payment_receipt), 
+        class: small_btn("success ms-2"), 
+        title: "Add Invoices", 
+        data: {turbo_frame: 'modal-lg'} unless @payment_receipt.posted? 
+      %>
+    <% end %>
   <% end %>
 
-  <% if @payment_receipt.posted? %>
-    <% if @payment_receipt.payment.present? %>
-      <div class="d-flex gap-1">
-        <%= link_to '<i class="bi bi-eye-fill"></i> View Proof of Payment'.html_safe, @payment_receipt.payment.receipt.url, target: "_blank", class: small_btn('outline-primary') %>
-        <%= link_to '<i class="bi bi-upload"></i> Re-upload'.html_safe, render_payment_uploader_payment_receipt_path(@payment_receipt), title: "Re-upload", class: small_btn('warning'), data: {turbo_frame: 'modal'} %>
-      </div>
-    <% else %>
-      <%= link_to '<i class="bi bi-upload"></i> Upload Proof of Payment'.html_safe, render_payment_uploader_payment_receipt_path(@payment_receipt), title: "Upload Proof of Payment", class: small_btn('outline-primary'), data: {turbo_frame: 'modal'} %>
+  <% if can? :manage, @payment_receipt %>
+    <% if @payment_receipt.posted? %>
+      <% if @payment_receipt.payment.present? %>
+        <div class="d-flex gap-1">
+          <%= link_to '<i class="bi bi-eye-fill"></i> View Proof of Payment'.html_safe, @payment_receipt.payment.receipt.url, target: "_blank", class: small_btn('outline-primary') %>
+          <%= link_to '<i class="bi bi-upload"></i> Re-upload'.html_safe, render_payment_uploader_payment_receipt_path(@payment_receipt), title: "Re-upload", class: small_btn('warning'), data: {turbo_frame: 'modal'} %>
+        </div>
+      <% else %>
+        <%= link_to '<i class="bi bi-upload"></i> Upload Proof of Payment'.html_safe, render_payment_uploader_payment_receipt_path(@payment_receipt), title: "Upload Proof of Payment", class: small_btn('outline-primary'), data: {turbo_frame: 'modal'} %>
+      <% end %>
     <% end %>
   <% end %>
 </div>
@@ -47,24 +57,30 @@
       </div>
       <div class="<%= flex_justify_align('between','', true) %>">
         <div class="">
-          <% if @payment_receipt.for_cancellation? && current_user.head? %>
-            <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, cancel_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Cancel Receipt?", turbo_method: :patch}%>
-          <% end %>
+          <% if can? :manage, @payment_receipt %>
+            <% if @payment_receipt.for_cancellation? && current_user.head? %>
+              <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, cancel_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Cancel Receipt?", turbo_method: :patch}%>
 
-          <% if @payment_receipt.pending? %>
-              <%#= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_payment_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Post Receipt?", turbo_method: :post}%>
-              <%= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_entry_ledgers_path(@payment_receipt, e_t: @payment_receipt.entry_type), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "NOTICE: This process is not reversible. Post collection receipt?", turbo_method: :get}, title: 'Post' %>
-            <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'} %>
-          <% elsif @payment_receipt.posted? %>
-            <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), 
-              class: 'btn btn-outline-primary btn-sm mt-1', 
-              data: {turbo_frame: 'modal-lg'} if @payment_receipt.post_date >= 24.hours.ago 
-            %>
-            <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, new_payment_receipt_remark_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_frame: 'reg_form_modal'} %>
-          <% elsif @payment_receipt.cancelled? || @payment_receipt.for_cancellation? %>
-            <%= link_to 'Remarks</span>'.html_safe, payment_receipt_remarks_path(@payment_receipt), 
-              data: {turbo_frame: 'reg_form_modal'}, 
-              class: 'btn btn-warning btn-sm mt-1' %>
+              <%= link_to '<i class="bi bi-arrow-return-left"></i><span> Return</span>'.html_safe, cancel_payment_receipt_path(@payment_receipt, is_return: true), 
+                data: {turbo_confirm: 'NOTICE: Return collection receipt?', turbo_method: :patch}, 
+                class: 'btn btn-warning btn-sm mt-1' %>
+            <% end %>
+
+            <% if @payment_receipt.pending? %>
+                <%#= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_payment_payment_receipt_path(@payment_receipt), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "IMPORTANT: This process is not reversible. Post Receipt?", turbo_method: :post}%>
+                <%= link_to '<i class="bi bi-check-circle-fill"></i> Post'.html_safe, post_entry_ledgers_path(@payment_receipt, e_t: @payment_receipt.entry_type), class: 'btn btn-sm btn-success mt-1', data: {turbo_confirm: "NOTICE: This process is not reversible. Post collection receipt?", turbo_method: :get}, title: 'Post' %>
+              <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), class: 'btn btn-outline-primary btn-sm mt-1', data: {turbo_frame: 'modal-lg'} %>
+            <% elsif @payment_receipt.posted? %>
+              <%= link_to '<i class="bi bi-pencil"></i> Edit'.html_safe, edit_payment_receipt_path(@payment_receipt), 
+                class: 'btn btn-outline-primary btn-sm mt-1', 
+                data: {turbo_frame: 'modal-lg'} if @payment_receipt.post_date >= 24.hours.ago 
+              %>
+              <%= link_to '<i class="bi bi-x-circle-fill"></i> Cancel'.html_safe, new_payment_receipt_remark_path(@payment_receipt), class: 'btn btn-sm btn-danger mt-1', data: {turbo_frame: 'reg_form_modal'} %>
+            <% elsif @payment_receipt.cancelled? || @payment_receipt.for_cancellation? %>
+              <%= link_to 'Remarks</span>'.html_safe, payment_receipt_remarks_path(@payment_receipt), 
+                data: {turbo_frame: 'reg_form_modal'}, 
+                class: 'btn btn-warning btn-sm mt-1' %>
+            <% end %>
           <% end %>
 
           <% if @payment_receipt.cancelled? %>
