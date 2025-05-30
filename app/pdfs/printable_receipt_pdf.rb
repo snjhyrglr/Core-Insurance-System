@@ -24,13 +24,13 @@ class PrintableReceiptPdf < Prawn::Document
     bounding_box([0, bounds.top], width: @w, height: @h) do
       letterhead
 
-      move_down -15
+      move_down -8
        pr_block
 
-      move_down -15
+      move_down -20
       name_block
 
-      move_down 35
+      move_down 20
       amount_table
       signature_block
       footer_text
@@ -61,7 +61,7 @@ class PrintableReceiptPdf < Prawn::Document
 end
 
 def pr_block
-  bounding_box([bounds.left, cursor - 25], width: 300, height: 70) do
+  bounding_box([bounds.left - 25, cursor - 30], width: 380, height: 70) do
     #stroke_bounds
     bounding_box([0, bounds.top], width: @w / 2, height: 70) do
       text_box "#{@view.l(@payment_receipt.receipt_date, format: :long)}",
