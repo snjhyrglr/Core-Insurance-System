@@ -23,10 +23,14 @@ class PrintableReceiptPdf < Prawn::Document
   def half_sheet_layout(copy_for)
     bounding_box([0, bounds.top], width: @w, height: @h) do
       letterhead
-      pr_block
-      #transparent(0.2) { stroke_horizontal_line bounds.left, bounds.right, at: cursor + 25 }
+
+      move_down -15
+       pr_block
+
+      move_down -15
       name_block
-      #transparent(0.2) { stroke_horizontal_line bounds.left, bounds.right, at: cursor }
+
+      move_down 35
       amount_table
       signature_block
       footer_text
@@ -57,7 +61,7 @@ class PrintableReceiptPdf < Prawn::Document
 end
 
 def pr_block
-  bounding_box([35, cursor - 25], width: @w - 70, height: 70) do
+  bounding_box([bounds.left, cursor - 25], width: 300, height: 70) do
     #stroke_bounds
     bounding_box([0, bounds.top], width: @w / 2, height: 70) do
       text_box "#{@view.l(@payment_receipt.receipt_date, format: :long)}",
@@ -65,11 +69,11 @@ def pr_block
                size: 8
 
       # Cash checkbox
-      stroke_rectangle [13, bounds.top - 13], 10, 10
+      #stroke_rectangle [13, bounds.top - 13], 10, 10
       fill_rectangle [13, bounds.top - 13], 10, 10 if @payment_receipt.cash
 
       # Check checkbox
-      stroke_rectangle [13, bounds.top - 26], 10, 10
+      #stroke_rectangle [13, bounds.top - 26], 10, 10
       fill_rectangle [13, bounds.top - 26], 10, 10 if @payment_receipt.check
 
       draw_text " ", size: 8, at: [25, bounds.top - 20]
@@ -85,7 +89,8 @@ def pr_block
 end
 
 def name_block
-  bounding_box([35, bounds.top - 126], width: @w - 70) do
+  #bounding_box([35, bounds.top - 126], width: @w - 70) do
+  bounding_box([35, cursor - 10], width: @w - 70) do
     text " ", size: 9, style: :bold, align: :left
     move_down 3
     bounding_box([13, cursor], width: bounds.width) do
