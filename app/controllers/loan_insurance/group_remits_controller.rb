@@ -23,7 +23,7 @@
       
         # 🛑 Filter for only admin-created group remits if NOT a coop admin
         unless current_user.userable.admin?
-          loan_remittances = @agreement.group_remits.where(creator_id: @admin_user_acc)
+          loan_remittances = @agreement.group_remits.where(creator_id: @admin_user_acc).order(created_at: :desc)
         end
       end
       

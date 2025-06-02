@@ -231,6 +231,15 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
+if @current_user.is_coop_user? && !@current_user.userable.admin?
+  if coop_member.coop_branch_id != @current_user.userable.coop_branch_id
+    create_denied_member(member, "You are not allowed to upload members from a different branch.")
+    return # <--- This stops the rest of the method from continuing
+  end
+end
+
+    
+
     result = new_batch.process_batch(
                         mis_user_and_old_process? ? batch_hash[:premium] : nil,
                         @current_user,
@@ -246,6 +255,7 @@ class LppiImportService
 
           coop_input.status = :pending
           coop_input.save!
+
     end
 
 
