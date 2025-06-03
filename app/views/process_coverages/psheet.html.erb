@@ -237,53 +237,13 @@
       </div>
     </div>
     <!-- APPROVAL PART -->
-    <div class="underwriting">
-      <%# unless @process_coverage.who_processed.nil? %>
-      <div class="row mb-5">
-        <div class="col-6 ps-5">
-          <div class="mb-3">
-            <span class="text-uppercase">Processed by:</span>
-          </div>
-          <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.processor&.signed_fullname %></span>
-          <div>
-            <span class="text-uppercase"><%= @process_coverage&.processor&.designation %></span>
-          </div>
-        </div>
-      </div>
-      <% if @process_coverage.processor != @process_coverage.who_approved %>
-        <div class="row mb-5">
-          <div class="col-6 ps-5">
-            <div class="mb-3">
-              <span class="text-uppercase">Approved by:</span>
-            </div>
-            <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.who_approved&.signed_fullname %></span>
-            <div>
-              <span class="text-uppercase"><%= @process_coverage&.who_approved&.designation %></span>
-            </div>
-          </div>
-        </div>
-        <% if @process_coverage.who_approved.und_auth_amount < @process_coverage.group_remit.total_premium %>
-          <div class="row mb-5">
-            <div class="col-6 ps-5">
-              <div class="mb-3">
-                <span class="text-uppercase">Approved by:</span>
-              </div>
-              <span class="text-uppercase fw-bold">
-                <%= @process_coverage.branch&.territory&.coso %>
-              </span>
-              <div>
-                <span class="text-uppercase fst-italic">
-                  <%= @process_coverage.branch&.territory&.coso.designation.titleize %>
-                </span>
-              </div>
-            </div>
-          </div>
-        <% end %>
-      <% end %>
-
-      <%# end %>
-      <%# if not @process_coverage.who_approved == current_user.userable %>
-      <%# end %>
-    </div>
+    <% if @process_coverage.group_remit.total_premium <= @process_coverage.processor.und_auth_amount %>
+      <%= render "process_coverages/signatories/processor_approved"%>
+    <% elsif @process_coverage.group_remit.total_premium <= @process_coverage.approver.und_auth_amount %>
+      <%= render "process_coverages/signatories/head_approved" %>
+    <% else %>
+      <%= render "process_coverages/signatories/coso_approved" %>
+    <% end %>
+    
   </div>
 </div>

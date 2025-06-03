@@ -26,6 +26,10 @@ class Branch < ApplicationRecord
     employees.includes(:user).where(user: { rank: :analyst })
   end
 
+  def get_head_underwriter
+    employees.includes(:user).where(user: { rank: :head }, department_id: 17).last
+  end
+
   def self.select_transfer(branch_id)
     where.not(id: branch_id)
   end

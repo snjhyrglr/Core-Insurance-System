@@ -44,7 +44,7 @@ class MembersController < InheritedResources::Base
     #   @q = Member.pagy_search(params[:q])
     #   @pagy, @members = pagy_meilisearch(@q, items: 10)
     # end
-    @q = Member.ransack(params[:q])
+    @q = Member.ransack(params[:q]).order(last_name: :asc)
     @members = @q.result if params[:q].present? && params[:q].values.any?(&:present?)
   end
 
