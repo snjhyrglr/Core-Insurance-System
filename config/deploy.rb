@@ -14,7 +14,8 @@ set :deploy_to, "/home/deploy/#{fetch :application}"
 
 # Only keep the last 5 releases to save disk space
 
-set :branch, 'main'
+# set :branch, 'main'
+set :branch, 'coop-module/josephbeltran'
 # set :branch, 'new-manual'
 
 append :linked_files, 'config/master.key', 'config/database.yml'

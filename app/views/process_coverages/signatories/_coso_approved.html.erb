@@ -1,0 +1,35 @@
+<div class="underwriting">
+  <div class="row mb-5">
+    <div class="col-6 ps-5">
+      <div class="mb-3">
+        <span class="text-uppercase">Processed by:</span>
+      </div>
+      <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.processor&.signed_fullname %></span>
+      <div>
+        <span class="text-uppercase"><%= @process_coverage&.processor&.designation %></span>
+      </div>
+    </div>
+  </div>
+  <div class="row mb-5">
+    <div class="col-6 ps-5">
+      <div class="mb-3">
+        <span class="text-uppercase">Approved by:</span>
+      </div>
+      <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.branch&.get_head_underwriter&.signed_fullname %></span>
+      <div>
+        <span class="text-uppercase"><%= @process_coverage.branch&.get_head_underwriter&.designation %></span>
+      </div>
+    </div>
+  </div>
+  <div class="row mb-5">
+    <div class="col-6 ps-5">
+      <div class="mb-3">
+        <span class="text-uppercase">Approved by:</span>
+      </div>
+      <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.branch&.territory&.coso %></span>
+      <div>
+        <span class="text-uppercase"><%= @process_coverage.branch&.territory&.coso.designation.titleize %></span>
+      </div>
+    </div>
+  </div>
+</div>

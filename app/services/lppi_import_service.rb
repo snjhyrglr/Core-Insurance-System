@@ -227,7 +227,7 @@ class LppiImportService
                   loan: loan_type,
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
-
+                
     result = new_batch.process_batch(
                         mis_user_and_old_process? ? batch_hash[:premium] : nil,
                         @current_user,

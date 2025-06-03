@@ -430,7 +430,6 @@ class LoanInsurance::Batch < Batch
 
   def calculate_values(agreement, loan_rate, encoded_premium = nil, encoded_unused = nil, current_user = nil)
     compute_premium(encoded_premium, agreement, current_user)
-
     self.excess = 0 # reset excess value
 
     if encoded_unused and encoded_unused > 0

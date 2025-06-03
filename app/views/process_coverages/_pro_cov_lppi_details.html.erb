@@ -174,7 +174,7 @@
           </div>
         <% end %>
         -->
-        <% if process_coverage.approved? %>
+        <% if process_coverage.approved? && !process_coverage.group_remit.is_old_process? %>
           <hr>
           <div class="row mb-3">
             <div class="col-3">SUBMIT TO TREASURY</div>
