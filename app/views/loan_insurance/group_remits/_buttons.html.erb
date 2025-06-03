@@ -5,13 +5,25 @@
     <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
   
       <% if @group_remit.is_pending_or_renewal? %>
-         <% if (current_user.is_coop_user? && current_user.userable.admin?) || current_user.is_agent? || current_user.is_mis? %>
+         
+      
+      <% if @cooperative.consolidated_remittance %>
+          <% if current_user.is_coop_user? && current_user.userable.admin? %>
+              <%= render_lppi_submit_btn(@group_remit) %> 
+          <% end %>
+      <% else %>
+          <% if current_user.is_coop_user? || current_user.is_agent? || current_user.is_mis? %>
             <%= render_lppi_submit_btn(@group_remit) %>
-        <% end %>
-
-        <% if current_user.is_coop_user?  %>
-        <%= render_save_lppi_remit_button(@group_remit) %>
+          <% end %>
       <% end %>
+
+      <% if @cooperative.consolidated_remittance %>
+          <% if current_user.is_coop_user?  %>
+            <%= render_save_lppi_remit_button(@group_remit) %>
+          <% end %>
+      <% end %>
+
+      
       
 
         <% if current_user.is_mis? && @group_remit.or_number.blank? && @group_remit.is_old_process? %>
