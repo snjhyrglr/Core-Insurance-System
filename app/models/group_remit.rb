@@ -355,7 +355,15 @@ def get_principal_premiums(user = nil)
     end
 
     batches_scope.sum do |batch|
-      batch.adjusted_prem.to_f > 0 ? batch.adjusted_prem.to_f : batch.system_premium.to_f
+      if batch.adjusted_prem.to_f > 0
+        batch.adjust_prem.to_f
+      elsif batch.adjusted_prem.to_f > 0 && batch.system_premium > 0 
+        batch.system_premium 
+      else 
+        batch.premium
+      end
+
+      # batch.adjusted_prem.to_f > 0 ? batch.adjusted_prem.to_f : batch.premium
     end
   else
     batches.sum(:premium)
