@@ -39,7 +39,7 @@
           </table>
         </div>
         <div class="card-footer">
-          <% if team.employee_teams.find_by(head: true).present? %>
+          <% if team.employee_teams.where(head: true).last.present? %>
             <h5>Head: <%= team.get_team_head("name") %> - <%= team.get_team_head("pos") %> (<%= team.get_team_head("email") %>)</h5>
           <% end %>
           <%= link_to "Add", new_employee_team_path(team: team), class: "btn btn-sm btn-outline-primary", data: {turbo_frame: "remote_modal"} %>
@@ -103,3 +103,4 @@
   <%# TEAM DISTRICT %>
   <%= render 'team_districts/show_team_district' %>
 </div>
+
