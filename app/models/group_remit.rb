@@ -39,7 +39,7 @@ class GroupRemit < ApplicationRecord
   }
 
   validates :coop_branch, presence: true, if: :new_record?
-  # validates :official_receipt, uniqueness: true, allow_nil: true
+  validates :official_receipt, uniqueness: true, allow_nil: true
 
   belongs_to :agreement, optional: true
   belongs_to :reference_receipt, optional: true
@@ -346,29 +346,35 @@ class GroupRemit < ApplicationRecord
 
   #* PREMIUM GETTERS
 
-def get_principal_premiums(user = nil)
-  if type == "LoanInsurance::GroupRemit"
-    batches_scope = loan_batches # ✅ safely assign to avoid modifying the original association
-
-    if user&.is_coop_user? && !user.userable.admin?
-      batches_scope = batches_scope.where(creator_id: user.id)
-    end
-
-    batches_scope.sum do |batch|
-      if batch.adjusted_prem.to_f > 0
-        batch.adjust_prem.to_f
-      elsif batch.adjusted_prem.to_f > 0 && batch.system_premium > 0 
-        batch.system_premium 
-      else 
-        batch.premium
+  def get_principal_premiums(user = nil)
+    return unless type == "LoanInsurance::GroupRemit"
+  
+    batches_scope = loan_batches
+  
+    if user&.is_coop_user?
+      coop = user.userable.cooperative
+  
+      if coop&.consolidated_remittance
+        if !user.userable.admin?
+          batches_scope = batches_scope.where(creator_id: user.id)
+        end
+  
+        return batches_scope.sum do |batch|
+          if batch.adjusted_prem.to_f > 0
+            batch.adjusted_prem.to_f
+          elsif batch.system_premium.to_f > 0
+            batch.system_premium.to_f
+          else
+            batch.premium.to_f
+          end
+        end
       end
-
-      # batch.adjusted_prem.to_f > 0 ? batch.adjusted_prem.to_f : batch.premium
     end
-  else
+  
+    # Fallback if user is not a coop user or coop not consolidated
     batches.sum(:premium)
   end
-end
+  
 
 
   def get_approved_principal_premiums
@@ -951,18 +957,17 @@ end
     else
       filtered_batches.sum(:coop_sf_amount)
     end
-  end
-
+  end  
   def coop_comm_system_prem
-    coop_sf = 0
-    batches.each do |b|
-      # coop_sf += b.system_premium.to_f * (b.rate&.coop_sf&.to_f / 100)
-      coop_sf += b.coop_sf_amount.to_s.to_f
-    end
-
-    coop_sf
+  coop_sf = 0
+  batches.each do |b|
+    # coop_sf += b.system_premium.to_f * (b.rate&.coop_sf&.to_f / 100)
+    coop_sf += b.coop_sf_amount.to_s.to_f
   end
 
+  coop_sf
+end
+  
   def total_excess(type)
     case type
     when "all"
