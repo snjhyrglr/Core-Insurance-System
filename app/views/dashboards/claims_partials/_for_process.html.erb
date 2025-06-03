@@ -8,16 +8,16 @@
         <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path %></small></div>
       </div>
 
-      <% for_process = claims.where(user_id: nil) %>
       <div class="card">
         <div class="card-body">
           <small>COOPERATIVE</small>
-          <p class="card-title">FOR PROCESS</p>
-          <h2 class="text-dark"><%= number_with_delimiter(for_process.coop.count) %></h2>
+          <p class="card-title">FILED</p>
+          <h2 class="text-dark"><%= number_with_delimiter(claims.coop.count) %></h2>
         </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coop_process") %></small></div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coop_process", fy: @fiscal_year) %></small></div>
       </div>
 
+      <% for_process = claims.where(user_id: nil) %>
       <div class="card">
         <div class="card-body">
           <p class="text-dark card-title">PENDING</p>

@@ -147,7 +147,11 @@ class DashboardsController < ApplicationController
 
 
     # @coop_messages = Claims::ClaimRemark.where(coop: 1)
-    @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
+    if params[:fy].present?
+      @fiscal_year = FiscalYear.find(params[:fy]) 
+    else  
+      @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
+    end
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             # .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })

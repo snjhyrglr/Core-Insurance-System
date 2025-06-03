@@ -22,7 +22,8 @@ module ApplicationHelper
   end
 
   def to_shortdate(date)
-    date&.strftime("%b %d, %Y")
+    # date&.strftime("%b %d, %Y")
+    date.present? ? date.strftime("%b %d, %Y") : "N/A"
   end
   def start_month(val)
     val.beginning_of_month
