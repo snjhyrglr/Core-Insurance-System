@@ -3,27 +3,31 @@
         <table class="table">
             <thead>
                 <tr>
-                    <th scope="col">Analyst</th>
-                    <th scope="col" class="text-end">Contracts</th>
-                    <th scope="col" class="text-end">Filed</th>
-                    <th scope="col" class="text-end">Denied</th>
-                    <th scope="col" class="text-end">Released</th>
+                    <th scope="col"></th>
+                    <th scope="col" class="text-end">Claims Process</th>
+                    <th scope="col" class="text-end">Claim Amount</th>
+                    <%#<th scope="col" class="text-end">Released</th>%>
                 </tr>
             </thead>
             <tbody>
+                 <tr>
+                    <td>Unprocess Claims</td>
+                    <td class="text-end"><%= claims.where(user_id: nil).count %></td>
+                    <td class="text-end"><%= to_currency(claims.where(user_id: nil).to_a.sum(&:get_benefit_claim_total)) %></td>
+                    
+
+                </tr>
                 <% @my_branch.employees.order(:first_name).each do |e| %>
                     <% user = e.user %>
-                    <% user_count = process_claims.where(user: e.user) %>
-                    <% claim_coverages =  Claims::ClaimCoverage.joins(process_claim: :user).where(process_claims: { user_id: user.id }) %>
+                    <% user_count = claims.where(user: e.user) %>
+                    <%# claim_coverages =  Claims::ClaimCoverage.joins(process_claim: :user).where(process_claims: { user_id: e.user.id }) %>
+                   
                     <% if user_count.present? %>
                         <tr>
                             <td><%= link_to e.get_fullname, claims_process_claims_path(s: "get_by_set_user", u: e.user&.id) %></td>
-                            <td class="text-end"><%= claim_coverages.count %></td>
                             <td class="text-end"><%= user_count.count %></td>
-                            <td class="text-end"><%= user_count.where(claim_route: :denied_claim).count %></td>
-                            <td class="text-end"><%= user_count.where(claim_route: :released).count %></td>
-                          
-
+                            <td class="text-end"><%= to_currency(user_count.to_a.sum(&:get_benefit_claim_total)) %></td>
+                            
                         </tr>
                     <% end %>
                 <% end %>

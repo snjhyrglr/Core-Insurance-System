@@ -1,29 +1,29 @@
 <div class="card-group mb-3">
-        <div class="card bg-info">
+        <div class="card">
         <div class="card-body">
           <p class="text-dark card-title">OVERALL</p>
-          <h2 class="text-dark"><%= number_with_delimiter(@process_claims.count) %></h2>
-          <small class="text-dark"><%= to_currency(@process_claims.to_a.sum(&:get_benefit_claim_total)) %></small>
+          <h2 class="text-dark"><%= number_with_delimiter(claims.count) %></h2>
+          <small class="text-dark"><%= to_currency(claims.to_a.sum(&:get_benefit_claim_total)) %></small>
         </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path, class: "text-dark" %></small></div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path %></small></div>
       </div>
 
-      <% for_process = @process_claims.where(user_id: nil) %>
       <div class="card">
         <div class="card-body">
           <small>COOPERATIVE</small>
-          <p class="card-title">FOR PROCESS</p>
-          <h2 class="text-dark"><%= number_with_delimiter(for_process.coop.count) %></h2>
+          <p class="card-title">FILED</p>
+          <h2 class="text-dark"><%= number_with_delimiter(claims.coop.count) %></h2>
         </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coop_process") %></small></div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coop_process", fy: @fiscal_year) %></small></div>
       </div>
 
-      <div class="card bg-warning">
+      <% for_process = claims.where(user_id: nil) %>
+      <div class="card">
         <div class="card-body">
-          <p class="text-dark card-title">FOR PROCESS</p>
+          <p class="text-dark card-title">PENDING</p>
           <h2 class="text-dark"><%= number_with_delimiter(for_process.count) %></h2>
           <small class="text-dark"><%= to_currency(for_process.to_a.sum(&:get_benefit_claim_total)) %></small>
         </div>
-        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "for_process"), class: "text-dark" %></small></div>
+        <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "for_process") %></small></div>
       </div>
     </div>

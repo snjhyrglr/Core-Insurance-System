@@ -24,34 +24,94 @@ module GroupRemitHelper
   #** LPPI **#
 
   def render_lppi_submit_btn(group_remit)
-
-    if @group_remit.process_coverage.present?
-      button_to und_return_group_remit_path(@group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Return to Underwriting?' } do
-        "<i class='bi bi-send-fill'></i> Return".html_safe
-      end
-    else
-      if current_user.is_mis? and group_remit.batches.where(premium: 0).exists?
-        content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please complete coverages without premium", style: "cursor: pointer" do
-          content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
-            "Submit"
-          end
-        end
-      elsif group_remit.complete_health_decs?
-        button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: {turbo_confirm: 'Submit this batch?' } do
-          "<i class='bi bi-send-fill'></i> Submit".html_safe
-        end
-      else
-        content_tag :div, data: {bs_toggle: "tooltip", bs_placement: "top"}, title: "Please answer all health declaration", style: "cursor: pointer" do
-          content_tag :button, class: "btn btn-sm btn-outline-primary", disabled: true do
-            "Submit"
-          end
+    # Only check CoopInputStatus if current user is a coop user
+    
+    if current_user.is_coop_user? && current_user.userable.admin?
+      coop_id = current_user.userable.cooperative_id
+    
+      pending_status_exists = CoopInputStatus.where(
+        group_remit_id: group_remit.id,
+        cooperative_id: coop_id,
+        status: :pending # Make sure the enum or value is correct
+      ).exists?
+    
+      if pending_status_exists
+        return content_tag :div, data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "There are still pending coverages", style: "cursor: pointer" do
+          content_tag :button, "Submit", class: "btn btn-sm btn-outline-primary", disabled: true
         end
       end
     end
-
+    
+  
+    if group_remit.process_coverage.present?
+      button_to und_return_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: { turbo_confirm: 'Return to Underwriting?' } do
+        "<i class='bi bi-send-fill'></i> Return".html_safe
+      end
+    else
+      if current_user.is_mis? && group_remit.batches.where(premium: 0).exists?
+        content_tag :div, data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Please complete coverages without premium", style: "cursor: pointer" do
+          content_tag :button, "Submit", class: "btn btn-sm btn-outline-primary", disabled: true
+        end
+      # elsif group_remit.complete_health_decs?
+      else
+        button_to submit_loan_insurance_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: { turbo_confirm: 'Submit this batch?' } do
+          "<i class='bi bi-send-fill'></i> Submit".html_safe
+        end
+      # else
+      #   content_tag :div, data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "Please answer all health declaration", style: "cursor: pointer" do
+      #     content_tag :button, "Submit", class: "btn btn-sm btn-outline-primary", disabled: true
+      #   end
+      end
+    end
   end
+  
+  
+  def render_save_lppi_remit_button(group_remit)
+    return unless group_remit.is_pending_or_renewal?
+    
+    coop_branch_id = current_user.userable.coop_branch.id
+    coop_id = current_user.userable.cooperative_id
+  
+    input_status = CoopInputStatus.where(
+      group_remit_id: group_remit.id,
+      coop_branch_id: coop_branch_id,
+      cooperative_id: coop_id
+    ).order(created_at: :desc).first
+    
+
+    puts "DEBUG: input_status = #{input_status.inspect}"
+
+
+    if input_status&.saved?
+      # Render "Undo Save" button
+      button_to(
+        undo_save_lppi_remit_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit),
+        method: :post,
+        data: { turbo_confirm: 'Undo Save and allow editing?' },
+        class: small_btn('warning')
+      ) do
+        "<i class='bi bi-arrow-counterclockwise'></i> Undo Save".html_safe
+      end
+    else
+      # Render "Save" button
+      button_to(
+        save_lppi_remit_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit),
+        method: :post,
+        data: { turbo_confirm: 'Save Remittance?' },
+        class: small_btn('primary')
+      ) do
+        "<i class='bi bi-save-fill'></i> Save".html_safe
+      end
+    end
+  end
+  
+
 
   def render_lppi_delete_btn(group_remit)
+
+    return if @current_user.is_coop_user? && !@current_user.userable.admin?
+
+
     if group_remit.is_pending_or_renewal?
       button_to loan_insurance_group_remit_path(group_remit), method: :delete, data: { turbo_confirm: 'Delete Batch?'}, class: small_btn('danger') do
         "<i class='bi bi-trash-fill'></i> Delete".html_safe
@@ -60,6 +120,8 @@ module GroupRemitHelper
   end
 
   def remove_lppi_members_btn(group_remit)
+
+
     link_to "<i class='bi bi-arrow-clockwise'></i> Clear Members".html_safe,
     destroy_batches_loan_insurance_group_remit_path(group_remit),
       data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
@@ -70,6 +132,13 @@ module GroupRemitHelper
     destroy_batches_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit.id),
       data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
   end
+
+  def coop_user_can_import?(user, group_remit)
+  user.is_coop_user? &&
+    !user.userable.admin? &&
+    group_remit.branch_status_for(user.userable.coop_branch) == 'pending'
+end
+
 
   
   
@@ -102,9 +171,20 @@ module GroupRemitHelper
     ((group_remit.is_for_payment? or group_remit.reupload_payment?) && (group_remit.process_coverage&.approved?)) and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit))
   end
 
-  def group_remit_is_enrollable?(group_remit)
-    group_remit.is_pending_or_renewal? and (group_remit_by_mis?(group_remit) or group_remit_by_coop?(group_remit) or group_remit_by_agent?(group_remit))
+  def group_remit_is_enrollable?(group_remit, current_user)
+    if current_user.is_coop_user?
+      branch_id = current_user.userable.coop_branch_id
+      input_status = group_remit.coop_input_statuses.find { |s| s.coop_branch_id == branch_id }
+  
+      return (input_status.nil? || input_status.status == 'pending') &&
+             group_remit.is_pending_or_renewal?
+    end
+  
+    group_remit.is_pending_or_renewal? &&
+      (group_remit_by_mis?(group_remit) || group_remit_by_coop?(group_remit) || group_remit_by_agent?(group_remit))
   end
+  
+  
 
   def expired_batch_remit?(group_remit)
     group_remit.expired? && group_remit.is_batch_remit?

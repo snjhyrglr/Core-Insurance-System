@@ -34,12 +34,12 @@
         <%= link_to "Authority Level", authority_levels_path, class: "link-primary" %> 
       </small></div>
     </div>
-    <%= render 'dashboards/claims_partials/for_process', process_claims: @process_claims %>
+    <%= render 'dashboards/claims_partials/for_process', claims: @process_claims, fy: @fiscal_year %>
     <%= render 'dashboards/claims_partials/your_process', process_claims: @process_claims %>
-    <%= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
+    <%#= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
   </div>
   <div class="col-md-6">
-    <%= render 'dashboards/claims_partials/for_evaluate' if @claims_user_authority_level.name == "Claims Evaluator"  %>
+    <%= render 'dashboards/claims_partials/for_evaluate', evaluate: @for_evaluation if @claims_user_authority_level.name == "Claims Evaluator"  %>
     <%= render 'dashboards/claims_partials/show_claim_routes', process_claims: @process_claims %>
   </div>
 </div>

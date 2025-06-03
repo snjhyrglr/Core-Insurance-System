@@ -17,7 +17,6 @@ class Claims::ProcessClaim < ApplicationRecord
   }
 
   scope :for_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, branches: { id: branch_id }).where.not(entry_type: :coop) }
-  scope :coop_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { id: branch_id }) }
   scope :get_by_user, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, branches: { id: branch_id }).where.not(entry_type: :coop, claim_route: :released) }
   scope :get_by_user_coop, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
   scope :by_coop, ->(cooperative_id) { joins(geo_region: :branch).where(cooperative_id: cooperative_id).where.not(claim_route: :released) }
@@ -29,6 +28,13 @@ class Claims::ProcessClaim < ApplicationRecord
   # scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
   scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { territory_id: Branch.find(branch_id).territory.id }) } # change to territory
   scope :get_by_agent, ->(user, branch_id) { joins(geo_region: :branch).where(entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
+  scope :coop_process, ->(branch_id, fiscal_year) { 
+    scope = joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { id: branch_id })
+    if fiscal_year.present? 
+      scope = scope.where(date_file: fiscal_year.start_date..fiscal_year.end_date)
+    end
+    scope
+  }
   scope :by_region_and_year, ->(region_id, fiscal_year) {
     scope = joins(cooperative: :geo_region)
     scope = scope.where(geo_regions: { id: region_id }) if region_id.present?
@@ -336,11 +342,11 @@ amount: self.claim_benefits.sum(:amount), amount_cover: self.claim_benefits.sum(
   def self.to_csv
     # CSV.generate(col_sep: ";") do |csv|
     CSV.generate do |csv|
-      csv << ['id', 'Date File','Cooperative', 'Marketing', 'Area', 'Insured', 'Age', 'Plan', 'Amount', 'Amount Released', 'Claim Type', 'Medical Code', 'Nature of Claim', 'Claim Status', 'Route',
+      csv << ['id', 'Date File','Cooperative', 'Marketing', 'Area', 'Insured', 'Age', 'Plan', 'Amount', 'Amount Released', 'Date Released', 'Payment', 'Claim Type', 'Medical Code', 'Nature of Claim', 'Claim Status', 'Route',
 'Retrieval', 'Processor', 'CA Team', 'created_at']
       all.each do |reg|
         csv << [reg.id, reg.date_file, reg.cooperative.name, reg.agreement.agent, 'Area', reg.insurable.get_fullname, reg.age, reg.agreement.plan, reg.get_claim_amount('amount'),
-reg.get_claim_amount('cover'), reg.claim_type, reg.cause, reg.claim_type_nature, reg.status.humanize, reg.claim_route.humanize, reg.claim_retrieval, reg.user, 'CA Team', reg.created_at]
+reg.get_claim_amount('cover'), reg.date_release, reg.mode_payment, reg.claim_type, reg.cause, reg.claim_type_nature, reg.status.humanize, reg.claim_route.humanize, reg.claim_retrieval, reg.user, 'CA Team', reg.created_at]
       end
     end
   end
@@ -362,5 +368,7 @@ reg.get_claim_amount('cover'), reg.claim_type, reg.cause, reg.claim_type_nature,
   # belongs_to :batch
   has_many :claim_documents
   accepts_nested_attributes_for :claim_documents
+
+  ModePayment = ["Bank Transfer", "Check", "Claims Fund", "Petty Cash"]
 
 end

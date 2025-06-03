@@ -1,0 +1,20 @@
+<div class="card-group mb-3">
+    <div class="card">
+        <div class="card-header">Cooperatives</div>
+        <div class="card-body"><h2><%= cooperatives.count %></h2></div>
+        <div class="card-footer"><%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, cooperatives_path, class: "text-muted small" %></div>
+    </div>
+    <div class="card">
+        <div class="card-header">Agreements</div>
+        <div class="card-body"><h2><%= agreements.count %></h2></div>
+        <div class="card-footer"><%= link_to 'See All <i class="bi bi-box-arrow-right"></i>'.html_safe, agreements_path, class: "text-muted small" %></div>
+    </div>
+    <div class="card">
+        <div class="card-header">LPPI</div>
+        <div class="card-body"><h2><%= agreements.where(plan_id: 2).count %></h2></div>
+    </div>
+    <div class="card">
+        <div class="card-header">GYRT</div>
+        <div class="card-body"><h2><%= agreements.where(plan_id: 3).count %></h2></div>
+    </div>
+</div>

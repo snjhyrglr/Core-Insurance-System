@@ -95,9 +95,14 @@ class Claims::ProcessClaimsController < ApplicationController
     #                               .where(branches: { id: @my_branch.id })
     #   end
     # end
+    if params[:fy].present?
+      @fiscal_year = FiscalYear.find(params[:fy]) 
+    else  
+      @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
+    end
     @process_claims = case params[:s]
     when "for_process" then Claims::ProcessClaim.for_process(@my_branch.id)
-    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch.id)
+    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch.id, @fiscal_year)
     when "get_by_user" then Claims::ProcessClaim.get_by_user(current_user, @my_branch.id)
     when "get_by_user_coop" then Claims::ProcessClaim.get_by_user_coop(current_user, @my_branch.id)
     when "get_by_set_user" then Claims::ProcessClaim.get_by_set_user(params[:u], @my_branch.id)
@@ -330,6 +335,7 @@ class Claims::ProcessClaimsController < ApplicationController
 
   def update_ca
     process_claim_params['agreement_benefit_id'] = '' if @process_claim.agreement.plan.rated?
+    # raise "error"
     if @process_claim.update(process_claim_params)
       redirect_to claim_process_claims_process_claim_path(@process_claim), notice: 'Process claim was successfully updated.'
     else
@@ -576,7 +582,7 @@ class Claims::ProcessClaimsController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def process_claim_params
-    params.require(:claims_process_claim).permit(:coop_bank, :claim_retrieval_id, :claim_type_nature_id, :cooperative_id, :coop_member_id, :claim_route, :agreement_id, :agreement_benefit_id, :batch_id, :coop_member_id, :cause_id, :claim_type_id, :date_file, :claim_filed, :processing, :approval, :payment, :coop_member_type, :date_incident, :entry_type, :claimant_name, :claimant_email, :claimant_contact_no, :nature_of_claim, :agreement_benefit_id, :relationship, :old_code, :user_id, :insurable_type, :insurable_id, :coop_branch_id,
+    params.require(:claims_process_claim).permit(:coop_bank, :claim_retrieval_id, :claim_type_nature_id, :cooperative_id, :coop_member_id, :claim_route, :agreement_id, :agreement_benefit_id, :batch_id, :coop_member_id, :cause_id, :claim_type_id, :date_file, :claim_filed, :processing, :approval, :payment, :coop_member_type, :date_incident, :entry_type, :claimant_name, :claimant_email, :claimant_contact_no, :nature_of_claim, :agreement_benefit_id, :relationship, :old_code, :user_id, :insurable_type, :insurable_id, :coop_branch_id, :date_release, :mode_payment,
       claim_documents_attributes: [:id, :document, :document_type, :_destroy],
       process_tracks_attributes: [:id, :description, :route_id, :trackable_type, :trackable_id ],
       claim_benefits_param: [:id, :benefit_id, :amount, :status],

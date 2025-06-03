@@ -135,8 +135,6 @@ class DashboardsController < ApplicationController
     render json: { message: "Session updated", selected_year: session[:selected_year] }
   end
 
-
-
   def actuarial
     @claim_reinsurance = Claims::ClaimReinsurance.where(status: 0)
     render :index
@@ -148,8 +146,12 @@ class DashboardsController < ApplicationController
     # @for_evaluation = Claims::ProcessClaim.for_team(current_user.userable.team).where(claim_route: get_route_evaluators) if current_user.userable.employee_team.nil?
 
 
-    @coop_messages = Claims::ClaimRemark.where(coop: 1)
-    @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
+    # @coop_messages = Claims::ClaimRemark.where(coop: 1)
+    if params[:fy].present?
+      @fiscal_year = FiscalYear.find(params[:fy]) 
+    else  
+      @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
+    end
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             # .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: @my_branch.id })
@@ -365,11 +367,13 @@ class DashboardsController < ApplicationController
   end
 
   def coso
-
     @territory =  @my_branch.territory
     @user_levels = current_user.user_levels.where(active: 1) if current_user
-    @fiscal_year = FiscalYear.find(params[:fy]) if params[:fy].present?
-
+    if params[:fy].present?
+      @fiscal_year = FiscalYear.find(params[:fy])
+    else
+      @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
+    end
     # UNDERWRITING
     @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })#.where.not(group_remit: { gross_premium: nil })
     @for_approval_pcs = ProcessCoverage.includes(:group_remit).where(status: :for_vp_approval)
@@ -377,8 +381,6 @@ class DashboardsController < ApplicationController
     @denied_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
     @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
-
-
 
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all
@@ -407,16 +409,47 @@ class DashboardsController < ApplicationController
 
     if @fiscal_year.present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-      .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory: @my_branch.territory })
+      .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory: @territory })
     elsif params[:o].present?
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
       .where(branches: { territory: @my_branch.territory })
     else
       @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
-      .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory: @my_branch.territory })
+      .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory: @territory })
     end
-    @pc = Claims::ProcessClaim.all
-    @for_evaluation = @pc.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
+    # @pc = Claims::ProcessClaim.all
+    # @for_evaluation = @pc.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
+    render :index
+  end
+
+  def sales_marketing 
+    @territory =  @my_branch.territory
+
+    @cooperatives = Cooperative.joins(geo_region: :branch)
+    .where(branches: { territory: @territory })
+
+    @agreements = Agreement.joins(geo_region: :branch)
+    .where(branches: { territory: @territory })
+    #UNDERWRITING 
+    @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
+    #CLAIMS 
+    if params[:fy].present?
+      @fiscal_year = FiscalYear.find(params[:fy])
+    else
+      @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
+    end
+    if @fiscal_year.present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+      .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { territory: @territory })
+    elsif params[:o].present?
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+      .where(branches: { territory: @my_branch.territory })
+    else
+      @process_claims = Claims::ProcessClaim.joins(geo_region: :branch)
+      .where(date_file: Time.current.beginning_of_year..Time.current.end_of_year, branches: { territory: @territory })
+    end
+    # @pc = Claims::ProcessClaim.all
+    # @for_evaluation = @pc.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
     render :index
   end
 
@@ -479,7 +512,6 @@ class DashboardsController < ApplicationController
 
   def or_report
     if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
-
       @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
       @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
       @branch = Branch.find(params[:branch]) if not params[:branch] == 'all'
@@ -533,6 +565,7 @@ class DashboardsController < ApplicationController
       # redirect_to prod_report_process_coverages_path, notice: "Report Downloading"
     end
   end
+
 
   def migration
     @lppi_coverages = LoanInsurance::Batch.where.not(old_cov_code: nil)

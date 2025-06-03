@@ -221,6 +221,7 @@ Rails.application.routes.draw do
       get :assign_branch
       get :prod_summary
       get :treasury
+      get :sales_marketing
     end
   end
 
@@ -370,6 +371,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     post :migrate, on: :member
     resources :group_remits do
       get :destroy_batches, on: :member  # Add this line to define the custom delete route
+      post :save_lppi_remit, on: :member  # <-- change `get` to `post`
+      post :undo_save_lppi_remit, on: :member  # ← Add this line
       resources :remittances, only: [:index]
     end
   end
@@ -390,6 +393,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       get :health_dec, on: :member
       get :modal_remarks, on: :member
       post :mis_health_dec, on: :member
+      post :save_coop_remit
+
       # get :revert, on: :member
       post :approve, on: :member
       post :revert, on: :member
@@ -456,6 +461,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
 
       member do
         get :show_unuse_batch, as: 'unuse_batch'
+
       end
 
       collection do

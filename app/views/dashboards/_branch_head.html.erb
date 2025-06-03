@@ -19,7 +19,7 @@
       </small></div>
     </div>
 
-    <%= render 'dashboards/claims_partials/for_evaluate', process_claim: @process_claims %>
+    <%= render 'dashboards/claims_partials/for_evaluate', evaluate: @for_evaluation, process_claim: @process_claims %>
   
     <div class="card text-light bg-secondary">
       <div class="card-header">Underwriting</div>
@@ -39,9 +39,9 @@
     <div class="card">
       <div class="card-header">CLAIMS</div>
       <div class="card-body">
-        <%= render 'dashboards/claims_partials/for_process', process_claims: @process_claims %>
+        <%= render 'dashboards/claims_partials/for_process', claims: @process_claims %>
         <%= render 'dashboards/claims_partials/your_process', process_claims: @process_claims %>
-        <%= render 'dashboards/claims_partials/ca_status', process_claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
+<%= render 'dashboards/claims_partials/ca_status', claims: @process_claims if @claims_user_authority_level.name == "Claims Evaluator" %>
       </div>
     </div>
 

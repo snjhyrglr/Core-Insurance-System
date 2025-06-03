@@ -9,6 +9,7 @@
     href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
     rel="stylesheet">
 
+
 <body id="page-top">
             <!-- Begin Page Content -->
            <div class="container-fluid py-4">
@@ -22,7 +23,7 @@
 
   <!-- Page Title -->
   <div class="d-flex justify-content-between align-items-center mb-3 px-2">
-    <h3 class="fw-semibold mb-0">Agent Dashboard</h3>
+    <h3 class="fw-semibold mb-0">Sales for Year: <%= @selected_fiscal_year %> </h3>
     
     <!-- Filter Dropdown -->
     <div class="dropdown">
@@ -184,7 +185,7 @@
               <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                   <i class="fas fa-bullseye dashboard-icon text-danger"></i>
-                  <span class="card-title">Total Target Premium</span>
+                  <span class="card-title">Total Target Premium for year: <%= @selected_fiscal_year %> </span>
                 </div>
                 <div class="card-value">
                   <%= number_to_currency(@targets.where(fiscal_year: @selected_fiscal_year).sum(:amount), unit: "₱", precision: 2, delimiter: ",", format: "%u%n") %>
@@ -271,7 +272,7 @@
                           <h5 class="mb-0">Total Sales Breakdown</h5>
                         </div>
                         <div class="card-body">
-                          <canvas id="totalSalesChart" height="250"></canvas>
+                          <canvas id="totalSalesChart" height="600"></canvas>
                         </div>
                       </div>
                     </div>

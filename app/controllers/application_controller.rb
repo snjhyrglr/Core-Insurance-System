@@ -46,6 +46,7 @@ class ApplicationController < ActionController::Base
           # when 27 then redirect_to audit_dashboard_path
           when 27 then redirect_to audit_for_audits_path
           when 28 then redirect_to admin_marketing_dashboards_path
+          when 32 then redirect_to sales_marketing_dashboards_path
           else redirect_to employees_path
           end
         end

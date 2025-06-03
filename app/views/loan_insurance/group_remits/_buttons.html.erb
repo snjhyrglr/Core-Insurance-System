@@ -5,7 +5,26 @@
     <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
   
       <% if @group_remit.is_pending_or_renewal? %>
-        <%= render_lppi_submit_btn(@group_remit) %>
+         
+      
+      <% if @cooperative.consolidated_remittance %>
+          <% if current_user.is_coop_user? && current_user.userable.admin? %>
+              <%= render_lppi_submit_btn(@group_remit) %> 
+          <% end %>
+      <% else %>
+          <% if current_user.is_coop_user? || current_user.is_agent? || current_user.is_mis? %>
+            <%= render_lppi_submit_btn(@group_remit) %>
+          <% end %>
+      <% end %>
+
+      <% if @cooperative.consolidated_remittance %>
+          <% if current_user.is_coop_user?  %>
+            <%= render_save_lppi_remit_button(@group_remit) %>
+          <% end %>
+      <% end %>
+
+      
+      
 
         <% if current_user.is_mis? && @group_remit.or_number.blank? && @group_remit.is_old_process? %>
           <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
@@ -19,17 +38,22 @@
   <% end %>
 <% end %>
 
-
-
-
-
+      
         <div class="d-flex gap-1">
+        <% if @group_remit.should_render_buttons_for?(current_user) %>
           <%= content_tag :button, class: "btn btn-sm btn-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} do %> 
             <i class="bi bi-upload"></i> Import
           <% end %>
+          <% end %>
+
           <%= link_to "<i class='bi bi-megaphone-fill'></i> Remarks".html_safe, group_remit_remarks_path(@group_remit), class: small_btn('warning me-3'), data: {turbo_frame: 'reg_form_modal'} if current_user.is_mis? %>
           
-          <%= remove_lppi_members_btn(@group_remit) %>
+
+          <% if @group_remit.should_render_buttons_for?(current_user) %>
+                <%= remove_lppi_members_btn(@group_remit) %>
+              
+            <% end %>
+
           <%= render_lppi_delete_btn(@group_remit) %>
           <%= render_denied_members_btn(@group_remit) %>
         </div>
@@ -41,7 +65,7 @@
     <i class="bi bi-download"></i> Summary Report
   <% end %>
 
-  <% if @group_remit.under_review? || @group_remit.for_payment? || @group_remit.paid? %>
+<% if @group_remit.under_review? || @group_remit.for_payment? || @group_remit.paid?  %>
     <% if current_user.is_agent? && @group_remit.or_number.blank? %>
       <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-success", data: { turbo_frame: 'modal' } do %>
         <i class="bi bi-pencil-square"></i> <%= "Add Deposit Slip" %>

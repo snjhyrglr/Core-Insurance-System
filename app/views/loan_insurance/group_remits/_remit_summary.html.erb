@@ -1,0 +1,62 @@
+<% grouped_batches = @group_remit.batches
+  .select { |b| b.coop_member&.coop_branch&.name.present? }
+  .group_by { |b| b.coop_member.coop_branch.name } %>
+
+<% all_batches = grouped_batches.values.flatten %>
+
+
+<table class="table table-sm table-bordered mb-0">
+  <thead class="table-light">
+    <tr>
+      <th>Branch</th>
+      <th class="text-end">Member Count</th>
+      <th class="text-end">Sum Insured</th>
+      <th class="text-end">Premium</th>
+      <th class="text-end">Unused</th>
+      <th class="text-end">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% grouped_batches.each do |branch_name, batches| %>
+      <tr>
+        <td><%= branch_name %></td>
+        <td class="text-end"><%= batches.size %></td>
+        <td class="text-end">
+          <%= number_to_currency(batches.sum { |b| b.loan_amount }, unit: "₱", precision: 2) %>
+        </td>
+        <td class="text-end">
+          <% total_adjusted_premium_due = batches.sum { |b| b.adjusted_premium_due || 0 } %>
+          <% if total_adjusted_premium_due > 0 %>
+            <%= number_to_currency(total_adjusted_premium_due, unit: "₱", precision: 2) %>
+          <% else %>
+            <%= number_to_currency(batches.sum { |b| b.premium_due || 0 }, unit: "₱", precision: 2) %>
+          <% end %>
+        </td>
+        <td class="text-end">
+          <%= number_to_currency(batches.sum { |b| b.unused || 0 }, unit: "₱", precision: 2) %>
+        </td>
+        <td class="text-end">
+            <%= @group_remit.branch_status_for(batches.first.coop_member.coop_branch_id) %>
+        </td>
+
+      </tr>
+    <% end %>
+  </tbody>
+  
+  <tfoot class="table-light fw-bold">
+    <tr>
+      <td>Total</td>
+      <td class="text-end"><%= all_batches.size %></td>
+      <td class="text-end"><%= number_to_currency(all_batches.sum { |b| b.loan_amount }, unit: "₱", precision: 2) %></td>
+      <td class="text-end">
+        <% total_adjusted_premium_due_all = all_batches.sum { |b| b.adjusted_premium_due || 0 } %>
+        <% if total_adjusted_premium_due_all > 0 %>
+          <%= number_to_currency(total_adjusted_premium_due_all, unit: "₱", precision: 2) %>
+        <% else %>
+          <%= number_to_currency(all_batches.sum { |b| b.premium_due || 0 }, unit: "₱", precision: 2) %>
+        <% end %>
+      </td>
+      <td class="text-end"><%= number_to_currency(all_batches.sum { |b| b.unused || 0 }, unit: "₱", precision: 2) %></td>
+    </tr>
+  </tfoot>
+</table>
