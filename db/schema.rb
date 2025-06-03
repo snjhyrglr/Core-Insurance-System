@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_05_30_065522) do
+ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1278,7 +1278,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_065522) do
     t.index ["benefit_id"], name: "index_gyrt_rate_multipliers_on_benefit_id"
   end
 
-  create_table "gyrt_rates", charset: "utf8mb4", force: :cascade do |t|
+  create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "benefit_id"
     t.integer "age"
     t.decimal "rate", precision: 10, scale: 6
