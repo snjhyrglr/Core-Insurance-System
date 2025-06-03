@@ -347,7 +347,7 @@ class GroupRemit < ApplicationRecord
   #* PREMIUM GETTERS
 
   def get_principal_premiums(user = nil)
-    return unless type == "LoanInsurance::GroupRemit"
+    return 0 unless type == "LoanInsurance::GroupRemit"
   
     batches_scope = loan_batches
   
@@ -372,7 +372,7 @@ class GroupRemit < ApplicationRecord
     end
   
     # Fallback if user is not a coop user or coop not consolidated
-    batches.sum(:premium)
+    batches.sum(:premium) || 0
   end
   
 
@@ -958,7 +958,6 @@ class GroupRemit < ApplicationRecord
       filtered_batches.sum(:coop_sf_amount)
     end
   end  
-  
   def coop_comm_system_prem
   coop_sf = 0
   batches.each do |b|
