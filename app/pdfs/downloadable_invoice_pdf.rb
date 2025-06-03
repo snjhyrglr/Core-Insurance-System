@@ -179,7 +179,8 @@ def invoice_details
       bounding_box([60, bounds.top], width: 300, height: 30) do
       #stroke_bounds
       fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
-      text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
+      coop_branch = @entry.coop_branch.name.upcase if @entry.coop_branch.present?
+      text "<b> #{@entry.payor_name} #{coop_branch.present? ? " - #{coop_branch} " : ""} #{fao}</b>", size: 8, inline_format: true
       move_down 10
     end
   end
@@ -352,7 +353,8 @@ def invoice_details_2
       bounding_box([60, bounds.top], width: 300, height: 30) do
       #stroke_bounds
       fao = "FAO: #{@entry.fao.upcase}" if @entry.fao.present?
-      text "<b> #{@entry.payor_name} #{fao}</b>", size: 8, inline_format: true
+      coop_branch = @entry.coop_branch.name.upcase if @entry.coop_branch.present?
+      text "<b> #{@entry.payor_name} #{coop_branch.present? ? " - #{coop_branch} " : ""} #{fao}</b>", size: 8, inline_format: true
       move_down 10
     end
   end

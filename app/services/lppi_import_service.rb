@@ -238,8 +238,6 @@ if @current_user.is_coop_user? && !@current_user.userable.admin?
   end
 end
 
-    
-
     result = new_batch.process_batch(
                         mis_user_and_old_process? ? batch_hash[:premium] : nil,
                         @current_user,

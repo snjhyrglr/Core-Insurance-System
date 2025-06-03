@@ -95,9 +95,14 @@ class Claims::ProcessClaimsController < ApplicationController
     #                               .where(branches: { id: @my_branch.id })
     #   end
     # end
+    if params[:fy].present?
+      @fiscal_year = FiscalYear.find(params[:fy]) 
+    else  
+      @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
+    end
     @process_claims = case params[:s]
     when "for_process" then Claims::ProcessClaim.for_process(@my_branch.id)
-    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch.id)
+    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch.id, @fiscal_year)
     when "get_by_user" then Claims::ProcessClaim.get_by_user(current_user, @my_branch.id)
     when "get_by_user_coop" then Claims::ProcessClaim.get_by_user_coop(current_user, @my_branch.id)
     when "get_by_set_user" then Claims::ProcessClaim.get_by_set_user(params[:u], @my_branch.id)

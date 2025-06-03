@@ -17,7 +17,7 @@
               flatpickr_max_date: Time.zone.now,
               flatpickr_next_arrow: "Next",
               flatpickr_prev_arrow: "Prev"},
-              placeholder: 'Birthdate'}, label: false, error: "*Required" %>
+              placeholder: 'Birthdate'}, label: false %>
       </div>
       <div class="col-md-5">
           <%= f.input :relationship, collection: batch_presenter.valid_dependents, include_blank: 'Relationship', label: false, error: "*Required" %>

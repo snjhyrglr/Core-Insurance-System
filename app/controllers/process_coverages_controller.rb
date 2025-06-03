@@ -825,7 +825,6 @@ class ProcessCoveragesController < ApplicationController
 
   def reprocess
     result = @process_coverage.update_reprocess(current_user, params[:status])
-    binding.pry
     if result == :requested
       msg = "Request to reprocess submitted."
     elsif result == :approved
