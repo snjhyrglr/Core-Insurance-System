@@ -958,6 +958,7 @@ class GroupRemit < ApplicationRecord
       filtered_batches.sum(:coop_sf_amount)
     end
   end  
+  
   def coop_comm_system_prem
   coop_sf = 0
   batches.each do |b|
