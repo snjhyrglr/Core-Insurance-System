@@ -84,17 +84,20 @@ function initializeSalesData(data) {
 
 // Initialize and update charts
 function initializeCharts(salesData, selectedMonth) {
-    const months = Object.keys(salesData);
+    const allMonths = Object.keys(salesData);
+
+    const currentMonthIndex = new Date().getMonth(); // 0 = January
+    const visibleMonths = allMonths.slice(0, currentMonthIndex + 1); // up to current month
 
     const salesChartElement = document.getElementById('salesChart');
     const totalSalesChartElement = document.getElementById('totalSalesChart');
 
-    if (!salesChartElement || !totalSalesChartElement) return; // Exit if elements are missing
+    if (!salesChartElement || !totalSalesChartElement) return;
 
-    // Destroy existing charts before creating new ones
     if (salesChart) salesChart.destroy();
     if (totalSalesChart) totalSalesChart.destroy();
 
+    // Bar chart for selected month
     const ctx = salesChartElement.getContext('2d');
     salesChart = new Chart(ctx, {
         type: 'bar',
@@ -114,36 +117,30 @@ function initializeCharts(salesData, selectedMonth) {
         }
     });
 
+    // Line chart for monthly performance (up to current month)
     const totalSalesCtx = totalSalesChartElement.getContext('2d');
+    const monthlyActual = visibleMonths.map(month => salesData[month].actual);
 
-    let totalActual = 0, totalTarget = 0;
-    const cumulativeActual = months.map(month => {
-        totalActual += salesData[month].actual;
-        return totalActual;
-    });
-
-    const cumulativeTarget = months.map(month => {
-        totalTarget += salesData[month].target;
-        return totalTarget;
-    });
-
+    // Calculate cumulative target for each month
+    const monthlyTargetValue = monthlyTargetSales[visibleMonths[0]];
+    const monthlyTarget = visibleMonths.map((_, index) => monthlyTargetValue * (index + 1));
 
     totalSalesChart = new Chart(totalSalesCtx, {
         type: 'line',
         data: {
-            labels: months,
+            labels: visibleMonths,
             datasets: [
                 {
-                    label: "Total Actual Sales",
-                    data: cumulativeActual,
+                    label: "Monthly Actual Sales",
+                    data: monthlyActual,
                     borderColor: "#28a745",
                     backgroundColor: "rgba(40, 167, 69, 0.2)",
                     fill: true,
                     tension: 0.3
                 },
                 {
-                    label: "Total Target Sales",
-                    data: cumulativeTarget,
+                    label: "Cumulative Target Sales",
+                    data: monthlyTarget,
                     borderColor: "#ffc107",
                     backgroundColor: "rgba(255, 193, 7, 0.2)",
                     fill: true,

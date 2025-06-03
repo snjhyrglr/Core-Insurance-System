@@ -200,6 +200,8 @@ class LppiImportService
   end
 
   def create_batch(member, batch_hash)
+    creator_id = @current_user.id
+
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
     active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
@@ -218,6 +220,7 @@ class LppiImportService
     end
 
     new_batch = @group_remit.batches.find_or_initialize_by(
+                  creator_id: creator_id,
                   coop_member_id: coop_member.id,
                   effectivity_date: batch_hash[:effectivity_date].presence,
                   expiry_date: batch_hash[:expiry_date].presence,
@@ -233,6 +236,19 @@ class LppiImportService
                         @current_user,
                         mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
                       )
+    
+    if @current_user.is_coop_user?
+        coop_input = CoopInputStatus.find_or_initialize_by(
+          group_remit_id: @group_remit.id,
+          coop_branch_id: coop_member.coop_branch.id,
+          cooperative: coop_member.cooperative,
+          )
+
+          coop_input.status = :pending
+          coop_input.save!
+    end
+
+
 
     if result == :no_rate_for_age && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")

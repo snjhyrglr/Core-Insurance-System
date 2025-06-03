@@ -115,4 +115,11 @@ class GroupRemitDecorator < Draper::Decorator
   def complete_health_decs?
     object.batches_without_health_dec.empty? || object.mis_entry?
    end
+
+   def should_render_buttons_for?(user)
+    object.should_render_buttons_for?(user)
+  end
+
+  
+
 end

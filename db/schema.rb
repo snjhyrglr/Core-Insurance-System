@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
+ActiveRecord::Schema[7.0].define(version: 2025_05_30_065522) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -840,6 +840,17 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
     t.index ["geo_region_id"], name: "index_coop_branches_on_geo_region_id"
   end
 
+  create_table "coop_input_statuses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "group_remit_id", null: false
+    t.bigint "coop_branch_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "cooperative_id"
+    t.integer "status", default: 0, null: false
+    t.index ["coop_branch_id"], name: "index_coop_input_statuses_on_coop_branch_id"
+    t.index ["group_remit_id"], name: "index_coop_input_statuses_on_group_remit_id"
+  end
+
   create_table "coop_member_beneficiaries", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "last_name"
     t.string "first_name"
@@ -905,6 +916,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
     t.datetime "updated_at", null: false
     t.bigint "cooperative_id", null: false
     t.bigint "coop_branch_id", null: false
+    t.boolean "admin", default: false, null: false
     t.index ["coop_branch_id"], name: "index_coop_users_on_coop_branch_id"
     t.index ["cooperative_id"], name: "index_coop_users_on_cooperative_id"
   end
@@ -1227,9 +1239,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
     t.decimal "approved_premium", precision: 15, scale: 2
     t.boolean "is_old_process", default: true
     t.bigint "reference_receipt_id"
+    t.bigint "creator_id"
     t.index ["agreement_id"], name: "index_group_remits_on_agreement_id"
     t.index ["anniversary_id"], name: "index_group_remits_on_anniversary_id"
     t.index ["coop_branch_id"], name: "index_group_remits_on_coop_branch_id"
+    t.index ["creator_id"], name: "index_group_remits_on_creator_id"
     t.index ["official_receipt", "or_date"], name: "idx_gr_receipt_date"
     t.index ["reference_receipt_id"], name: "index_group_remits_on_reference_receipt_id"
   end
@@ -1265,6 +1279,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "benefit_id"
     t.integer "age"
     t.decimal "life_rate", precision: 12, scale: 6
     t.decimal "add_rate", precision: 12, scale: 6
@@ -2375,6 +2390,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
     t.index ["coso_id"], name: "index_territories_on_coso_id"
   end
 
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
+  end
+
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.bigint "transmittal_id"
     t.string "transmittable_type"
@@ -2652,6 +2676,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
   add_foreign_key "claim_request_for_payments", "process_claims"
   add_foreign_key "coop_banks", "cooperatives"
   add_foreign_key "coop_branches", "cooperatives"
+  add_foreign_key "coop_input_statuses", "coop_branches"
+  add_foreign_key "coop_input_statuses", "group_remits"
   add_foreign_key "coop_member_dependents", "coop_members"
   add_foreign_key "coop_members", "coop_branches"
   add_foreign_key "coop_members", "cooperatives"
@@ -2676,6 +2702,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_05_30_074733) do
   add_foreign_key "group_remits", "agreements"
   add_foreign_key "group_remits", "coop_branches"
   add_foreign_key "group_remits", "reference_receipts"
+  add_foreign_key "group_remits", "users", column: "creator_id"
   add_foreign_key "health_dec_subquestions", "health_decs"
   add_foreign_key "invoice_receipts", "payment_receipts"
   add_foreign_key "invoice_receipts", "treasury_cashier_entries", column: "invoice_id"
