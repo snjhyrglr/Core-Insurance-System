@@ -953,6 +953,16 @@ end
     end
   end
 
+  def coop_comm_system_prem
+    coop_sf = 0
+    batches.each do |b|
+      # coop_sf += b.system_premium.to_f * (b.rate&.coop_sf&.to_f / 100)
+      coop_sf += b.coop_sf_amount.to_s.to_f
+    end
+
+    coop_sf
+  end
+
   def total_excess(type)
     case type
     when "all"
