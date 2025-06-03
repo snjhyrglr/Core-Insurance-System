@@ -116,7 +116,7 @@
       </thead>
 
       <tbody id="batches_body">
-      <% if current_user.is_coop_user? %>
+      <% if current_user.is_coop_user? && @consolidated_process %>
         <% if current_user.userable.admin? %>
         <%= render_batches(@group_remit, @batches, @agreement) %>
       <% else %>
@@ -163,3 +163,5 @@
 </div>
 
 
+
+<%= console %>
