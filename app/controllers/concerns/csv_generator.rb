@@ -193,7 +193,7 @@ module CsvGenerator
       header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
-      data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase }
+      data = data.sort_by { |record| record.coop_member&.coop_branch&.name.to_s.downcase }
 
 
       
@@ -212,7 +212,7 @@ module CsvGenerator
 
 
       data.each_with_index do |record, index|
-        branch = record.coop_member.coop_branch.name
+        branch = record.coop_member&.coop_branch&.name
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
