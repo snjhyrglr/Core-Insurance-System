@@ -1,10 +1,12 @@
 <% for_invoice_batches = @group_remit.batches.where.missing(:invoice) %>
 <% coop_batches =
   if @consolidated_process 
-    if (current_user.is_coop_user? && current_user.userable.admin?) || @group_remit.creator_id == current_user.id
-      @group_remit.batches
-    elsif current_user.is_coop_user?
-      @group_remit.batches.where(creator_id: current_user.id)
+    if current_user.is_coop_user?
+      if current_user.userable.admin? || @group_remit.creator_id == current_user.id
+        @group_remit.batches
+      else
+        @group_remit.batches.where(creator_id: current_user.id)
+      end
     else
       @group_remit.batches
     end
@@ -12,13 +14,18 @@
     @group_remit.batches
   end
 %>
+
 <% batches = current_user.is_treasurer? ? for_invoice_batches.approved.or(for_invoice_batches.reconsidered) : coop_batches %>
 
 <% remit =  
-  if current_user.is_coop_user? && current_user.userable.admin?
-    group_remit
-  elsif current_user.is_coop_user?
-    group_remit.batches.where(creator_id: current_user.id)
+  if @consolidated_process
+    if current_user.is_coop_user? && current_user.userable.admin?
+      group_remit
+    elsif current_user.is_coop_user? && !current_user.userable.admin?
+      group_remit.batches.where(creator_id: current_user.id)
+    else 
+      group_remit
+    end
   else
     group_remit
   end
