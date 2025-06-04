@@ -190,11 +190,18 @@ module CsvGenerator
         und_header(csv, process_coverage)
       end
 
-      header_row = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
+      header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
+
+      data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase }
+
+      if current_user.is_coop_user? &&  !current_user.userable.admin?
+        data = data.select { |d| d.creator_id == current_user.id }
+      end
 
 
       data.each_with_index do |record, index|
+        branch = record.coop_member.coop_branch.name
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
@@ -213,6 +220,7 @@ module CsvGenerator
 
         csv << [
           index + 1,
+          branch,
           last_name,
           first_name,
           middle_name,
@@ -232,7 +240,7 @@ module CsvGenerator
           net.round(2)
         ]
       end
-      empty_columns_count = ["No.", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
+      empty_columns_count = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
 
       csv << empty_columns + ["TOTAL: ", total_gross.round(2), unusable ? total_unused.round(2) : nil, total_coop_sf.round(2), total_net.round(2)]

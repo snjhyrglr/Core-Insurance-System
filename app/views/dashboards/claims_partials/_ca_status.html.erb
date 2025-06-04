@@ -17,7 +17,7 @@
                     
 
                 </tr>
-                <% branch.employees.order(:first_name).each do |e| %>
+                <% @my_branch.employees.order(:first_name).each do |e| %>
                     <% user = e.user %>
                     <% user_count = claims.where(user: e.user) %>
                     <%# claim_coverages =  Claims::ClaimCoverage.joins(process_claim: :user).where(process_claims: { user_id: e.user.id }) %>

@@ -13,22 +13,26 @@
       @agreement ||= Agreement.find(agreement_id)
       @cooperative = @agreement.cooperative
 
+      @consolidated_process = @cooperative.consolidated_remittance?
+
       # Get loan remittances for the agreement, ordered by creation date
       loan_remittances = @agreement.group_remits.loan_remits.order(created_at: :desc)
 
-      if current_user.is_coop_user?
-        coop_id = current_user.userable.cooperative_id
-        admin_user = CoopUser.find_by(cooperative_id: coop_id, admin: true)
-        @admin_user_acc = admin_user&.user
-      
-        # 🛑 Filter for only admin-created group remits if NOT a coop admin
-        unless current_user.userable.admin?
-          loan_remittances = @agreement.group_remits.where(creator_id: @admin_user_acc)
+
+      if @consolidated_process
+        if current_user.is_coop_user?
+          coop_id = current_user.userable.cooperative_id
+          admin_user = CoopUser.find_by(cooperative_id: coop_id, admin: true)
+          @admin_user_acc = admin_user&.user
+        
+          # 🛑 Filter for only admin-created group remits if NOT a coop admin
+          unless current_user.userable.admin?
+            loan_remittances = @agreement.group_remits.where(creator_id: @admin_user_acc).order(created_at: :desc)
+          end
         end
       end
-      
 
-
+ 
       @q = loan_remittances.includes(:reference_receipt).ransack(params[:q])
 
       # Get the results of the search query with distinct values
@@ -135,35 +139,42 @@
       if current_user.is_coop_user? && @group_remit.agreement.cooperative != @cooperative
         return redirect_to(request.referer || authenticated_root_path, alert: "You are not authorized to access that page.")
       end
-
+    
       @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
       @batch = @group_remit.batches.build(premium: 0)
       @agreement = @group_remit.agreement if @agreement.nil?
-
-
+    
+      @consolidated_process = @cooperative.consolidated_remittance?
+    
       # Memoize @coop_members_select_options to avoid repeated computation
       @coop_members_select_options ||= begin
-        @coop_members = if current_user.is_coop_user? && current_user.userable.admin?
-                          @cooperative.coop_members
-                        elsif current_user.is_coop_user? && !current_user.userable.admin?
-                          @cooperative.coop_members.where(coop_branch: @current_user.userable.coop_branch)
-                        else 
-                          @cooperative.coop_members
-                        end
-
-        @coop_members.includes(:coop_branch).map { |member|
-          ["#{member} - #{member.coop_branch.present? ? member.coop_branch.name : 'No Coop Branch'}", member.id]
-        }
+        @coop_members = 
+        if @consolidated_process
+          if current_user.is_coop_user? && current_user.userable.admin?
+            @cooperative.coop_members
+          elsif current_user.is_coop_user?
+            @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
+          else
+            @cooperative.coop_members
+          end
+        else
+          @cooperative.coop_members
+        end
+    
+        @coop_members.includes(:coop_branch).map do |member|
+          ["#{member} - #{member.coop_branch&.name || 'No Coop Branch'}", member.id]
+        end
       end
-
+    
       load_batches
       paginate_batches
-
+    
       @batch_with_health_dec = @group_remit.batches_without_health_dec
       @batch_with_incorrect_prem = @group_remit.batches_with_incorrect_prem
       @batch_without_rates = @group_remit.batches.where(premium: 0)
       @batch_for_correction = @group_remit.batches_for_correction
     end
+    
 
     def new
       name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}"

@@ -20,12 +20,29 @@
     %>
   <% else %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, authenticated_root_path, class: "#{small_btn('outline-secondary')}" %>
-    <% if current_user.is_coop_user? && current_user.userable.admin == true %>
-      <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe, loan_insurance_group_remits_path, class: small_btn('success ms-3'), data: { turbo_method: :post } %>
+  
+ <% if !@consolidated_process %>
+    <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
+                loan_insurance_group_remits_path,
+                class: small_btn('success ms-3'),
+                data: { turbo_method: :post } %>
+  <% else %>
+    <% if current_user.is_coop_user? && current_user.userable.admin? %>
+      <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
+                  loan_insurance_group_remits_path,
+                  class: small_btn('success ms-3'),
+                  data: { turbo_method: :post } %>
     <% end %>
+
+<% end %>
+
+    <%= link_to "<i class='bi bi-list-task'></i> Loan Types".html_safe,
+                loan_insurance_loans_path,
+                class: small_btn('primary') %>
   <% end %>
 
-  <%= link_to "<i class='bi bi-list-task'></i> Loan Types".html_safe, loan_insurance_loans_path, class: small_btn('primary') %>
+
+
 </div>
 <h3 class="card-title mb-1 text-primary">LOAN PAYMENT PROTECTION INSURANCE</h3>
 <div class="<%= flex_justify_align('between') %> mb-1">
@@ -82,4 +99,3 @@
       <% end %>
     </tbody>
   </table>
-

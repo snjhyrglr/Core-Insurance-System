@@ -25,7 +25,8 @@ module GroupRemitHelper
 
   def render_lppi_submit_btn(group_remit)
     # Only check CoopInputStatus if current user is a coop user
-    if current_user.is_coop_user?
+    
+    if current_user.is_coop_user? && current_user.userable.admin?
       coop_id = current_user.userable.cooperative_id
     
       pending_status_exists = CoopInputStatus.where(
