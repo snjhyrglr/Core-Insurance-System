@@ -334,6 +334,17 @@ class GroupRemit < ApplicationRecord
 
   def compute_coop_commission(user = nil)
     if agreement.coop_sf || agreement.loan_rates.with_coop_service_fee.present?
+
+      if user&.is_coop_user?
+        coop = user.userable.cooperative
+    
+        if coop.consolidated_remittance
+          return get_coop_commissions(user) + get_dependent_coop_commissions
+        else
+          return get_coop_commissions + get_dependent_coop_commissions
+        end
+      end
+
       get_coop_commissions(user) + get_dependent_coop_commissions
     else
       0
@@ -959,6 +970,7 @@ class GroupRemit < ApplicationRecord
       filtered_batches.sum(:coop_sf_amount)
     end
   end  
+  
   def coop_comm_system_prem
   coop_sf = 0
   batches.each do |b|
