@@ -8,13 +8,17 @@
           <%#= form_with url: claims_process_claims_path(format: :csv), method: :get, local: true do %>
             <%= form_with url: cps_download_claims_process_claims_path(format: :csv), method: :get, local: true do %>
               <div class="row">
-                <div class="col-md-4">
+                <div class="col-md-6">
                   <%= label_tag :start_date, "Start Date", class: "form-label" %>
                   <%= date_field_tag :start_date, params[:start_date], class: "form-control" %>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-6">
                   <%= label_tag :end_date, "End Date", class: "form-label" %>
                   <%= date_field_tag :end_date, params[:end_date], class: "form-control" %>
+                </div>
+                <div class="col-md-4">
+                  <%= label_tag :location_type, "Filter by", class: "form-label" %>
+                  <%= select_tag :location_type, options_for_select([["Branch", "branch"], ["Territory", "territory"]], params[:location_type]), class: "form-select" %>
                 </div>
                 <div class="col-md-3 align-self-end">
                   <%= submit_tag "Download", class: "btn btn-primary" %>
