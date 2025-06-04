@@ -26,10 +26,8 @@ class Claims::ProcessClaimsController < ApplicationController
             claim_coverage.where(branches: { id: @my_branch.id })
             file_ext = @my_branch.branch_code
           elsif report_type == "territory"
-            claim_coverage.where(branches: { territory_id: @my_branch.territory_id })
+            claim_coverage.where(branches: { territory_id: @my_branch.territory.id })
             file_ext = @my_branch.territory.name
-          else
-            claim_coverage
           end
         end
         # raise 'eror
