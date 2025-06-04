@@ -250,7 +250,7 @@ class LoanInsurance::BatchesController < ApplicationController
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
         @batch.rate = nil
-        
+
         if for_correction?
           @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
         end
@@ -280,7 +280,11 @@ class LoanInsurance::BatchesController < ApplicationController
           end
         end
 
-        redirect_to loan_insurance_group_remit_path(batch_params[:group_remit_id]), notice: "Loan details updated"
+        if current_user.is_und?
+          redirect_to process_coverage_path(@group_remit.process_coverage), notice: "Loan details updated"
+        else
+          redirect_to loan_insurance_group_remit_path(batch_params[:group_remit_id]), notice: "Loan details updated"
+        end
       end
     rescue ActiveRecord::RangeError => e
       @batch.errors.add(:loan_amount, "doesn't have a rate available")
