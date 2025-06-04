@@ -520,7 +520,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def for_correction?
     @coop_member = @batch.coop_member
-    @coop_member.batch_remarks.present?
+    @coop_member.batch_remarks.present? && current_user.is_mis?
     # @batch.remarks_correction("for_correction").count > 0 && @batch.remarks_correction("corrected").count == 0
   end
 end
