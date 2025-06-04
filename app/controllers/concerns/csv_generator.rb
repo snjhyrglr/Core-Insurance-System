@@ -195,8 +195,19 @@ module CsvGenerator
 
       data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase }
 
+
+      
+
       if current_user.is_coop_user? &&  !current_user.userable.admin?
-        data = data.select { |d| d.creator_id == current_user.id }
+
+        coop = current_user.userable.cooperative 
+
+        if coop.consolidated_remittance
+          data = data.select { |d| d.creator_id == current_user.id }
+        else
+          data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase }
+        end
+
       end
 
 
