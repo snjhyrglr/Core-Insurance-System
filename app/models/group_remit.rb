@@ -334,6 +334,17 @@ class GroupRemit < ApplicationRecord
 
   def compute_coop_commission(user = nil)
     if agreement.coop_sf || agreement.loan_rates.with_coop_service_fee.present?
+
+      if user&.is_coop_user?
+        coop = user.userable.cooperative
+    
+        if coop.consolidated_remittance
+          return get_coop_commissions(user) + get_dependent_coop_commissions
+        else
+          return get_coop_commissions + get_dependent_coop_commissions
+        end
+      end
+
       get_coop_commissions(user) + get_dependent_coop_commissions
     else
       0
@@ -347,7 +358,7 @@ class GroupRemit < ApplicationRecord
   #* PREMIUM GETTERS
 
   def get_principal_premiums(user = nil)
-    return 0 unless type == "LoanInsurance::GroupRemit"
+    if type == "LoanInsurance::GroupRemit"
   
     batches_scope = loan_batches
   
@@ -370,6 +381,7 @@ class GroupRemit < ApplicationRecord
         end
       end
     end
+  end
   
     # Fallback if user is not a coop user or coop not consolidated
     batches.sum(:premium) || 0
@@ -958,6 +970,7 @@ class GroupRemit < ApplicationRecord
       filtered_batches.sum(:coop_sf_amount)
     end
   end  
+  
   def coop_comm_system_prem
   coop_sf = 0
   batches.each do |b|
@@ -998,7 +1011,7 @@ end
       coop_sf = 0
       unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.system_premium.to_s.to_f
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium.to_s.to_f
         coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)

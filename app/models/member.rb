@@ -4,8 +4,7 @@ class Member < ApplicationRecord
   ActiveRecord_Relation.include Pagy::Meilisearch
 
   meilisearch do
-
-    attribute :cooperatives do 
+    attribute :cooperatives do
       self.cooperatives.collect(&:name)
     end
   end
@@ -14,7 +13,7 @@ class Member < ApplicationRecord
 
   # before_save
 
-  before_validation :uppercase_fields#, :check_birthdate#, :validate_phone_format
+  before_validation :uppercase_fields, :check_birthdate#, :validate_phone_format
   belongs_to :geo_region, optional: true
   belongs_to :geo_province, optional: true
   belongs_to :geo_municipality, optional: true

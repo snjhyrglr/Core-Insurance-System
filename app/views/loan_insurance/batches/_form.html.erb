@@ -81,7 +81,7 @@
         </div>
       </div>
       <%# <% if current_user.is_mis? && (!batch.persisted? || batch.batch_remarks.where(status: :mis_correction).present?) %>
-      <% if current_user.is_mis? && @group_remit.is_old_process? %>
+      <% if (current_user.is_mis? && @group_remit.is_old_process?) || current_user.is_und? %>
         <div class="row">
           <div class="form-floating mb-3 col-md-6" data-controller="number-formatter">
             <%= f.input :encoded_premium, as: :text, label: false, placeholder: 'Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.premium }%>

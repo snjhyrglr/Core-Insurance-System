@@ -124,7 +124,11 @@
           <%# end %>
           <%# if cov.coop_member.check_5m_coverages %>
           <%# if cov.batch_remarks.where(status: :md_reco).count > 0 && (!cov.approved? && !process_coverage.reprocess_requested?) %>
-          <%= link_to "Adjust Coverage", set_premium_batch_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+          <%= link_to "Adjust Rates", set_premium_batch_process_coverage_path(process_coverage, batch: cov, batch_type: cov.class.name), onclick: "return confirm('Are you sure?')", method: :get, class: "dropdown-item", data: { turbo_frame: "reg_form_modal", turbo: true } %>
+          <%= link_to "Edit Coverage", edit_loan_insurance_batch_path(cov, group_remit_id: process_coverage.group_remit.id, edit: true),
+            data: { turbo_frame: "modal" },
+            class: "dropdown-item" %>
+
           <%# end %>
           <%# if cov.under_payment? %>
           <%#= link_to "Adjust U/P", update_batch_prem_process_coverage_path(process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
