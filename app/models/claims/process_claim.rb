@@ -29,7 +29,7 @@ class Claims::ProcessClaim < ApplicationRecord
   scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { territory_id: Branch.find(branch_id).territory.id }) } # change to territory
   scope :get_by_agent, ->(user, branch_id) { joins(geo_region: :branch).where(entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
   scope :coop_process, ->(branch_id, fiscal_year) { 
-    scope = joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { id: branch_id })
+    scope = joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { territory_id: @my_branch.territory.id })
     if fiscal_year.present? 
       scope = scope.where(date_file: fiscal_year.start_date..fiscal_year.end_date)
     end
