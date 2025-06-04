@@ -13,7 +13,6 @@
           <small>COOPERATIVE</small>
           <p class="card-title">FILED</p>
           <h2 class="text-dark"><%= number_with_delimiter(claims.where(entry_type: 1).count) %></h2>
-          <% raise "error" %>
         </div>
         <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, claims_process_claims_path(s: "coop_process", fy: @fiscal_year) %></small></div>
       </div>
