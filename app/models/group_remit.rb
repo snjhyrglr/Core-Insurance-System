@@ -360,33 +360,43 @@ class GroupRemit < ApplicationRecord
   def get_principal_premiums(user = nil)
     if type == "LoanInsurance::GroupRemit"
   
-    batches_scope = loan_batches
+      batches_scope = loan_batches
   
-    if user&.is_coop_user?
-      coop = user.userable.cooperative
+      if user&.is_coop_user?
+        coop = user.userable.cooperative
   
-      if coop&.consolidated_remittance
-        if !user.userable.admin?
-          batches_scope = batches_scope.where(creator_id: user.id)
+        if coop&.consolidated_remittance
+          unless user.userable.admin?
+            batches_scope = batches_scope.where(creator_id: user.id)
+          end
+  
+          return batches_scope.sum do |batch|
+            if batch.adjusted_prem.to_f > 0
+              batch.adjusted_prem.to_f
+            elsif batch.system_premium.to_f > 0
+              batch.system_premium.to_f
+            else
+              batch.premium.to_f
+            end
+          end
         end
-  
-        return batches_scope.sum do |batch|
+      else
+        return loan_batches.sum do |batch|
           if batch.adjusted_prem.to_f > 0
             batch.adjusted_prem.to_f
           elsif batch.system_premium.to_f > 0
             batch.system_premium.to_f
-          else
+          else 
             batch.premium.to_f
           end
         end
       end
+  
+      # Fallback if user is not a coop user or coop not consolidated
+      batches.sum(:premium) || 0
     end
   end
-  
-    # Fallback if user is not a coop user or coop not consolidated
-    batches.sum(:premium) || 0
-  end
-  
+
 
 
   def get_approved_principal_premiums

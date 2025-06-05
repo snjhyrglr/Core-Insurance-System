@@ -230,14 +230,17 @@ class Batch < ApplicationRecord
   end
 
   def self.compute_coop_commission
-    service_fee = sum(:coop_sf_amount)
-
-    unless self.first.instance_of?(LoanInsurance::Batch)
-      service_fee += self.includes(:batch_dependents)
-      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount) }
+    
+    if self.first.is_a?(LoanInsurance::Batch)
+      self.sum do |batch|
+        batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
+      end
+    else
+      self.includes(:batch_dependents)
+          .sum do |batch|
+            batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount).to_f
+          end
     end
-
-    service_fee
   end
 
   def self.get_denied_principal_premiums
