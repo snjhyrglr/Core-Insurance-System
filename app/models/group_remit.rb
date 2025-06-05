@@ -790,6 +790,8 @@ class GroupRemit < ApplicationRecord
   def update_encoded_batches_to_for_review
     batches.encoded.update(insurance_status: :for_review)
     batches.includes(:batch_dependents).each {|batch|
+      next unless batch.batch_dependents.present?
+      
       batch.batch_dependents.encoded.update(insurance_status: :for_review)
     }
   end
