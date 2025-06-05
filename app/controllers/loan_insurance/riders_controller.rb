@@ -24,6 +24,7 @@ class LoanInsurance::RidersController < ApplicationController
   # POST /loan_insurance/riders
   def create
     @rider = @rate.riders.new(rider_params)
+    @rider.monthly_prem_rate = set_monthly_rate(@rider.annual_prem_rate) if @rider.annual_prem_rate.present?
 
     if @rider.save
       respond_to do |format|
@@ -37,6 +38,7 @@ class LoanInsurance::RidersController < ApplicationController
 
   # PATCH/PUT /loan_insurance/riders/1
   def update
+    @rider.monthly_prem_rate = set_monthly_rate(@rider.annual_prem_rate) if @rider.annual_prem_rate.present?
     if @rider.update(rider_params)
       redirect_to loan_insurance_rate_riders_path(@rate), notice: "Rider was successfully updated.", status: :see_other
     else
@@ -66,11 +68,19 @@ class LoanInsurance::RidersController < ApplicationController
 
     def set_riders_and_benefits
       @riders = @rate.riders.where.not(id: nil)
-      @benefits = Benefit.where.not(id: @riders.map(&:benefit_id)).order(:name)
+      if action_name == 'new'
+        @benefits = Benefit.where.not(id: @riders.map(&:benefit_id)).order(:name)
+      else
+        @benefits = Benefit.all.order(:name)
+      end
     end
 
     # Only allow a list of trusted parameters through.
     def rider_params
-      params.require(:loan_insurance_rider).permit(:rate_id, :benefit_id, :coverage_amount, :premium, :principal_amount)
+      params.require(:loan_insurance_rider).permit(:rate_id, :benefit_id, :coverage_amount, :premium, :principal_amount, :annual_prem_rate, :monthly_prem_rate, :coop_sf, :agent_sf)
+    end
+
+    def set_monthly_rate(annual_prem_rate)
+      annual_prem_rate / 12
     end
 end

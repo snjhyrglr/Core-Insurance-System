@@ -84,7 +84,7 @@ class Reports::UndProcessedCsvJob
   end
 
   def csv_headers
-    ["Code", "Reference#", "Invoice No.", "Invoice Date", "Cooperative", "Plan", "Marketing",
+    ["Code", "Reference#", "Invoice No.", "Invoice Date", "Effectivity", "Expiry", "Cooperative", "Plan", "Marketing",
      "Member Count", "Gross Premium", "Coop Service Fee", "Unused", "Net Premium",
      "Region", "Date", "Processor", "Status", "MIS Status", "C.R.", "Old Process?"]
   end
@@ -103,12 +103,16 @@ class Reports::UndProcessedCsvJob
         ["NO C.R."]
       end
     end
+    effectivity = agreement.plan.acronym == 'LPPI' ? record.get_lppi_effective : group_remit.effectivity_date
+    expiry = agreement.plan.acronym == 'LPPI' ? record.get_lppi_expiry : group_remit.expiry_date
     old_process = group_remit.is_old_process? ? true : false
     [
       record.id,
       group_remit&.name,
       invoice,
       invoice_date,
+      effectivity,
+      expiry,
       group_remit&.cooperative,
       agreement&.plan,
       agreement&.agent,

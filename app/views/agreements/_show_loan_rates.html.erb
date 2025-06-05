@@ -33,7 +33,8 @@
                         <%= link_to rate.riders.present? ? 'Show' : 'None' , loan_insurance_rate_riders_path(rate), class: small_btn("outline-#{rate.riders.present? ? 'success' : 'danger'}"), data: {turbo_frame: 'remote_modal'} %>
                     </td>
                     <td class="text-center">
-                      <%= to_curr(rate.annual_rate) %>
+                      <%#= to_curr(rate.annual_rate) %>
+                      <%= to_curr(rate.total_rate) %>
                       <% if @agreement.with_markup? && !rate.markup_rate.nil? %>
                         <br>
                         <%= content_tag :small, "Mark-Up Rate (Annual): #{to_curr(rate.annual_rate + (rate.markup_rate.to_s.to_d * 12))}" %>

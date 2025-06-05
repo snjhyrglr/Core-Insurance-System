@@ -11,6 +11,7 @@
       <div class="row">
         <div class="col-md-6">
           <p><strong>Coverage Amount:</strong> <%= rider.principal_amount? ? 'PRINCIPAL AMOUNT' : to_curr(rider.coverage_amount) %></p>
+          <p><strong>Rate:</strong> <%= to_curr(rider.annual_prem_rate) %></p>
         </div>
       </div>
     </div>

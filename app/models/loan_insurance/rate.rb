@@ -14,4 +14,14 @@ class LoanInsurance::Rate < ApplicationRecord
     self.monthly_rate = annual_rate / 12
     self.daily_rate = annual_rate / 365
   end
+
+  def total_rate
+    rider_rates = 0
+    if riders.present? 
+      riders.each do |rider|
+        rider_rates += rider.annual_prem_rate&.to_f
+      end
+    end
+    annual_rate + rider_rates
+  end
 end
