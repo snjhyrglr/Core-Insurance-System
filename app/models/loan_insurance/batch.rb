@@ -57,8 +57,12 @@ class LoanInsurance::Batch < Batch
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
 
-
-      batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
+      if batch.rate.riders.present?
+        rider_prem = get_total_rider_prem
+        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due - rider_prem)
+      else
+        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
+      end
       # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
       if batch.group_remit.agreement.comm_type == "Net Commission"
@@ -469,7 +473,12 @@ class LoanInsurance::Batch < Batch
     if loan_rate == 0
       self.coop_sf_amount = 0
     else
-      self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+      if loan_rate.riders.present?
+        rider_prem = get_total_rider_prem
+        self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due - rider_prem)
+      else
+        self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+      end
     end
 
     self.agent_sf_amount = case loan_rate
@@ -566,7 +575,8 @@ class LoanInsurance::Batch < Batch
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
 
-        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem
+        rider_prem = get_total_rider_prem
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem + rider_prem
         self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
@@ -589,6 +599,18 @@ class LoanInsurance::Batch < Batch
         self.payment_category = :regular
       end
     end
+  end
+
+  def get_total_rider_prem
+    prem = 0
+    if rate.riders.present?
+      rate.riders.each do |rider|
+        binding.pry
+        prem += self.send(:calculate_rider_prem, rider.annual_prem_rate, loan_amount, terms)
+        # self.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
+      end
+    end
+    return prem
   end
 
   def update_prev_batch_and_return_unused_term(unused_loan_id, system_unused = false)
@@ -812,6 +834,12 @@ class LoanInsurance::Batch < Batch
         return self.rate
       end
     end
+  end
+
+  def calculate_rider_prem(rider_rate, loan_amount, terms)
+    binding.pry
+    month_rate = rider_rate / 12
+    (loan_amount / 1000) * (month_rate) * terms
   end
 
   def calculate_service_fee(service_fee_percentage, premium, unused=nil)
