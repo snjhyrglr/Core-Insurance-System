@@ -109,7 +109,13 @@ module GroupRemitHelper
 
   def render_lppi_delete_btn(group_remit)
 
-    return if @current_user.is_coop_user? && !@current_user.userable.admin?
+
+
+  if @current_user.is_coop_user?
+    coop = @current_user.userable.cooperative
+
+    return if coop.consolidated_remittance && !@current_user.userable.admin?
+  end
 
 
     if group_remit.is_pending_or_renewal?
