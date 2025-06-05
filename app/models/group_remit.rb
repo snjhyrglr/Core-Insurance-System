@@ -874,6 +874,8 @@ class GroupRemit < ApplicationRecord
       batches.where(payment_category: :over_payment)
     when "under"
       batches.where(payment_category: :under_payment)
+    when "reconsidered"
+      batches.where(insurance_status: :reconsidered)
     when "net"
       batches.approved
     end
