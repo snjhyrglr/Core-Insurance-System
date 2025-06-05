@@ -76,7 +76,9 @@
       <%= content_tag :small, to_curr(cov.excess.to_f), class: "text-success" %>
     </td>
   <% end %>
-  <td class="text-end"><%= to_curr(cov.lppi_coop_sf) %></td>
+  <td class="text-end">
+    <%= to_curr(cov.lppi_coop_sf) %>
+  </td>
   <td class="text-end"><%= to_curr(cov.lppi_net_prem) %></td>
   <!-- PREMIUM PAID -->
   <td class="text-end">
