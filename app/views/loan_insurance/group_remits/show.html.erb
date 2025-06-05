@@ -116,7 +116,7 @@
       </thead>
 
       <tbody id="batches_body">
-      <% if current_user.is_coop_user? %>
+      <% if current_user.is_coop_user? && @consolidated_process %>
         <% if current_user.userable.admin? %>
         <%= render_batches(@group_remit, @batches, @agreement) %>
       <% else %>
@@ -146,7 +146,7 @@
 <% if current_user.is_coop_user? && current_user.userable.admin? %>
   <div class="card flex-grow-1">
     <div class="card-body">
-      <%= render "remit_summary", group_remit: @group_remit, agreement: @agreement %>
+      <%= render "remit_summary", group_remit: @group_remit, agreement: @agreement, consolidated_process: @consolidated_process %>
     </div>
   </div>
 <% end %>
@@ -161,5 +161,6 @@
 
   </div>
 </div>
+
 
 

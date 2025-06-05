@@ -16,7 +16,7 @@ class Claims::ProcessClaim < ApplicationRecord
     .group('benefits.name')
   }
 
-  scope :for_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, branches: { id: branch_id }).where.not(entry_type: :coop) }
+  scope :for_process, ->(branch_id) { joins(geo_region: :branch).where(user_id: nil, branches: { id: branch.id }).where.not(entry_type: :coop) }
   scope :get_by_user, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, branches: { id: branch_id }).where.not(entry_type: :coop, claim_route: :released) }
   scope :get_by_user_coop, ->(user, branch_id) { joins(geo_region: :branch).where(user_id: user, entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
   scope :by_coop, ->(cooperative_id) { joins(geo_region: :branch).where(cooperative_id: cooperative_id).where.not(claim_route: :released) }
@@ -28,8 +28,8 @@ class Claims::ProcessClaim < ApplicationRecord
   # scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { id: branch_id }) }
   scope :by_branch, ->(branch_id) { joins(geo_region: :branch).where(branches: { territory_id: Branch.find(branch_id).territory.id }) } # change to territory
   scope :get_by_agent, ->(user, branch_id) { joins(geo_region: :branch).where(entry_type: :coop, branches: { id: branch_id }).where.not(claim_route: :released) }
-  scope :coop_process, ->(branch_id, fiscal_year) { 
-    scope = joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { id: branch_id })
+  scope :coop_process, ->(branch, fiscal_year) { 
+    scope = joins(geo_region: :branch).where(user_id: nil, entry_type: :coop, branches: { territory_id: branch.territory.id })
     if fiscal_year.present? 
       scope = scope.where(date_file: fiscal_year.start_date..fiscal_year.end_date)
     end

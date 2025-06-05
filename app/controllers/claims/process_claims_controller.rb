@@ -13,6 +13,7 @@ class Claims::ProcessClaimsController < ApplicationController
       format.csv do
         start_date = params[:start_date] || Date.today.beginning_of_month
         end_date = params[:end_date] || Date.today.end_of_day
+        report_type = params[:location_type] 
         if current_user.admin?
           claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
                                                 .where(claim_coverages: { coverage_type: 'Current' })
@@ -21,12 +22,18 @@ class Claims::ProcessClaimsController < ApplicationController
           claim_coverage = Claims::ClaimCoverage.joins(process_claim: { cooperative: { geo_region: :branch } })
                                                 .where(claim_coverages: { coverage_type: 'Current' })
                                                 .where(process_claims: { date_file: start_date..end_date })
-                                                .where(branches: { id: @my_branch.id })
+          if report_type == "branch"
+            claim_coverage.where(branches: { id: @my_branch.id })
+            file_ext = @my_branch.branch_code
+          elsif report_type == "territory"
+            claim_coverage.where(branches: { territory_id: @my_branch.territory.id })
+            file_ext = @my_branch.territory.name
+          end
         end
         # raise 'eror
 
         send_data claim_coverage.to_csv,
-              filename: "cps_#{start_date}_to_#{end_date}.csv",
+              filename: "cps_#{start_date}_to_#{end_date}_#{file_ext}.csv",
               content_type: 'text/csv'
       end
     end
@@ -102,7 +109,7 @@ class Claims::ProcessClaimsController < ApplicationController
     end
     @process_claims = case params[:s]
     when "for_process" then Claims::ProcessClaim.for_process(@my_branch.id)
-    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch.id, @fiscal_year)
+    when "coop_process" then Claims::ProcessClaim.coop_process(@my_branch, @fiscal_year)
     when "get_by_user" then Claims::ProcessClaim.get_by_user(current_user, @my_branch.id)
     when "get_by_user_coop" then Claims::ProcessClaim.get_by_user_coop(current_user, @my_branch.id)
     when "get_by_set_user" then Claims::ProcessClaim.get_by_set_user(params[:u], @my_branch.id)

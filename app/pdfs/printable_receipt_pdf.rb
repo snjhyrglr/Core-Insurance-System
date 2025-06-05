@@ -94,7 +94,15 @@ def name_block
     text " ", size: 9, style: :bold, align: :left
     move_down 3
     bounding_box([13, cursor], width: bounds.width) do
-      name = @payment_receipt.payor
+
+      coop = Cooperative.ransack(name_cont: @payment_receipt.payor).result
+      branch = CoopBranch.find_by(cooperative_id: coop.ids)
+      branch_name = branch&.name.present? ? "- #{branch.name}" : ""
+      if coop.first.name == "ONE COOPERATIVE BANK (ONE CB) - DAVAO"
+        name = @payment_receipt.payor
+      else
+        name = "#{@payment_receipt.payor} #{branch_name}"
+      end
       address = @payment_receipt.try(:payor_address) || 'N/A'
       tin = @payment_receipt.try(:tin_number) || 'N/A'
 

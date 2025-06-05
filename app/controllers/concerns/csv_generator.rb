@@ -193,15 +193,26 @@ module CsvGenerator
       header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
-      data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase }
+      data = data.sort_by { |record| record.coop_member&.coop_branch&.name.to_s.downcase }
+
+
+      
 
       if current_user.is_coop_user? &&  !current_user.userable.admin?
-        data = data.select { |d| d.creator_id == current_user.id }
+
+        coop = current_user.userable.cooperative 
+
+        if coop.consolidated_remittance
+          data = data.select { |d| d.creator_id == current_user.id }
+        else
+          data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase }
+        end
+
       end
 
 
       data.each_with_index do |record, index|
-        branch = record.coop_member.coop_branch.name
+        branch = record.coop_member&.coop_branch&.name
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
