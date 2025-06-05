@@ -605,7 +605,6 @@ class LoanInsurance::Batch < Batch
     prem = 0
     if rate.riders.present?
       rate.riders.each do |rider|
-        binding.pry
         prem += self.send(:calculate_rider_prem, rider.annual_prem_rate, loan_amount, terms)
         # self.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
       end
@@ -763,19 +762,21 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_coverage
-    if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
-      adjusted_cov
-    else
-      loan_amount
-    end
+    adjusted_cov > 0 ? adjusted_cov : loan_amount
+    # if adjusted_cov > 0 && adjusted_coverages.where(status: :approved).count >= 1
+    #   adjusted_cov
+    # else
+    #   loan_amount
+    # end
   end
 
   def lppi_coop_sf
-    if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
-      adjusted_coop_sf
-    else
-      coop_sf_amount
-    end
+    adjusted_coop_sf > 0 ? adjusted_coop_sf : coop_sf_amount
+    # if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
+    #   adjusted_coop_sf
+    # else
+    #   coop_sf_amount
+    # end
   end
 
   def lppi_net_prem
@@ -837,7 +838,6 @@ class LoanInsurance::Batch < Batch
   end
 
   def calculate_rider_prem(rider_rate, loan_amount, terms)
-    binding.pry
     month_rate = rider_rate / 12
     (loan_amount / 1000) * (month_rate) * terms
   end
