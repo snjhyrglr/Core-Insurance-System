@@ -22,7 +22,9 @@
   <% end %>
 
   <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1  %>
-
+</div>
+<div class="text-end mt-2">
+  <%== pagy_info(@pagy) %>
 </div>
 <table class ="table table-striped">
   <table class="table table-striped table-bordered table-hover">

@@ -575,7 +575,12 @@ class LoanInsurance::Batch < Batch
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
 
-        rider_prem = get_total_rider_prem
+        if rate.riders.present?
+          rider_prem = get_total_rider_prem
+        else
+          rider_prem = 0
+        end
+
         self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem + rider_prem
         self.premium = self.system_premium
       else
@@ -838,7 +843,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def calculate_rider_prem(rider_rate, loan_amount, terms)
-    month_rate = rider_rate / 12
+    month_rate = rider_rate.to_f / 12
     (loan_amount / 1000) * (month_rate) * terms
   end
 
