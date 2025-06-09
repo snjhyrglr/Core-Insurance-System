@@ -41,11 +41,21 @@ class MembersController < InheritedResources::Base
 
   def search
     # if params[:q]
-    #   @q = Member.pagy_search(params[:q])
-    #   @pagy, @members = pagy_meilisearch(@q, items: 10)
+    #   @q = params[:q]
+    #   # results = Member.pagy_search(@q)
+    #   results = Member.pagy_search(@query)
+    #   @pagy, @members = pagy_meilisearch(results, limit: 10)
+    # else
+    #   @pagy, @members = pagy Member.all, limit: 10
     # end
-    @q = Member.ransack(params[:q]).order(last_name: :asc)
-    @members = @q.result if params[:q].present? && params[:q].values.any?(&:present?)
+    @q = Member.ransack(params[:q])
+    @members = @q.result
+
+    if params[:q].present? && params[:q].values.any?(&:present?)
+      @pagy, @members = pagy(@members, limit: 20, extra_link: 'data-turbo-frame="pagination"')
+    else
+      @pagy, @members = pagy Member.all, limit: 20, extra_link: 'data-turbo-frame="pagination"'
+    end
   end
 
   def new

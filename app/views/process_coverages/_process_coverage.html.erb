@@ -1,4 +1,5 @@
 <div id="<%= dom_id process_coverage %>">
+  <% remark_button = process_coverage.group_remit.mis_entry? ? "MIS Remarks" : "Coop Remarks" %>
   <% group_remit = process_coverage.group_remit %>
   <% if ["LPPI","SII"].include?(process_coverage.group_remit.agreement.plan.acronym) %>
     <div class="accordion mt-3 mb-2" id="accordionPsheet">
@@ -37,7 +38,7 @@
                 </div>
                 <%= render "pc_buttons", process_coverage: process_coverage, group_remit: @group_remit, total_net_prem: @total_net_prem, total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem %>
                 <% if process_coverage.group_remit.remarks.present? %>
-                  <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
+                  <%= link_to remark_button, group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
                 <% end %>
                 <!--
                 <% if group_remit.refund_amount && group_remit.mis_entry? %>
@@ -131,7 +132,7 @@
         </div>
         <%= render "pc_buttons", process_coverage: process_coverage, group_remit: @group_remit, total_net_prem: @total_net_prem, total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem %>
         <% if process_coverage.group_remit.remarks.present? %>
-          <%= link_to "Coop Remarks", group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
+          <%= link_to remark_button, group_remit_remarks_path(process_coverage.group_remit), class: small_btn('danger'), data: {turbo_frame: 'reg_form_modal'} %>
         <% end %>
         <!--
         <% if group_remit.refund_amount && group_remit.mis_entry? %>
