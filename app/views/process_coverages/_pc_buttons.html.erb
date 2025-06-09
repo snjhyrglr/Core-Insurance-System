@@ -1,6 +1,6 @@
 <div id="pc_buttons">
   <% agreement = process_coverage.group_remit.agreement.decorate %>
-  <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head? || current_user.branch_head?) %>
+  <% if (current_user.userable == process_coverage.processor) || (current_user.senior_officer? || current_user.head? || current_user.branch_head? || current_user.life_ops_head?) %>
     <div class="card">
       <div class="card-body">
         <div class="row">
