@@ -391,9 +391,10 @@ class GroupRemit < ApplicationRecord
           end
         end
       end
-  
-      # Fallback if user is not a coop user or coop not consolidated
+      
+    else 
       batches.sum(:premium) || 0
+
     end
   end
 
