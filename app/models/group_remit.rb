@@ -317,8 +317,19 @@ class GroupRemit < ApplicationRecord
   #* PREMIUM COMPUTATIONS
 
   def compute_gross_premium(user = nil)
-    get_principal_premiums(user) + get_dependent_premiums
+    if user&.is_coop_user?
+      coop = user.userable.cooperative
+  
+      if coop&.consolidated_remittance
+        return get_principal_premiums(user).to_f + get_dependent_premiums.to_f
+      else
+        return get_principal_premiums.to_f + get_dependent_premiums.to_f
+      end
+    end
+  
+    get_principal_premiums.to_f + get_dependent_premiums.to_f
   end
+  
 
   def compute_approved_premium
     get_approved_principal_premiums + get_approved_dependent_premiums
