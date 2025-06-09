@@ -8,16 +8,16 @@ class PrintableReceiptPdf < Prawn::Document
     @payment_receipt = payment_receipt
     @view = view_context
     @host = host
-    self.font_families.update("Roboto" => {
-      :normal => Rails.root.join("app/assets/fonts/Roboto/Roboto-Regular.ttf"),
-      :italic => Rails.root.join("app/assets/fonts/Roboto/Roboto-Italic.ttf"),
-      :bold => Rails.root.join("app/assets/fonts/Roboto/Roboto-Bold.ttf"),
-      :bold_italic => Rails.root.join("app/assets/fonts/Roboto/Roboto-BoldItalic.ttf")
+    self.font_families.update('Roboto' => {
+      :normal => Rails.root.join('app/assets/fonts/Roboto/Roboto-Regular.ttf'),
+      :italic => Rails.root.join('app/assets/fonts/Roboto/Roboto-Italic.ttf'),
+      :bold => Rails.root.join('app/assets/fonts/Roboto/Roboto-Bold.ttf'),
+      :bold_italic => Rails.root.join('app/assets/fonts/Roboto/Roboto-BoldItalic.ttf')
     })
-    font "Roboto", size: 9
+    font 'Roboto', size: 9
     @h = bounds.height
     @w = bounds.right
-    half_sheet_layout("PR")
+    half_sheet_layout('PR')
   end
 
   def half_sheet_layout(copy_for)
@@ -25,7 +25,7 @@ class PrintableReceiptPdf < Prawn::Document
       letterhead
 
       move_down -8
-       pr_block
+      pr_block
 
       move_down -20
       name_block
@@ -38,153 +38,155 @@ class PrintableReceiptPdf < Prawn::Document
   end
 
   def letterhead
-  bounding_box([bounds.left, bounds.top], width: bounds.width) do
-    bounding_box([90, bounds.top + 5], width: 55) do
-      #image Rails.root.join("app/assets/images/cisp_logo.jpg"), width: 55
+    bounding_box([bounds.left, bounds.top], width: bounds.width) do
+      bounding_box([90, bounds.top + 5], width: 55) do
+        # image Rails.root.join("app/assets/images/cisp_logo.jpg"), width: 55
+      end
+
+      bounding_box([45, bounds.top], width: bounds.width - 50) do
+        text ' ', size: 10, style: :bold, align: :center
+        text ' ', size: 10, style: :bold, align: :center
+        text ' ', size: 8, inline_format: true, align: :center
+        font_size(7) do
+          text ' ', inline_format: true, align: :center
+          text ' ', inline_format: true, align: :center
+
+          cashier_entry = @payment_receipt.cashier_entry if @payment_receipt.respond_to?(:cashier_entry)
+          vat_status = cashier_entry&.vatable? ? 'VAT' : 'NON-VAT'
+
+          text '', inline_format: true, align: :center
+        end
+      end
     end
+end
 
-    bounding_box([45, bounds.top], width: bounds.width - 50) do
-      text " ", size: 10, style: :bold, align: :center
-      text " ", size: 10, style: :bold, align: :center
-      text " ", size: 8, inline_format: true, align: :center
-      font_size(7) do
-        text " ", inline_format: true, align: :center
-        text " ", inline_format: true, align: :center
+  def pr_block
+    bounding_box([bounds.left - 25, cursor - 30], width: 380, height: 70) do
+      # stroke_bounds
+      bounding_box([0, bounds.top], width: @w / 2, height: 70) do
+        text_box "#{@view.l(@payment_receipt.receipt_date, format: :long)}",
+                 at: [55, bounds.top],
+                 size: 8
 
-        cashier_entry = @payment_receipt.cashier_entry if @payment_receipt.respond_to?(:cashier_entry)
-        vat_status = cashier_entry&.vatable? ? "VAT" : "NON-VAT"
+        # Cash checkbox
+        # stroke_rectangle [13, bounds.top - 13], 10, 10
+        fill_rectangle [13, bounds.top - 13], 10, 10 if @payment_receipt.cash
 
-        text "", inline_format: true, align: :center
+        # Check checkbox
+        # stroke_rectangle [13, bounds.top - 26], 10, 10
+        fill_rectangle [13, bounds.top - 26], 10, 10 if @payment_receipt.check
+
+        draw_text ' ', size: 8, at: [25, bounds.top - 20]
+        draw_text ' ', size: 8, at: [25, bounds.top - 35]
+      end
+
+      bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
+        font_size(11) { text ' ', style: :bold, align: :center }
+        move_down 3
+        font_size(14) { text ' ', color: 'CC0000', align: :center }
       end
     end
   end
-end
 
-def pr_block
-  bounding_box([bounds.left - 25, cursor - 30], width: 380, height: 70) do
-    #stroke_bounds
-    bounding_box([0, bounds.top], width: @w / 2, height: 70) do
-      text_box "#{@view.l(@payment_receipt.receipt_date, format: :long)}",
-               at: [55, bounds.top],
-               size: 8
-
-      # Cash checkbox
-      #stroke_rectangle [13, bounds.top - 13], 10, 10
-      fill_rectangle [13, bounds.top - 13], 10, 10 if @payment_receipt.cash
-
-      # Check checkbox
-      #stroke_rectangle [13, bounds.top - 26], 10, 10
-      fill_rectangle [13, bounds.top - 26], 10, 10 if @payment_receipt.check
-
-      draw_text " ", size: 8, at: [25, bounds.top - 20]
-      draw_text " ", size: 8, at: [25, bounds.top - 35]
-    end
-
-    bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
-      font_size(11) { text " ", style: :bold, align: :center }
+  def name_block
+    # bounding_box([35, bounds.top - 126], width: @w - 70) do
+    bounding_box([35, cursor - 10], width: @w - 70) do
+      text ' ', size: 9, style: :bold, align: :left
       move_down 3
-      font_size(14) { text " ", color: 'CC0000', align: :center }
+      bounding_box([13, cursor], width: bounds.width) do
+
+        coop = Cooperative.ransack(name_cont: @payment_receipt.payor).result
+        branch = CoopBranch.find_by(cooperative_id: coop.ids)
+        branch_name = branch&.name.present? ? "- #{branch.name}" : ''
+
+        if coop&.first&.name == 'ONE COOPERATIVE BANK (ONE CB) - DAVAO'
+          name = @payment_receipt.payor
+        else
+          name = "#{@payment_receipt.payor} #{branch_name}"
+        end
+
+        address = @payment_receipt.try(:payor_address) || 'N/A'
+        tin = @payment_receipt.try(:tin_number) || 'N/A'
+
+        data = [
+          [' ', ' ', name],
+          [' ', ' ', tin],
+          [' ', ' ', address.to_s.gsub(/,\s+/, ', ')]
+        ]
+
+        table(data, width: bounds.width, cell_style: {
+          size: 8,
+          borders: [],
+          padding: [1, 2]
+        }) do |t|
+          t.column(0).width = 50
+          t.column(1).width = 10
+          t.column(2).style { |cell| cell.font_style = :bold }
+        end
+      end
+      move_down 2
     end
   end
-end
 
-def name_block
-  #bounding_box([35, bounds.top - 126], width: @w - 70) do
-  bounding_box([35, cursor - 10], width: @w - 70) do
-    text " ", size: 9, style: :bold, align: :left
-    move_down 3
-    bounding_box([13, cursor], width: bounds.width) do
+  def amount_table
+    move_down 8
+    bounding_box([35, cursor], width: @w - 70) do
 
-      coop = Cooperative.ransack(name_cont: @payment_receipt.payor).result
-      branch = CoopBranch.find_by(cooperative_id: coop.ids)
-      branch_name = branch&.name.present? ? "- #{branch.name}" : ""
-      if coop.first.name == "ONE COOPERATIVE BANK (ONE CB) - DAVAO"
-        name = @payment_receipt.payor
-      else
-        name = "#{@payment_receipt.payor} #{branch_name}"
-      end
-      address = @payment_receipt.try(:payor_address) || 'N/A'
-      tin = @payment_receipt.try(:tin_number) || 'N/A'
+      invoice = @payment_receipt.invoices.first
+      formatted_amount = sprintf('%.2f', @payment_receipt&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
 
       data = [
-        [" ", " ", name],
-        [" ", " ", tin],
-        [" ", " ", address.to_s.gsub(/,\s+/, ', ')]
+        [' ', ' '],
+        [
+          {
+            content: @payment_receipt.particulars.to_s,
+            align: :right,
+            size: 8,
+            padding: [40, 5, 0, 0]
+          },
+          {
+            content: formatted_amount,
+            align: :center
+          }
+        ]
       ]
 
-      table(data, width: bounds.width, cell_style: {
-        size: 8,
-        borders: [],
-        padding: [1, 2]
-      }) do |t|
-        t.column(0).width = 50
-        t.column(1).width = 10
-        t.column(2).style { |cell| cell.font_style = :bold }
+      table(data, width: bounds.width) do |t|
+        t.header = true
+        t.column_widths = [bounds.width - 150, 150]
+        t.cells.padding = [3, 5]
+        t.cells.borders = []
+        # t.cells.border_width = 0.5
+        t.row(0).font_style = :bold
+        t.row(0).align = :center
+        t.row(0).size = 8
+        t.row(1).height = 70
       end
+
+      move_down 3
+      bounding_box([bounds.width - 150, cursor], width: 150) do
+        draw_text ' ', style: :bold, size: 8, at: [- 85, bounds.top - 15]
+        line_width 0.5
+        # stroke_rectangle [0, cursor], 150, 20
+
+        text_box formatted_amount,
+                 at: [0, cursor],
+                 width: 150,
+                 height: 20,
+                 align: :center,
+                 valign: :center,
+                 size: 10,
+                 style: :bold
+      end
+
     end
-    move_down 2
   end
-end
-
-def amount_table
-move_down 8
-bounding_box([35, cursor], width: @w - 70) do
-
-  invoice = @payment_receipt.invoices.first
-  formatted_amount = sprintf('%.2f', @payment_receipt&.amount.to_f).gsub(/(\d)(?=(\d{3})+(?!\d))/, '\\1,')
-
-  data = [
-    [' ', ' '],
-    [
-      {
-        content: @payment_receipt.particulars.to_s,
-        align: :right,
-        size: 8,
-        padding: [40, 5, 0, 0]
-      },
-      {
-        content: formatted_amount,
-        align: :center
-      }
-    ]
-  ]
-
-  table(data, width: bounds.width) do |t|
-    t.header = true
-    t.column_widths = [bounds.width - 150, 150]
-    t.cells.padding = [3, 5]
-    t.cells.borders = []
-    #t.cells.border_width = 0.5
-    t.row(0).font_style = :bold
-    t.row(0).align = :center
-    t.row(0).size = 8
-    t.row(1).height = 70
-  end
-
-  move_down 3
-  bounding_box([bounds.width - 150, cursor], width: 150) do
-    draw_text " ", style: :bold, size: 8, at: [- 85, bounds.top - 15]
-    line_width 0.5
-    #stroke_rectangle [0, cursor], 150, 20
-
-    text_box formatted_amount,
-             at: [0, cursor],
-             width: 150,
-             height: 20,
-             align: :center,
-             valign: :center,
-             size: 10,
-             style: :bold
-  end
-
-end
-end
 
   def signature_block
     move_down 35
     bounding_box([35, cursor], width: 200) do
       move_down 2
-      text " ", size: 7, align: :center
+      text ' ', size: 7, align: :center
     end
   end
 
@@ -192,28 +194,28 @@ end
     move_down 25
     bounding_box([35, cursor], width: @w - 70) do
 
-    move_down 3
-    text ' ',
-           size: 7, align: :center, style: :bold_italic
+      move_down 3
+      text ' ',
+             size: 7, align: :center, style: :bold_italic
 
-    move_down 3
-    save_graphics_state do
-      line_width 0.5
-      #stroke_horizontal_line -35, bounds.right + 35, at: cursor
-    end
-    move_down 3
+      move_down 3
+      save_graphics_state do
+        line_width 0.5
+        # stroke_horizontal_line -35, bounds.right + 35, at: cursor
+      end
+      move_down 3
 
       bounding_box([0, cursor], width: bounds.width) do
         font_size(5) do
           bounding_box([0, cursor], width: bounds.width / 2) do
-            text " "
-            text " "
+            text ' '
+            text ' '
           end
 
           bounding_box([380, cursor + 10], width: 250) do  # Using absolute position
-            text " ", align: :left
-            text " ", align: :left
-            text " ", align: :left
+            text ' ', align: :left
+            text ' ', align: :left
+            text ' ', align: :left
           end
         end
       end
