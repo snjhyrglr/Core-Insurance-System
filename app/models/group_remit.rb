@@ -913,11 +913,12 @@ class GroupRemit < ApplicationRecord
     end
 
     if self.type == "LoanInsurance::GroupRemit"
-      prem = 0
-      coop_sf = 0
+      prem = 0.0
+      coop_sf = 0.0
       # unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium.to_s.to_f
+        chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+        prem += chosen_prem.round(2)
         # coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
         # unused += batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
       end
@@ -937,11 +938,13 @@ class GroupRemit < ApplicationRecord
       prem = 0
 
       scope.each do |batch|
-        prem += batch.adjusted_prem.to_s.to_f > 0 ? batch.adjusted_prem.to_s.to_f : batch.system_premium.to_s.to_f
+        chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+        prem += chosen_prem.round(2)
       end
 
-      prem
-    else
+    prem
+    
+  else
       scope = batches
       scope = scope.send(status) if status.present?
       scope.sum(:premium)
@@ -1004,7 +1007,8 @@ class GroupRemit < ApplicationRecord
     if self.type == "LoanInsurance::GroupRemit"
       coop_sf = 0
       filtered_batches.each do |batch|
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
+        chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+        coop_sf += chosen_coop_sf.round(2)
       end
 
       coop_sf
@@ -1049,20 +1053,28 @@ end
     end
 
     if self.type == "LoanInsurance::GroupRemit"
-      prem = 0
-      coop_sf = 0
-      unused = 0
+      prem = 0.0
+      coop_sf = 0.0
+      unused = 0.0
+      initial_unused = 0.0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
-        initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
+        chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+        prem += chosen_prem.round(2)
+        
+        chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+        coop_sf += chosen_coop_sf.round(2)  # FIXED: use += here
+
+        chosen_initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
+        initial_unused += chosen_initial_unused.round(2)
+
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
         unused  += final_unuse
       end
 
+
      result = prem - coop_sf - unused
 
-     result.truncate(2)
+     result
     
     
     else
