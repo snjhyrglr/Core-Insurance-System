@@ -220,29 +220,36 @@ module CsvGenerator
         
         if record.group_remit.is_old_process?
           if record.adjusted_prem > 0
-            gross = record.adjusted_prem
+            gross = record.adjusted_prem.to_d
           elsif record.system_premium > 0 
-            gross = record.system_premium
+            gross = record.system_premium.to_d
           else 
             gross = record.premium.to_d
           end
         else 
           if record.adjusted_prem > 0
-            gross = record.adjusted_prem
+            gross = record.adjusted_prem.to_d
           elsif record.system_premium > 0 
-            gross = record.system_premium
+            gross = record.system_premium.to_d
           else 
             gross = record.premium.to_d
           end
         end
+
+        gross = gross.round(2)
+
         
         record.group_remit.is_old_process? ? record.premium.to_d : record.system_premium.to_d
         unuse = record.unused.present? ? record.unused.to_d : 0
         coop_sf = record.adjusted_coop_sf > 0 ? record.adjusted_coop_sf.to_d : record.coop_sf_amount.to_d
+        coop_sf = coop_sf.round(2)
+
         excess = record.excess.present? ? record.excess.to_d : 0
         unuse = (unuse - excess) > 0 ? (unuse - excess) : 0
         total_unused += unuse
-        net = gross - (unuse + coop_sf)
+
+
+        net = (gross - unuse - coop_sf).round(2)
 
         total_gross += gross
         total_net += net
