@@ -70,17 +70,18 @@ end
 
     def lppi_summary
       @batches = @group_remit.get_filtered_batches(params[:type])
+      @batches = @batches.where(invoice_id: params[:invoice_id]) if params[:invoice_id].present?
 
       if @batches.empty?
         redirect_to @group_remit.process_coverage, alert: "No listings to be download."
       else
         if params[:type].present?
           @title = case params[:type]
-            when "under_payment", "under" then "Underpayment List for O.R."
-            when "no_bday" then  "No Bday List for O.R."
-            when "under_age" then  "Under Age List for O.R."
-            when "over_age" then "Over Age List for O.R."
-          end
+                      when "under_payment", "under" then "Underpayment List for O.R."
+                      when "no_bday" then  "No Bday List for O.R."
+                      when "under_age" then  "Under Age List for O.R."
+                      when "over_age" then "Over Age List for O.R."
+                    end
           deficiency_csv(@batches, "#{@title} #{@group_remit&.official_receipt}", params[:type])
         else
           if @group_remit.process_coverage.present?
@@ -151,16 +152,16 @@ end
       if current_user.is_coop_user? && @group_remit.agreement.cooperative != @cooperative
         return redirect_to(request.referer || authenticated_root_path, alert: "You are not authorized to access that page.")
       end
-    
+
       @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
       @batch = @group_remit.batches.build(premium: 0)
       @agreement = @group_remit.agreement if @agreement.nil?
-    
+
       @consolidated_process = @cooperative.consolidated_remittance?
-    
+
       # Memoize @coop_members_select_options to avoid repeated computation
       @coop_members_select_options ||= begin
-        @coop_members = 
+        @coop_members =
         if @consolidated_process
           if current_user.is_coop_user? && current_user.userable.admin?
             @cooperative.coop_members
@@ -172,21 +173,21 @@ end
         else
           @cooperative.coop_members
         end
-    
+
         @coop_members.includes(:coop_branch).map do |member|
           ["#{member} - #{member.coop_branch&.name || 'No Coop Branch'}", member.id]
         end
       end
-    
+
       load_batches
       paginate_batches
-    
+
       @batch_with_health_dec = @group_remit.batches_without_health_dec
       @batch_with_incorrect_prem = @group_remit.batches_with_incorrect_prem
       @batch_without_rates = @group_remit.batches.where(premium: 0)
       @batch_for_correction = @group_remit.batches_for_correction
     end
-    
+
 
     def new
       name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}"
@@ -364,7 +365,7 @@ end
       else
         batches = @group_remit.batches
       end
-    
+
       if batches.any?
         batches.destroy_all
         redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Members cleared"
@@ -372,7 +373,7 @@ end
         redirect_to loan_insurance_group_remit_path(@group_remit), alert: "No members to clear"
       end
     end
-    
+
 
     private
     # create a secure params
