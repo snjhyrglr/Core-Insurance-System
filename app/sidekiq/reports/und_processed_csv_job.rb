@@ -94,18 +94,18 @@ class Reports::UndProcessedCsvJob
     agreement = group_remit&.agreement
     invoice = record.get_or_number
     invoice_date = record.get_or_date
-    receipts = group_remit.cashier_entries.flat_map do |entry|
-      if entry.payment_receipts.present?
-        entry.payment_receipts.map do |cr|
+    receipts = group_remit&.cashier_entries&.flat_map do |entry|
+      if entry&.payment_receipts&.present?
+        entry&.payment_receipts&.map do |cr|
           "#{cr.receipt_no} - #{cr.receipt_date}" # or just cr.receipt_no if you want only the number
         end
       else
         ["NO C.R."]
       end
     end
-    effectivity = agreement.plan.acronym == 'LPPI' ? record.get_lppi_effective : group_remit.effectivity_date
-    expiry = agreement.plan.acronym == 'LPPI' ? record.get_lppi_expiry : group_remit.expiry_date
-    old_process = group_remit.is_old_process? ? true : false
+    effectivity = agreement&.plan&.acronym == 'LPPI' ? record&.get_lppi_effective : group_remit&.effectivity_date
+    expiry = agreement&.plan&.acronym == 'LPPI' ? record&.get_lppi_expiry : group_remit&.expiry_date
+    old_process = group_remit&.is_old_process? ? true : false
     [
       record.id,
       group_remit&.name,

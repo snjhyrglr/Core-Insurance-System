@@ -297,27 +297,27 @@ class ProcessCoverage < ApplicationRecord
 
   def get_or_number
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_no
-    if group_remit.mis_entry?
+    if group_remit&.mis_entry?
       if group_remit&.official_receipt.present?
         group_remit&.official_receipt
       else
-        group_remit.cashier_entries&.posted&.first&.or_no
+        group_remit&.cashier_entries&.posted&.first&.or_no
       end
     else
-      approved_payments = self.group_remit.payments.approved
-      approved_payments.first.nil? ? "(No O.R.)" : approved_payments.first.entries.first&.or_no
+      approved_payments = self.group_remit&.payments&.approved
+      approved_payments&.first&.nil? ? "(No O.R.)" : approved_payments&.first&.entries&.first&.or_no
     end
   end
 
   def get_or_date
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_date
-    if group_remit.payments.present?
-      approved_payments = self.group_remit.payments.approved
-      approved_payments.first.nil? ? "-" : approved_payments.first.entries.first&.or_date
+    if group_remit&.payments&.present?
+      approved_payments = self.group_remit&.payments&.approved
+      approved_payments&.first&.nil? ? "-" : approved_payments&.first&.entries&.first&.or_date
     else
-      if group_remit.mis_entry?
-        if group_remit.cashier_entries.present?
-          group_remit.cashier_entries&.first&.or_date
+      if group_remit&.mis_entry?
+        if group_remit&.cashier_entries&.present?
+          group_remit&.cashier_entries&.first&.or_date
         else
           group_remit&.or_date
         end
@@ -633,6 +633,10 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.branch_head?
       self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_branch_head
+      
+    elsif current_user.life_ops_head?
+      self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
+      :approved_by_life_ops_head
     end
   end
 
@@ -678,8 +682,8 @@ class ProcessCoverage < ApplicationRecord
   def user_checking_action?(current_user)
     if current_user.analyst?
       ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
-    elsif current_user.head? || current_user.branch_head?
-      (for_head_approval? && (current_user.head? || current_user.branch_head?)) || processor == current_user.userable
+    elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head?
+      (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable
     elsif current_user.senior_officer?
       (for_vp_approval? && current_user.senior_officer?)
     end
