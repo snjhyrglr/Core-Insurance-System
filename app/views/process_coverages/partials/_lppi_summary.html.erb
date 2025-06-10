@@ -31,7 +31,7 @@
           <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.coop_comm_system_prem : group_remit.total_coop_comm("all")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("all")) %></td>
           <td class="text-end">
-            <%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium('all') : group_remit.total_premium_paid("all")) %>
+            <%= to_curr(group_remit.is_old_process? ? group_remit.total_premium_old('all') : group_remit.total_premium_paid("all")) %>
           </td>
         </tr>
         <tr>
@@ -48,7 +48,7 @@
           <% end %>
           <td class="text-end"><%= to_curr(group_remit.total_coop_comm("approved")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("approved")) %></td>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("approved") : group_remit.total_premium_paid("approved")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_premium_old("approved") : group_remit.total_premium_paid("approved")) %></td>
         </tr>
         <tr>
           <td>Denied</td>
@@ -64,7 +64,7 @@
           <% end %>
           <td class="text-end"><%= to_curr(group_remit.total_coop_comm("denied")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("denied")) %></td>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("denied") : group_remit.total_premium_paid("denied")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_premium_old("denied") : group_remit.total_premium_paid("denied")) %></td>
         </tr>
         <tr>
           <td>Pending</td>
@@ -80,7 +80,7 @@
           <% end %>
           <td class="text-end"><%= to_curr(group_remit.total_coop_comm("pending")) %></td>
           <td class="text-end"><%= to_curr(group_remit.total_net_premium("pending")) %></td>
-          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("pending") : group_remit.total_premium_paid("pending")) %></td>
+          <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_premium_old("pending") : group_remit.total_premium_paid("pending")) %></td>
         </tr>
         <% if group_remit.batches.reconsidered.present? %>
           <tr>
@@ -97,7 +97,7 @@
             <% end %>
             <td class="text-end"><%= to_curr(group_remit.total_coop_comm("reconsidered")) %></td>
             <td class="text-end"><%= to_curr(group_remit.total_net_premium("reconsidered")) %></td>
-            <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_net_premium("reconsidered") : group_remit.total_premium_paid("reconsidered")) %></td>
+            <td class="text-end"><%= to_curr(group_remit.is_old_process? ? group_remit.total_premium_old("reconsidered") : group_remit.total_premium_paid("reconsidered")) %></td>
           </tr>
         <% end %>
         <%# if group_remit.batches.where(payment_category: :over_payment).count > 0 %>

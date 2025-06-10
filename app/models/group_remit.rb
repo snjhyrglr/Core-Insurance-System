@@ -948,6 +948,22 @@ class GroupRemit < ApplicationRecord
     end
   end
 
+  def total_premium_old(status = nil) 
+
+    if type == "LoanInsurance::GroupRemit"
+      scope = batches 
+      scope = scope.send(status) if status.present? 
+      prem = 0
+
+      scope.each do |batch|
+        prem += batch.premium
+      end
+
+      prem
+    end
+
+  end
+  
   def summary_prem_paid(status = nil)
     if is_old_process?
       scope = batches
