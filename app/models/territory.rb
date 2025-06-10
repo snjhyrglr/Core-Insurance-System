@@ -1,6 +1,7 @@
 class Territory < ApplicationRecord
     has_many :branches
     has_many :geo_regions, through: :branches
+    has_many :employees, through: :branches
     has_many :cooperatives, through: :geo_regions
     has_many :coop_members, through: :cooperatives
     has_many :coop_users, through: :cooperatives
@@ -19,5 +20,9 @@ class Territory < ApplicationRecord
     else
       0
     end
+  end
+
+  def get_und_analyst
+    employees.includes(:user).where(user: { rank: :analyst }).where(department_id: 17)
   end
 end

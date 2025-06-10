@@ -142,13 +142,14 @@
                 <th scope='col'>P</th>
               </thead>
               <tbody>
-                <% team = current_user.userable.teams.first %>
-                <% team_emps = team.employee_teams.where.not(head: true) %>
+                <%# team = current_user.userable.teams.first %>
+                <%# team_emps = team.employee_teams.where.not(head: true) %>
+                <% team_emps = current_user.userable.branch.territory.get_und_analyst %>
                 <% team_emps.each do |te| %>
                   <tr>
-                    <td><%= content_tag :small, te.employee.get_fullname %></td>
-                    <td><%= te.employee.get_pc_received.count %></td>
-                    <td><%= te.employee.get_pc_processed.count %></td>
+                    <td><%= content_tag :small, te.get_fullname %></td>
+                    <td><%= te.get_pc_received.count %></td>
+                    <td><%= te.get_pc_processed.count %></td>
                   </tr>
                 <% end %>
               </tbody>
