@@ -74,6 +74,9 @@
       <div class="row">
           <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', error: '*Required', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
           <%= f.association :plan, collection: @plans, label: params[:nl_id].present? || params[:nl].present? || entry.nonlife? ? "Product" : "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+          <% if (entry.nonlife? || params[:nl].present?) && !entry.invoice_request_tracker.present? %>
+            <%= f.association :agent, collection: Agent.all.order(:last_name), label: "Agent", wrapper_html: {class: 'col-6'}, input_html: {data: { controller: "ts--select"}} %>
+          <% end %>
           <!--
             <div class="d-flex mb-3 gap-3" >
               <label>Invoice for OVERAGE PREMIUMS?</label>
