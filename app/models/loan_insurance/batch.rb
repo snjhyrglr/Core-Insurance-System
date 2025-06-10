@@ -746,7 +746,7 @@ class LoanInsurance::Batch < Batch
       # return group_remit.agreement.grace_period? ? lppi_net_prem + grace_period_prem : lppi_net_prem
       # return group_remit.agreement.grace_period? ? premium + grace_period_prem : premium
       # premium_due
-      self.lppi_net_prem
+      premium
     else
       receipt = invoice&.payment_receipts&.posted
 
