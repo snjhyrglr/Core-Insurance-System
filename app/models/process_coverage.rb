@@ -474,7 +474,12 @@ class ProcessCoverage < ApplicationRecord
       elsif current_user.head?
         with_pending_members_head(current_user)
       end
-    when "head approval" then ProcessCoverage.team_pc_for_approval(current_user.userable.branch, current_user)
+    when "head approval"
+      if current_user.life_ops_head?
+        ProcessCoverage.team_pc_for_approval(current_user.userable.branch, current_user, current_user.userable.branch.territory)
+      else
+        ProcessCoverage.team_pc_for_approval(current_user.userable.branch, current_user)
+      end
     when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
 
     end
