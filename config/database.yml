@@ -15,13 +15,13 @@ default: &default
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   username: root
   password: ""
-  socket: /tmp/mysql.sock
-  # socket: /Applications/XAMPP/xamppfiles/var/mysql/mysql.sock
+  # socket: /tmp/mysql.sock
+  socket: /Applications/XAMPP/xamppfiles/var/mysql/mysql.sock
 
 development:
   <<: *default
-  database: cis_life_main_development
-  # database: cis_life_main_new
+  # database: cis_life_main_development
+  database: cis_life_main_new
   # database: cis_life_main_test
 
 # Warning: The database defined as "test" will be erased and
