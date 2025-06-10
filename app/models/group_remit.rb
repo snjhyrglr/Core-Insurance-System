@@ -1037,14 +1037,18 @@ end
       coop_sf = 0
       unused = 0
       filtered_batches.each do |batch|
-        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium.to_s.to_f
-        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
-        initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused.to_s.to_f
+        prem += batch.adjusted_prem > 0 ? batch.adjusted_prem : batch.system_premium
+        coop_sf += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
+        initial_unused = batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
         unused  += final_unuse
       end
 
-      prem - coop_sf - unused
+     result = prem - coop_sf - unused
+
+     result.truncate(2)
+    
+    
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
