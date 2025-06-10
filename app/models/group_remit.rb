@@ -1064,8 +1064,7 @@ end
         chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
         coop_sf += chosen_coop_sf.round(2)  # FIXED: use += here
 
-        chosen_initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
-        initial_unused += chosen_initial_unused.round(2)
+        initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
 
         final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
         unused  += final_unuse
