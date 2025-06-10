@@ -152,7 +152,7 @@ class GeneralLedgersController < ApplicationController
       @entry.invoice_request_tracker.trackable.invoice_posted!
 
       if @entry.invoice_request_tracker.trackable.instance_of?(LifeInvoiceRequest)
-        approved_batches = @entry.entriable.batches.approved.where(invoice_id: nil)
+        approved_batches = @entry.entriable.batches.where(insurance_status: [:approved, :reconsidered]).where(invoice_id: nil)
         approved_batches.update_all(invoice_id: @entry.id)
       end
     end
