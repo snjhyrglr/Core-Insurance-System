@@ -124,7 +124,7 @@
     </div>
     <div class="hidden" data-hider-target="vatContainer">
       <div class="row">
-        <%= f.input :vatable_amount, input_html: {value: @nl_request&.net_amount&.presence&.round(2) || 0.0}, label: 'VATable Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
+        <%= f.input :vatable_amount, label: 'VATable Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :vat_exempt, label: 'VAT-Exempt Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :zero_rated, label: 'Zero Rated Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :vat, input_html: {value: @nl_request&.vat&.presence&.round(2) || 0.0 }, label: 'Value Added Tax', error: '*check', wrapper_html: {class: 'col-3'} %>
