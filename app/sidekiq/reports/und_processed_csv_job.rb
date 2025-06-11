@@ -118,7 +118,7 @@ class Reports::UndProcessedCsvJob
       agreement&.agent,
       group_remit&.count_batches,
       # group_remit&.total_premium_paid("all")
-      group_remit.is_old_process? ? group_remit.summary_prem_due : group_remit.total_premium,
+      group_remit.is_old_process? ? group_remit.old_process_gross_premium : group_remit.total_premium,
       # group_remit&.total_coop_comm("all"),
       group_remit.is_old_process? ? group_remit.coop_comm_system_prem : group_remit.total_coop_comm("all"),
       group_remit&.total_unused_prem("all"),

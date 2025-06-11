@@ -940,6 +940,10 @@ class GroupRemit < ApplicationRecord
     batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium)
   end
 
+  def old_process_gross_premium
+    batches.sum(:premium)
+  end
+
 
   def total_coop_comm(type)
     filtered_batches = case type
