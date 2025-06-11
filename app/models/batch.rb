@@ -209,8 +209,8 @@ class Batch < ApplicationRecord
     gross_prem = 0
 
     approved_batches.each do |batch|
-      due = batch.system_premium.to_d > 0 ? batch.system_premium.to_d : batch.premium
-      gross_prem += (batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0) ? batch.adjusted_prem.to_d : due.to_d
+      due = batch.system_premium.to_d > 0 ? batch.system_premium.to_d : batch.premium.to_d
+      gross_prem += (batch.class == LoanInsurance::Batch && batch.adjusted_prem.to_d > 0) ? batch.adjusted_prem.to_d : due.to_d
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -231,7 +231,7 @@ class Batch < ApplicationRecord
 
   def self.compute_coop_commission
     if self.first.is_a?(LoanInsurance::Batch)
-      sum {|batch| batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount }
+      sum {|batch| batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d }
     else
       batches = self.includes(:batch_dependents)
       batch_dependent_sf = batches.sum { |batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount).to_f }
