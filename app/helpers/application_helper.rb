@@ -396,11 +396,19 @@ module ApplicationHelper
 
   def display_net_premium(group_batches, coop_batches)
     if current_user.is_coop_user? && !current_user.userable.admin?
-      gross = coop_batches.sum(:system_premium)
-      denied = group_batches.get_denied_principal_premiums
-      coop_sf = group_batches.compute_coop_commission
-      net = gross - denied - coop_sf
-      to_curr(net)
+      
+      coop = current_user.userable.cooperative 
+
+      if coop.consolidated_remittance
+        gross = coop_batches.sum(:system_premium)
+        denied = group_batches.get_denied_principal_premiums
+        coop_sf = group_batches.compute_coop_commission
+        net = gross - denied - coop_sf
+        to_curr(net) 
+      else 
+        number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)
+      end
+      
     else
       number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)
     end

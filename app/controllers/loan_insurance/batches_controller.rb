@@ -99,14 +99,15 @@ class LoanInsurance::BatchesController < ApplicationController
     params[:loan_insurance_batch][:loan_amount] = params[:loan_insurance_batch][:loan_amount].gsub(",", "").to_d
     @batch = LoanInsurance::Batch.new(batch_params)
     @batch.creator_id = current_user.id
+    @batch.creator_type = current_user.userable.class.name
     @batch.loan_amount = nil if @batch.loan_amount <= 0
 
     if agreement.plan.acronym == "SII"
       result = @batch.sii_process_batch
     else
       # result = @batch.process_batch(params[:loan_insurance_batch][:encoded_premium], current_user)
-      encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f # convert and return the string to float and return nil if it is empty
-      encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
+      encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_d # convert and return the string to float and return nil if it is empty
+      encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_d
       result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
     end
 
@@ -233,6 +234,9 @@ class LoanInsurance::BatchesController < ApplicationController
 
     begin
       @batch.transaction do
+        @batch.editor_type = current_user.userable.class.name
+        @batch.editor_id = current_user.id
+
         if for_correction?
           birthdate = params.dig(:loan_insurance_batch, :birthdate)
           last_name = params.dig(:loan_insurance_batch, :last_name)
@@ -246,6 +250,18 @@ class LoanInsurance::BatchesController < ApplicationController
             middle_name: [@batch.middle_name, middle_name],
           }
         end
+
+        encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_d
+        encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_d
+
+        if current_user.is_und?
+          @batch.adjusted_prem = encoded_prem if encoded_prem != @batch.premium
+          @batch.adjusted_unuse = encoded_unused if encoded_unused != @batch.unused
+          net_prem = @batch.adjusted_prem - @batch.adjusted_unuse
+          @batch.adjusted_premium_due = net_prem > 0 ? net_prem : 0
+        end
+
+
         @batch.update!(batch_params)
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
@@ -255,15 +271,16 @@ class LoanInsurance::BatchesController < ApplicationController
           @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
         end
 
-        encoded_prem = params.dig(:loan_insurance_batch, :encoded_premium).presence&.to_f
-        encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_f
+
         result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
+
         case result
         when :no_rate_for_amount
           raise ActiveRecord::RangeError
         when :no_dates
           raise ActiveRecord::RecordInvalid
         end
+
         if @batch.save!
           if for_correction?
             changed_details = new_details.map do |key, (old_val, new_val)|
@@ -275,7 +292,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
             if changed_details.present?
               updated_details = changed_details.join(', ')
-              @batch.batch_remarks.create!(remark: "Update coverage details: #{}", user: current_user, status: :corrected)
+              @batch.batch_remarks.create!(remark: "Update coverage details: #{updated_details}", user: current_user, status: :corrected)
             end
           end
         end

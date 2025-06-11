@@ -25,24 +25,24 @@ module GroupRemitHelper
 
   def render_lppi_submit_btn(group_remit)
     # Only check CoopInputStatus if current user is a coop user
-    
+
     if current_user.is_coop_user? && current_user.userable.admin?
       coop_id = current_user.userable.cooperative_id
-    
+
       pending_status_exists = CoopInputStatus.where(
         group_remit_id: group_remit.id,
         cooperative_id: coop_id,
         status: :pending # Make sure the enum or value is correct
       ).exists?
-    
+
       if pending_status_exists
         return content_tag :div, data: { bs_toggle: "tooltip", bs_placement: "top" }, title: "There are still pending coverages", style: "cursor: pointer" do
           content_tag :button, "Submit", class: "btn btn-sm btn-outline-primary", disabled: true
         end
       end
     end
-    
-  
+
+
     if group_remit.process_coverage.present?
       button_to und_return_group_remit_path(group_remit), method: :get, class: small_btn('success'), data: { turbo_confirm: 'Return to Underwriting?' } do
         "<i class='bi bi-send-fill'></i> Return".html_safe
@@ -64,20 +64,20 @@ module GroupRemitHelper
       end
     end
   end
-  
-  
+
+
   def render_save_lppi_remit_button(group_remit)
     return unless group_remit.is_pending_or_renewal?
-    
+
     coop_branch_id = current_user.userable.coop_branch.id
     coop_id = current_user.userable.cooperative_id
-  
+
     input_status = CoopInputStatus.where(
       group_remit_id: group_remit.id,
       coop_branch_id: coop_branch_id,
       cooperative_id: coop_id
     ).order(created_at: :desc).first
-    
+
 
     puts "DEBUG: input_status = #{input_status.inspect}"
 
@@ -104,12 +104,18 @@ module GroupRemitHelper
       end
     end
   end
-  
+
 
 
   def render_lppi_delete_btn(group_remit)
 
-    return if @current_user.is_coop_user? && !@current_user.userable.admin?
+
+
+  if @current_user.is_coop_user?
+    coop = @current_user.userable.cooperative
+
+    return if coop.consolidated_remittance && !@current_user.userable.admin?
+  end
 
 
     if group_remit.is_pending_or_renewal?
@@ -126,7 +132,7 @@ module GroupRemitHelper
     destroy_batches_loan_insurance_group_remit_path(group_remit),
       data: { turbo: false}, class: small_btn('danger'), onclick: "return confirm('Are you sure do you want to clear all members?')" if group_remit.is_pending?
   end
-  
+
   def remove_gyrt_members_btn(group_remit)
     link_to "<i class='bi bi-arrow-clockwise'></i> Clear Members".html_safe,
     destroy_batches_coop_agreement_group_remit_path(group_remit.agreement_id, group_remit.id),
@@ -140,8 +146,8 @@ module GroupRemitHelper
 end
 
 
-  
-  
+
+
 
 
   def render_lppi_form(group_remit, batch, coop_members_select_options)
@@ -175,16 +181,16 @@ end
     if current_user.is_coop_user?
       branch_id = current_user.userable.coop_branch_id
       input_status = group_remit.coop_input_statuses.find { |s| s.coop_branch_id == branch_id }
-  
+
       return (input_status.nil? || input_status.status == 'pending') &&
              group_remit.is_pending_or_renewal?
     end
-  
+
     group_remit.is_pending_or_renewal? &&
-      (group_remit_by_mis?(group_remit) || group_remit_by_coop?(group_remit) || group_remit_by_agent?(group_remit))
+      (current_user.is_mis? || group_remit_by_coop?(group_remit) || group_remit_by_agent?(group_remit))
   end
-  
-  
+
+
 
   def expired_batch_remit?(group_remit)
     group_remit.expired? && group_remit.is_batch_remit?
