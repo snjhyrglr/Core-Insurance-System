@@ -19,7 +19,7 @@ class LoanInsurance::Rate < ApplicationRecord
     rider_rates = 0
     if riders.present? 
       riders.each do |rider|
-        rider_rates += rider.annual_prem_rate&.to_f
+        rider_rates += rider.annual_prem_rate.to_f
       end
     end
     annual_rate + rider_rates

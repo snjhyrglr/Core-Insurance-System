@@ -2,7 +2,7 @@ class Agreement < ApplicationRecord
   mount_uploader :masterlists, MasterlistUploader
 
   has_paper_trail # track all changes to the model
-  validates_presence_of :cooperative_id, :plan_id# , :team_id, :comm_type, :agent_id, :moa_name, :remit_type
+  validates_presence_of :cooperative_id, :plan_id#, :team_id, :comm_type, :agent_id, :moa_name, :remit_type
   validates_presence_of :entry_age_from, :entry_age_to, :exit_age, :contestability, :nel, :nml, :anniversary_type,
                         :coop_sf, :agent_sf, :minimum_participation, if: :group_insurance?
 

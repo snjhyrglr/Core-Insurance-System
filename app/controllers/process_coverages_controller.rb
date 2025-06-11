@@ -965,6 +965,7 @@ class ProcessCoveragesController < ApplicationController
 
     @batches = case params[:letter_type]
     when "under_payment" then AdjustedCoverage.where(coverageable: @process_coverage.group_remit.batches)
+    # when "under_payment" then @process_coverage.group_remit.batches.where(payment_category: :under_payment)
     when "no_bday" then @process_coverage.group_remit.get_filtered_batches("no_bday")
     when "reconsider" then @process_coverage.group_remit.get_filtered_batches("reconsider")
     when "denied" then @process_coverage.group_remit.get_filtered_batches("denied")
