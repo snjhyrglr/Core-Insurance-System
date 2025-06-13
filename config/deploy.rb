@@ -19,7 +19,7 @@ set :deploy_to, "/home/deploy/#{fetch :application}"
 # set :branch, 'coop-module/josephbeltran'
 set :branch, 'new-manual'
 
-append :linked_files, 'config/master.key', 'config/database.yml'
+append :linked_files, 'config/master.key', 'config/database.yml', 'config/initializers/meilisearch.rb'
 # append :linked_files, 'config/database.yml'
 # append :linked_files, 'config/database.ycml'
 
