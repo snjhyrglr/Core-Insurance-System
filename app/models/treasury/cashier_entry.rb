@@ -47,10 +47,13 @@ class Treasury::CashierEntry < ApplicationRecord
   ORS = Treasury::CashierEntry.all.to_a
 
   meilisearch do
-    attribute :id, :created_at
-    attribute :product_category # <- This is required
+    attribute :id, :created_at, :or_no, :policy_number
     attribute :entriable_type
     attribute :entriable_id
+
+    attribute :product_category do
+      product_category_before_type_cast # returns integer
+    end
 
     attribute :payor_name do
       entriable.try(:name)

@@ -23,12 +23,13 @@ class Treasury::CashierEntriesController < ApplicationController
     product_category = params[:product_category].presence
 
     filters = []
-    filters << "product_category = #{product_category.to_i}" if product_category.present? && product_category != 'All'
     filters << "or_date >= #{date_from.iso8601.inspect}" if date_from
     filters << "or_date <= #{date_to.iso8601.inspect}" if date_to
+    filters << "product_category = #{product_category.to_i}" if product_category.present? && product_category != 'All'
+    filter_string = filters.join(' AND ')
 
-    @entries = Treasury::CashierEntry.pagy_search(params[:search], filter: filters.join(' AND '))
-
+    @entries = Treasury::CashierEntry.pagy_search(params[:search], sort: ['or_date:desc'], filter: filter_string)
+    @pagy, @entries = pagy_meilisearch(@entries, items: 20)
   end
 
   def show

@@ -18,7 +18,7 @@
           <%= form.label :search, 'Search', class: 'form-label text-secondary' %>
           <%= form.text_field :search, 
                               value: params[:search], 
-                              placeholder: "Invoice No/Payee Name/Reference", 
+                              placeholder: "Invoice/Payee/Reference", 
                               label: 'Seaerch',
                               style: "width: 200px",
                               class: "form-control search-input",
@@ -60,10 +60,9 @@
 
         <div class="<%= flex_justify_align('end', 'end') %> gap-1">
           <%= form.submit "Filter", class: "btn btn-primary search-button" %>
-          
-          <% if params[:search].present? %>
-            <%= link_to "Clear", treasury_cashier_entries_path, 
+          <%= link_to "Clear", treasury_cashier_entries_path, 
                         class: "btn btn-secondary" %>
+          <% if params[:search].present? %>
             <%= link_to "Generate", treasury_cashier_entries_path, 
                         class: "btn btn-success" %>
           <% end %>
