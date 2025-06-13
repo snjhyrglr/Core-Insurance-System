@@ -3,8 +3,9 @@
 lock '~> 3.19.2'
 
 # set :application, "cis_life_main"
-set :application, 'cis_live'
+# set :application, 'cis_live'
 # set :application, 'training'
+set :application, 'beta'
 set :repo_url, 'git@github.com:AnsellGabriel/cis_life_main.git'
 # set :repo_url, "git@example.com:me/my_repo.git"
 
@@ -14,9 +15,9 @@ set :deploy_to, "/home/deploy/#{fetch :application}"
 
 # Only keep the last 5 releases to save disk space
 
-set :branch, 'main'
+# set :branch, 'main'
 # set :branch, 'coop-module/josephbeltran'
-# set :branch, 'new-manual'
+set :branch, 'new-manual'
 
 append :linked_files, 'config/master.key', 'config/database.yml'
 # append :linked_files, 'config/database.yml'

@@ -4,6 +4,7 @@ class Member < ApplicationRecord
   ActiveRecord_Relation.include Pagy::Meilisearch
 
   meilisearch do
+    attribute :last_name, :first_name
     attribute :cooperatives do 
       self.cooperatives&.collect(&:name)
     end
