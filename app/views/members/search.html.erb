@@ -1,12 +1,17 @@
 
-<%= search_form_for @q, url: search_members_path, builder: SimpleForm::FormBuilder, method: :get do |f| %>
+<%#= search_form_for @q, url: search_members_path, builder: SimpleForm::FormBuilder, method: :get do |f| %>
+<%= form_with url: search_members_path, builder: SimpleForm::FormBuilder, method: :get do |f| %>
   <div class="col-5">
     <div class="input-group mb-3">
-      <%= f.text_field :last_name_or_first_name_cont, label: false, class: "form-control", placeholder: "Search by name..", aria: { label: "Search", describedby: "button-addon2" } %>
+      <%#= f.text_field :last_name_or_first_name_cont, label: false, class: "form-control", placeholder: "Search by name..", aria: { label: "Search", describedby: "button-addon2" } %>
+      <%= f.search_field :q, value: params[:q], label: false, class: "form-control", placeholder: "Search by name or cooperative name..", aria: { label: "Search", describedby: "button-addon2" } %>
       <%= button_tag type: 'submit', class: "btn btn-outline-success" do %>
         <%= bootstrap_icon "search" %>
       <% end %>
-      <%= link_to search_members_path, class: "btn btn-outline-secondary" do %>
+      <%#= link_to search_members_path, class: "btn btn-outline-secondary" do %>
+        <%#= bootstrap_icon "arrow-counterclockwise" %>
+      <%# end %>
+      <%= link_to reindex_members_path, class: "btn btn-outline-secondary" do %>
         <%= bootstrap_icon "arrow-counterclockwise" %>
       <% end %>
     </div>

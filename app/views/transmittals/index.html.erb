@@ -35,6 +35,17 @@
         <%= link_to "New", new_transmittal_path, class: "btn btn-outline-primary" %>
       </div>
     <% end %>
+    <%= form_with url: transmittals_path, builder: SimpleForm::FormBuilder, method: :get do |f| %>
+      <div class="input-group mb-3">
+        <%= f.search_field :q, value: params[:q], label: false, class: "form-control", placeholder: "Transmittal or Invoice..", aria: { label: "Search", describedby: "button-addon2" } %>
+        <%= button_tag type: 'submit', class: "btn btn-outline-success" do %>
+          <%= bootstrap_icon "search" %>
+        <% end %>
+        <%= link_to reindex_members_path, class: "btn btn-outline-secondary" do %>
+          <%= bootstrap_icon "arrow-counterclockwise" %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
   <%= render '/accounting/shared/date_filter', url: params[:e].present? ? transmittals_path(e: current_user.id) : transmittals_path, req_type: nil do %>

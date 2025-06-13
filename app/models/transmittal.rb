@@ -1,4 +1,8 @@
 class Transmittal < ApplicationRecord
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+  ActiveRecord_Relation.include Pagy::Meilisearch
+
   attr_accessor :group_remit_ids
 
   has_many :transmittal_ors, dependent: :destroy
@@ -11,6 +15,12 @@ class Transmittal < ApplicationRecord
   accepts_nested_attributes_for :transmittal_ors, reject_if: :all_blank, allow_destroy: true
 
   enum transmittal_type: { mis: 0, und: 1 }
+
+  meilisearch do
+    attribute :transmittal_ors do 
+      self.transmittal_ors&.collect(&:receipt_name)
+    end
+  end
 
   def save_items(items=nil, group_remit_ids=nil)
     unless items.nil?
