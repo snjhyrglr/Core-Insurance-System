@@ -3,21 +3,32 @@ class Treasury::CashierEntriesController < ApplicationController
   before_action :set_entriables, only: %i[ new create edit update]
 
   def index
-    set_index_variables
-    @entry = Treasury::CashierEntry.new
-    @q = index_entries.ransack(params[:q])
-    @entries = @q.result
-                 .by_branch(@branch)
-                 .by_status(@status)
-                 .by_employee(@employee)
-                 .within_date_range(@date_from, @date_to)
-                 .order(created_at: :desc)
+    # set_index_variables
+    # @entry = Treasury::CashierEntry.new
+    # @q = index_entries.ransack(params[:q])
+    # @entries = @q.result
+    #              .by_branch(@branch)
+    #              .by_status(@status)
+    #              .by_employee(@employee)
+    #              .within_date_range(@date_from, @date_to)
+    #              .order(created_at: :desc)
 
-    @entries = @entries.without_receipts.posted if params[:without_pr] == "true"
-    @entries = @entries.nonlife if params[:nl] == "true"
-    @entries = @entries.where.not(product_category: :nonlife) if params[:life] == "true"
+    # @entries = @entries.without_receipts.posted if params[:without_pr] == "true"
+    # @entries = @entries.nonlife if params[:nl] == "true"
+    # @entries = @entries.where.not(product_category: :nonlife) if params[:life] == "true"
+    #
+    # Convert date range from params
+    date_from = Date.parse(params[:date_from]) rescue nil
+    date_to = Date.parse(params[:date_to]) rescue nil
+    product_category = params[:product_category].presence
 
-    @pagy, @entries = pagy(@entries, items: 20)
+    filters = []
+    filters << "product_category = #{product_category.to_i}" if product_category.present? && product_category != 'All'
+    filters << "or_date >= #{date_from.iso8601.inspect}" if date_from
+    filters << "or_date <= #{date_to.iso8601.inspect}" if date_to
+
+    @entries = Treasury::CashierEntry.pagy_search(params[:search], filter: filters.join(' AND '))
+
   end
 
   def show
@@ -226,7 +237,7 @@ end
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao, :coop_branch_name
     )
   end
 

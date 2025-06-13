@@ -86,7 +86,7 @@ class DashboardsController < ApplicationController
       # For Claims
       cooperative_ids_from_targets = Cooperative.where(geo_region_id: @region).pluck(:id)
       allowed_cooperative_ids = cooperative_ids_from_targets.uniq
-      
+
       @process_claims = Claims::ProcessClaim.agent_coop_claims(@selected_fiscal_year, allowed_cooperative_ids)
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
       @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements, @selected_year)
@@ -148,8 +148,8 @@ class DashboardsController < ApplicationController
 
     # @coop_messages = Claims::ClaimRemark.where(coop: 1)
     if params[:fy].present?
-      @fiscal_year = FiscalYear.find(params[:fy]) 
-    else  
+      @fiscal_year = FiscalYear.find(params[:fy])
+    else
       @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
     end
     if @fiscal_year.present?
@@ -183,7 +183,7 @@ class DashboardsController < ApplicationController
 
   def life_ops_head
     @process_coverages = ProcessCoverage.get_received_per_territories
-    
+
   end
 
   def csa
@@ -243,10 +243,10 @@ class DashboardsController < ApplicationController
 
   def treasury
     encoded_ors = if current_user.head?
-                   Treasury::CashierEntry.all
-                 else
-                   Treasury::CashierEntry.where(employee: current_user.userable)
-                 end
+                    Treasury::CashierEntry.all
+                  else
+                    Treasury::CashierEntry.where(employee: current_user.userable)
+                  end
 
     encoded_checks = Treasury::BusinessCheck.where(employee: current_user.userable)
 
@@ -313,7 +313,7 @@ class DashboardsController < ApplicationController
       format.html { render :index }
       format.turbo_stream
     end
-    
+
   end
 
   def branch_head
@@ -321,7 +321,7 @@ class DashboardsController < ApplicationController
 
     # UNDERWRITING
     teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
-    
+
     @overall_coverages = ProcessCoverage.where(branch: current_user.userable.branch)
     @approved_coverages = @overall_coverages.where(status: :approved)
     @denied_coverages = @overall_coverages.where(status: :denied)
@@ -422,7 +422,7 @@ class DashboardsController < ApplicationController
     render :index
   end
 
-  def sales_marketing 
+  def sales_marketing
     @territory =  @my_branch.territory
 
     @cooperatives = Cooperative.joins(geo_region: :branch)
@@ -430,9 +430,9 @@ class DashboardsController < ApplicationController
 
     @agreements = Agreement.joins(geo_region: :branch)
     .where(branches: { territory: @territory })
-    #UNDERWRITING 
+    #UNDERWRITING
     @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
-    #CLAIMS 
+    #CLAIMS
     if params[:fy].present?
       @fiscal_year = FiscalYear.find(params[:fy])
     else

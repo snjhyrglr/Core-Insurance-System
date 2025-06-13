@@ -1,4 +1,7 @@
 class Treasury::CashierEntry < ApplicationRecord
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan,
                 :request_id, :nl_id, :req_id
 
@@ -42,6 +45,21 @@ class Treasury::CashierEntry < ApplicationRecord
   has_one :invoice_request_tracker, class_name: "InvoiceRequestTracker", foreign_key: "invoice_id", dependent: :destroy
 
   ORS = Treasury::CashierEntry.all.to_a
+
+  meilisearch do
+    attribute :id, :created_at
+    attribute :product_category # <- This is required
+    attribute :entriable_type
+    attribute :entriable_id
+
+    attribute :payor_name do
+      entriable.try(:name)
+    end
+
+    searchable_attributes [:or_no, :policy_number, :payor_name]
+    sortable_attributes [:or_date]
+    filterable_attributes [:or_date, :product_category, :status]
+  end
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) {
