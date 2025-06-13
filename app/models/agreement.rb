@@ -24,7 +24,7 @@ class Agreement < ApplicationRecord
   has_many :agreement_benefits, dependent: :destroy
   has_many :product_benefits, through: :agreement_benefits
   has_many :benefits, through: :product_benefits
-  has_many :emp_agreements
+  has_many :emp_agreements, dependent: :destroy
   has_many :employees, through: :emp_agreements
   has_many :teams, through: :emp_agreements
   has_many :group_remits
