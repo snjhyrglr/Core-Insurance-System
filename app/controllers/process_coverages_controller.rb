@@ -764,7 +764,7 @@ class ProcessCoveragesController < ApplicationController
     result = @process_coverage.approval(current_user, @total_gross_prem, @status)
 
       respond_to do |format|
-        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head
+        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head || result == :approved_by_life_ops_head
           format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
         elsif result == :for_head_approval || result == :with_deficiency
           format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
@@ -965,6 +965,7 @@ class ProcessCoveragesController < ApplicationController
 
     @batches = case params[:letter_type]
     when "under_payment" then AdjustedCoverage.where(coverageable: @process_coverage.group_remit.batches)
+    # when "under_payment" then @process_coverage.group_remit.batches.where(payment_category: :under_payment)
     when "no_bday" then @process_coverage.group_remit.get_filtered_batches("no_bday")
     when "reconsider" then @process_coverage.group_remit.get_filtered_batches("reconsider")
     when "denied" then @process_coverage.group_remit.get_filtered_batches("denied")

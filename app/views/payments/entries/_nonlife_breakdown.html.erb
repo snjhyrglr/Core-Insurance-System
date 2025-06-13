@@ -1,7 +1,7 @@
 <hr style="opacity: 1; border-color: black !important">
 <div class="mb-3">
   <div class="<%= flex_justify_align('between') %>">
-    <span class="small">Base Premium</span>
+    <span class="small">Basic Premium</span>
     <span class="small fw-bolder"><%= to_curr(entry.amount - req.other_charges_total) %></span>
   </div>
 
@@ -32,6 +32,11 @@
       <span class="small fw-bolder">(<%= to_curr(entry.unuse) %>)</span>
     </div>   
   <% end %>
+
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small">Total Premium</span>
+    <span class="small fw-bolder"><%= to_curr(entry.amount) %></span>
+  </div>
 </div>
 
 <div class="mb-3">

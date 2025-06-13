@@ -1,30 +1,17 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1">
   <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, current_user.is_treasurer? ? for_ors_group_remits_path : loan_insurance_group_remits_path(a: @group_remit.agreement), class: "#{small_btn("secondary")} me-3"%>
   
-  <% if group_remit_by_mis?(@group_remit) || group_remit_by_coop?(@group_remit) || current_user.admin? || current_user.is_agent? %>
+  <% if current_user.is_mis? || group_remit_by_coop?(@group_remit) || current_user.admin? || current_user.is_agent? %>
     <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
   
       <% if @group_remit.is_pending_or_renewal? %>
-         
-      
-      <% if @cooperative.consolidated_remittance %>
-          <% if current_user.is_coop_user? && current_user.userable.admin? %>
-              <%= render_lppi_submit_btn(@group_remit) %> 
-          <% end %>
-      <% else %>
-          <% if current_user.is_coop_user? || current_user.is_agent? || current_user.is_mis? %>
-            <%= render_lppi_submit_btn(@group_remit) %>
-          <% end %>
-      <% end %>
+        <% if (@cooperative.consolidated_remittance && current_user.is_coop_user? && current_user.userable.admin?) || current_user.is_coop_user? || current_user.is_agent? || current_user.is_mis? %>
+          <%= render_lppi_submit_btn(@group_remit) %> 
+        <% end %>
 
-      <% if @cooperative.consolidated_remittance %>
-          <% if current_user.is_coop_user?  %>
-            <%= render_save_lppi_remit_button(@group_remit) %>
-          <% end %>
-      <% end %>
-
-      
-      
+        <% if @cooperative.consolidated_remittance && current_user.is_coop_user? %>
+          <%= render_save_lppi_remit_button(@group_remit) %>
+        <% end %>
 
         <% if current_user.is_mis? && @group_remit.or_number.blank? && @group_remit.is_old_process? %>
           <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
@@ -32,27 +19,26 @@
           <% end %>
         <% end %>
 
-<% if current_user.is_agent? && @group_remit.or_number.blank? %>
-  <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-sm btn-success", data: { turbo_frame: 'modal' } do %>
-    <i class="bi bi-credit-card"></i> <%= "Upload Deposit" %>
-  <% end %>
-<% end %>
+        <% if current_user.is_agent? && @group_remit.or_number.blank? %>
+          <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-sm btn-success", data: { turbo_frame: 'modal' } do %>
+            <i class="bi bi-credit-card"></i> <%= "Upload Deposit" %>
+          <% end %>
+        <% end %>
 
       
         <div class="d-flex gap-1">
-        <% if @group_remit.should_render_buttons_for?(current_user) %>
-          <%= content_tag :button, class: "btn btn-sm btn-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} do %> 
-            <i class="bi bi-upload"></i> Import
-          <% end %>
+          <% if @group_remit.should_render_buttons_for?(current_user) %>
+            <%= content_tag :button, class: "btn btn-sm btn-primary", data: {bs_toggle: "modal", bs_target: "#batchEnrollment"} do %> 
+              <i class="bi bi-upload"></i> Import
+            <% end %>
           <% end %>
 
           <%= link_to "<i class='bi bi-megaphone-fill'></i> Remarks".html_safe, group_remit_remarks_path(@group_remit), class: small_btn('warning me-3'), data: {turbo_frame: 'reg_form_modal'} if current_user.is_mis? %>
           
-
           <% if @group_remit.should_render_buttons_for?(current_user) %>
-                <%= remove_lppi_members_btn(@group_remit) %>
-              
-            <% end %>
+              <%= remove_lppi_members_btn(@group_remit) %>
+            
+          <% end %>
 
           <%= render_lppi_delete_btn(@group_remit) %>
           <%= render_denied_members_btn(@group_remit) %>

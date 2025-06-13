@@ -209,8 +209,8 @@ class Batch < ApplicationRecord
     gross_prem = 0
 
     approved_batches.each do |batch|
-      due = batch.system_premium.to_f > 0 ? batch.system_premium.to_f : batch.premium
-      gross_prem += batch.class == LoanInsurance::Batch && batch.adjusted_prem > 0 ? batch.adjusted_prem : due
+      due = batch.system_premium.to_d > 0 ? batch.system_premium.to_d : batch.premium.to_d
+      gross_prem += (batch.class == LoanInsurance::Batch && batch.adjusted_prem.to_d > 0) ? batch.adjusted_prem.to_d : due.to_d
     end
 
     unless self.first.instance_of?(LoanInsurance::Batch)
@@ -230,14 +230,13 @@ class Batch < ApplicationRecord
   end
 
   def self.compute_coop_commission
-    service_fee = sum(:coop_sf_amount)
-
-    unless self.first.instance_of?(LoanInsurance::Batch)
-      service_fee += self.includes(:batch_dependents)
-      .sum {|batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount) }
+    if self.first.is_a?(LoanInsurance::Batch)
+      sum {|batch| batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d }
+    else
+      batches = self.includes(:batch_dependents)
+      batch_dependent_sf = batches.sum { |batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount).to_f }
+      batch_dependent_sf + sum(:coop_sf_amount)
     end
-
-    service_fee
   end
 
   def self.get_denied_principal_premiums
@@ -249,8 +248,8 @@ class Batch < ApplicationRecord
     approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     net_prem = 0
     approved_batches.each do |batch|
-      due = batch.system_premium.to_f > 0 ? batch.system_premium.to_f : batch.premium
-      net_prem += batch.class == LoanInsurance::Batch && batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : due
+      due = batch.system_premium.to_d > 0 ? batch.system_premium.to_d : batch.premium.to_d
+      net_prem += (batch.class == LoanInsurance::Batch && batch.adjusted_premium_due.to_d > 0) ? batch.adjusted_premium_due.to_d : due.to_d
     end
     # net_prem = approved_batches.sum(:premium)
     net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch
@@ -267,7 +266,7 @@ class Batch < ApplicationRecord
   #* Instance Methods *#
 
   def get_batch_main_benefit_coverage
-    agreement_benefit.product_benefits.find_by(product_benefits: {main: true})&.coverage_amount.to_s.to_f
+    agreement_benefit.product_benefits.find_by(product_benefits: {main: true})&.coverage_amount.to_d
   end
 
   def full_name

@@ -151,13 +151,13 @@ class LoanInsurance::GroupRemit < GroupRemit
   def save_coop_remit
     group_remit = GroupRemit.find(params[:id])
     coop_branch_id = current_user.userable.coop_branch.id
-  
+
     coop_input = CoopInputStatus.new(
       group_remit_id: group_remit.id,  # pass id, not object
       coop_branch_id: coop_branch_id,
       status: 1
     )
-  
+
     if coop_input.save
       redirect_to group_remit_path(group_remit), notice: "Input saved successfully. (Status: #{coop_input.status})"
     else
@@ -165,23 +165,23 @@ class LoanInsurance::GroupRemit < GroupRemit
       redirect_to group_remit_path(group_remit), alert: "Failed to save input status: #{error_messages}"
     end
   end
-  
-  
+
+
   def should_render_buttons_for?(user)
     return true unless user.is_coop_user?
-  
+
     coop_branch_id = user.userable.try(:coop_branch)&.id
     coop_id = user.userable.try(:cooperative_id)
-  
+
     input_status = CoopInputStatus.where(
-      group_remit_id: id,
-      coop_branch_id: coop_branch_id,
-      cooperative_id: coop_id
-    ).order(created_at: :desc).first
-  
+                    group_remit_id: id,
+                    coop_branch_id: coop_branch_id,
+                    cooperative_id: coop_id
+                  ).order(created_at: :desc).first
+
     !input_status&.saved?
   end
-  
+
 
   def get_for_nmls
     batches.joins(:coop_member).select do |batch|

@@ -11,6 +11,9 @@
             <%= f.input :coverage_amount, label: false, placeholder: "Coverage Amount (₱)", error: '', input_html: {data: {disabler_target: 'mark'}} %>
             <p class="text-secondary">or</p>
             <%= f.input :principal_amount, label: 'PRINCIPAL AMOUNT', error: '', input_html: {class: 'mb-0', data: {action: 'change->disabler#runDisabler', disabler_target: 'disabler'}} %>
+            <%= f.input :annual_prem_rate, label: false, placeholder: "Annual Premium Rate" %>
+            <%= f.input :coop_sf, label: false, placeholder: "Coop SF (%)" %>
+            <%= f.input :agent_sf, label: false, placeholder: "Agent SF (%)" %>
           </div>
           <%= f.button :submit, 'Add', class: 'btn-success mb-3'%>
       </div>

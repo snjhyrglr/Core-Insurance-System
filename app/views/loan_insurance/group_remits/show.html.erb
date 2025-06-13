@@ -1,12 +1,9 @@
-
 <!-- Batch Import Modal -->
-
 <%= render "loan_insurance/group_remits/batch_import_modal" %>
 
 <!-- Payments -->
 <%#= render "payments" %>
 <%= render "invoices" if @group_remit.cashier_entries.present? %>
-
 
 <div class="mb-1 d-flex gap-1">
   <%= render 'buttons' %>
@@ -118,14 +115,14 @@
       <tbody id="batches_body">
       <% if current_user.is_coop_user? && @consolidated_process %>
         <% if current_user.userable.admin? %>
-        <%= render_batches(@group_remit, @batches, @agreement) %>
+          <%= render_batches(@group_remit, @batches, @agreement) %>
+        <% else %>
+          <% user_batches = @batches.where(creator_id: current_user.id) %>
+            <%= render_batches(@group_remit, user_batches, @agreement) %>
+        <% end %>
       <% else %>
-        <% user_batches = @batches.where(creator_id: current_user.id) %>
-          <%= render_batches(@group_remit, user_batches, @agreement) %>
+          <%= render_batches(@group_remit, @batches, @agreement) %>
       <% end %>
-    <% else %>
-        <%= render_batches(@group_remit, @batches, @agreement) %>
-    <% end %>
           </tbody>
     </table>
   <% end %>
@@ -133,7 +130,6 @@
 
 <div class="">
   <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
-
 
   <div class="mt-1">
     <div class="<%= flex_justify_align('between') %> gap-1">
@@ -143,22 +139,14 @@
         <% end %>
       <% end %>
 
-<% if current_user.is_coop_user? && current_user.userable.admin? %>
-  <div class="card flex-grow-1">
-    <div class="card-body">
-      <%= render "remit_summary", group_remit: @group_remit, agreement: @agreement, consolidated_process: @consolidated_process %>
+      <% if current_user.is_coop_user? && current_user.userable.admin? %>
+        <div class="card flex-grow-1">
+          <div class="card-body">
+            <%= render "remit_summary", group_remit: @group_remit, agreement: @agreement, consolidated_process: @consolidated_process %>
+          </div>
+        </div>
+      <% end %>
     </div>
-  </div>
-<% end %>
-
-
-                    
-
-
-    </div>
-
-          
-
   </div>
 </div>
 

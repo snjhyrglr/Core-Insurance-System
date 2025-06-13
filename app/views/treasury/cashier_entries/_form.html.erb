@@ -74,6 +74,9 @@
       <div class="row">
           <%= f.association :coop_branch, collection: @coop_branches, label: 'Coop Branch', error: '*Required', wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'coopBranchSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
           <%= f.association :plan, collection: @plans, label: params[:nl_id].present? || params[:nl].present? || entry.nonlife? ? "Product" : "Plan", input_html: { data: {hider_target: 'plan'} }, wrapper_html: {class: 'col-6'}, input_html: {data: {cashier_entry_target: 'planSelect'}}, disabled: entry.entriable_type == 'Cooperative' ? false : true %>
+          <% if (entry.nonlife? || params[:nl].present?) && !entry.invoice_request_tracker.present? %>
+            <%= f.association :agent, collection: Agent.all.order(:last_name), label: "Agent", wrapper_html: {class: 'col-6'}, input_html: {data: { controller: "ts--select"}} %>
+          <% end %>
           <!--
             <div class="d-flex mb-3 gap-3" >
               <label>Invoice for OVERAGE PREMIUMS?</label>
@@ -121,7 +124,7 @@
     </div>
     <div class="hidden" data-hider-target="vatContainer">
       <div class="row">
-        <%= f.input :vatable_amount, input_html: {value: @nl_request&.net_amount&.presence&.round(2) || 0.0}, label: 'VATable Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
+        <%= f.input :vatable_amount, label: 'VATable Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :vat_exempt, label: 'VAT-Exempt Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :zero_rated, label: 'Zero Rated Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :vat, input_html: {value: @nl_request&.vat&.presence&.round(2) || 0.0 }, label: 'Value Added Tax', error: '*check', wrapper_html: {class: 'col-3'} %>

@@ -8,16 +8,16 @@ class DownloadableReceiptPdf < Prawn::Document
     @payment_receipt = payment_receipt
     @view = view_context
     @host = host
-    self.font_families.update("Roboto" => {
-      normal: Rails.root.join("app/assets/fonts/Roboto/Roboto-Regular.ttf"),
-      italic: Rails.root.join("app/assets/fonts/Roboto/Roboto-Italic.ttf"),
-      bold: Rails.root.join("app/assets/fonts/Roboto/Roboto-Bold.ttf"),
-      bold_italic: Rails.root.join("app/assets/fonts/Roboto/Roboto-BoldItalic.ttf")
+    self.font_families.update('Roboto' => {
+      normal: Rails.root.join('app/assets/fonts/Roboto/Roboto-Regular.ttf'),
+      italic: Rails.root.join('app/assets/fonts/Roboto/Roboto-Italic.ttf'),
+      bold: Rails.root.join('app/assets/fonts/Roboto/Roboto-Bold.ttf'),
+      bold_italic: Rails.root.join('app/assets/fonts/Roboto/Roboto-BoldItalic.ttf')
     })
-    font "Roboto", size: 9
+    font 'Roboto', size: 9
     @h = bounds.height
     @w = bounds.right
-    half_sheet_layout("PR")
+    half_sheet_layout('PR')
   end
 
   def half_sheet_layout(copy_for)
@@ -36,19 +36,19 @@ class DownloadableReceiptPdf < Prawn::Document
   def letterhead
     bounding_box([bounds.left, bounds.top], width: bounds.width) do
       bounding_box([90, bounds.top + 5], width: 55) do
-        image Rails.root.join("app/assets/images/cisp_logo.jpg"), width: 55
+        image Rails.root.join('app/assets/images/cisp_logo.jpg'), width: 55
       end
 
       bounding_box([45, bounds.top], width: bounds.width - 50) do
-        text "1 COOPERATIVE INSURANCE SYSTEM OF THE PHILIPPINES", size: 10, style: :bold, align: :center
-        text "LIFE AND GENERAL INSURANCE (1 CISP)", size: 10, style: :bold, align: :center
-        text "HEAD OFFICE", size: 8, inline_format: true, align: :center
+        text '1 COOPERATIVE INSURANCE SYSTEM OF THE PHILIPPINES', size: 10, style: :bold, align: :center
+        text 'LIFE AND GENERAL INSURANCE (1 CISP)', size: 10, style: :bold, align: :center
+        text 'HEAD OFFICE', size: 8, inline_format: true, align: :center
         font_size(7) do
-          text "1CISP Building, 11 Mapagbigay cor. Maunlad St., Brgy. Pinyahan, Quezon City", inline_format: true, align: :center
-          text "Tel. Nos. : 02 8556 2700 * 02 7092 0529", inline_format: true, align: :center
+          text '1CISP Building, 11 Mapagbigay cor. Maunlad St., Brgy. Pinyahan, Quezon City', inline_format: true, align: :center
+          text 'Tel. Nos. : 02 8556 2700 * 02 7092 0529', inline_format: true, align: :center
 
           cashier_entry = @payment_receipt.cashier_entry if @payment_receipt.respond_to?(:cashier_entry)
-          vat_status = cashier_entry&.vatable? ? "VAT" : "NON-VAT"
+          vat_status = cashier_entry&.vatable? ? 'VAT' : 'NON-VAT'
 
           text "#{vat_status} REG. TIN: 000-658-963-000", inline_format: true, align: :center
         end
@@ -69,12 +69,12 @@ class DownloadableReceiptPdf < Prawn::Document
         stroke_rectangle [13, bounds.top - 26], 10, 10
         fill_rectangle [13, bounds.top - 26], 10, 10 if @payment_receipt.check
 
-        draw_text "Cash", size: 8, at: [25, bounds.top - 20]
-        draw_text "Check", size: 8, at: [25, bounds.top - 35]
+        draw_text 'Cash', size: 8, at: [25, bounds.top - 20]
+        draw_text 'Check', size: 8, at: [25, bounds.top - 35]
       end
 
       bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
-        font_size(11) { text "COLLECTION RECEIPT", style: :bold, align: :center }
+        font_size(11) { text 'COLLECTION RECEIPT', style: :bold, align: :center }
         move_down 3
         font_size(14) { text "#{@payment_receipt.receipt_no}", color: 'CC0000', align: :center }
       end
@@ -83,14 +83,14 @@ class DownloadableReceiptPdf < Prawn::Document
 
   def name_block
     bounding_box([35, bounds.top - 126], width: @w - 70) do
-      text "RECEIVED FROM", size: 9, style: :bold, align: :left
+      text 'RECEIVED FROM', size: 9, style: :bold, align: :left
       move_down 3
       bounding_box([13, cursor], width: bounds.width) do
         coop = Cooperative.ransack(name_cont: @payment_receipt.payor).result
         branch = CoopBranch.find_by(cooperative_id: coop.ids)
-        branch_name = branch&.name.present? ? "- #{branch.name}" : ""
-        
-        if coop.first.name == "ONE COOPERATIVE BANK (ONE CB) - DAVAO"
+        branch_name = branch&.name.present? ? "- #{branch.name}" : ''
+
+        if coop&.first&.name == 'ONE COOPERATIVE BANK (ONE CB) - DAVAO'
           name = @payment_receipt.payor
         else
           name = "#{@payment_receipt.payor} #{branch_name}"
@@ -100,9 +100,9 @@ class DownloadableReceiptPdf < Prawn::Document
         tin = @payment_receipt.try(:tin_number) || 'N/A'
 
         data = [
-          ["Name.", ":", name],
-          ["TIN", ":", tin],
-          ["Address.", ":", address.to_s.gsub(/,\s+/, ', ')]
+          ['Name.', ':', name],
+          ['TIN', ':', tin],
+          ['Address.', ':', address.to_s.gsub(/,\s+/, ', ')]
         ]
 
         table(data, width: bounds.width, cell_style: {
@@ -154,7 +154,7 @@ class DownloadableReceiptPdf < Prawn::Document
 
       move_down 3
       bounding_box([bounds.width - 150, cursor], width: 150) do
-        draw_text "TOTAL PAID AMOUNT", style: :bold, size: 8, at: [-85, bounds.top - 15]
+        draw_text 'TOTAL PAID AMOUNT', style: :bold, size: 8, at: [-85, bounds.top - 15]
         line_width 0.5
         stroke_rectangle [0, cursor], 150, 20
 
@@ -175,7 +175,7 @@ class DownloadableReceiptPdf < Prawn::Document
     bounding_box([35, cursor], width: 200) do
       stroke_horizontal_rule
       move_down 2
-      text "Cashier/Authorized Representative", size: 7, align: :center
+      text 'Cashier/Authorized Representative', size: 7, align: :center
     end
   end
 
@@ -196,14 +196,14 @@ class DownloadableReceiptPdf < Prawn::Document
       bounding_box([0, cursor], width: bounds.width) do
         font_size(5) do
           bounding_box([0, cursor], width: bounds.width / 2) do
-            text "PERMIT TO USE LOOSE LEAF NO.: 034110201800024"
-            text "DATE ISSUED: 21-06-2023"
+            text 'PERMIT TO USE LOOSE LEAF NO.: 034110201800024'
+            text 'DATE ISSUED: 21-06-2023'
           end
 
           bounding_box([380, cursor + 10], width: 250) do
-            text "APPROVED SERIES: 000001-050000", align: :left
-            text "BIR AUTHORITY TO PRINT NO.:", align: :left
-            text "DATE ISSUED:", align: :left
+            text 'APPROVED SERIES: 000001-050000', align: :left
+            text 'BIR AUTHORITY TO PRINT NO.:', align: :left
+            text 'DATE ISSUED:', align: :left
           end
         end
       end

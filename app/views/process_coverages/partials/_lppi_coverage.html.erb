@@ -142,5 +142,6 @@
   </div>
   <div class="mb-2">
     <%= render PaginationComponent.new(results: @pagy_batch) %>
+    <%== pagy_info(@pagy_batch) %>
   </div>
 <% end %>

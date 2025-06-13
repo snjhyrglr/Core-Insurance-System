@@ -46,9 +46,10 @@ class UnderpaymentPdf < BasePdf
 
       @adjusted_batches.each do |ab|
         under_payment = ab.adjusted_premium - ab.coverageable.premium
+        # under_payment = ab.system_premium - ab.lppi_premium_due
         month_paid = (ab.coverageable.premium) / (ab.adjusted_premium / ab.coverageable.terms)
         table_data += [
-          ["#{ab.coverageable.full_name}", @view.month_day_year(ab.coverageable.effectivity_date), @view.month_day_year(ab.coverageable.expiry_date), ab.coverageable.terms, @view.to_curr(ab.coverageable.loan_amount), @view.to_curr(ab.adjusted_premium), @view.to_curr(ab.adjusted_coverage), @view.to_curr(ab.coverageable.premium), @view.to_curr(under_payment), month_paid]
+          ["#{ab.coverageable.full_name}", @view.month_day_year(ab.coverageable.effectivity_date), @view.month_day_year(ab.coverageable.expiry_date), ab.coverageable.terms, @view.to_curr(ab.coverageable.loan_amount), @view.to_curr(ab.adjusted_premium), @view.to_curr(ab.adjusted_coverage), @view.to_curr(ab.coverageable.premium), @view.to_curr(under_payment), @view.to_number(month_paid)]
         ]
       end
       

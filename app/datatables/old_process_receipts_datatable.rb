@@ -1,4 +1,6 @@
 class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
+  require 'csv'
+  
   def view_columns
     @view_columns ||= {
       remit_name: { source: "GroupRemit.name", cond: :like },
@@ -24,6 +26,23 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       }
     end
   end
+
+  def to_csv
+    CSV.generate(headers: true) do |csv|
+      csv << %w[Remit_Name Invoice Premium Agent_Commission OR_Date]
+  
+      get_raw_records.each do |record|
+        csv << [
+          record.name,
+          record.official_receipt,
+          record.attributes['premium'],
+          record.attributes['agent_commission'],
+          record.or_date
+        ]
+      end
+    end
+  end
+  
 
   def get_raw_records
     agent = options[:current_user].userable
@@ -73,4 +92,11 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
       END AS agent_commission"
       )
   end
+
+  private
+
+def format_currency(amount)
+  ActionController::Base.helpers.number_to_currency(amount, unit: "₱", precision: 2, delimiter: ",")
+end
+
 end
