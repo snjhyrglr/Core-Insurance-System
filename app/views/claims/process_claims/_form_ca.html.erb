@@ -75,7 +75,7 @@
             <%#= f.association :agreement, prompt: "Select agreement", collection: @agreement %>
             <div data-controller="agreements">
               <%#= f.association :agreement, prompt: "Select agreement", collection: @process_claim.cooperative.agreements %>
-              <%= f.association :agreement, label: "Agreement", prompt: "Select a Agreement", collection: Agreement.where(cooperative_id: @process_claim.cooperative_id), input_html: { class: 'form-select', data: { action: "change->agreements#search_agreement" } } %>
+              <%= f.association :agreement, label: "Agreement", prompt: "Select a Agreement", collection: Agreement.where(deleted: 0, cooperative_id: @process_claim.cooperative_id), input_html: { class: 'form-select', data: { action: "change->agreements#search_agreement" } } %>
               <%= f.association :agreement_benefit, label: "Agreement Benefit", input_html: { class: 'form-select', id: 'agreement_id', data: { agreements_target: "agreementSelect" } }  %>
             </div>
           </div>

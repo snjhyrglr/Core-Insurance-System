@@ -278,7 +278,7 @@ class Claims::ProcessClaimsController < ApplicationController
     @process_claim.date_file = Date.today
     @process_claim.date_incident = Date.today
     @claim_cause = @process_claim.build_claim_cause
-    @agreement = Agreement.where(cooperative: @process_claim.cooperative)
+    @agreement = Agreement.where(deleted: 0, cooperative: @process_claim.cooperative)
     set_dummy_value if Rails.env.development?
   end
 

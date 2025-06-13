@@ -35,7 +35,7 @@ class LifeInvoiceRequest < ApplicationRecord
     requests = self.latest_per_group_remit
     remittance_ids = requests.map { |request| request.invoicable&.group_remit&.id }.compact
 
-    Agreement.where(id: agreement.ids)
+    Agreement.where(id: agreement.ids, deleted: 0)
              .joins(:group_remits)
              .where(group_remits: { id: remittance_ids })
              .where("YEAR(group_remits.created_at) = ?", year)

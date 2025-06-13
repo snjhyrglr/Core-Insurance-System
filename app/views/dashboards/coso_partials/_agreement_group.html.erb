@@ -11,10 +11,10 @@
     </div>
     <div class="card">
         <div class="card-header">LPPI</div>
-        <div class="card-body"><h2><%= agreements.where(plan_id: 2).count %></h2></div>
+        <div class="card-body"><h2><%= agreements.where(deleted: 0, plan_id: 2).count %></h2></div>
     </div>
     <div class="card">
         <div class="card-header">GYRT</div>
-        <div class="card-body"><h2><%= agreements.where(plan_id: 3).count %></h2></div>
+        <div class="card-body"><h2><%= agreements.where(deleted: 0, plan_id: 3).count %></h2></div>
     </div>
 </div>
