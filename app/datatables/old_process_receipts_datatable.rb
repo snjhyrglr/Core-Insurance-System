@@ -72,9 +72,9 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
           WHEN group_remits.type = 'LoanInsurance::GroupRemit' THEN
             SUM(
               CASE
-                WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL 
-                  AND loan_insurance_batches.adjusted_premium_due > 0
-                THEN loan_insurance_batches.adjusted_premium_due
+                WHEN loan_insurance_batches.adjusted_prem IS NOT NULL 
+                  AND loan_insurance_batches.adjusted_prem > 0
+                THEN loan_insurance_batches.adjusted_prem
                 ELSE loan_insurance_batches.premium
               END
             )
