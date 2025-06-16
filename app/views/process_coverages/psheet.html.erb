@@ -124,8 +124,9 @@
           <% agreement = @process_coverage.group_remit.agreement.decorate %>
           <%# effectivity = @process_coverage.effectivity.nil? ? @process_coverage.group_remit.batches.first.effectivity_date : @process_coverage.effectivity %>
           <%# expiry = @process_coverage.expiry.nil? ? @process_coverage.group_remit.batches.first.expiry_date : @process_coverage.expiry %>
-          <% effectivity = agreement.is_lppi? ? @process_coverage.get_lppi_effective : @process_coverage.group_remit.effectivity_date %>
-          <% expiry = agreement.is_lppi? ? @process_coverage.get_lppi_expiry : @process_coverage.group_remit.expiry_date %>
+         <% effectivity = agreement.is_lppi? ? @process_coverage.get_lppi_effective : @process_coverage.group_remit.batches.first&.effectivity_date %>
+        <% expiry = agreement.is_lppi? ? @process_coverage.get_lppi_expiry : @process_coverage.group_remit.batches.first&.expiry_date %>
+
           <td><%= @process_coverage.group_remit.batches.where(insurance_status: :approved).count %></td>
           <td>
             <% if agreement.is_lppi? %>
