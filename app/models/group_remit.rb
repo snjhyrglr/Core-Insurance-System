@@ -976,12 +976,23 @@ class GroupRemit < ApplicationRecord
   end
 
   def summary_prem_due(status = nil, paid_batches: {})
-    scope = paid_batches.present? ? paid_batches : batches
-    scope = scope.send(status) if status.present?
-    batch_with_system_prem = scope.where("system_premium > 0")
-    batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
-    batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium)
+  scope = paid_batches.present? ? paid_batches : batches
+  scope = scope.send(status) if status.present?
+  batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
+
+
+  scope.sum do |batch|
+    if batch.adjusted_prem.present? && batch.adjusted_prem > 0
+      batch.adjusted_prem.to_d.round(2)
+    elsif batch.system_premium.present? && batch.system_premium > 0
+      batch.system_premium.to_d.round(2)
+    else
+      batch.premium.to_d.round(2)
+    end
   end
+end
+
+
 
   def old_process_gross_premium
     batches.sum(:premium)
