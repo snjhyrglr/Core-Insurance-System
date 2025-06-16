@@ -213,7 +213,7 @@ end
   end
 
   def cancel_payment
-    tracker = @payment_receipt.invoices.first.invoice_request_tracker
+    tracker = @payment_receipt.invoices.first&.invoice_request_tracker
     PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
   end
 end

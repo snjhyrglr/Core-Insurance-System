@@ -786,16 +786,16 @@ class LoanInsurance::Batch < Batch
 
   def lppi_net_prem
     batch_prem = group_remit.is_old_process? ? premium : system_premium
-    prem = adjusted_premium_due > 0 ? adjusted_premium_due.to_f : batch_prem.to_f
-    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_f : coop_sf_amount.to_f
-    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_f : self.unused.to_f
+    prem = adjusted_prem > 0 ? adjusted_prem.to_d : batch_prem.to_d
+    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
+    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_d : self.unused.to_d
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
     prem - coop_sf - unuse
   end
 
 
   def check_fme(current_user)
-    total_loan_amount = coop_member.member.total_loan_amount.to_s.to_f + loan_amount
+    total_loan_amount = coop_member.member.total_loan_amount.to_d + loan_amount
 
     batch_remarks.create!(remark: "Member is subject For Medical Exam. Total Loan Amount: #{total_loan_amount}.", user: current_user.userable, status: :fme) if total_loan_amount >= 5000000
   end

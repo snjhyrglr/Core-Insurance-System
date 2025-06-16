@@ -14,7 +14,7 @@ class DashboardsController < ApplicationController
 
     if start_date.present? && end_date.present?
       @process_claims = Claims::ProcessClaim.where(date_file: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
-      @agreements = Agreement.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
+      @agreements = Agreement.where(deleted: 0, created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @loan_batches = LoanInsurance::Batch.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @group_remits = GroupRemit.where(created_at: start_date.to_date.beginning_of_day..end_date.to_date.end_of_day)
       @finish_process = ProcessCoverage.where.not(process_date: nil)
