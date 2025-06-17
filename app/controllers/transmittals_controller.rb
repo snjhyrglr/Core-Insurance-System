@@ -1,6 +1,12 @@
 class TransmittalsController < ApplicationController
   before_action :set_transmittal, only: %i[ show edit update destroy remove_or ]
 
+  def reindex
+    Transmittal.reindex!
+
+    redirect_to transmittals_path, notice: "Transmittal reindex done."
+  end
+
   # GET /transmittals
   def index
     # Rails.logger.debug "Params: #{params[:q].inspect}"

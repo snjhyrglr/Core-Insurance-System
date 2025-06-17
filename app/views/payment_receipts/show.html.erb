@@ -153,7 +153,10 @@
       <div class="card-body">
         <p class="small fw-bold mb-0">Payor: </p>
         <p class="small col-10"><%= @payment_receipt&.payor %></p>
-
+        <% if @payment_receipt&.fao.present? %>
+          <p class="small fw-bold mb-0">FAO: </p>
+          <p class="small col-10"><%= @payment_receipt&.fao %></p>
+        <% end %>
         <p class="small fw-bold mb-0">Address: </p>
         <p class="small col-10"><%= @payment_receipt&.payor_address %></p>
         <p class="small fw-bold mb-0">Deposited To: </p>

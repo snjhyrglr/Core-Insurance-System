@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
+ActiveRecord::Schema[7.0].define(version: 2025_06_17_112740) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1281,6 +1281,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "benefit_id"
     t.integer "age"
     t.decimal "rate", precision: 10, scale: 6
     t.datetime "created_at", null: false
@@ -1804,6 +1805,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
     t.string "payor"
     t.string "payor_address"
     t.string "payor_tin"
+    t.string "fao"
     t.index ["accountable_type", "accountable_id"], name: "index_payment_receipts_on_accountable"
     t.index ["branch_id"], name: "index_payment_receipts_on_branch_id"
     t.index ["creator_id"], name: "index_payment_receipts_on_creator_id"
@@ -2388,6 +2390,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
     t.datetime "updated_at", null: false
     t.bigint "coso_id"
     t.index ["coso_id"], name: "index_territories_on_coso_id"
+  end
+
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

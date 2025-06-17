@@ -49,6 +49,9 @@ class LoanInsurance::Batch < Batch
           batch.batch_remarks.create!(remark: rem, user: current_user.userable, status: :pending)
         next
       end
+
+      batch.terms = Batch.compute_terms(batch.expiry_date, batch.effectivity_date, batch)
+
       if batch.group_remit.agreement.id == 873
         batch.compute_premium(batch.premium, batch.group_remit.agreement)
       elsif batch.group_remit.mis_entry?

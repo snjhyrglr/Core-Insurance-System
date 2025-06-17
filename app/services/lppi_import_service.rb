@@ -204,7 +204,12 @@ class LppiImportService
 
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
-    active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
+
+    if @current_user.is_mis?
+      active_loans = coop_member.loan_batches.approved.where(expiry_date: batch_hash[:effectivity_date]..).where.not(status: :terminated)
+    else
+      active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
+    end
 
     # if batch_hash[:reference_id].present?
     #   unused = active_loans.find_by(reference_id: batch_hash[:reference_id])

@@ -64,16 +64,9 @@
                 class: 'form-select' %>
         </div>
 
-        <div class="">
-          <%= form.label :catgeory, 'Status', class: 'form-label text-secondary' %>
-          <%= form.select :product_category, 
-                [['All', 'All'], ['Life', 0], ['Nonlife', 1]], 
-                { selected: params[:product_category] }, 
-                class: 'form-select' %>
-        </div>
-
         <div class="<%= flex_justify_align('end', 'end') %> gap-1">
           <%= form.submit "Filter", class: "btn btn-primary search-button" %>
+
           <% if params[:without_pr].present?  %>
             <%= link_to "Clear", treasury_cashier_entries_path(params.permit(:life, :u, :without_pr).to_h), 
             class: "btn btn-secondary" %>

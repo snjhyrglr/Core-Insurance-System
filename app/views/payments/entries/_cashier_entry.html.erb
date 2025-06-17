@@ -43,7 +43,7 @@
             <% elsif entry.posted? %>
               <%= link_to '<i class="bi bi-pencil"></i><span> Edit</span>'.html_safe, entry.decorate.edit_path, 
                 class: 'btn btn-outline-primary btn-sm mt-1', 
-                data: {turbo_frame: 'modal-lg'} if entry.posted? && entry.post_date.present? && entry.post_date >= 24.hours.ago 
+                data: {turbo_frame: 'modal-lg'} if entry.post_date.present? && entry.post_date >= 24.hours.ago 
               %> 
               <%= link_to '<i class="bi bi-x-circle-fill"></i><span> Cancel</span>'.html_safe, new_treasury_cashier_entry_remark_path(entry), 
                 data: {turbo_frame: 'reg_form_modal'}, 
