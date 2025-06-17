@@ -1,7 +1,7 @@
 # In sidekiq.yml
 :concurrency: 5  # For large reports, run only one job at a time
 :max_retries: 3
-:timeout: 900   # For large reports, increase timeout
+:timeout: 1800   # For large reports, increase timeout
 :queues:
   - ["mailers"]  # Higher priority for mailer jobs
   - ["default"]
@@ -18,5 +18,9 @@
     payment_reminder:
       cron: '59 23 * * *'
       class: 'GroupRemitPaymentStatusUpdater'
+      queue: 'default'
+    cleanup_reports:
+      cron: '0 2 */5 * *'  # Every 5 days at 2:00 AM
+      class: 'CleanupReportsJob'
       queue: 'default'
 
