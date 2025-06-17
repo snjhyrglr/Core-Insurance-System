@@ -265,8 +265,6 @@ class Treasury::CashierEntry < ApplicationRecord
                       else
                         self.entriable.agent_commission_without_ors
                       end
-
-    self.save!
   end
 
   def amount_to_words
