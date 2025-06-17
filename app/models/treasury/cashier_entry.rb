@@ -477,16 +477,20 @@ class Treasury::CashierEntry < ApplicationRecord
       .where(agreement: agreement)
       .where("payment_receipts.status = ?", "1")
       .where("YEAR(payment_receipts.receipt_date) = ?", year)
-    .order("payment_receipts.receipt_date")
+      .order("payment_receipts.receipt_date")
   end
-
 
   def self.total_life_collection_receipts_pending(agreement, year)
-    left_joins(:invoice_receipts, :payment_receipts)
+    Treasury::CashierEntry
+      .left_joins(:invoice_receipts, :payment_receipts)
+      .where(entriable_type: ['LoanInsurance::GroupRemit', 'Remittance'])
       .where(agreement: agreement)
-      .where("YEAR(treasury_cashier_entries.or_date) = ?", year) # ✅ Filter by `or_date`
+      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
+  
+
+
 
   def self.pending_agent_com(agreement, year)
 
