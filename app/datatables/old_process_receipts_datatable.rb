@@ -3,6 +3,7 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
   
   def view_columns
     @view_columns ||= {
+      coop_name: {source: 'Cooperative.name', cond: :like},
       remit_name: { source: "GroupRemit.name", cond: :like },
       invoice: { source: "GroupRemit.official_receipt", cond: :eq },
       premium: { source: "premium", searchable: false, orderable: true },
@@ -14,6 +15,7 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
   def data
     records.map do |record|
       {
+        coop_name: record.cooperative.name,
         remit_name: record.name,
         invoice: record.official_receipt,
         premium: ActionController::Base.helpers.number_to_currency(
