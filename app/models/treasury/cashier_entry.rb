@@ -248,15 +248,23 @@ class Treasury::CashierEntry < ApplicationRecord
   # end
 
   def compute_agent_commission
-    # agent_com_percentage = if self.overage_premium?
-    #                         self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
-    #                       else
-    #                         self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
-    #                       end
+    agent_com_percentage = if self.agreement.loan_rates.present?
+                              if self.overage_premium? || self.particulars.downcase.include?("overage")
+                                self.agreement.loan_rates.order(max_age: :desc).first&.agent_sf.to_f
+                              else
+                                self.agreement.loan_rates.order(min_age: :desc).first&.agent_sf.to_f
+                              end
+                            else
+                              self.agreement.agent_sf.to_f
+                            end
 
-    self.agent_com = self.entriable.agent_commission_without_ors
+    self.agent_com = if ['Cooperative', 'Payee'].include?(self.entriable.class.name)
+                        (self.deposit * agent_com_percentage).to_d
+                      else
+                        self.entriable.agent_commission_without_ors
+                      end
 
-    # self.commission_rate = agent_com_percentage
+    self.save!
   end
 
   def amount_to_words
