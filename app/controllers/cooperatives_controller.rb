@@ -28,9 +28,9 @@ class CooperativesController < ApplicationController
     if current_user.userable_type == "Agent"
       agent = current_user.userable
       cooperative = Cooperative.find(params[:id])
-      @agreements = agent.agreements.where(cooperative: cooperative)
+      @agreements = agent.agreements.where(deleted: 0, cooperative: cooperative)
     else
-      @agreements = @cooperative&.agreements
+      @agreements = @cooperative&.agreements.where(deleted: 0)
     end
     
     coop_members = @cooperative&.coop_members
@@ -124,7 +124,7 @@ class CooperativesController < ApplicationController
 
   def select_agreement
     @target = params[:target]
-    @agreements = Agreement.where(cooperative_id: params[:id])
+    @agreements = Agreement.where(deleted: 0, cooperative_id: params[:id])
 
     respond_to do |format|
       format.turbo_stream

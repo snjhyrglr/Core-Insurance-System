@@ -8,17 +8,17 @@ class AgreementsController < ApplicationController
   def index
     @plans = Plan.all
     if current_user.userable_type == "CoopUser"
-      @agreements_x = current_user.userable.cooperative.agreements
+      @agreements_x = current_user.userable.cooperative.agreements.where(deleted: 0)
     elsif current_user.userable_type == "Agent"
-      @agreements_x = current_user.userable.agreements
+      @agreements_x = current_user.userable.agreements.where(deleted: 0)
     elsif current_user.is_coso? 
       @agreements_x = Agreement.joins(geo_region: :branch)
-      .where(branches: { territory: @my_branch.territory })
+      .where(deleted: 0, branches: { territory: @my_branch.territory })
     elsif current_user.is_branch_head?
       @agreements_x = Agreement.joins(geo_region: :branch)
-      .where(branches: { id: @my_branch.id })
+      .where(deleted: 0, branches: { id: @my_branch.id })
     else
-      @agreements_x = Agreement.all
+      @agreements_x = Agreement.where(deleted: 0).all
     end
 
 
@@ -181,7 +181,8 @@ class AgreementsController < ApplicationController
 
   # DELETE /agreements/1
   def destroy
-    @agreement.destroy
+    @agreement.update!(deleted: 1)
+    # raise "errors"
     redirect_to agreements_url, notice: "Agreement was successfully destroyed."
   end
 

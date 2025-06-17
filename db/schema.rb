@@ -312,6 +312,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
     t.string "remit_type"
     t.boolean "annualize", default: false
     t.boolean "special_case", default: false
+    t.boolean "deleted", default: false
     t.index ["agent_id"], name: "index_agreements_on_agent_id"
     t.index ["cooperative_id"], name: "index_agreements_on_cooperative_id"
     t.index ["creator_id"], name: "index_agreements_on_creator_id"
@@ -1280,7 +1281,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "benefit_id"
     t.integer "age"
     t.decimal "rate", precision: 10, scale: 6
     t.datetime "created_at", null: false
@@ -2388,15 +2388,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_003853) do
     t.datetime "updated_at", null: false
     t.bigint "coso_id"
     t.index ["coso_id"], name: "index_territories_on_coso_id"
-  end
-
-  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
-    t.bigint "coop_member_id", null: false
-    t.bigint "agreement_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
-    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|

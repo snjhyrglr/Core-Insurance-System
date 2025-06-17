@@ -158,8 +158,8 @@ class BatchesController < ApplicationController
   end
 
   def new
-    @coop_members = @cooperative.unselected_coop_members(@agreement.group_remits.unselected_member_ids)
-    @allowed_members =  @coop_members - CoopMember.with_coverages(@agreement)
+    @coop_members = current_user.is_mis? ? @cooperative.coop_members : @cooperative.unselected_coop_members(@agreement.group_remits.unselected_member_ids)
+    @allowed_members = @coop_members - CoopMember.with_coverages(@agreement)
     @batch = @group_remit.batches.new
   end
 
