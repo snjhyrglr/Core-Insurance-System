@@ -14,7 +14,7 @@ class Reports::UndProcessedCsvJob
     @date_to = date_to
     @type = type
     @team_pcs = team
-    @report_identifier = "processed_coverages_#{Date.today}_#{Time.now.to_i}".gsub("-", "_")
+    @report_identifier = "processed_coverages_#{Date.today}_#{Time.now.to_i}".gsub('-', '_')
     @jid = self.jid
 
 
@@ -75,62 +75,76 @@ class Reports::UndProcessedCsvJob
       process_coverages.find_each(batch_size: 100).with_index do |record, i|
         processed = i + 1
 
-        file.write(CSV.generate_line(build_csv_row(record)))
-        update_progress(processed, @total_count)
-        # Force garbage collection occasionally
-        GC.start if (processed % 5000).zero?
+        begin
+          csv_row = build_csv_row(record)
+          file.write(CSV.generate_line(csv_row))
+          update_progress(processed, @total_count)
+          # Force garbage collection occasionally
+          GC.start if (processed % 5000).zero?
+        rescue StandardError => e
+          Rails.logger.error("Error processing record #{record.id}: #{e.message}")
+          Rails.logger.error("Record details: #{record.inspect}")
+          raise e  # Re-raise to trigger job failure
+        end
       end
     end
   end
 
   def csv_headers
-    ["Code", "Reference#", "Invoice No.", "Invoice Date", "Effectivity", "Expiry", "Cooperative", "Plan", "Marketing",
-     "Member Count", "Gross Premium", "Coop Service Fee", "Unused", "Net Premium",
-     "Region", "Date", "Processor", "Status", "MIS Status", "C.R.", "Old Process?"]
+    ['Code', 'Reference#', 'Invoice No.', 'Invoice Date', 'Effectivity', 'Expiry', 'Cooperative', 'Plan', 'Marketing',
+     'Member Count', 'Gross Premium', 'Coop Service Fee', 'Unused', 'Net Premium',
+     'Region', 'Date', 'Processor', 'Status', 'MIS Status', 'C.R.', 'Old Process?']
   end
 
   def build_csv_row(record)
-    group_remit = record.group_remit
-    agreement = group_remit&.agreement
-    invoice = record.get_or_number
-    invoice_date = record.get_or_date
-    receipts = group_remit&.cashier_entries&.flat_map do |entry|
-      if entry&.payment_receipts&.present?
-        entry&.payment_receipts&.map do |cr|
-          "#{cr.receipt_no} - #{cr.receipt_date}" # or just cr.receipt_no if you want only the number
+    begin
+      group_remit = record.group_remit
+      agreement = group_remit&.agreement
+      invoice = record.get_or_number
+      invoice_date = record.get_or_date
+      receipts = group_remit&.cashier_entries&.flat_map do |entry|
+        if entry&.payment_receipts&.present?
+          entry&.payment_receipts&.map do |cr|
+            "#{cr.receipt_no} - #{cr.receipt_date}" # or just cr.receipt_no if you want only the number
+          end
+        else
+          ['NO C.R.']
         end
-      else
-        ["NO C.R."]
       end
+      effectivity = agreement&.plan&.acronym == 'LPPI' ? record&.get_lppi_effective : group_remit&.effectivity_date
+      expiry = agreement&.plan&.acronym == 'LPPI' ? record&.get_lppi_expiry : group_remit&.expiry_date
+      old_process = group_remit&.is_old_process? ? true : false
+      [
+        record.id,
+        group_remit&.name,
+        invoice,
+        invoice_date,
+        effectivity,
+        expiry,
+        group_remit&.cooperative,
+        agreement&.plan,
+        agreement&.agent,
+        group_remit&.count_batches,
+        # group_remit&.total_premium_paid("all")
+        group_remit&.is_old_process? ? group_remit&.old_process_gross_premium : group_remit&.total_premium,
+        # group_remit&.total_coop_comm("all"),
+        group_remit&.is_old_process? ? group_remit&.coop_comm_system_prem : group_remit&.total_coop_comm('all'),
+        group_remit&.total_unused_prem('all'),
+        group_remit&.is_old_process? ? group_remit&.total_net_premium('all') : group_remit&.total_premium_paid('all'),
+        agreement&.cooperative&.geo_region,
+        record.created_at,
+        record&.processor,
+        record.status,
+        record.group_remit&.status,
+        receipts,
+        old_process
+      ]
+    rescue StandardError => e
+      Rails.logger.error("Error building CSV row for record #{record.id}: #{e.message}")
+      Rails.logger.error("Group remit present: #{!group_remit.nil?}")
+      Rails.logger.error("Agreement present: #{!agreement.nil?}")
+      raise e
     end
-    effectivity = agreement&.plan&.acronym == 'LPPI' ? record&.get_lppi_effective : group_remit&.effectivity_date
-    expiry = agreement&.plan&.acronym == 'LPPI' ? record&.get_lppi_expiry : group_remit&.expiry_date
-    old_process = group_remit&.is_old_process? ? true : false
-    [
-      record.id,
-      group_remit&.name,
-      invoice,
-      invoice_date,
-      effectivity,
-      expiry,
-      group_remit&.cooperative,
-      agreement&.plan,
-      agreement&.agent,
-      group_remit&.count_batches,
-      # group_remit&.total_premium_paid("all")
-      group_remit.is_old_process? ? group_remit.old_process_gross_premium : group_remit.total_premium,
-      # group_remit&.total_coop_comm("all"),
-      group_remit.is_old_process? ? group_remit.coop_comm_system_prem : group_remit.total_coop_comm("all"),
-      group_remit&.total_unused_prem("all"),
-      group_remit.is_old_process? ? group_remit.total_net_premium('all') : group_remit.total_premium_paid("all"),
-      agreement&.cooperative&.geo_region,
-      record.created_at,
-      record&.processor,
-      record.status,
-      record.group_remit.status,
-      receipts,
-      old_process
-    ]
   end
 
   def update_progress(current, total)
