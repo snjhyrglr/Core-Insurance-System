@@ -20,7 +20,7 @@ class PaymentReceipt < ApplicationRecord
   has_one :payment, as: :payable, dependent: :destroy
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_cancellation: 3 }
-  enum product_category: { life: 0, nonlife: 1}
+  enum product_category: { life: 0, nonlife: 1 }
 
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
