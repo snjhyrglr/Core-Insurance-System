@@ -17,8 +17,8 @@ class Transmittal < ApplicationRecord
   enum transmittal_type: { mis: 0, und: 1 }
 
   meilisearch do
-    attribute :transmittal_ors do 
-      self.transmittal_ors&.collect(&:receipt_name)
+    attribute :transmittal_ors do
+      self.transmittal_ors&.collect(&:receipt_number)
     end
   end
 
