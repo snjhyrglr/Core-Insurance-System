@@ -248,7 +248,7 @@ class Treasury::CashierEntry < ApplicationRecord
   # end
 
   def compute_agent_commission
-    agent_com_percentage = if self.agreement.loan_rates.present?
+    agent_com_percentage = if self.agreement&.loan_rates&.present?
                               if self.overage_premium? || self.particulars.downcase.include?("overage")
                                 self.agreement.loan_rates.order(max_age: :desc).first&.agent_sf.to_f
                               else
