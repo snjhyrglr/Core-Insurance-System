@@ -6,12 +6,7 @@ class Treasury::CashierEntriesController < ApplicationController
     # set_index_variables
     # @entry = Treasury::CashierEntry.new
     # @q = index_entries.ransack(params[:q])
-    # @entries = @q.result
-    #              .by_branch(@branch)
-    #              .by_status(@status)
-    #              .by_employee(@employee)
-    #              .within_date_range(@date_from, @date_to)
-    #              .order(created_at: :desc)
+    @invoices = Treasury::CashierEntry.by_employee(@employee)
 
     # @entries = @entries.without_receipts.posted if params[:without_pr] == "true"
     # @entries = @entries.nonlife if params[:nl] == "true"
@@ -28,40 +23,43 @@ class Treasury::CashierEntriesController < ApplicationController
     filters << "product_category = #{product_category.to_i}" if product_category.present? && product_category != 'All'
     filter_string = filters.join(' AND ')
 
-    @entries = Treasury::CashierEntry.pagy_search(params[:search], sort: ['or_date:desc'], filter: filter_string)
+    # Handle empty search explicitly
+    search_term = params[:search].present? ? params[:search] : '*'
+
+    @entries = @invoices.pagy_search(search_term, sort: ['or_date:desc'], filter: filter_string)
     @pagy, @entries = pagy_meilisearch(@entries, items: 20)
   end
 
   def show
-  @coop = @entry.entriable
-  @ledgers = @entry.general_ledgers
-  @payments = @entry.payment_receipts
-  @bills = @entry.bills
-  @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
+    @coop = @entry.entriable
+    @ledgers = @entry.general_ledgers
+    @payments = @entry.payment_receipts
+    @bills = @entry.bills
+    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
 
-  respond_to do |format|
-    format.html
-    format.pdf do
-      action = params[:action_type] || 'download'
+    respond_to do |format|
+      format.html
+      format.pdf do
+        action = params[:action_type] || 'download'
 
-      case action
-      when 'download'
-        pdf = DownloadableInvoicePdf.new(@entry, view_context, request.host_with_port)
-        send_data pdf.render,
-          filename: "downloadable_invoice_#{@entry.id}.pdf",
-          type: 'application/pdf',
-          disposition: 'inline'
+        case action
+        when 'download'
+          pdf = DownloadableInvoicePdf.new(@entry, view_context, request.host_with_port)
+          send_data pdf.render,
+            filename: "downloadable_invoice_#{@entry.id}.pdf",
+            type: 'application/pdf',
+            disposition: 'inline'
 
-      when 'print'
-        pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port)
-        send_data pdf.render,
-          filename: "printable_invoice_#{@entry.id}.pdf",
-          type: 'application/pdf',
-          disposition: 'inline'
+        when 'print'
+          pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port)
+          send_data pdf.render,
+            filename: "printable_invoice_#{@entry.id}.pdf",
+            type: 'application/pdf',
+            disposition: 'inline'
+        end
       end
     end
   end
-end
 
   def new
     if params[:req_id].present?

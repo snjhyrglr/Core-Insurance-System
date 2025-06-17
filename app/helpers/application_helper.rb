@@ -414,5 +414,8 @@ module ApplicationHelper
     end
   end
 
-
+  def preserve_params_except(*excluded_params)
+    excluded_params += [:controller, :action, :commit]
+    params.except(*excluded_params)
+  end
 end

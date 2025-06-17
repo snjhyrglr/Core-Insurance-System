@@ -47,9 +47,7 @@ class Treasury::CashierEntry < ApplicationRecord
   ORS = Treasury::CashierEntry.all.to_a
 
   meilisearch do
-    attribute :id, :created_at, :or_no, :policy_number
-    attribute :entriable_type
-    attribute :entriable_id
+    attribute :id, :created_at, :or_no, :policy_number, :or_date, :branch, :entriable_type, :entriable_id, :status
 
     attribute :product_category do
       product_category_before_type_cast # returns integer
@@ -61,7 +59,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
     searchable_attributes [:or_no, :policy_number, :payor_name]
     sortable_attributes [:or_date]
-    filterable_attributes [:or_date, :product_category, :status]
+    filterable_attributes [:or_date, :product_category, :status, :branch]
+    ranking_rules ['sort', 'words', 'typo', 'proximity', 'attribute', 'exactness']
   end
 
   scope :by_status, ->(status) { where(status: status) if status.present? }
@@ -269,15 +268,22 @@ class Treasury::CashierEntry < ApplicationRecord
   # end
 
   def compute_agent_commission
-    # agent_com_percentage = if self.overage_premium?
-    #                         self.agreement.loan_rates.find_by(min_age: 66)&.agent_sf.to_s.to_f
-    #                       else
-    #                         self.agreement.loan_rates.find_by(max_age: 65)&.agent_sf.to_s.to_f
-    #                       end
+    binding.pry
+    agent_com_percentage = if self.agreement.loan_rates.present?
+                              if self.overage_premium?
+                                self.agreement.loan_rates.find_by("min_age >= ?", 66)&.agent_sf.to_f
+                              else
+                                self.agreement.loan_rates.find_by("max_age <= ?", 65)&.agent_sf.to_f
+                              end
+                            else
+                              self.agreement.agent_sf.to_f
+                            end
 
-    self.agent_com = self.entriable.agent_commission_without_ors
-
-    # self.commission_rate = agent_com_percentage
+    self.agent_com = if ['Cooperative', 'Payee'].include?(self.entriable.class.name)
+                        (self.deposit * agent_com_percentage).to_d
+                      else
+                        self.entriable.agent_commission_without_ors
+                      end
   end
 
   def amount_to_words
@@ -513,7 +519,6 @@ class Treasury::CashierEntry < ApplicationRecord
                                    .count
 
       total_old_remits
-
   end
 
 
