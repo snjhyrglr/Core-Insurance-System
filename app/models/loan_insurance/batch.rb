@@ -177,7 +177,7 @@ class LoanInsurance::Batch < Batch
     group_remit.agreement.plan.acronym == "SII"
   end
 
-  def sii_process_batch
+  def sii_process_batch(encoded_premium = nil, current_user = nil, encoded_unused = nil)
     agreement = group_remit.agreement
     sii_set_terms_and_details(agreement)
     loan_rate = find_loan_rate(agreement)
@@ -201,25 +201,42 @@ class LoanInsurance::Batch < Batch
     if self.loan_amount <= agreement.nel
       self.valid_health_dec = true
     end
+  
+    # self.premium = (loan_amount / 1000) * ((loan_rate.annual_rate / 12) * terms)
+    # self.unused = 0
+    # self.premium_due = premium
+    # self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
 
-    self.premium = (loan_amount / 1000) * ((loan_rate.annual_rate / 12) * terms)
-    self.unused = 0
-    self.premium_due = premium
-    self.coop_sf_amount = calculate_service_fee(loan_rate.coop_sf, premium_due)
+    # if self.group_remit.agreement.comm_type == "Net Commission"
+    #   self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due - self.coop_sf_amount)
+    # else
+    #   self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due)
+    # end
 
-    if self.group_remit.agreement.comm_type == "Net Commission"
-      self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due - self.coop_sf_amount)
+    if self.rate.nil?
+      if group_remit.mis_entry? && group_remit.is_old_process?
+        self.premium = encoded_premium.to_f
+        self.unused = encoded_unused.to_f
+        self.premium_due = premium - unused
+        self.system_premium = self.premium
+        self.coop_sf_amount = 0
+        self.agent_sf_amount = 0
+      end
+
+      loan_rate
+      # calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
     else
-      self.agent_sf_amount = calculate_service_fee(loan_rate.agent_sf, premium_due)
+      calculate_values(agreement, loan_rate, encoded_premium, encoded_unused, current_user)
+      true
     end
   end
 
   def sii_set_terms_and_details(agreement)
-    anniv_date = agreement.anniversaries.first.anniversary_date
     self.effectivity_date = Date.today
+    anniv_date = agreement.anniversaries.present? ? agreement.anniversaries.first.anniversary_date : effectivity_date.next_year
     self.expiry_date = self.effectivity_date <= anniv_date ? anniv_date : anniv_date.next_year
     self.terms = Batch.compute_terms(expiry_date, effectivity_date)
-    self.insurance_status = :for_review
+    self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
     self.first_name = coop_member.member.first_name
     self.middle_name = coop_member.member&.middle_name
