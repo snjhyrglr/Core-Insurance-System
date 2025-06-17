@@ -19,6 +19,7 @@
           <% end %>
         <% end %>
 
+
         <% if current_user.is_agent? && @group_remit.or_number.blank? %>
           <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-sm btn-success", data: { turbo_frame: 'modal' } do %>
             <i class="bi bi-credit-card"></i> <%= "Upload Deposit" %>
@@ -43,6 +44,14 @@
           <%= render_lppi_delete_btn(@group_remit) %>
           <%= render_denied_members_btn(@group_remit) %>
         </div>
+        <% if current_user.is_mis? %>
+          <%= button_to "Recompute",
+            recompute_loan_insurance_group_remit_path(@group_remit),
+            method: :get,
+            class: "btn btn-sm btn-secondary",
+            form: { data: { turbo: false } },
+            data: {turbo_method: :get, turbo_confirm: "return confirm('Recompute all coverages?')" } %>
+        <% end %>
       <% end %>
     </div>
   <% end %>

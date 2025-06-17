@@ -13,7 +13,6 @@
   <div class="mb-2">
     <%= render PaginationComponent.new(results: @pagy_br) %>
   </div>
-  <%# binding.pry %>
   <% if process_coverage.processor == current_user.userable || current_user.head? || current_user.senior_officer? %>
     <%= link_to "New Remark", new_batch_remark_path(ref: @batch, pro_cov: process_coverage, batch_status: "New", batch_type: @batch.class.name), class: "btn btn-sm btn-primary", data: { turbo_frame: "reg_form_modal" } %>
   <% end %>

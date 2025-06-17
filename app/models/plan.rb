@@ -9,6 +9,8 @@ class Plan < ApplicationRecord
 
   GROUP_PLANS = Plan.where(acronym: ['SIP', 'SII', 'GBLISS', 'KOOPamilya']).to_a
 
+  # FOR_LPPI_GYRT = Plan.where()
+
   enum plan_type: {
     rated: 0,
     gyrt: 1,
