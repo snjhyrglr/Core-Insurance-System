@@ -1,21 +1,21 @@
 <hr style="opacity: 1; border-color: black !important">
-<div class="mb-3">
+<div class="">
   <div class="<%= flex_justify_align('between') %>">
     <span class="small">Basic Premium</span>
-    <span class="small fw-bolder"><%= to_curr(entry.amount - req.other_charges_total) %></span>
+    <span class="small"><%= to_curr(entry.amount - req.other_charges_total) %></span>
   </div>
 
   <% if entry.service_fee.present? && entry.service_fee > 0 %>
     <div class="<%= flex_justify_align('between') %>">
       <span class="small">Service Fee</span>
-      <span class="small fw-bolder">(<%= to_curr(entry.service_fee) %>)</span>
+      <span class="small">(<%= to_curr(entry.service_fee) %>)</span>
     </div>
   <% end %>
 
   <% if entry.discount > 0 %>
     <div class="<%= flex_justify_align('between') %>">
       <span class="small">Discount</span>
-      <span class="small fw-bolder">(<%= to_curr(entry.discount) %>)</span>
+      <span class="small">(<%= to_curr(entry.discount) %>)</span>
     </div>
   <% end %>
 
@@ -29,17 +29,12 @@
   <% if entry.unuse.present? && entry.unuse > 0 %>
     <div class="<%= flex_justify_align('between') %>">
       <span class="small">Others</span>
-      <span class="small fw-bolder">(<%= to_curr(entry.unuse) %>)</span>
+      <span class="small">(<%= to_curr(entry.unuse) %>)</span>
     </div>   
   <% end %>
-
-  <div class="<%= flex_justify_align('between') %>">
-    <span class="small">Total Premium</span>
-    <span class="small fw-bolder"><%= to_curr(entry.amount) %></span>
-  </div>
 </div>
 
-<div class="mb-3">
+<div class="mb-1">
   <div class="<%= flex_justify_align('between') %>">
     <span class="small">Taxes & Charges:</span>
   </div> 
@@ -50,11 +45,17 @@
     <% if amount.present? && (amount > 0 || amount < 0) %>
       <div class="<%= flex_justify_align('between') %>">
         <span class="small ps-3"><%= charge.gsub("_", "-").upcase %></span>
-        <span class="small fw-bolder"><%= to_curr(amount) %></span>
+        <span class="small"><%= to_curr(amount) %></span>
       </div>
     <% end %>
   <% end %>
 </div>
+
+  <div class="<%= flex_justify_align('between') %>">
+    <span class="small fw-bolder">Total Premium</span>
+    <span class="small fw-bolder"><%= to_curr(entry.amount) %></span>
+  </div>
+  <hr style="opacity: 1; border-color: black !important">
 
 <% if entry.vatable? %>
   <div class="<%= flex_justify_align('between') %>">
@@ -80,6 +81,6 @@
 
 <hr style="opacity: 1; border-color: black !important">
 <div class="<%= flex_justify_align('between') %> fw-bolder">
-  <span class="small">Total Premium</span>
+  <span class="small">Total Sales</span>
   <span class="small"><%= to_curr(entry.net_amount) %></span>
 </div>

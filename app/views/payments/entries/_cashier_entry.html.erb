@@ -77,8 +77,15 @@
 
       <% if entry.coop_branch.present? %>
         <div class="row mb-3">
-          <span class="small fw-bold col-2">Branch: </span>
-          <span class="small col-10"><%= entry.coop_branch %></span>
+          <span class="small fw-bold col-2">Coop Branch: </span>
+          <span class="small col-10"><%= entry.coop_branch.name.upcase %></span>
+        </div>
+      <% end %>
+
+      <% if !entry.coop_branch.present? && entry.coop_branch_name.present? %>
+        <div class="row mb-3">
+          <span class="small fw-bold col-2">Coop Branch: </span>
+          <span class="small col-10"><%= entry.coop_branch_name.upcase %></span>
         </div>
       <% end %>
 
