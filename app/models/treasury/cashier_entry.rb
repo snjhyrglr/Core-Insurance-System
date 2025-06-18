@@ -7,6 +7,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   before_save :format_or_no, :set_agreement
   before_validation :unique_or_no, :set_net_amount, :check_computation# , :set_fields
+  after_save :reindex_if_receipts_changed
+  after_destroy :remove_from_index
 
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
@@ -46,8 +48,10 @@ class Treasury::CashierEntry < ApplicationRecord
 
   ORS = Treasury::CashierEntry.all.to_a
 
+  # * Meilisearch * #
   meilisearch do
-    attribute :id, :created_at, :or_no, :policy_number, :or_date, :branch_id, :entriable_type, :entriable_id, :employee_id
+    attribute :id, :created_at, :or_no, :policy_number, :or_date, :branch_id, :entriable_type, :entriable_id, :employee_id,
+              :has_payment_receipts
 
     attribute :product_category do
       product_category_before_type_cast # returns integer
@@ -62,11 +66,45 @@ class Treasury::CashierEntry < ApplicationRecord
     end
 
     searchable_attributes [:or_no, :policy_number, :payor_name]
-    sortable_attributes [:or_date]
-    filterable_attributes [:or_date, :product_category, :status, :branch_id, :employee_id]
+    sortable_attributes [:or_no, :or_date]
+    filterable_attributes [:or_date, :product_category, :status, :branch_id, :employee_id, :has_payment_receipts]
     ranking_rules ['sort', 'words', 'typo', 'proximity', 'attribute', 'exactness']
   end
 
+  # Custom method to determine if invoice has payment receipts
+  # This matches the logic of the without_receipts scope
+  def has_payment_receipts
+    invoice_receipts.exists?
+  end
+
+  # Class method to search invoices without payment receipts
+  def self.search_without_payment_receipts(query = '*', options = {})
+    # Match dashboard logic: only posted status and without payment receipts
+    base_filter = "has_payment_receipts = false AND status = #{statuses[:posted]}"
+
+    if options[:filter].present?
+      combined_filter = "#{base_filter} AND #{options[:filter]}"
+    else
+      combined_filter = base_filter
+    end
+
+    pagy_search(query, options.merge(filter: combined_filter))
+  end
+
+  # Class method to search invoices with payment receipts
+  def self.search_with_payment_receipts(query = '*', options = {})
+    base_filter = 'has_payment_receipts = true'
+
+    if options[:filter].present?
+      combined_filter = "#{base_filter} AND #{options[:filter]}"
+    else
+      combined_filter = base_filter
+    end
+
+    pagy_search(query, options.merge(filter: combined_filter))
+  end
+
+  # * Scopes * #
   scope :by_status, ->(status) { where(status: status) if status.present? }
   scope :by_employee, ->(employee) {
     employee = Employee.find(employee) if employee.present?
@@ -315,6 +353,13 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   private
+  def reindex_if_receipts_changed
+    # Reindex if receipts association might have changed
+    # Check invoice_receipts since has_payment_receipts uses invoice_receipts.exists?
+    current_receipts_count = invoice_receipts.count
+    ms_index! if saved_changes.any? || current_receipts_count != @previous_receipts_count
+    @previous_receipts_count = current_receipts_count
+  end
 
   def self.ransackable_attributes(auth_object = nil)
     ['or_no']

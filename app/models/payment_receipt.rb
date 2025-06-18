@@ -5,6 +5,8 @@ class PaymentReceipt < ApplicationRecord
   validates_presence_of :receipt_no, :receipt_date, :amount, :particulars, :deposit_date, :payor
 
   before_validation :cash_or_check_is_present?, :unique_or_no
+  before_destroy :reindex_associated_invoices
+
 
   belongs_to :payment, optional: true
   belongs_to :accountable, polymorphic: true
@@ -48,6 +50,10 @@ class PaymentReceipt < ApplicationRecord
   end
 
   private
+
+  def reindex_associated_invoices
+    invoices.each(&:ms_index!)
+  end
 
   def cash_or_check_is_present?
     if self.cash.blank? && self.check.blank?

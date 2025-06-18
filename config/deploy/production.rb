@@ -9,8 +9,8 @@
 
 
 # server "139.162.28.33", user: "deploy", roles: %w{app db web}
-server "139.177.186.220", user: "deploy", roles: %w{app db web}
-# server '172.104.190.70', user: 'deploy', roles: %w{app db web}
+# server "139.177.186.220", user: "deploy", roles: %w{app db web}
+server '172.104.190.70', user: 'deploy', roles: %w{app db web}
 
 # role-based syntax
 # ==================
