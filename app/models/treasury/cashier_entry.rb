@@ -506,6 +506,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def self.total_life_collection_receipts(agreement, year)
       joins(:invoice_receipts, :payment_receipts)
+      .where(entriable_type: ['LoanInsurance::GroupRemit', 'Remittance'])
       .where(agreement: agreement)
       .where("payment_receipts.status = ?", "1")
       .where("YEAR(payment_receipts.receipt_date) = ?", year)
