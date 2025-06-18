@@ -16,6 +16,7 @@ class Api::Nonlife::InvoiceRequestsController < ApplicationController
     @request.sf = request_params[:other_charges][:sf].to_f.presence
     @request.fst = request_params[:other_charges][:fst].to_f.presence
     @request.oth = request_params[:other_charges][:oth].to_f.presence
+
     if @request.save
       render json: { message: "Request created!" }, status: :created
     else
@@ -37,6 +38,8 @@ class Api::Nonlife::InvoiceRequestsController < ApplicationController
       :policyholder_name,
       :policyholder_address,
       :amount,
+      :coop_branch,
+      :fao,
       :net_amount,
       :vat,
       :agent,

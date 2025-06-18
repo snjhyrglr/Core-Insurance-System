@@ -205,7 +205,6 @@ class Batch < ApplicationRecord
     # approved_batches = self.approved
     approved_batches = self.where(insurance_status: [:approved, :reconsidered])
 
-
     gross_prem = 0
 
     approved_batches.each do |batch|
@@ -247,12 +246,18 @@ class Batch < ApplicationRecord
     # approved_batches = self.approved
     approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     net_prem = 0
+
     approved_batches.each do |batch|
       due = batch.system_premium.to_d > 0 ? batch.system_premium.to_d : batch.premium.to_d
-      net_prem += (batch.class == LoanInsurance::Batch && batch.adjusted_premium_due.to_d > 0) ? batch.adjusted_premium_due.to_d : due.to_d
+
+      if batch.class == LoanInsurance::Batch
+        net_prem += batch.adjusted_premium_due.to_d > 0 ? batch.adjusted_premium_due.to_d : due.to_d
+      else
+        net_prem += due.to_d
+      end
     end
     # net_prem = approved_batches.sum(:premium)
-    net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch
+    # net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch
 
     unless self.first.instance_of?(LoanInsurance::Batch)
       net_prem += self.includes(:batch_dependents)

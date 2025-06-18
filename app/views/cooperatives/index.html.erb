@@ -2,7 +2,7 @@
   <div class="">
     <div class="<%= flex_justify_align('','center') %> gap-3 mb-3">
       <%= content_tag :h3, "List of Cooperatives", class: 'text-primary' %>
-      <% if current_user.admin? || current_user.admin_marketing? %>
+      <% if current_user.admin? || current_user.admin_marketing? || current_user.is_mis? %>
         <%= link_to 'Add Cooperative', new_cooperative_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } %>
       <% end %>
     </div>

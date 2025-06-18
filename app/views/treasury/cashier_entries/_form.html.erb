@@ -42,7 +42,9 @@
     <% elsif @nl_request.present? %>
       <%= f.hidden_field :global_entriable, value: @nl_request.to_global_id  %>
       <%= f.input :dummy_payee, label: 'Name', input_html: {value: @nl_request.policyholder_name}, disabled: true  %>
+      <%= f.input :fao, label: 'FAO', input_html: {value: @nl_request.fao} %>
       <%= f.input :address, label: 'Address', input_html: {value: @nl_request.policyholder_address} %>
+      <%= f.input :coop_branch_name, label: 'Coop Branch', input_html: {value: @nl_request.coop_branch} %>
     <% else %>
       <%= f.input :global_entriable, collection: @entriables, label_method: :to_s, value_method: :to_global_id, label: 'Name', error: '*Required',
         input_html: {data: { controller: "ts--select", action: 'change->cashier-entry#setSelectOptions'}} %>
