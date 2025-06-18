@@ -65,10 +65,15 @@ class Treasury::CashierEntry < ApplicationRecord
       entriable.try(:name)
     end
 
-    searchable_attributes [:or_no, :policy_number, :payor_name]
+    # Add numeric version of OR number for flexible searching
+    attribute :or_no_numeric do
+      or_no.to_i.to_s if or_no.present?
+    end
+
+    searchable_attributes [:or_no, :or_no_numeric, :policy_number, :payor_name]
     sortable_attributes [:or_no, :or_date]
     filterable_attributes [:or_date, :product_category, :status, :branch_id, :employee_id, :has_payment_receipts]
-    ranking_rules ['sort', 'words', 'typo', 'proximity', 'attribute', 'exactness']
+    ranking_rules ['sort', 'words', 'proximity', 'attribute', 'typo','exactness']
   end
 
   # Custom method to determine if invoice has payment receipts
