@@ -314,10 +314,8 @@ class Treasury::CashierEntriesController < ApplicationController
   def category_filters
     filters = []
 
-    # If without_pr is true, default to life product category to match dashboard
-    if params[:without_pr] == 'true' && params[:product_category].blank?
-      filters << "product_category = #{Treasury::CashierEntry.product_categories[:life]}"
-    elsif params[:product_category].present? && params[:product_category] != 'All'
+    # Handle product category filtering
+    if params[:product_category].present? && params[:product_category] != 'All'
       filters << "product_category = #{params[:product_category].to_i}"
     end
 
@@ -327,14 +325,12 @@ class Treasury::CashierEntriesController < ApplicationController
   def user_filters
     filters = []
 
-    # Match dashboard logic: head users see all, non-head users see only their entries
-    if @employee.present?
-      filters << "employee_id = #{@employee.id}"
-    elsif !current_user.head?
-      # If no specific employee filter but user is not head, filter by current user's employee
-      filters << "employee_id = #{current_user.userable.id}"
+    # Apply employee filter when present in params
+    if params[:u].present?
+      filters << "employee_id = #{params[:u].to_i}"
     end
 
+    # Apply branch filter for non-head users
     filters << "branch_id = #{current_user.userable.branch.id}" if current_user.present? && !current_user.head?
     filters
   end
