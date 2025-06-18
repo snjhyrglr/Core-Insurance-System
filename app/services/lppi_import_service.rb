@@ -26,7 +26,7 @@ class LppiImportService
     # if headers.nil?
     #   return "Incorrect/Missing sheet name: Listing"
     # end
-
+    # binding.pry
     spreadsheet = parse_file("Listing")
 
     if spreadsheet.nil?
@@ -243,11 +243,21 @@ if @current_user.is_coop_user? && !@current_user.userable.admin?
   end
 end
 
-    result = new_batch.process_batch(
-                        mis_user_and_old_process? ? batch_hash[:premium] : nil,
-                        @current_user,
-                        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
-                      )
+    result = case @group_remit.agreement.plan.acronym
+    when "SII"
+      new_batch.sii_process_batch(
+      mis_user_and_old_process? ? batch_hash[:premium] : nil,
+      @current_user,
+      mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+      )
+    else
+      new_batch.process_batch(
+        mis_user_and_old_process? ? batch_hash[:premium] : nil,
+        @current_user,
+        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+      )
+    end
+      
     
     if @current_user.is_coop_user?
         coop_input = CoopInputStatus.find_or_initialize_by(

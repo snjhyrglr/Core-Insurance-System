@@ -56,6 +56,14 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, processor: nil, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
   }
 
+  scope :get_approved_per_territories, -> (current_user) {
+    includes(:group_remit).where(status: :approved, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+  }
+
+  scope :get_denied_per_territories, -> (current_user) {
+    includes(:group_remit).where(status: :denied, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+  }
+
   scope :selected_team_process_coverage, -> (current_user){
     includes(:group_remit).where(status: :for_process, branch: current_user.userable.branch).where.not(processor: nil).order(created_at: :asc)
   }
@@ -63,6 +71,10 @@ class ProcessCoverage < ApplicationRecord
   scope :branch_for_reprocess_approval, -> (current_user){
     includes(:group_remit).where(reprocess_status: :reprocess_requested, branch: current_user.userable.branch).order(created_at: :asc)
   }
+
+  scope :territory_for_reprocess_approval, -> (current_user){
+  includes(:group_remit).where(reprocess_status: :reprocess_requested, branch_id: current_user.userable.branch.territory.branches.pluck(:id)).order(created_at: :asc)
+}
 
   scope :for_process_analyst_coverages, -> (current_user) {
     includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
@@ -365,6 +377,8 @@ class ProcessCoverage < ApplicationRecord
       other_members_selected(current_user)
     when "Overall"
       where(team: team)
+    when "Territory"
+      get_received_per_territories(current_user)
     when "For Process"
       if current_user.head? || current_user.branch_head?
         # Separate Coop and MIS based on session or params
@@ -407,7 +421,11 @@ class ProcessCoverage < ApplicationRecord
         end
       end
     when "Reprocess"
-      branch_for_reprocess_approval(current_user)
+      if current_user.head? || current_user.branch_head?
+        branch_for_reprocess_approval(current_user)
+      elsif current_user.senior_officer? || current_user.life_ops_head?
+        territory_for_reprocess_approval(current_user)
+      end
     when "Evaluated"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "eval")
@@ -428,12 +446,14 @@ class ProcessCoverage < ApplicationRecord
         where(status: :denied, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :denied, team, current_user)
+      elsif current_user.senior_officer?
+        where(status: :denied, created_at: start_date..end_date, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
       end
     when "Approved"
       if current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :approved, team, current_user)
       elsif current_user.senior_officer?
-        where(status: :approved, created_at: start_date..end_date)
+        where(status: :approved, created_at: start_date..end_date, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, "", "approved")
       elsif current_user.life_ops_head?

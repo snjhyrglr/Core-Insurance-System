@@ -1,18 +1,39 @@
-<tr>
-  <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
-  <td class="align-middle text-start"><%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %></td>
-  <td class="align-middle text-start"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
-  <td class="align-middle text-start"><%= short_month_day_year group_remit.date_submitted %></td>
-  <% unless current_user.is_coop_user? %>
-  <td class="align-middle text-start"><%= group_remit.coop_branch %></td>
-<% end %>
-  <td class="align-middle text-end"><%= to_curr(group_remit.compute_gross_premium(current_user)) %></td>
-  <% if group_remit.agreement.plan.acronym == "LPPI" %>
-    <td class="align-middle text-end"><%= to_curr(group_remit.get_unused_premiums(current_user)) %></td>
+<% if group_remit.agreement.plan.acronym == "LPPI" %>
+  <tr>
+    <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
+    <td class="align-middle text-start"><%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %></td>
+    <td class="align-middle text-start"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
+    <td class="align-middle text-start"><%= short_month_day_year group_remit.date_submitted %></td>
+    <% unless current_user.is_coop_user? %>
+    <td class="align-middle text-start"><%= group_remit.coop_branch %></td>
   <% end %>
-  <td class="align-middle text-end"><%= to_curr(group_remit.compute_net_premium(current_user)) %></td>
-  <td class="align-middle text-start ps-3">
-    <span class="align-middle <%= group_remit.decorate.status_badge %>"><%= group_remit.status.titleize %></span>
-  </td>
-<tr>
+    <td class="align-middle text-end"><%= to_curr(group_remit.compute_gross_premium(current_user)) %></td>
+    <% if group_remit.agreement.plan.acronym == "LPPI" %>
+      <td class="align-middle text-end"><%= to_curr(group_remit.get_unused_premiums(current_user)) %></td>
+    <% end %>
+    <td class="align-middle text-end"><%= to_curr(group_remit.compute_net_premium(current_user)) %></td>
+    <td class="align-middle text-start ps-3">
+      <span class="align-middle <%= group_remit.decorate.status_badge %>"><%= group_remit.status.titleize %></span>
+    </td>
+  <tr>
+<% elsif group_remit.agreement.plan.acronym == "SII" %>
+  <tr>
+    <td class="align-middle text-center"><%= group_remit.id %></td>
+    <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
+    <td class="align-middle text-center">
+      <%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %> <br>
+      <%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %>
+    </td>
+    <td class="align-middle text-center"><%= short_month_day_year group_remit.date_submitted %></td>
+    <% unless current_user.is_coop_user? %>
+    <td class="align-middle text-center"><%= group_remit.coop_branch %></td>
+  <% end %>
+    <td class="align-middle text-center"><%= to_curr(group_remit.compute_gross_premium(current_user)) %></td>
+    <td class="align-middle text-center"><%= to_curr(group_remit.compute_net_premium(current_user)) %></td>
+    <td class="align-middle text-center ps-3">
+      <span class="align-middle <%= group_remit.decorate.status_badge %>"><%= group_remit.status.titleize %></span>
+    </td>
+  <tr>
+<% end %>
+
 

@@ -6,7 +6,8 @@ class LoanInsurance::BatchesController < ApplicationController
 
   def import
     import_service = CsvImportService.new(
-      @group_remit.agreement.plan.acronym == "SII" ? :sii : :lppi,
+      # @group_remit.agreement.plan.acronym == "SII" ? :sii : :lppi,
+      :lppi,
       params[:file],
       @cooperative,
       @group_remit,
