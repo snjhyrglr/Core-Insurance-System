@@ -4,48 +4,7 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def index
     set_index_variables
-    # @entry = Treasury::CashierEntry.new
-    # @q = index_entries.ransack(params[:q])
-    @entries = Treasury::CashierEntry.all
-    @entries = @entries.without_receipts if params[:without_pr] == 'true'
-
-    # Convert date range from params
-    date_from        = Date.parse(params[:date_from]) rescue nil
-    date_to          = Date.parse(params[:date_to]) rescue nil
-
-    filters = []
-    filters << "or_date >= #{date_from.iso8601.inspect}" if date_from
-    filters << "or_date <= #{date_to.iso8601.inspect}" if date_to
-
-    # Handle product category filters
-    product_category = params[:product_category].presence
-    filters << "product_category = #{product_category.to_i}" if product_category.present? && product_category != 'All'
-
-    filters << "employee_id = #{@employee.id}" if @employee.present?
-    filters << "branch_id = #{current_user.userable.branch.id}" if current_user.present? && !current_user.head?
-
-    # Add posted status filter when without_pr is true
-    if params[:without_pr] == 'true'
-      posted_status = Treasury::CashierEntry.statuses[:posted]
-      filters << "status = #{posted_status}"
-    end
-
-    # Handle status filter with safety check (but not if we already added posted filter above)
-    if @status.present? && params[:without_pr] != 'true'
-      status_enum_value = Treasury::CashierEntry.statuses[@status.to_s]
-      filters << "status = #{status_enum_value}" if status_enum_value.present?
-    end
-
-    filter_string = filters.join(' AND ')
-
-    # Debug logging (remove in production)
-    Rails.logger.info "Meilisearch filters: #{filter_string}" if filter_string.present?
-
-    # Handle empty search explicitly
-    search_term = params[:search].present? ? params[:search] : '*'
-
-    @entries = @entries.pagy_search(search_term, sort: ['or_date:desc'], filter: filter_string)
-    @pagy, @entries = pagy_meilisearch(@entries, items: 20)
+    build_search_results
   end
 
   def show
@@ -249,6 +208,157 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   private
+
+  def build_search_results
+    # Debug: Log the exact parameters being used
+    Rails.logger.info '=== Treasury Index Debug ==='
+    Rails.logger.info "Params: #{params.inspect}"
+    Rails.logger.info "Current user head?: #{current_user.head?}"
+    Rails.logger.info "Employee from params: #{@employee.inspect}"
+    Rails.logger.info "without_pr param: #{params[:without_pr]}"
+    Rails.logger.info "Using Meilisearch approach: #{params[:without_pr] == 'true' ? 'search_without_payment_receipts' : 'standard_search'}"
+
+    if params[:without_pr] == 'true'
+      handle_without_receipts_search
+    else
+      handle_standard_search
+    end
+  end
+
+  def handle_without_receipts_search
+    # Use the new Meilisearch method that includes the without receipts logic
+    begin
+      meilisearch_results = Treasury::CashierEntry.search_without_payment_receipts(search_term, search_options)
+      if meilisearch_results.nil?
+        # Fallback to empty result set if search fails
+        @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+      else
+        @pagy, @entries = pagy_meilisearch(meilisearch_results, items: 20)
+      end
+    rescue StandardError => e
+      Rails.logger.error "Meilisearch error in handle_without_receipts_search: #{e.message}"
+      @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+    end
+  end
+
+  def handle_standard_search
+    begin
+      meilisearch_results = Treasury::CashierEntry.pagy_search(search_term, search_options)
+      if meilisearch_results.nil?
+        # Fallback to empty result set if search fails
+        @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+      else
+        @pagy, @entries = pagy_meilisearch(meilisearch_results, items: 20)
+      end
+    rescue StandardError => e
+      Rails.logger.error "Meilisearch error in handle_standard_search: #{e.message}"
+      @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+    end
+  end
+
+  # def perform_meilisearch
+  #   # This method is no longer needed since we're using the class methods
+  #   if filter_string.present?
+  #     Treasury::CashierEntry.search(search_term, filter: filter_string, sort: ['or_date:desc'])
+  #   else
+  #     Treasury::CashierEntry.search(search_term, sort: ['or_date:desc'])
+  #   end
+  # end
+
+  # def extract_ids_from_search_results(search_results)
+  #   # This method is no longer needed since we're not doing hybrid approach
+  #   return [] unless search_results.present?
+
+  #   if search_results.respond_to?(:hits)
+  #     search_results.hits.map { |hit| hit['id'] }
+  #   elsif search_results.is_a?(Array)
+  #     search_results.map(&:id)
+  #   else
+  #     []
+  #   end
+  # end
+
+  def search_term
+    @search_term ||= params[:search].present? ? params[:search] : '*'
+  end
+
+  def search_options
+    options = { sort: ['or_date:desc'] }
+    options[:filter] = filter_string if filter_string.present?
+    options
+  end
+
+  def filter_string
+    @filter_string ||= build_filters.join(' AND ')
+  end
+
+  def build_filters
+    filters = []
+    filters.concat(date_filters)
+    filters.concat(category_filters)
+    filters.concat(user_filters)
+    filters.concat(status_filters)
+    filters.compact.reject(&:blank?)
+  end
+
+  def date_filters
+    filters = []
+    date_from = parse_date(params[:date_from])
+    date_to = parse_date(params[:date_to])
+
+    filters << "or_date >= #{date_from.iso8601.inspect}" if date_from
+    filters << "or_date <= #{date_to.iso8601.inspect}" if date_to
+    filters
+  end
+
+  def category_filters
+    filters = []
+
+    # If without_pr is true, default to life product category to match dashboard
+    if params[:without_pr] == 'true' && params[:product_category].blank?
+      filters << "product_category = #{Treasury::CashierEntry.product_categories[:life]}"
+    elsif params[:product_category].present? && params[:product_category] != 'All'
+      filters << "product_category = #{params[:product_category].to_i}"
+    end
+
+    filters
+  end
+
+  def user_filters
+    filters = []
+
+    # Match dashboard logic: head users see all, non-head users see only their entries
+    if @employee.present?
+      filters << "employee_id = #{@employee.id}"
+    elsif !current_user.head?
+      # If no specific employee filter but user is not head, filter by current user's employee
+      filters << "employee_id = #{current_user.userable.id}"
+    end
+
+    filters << "branch_id = #{current_user.userable.branch.id}" if current_user.present? && !current_user.head?
+    filters
+  end
+
+  def status_filters
+    filters = []
+
+    # Only add status filter if not using without_pr (which handles its own status filtering)
+    if params[:without_pr] != 'true' && @status.present?
+      status_enum_value = Treasury::CashierEntry.statuses[@status.to_s]
+      filters << "status = #{status_enum_value}" if status_enum_value.present?
+    end
+
+    filters
+  end
+
+  def parse_date(date_param)
+    Date.parse(date_param) rescue nil
+  end
+
+  def log_search_filters
+    Rails.logger.info "Meilisearch filters: #{filter_string}" if filter_string.present?
+  end
+
   def entry_params
     params.require(:treasury_cashier_entry).permit(
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
