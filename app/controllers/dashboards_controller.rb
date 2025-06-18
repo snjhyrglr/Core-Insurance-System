@@ -376,11 +376,16 @@ class DashboardsController < ApplicationController
     end
     # UNDERWRITING
     @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })#.where.not(group_remit: { gross_premium: nil })
+    @received_process_coverages = ProcessCoverage.get_received_per_territories(current_user)
     @for_approval_pcs = ProcessCoverage.includes(:group_remit).where(status: :for_vp_approval)
-    @approved_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :approved).where(territory: { id: current_user.userable.branch.territory.id })
-    @denied_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
+    # @approved_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :approved).where(territory: { id: current_user.userable.branch.territory.id })
+    @approved_pcs = ProcessCoverage.get_approved_per_territories(current_user)
+    # @denied_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
+    @denied_pcs = ProcessCoverage.get_denied_per_territories(current_user)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
     @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
+
+    @request_reprocess_coverages = ProcessCoverage.territory_for_reprocess_approval(current_user)
 
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all

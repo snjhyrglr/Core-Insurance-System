@@ -28,7 +28,11 @@
             <dd class="col-sm-5"><%= agreement.comm_type %></dd>
             <dt class="col-sm-7">Territory</dt>
             <dd class="col-sm-5">
-              <%= agreement&.team&.name %> <br>
+              <%= agreement&.cooperative&.geo_region&.branch&.territory %> Territory<br>
+            </dd>
+            <dt class="col-sm-7">1CISP Branch</dt>
+            <dd class="col-sm-5">
+              <%= agreement&.cooperative&.geo_region&.branch&.name %> Branch<br>
             </dd>
             <% if agreement.plan.acronym == "LPPI" %>
               <dt class="col-sm-7">Benefit Provision</dt>

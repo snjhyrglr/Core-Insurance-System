@@ -17,6 +17,13 @@
     <%= turbo_frame_tag "new_batch" do %>
       <%= link_to 'New Batch', new_loan_insurance_group_remit_path(p: "sii"), class: small_btn('primary'), data: { turbo_frame: "new_batch" } %>
     <% end %>
+    <%= render 'branch_modal', url: loan_insurance_group_remits_path(p: "sii") %>
+    <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
+      class: small_btn('success'), 
+      data: {bs_toggle: "modal",
+        bs_target: "#selectBranch"
+      }
+    %>
   </div>
 </div>
 
