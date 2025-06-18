@@ -105,7 +105,8 @@ end
           name = "#{@payment_receipt.payor} #{branch_name}"
         end
 
-        name += " FAO: #{@payment_receipt.fao}" if @payment_receipt.fao.present?
+        fao = @payment_receipt.fao || @payment_receipt.invoices&.first&.fao
+        name += " FAO: #{fao}" if fao.present?
 
         address = @payment_receipt.try(:payor_address) || 'N/A'
         tin = @payment_receipt.try(:tin_number) || 'N/A'
