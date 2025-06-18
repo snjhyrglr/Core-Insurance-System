@@ -74,7 +74,6 @@ class LoanInsurance::Batch < Batch
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due)
       end
 
-
       ctr += 1 if batch.save!
     end
     return ctr
@@ -612,11 +611,11 @@ class LoanInsurance::Batch < Batch
 
     if self.group_remit.mis_entry? && self.group_remit.is_old_process?
       # prem = group_remit.agreement.with_markup? && !encoded_premium.present? ? with_mark_up_premium : system_premium
-      if self.system_premium.present? && self.system_premium != self.premium
-        if system_premium > (self.premium)
+      if self.system_premium.present? && self.system_premium.round(2) != self.premium.round(2)
+        if system_premium.round(2) > (self.premium.round(2))
           self.payment_category = :under_payment
           self.batch_remarks.build(remark: "System: Underpayment", user: current_user)
-        elsif system_premium < (self.premium)
+        elsif system_premium.round(2) < (self.premium.round(2))
           self.payment_category = :over_payment
           self.batch_remarks.build(remark: "System: Overpayment", user: current_user)
         end

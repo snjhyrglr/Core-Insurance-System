@@ -1,5 +1,10 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1">
-  <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, current_user.is_treasurer? ? for_ors_group_remits_path : loan_insurance_group_remits_path(a: @group_remit.agreement), class: "#{small_btn("secondary")} me-3"%>
+  <% if params[:p] == "sii" %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, loan_insurance_group_remits_path(p: params[:p]), class: "#{small_btn("secondary")} me-3"%>
+  <% else %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, current_user.is_treasurer? ? for_ors_group_remits_path : loan_insurance_group_remits_path(a: @group_remit.agreement), class: "#{small_btn("secondary")} me-3"%>
+  <% end %>
+
   
   <% if current_user.is_mis? || group_remit_by_coop?(@group_remit) || current_user.admin? || current_user.is_agent? %>
     <div class="mb-0 gap-1 <%= flex_justify_align('', 'center') %>">
