@@ -66,6 +66,7 @@ class AgentsController < ApplicationController
 
     # Find the existing agent by first_name and last_name (case-insensitive)
     existing_agent = Agent.where('LOWER(first_name) = ? AND LOWER(last_name) = ?', first_name, last_name).first
+    @available_agents = Agent.order(:last_name)
 
     respond_to do |format|
       if existing_agent
