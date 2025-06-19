@@ -313,6 +313,8 @@ module ApplicationHelper
       content_tag(:div, 'DEVELOPMENT VERSION', class: 'alert alert-danger text-center')
     when 'demo.cis.1cisp.coop'
       content_tag(:div, 'YOU ARE CURRENTLY USING DEMO VERSION', class: 'alert alert-warning text-center')
+    when 'beta.1cisp.coop'G
+      content_tag(:div, 'YOU ARE CURRENTLY USING BETA VERSION', class: 'alert alert-warning text-center')
     end
   end
 
