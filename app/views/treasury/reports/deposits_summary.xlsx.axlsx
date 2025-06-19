@@ -85,7 +85,7 @@ else
       invoices.each do |i|
         pr = i.payment_receipts.last
 
-        sheet.add_row [ i.coop, i.or_no, i.or_date, pr.receipt_no, pr.receipt_date, nil, pr.amount ],
+        sheet.add_row [ i.coop, i.or_no, i.or_date, pr.to_s, pr.receipt_date, nil, pr.amount ],
           style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_currency]
       end
 

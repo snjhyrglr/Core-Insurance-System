@@ -8,14 +8,14 @@
 # server "db.example.com", user: "deploy", roles: %w{db}
 
 
-# server "139.162.28.33", user: "deploy", roles: %w{app db web} # beta.1cisp.coop
+server "139.162.28.33", user: "deploy", roles: %w{app db web} # beta.1cisp.coop
 # server "139.177.186.220", user: "deploy", roles: %w{app db web} # demo.cis.1cisp.coop
-server '172.104.190.70', user: 'deploy', roles: %w{app db web} # life.cis.1cisp.coop
+# server '172.104.190.70', user: 'deploy', roles: %w{app db web} # life.cis.1cisp.coop
 
 # role-based syntax
 # ==================
 
-# Defines a role with one or multiple servers. The primary server in each
+# Defines a role with one orca multiple servers. The primary server in each
 # group is considered to be the first unless any hosts have the primary
 # property set. Specify the username and a domain or IP for the server.
 # Don't use `:all`, it's a meta role.

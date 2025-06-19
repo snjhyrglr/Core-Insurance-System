@@ -212,7 +212,7 @@
                       <% receipt = invoice&.payment_receipts&.posted&.last %>
                       <span>Receipt:</span>
                       <% if receipt.present? %>
-                        <span><%= receipt.receipt_no %></span>
+                        <span><%= receipt.to_s %></span>
                         <%= link_to "(show)", receipt, target: '_blank', class: 'small' %>
                       <% else %>
                         <span class="text-danger">NONE</span>

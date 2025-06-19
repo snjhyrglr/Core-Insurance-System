@@ -105,7 +105,7 @@ class Reports::UndProcessedCsvJob
       receipts = group_remit&.cashier_entries&.flat_map do |entry|
         if entry&.payment_receipts&.present?
           entry&.payment_receipts&.map do |cr|
-            "#{cr.receipt_no} - #{cr.receipt_date}" # or just cr.receipt_no if you want only the number
+            "#{cr.to_s} - #{cr.receipt_date}" # or just cr.receipt_no if you want only the number
           end
         else
           ['NO C.R.']
