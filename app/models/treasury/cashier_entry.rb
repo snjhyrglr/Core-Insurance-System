@@ -362,7 +362,7 @@ class Treasury::CashierEntry < ApplicationRecord
     # Reindex if receipts association might have changed
     # Check invoice_receipts since has_payment_receipts uses invoice_receipts.exists?
     current_receipts_count = invoice_receipts.count
-    ms_index! if saved_changes.any? || current_receipts_count != @previous_receipts_count
+    index! if saved_changes.any? || current_receipts_count != @previous_receipts_count
     @previous_receipts_count = current_receipts_count
   end
 

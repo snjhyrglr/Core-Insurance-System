@@ -183,6 +183,6 @@ class Cooperative < ApplicationRecord
   end
 
   def reindex_cashier_entries
-    cashier_entries.find_each(&:reindex!)
+    cashier_entries.find_each(&:index!)
   end
 end
