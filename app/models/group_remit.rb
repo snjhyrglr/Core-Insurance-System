@@ -533,10 +533,14 @@ class GroupRemit < ApplicationRecord
       coop_sf_values = scope
         .where(insurance_status: %i[encoded for_review approved pending])
         .map do |batch|
-          value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+          if type == "LoanInsurance::GroupRemit"
+            value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+          else
+            value = batch.coop_sf_amount.to_d
+          end
           value.round(2)
         end
-    
+  
       return coop_sf_values.sum.round(2)
     end
   
@@ -549,6 +553,7 @@ class GroupRemit < ApplicationRecord
       scope.approved.sum(:coop_sf_amount)
     end
   end
+  
 
   def get_dependent_coop_commissions
     if self.instance_of?(LoanInsurance::GroupRemit)
