@@ -257,8 +257,11 @@
               <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
                 <%= bootstrap_icon "search" %>
               <% end %>
-              <%= link_to process_coverages_path, class: "btn btn-outline-secondary" do %>
+              <%= button_to process_coverages_path, class: "btn btn-outline-secondary" do %>
                 <%= bootstrap_icon "arrow-counterclockwise" %>
+              <% end %>
+              <%= button_to reindex_process_coverages_path, class: "btn btn-outline-secondary" do %>
+                <%= bootstrap_icon "opencollective" %>
               <% end %>
             </div>
           <% end %>

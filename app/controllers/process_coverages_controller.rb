@@ -6,6 +6,12 @@ class ProcessCoveragesController < ApplicationController
   before_action :set_process_coverage,
   only: %i[ show edit update destroy approve_batch deny_batch pending_batch revert_batch pdf set_premium_batch update_batch_prem transfer_to_md update_batch_cov adjust_lppi_cov refund psheet set_processor set_processor refund_form approve deny reprocess letters branch_transfer transfer_form recompute submit_for_invoice]
 
+  def reindex
+    ProcessCoverage.reindex!
+
+    redirect_to process_coverages_path, notice: "Process Coverages reindexed."
+  end
+
   def submit_for_invoice
     if @process_coverage.create_invoice_request
       redirect_to @process_coverage, notice: "Process Coverage is for Invoicing."
@@ -196,10 +202,11 @@ class ProcessCoveragesController < ApplicationController
       end
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
+        @process_coverages = @process_coverages_x.pagy_search(params[:search])
+
+        # .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+        # .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+        #        search: "%#{params[:search]}%")
 
       else
         @process_coverages = @process_coverages_x
@@ -270,15 +277,20 @@ class ProcessCoveragesController < ApplicationController
 
 
 
-    @pagy_pc, @filtered_pc = pagy(
-      @process_coverages
-        .where.not(approver_id: nil)
-        .order(status: :asc)
-        .order(created_at: :desc),
-      items: 5,
-      page_param: :process_coverage,
-      link_extra: 'data-turbo-frame="pro_cov_pagination"'
-    )
+    # @pagy_pc, @filtered_pc = pagy(
+    #   @process_coverages
+    #     .where.not(approver_id: nil)
+    #     .order(status: :asc)
+    #     .order(created_at: :desc),
+    #   items: 5,
+    #   page_param: :process_coverage,
+    #   link_extra: 'data-turbo-frame="pro_cov_pagination"'
+    # )
+    if params[:search].present?
+      @pagy_pc, @filtered_pc = pagy_meilisearch(@process_coverages, limit: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+    else
+      @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+    end
 
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
   end
