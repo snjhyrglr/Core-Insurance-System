@@ -328,10 +328,12 @@ class Treasury::CashierEntry < ApplicationRecord
                            end
 
     self.agent_com = if ['Cooperative', 'Payee'].include?(self.entriable.class.name)
-                       (self.deposit * agent_com_percentage).to_d
+                       (self.deposit * (agent_com_percentage / 100)).to_d
                      else
                        self.entriable.agent_commission_without_ors
                      end
+
+    self.save!
   end
 
   def amount_to_words
@@ -509,16 +511,16 @@ class Treasury::CashierEntry < ApplicationRecord
     gyrt = total_gyrt_premium_old(agreement, year)
 
     total = lppi + gyrt
-  
+
     total
 
   end
 
-  def self.total_lppi_premium_new(agreement, year) 
+  def self.total_lppi_premium_new(agreement, year)
     lppi = total_life_collection_receipts(agreement, year)
-  
+
     result = lppi.where(entriable_type: "LoanInsurance::GroupRemit")
-  
+
     result.sum(:amount)
   end
 
@@ -530,8 +532,8 @@ class Treasury::CashierEntry < ApplicationRecord
     result.sum(:amount)
 
   end
-  
-  
+
+
 
   def self.compute_lppi_agent_sf(agreement, year)
 
@@ -573,7 +575,7 @@ class Treasury::CashierEntry < ApplicationRecord
       .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
       .where("COALESCE(payment_receipts.status, 0) = 0")
   end
-  
+
 
 
 
