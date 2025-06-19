@@ -313,10 +313,10 @@ module ApplicationHelper
       content_tag(:div, 'DEVELOPMENT VERSION', class: 'alert alert-danger text-center')
     when 'demo.cis.1cisp.coop'
       content_tag(:div, 'YOU ARE CURRENTLY USING DEMO VERSION', class: 'alert alert-warning text-center')
-    when 'beta.1cisp.coop'G
+    when 'beta.1cisp.coop'
       content_tag(:div, 'YOU ARE CURRENTLY USING BETA VERSION', class: 'alert alert-warning text-center')
     end
-  end
+  endg
 
   def modal_btn(btn_name, target_name, css)
     content_tag :button, "<i class='bi bi-upload'></i>&nbsp;#{btn_name}".html_safe,
