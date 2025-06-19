@@ -40,8 +40,8 @@ class Api::Life::AgentSalesController < ApplicationController
                                           "MONTH(group_remits.or_date) AS month,
                                           COALESCE(SUM(
                                             CASE
-                                              WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL AND loan_insurance_batches.adjusted_premium_due > 0
-                                              THEN loan_insurance_batches.adjusted_premium_due
+                                              WHEN loan_insurance_batches.adjusted_prem IS NOT NULL AND loan_insurance_batches.adjusted_prem > 0
+                                              THEN loan_insurance_batches.adjusted_prem
                                               ELSE loan_insurance_batches.premium
                                             END
                                           ), 0) AS total_sales"

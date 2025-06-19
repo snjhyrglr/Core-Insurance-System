@@ -56,6 +56,7 @@ manipulateData(data) {
   //or this is the order of the columns in the table
   get columns () {
     return [
+      {data: 'coop_name'},
       { data: 'remit_name' },
       { data: 'invoice' },
       { data: 'premium' },
