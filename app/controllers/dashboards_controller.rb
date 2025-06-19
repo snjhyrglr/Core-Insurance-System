@@ -340,7 +340,9 @@ class DashboardsController < ApplicationController
     # @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
     @corrected2 = GroupRemit.remittance_with_corrected_lppi
     @for_correction2 = GroupRemit.remittance_with_for_correction_lppi
-
+    
+    @lppi_corrections = LoanInsurance::Batch.joins(:batch_remarks).where(creator_id: current_user, batch_remarks: { status: 7 })
+    
     if params[:search].present?
       @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
     end
