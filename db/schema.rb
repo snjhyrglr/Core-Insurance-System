@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
+ActiveRecord::Schema[7.0].define(version: 2025_06_17_112740) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -439,7 +439,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.integer "insurance_status", default: 5
     t.bigint "coop_member_id", null: false
     t.boolean "transferred"
-    t.bigint "agreement_benefit_id", null: false
+    t.bigint "agreement_benefit_id"
     t.boolean "valid_health_dec", default: false
     t.boolean "below_nel", default: false
     t.integer "duration"
@@ -1281,6 +1281,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
   end
 
   create_table "gyrt_rates", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "benefit_id"
     t.integer "age"
     t.decimal "life_rate", precision: 12, scale: 6
     t.decimal "add_rate", precision: 12, scale: 6
@@ -1718,6 +1719,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.decimal "sf", precision: 10, scale: 2
     t.decimal "oth", precision: 10, scale: 2
     t.decimal "fst", precision: 10
+    t.string "fao"
+    t.string "coop_branch"
   end
 
   create_table "noticed_events", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -1807,6 +1810,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.string "payor"
     t.string "payor_address"
     t.string "payor_tin"
+    t.string "fao"
     t.index ["accountable_type", "accountable_id"], name: "index_payment_receipts_on_accountable"
     t.index ["branch_id"], name: "index_payment_receipts_on_branch_id"
     t.index ["creator_id"], name: "index_payment_receipts_on_creator_id"
@@ -1923,7 +1927,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
   create_table "pfrs_insurance_contracts", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.string "contractable_type", null: false
     t.bigint "contractable_id", null: false
-    t.bigint "pfrs_cohort_id"
+    t.bigint "pfrs_cohort_id", null: false
     t.date "start_date"
     t.date "end_date"
     t.integer "term"
@@ -1935,7 +1939,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.decimal "agent_sf", precision: 5, scale: 2
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "profitability"
     t.index ["contractable_type", "contractable_id"], name: "index_pfrs_insurance_contracts_on_contractable"
     t.index ["pfrs_cohort_id"], name: "index_pfrs_insurance_contracts_on_pfrs_cohort_id"
   end
@@ -2312,7 +2315,6 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.integer "report_type"
     t.string "job_id"
     t.string "file_path"
-    t.string "error_message"
     t.timestamp "job_done_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -2393,6 +2395,15 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.datetime "updated_at", null: false
     t.bigint "coso_id"
     t.index ["coso_id"], name: "index_territories_on_coso_id"
+  end
+
+  create_table "transferred_businesses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.bigint "coop_member_id", null: false
+    t.bigint "agreement_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agreement_id"], name: "index_transferred_businesses_on_agreement_id"
+    t.index ["coop_member_id"], name: "index_transferred_businesses_on_coop_member_id"
   end
 
   create_table "transmittal_ors", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -2500,6 +2511,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
     t.string "address"
     t.string "policy_number"
     t.string "fao"
+    t.string "coop_branch_name"
     t.index ["agent_id"], name: "index_treasury_cashier_entries_on_agent_id"
     t.index ["agreement_id"], name: "index_treasury_cashier_entries_on_agreement_id"
     t.index ["branch_id"], name: "index_treasury_cashier_entries_on_branch_id"
@@ -2763,6 +2775,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_06_13_063417) do
   add_foreign_key "team_districts", "teams"
   add_foreign_key "teams", "branches"
   add_foreign_key "territories", "employees", column: "coso_id"
+  add_foreign_key "transferred_businesses", "agreements"
+  add_foreign_key "transferred_businesses", "coop_members"
   add_foreign_key "transmittals", "users"
   add_foreign_key "treasury_billing_statements", "treasury_cashier_entries", column: "cashier_entry_id"
   add_foreign_key "treasury_business_checks", "accounting_vouchers", column: "voucher_id"

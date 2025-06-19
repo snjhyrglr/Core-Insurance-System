@@ -5,6 +5,8 @@ class PaymentReceipt < ApplicationRecord
   validates_presence_of :receipt_no, :receipt_date, :amount, :particulars, :deposit_date, :payor
 
   before_validation :cash_or_check_is_present?, :unique_or_no
+  before_destroy :reindex_associated_invoices
+
 
   belongs_to :payment, optional: true
   belongs_to :accountable, polymorphic: true
@@ -20,7 +22,7 @@ class PaymentReceipt < ApplicationRecord
   has_one :payment, as: :payable, dependent: :destroy
 
   enum status: { pending: 0, posted: 1, cancelled: 2, for_cancellation: 3 }
-  enum product_category: { life: 0, nonlife: 1}
+  enum product_category: { life: 0, nonlife: 1 }
 
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
@@ -48,6 +50,10 @@ class PaymentReceipt < ApplicationRecord
   end
 
   private
+
+  def reindex_associated_invoices
+    invoices.each(&:ms_index!)
+  end
 
   def cash_or_check_is_present?
     if self.cash.blank? && self.check.blank?

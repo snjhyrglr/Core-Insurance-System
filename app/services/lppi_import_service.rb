@@ -26,7 +26,7 @@ class LppiImportService
     # if headers.nil?
     #   return "Incorrect/Missing sheet name: Listing"
     # end
-
+    # binding.pry
     spreadsheet = parse_file("Listing")
 
     if spreadsheet.nil?
@@ -204,7 +204,12 @@ class LppiImportService
 
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
-    active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
+
+    if @current_user.is_mis?
+      active_loans = coop_member.loan_batches.approved.where(expiry_date: batch_hash[:effectivity_date]..).where.not(status: :terminated)
+    else
+      active_loans = coop_member.loan_batches.approved.where.not(status: [:terminated, :expired])
+    end
 
     # if batch_hash[:reference_id].present?
     #   unused = active_loans.find_by(reference_id: batch_hash[:reference_id])
@@ -238,11 +243,21 @@ if @current_user.is_coop_user? && !@current_user.userable.admin?
   end
 end
 
-    result = new_batch.process_batch(
-                        mis_user_and_old_process? ? batch_hash[:premium] : nil,
-                        @current_user,
-                        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
-                      )
+    result = case @group_remit.agreement.plan.acronym
+    when "SII"
+      new_batch.sii_process_batch(
+      mis_user_and_old_process? ? batch_hash[:premium] : nil,
+      @current_user,
+      mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+      )
+    else
+      new_batch.process_batch(
+        mis_user_and_old_process? ? batch_hash[:premium] : nil,
+        @current_user,
+        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+      )
+    end
+      
     
     if @current_user.is_coop_user?
         coop_input = CoopInputStatus.find_or_initialize_by(

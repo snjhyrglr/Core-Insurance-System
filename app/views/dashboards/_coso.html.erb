@@ -4,8 +4,8 @@
 <%= render 'dashboards/claims_partials/fiscal_year' %>
 <%= render 'dashboards/coso_partials/agreement_coop' %>
 
-<% @territory.branches.each do |branch| %>
-<%= content_tag :h5, branch.name %>
+<%# @territory.branches.each do |branch| %>
+  <%#= content_tag :h5, branch.name %>
   <div class="row">
     <div class="col-md-6 mb-3">
       <div class="card">
@@ -14,10 +14,10 @@
           <div class="card-group h-100">
             <div class="card bg-info">
               <div class="card-body">
-                <p class="text-dark card-title">OVERALL</p>
-                <h2 class="text-dark"><%= @process_coverages.count %></h2>
+                <p class="text-dark card-title">RECEIVED</p>
+                <h2 class="text-dark"><%= @received_process_coverages.count %></h2>
               </div>
-              <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "All", current_date: @current_date, date_type: "yearly", title: "OVERALL"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
+              <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, cov_list_process_coverages_path(cov_type: "Territory", current_date: @current_date, date_type: "yearly", title: "TERRITORY"), class: "text-dark", data: {turbo_frame: "remote_modal"} %></small></div>
             </div>
             <div class="card bg-success">
               <div class="card-body">
@@ -50,6 +50,27 @@
               <% end %>
             </div>
           </div>
+          <div class="col">
+            <div class="card mt-2">
+              <div class="card-body">
+                <div class="row mt-2">
+                  <div class="col-6">
+                    Requests for Reprocess
+                  </div>
+                  <div class="col-1">
+                    :
+                  </div>
+                  <div class="col-2">
+                    <%= @request_reprocess_coverages.count %>
+                  </div>
+                  <div class="col-2">
+                    <%#= link_to "View", "#", class: "btn btn-sm btn-primary", data: { bs_toggle: "modal", bs_target: "#reprocess" } %>
+                    <%= link_to "View", cov_list_process_coverages_path(cov_type: "Reprocess", mis_entry: 0, current_date: @current_date, date_type: "yearly", title: "REPROCESS"), class: "btn btn-sm btn-primary", data: { turbo_frame: "remote_modal" } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -59,16 +80,17 @@
         <div class="card-body">
          <%# @claims = Claims::ProcessClaim.joins(geo_region: :branch)
                                             .where(date_file: @fiscal_year.start_date..@fiscal_year.end_date, branches: { id: branch.id }) %>
-          <% @claims = branch.process_claims.where(date_file: @fiscal_year.start_date..@fiscal_year.end_date) %>
+          <%# @claims = branch.process_claims.where(date_file: @fiscal_year.start_date..@fiscal_year.end_date) %>
+          <% @claims = Claims::ProcessClaim.by_coso(@territory).where(date_file: @fiscal_year.start_date..@fiscal_year.end_date) %>
 
           <%= render 'dashboards/claims_partials/for_evaluate', evaluate: @claims.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user }) %>
           <%= render 'dashboards/claims_partials/for_process', claims: @claims %>
-          <%= render 'dashboards/claims_partials/ca_status', branch: branch, claims: @claims %>
+          <%#= render 'dashboards/claims_partials/ca_status', branch: branch, claims: @claims %>
         </div>
       </div>
     </div>
   </div>
-<% end %>
+<%# end %>
 
 <div class="card">
   <div class="card-header">Premium vs Claims</div>

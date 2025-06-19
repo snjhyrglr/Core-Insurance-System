@@ -4,52 +4,39 @@ class Treasury::CashierEntriesController < ApplicationController
 
   def index
     set_index_variables
-    @entry = Treasury::CashierEntry.new
-    @q = index_entries.ransack(params[:q])
-    @entries = @q.result
-                 .by_branch(@branch)
-                 .by_status(@status)
-                 .by_employee(@employee)
-                 .within_date_range(@date_from, @date_to)
-                 .order(created_at: :desc)
-
-    @entries = @entries.without_receipts.posted if params[:without_pr] == "true"
-    @entries = @entries.nonlife if params[:nl] == "true"
-    @entries = @entries.where.not(product_category: :nonlife) if params[:life] == "true"
-
-    @pagy, @entries = pagy(@entries, items: 20)
+    build_search_results
   end
 
   def show
-  @coop = @entry.entriable
-  @ledgers = @entry.general_ledgers
-  @payments = @entry.payment_receipts
-  @bills = @entry.bills
-  @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
+    @coop = @entry.entriable
+    @ledgers = @entry.general_ledgers
+    @payments = @entry.payment_receipts
+    @bills = @entry.bills
+    @req = @entry.invoice_request_tracker.trackable if @entry.nonlife? && @entry.invoice_request_tracker.present?
 
-  respond_to do |format|
-    format.html
-    format.pdf do
-      action = params[:action_type] || 'download'
+    respond_to do |format|
+      format.html
+      format.pdf do
+        action = params[:action_type] || 'download'
 
-      case action
-      when 'download'
-        pdf = DownloadableInvoicePdf.new(@entry, view_context, request.host_with_port)
-        send_data pdf.render,
-          filename: "downloadable_invoice_#{@entry.id}.pdf",
-          type: 'application/pdf',
-          disposition: 'inline'
+        case action
+        when 'download'
+          pdf = DownloadableInvoicePdf.new(@entry, view_context, request.host_with_port)
+          send_data pdf.render,
+            filename: "downloadable_invoice_#{@entry.id}.pdf",
+            type: 'application/pdf',
+            disposition: 'inline'
 
-      when 'print'
-        pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port)
-        send_data pdf.render,
-          filename: "printable_invoice_#{@entry.id}.pdf",
-          type: 'application/pdf',
-          disposition: 'inline'
+        when 'print'
+          pdf = PrintableInvoicePdf.new(@entry, view_context, request.host_with_port)
+          send_data pdf.render,
+            filename: "printable_invoice_#{@entry.id}.pdf",
+            type: 'application/pdf',
+            disposition: 'inline'
+        end
       end
     end
   end
-end
 
   def new
     if params[:req_id].present?
@@ -105,7 +92,7 @@ end
         InvoiceRequestTracker.create(trackable: req, invoice: @entry)
       end
 
-      redirect_to @entry, notice: "Invoice created!"
+      redirect_to @entry, notice: 'Invoice created!'
     else
       set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
       render :new, status: :unprocessable_entity
@@ -130,7 +117,7 @@ end
     if @entry.update(entry_params)
       @entry.set_net_amount
 
-      redirect_to @entry, notice: "Entry updated"
+      redirect_to @entry, notice: 'Entry updated'
     else
       set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
 
@@ -140,11 +127,11 @@ end
 
   def for_cancellation
     @entry.update(status: :for_cancellation)
-    redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice sent for cancellation"
+    redirect_to treasury_cashier_entry_path(@entry), alert: 'Invoice sent for cancellation'
   end
 
   def cancel
-    is_return = params[:is_return] == "true" ? true : false
+    is_return = params[:is_return] == 'true' ? true : false
 
     ActiveRecord::Base.transaction do
       tracker = @entry.invoice_request_tracker
@@ -158,8 +145,8 @@ end
       if tracker.present?
         is_return ? tracker.trackable.invoice_issued! : tracker.trackable.invoice_cancelled!
 
-        if tracker.trackable_type == "LifeInvoiceRequest"
-          batches = @entry.entriable_type == "LoanInsurance::GroupRemit" ? @entry.loan_batches : @entry.batches
+        if tracker.trackable_type == 'LifeInvoiceRequest'
+          batches = @entry.entriable_type == 'LoanInsurance::GroupRemit' ? @entry.loan_batches : @entry.batches
           batches.update_all(invoice_id: nil)
         end
       end
@@ -168,9 +155,9 @@ end
     end
 
     if is_return
-      redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice returned" if @entry.pending!
+      redirect_to treasury_cashier_entry_path(@entry), alert: 'Invoice returned' if @entry.pending!
     else
-      redirect_to treasury_cashier_entry_path(@entry), alert: "Invoice cancelled" if @entry.cancelled!
+      redirect_to treasury_cashier_entry_path(@entry), alert: 'Invoice cancelled' if @entry.cancelled!
     end
   end
 
@@ -179,7 +166,7 @@ end
     set_printout_variables(@receipt)
 
     respond_to do |format|
-      format.pdf { render pdf: "OR##{@receipt.or_no}", page_size: "A4" }
+      format.pdf { render pdf: "OR##{@receipt.or_no}", page_size: 'A4' }
     end
   end
 
@@ -188,7 +175,7 @@ end
     set_printout_variables(@receipt)
 
     respond_to do |format|
-      format.pdf { render pdf: "OR##{@receipt.or_no}", page_size: "A4" }
+      format.pdf { render pdf: "OR##{@receipt.or_no}", page_size: 'A4' }
     end
   end
 
@@ -206,7 +193,7 @@ end
 
       render json: { branches: branches.as_json(only: [:id, :name]), plans: plans.as_json(only: [:id, :name]) }
     else
-      render json: { error: "Invalid cooperative ID" }, status: :not_found
+      render json: { error: 'Invalid cooperative ID' }, status: :not_found
     end
   end
 
@@ -221,12 +208,159 @@ end
   end
 
   private
+
+  def build_search_results
+    # Debug: Log the exact parameters being used
+    Rails.logger.info '=== Treasury Index Debug ==='
+    Rails.logger.info "Params: #{params.inspect}"
+    Rails.logger.info "Current user head?: #{current_user.head?}"
+    Rails.logger.info "Employee from params: #{@employee.inspect}"
+    Rails.logger.info "without_pr param: #{params[:without_pr]}"
+    Rails.logger.info "Using Meilisearch approach: #{params[:without_pr] == 'true' ? 'search_without_payment_receipts' : 'standard_search'}"
+
+    if params[:without_pr] == 'true'
+      handle_without_receipts_search
+    else
+      handle_standard_search
+    end
+  end
+
+  def handle_without_receipts_search
+    # Use the new Meilisearch method that includes the without receipts logic
+    begin
+      meilisearch_results = Treasury::CashierEntry.search_without_payment_receipts(search_term, search_options)
+      if meilisearch_results.nil?
+        # Fallback to empty result set if search fails
+        @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+      else
+        @pagy, @entries = pagy_meilisearch(meilisearch_results, items: 20)
+      end
+    rescue StandardError => e
+      Rails.logger.error "Meilisearch error in handle_without_receipts_search: #{e.message}"
+      @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+    end
+  end
+
+  def handle_standard_search
+    begin
+      meilisearch_results = Treasury::CashierEntry.pagy_search(search_term, search_options)
+      if meilisearch_results.nil?
+        # Fallback to empty result set if search fails
+        @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+      else
+        @pagy, @entries = pagy_meilisearch(meilisearch_results, items: 20)
+      end
+    rescue StandardError => e
+      Rails.logger.error "Meilisearch error in handle_standard_search: #{e.message}"
+      @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+    end
+  end
+
+  # def perform_meilisearch
+  #   # This method is no longer needed since we're using the class methods
+  #   if filter_string.present?
+  #     Treasury::CashierEntry.search(search_term, filter: filter_string, sort: ['or_date:desc'])
+  #   else
+  #     Treasury::CashierEntry.search(search_term, sort: ['or_date:desc'])
+  #   end
+  # end
+
+  # def extract_ids_from_search_results(search_results)
+  #   # This method is no longer needed since we're not doing hybrid approach
+  #   return [] unless search_results.present?
+
+  #   if search_results.respond_to?(:hits)
+  #     search_results.hits.map { |hit| hit['id'] }
+  #   elsif search_results.is_a?(Array)
+  #     search_results.map(&:id)
+  #   else
+  #     []
+  #   end
+  # end
+
+  def search_term
+    @search_term ||= params[:search].present? ? params[:search] : '*'
+  end
+
+  def search_options
+    options = { sort: ['or_date:desc'] }
+    options[:filter] = filter_string if filter_string.present?
+    options
+  end
+
+  def filter_string
+    @filter_string ||= build_filters.join(' AND ')
+  end
+
+  def build_filters
+    filters = []
+    filters.concat(date_filters)
+    filters.concat(category_filters)
+    filters.concat(user_filters)
+    filters.concat(status_filters)
+    filters.compact.reject(&:blank?)
+  end
+
+  def date_filters
+    filters = []
+    date_from = parse_date(params[:date_from])
+    date_to = parse_date(params[:date_to])
+
+    filters << "or_date >= #{date_from.iso8601.inspect}" if date_from
+    filters << "or_date <= #{date_to.iso8601.inspect}" if date_to
+    filters
+  end
+
+  def category_filters
+    filters = []
+
+    # Handle product category filtering
+    if params[:product_category].present? && params[:product_category] != 'All'
+      filters << "product_category = #{params[:product_category].to_i}"
+    end
+
+    filters
+  end
+
+  def user_filters
+    filters = []
+
+    # Apply employee filter when present in params
+    if params[:u].present?
+      filters << "employee_id = #{params[:u].to_i}"
+    end
+
+    # Apply branch filter for non-head users
+    filters << "branch_id = #{current_user.userable.branch.id}" if current_user.present? && !current_user.head?
+    filters
+  end
+
+  def status_filters
+    filters = []
+
+    # Only add status filter if not using without_pr (which handles its own status filtering)
+    if params[:without_pr] != 'true' && @status.present?
+      status_enum_value = Treasury::CashierEntry.statuses[@status.to_s]
+      filters << "status = #{status_enum_value}" if status_enum_value.present?
+    end
+
+    filters
+  end
+
+  def parse_date(date_param)
+    Date.parse(date_param) rescue nil
+  end
+
+  def log_search_filters
+    Rails.logger.info "Meilisearch filters: #{filter_string}" if filter_string.present?
+  end
+
   def entry_params
     params.require(:treasury_cashier_entry).permit(
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao, :coop_branch_name
     )
   end
 
@@ -242,7 +376,7 @@ end
     @status = params[:status]
     @date_from = params[:date_from]
     @date_to = params[:date_to]
-    @employee = params[:u]
+    @employee = Employee.find(params[:u]) if params[:u].present?
     @branch = Branch.find(params[:branch_id]) if params[:branch_id].present?
   end
 

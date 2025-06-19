@@ -43,7 +43,7 @@
             <% elsif entry.posted? %>
               <%= link_to '<i class="bi bi-pencil"></i><span> Edit</span>'.html_safe, entry.decorate.edit_path, 
                 class: 'btn btn-outline-primary btn-sm mt-1', 
-                data: {turbo_frame: 'modal-lg'} if entry.post_date >= 24.hours.ago 
+                data: {turbo_frame: 'modal-lg'} if entry.post_date.present? && entry.post_date >= 24.hours.ago 
               %> 
               <%= link_to '<i class="bi bi-x-circle-fill"></i><span> Cancel</span>'.html_safe, new_treasury_cashier_entry_remark_path(entry), 
                 data: {turbo_frame: 'reg_form_modal'}, 
@@ -77,8 +77,15 @@
 
       <% if entry.coop_branch.present? %>
         <div class="row mb-3">
-          <span class="small fw-bold col-2">Branch: </span>
-          <span class="small col-10"><%= entry.coop_branch %></span>
+          <span class="small fw-bold col-2">Coop Branch: </span>
+          <span class="small col-10"><%= entry.coop_branch.name.upcase %></span>
+        </div>
+      <% end %>
+
+      <% if !entry.coop_branch.present? && entry.coop_branch_name.present? %>
+        <div class="row mb-3">
+          <span class="small fw-bold col-2">Coop Branch: </span>
+          <span class="small col-10"><%= entry.coop_branch_name.upcase %></span>
         </div>
       <% end %>
 

@@ -3,6 +3,7 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
   
   def view_columns
     @view_columns ||= {
+      coop_name: {source: 'Cooperative.name', cond: :like},
       remit_name: { source: "GroupRemit.name", cond: :like },
       invoice: { source: "GroupRemit.official_receipt", cond: :eq },
       premium: { source: "premium", searchable: false, orderable: true },
@@ -14,6 +15,7 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
   def data
     records.map do |record|
       {
+        coop_name: record.cooperative.name,
         remit_name: record.name,
         invoice: record.official_receipt,
         premium: ActionController::Base.helpers.number_to_currency(
@@ -72,9 +74,9 @@ class OldProcessReceiptsDatatable < AjaxDatatablesRails::ActiveRecord
           WHEN group_remits.type = 'LoanInsurance::GroupRemit' THEN
             SUM(
               CASE
-                WHEN loan_insurance_batches.adjusted_premium_due IS NOT NULL 
-                  AND loan_insurance_batches.adjusted_premium_due > 0
-                THEN loan_insurance_batches.adjusted_premium_due
+                WHEN loan_insurance_batches.adjusted_prem IS NOT NULL 
+                  AND loan_insurance_batches.adjusted_prem > 0
+                THEN loan_insurance_batches.adjusted_prem
                 ELSE loan_insurance_batches.premium
               END
             )
