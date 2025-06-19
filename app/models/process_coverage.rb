@@ -602,7 +602,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.for_vp_approvals(user)
-    where(status: :for_vp_approval)
+    where(status: [:for_vp_approval, :for_head_approval], branch_id: user.userable.branch.territory.branches.pluck(:id))
   end
 
   def check_approver
