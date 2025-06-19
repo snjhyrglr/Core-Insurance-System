@@ -4,20 +4,20 @@
     <% @batch_gyrt = Batch.where(coop_member: @coop_member) %>
     <% @batch_gyrt.group_by(&:agreement_benefit).each do |agreement_benefit, batch| %>
       <tr>
-        <td colspan=5> <strong><%= agreement_benefit.agreement.plan %></strong> <br>
-          <%= agreement_benefit.name %> <br>
+        <td colspan=5> <strong><%= agreement_benefit&.agreement&.plan %></strong> <br>
+          <%= agreement_benefit&.name %> <br>
           <%# add view claims button %>
           <% if @coop_member.process_claims.present? %>
             <%= link_to 'View Claims', show_coop_claims_process_claim_path(@coop_member.process_claims.last), class: 'btn btn-sm btn-warning' %>
           <% else %>
-            <%= link_to 'File Claims', new_coop_claims_process_claims_path(cm: @coop_member, ab: agreement_benefit, a: agreement_benefit.agreement), class: 'btn btn-sm btn-warning' %>
+            <%= link_to 'File Claims', new_coop_claims_process_claims_path(cm: @coop_member, ab: agreement_benefit, a: agreement_benefit&.agreement), class: 'btn btn-sm btn-warning' %>
           <% end %>
         </td>
         <td>
           <table class="table align-middle">
             <tbody>
-              <% prod_benefit = agreement_benefit.get_product_benefits %>
-              <% prod_benefit.each do |pb| %>
+              <% prod_benefit = agreement_benefit&.get_product_benefits %>
+              <% prod_benefit&.each do |pb| %>
                 <tr>
                   <td><small><%= pb.benefit %></small></td>
                   <td class="text-end"><small><%= to_curr(pb.coverage_amount) %></small></td>
