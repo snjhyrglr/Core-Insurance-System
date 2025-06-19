@@ -9,6 +9,6 @@ class Treasury::InvoiceReceipt < ApplicationRecord
   private
 
   def reindex_invoice
-    invoice.ms_index! if invoice
+    invoice.index! if invoice
   end
 end

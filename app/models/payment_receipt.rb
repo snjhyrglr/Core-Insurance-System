@@ -52,7 +52,7 @@ class PaymentReceipt < ApplicationRecord
   private
 
   def reindex_associated_invoices
-    invoices.each(&:ms_index!)
+    invoices.each(&:index!)
   end
 
   def cash_or_check_is_present?

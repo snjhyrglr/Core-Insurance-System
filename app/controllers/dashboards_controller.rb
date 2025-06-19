@@ -96,11 +96,11 @@ class DashboardsController < ApplicationController
       @gyrt_total_premium = Treasury::CashierEntry.total_gyrt_premium_new(@agreements, @selected_year) + Treasury::CashierEntry.total_gyrt_premium_old(@agreements, @selected_year)
       @gyrt_total_agent_sf = Treasury::CashierEntry.compute_gyrt_agent_sf(@agreements, @selected_year)
 
-   
+
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
 
       @total_old_process = Treasury::CashierEntry.total_old_process(@agreements, @selected_year)
-      @total_old_premium = Treasury::CashierEntry.total_premium_old(@agreements, @selected_year) 
+      @total_old_premium = Treasury::CashierEntry.total_premium_old(@agreements, @selected_year)
 
       @for_underwriting_count = GroupRemit.for_underwriting_process(@agreements, @selected_year)
 
@@ -340,9 +340,9 @@ class DashboardsController < ApplicationController
     # @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
     @corrected2 = GroupRemit.remittance_with_corrected_lppi
     @for_correction2 = GroupRemit.remittance_with_for_correction_lppi
-    
+
     @lppi_corrections = LoanInsurance::Batch.joins(:batch_remarks).where(creator_id: current_user, batch_remarks: { status: 7 })
-    
+
     if params[:search].present?
       @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
     end

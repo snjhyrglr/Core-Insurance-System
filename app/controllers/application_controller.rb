@@ -6,7 +6,7 @@ class ApplicationController < ActionController::Base
                 :set_agreement_team, :set_branch
   before_action :clear_stored_location, only: [:new]
 
-              
+
 
   # authorize_resource unless: :devise_controller?
 
@@ -171,7 +171,7 @@ class ApplicationController < ActionController::Base
     elsif resource.userable_type == "Agent"
       agent_dashboards_path
     else
-      
+
       super
     end
   end
