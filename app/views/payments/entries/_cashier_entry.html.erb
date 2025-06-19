@@ -57,7 +57,7 @@
 
           <% if entry.cancelled? %>
             <p class='mb-0'><small><strong>Cancel Date:</strong> <span class='text-primary'><%= to_shortdate entry.cancelled_date %></span></small></p>
-            <p class='mb-0'><small><strong>By:</strong> <span class='text-primary'><%= entry.editor.userable.initials_name %></span></small></p>
+            <p class='mb-0'><small><strong>Cabcelled by:</strong> <span class='text-primary'><%= entry.editor.userable.initials_name %></span></small></p>
           <% end %>
         </div>
       </div>

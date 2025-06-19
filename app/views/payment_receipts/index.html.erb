@@ -45,7 +45,7 @@
     <% if @payment_receipts.present? %>
       <% @payment_receipts.each do |pr| %>
         <tr>
-          <td class="text-center"><%= link_to pr.receipt_no, pr, class: "text-primary" %></td>
+          <td class="text-center"><%= link_to pr, pr, class: "text-primary" %></td>
           <td class="text-center"><%= month_day_year(pr.receipt_date) %></td>
           <td><%= pr.payor %></td>
           <td><%= pr.particulars %></td>

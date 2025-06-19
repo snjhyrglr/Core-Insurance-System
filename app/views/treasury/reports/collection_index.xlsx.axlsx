@@ -49,7 +49,7 @@ wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
       i.coop,
       i.or_no,
       i.or_date,
-      pr.receipt_no,
+      pr.to_s,
       pr.receipt_date,
       i.agreement.plan,
       i.agent.present? ? i.agent : "-",
