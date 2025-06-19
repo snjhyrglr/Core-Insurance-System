@@ -530,7 +530,14 @@ class GroupRemit < ApplicationRecord
     end
   
     if pending? || under_review?
-      return scope.where(insurance_status: %i[encoded for_review approved pending]).sum(:coop_sf_amount)
+      coop_sf_values = scope
+        .where(insurance_status: %i[encoded for_review approved pending])
+        .map do |batch|
+          value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+          value.round(2)
+        end
+    
+      return coop_sf_values.sum.round(2)
     end
   
     if type == "LoanInsurance::GroupRemit"
