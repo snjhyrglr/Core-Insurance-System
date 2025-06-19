@@ -1,0 +1,27 @@
+<%= current_user.id %>
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Coverage Details</th>
+            <th scope="col">Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% @lppi_corrections.each do |b| %>
+            <tr>
+                <td><%= b.id %></td>
+                <td>
+                    <%= b.coop_member.get_fullname %> <br>
+                    <small><%= to_shortdate(b.coop_member.member.birth_date) %> | </small> <br>
+                    <small><%= b.cooperative %></small>
+                </td>
+                <td>
+                    <% b.remarks.each do |r| %>
+                        <small><%= "-#{r.remark}" %></small> <br>
+                    <% end %>
+                </td>
+            </tr>
+        <% end %>
+    </tbody>
+</table>

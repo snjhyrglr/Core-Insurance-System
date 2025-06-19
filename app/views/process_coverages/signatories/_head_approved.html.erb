@@ -15,10 +15,16 @@
       <div class="mb-3">
         <span class="text-uppercase">Approved by:</span>
       </div>
-      <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.branch&.get_head_underwriter&.signed_fullname %></span>
-      <div>
-        <span class="text-uppercase"><%= @process_coverage.branch&.get_head_underwriter&.designation %></span>
-      </div>
+      <% if @process_coverage.who_approved.present? %>
+        <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage&.who_approved&.signed_fullname %></span>
+        <div>
+          <span class="text-uppercase"><%= @process_coverage&.who_approved&.designation %></span>
+        </div>
+      <% else %>
+        <span class="text-uppercase fw-bold fst-italic"><%= @process_coverage.branch&.get_head_underwriter&.signed_fullname %></span>
+        <div>
+          <span class="text-uppercase"><%= @process_coverage.branch&.get_head_underwriter&.designation %></span>
+      <% end %>
     </div>
   </div>
 </div>

@@ -166,7 +166,7 @@
                   <i class="fas fa-archive dashboard-icon text-secondary"></i>
                   <span class="card-title">Total Collection Receipts (OLD PROCESS)</span>
                 </div>
-                <div class="card-value"><%= @total_old_process %></div>
+                <div class="card-value"><%= @total_old_process.count %></div>
               </div>
               <div class="card-footer d-flex justify-content-between align-items-center">
                 <%= link_to "See Collection Receipts", agents_old_process_receipts_index_path, class: "card-link" %>

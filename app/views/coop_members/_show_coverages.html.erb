@@ -57,7 +57,7 @@
   <div class="mb-3">
     <%= content_tag :strong, "LPPI coverages" %>
     <% batch = @batch_lppi.first %>
-    <%= link_to 'File Claims', new_coop_claims_process_claims_path(cm: @coop_member, a: batch.group_remit.agreement.id), class: 'btn btn-sm btn-warning', data: { turbo_frame: "reg_form_modal_xl" } %>
+    <%= link_to 'File Claims', new_coop_claims_process_claims_path(cm: @coop_member, a: batch.group_remit.agreement.id), class: 'btn btn-sm btn-warning', data: { turbo_frame: "remote_modal" } %>
     <br>
   </div>
   <table class="table table-bordered table-hover align-middle">

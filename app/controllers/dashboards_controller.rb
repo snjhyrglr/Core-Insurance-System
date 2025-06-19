@@ -89,24 +89,28 @@ class DashboardsController < ApplicationController
 
       @process_claims = Claims::ProcessClaim.agent_coop_claims(@selected_fiscal_year, allowed_cooperative_ids)
       @lppi_batches = GroupRemit.lppi_group_remits(@agreements)
-      @lppi_total_premium = Treasury::CashierEntry.compute_lppi_premium(@agreements, @selected_year)
       @lppi_agent_sf = Treasury::CashierEntry.compute_lppi_agent_sf(@agreements, @selected_year)
 
       @agent_gyrt_agreements = Agreement.gyrts.where(agent: @agent)
 
-      @gyrt_total_premium = Treasury::CashierEntry.compute_gyrt_premium(@agreements, @selected_year)
+      @gyrt_total_premium = Treasury::CashierEntry.total_gyrt_premium_new(@agreements, @selected_year) + Treasury::CashierEntry.total_gyrt_premium_old(@agreements, @selected_year)
       @gyrt_total_agent_sf = Treasury::CashierEntry.compute_gyrt_agent_sf(@agreements, @selected_year)
 
-      @total_gross_premium = @lppi_total_premium + @gyrt_total_premium
+
       @total_computed_agent_sf = @lppi_agent_sf + @gyrt_total_agent_sf
 
-      @total_old_process = Treasury::CashierEntry.total_old_process_count(@agreements, @selected_year)
+      @total_old_process = Treasury::CashierEntry.total_old_process(@agreements, @selected_year)
+      @total_old_premium = Treasury::CashierEntry.total_premium_old(@agreements, @selected_year)
+
       @for_underwriting_count = GroupRemit.for_underwriting_process(@agreements, @selected_year)
 
       @total_life_collection_receipts = Treasury::CashierEntry.total_life_collection_receipts(@agreements, @selected_year)
       @total_invoices = LifeInvoiceRequest.agent_invoices_count(@agreements, @selected_year)
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
       @pending_agent_com = Treasury::CashierEntry.pending_agent_com(@agreements, @selected_year.to_i)
+
+      @lppi_total_premium = Treasury::CashierEntry.total_lppi_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_lppi_premium_new(@agreements, @selected_year)
+      @total_gross_premium = @total_old_premium + @total_life_collection_receipts.sum(:amount)
       # binding.irb
 
       @sorted_plans = @full_plans_data.sort_by do |plan_name, count|
@@ -337,6 +341,8 @@ class DashboardsController < ApplicationController
     @corrected2 = GroupRemit.remittance_with_corrected_lppi
     @for_correction2 = GroupRemit.remittance_with_for_correction_lppi
 
+    @lppi_corrections = LoanInsurance::Batch.joins(:batch_remarks).where(creator_id: current_user, batch_remarks: { status: 7 })
+
     if params[:search].present?
       @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
     end
@@ -406,13 +412,18 @@ class DashboardsController < ApplicationController
     else
       @fiscal_year = FiscalYear.find_by('start_date <= ? AND end_date >= ?', Date.today, Date.today)
     end
-    # UNDERWRITINGF
-    @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })# .where.not(group_remit: { gross_premium: nil })
+    # UNDERWRITING
+    @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })#.where.not(group_remit: { gross_premium: nil })
+    @received_process_coverages = ProcessCoverage.get_received_per_territories(current_user)
     @for_approval_pcs = ProcessCoverage.includes(:group_remit).where(status: :for_vp_approval)
-    @approved_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :approved).where(territory: { id: current_user.userable.branch.territory.id })
-    @denied_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
+    # @approved_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :approved).where(territory: { id: current_user.userable.branch.territory.id })
+    @approved_pcs = ProcessCoverage.get_approved_per_territories(current_user)
+    # @denied_pcs = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :denied).where(territory: { id: current_user.userable.branch.territory.id })
+    @denied_pcs = ProcessCoverage.get_denied_per_territories(current_user)
     @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
     @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
+
+    @request_reprocess_coverages = ProcessCoverage.territory_for_reprocess_approval(current_user)
 
     @cf_availments = Claims::CfAvailment.all
     @cf_replenishes = Claims::CfReplenish.all

@@ -20,6 +20,9 @@
         <li class="nav-item" role="presentation">
           <button class="nav-link" data-bs-toggle="tab" id="insurance-tab" type="button" data-bs-target="#insurance" role="tab" aria-controls="insurance">Insurance Details</button>
         </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" data-bs-toggle="tab" id="claims-tab" type="button" data-bs-target="#claims" role="tab" aria-controls="claims">Claims Filed</button>
+        </li>
       </ul>
       <div class="tab-content container mt-3" id="myTabControl2">
         <div class="tab-pane fade show active" role="tabpanel" id="current" aria-labelledby="current-tab">
@@ -28,6 +31,10 @@
         <div class="tab-pane fade show" role="tabpanel" id="insurance" aria-labelledby="insurance-tab">
           <%= render  partial: 'show_coverages', locals: { member: @member, coop_member: @coop_member } %>
         </div>
+        <div class="tab-pane fade show" role="tabpanel" id="claims" aria-labelledby="claims-tab">
+          <%= render 'claims/process_claims/coop_member_filed', coop_member: @coop_member %>
+        </div>
+        
       </div>
     </div>
   </div>
