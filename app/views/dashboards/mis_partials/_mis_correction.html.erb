@@ -21,7 +21,7 @@
               <% @for_correction2.each do |batch| %>
                 <% coop_member = CoopMember.find(batch.coop_member_id)%>
                 <tr>
-                  <td><%= coop_member %></td>
+                  <td><%= batch.coop_member %></td>
                   <td><%= batch.group_remit.agreement.cooperative %></td>
                   <td><%= batch.group_remit.official_receipt %></td>
                   <td><%= link_to "View Remark(s)", modal_remarks_process_coverage_path(batch.group_remit.process_coverage, batch: batch, batch_type: batch.class.name), data: { turbo_frame: "reg_form_modal", turbo: true } %></td>
