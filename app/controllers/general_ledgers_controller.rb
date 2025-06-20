@@ -167,9 +167,10 @@ class GeneralLedgersController < ApplicationController
 
     if @entry.update(status: :posted, post_date: Date.today)
       with_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker.present? }
-      
+      life_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker.trackable_type == "LifeInvoiceRequest" }
+
       if @entry.invoices.present? && with_requests
-        PaymentService.new(@entry, current_user).post_payment if with_requests && tracker.trackable_type == "LifeInvoiceRequest"
+        PaymentService.new(@entry, current_user).post_payment if with_requests && life_requests
       end
     end
 
