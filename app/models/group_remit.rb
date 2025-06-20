@@ -931,6 +931,18 @@ class GroupRemit < ApplicationRecord
 
   end
 
+  def production_premium
+    prem = 0
+    batches.each do |batch|
+      if is_old_process?
+        prem += batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.premium.to_d
+      else
+        prem += batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+      end
+    end
+    prem
+  end
+
   def total_premium(status = nil)
     if type == "LoanInsurance::GroupRemit"
       scope = batches

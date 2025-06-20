@@ -748,7 +748,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head?
       (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable
     elsif current_user.senior_officer?
-      (for_vp_approval? && current_user.senior_officer?)
+      (for_head_approval? || for_vp_approval?) && current_user.senior_officer?
     end
 
     # if current_user.analyst?

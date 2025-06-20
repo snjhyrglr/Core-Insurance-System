@@ -85,7 +85,7 @@ class Reports::UndProcessedCsvJob
 
   def csv_headers
     ["Code", "Reference#", "Invoice No.", "Invoice Date", "Effectivity", "Expiry", "Cooperative", "Plan", "Marketing",
-     "Member Count", "Gross Premium", "Coop Service Fee", "Unused", "Net Premium",
+     "Member Count", "System Premium", "Encoded Premium", "Coop Service Fee", "Unused", "Net Premium",
      "Region", "Date", "Processor", "Status", "MIS Status", "C.R.", "Old Process?"]
   end
 
@@ -118,7 +118,8 @@ class Reports::UndProcessedCsvJob
       agreement&.agent,
       group_remit&.count_batches,
       # group_remit&.total_premium_paid("all")
-      group_remit.is_old_process? ? group_remit.old_process_gross_premium : group_remit.total_premium,
+      group_remit.production_premium,
+      group_remit.production_premium,
       # group_remit&.total_coop_comm("all"),
       group_remit.is_old_process? ? group_remit.coop_comm_system_prem : group_remit.total_coop_comm("all"),
       group_remit&.total_unused_prem("all"),
