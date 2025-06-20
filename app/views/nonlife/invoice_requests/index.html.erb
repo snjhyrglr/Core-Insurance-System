@@ -7,9 +7,11 @@
     <%= render 'accounting/shared/date_filter', url: nonlife_invoice_requests_path, req_type: params[:pt] %>
   </div>
 </div>
+
 <div class="<%= flex_justify_align('end') %> mb-2">
   <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
 </div>
+
 <% if @requests.empty? %>
   <div class="text-center">
     <h4>Hooray! No requests at this time.</h4>
@@ -28,7 +30,11 @@
       </div>
       <div class="<%= flex_justify_align('','center', true) %>">
         <span class="text-primary small">Request ID: <%= req.id %></span>
-        <%= content_tag :h5, req.policyholder_name, class: "mb-0" %>
+        <div class="">
+          <%= content_tag :h5, req.policyholder_name, class: "mb-0" %>
+          <%= content_tag :p, "FAO: #{req.fao}", class: "mb-0" if req.fao.present? %>
+          <%= content_tag :p, "Branch: #{req.coop_branch}", class: "mb-0" if req.coop_branch.present? %>
+        </div>
       </div>
       <div class="<%= flex_justify_align('','end', true) %>">
         <%= content_tag :h5, req.branch_code, class: "mb-0" %>
@@ -88,4 +94,7 @@
   </div>
 <% end %>
 
+<div class="<%= flex_justify_align('end') %> mb-2">
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+</div>
 

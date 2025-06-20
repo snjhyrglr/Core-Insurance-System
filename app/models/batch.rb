@@ -205,7 +205,6 @@ class Batch < ApplicationRecord
     # approved_batches = self.approved
     approved_batches = self.where(insurance_status: [:approved, :reconsidered])
 
-
     gross_prem = 0
 
     approved_batches.each do |batch|
@@ -247,12 +246,23 @@ class Batch < ApplicationRecord
     # approved_batches = self.approved
     approved_batches = self.where(insurance_status: [:approved, :reconsidered])
     net_prem = 0
+
     approved_batches.each do |batch|
       due = batch.system_premium.to_d > 0 ? batch.system_premium.to_d : batch.premium.to_d
-      net_prem += (batch.class == LoanInsurance::Batch && batch.adjusted_premium_due.to_d > 0) ? batch.adjusted_premium_due.to_d : due.to_d
+
+      if batch.class == LoanInsurance::Batch
+        if batch.adjusted_premium_due.to_d > 0
+          due = batch.adjusted_premium_due.to_d
+        else
+          due = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : due
+          unuse = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
+
+          due = (due - unuse) > 0 ? (due - unuse) : 0
+        end
+      end
+
+      net_prem += due
     end
-    # net_prem = approved_batches.sum(:premium)
-    net_prem -= approved_batches.sum(:unused) - approved_batches.sum(:excess) if self == LoanInsurance::Batch
 
     unless self.first.instance_of?(LoanInsurance::Batch)
       net_prem += self.includes(:batch_dependents)
@@ -260,7 +270,7 @@ class Batch < ApplicationRecord
     end
 
     net_prem -= self.compute_coop_commission
-    net_prem
+    net_prem.round(2)
   end
 
   #* Instance Methods *#

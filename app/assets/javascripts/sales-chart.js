@@ -85,9 +85,8 @@ function initializeSalesData(data) {
 // Initialize and update charts
 function initializeCharts(salesData, selectedMonth) {
     const allMonths = Object.keys(salesData);
-
-    const currentMonthIndex = new Date().getMonth(); // 0 = January
-    const visibleMonths = allMonths.slice(0, currentMonthIndex + 1); // up to current month
+    const currentMonthIndex = new Date().getMonth(); // 0-based
+    const months = allMonths.slice(0, currentMonthIndex + 1); // Trim to current month
 
     const salesChartElement = document.getElementById('salesChart');
     const totalSalesChartElement = document.getElementById('totalSalesChart');
@@ -97,7 +96,6 @@ function initializeCharts(salesData, selectedMonth) {
     if (salesChart) salesChart.destroy();
     if (totalSalesChart) totalSalesChart.destroy();
 
-    // Bar chart for selected month
     const ctx = salesChartElement.getContext('2d');
     salesChart = new Chart(ctx, {
         type: 'bar',
@@ -117,30 +115,35 @@ function initializeCharts(salesData, selectedMonth) {
         }
     });
 
-    // Line chart for monthly performance (up to current month)
     const totalSalesCtx = totalSalesChartElement.getContext('2d');
-    const monthlyActual = visibleMonths.map(month => salesData[month].actual);
 
-    // Calculate cumulative target for each month
-    const monthlyTargetValue = monthlyTargetSales[visibleMonths[0]];
-    const monthlyTarget = visibleMonths.map((_, index) => monthlyTargetValue * (index + 1));
+    let totalActual = 0, totalTarget = 0;
+    const cumulativeActual = months.map(month => {
+        totalActual += salesData[month].actual;
+        return totalActual;
+    });
+
+    const cumulativeTarget = months.map(month => {
+        totalTarget += salesData[month].target;
+        return totalTarget;
+    });
 
     totalSalesChart = new Chart(totalSalesCtx, {
         type: 'line',
         data: {
-            labels: visibleMonths,
+            labels: months,
             datasets: [
                 {
-                    label: "Monthly Actual Sales",
-                    data: monthlyActual,
+                    label: "Total Actual Sales",
+                    data: cumulativeActual,
                     borderColor: "#28a745",
                     backgroundColor: "rgba(40, 167, 69, 0.2)",
                     fill: true,
                     tension: 0.3
                 },
                 {
-                    label: "Cumulative Target Sales",
-                    data: monthlyTarget,
+                    label: "Total Target Sales",
+                    data: cumulativeTarget,
                     borderColor: "#ffc107",
                     backgroundColor: "rgba(255, 193, 7, 0.2)",
                     fill: true,
@@ -156,22 +159,27 @@ function initializeCharts(salesData, selectedMonth) {
     });
 }
 
+
 // Function to update sales chart when month changes
 function updateSalesChart(salesData, selectedMonth) {
-    if (salesChart) {
-        salesChart.data.datasets[0].label = `${selectedMonth} Sales (Actual: ${formatCurrency(salesData[selectedMonth].actual)}, Target: ${formatCurrency(salesData[selectedMonth].target)})`;
-        salesChart.data.datasets[0].data = [salesData[selectedMonth].actual, salesData[selectedMonth].target];
-        salesChart.update();
+    if (!salesChart) return;
+
+    const months = Object.keys(salesData);
+    const monthIndex = months.indexOf(selectedMonth);
+
+    let cumulativeActual = 0;
+    let cumulativeTarget = 0;
+
+    for (let i = 0; i <= monthIndex; i++) {
+        cumulativeActual += salesData[months[i]].actual;
+        cumulativeTarget += salesData[months[i]].target;
     }
+
+    salesChart.data.datasets[0].label = `Cumulative Sales up to ${selectedMonth} (Actual: ${formatCurrency(cumulativeActual)}, Target: ${formatCurrency(cumulativeTarget)})`;
+    salesChart.data.datasets[0].data = [cumulativeActual, cumulativeTarget];
+    salesChart.update();
 }
 
-// Listen for year selection changes and fetch new data
-document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById('yearSelector')?.addEventListener('change', function () {
-        const selectedYear = this.value;
-        fetchSalesData(selectedYear);
-    });
-});
 
 // Ensure the charts load correctly with Turbo
 document.addEventListener("turbo:load", function () {

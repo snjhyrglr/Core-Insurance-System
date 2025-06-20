@@ -17,4 +17,8 @@ module Treasury::CashierEntryHelper
       "INVOICES"
     end
   end
+
+  def within_24_hours?(entry)
+    entry.post_date.present? && entry.post_date >= 24.hours.ago
+  end
 end

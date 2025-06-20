@@ -76,7 +76,7 @@ class DownloadableReceiptPdf < Prawn::Document
       bounding_box([@w / 2, bounds.top - 7], width: @w / 2, height: 45) do
         font_size(11) { text 'COLLECTION RECEIPT', style: :bold, align: :center }
         move_down 3
-        font_size(14) { text "#{@payment_receipt.receipt_no}", color: 'CC0000', align: :center }
+        font_size(14) { text "#{@payment_receipt.to_s}", color: 'CC0000', align: :center }
       end
     end
   end
@@ -96,6 +96,8 @@ class DownloadableReceiptPdf < Prawn::Document
           name = "#{@payment_receipt.payor} #{branch_name}"
         end
 
+        fao = @payment_receipt.fao || @payment_receipt.invoices&.first&.fao
+        name += " FAO: #{fao}" if fao.present?
         address = @payment_receipt.try(:payor_address) || 'N/A'
         tin = @payment_receipt.try(:tin_number) || 'N/A'
 

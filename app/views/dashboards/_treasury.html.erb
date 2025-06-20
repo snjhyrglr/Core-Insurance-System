@@ -84,7 +84,7 @@
     </div>
 
     <div class="card-group mb-3">
-      <%= render 'treasury_card_1', title: 'FOR RECEIPT', count: @nl_or_without_pr.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true, nl: true) %> 
+      <%= render 'treasury_card_1', title: 'FOR RECEIPT', count: @nl_or_without_pr.count, url: treasury_cashier_entries_path(u: current_user.userable.id, without_pr: true, nl: true, product_category: 1) %> 
       <%= render 'treasury_card_1', title: 'FOR INVOICE', count: @nonlife_requests.count, url: nonlife_invoice_requests_path %>
     </div>
    
@@ -106,16 +106,16 @@
     <h5>INVOICES</h5>
     <div class="card-group mb-3">
       <%= render 'treasury_card_2', title: 'OVERALL', count: @nl_encoded_ors.count, amount: to_currency(@nl_encoded_ors.sum(:amount)), 
-        url: treasury_cashier_entries_path(u: current_user.userable.id, nl: true), header_color: 'primary' 
+        url: treasury_cashier_entries_path(u: current_user.userable.id, nl: true, product_category: 1), header_color: 'primary' 
       %>
       <%= render 'treasury_card_2', title: 'POSTED', count: @nl_posted_ors.count, amount: to_currency(@nl_posted_ors.sum(:amount)), 
-        url: treasury_cashier_entries_path(status: :posted, u: current_user.userable.id, nl: true), header_color: 'muted'
+        url: treasury_cashier_entries_path(status: :posted, u: current_user.userable.id, nl: true, product_category: 1), header_color: 'muted'
       %>
       <%= render 'treasury_card_2', title: 'PENDING', count: @nl_pending_ors.count, amount: to_currency(@nl_pending_ors.sum(:amount)), 
-        url: treasury_cashier_entries_path(status: :pending, u: current_user.userable.id, nl: true), header_color: 'muted'
+        url: treasury_cashier_entries_path(status: :pending, u: current_user.userable.id, nl: true, product_category: 1), header_color: 'muted'
       %>
       <%= render 'treasury_card_2', title: 'CANCELLED', count: @nl_cancelled_ors.count, amount: to_currency(@nl_cancelled_ors.sum(:amount)), 
-        url: treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id, nl: true), header_color: 'danger'
+        url: treasury_cashier_entries_path(status: :cancelled, u: current_user.userable.id, nl: true, product_category: 1), header_color: 'danger'
       %>
     </div>
     

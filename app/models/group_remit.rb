@@ -530,7 +530,18 @@ class GroupRemit < ApplicationRecord
     end
   
     if pending? || under_review?
-      return scope.where(insurance_status: %i[encoded for_review approved pending]).sum(:coop_sf_amount)
+      coop_sf_values = scope
+        .where(insurance_status: %i[encoded for_review approved pending])
+        .map do |batch|
+          if type == "LoanInsurance::GroupRemit"
+            value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+          else
+            value = batch.coop_sf_amount.to_d
+          end
+          value.round(2)
+        end
+  
+      return coop_sf_values.sum.round(2)
     end
   
     if type == "LoanInsurance::GroupRemit"
@@ -542,6 +553,7 @@ class GroupRemit < ApplicationRecord
       scope.approved.sum(:coop_sf_amount)
     end
   end
+  
 
   def get_dependent_coop_commissions
     if self.instance_of?(LoanInsurance::GroupRemit)
@@ -988,12 +1000,23 @@ class GroupRemit < ApplicationRecord
   end
 
   def summary_prem_due(status = nil, paid_batches: {})
-    scope = paid_batches.present? ? paid_batches : batches
-    scope = scope.send(status) if status.present?
-    batch_with_system_prem = scope.where("system_premium > 0")
-    batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
-    batch_with_system_prem.sum(:system_premium) + batch_without_system_prem.sum(:premium)
+  scope = paid_batches.present? ? paid_batches : batches
+  scope = scope.send(status) if status.present?
+  batch_without_system_prem = scope.where("system_premium <= 0").or(scope.where(system_premium: nil))
+
+
+  scope.sum do |batch|
+    if batch.adjusted_prem.present? && batch.adjusted_prem > 0
+      batch.adjusted_prem.to_d.round(2)
+    elsif batch.system_premium.present? && batch.system_premium > 0
+      batch.system_premium.to_d.round(2)
+    else
+      batch.premium.to_d.round(2)
+    end
   end
+end
+
+
 
   def old_process_gross_premium
     batches.sum(:premium)
@@ -1074,7 +1097,14 @@ end
       unused = 0.0
       initial_unused = 0.0
       filtered_batches.each do |batch|
-        chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+        chosen_prem =
+        if batch.adjusted_prem.to_d > 0
+          batch.adjusted_prem.to_d
+        elsif batch.system_premium.to_d > 0
+          batch.system_premium.to_d
+        else
+          batch.premium.to_d
+        end
         prem += chosen_prem.round(2)
         
         chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d

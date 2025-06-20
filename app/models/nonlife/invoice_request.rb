@@ -11,6 +11,10 @@ class Nonlife::InvoiceRequest < LifeInvoiceRequest
     .order(created_at: :desc)
   }
 
+  scope :by_branch, -> (branch) {
+    where(branch_code: branch.branch_code)
+  }
+
   def to_s
     policyholder_name
   end

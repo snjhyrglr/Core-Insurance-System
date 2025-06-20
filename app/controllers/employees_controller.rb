@@ -48,6 +48,8 @@ class EmployeesController < ApplicationController
       if @employee.save
         format.html { redirect_to unauthenticated_root_path, notice: "Account created successfully. Please wait for the admin to approve your account." }
       else
+        @available_agents = Agent.order(:last_name)
+
         format.html { render 'devise/registrations/new', status: :unprocessable_entity }
       end
     end

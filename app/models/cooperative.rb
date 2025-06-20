@@ -1,6 +1,8 @@
 class Cooperative < ApplicationRecord
   validates :name, presence: true
   validates :registration_number, uniqueness: true, allow_nil: true, allow_blank: true
+
+  after_commit :reindex_cashier_entries
   before_save :upcase_name
 
   has_many :payees, dependent: :destroy
@@ -25,8 +27,8 @@ class Cooperative < ApplicationRecord
   has_many :denied_enrollees, dependent: :destroy
   has_many :notifications, as: :notifiable, dependent: :destroy
 
-  has_many :check_vouchers, as: :payable, class_name: 'Accounting::Check', dependent: :destroy
-  has_many :cashier_entries, as: :entriable, class_name: 'Treasury::CashierEntry', dependent: :destroy
+  has_many :check_vouchers, as: :payable, class_name: 'Accounting::Check'
+  has_many :cashier_entries, as: :entriable, class_name: 'Treasury::CashierEntry'
   has_many :loans, class_name: 'LoanInsurance::Loan'
   belongs_to :creator, class_name: 'User', foreign_key: 'creator_id', optional: true
   belongs_to :coop_type, optional: true
@@ -59,11 +61,11 @@ class Cooperative < ApplicationRecord
       .joins("INNER JOIN agents ON agreements.agent_id = agents.id")
       .where(agreements: { agent_id: agent_id })  # Filters by agent_id
       .select(
-        "cooperatives.id AS cooperative_id, 
-         cooperatives.name AS cooperative_name, 
-         agents.id AS agent_id, 
-         agents.name AS agent_name, 
-         COALESCE(SUM(batches.coop_sf_amount), 0) AS total_coop_sf_amount, 
+        "cooperatives.id AS cooperative_id,
+         cooperatives.name AS cooperative_name,
+         agents.id AS agent_id,
+         agents.name AS agent_name,
+         COALESCE(SUM(batches.coop_sf_amount), 0) AS total_coop_sf_amount,
          COALESCE(SUM(batches.agent_sf_amount), 0) AS total_agent_sf_amount"
       )
       .group("cooperatives.id, cooperatives.name, agents.id, agents.name")
@@ -178,5 +180,9 @@ class Cooperative < ApplicationRecord
 
   def self.ransackable_associations(auth_object = nil)
     ['vouchers', 'agreements']
+  end
+
+  def reindex_cashier_entries
+    cashier_entries.find_each(&:index!)
   end
 end
