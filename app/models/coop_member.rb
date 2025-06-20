@@ -52,8 +52,11 @@ class CoopMember < ApplicationRecord
   end
 
   def get_fullname
-    # first_letters = member.middle_name.split.map { |word| word[0] }
-    member.full_name
+    last = member&.last_name.to_s
+    first = member&.first_name.to_s
+    middle = member&.middle_name.to_s
+    suffix = member&.suffix.to_s
+    "#{last}, #{first} #{middle} #{suffix}" .strip
   end
 
   def set_full_name

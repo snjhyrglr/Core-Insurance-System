@@ -166,9 +166,11 @@ class GeneralLedgersController < ApplicationController
     # raise "Unable to post receipt, credit and debit total not equal to amount paid" if @ledgers.total_debit != @entry.amount
 
     if @entry.update(status: :posted, post_date: Date.today)
-      unless @entry.invoices.empty? || @entry.invoices.first.invoice_request_tracker.nil?
-        tracker = @entry.invoices.first.invoice_request_tracker
-        PaymentService.new(@entry, current_user).post_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
+      with_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker.present? }
+      life_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker.trackable_type == "LifeInvoiceRequest" }
+
+      if @entry.invoices.present? && with_requests
+        PaymentService.new(@entry, current_user).post_payment if with_requests && life_requests
       end
     end
 

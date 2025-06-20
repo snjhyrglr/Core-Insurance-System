@@ -196,11 +196,11 @@ module CsvGenerator
       data = data.sort_by { |record| record.coop_member&.coop_branch&.name&.to_s&.downcase || '' }
 
 
-      
+
 
       if current_user.is_coop_user? &&  !current_user.userable.admin?
 
-        coop = current_user.userable.cooperative 
+        coop = current_user.userable.cooperative
 
         if coop.consolidated_remittance
           data = data.select { |d| d.creator_id == current_user.id }
@@ -217,28 +217,28 @@ module CsvGenerator
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
 
-        
+
         if record.group_remit.is_old_process?
           if record.adjusted_prem > 0
             gross = record.adjusted_prem.to_d
-          elsif record.system_premium > 0 
+          elsif record.system_premium > 0
             gross = record.system_premium.to_d
-          else 
+          else
             gross = record.premium.to_d
           end
-        else 
+        else
           if record.adjusted_prem > 0
             gross = record.adjusted_prem.to_d
-          elsif record.system_premium > 0 
+          elsif record.system_premium > 0
             gross = record.system_premium.to_d
-          else 
+          else
             gross = record.premium.to_d
           end
         end
 
         gross = gross.round(2)
 
-        
+
         record.group_remit.is_old_process? ? record.premium.to_d : record.system_premium.to_d
         unuse = record.unused.present? ? record.unused.to_d : 0
         coop_sf = record.adjusted_coop_sf > 0 ? record.adjusted_coop_sf.to_d : record.coop_sf_amount.to_d
@@ -298,9 +298,9 @@ module CsvGenerator
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
 
-        gross = record.premium
-        coop_sf = record.coop_sf_amount
-        net = gross - coop_sf
+        gross = record.premium.to_d
+        coop_sf = record.coop_sf_amount.to_d
+        net = (gross - coop_sf).round(2)
 
         total_net += net
         csv << [

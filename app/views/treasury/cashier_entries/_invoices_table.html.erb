@@ -2,8 +2,9 @@
   <thead class="table-dark">
     <tr>
       <th>Product</th>
-      <th class="text-center">Invoice No</th>
+      <th class="text-center">Invoice</th>
       <th class="text-center" style="width: 8%; min-width: 110px">Date</th>
+      <th class="text-center" style="width: 8%; min-width: 180px">Reference</th>
       <th>Payee</th>
       <th>Particulars</th>
       <th class="text-center">Amount</th>
@@ -15,9 +16,16 @@
     <% if entries.present? %>
       <% entries.each do |entry| %>
         <tr>
-          <td><%= entry.product_category&.titleize %></td>
+          <td><%= entry&.product_category&.titleize %></td>
           <td class="text-center"><%= link_to entry.or_no, entry.decorate.show_path(origin: "index"), class: "text-primary" %></td>
           <td class="text-center"><%= month_day_year(entry.or_date) %></td>
+          <td>
+            <% if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(entry.entriable_type) %>
+              <%= entry.try(:entriable) %>
+            <% else %>
+              <%= entry.try(:policy_number) %>
+            <% end %>
+          </td>
           <td><%= entry.for_nonlife? ? entry.entriable.policyholder_name : entry.coop %></td>
           <td><%= entry.particulars %></td>
           <td class="text-end"><%= to_curr(entry.amount) %></td>

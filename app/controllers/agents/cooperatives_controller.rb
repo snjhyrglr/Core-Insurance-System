@@ -22,7 +22,7 @@ class Agents::CooperativesController < ApplicationController
       
     def show
         @cooperative = Cooperative.find(params[:id])
-        @agreements = @agent.agreements.where(cooperative: @cooperative)
+        @agreements = @agent.agreements.where(deleted: 0, cooperative: @cooperative)
         @members = @cooperative.coop_members
     end
 

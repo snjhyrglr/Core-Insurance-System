@@ -84,7 +84,7 @@
               <% pc.group_remit.cashier_entries.each do |entry| %>
                 <% if entry.payment_receipts.present? %>
                   <% entry.payment_receipts.each do |cr| %>
-                    <%= cr.receipt_no %>
+                    <%= cr.to_s %>
                   <% end %>
                 <% else %>
                   NO C.R.

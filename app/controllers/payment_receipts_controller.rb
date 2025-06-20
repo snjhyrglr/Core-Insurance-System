@@ -58,6 +58,7 @@ end
     @coop            = @invoices.first&.coop
     @address         = @invoices.first&.address
     @bank_accounts   = @product_type == :nonlife ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+    @fao             = @invoices.first&.fao&.upcase
   end
 
   # POST /payment_receipts
@@ -85,6 +86,7 @@ end
       @address         = @invoices.first&.address
       @payors          = (Cooperative.all.select(:id, :name) + Payee.all.select(:id, :name)).sort_by(&:name)
       @bank_accounts   = @product_type == :nonlife ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+      @fao             = @invoices.first&.fao&.upcase
 
       render :new, status: :unprocessable_entity
     end
@@ -97,6 +99,7 @@ end
     @coop            = @invoices.first&.coop
     @address         = @invoices.first&.address
     @bank_accounts   = @payment_receipt.nonlife?  ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+    @fao             = @invoices.first&.fao&.upcase
   end
 
   # PATCH/PUT /payment_receipts/1
@@ -111,6 +114,7 @@ end
       redirect_to @payment_receipt, notice: "Payment receipt was successfully updated.", status: :see_other
     else
       @bank_accounts = @payment_receipt.nonlife? ? Nonlife::Treasury::Account.bank_accounts : Treasury::Account.bank_accounts
+      @fao             = @invoices.first&.fao&.upcase
       render :edit, status: :unprocessable_entity
     end
   end
@@ -207,13 +211,13 @@ end
   # Only allow a list of trusted parameters through.
   def payment_receipt_params
     params.require(:payment_receipt).permit(
-      :payor, :vatable, :payor_address, :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
+      :fao, :payor, :vatable, :payor_address, :payment_id, :status, :receipt_date, :amount, :receipt_no, :accountable_id, :particulars, :cash,
       :check, :deposit_date, invoice_ids: []
     )
   end
 
   def cancel_payment
-    tracker = @payment_receipt.invoices.first.invoice_request_tracker
+    tracker = @payment_receipt.invoices.first&.invoice_request_tracker
     PaymentService.new(@payment_receipt, current_user).cancel_payment if tracker.present? && tracker.trackable_type == "LifeInvoiceRequest"
   end
 end

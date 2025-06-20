@@ -90,7 +90,7 @@
           <td style="font-size: .7rem"><%= i.coop %></td>
           <td><%= i.or_no %></td>
           <td class="text-center"><%= month_day_year i.or_date %></td>
-          <td><%= pr.receipt_no %></td>
+          <td><%= pr.to_s %></td>
           <td class="text-center"><%= month_day_year pr.receipt_date %></td>
           <td style="font-size: .7rem"><%= i.agreement&.plan %></td>
           <td style="font-size: .7rem"><%= i.agent.present? ? i.agent : "-" %></td>

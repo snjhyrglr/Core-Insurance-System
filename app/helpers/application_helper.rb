@@ -313,6 +313,8 @@ module ApplicationHelper
       content_tag(:div, 'DEVELOPMENT VERSION', class: 'alert alert-danger text-center')
     when 'demo.cis.1cisp.coop'
       content_tag(:div, 'YOU ARE CURRENTLY USING DEMO VERSION', class: 'alert alert-warning text-center')
+    when 'beta.1cisp.coop'
+      content_tag(:div, 'YOU ARE CURRENTLY USING BETA VERSION', class: 'alert alert-warning text-center')
     end
   end
 
@@ -396,23 +398,26 @@ module ApplicationHelper
 
   def display_net_premium(group_batches, coop_batches)
     if current_user.is_coop_user? && !current_user.userable.admin?
-      
-      coop = current_user.userable.cooperative 
+
+      coop = current_user.userable.cooperative
 
       if coop.consolidated_remittance
         gross = coop_batches.sum(:system_premium)
         denied = group_batches.get_denied_principal_premiums
         coop_sf = group_batches.compute_coop_commission
         net = gross - denied - coop_sf
-        to_curr(net) 
-      else 
+        to_curr(net)
+      else
         number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)
       end
-      
+
     else
       number_to_currency(group_batches.compute_net_premium, unit: "₱", precision: 2)
     end
   end
-  
 
+  def preserve_params_except(*excluded_params)
+    excluded_params += [:controller, :action, :commit]
+    params.except(*excluded_params)
+  end
 end
