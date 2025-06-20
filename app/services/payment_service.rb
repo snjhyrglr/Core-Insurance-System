@@ -7,6 +7,8 @@ class PaymentService
   def post_payment
     ActiveRecord::Base.transaction do
       @payment_receipt.invoices.each do |invoice|
+        next if invoice.invoice_request_tracker.nil?
+
         @group_remit = invoice.entriable
         @group_remit.paid!
 
@@ -32,6 +34,8 @@ class PaymentService
   def cancel_payment
     ActiveRecord::Base.transaction do
       @payment_receipt.invoices.each do |invoice|
+        next if invoice.invoice_request_tracker.nil?
+        
         @group_remit = invoice.entriable
         @group_remit.payment_verification!
 
