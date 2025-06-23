@@ -25,6 +25,7 @@
           <div class="mb-3">
             <%= f.input :ref_no %>
             <%= f.input :ref_date, as: :string, input_html: { type: "date" } %>
+              <%= f.input :ar_type, collection: ["Payment", "Payment with document", "Document"], prompt: "Select AR Type" %>
             <%= f.input :created_by_id, as: :hidden, input_html: { value: current_user.id } %>
 
             <%= hidden_field_tag :group_remit_id, group_remit.id %> <!-- ✅ This stays outside `f.` -->

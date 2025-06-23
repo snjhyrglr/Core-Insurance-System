@@ -1,39 +1,46 @@
 <%= content_tag :h1, "List of Reference Receipts" %>
+<div class="mt-4">
+  <%= link_to "← Back", request.referer || reference_receipts_path, class: "btn btn-outline-secondary" %>
+</div>
 
 
+<% if current_user.admin? %>
 <div class="text-end mb-3">
   <%= link_to new_reference_receipt_path, class: 'btn btn-primary' do %>
     New Reference Receipt
   <% end %>
 </div>
+<% end %>
 
+<table class="table table-striped table-bordered table-hover">
+  <thead>
+    <tr>
+      <th>AR No</th>
+      <th>Ref Date</th>
+      <th>Created By</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
 
-  <table class="table table-striped table-bordered table-hover">
-    <thead>
+  <tbody>
+    <% @reference_receipts.each do |reference_receipt| %>
       <tr>
-      <th>#</th>
-            <th>Ref No</th>
-            <th>Ref Date</th>
-            <th>Created By</th>
-        </tr>
-    </thead>
-
-    <tbody>
-      <% @reference_receipts.each do |reference_receipt| %>
-        <tr>
-
-        <th scope="row"><%= reference_receipt.id %></th>
         <td><%= reference_receipt.ref_no %></td>
-        <td><%= reference_receipt.ref_date %></td>
+        <td><%= reference_receipt.ref_date.strftime("%B %d, %Y") %></td>
         <td><%= reference_receipt.created_by %></td>
-    
-          <td>
-            <%= link_to 'View', reference_receipt, class: 'btn btn-secondary btn-sm' %>
-            <%= link_to 'Edit', edit_reference_receipt_path(reference_receipt), class: 'btn btn-secondary btn-sm' %>
-            <%= link_to "Delete", reference_receipt, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
-          </td>
 
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+        <td>
+          <%= link_to 'View', reference_receipt, class: 'btn btn-secondary btn-sm' %>
+
+          <% if current_user.admin? %>
+            <%= link_to 'Edit', edit_reference_receipt_path(reference_receipt), class: 'btn btn-warning btn-sm' %>
+            <%= link_to "Delete", reference_receipt, 
+      data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this AR?" },
+      class: "btn btn-danger btn-sm" %>
+
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

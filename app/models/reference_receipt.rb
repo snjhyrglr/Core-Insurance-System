@@ -5,6 +5,10 @@ class ReferenceReceipt < ApplicationRecord
   has_many :group_remits, through: :reference_receipt_group_remits
 
   validates :ref_no, presence: true, uniqueness: true
+  validates :ar_type, presence: true, inclusion: {
+    in: ["Payment", "Payment with document", "Document"],
+    message: "%{value} is not a valid AR type"
+  }
 
   def self.ransackable_attributes(auth_object = nil)
     super + ["ref_no"]

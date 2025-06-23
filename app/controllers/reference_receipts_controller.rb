@@ -8,6 +8,7 @@ class ReferenceReceiptsController < ApplicationController
 
   # GET /reference_receipts/1
   def show
+    @group_remits = ReferenceReceiptGroupRemit.where(reference_receipt_id: @reference_receipt.id)
   end
 
   # GET /reference_receipts/new
@@ -73,8 +74,9 @@ class ReferenceReceiptsController < ApplicationController
     end
 
     def reference_receipt_params
-      params.require(:reference_receipt).permit(:ref_no, :ref_date, :created_by_id)
+      params.require(:reference_receipt).permit(:ref_no, :ref_date, :ar_type, :created_by_id)
     end
+    
 
     def render_form_with_error(message)
       respond_to do |format|
