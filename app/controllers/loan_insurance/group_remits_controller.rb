@@ -29,21 +29,20 @@ class LoanInsurance::GroupRemitsController < ApplicationController
           loan_remittances = @agreement.group_remits
                                       .where(creator_id: @admin_user_acc)
                                       .order(created_at: :desc)
-          @q = loan_remittances.includes(:reference_receipt).ransack(params[:q])
+          @q = loan_remittances.ransack(params[:q])
         else
-          @q = loan_remittances.includes(:reference_receipt).ransack(params[:q])
+          @q = loan_remittances.ransack(params[:q])
         end
       else
         # ✅ Handle non-coop users (e.g., MIS)
-        @q = loan_remittances.includes(:reference_receipt).ransack(params[:q])
+        @q = loan_remittances.ransack(params[:q])
       end
     else
       @q = if current_user.is_coop_user? && @agreement.present?
         loan_remittances.where(coop_branch: current_user.userable.coop_branch)
-                        .includes(:reference_receipt)
                         .ransack(params[:q])
       else
-        loan_remittances.includes(:reference_receipt).ransack(params[:q])
+        loan_remittances.ransack(params[:q])
       end
     end
 
@@ -219,7 +218,6 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     @group_remit = @agreement.group_remits.new
     @group_remit.creator_id = current_user.id
-    @reference_receipt = ReferenceReceipt.new
 
 
     if official_receipt.present?
@@ -235,32 +233,23 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       @group_remit.mis_user = current_user.id
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
       @reference_receipt = nil
-      @group_remit.reference_receipt_id = nil
 
     elsif current_user.is_agent?
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
       @group_remit.is_old_process = false
-      @reference_receipt.ref_no = params[:ref_no]
-      @reference_receipt.amount = params[:ref_amount]
-      @reference_receipt.ref_date = params[:ref_date]
-      @reference_receipt.group_remit = @group_remit # Associate the ReferenceReceipt with the GroupRemit
-      @reference_receipt.created_by = current_user.userable.user
+
 
     else
       @group_remit.coop_branch = current_user.userable.coop_branch
       @group_remit.is_old_process = false
-      @reference_receipt = nil  # Skip ReferenceReceipt creation for non-agent users
-      @group_remit.reference_receipt_id = nil
     end
 
     begin
-      @reference_receipt.save! if @reference_receipt.present?
 
 
       if @group_remit.save!
         gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_month).count
         @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{@group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
-        @group_remit.reference_receipt_id = @reference_receipt.id if @reference_receipt.present?
 
         @group_remit.save!
 
@@ -281,12 +270,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     end
   end
 
-  def new_deposit
-    @group_remit = LoanInsurance::GroupRemit.find(params[:id])
-    @deposit = Deposit.new(reference_receipt_id: @group_remit.reference_receipt.id)
 
-    @deposits = @group_remit.reference_receipt.deposits
-  end
 
   def create_deposit
     # Ensure the correct group_remit is found using the ID

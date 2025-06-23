@@ -19,18 +19,6 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
-          <% if @group_remit.reference_receipt&.ref_no.present? %>
-            <div class="d-flex flex-column align-items-start mt-2 ms-6">
-              <p class="text-muted mb-1">
-                <strong>Reference No:</strong> <%= @group_remit.reference_receipt.ref_no %>
-              </p>
-              <p class="text-muted mb-0">
-                <strong>Deposited Amount:</strong>
-                ₱<%= number_with_precision(@group_remit.reference_receipt.amount, precision: 2, delimiter: ',') %>
-              </p>
-            </div>
-          <% end %>
-
           <% if group_remit_is_payable?(@group_remit) %>
             <%= render 'group_remits/payment', group_remit: @group_remit %>  
           <% end %>
@@ -152,3 +140,36 @@
 
 
 
+<!-- Modal -->
+<div class="modal fade" id="referenceReceiptModal" tabindex="-1" aria-labelledby="referenceReceiptModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="referenceReceiptModalLabel">New Acknowledgment Receipt</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <%= form_with(model: ReferenceReceipt.new, url: reference_receipts_path, data: { turbo_frame: "_top" }) do |form| %>
+          <div class="mb-3">
+            <%= form.label :ref_no %>
+            <%= form.text_field :ref_no, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :ref_date %>
+            <%= form.date_field :ref_date, class: "form-control" %>
+          </div>
+
+          <%= form.hidden_field :created_by_id, value: current_user.id %>
+
+          <div class="modal-footer">
+            <%= form.submit "Save", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -42,7 +42,9 @@ class GroupRemit < ApplicationRecord
   validates :official_receipt, uniqueness: true, allow_nil: true
 
   belongs_to :agreement, optional: true
-  belongs_to :reference_receipt, optional: true
+  has_many :reference_receipt_group_remits
+  has_many :reference_receipts, through: :reference_receipt_group_remits
+  # belongs_to :reference_receipt, optional: true
 
   has_one :cooperative, through: :agreement
   belongs_to :anniversary, optional: true

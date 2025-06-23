@@ -17,19 +17,17 @@
         <% if @cooperative.consolidated_remittance && current_user.is_coop_user? %>
           <%= render_save_lppi_remit_button(@group_remit) %>
         <% end %>
+        
+        
+      <!-- Trigger button -->
+      <%= button_tag type: 'button',
+                    class: 'btn btn-sm btn-primary',
+                    data: { bs_toggle: 'modal', bs_target: '#arModal' } do %>
+        <i class="bi bi-plus-circle"></i> Add AR
+      <% end %>
 
-        <% if current_user.is_mis? && @group_remit.or_number.blank? && @group_remit.is_old_process? %>
-          <%= link_to edit_or_loan_insurance_group_remit_path, class: small_btn("success"), data: {turbo_frame: 'modal'} do %>
-            <i class="bi bi-pencil-square"></i> <%= "#{@group_remit.official_receipt.present? ? "Edit" : "Add"} Invoice" %>
-          <% end %>
-        <% end %>
-
-
-        <% if current_user.is_agent? && @group_remit.or_number.blank? %>
-          <%= link_to new_deposit_loan_insurance_group_remit_path(@group_remit), class: "btn btn-sm btn-success", data: { turbo_frame: 'modal' } do %>
-            <i class="bi bi-credit-card"></i> <%= "Upload Deposit" %>
-          <% end %>
-        <% end %>
+      <!-- Modal form -->
+      <%= render 'reference_receipts/modal_form', reference_receipt: ReferenceReceipt.new, group_remit: @group_remit %>
 
       
         <div class="d-flex gap-1">

@@ -1,0 +1,9 @@
+
+<%= render @reference_receipt %>
+
+<div>
+  <%= link_to "Edit", edit_reference_receipt_path(@reference_receipt), class: 'btn btn-primary' %> |
+  <%= link_to "Back", reference_receipts_path, class: 'btn btn-primary' %>
+
+  <%= button_to "Delete", @reference_receipt, method: :delete, class: 'btn btn-danger' %>
+</div>

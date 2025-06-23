@@ -1,6 +1,7 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  resources :reference_receipts
   namespace :agents do
     get 'for_underwriting/index'
     get 'old_process_receipts/index'
