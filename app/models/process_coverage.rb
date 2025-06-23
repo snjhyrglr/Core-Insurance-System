@@ -700,7 +700,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.branch_head?
       self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_branch_head
-      
+
     elsif current_user.life_ops_head?
       self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_life_ops_head
