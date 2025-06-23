@@ -270,9 +270,9 @@ class ProcessCoveragesController < ApplicationController
     end
 
     # Analyst or Senior Officer logic
-    @analysts_x = Employee::ANALYSTS
-    if current_user.senior_officer? || current_user.head?
-      @analysts = @analysts_x.joins(:emp_approver)
+    if current_user.senior_officer? || current_user.head? || current_user.life_ops_head? || current_user.branch_head?
+      @analysts_x = Employee.get_analysts(current_user)
+      # @analysts = @analysts_x.joins(:emp_approver)
     end
 
 

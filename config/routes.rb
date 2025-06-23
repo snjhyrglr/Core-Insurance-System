@@ -30,6 +30,7 @@ Rails.application.routes.draw do
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
   get 'api/nonlife/invoice_requests', action: :index, controller: 'api/nonlife/invoice_requests'
   get 'api/nonlife/invoices', action: :index, controller: 'api/nonlife/invoices'
+  get 'api/nonlife/collection_receipts', action: :index, controller: 'api/nonlife/payment_receipts'
 
   #* Non-Life routes *#
   namespace :nonlife do

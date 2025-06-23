@@ -200,7 +200,7 @@ class LoanInsurance::Batch < Batch
     if self.loan_amount <= agreement.nel
       self.valid_health_dec = true
     end
-  
+
     # self.premium = (loan_amount / 1000) * ((loan_rate.annual_rate / 12) * terms)
     # self.unused = 0
     # self.premium_due = premium
@@ -807,7 +807,7 @@ class LoanInsurance::Batch < Batch
     batch_prem = group_remit.is_old_process? ? premium : system_premium
     prem = adjusted_prem > 0 ? adjusted_prem.to_d : batch_prem.to_d
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
-    unuse = adjusted_unuse > 0 ? adjusted_unuse.to_d : self.unused.to_d
+    unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse.to_d : self.unused.to_d
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
     prem - coop_sf - unuse
   end

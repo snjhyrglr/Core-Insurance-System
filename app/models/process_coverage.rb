@@ -602,7 +602,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.for_vp_approvals(user)
-    where(status: [:for_vp_approval, :for_head_approval], branch_id: user.userable.branch.territory.branches.pluck(:id))
+    if user.userable.branch.territory.id == 3
+      where(status: :for_head_approval, branch_id: user.userable.branch.territory.branches.pluck(:id))
+    else
+      where(status: [:for_vp_approval, :for_head_approval], branch_id: user.userable.branch.territory.branches.pluck(:id))
+    end
   end
 
   def check_approver
@@ -748,7 +752,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head?
       (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable
     elsif current_user.senior_officer?
-      (for_vp_approval? && current_user.senior_officer?)
+      (for_head_approval? || for_vp_approval?) && current_user.senior_officer?
     end
 
     # if current_user.analyst?
