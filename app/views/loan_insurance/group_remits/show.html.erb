@@ -19,6 +19,20 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
+<% if @group_remit.object.reference_receipts.any? %>
+  <% rr = @group_remit.object.reference_receipts.first %>
+  <div class="d-flex flex-column align-items-start mt-2 ms-6">
+    <p class="text-muted mb-1">
+      <strong>Reference No:</strong> <%= rr.ref_no %>
+    </p>
+    <p class="text-muted mb-0">
+      <strong>Deposited Amount:</strong>
+      ₱<%= number_with_precision(rr.amount, precision: 2, delimiter: ',') %>
+    </p>
+  </div>
+<% end %>
+
+
    
 
 
