@@ -39,12 +39,12 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       end
     else
       @q = if current_user.is_coop_user? && @agreement.present?
-        loan_remittances.where(coop_branch: current_user.userable.coop_branch)
-                        .includes(:reference_receipt)
-                        .ransack(params[:q])
-      else
-        loan_remittances.includes(:reference_receipt).ransack(params[:q])
-      end
+             loan_remittances.where(coop_branch: current_user.userable.coop_branch)
+                             .includes(:reference_receipt)
+                             .ransack(params[:q])
+           else
+             loan_remittances.includes(:reference_receipt).ransack(params[:q])
+           end
     end
 
     # Get the results of the search query with distinct values
@@ -68,15 +68,15 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @batches = @batches.where(invoice_id: params[:invoice_id]) if params[:invoice_id].present?
 
     if @batches.empty?
-      redirect_to @group_remit.process_coverage, alert: "No listings to be download."
+      redirect_to @group_remit.process_coverage, alert: 'No listings to be download.'
     else
       if params[:type].present?
         @title = case params[:type]
-                    when "under_payment", "under" then "Underpayment List for O.R."
-                    when "no_bday" then  "No Bday List for O.R."
-                    when "under_age" then  "Under Age List for O.R."
-                    when "over_age" then "Over Age List for O.R."
-                  end
+                    when 'under_payment', 'under' then 'Underpayment List for O.R.'
+                    when 'no_bday' then  'No Bday List for O.R.'
+                    when 'under_age' then  'Under Age List for O.R.'
+                    when 'over_age' then 'Over Age List for O.R.'
+                 end
         deficiency_csv(@batches, "#{@title} #{@group_remit&.official_receipt}", params[:type])
       else
         if @group_remit.process_coverage.present?
@@ -94,7 +94,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @process_coverage = @group_remit.process_coverage
 
     if @group_remit.update_attribute(:status, :pending)
-      redirect_to @process_coverage, notice: "Remittance returned to MIS for correction."
+      redirect_to @process_coverage, notice: 'Remittance returned to MIS for correction.'
     end
   end
 
@@ -104,15 +104,15 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     if @ctr > 0
       redirect_to @group_remit, notice: "#{@ctr} coverages has been recomputed."
     else
-      redirect_to @group_remit, alert: "No coverages has been recomputed."
+      redirect_to @group_remit, alert: 'No coverages has been recomputed.'
     end
   end
 
   def submit
     if @group_remit.batches.empty?
-      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Unable to submit the list. No enrolled members."
+      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: 'Unable to submit the list. No enrolled members.'
     elsif @group_remit.mis_entry? && @group_remit.is_old_process? && @group_remit.official_receipt.blank?
-      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Please enter the official receipt number!"
+      return redirect_to loan_insurance_group_remit_path(@group_remit), alert: 'Please enter the official receipt number!'
     end
 
     begin
@@ -133,10 +133,10 @@ class LoanInsurance::GroupRemitsController < ApplicationController
             @process_coverage.status = :for_process
             @group_remit.batches.where(insurance_status: :encoded).update(insurance_status: :for_review) if @process_coverage.save!
             # raise 'errors'
-            if @group_remit.agreement.plan.acronym == "LPPI"
-              format.html { redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Group remit submitted" }
+            if @group_remit.agreement.plan.acronym == 'LPPI'
+              format.html { redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'Group remit submitted' }
             else
-              format.html { redirect_to loan_insurance_group_remit_path(@group_remit, p: "sii"), notice: "Group remit submitted" }
+              format.html { redirect_to loan_insurance_group_remit_path(@group_remit, p: 'sii'), notice: 'Group remit submitted' }
             end
           end
         end
@@ -144,10 +144,10 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     rescue StandardError => e
       # Handle the exception here
       respond_to do |format|
-        if @group_remit.agreement.plan.acronym == "LPPI"
+        if @group_remit.agreement.plan.acronym == 'LPPI'
           format.html { redirect_to loan_insurance_group_remit_path(@group_remit), alert: e.message }
         else
-          format.html { redirect_to loan_insurance_group_remit_path(@group_remit, p: "sii"), alert: e.message }
+          format.html { redirect_to loan_insurance_group_remit_path(@group_remit, p: 'sii'), alert: e.message }
         end
       end
     end
@@ -155,7 +155,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def show
     if current_user.is_coop_user? && @group_remit.agreement.cooperative != @cooperative
-      return redirect_to(request.referer || authenticated_root_path, alert: "You are not authorized to access that page.")
+      return redirect_to(request.referer || authenticated_root_path, alert: 'You are not authorized to access that page.')
     end
 
     @cooperative = @group_remit.agreement.cooperative if @cooperative.nil?
@@ -200,7 +200,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   def new
     name = "#{@agreement.plan.acronym.upcase}-#{Date.today.strftime('%m%d%y')}"
     # @group_remit = @agreement.group_remits.new(type: "LoanInsurance::GroupRemit", name: "#{Date.today.day}#{Date.today.strftime("%B").upcase}#{Date.today.year}")
-    @group_remit = @agreement.group_remits.new(type: "LoanInsurance::GroupRemit", name: name)
+    @group_remit = @agreement.group_remits.new(type: 'LoanInsurance::GroupRemit', name: name)
     @p = params[:p]
   end
 
@@ -227,10 +227,11 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       @group_remit.cashier_entries = official_receipt
     end
 
-    @group_remit.type = "LoanInsurance::GroupRemit"
+    @group_remit.type = 'LoanInsurance::GroupRemit'
     if current_user.is_mis?
-      return redirect_to params[:p] == "sii" ? sii_index_loan_insurance_group_remits_path(p: "sii") : loan_insurance_group_remits_path, alert: "Please choose if process is Old or New" if params[:is_old_process].nil?
-      @group_remit.is_old_process = false if params[:is_old_process] == "false"
+      return redirect_to params[:p] == 'sii' ? sii_index_loan_insurance_group_remits_path(p: 'sii') : loan_insurance_group_remits_path,
+alert: 'Please choose if process is Old or New' if params[:is_old_process].nil?
+      @group_remit.is_old_process = false if params[:is_old_process] == 'false'
       @group_remit.mis_entry = true
       @group_remit.mis_user = current_user.id
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
@@ -258,7 +259,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
 
       if @group_remit.save!
-        gr_count = @agreement.group_remits.loan_remits.where("created_at >= ?", Date.today.beginning_of_month).count
+        gr_count = @agreement.group_remits.loan_remits.where('created_at >= ?', Date.today.beginning_of_month).count
         @group_remit.name = "#{@agreement.plan.acronym.upcase}-#{@group_remit.id}-#{Date.today.strftime('%-m%y')}-#{gr_count+1}"
         @group_remit.reference_receipt_id = @reference_receipt.id if @reference_receipt.present?
 
@@ -268,16 +269,16 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
 
         Treasury::CashierEntry.find_by(or_no: @group_remit.official_receipt).update!(group_remit: @group_remit) if @group_remit.official_receipt.present?
-        if @group_remit.agreement.plan.acronym == "LPPI"
-          redirect_to loan_insurance_group_remit_path(@group_remit), notice: "New batch created"
+        if @group_remit.agreement.plan.acronym == 'LPPI'
+          redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'New batch created'
         else
-          redirect_to sii_index_loan_insurance_group_remits_path(p: "sii"), notice: "New batch created"
+          redirect_to sii_index_loan_insurance_group_remits_path(p: 'sii'), notice: 'New batch created'
         end
       else
         render :new
       end
     rescue ActiveRecord::RecordInvalid => e
-      redirect_to loan_insurance_group_remits_path, alert: e.message.gsub(/^Validation failed: /, "")
+      redirect_to loan_insurance_group_remits_path, alert: e.message.gsub(/^Validation failed: /, '')
     end
   end
 
@@ -303,7 +304,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'Deposit slip uploaded successfully.'
     else
       # Generate a string with bullet points
-      error_message = @deposit.errors.full_messages.map { |msg| "• #{msg}" }.join("<br>").html_safe
+      error_message = @deposit.errors.full_messages.map { |msg| "• #{msg}" }.join('<br>').html_safe
 
       redirect_to loan_insurance_group_remit_path(@group_remit), alert: error_message
     end
@@ -335,7 +336,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @batches = @group_remit.get_filtered_batches(params[:type])
 
     if @batches.update_all(insurance_status: :for_review)
-      redirect_to @group_remit.process_coverage, notice: "Selected batches were successfully reverted back to For Review"
+      redirect_to @group_remit.process_coverage, notice: 'Selected batches were successfully reverted back to For Review'
     end
   end
 
@@ -343,7 +344,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @batches = @group_remit.get_filtered_batches(params[:type])
 
     if @batches.update_all(insurance_status: :denied)
-      redirect_to @group_remit.process_coverage, notice: "Selected batches were successfully denied."
+      redirect_to @group_remit.process_coverage, notice: 'Selected batches were successfully denied.'
     end
   end
 
@@ -351,19 +352,19 @@ class LoanInsurance::GroupRemitsController < ApplicationController
     @group_remit = LoanInsurance::GroupRemit.find(params[:id])
 
     if @group_remit.update(group_remit_params)
-      redirect_to loan_insurance_group_remit_path(@group_remit), notice: "Official Receipt updated"
+      redirect_to loan_insurance_group_remit_path(@group_remit), notice: 'Official Receipt updated'
     else
       render :edit_or, status: :unprocessable_entity
     end
   end
 
   def destroy
-    ctr = @group_remit.agreement.plan.acronym == "SII" ? 1 : 0
+    ctr = @group_remit.agreement.plan.acronym == 'SII' ? 1 : 0
     if @group_remit.destroy!
       if ctr == 1
-        redirect_to sii_index_loan_insurance_group_remits_path(p: "sii"), alert: "Remittance deleted"
+        redirect_to sii_index_loan_insurance_group_remits_path(p: 'sii'), alert: 'Remittance deleted'
       else
-        redirect_to loan_insurance_group_remits_path, alert: "Remittance deleted"
+        redirect_to loan_insurance_group_remits_path, alert: 'Remittance deleted'
       end
     end
   end
@@ -377,9 +378,9 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     if batches.any?
       batches.destroy_all
-      redirect_to loan_insurance_group_remit_path(@group_remit), alert: "Members cleared"
+      redirect_to loan_insurance_group_remit_path(@group_remit), alert: 'Members cleared'
     else
-      redirect_to loan_insurance_group_remit_path(@group_remit), alert: "No members to clear"
+      redirect_to loan_insurance_group_remit_path(@group_remit), alert: 'No members to clear'
     end
   end
 
@@ -396,7 +397,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
   def set_agreement
     case params[:p]
-    when "sii"
+    when 'sii'
       @agreement = @cooperative.agreements.sii.decorate
     else
       @agreement = @cooperative.agreements.lppi.decorate unless @cooperative.nil?
