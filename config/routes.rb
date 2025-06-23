@@ -656,6 +656,7 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     get :psheet, on: :member
     get :letters, on: :member
     get :cov_list, on: :collection
+    get :reindex, on: :collection
     get :substandard_batches, on: :collection
     patch :update_batch_selected, on: :collection
     patch :set_group_pc, on: :collection

@@ -533,15 +533,15 @@ class GroupRemit < ApplicationRecord
       coop_sf_values = scope
         .where(insurance_status: %i[encoded for_review approved pending])
         .map do |batch|
-          value = if batch.instance_of?(LoanInsurance::Batch)
-                    batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
-                  else
-                    batch.coop_sf_amount.to_d
-                  end
 
+          if type == "LoanInsurance::GroupRemit"
+            value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+          else
+            value = batch.coop_sf_amount.to_d
+          end
           value.round(2)
         end
-
+  
       return coop_sf_values.sum.round(2)
     end
 
@@ -554,6 +554,7 @@ class GroupRemit < ApplicationRecord
       scope.approved.sum(:coop_sf_amount)
     end
   end
+  
 
   def get_dependent_coop_commissions
     if self.instance_of?(LoanInsurance::GroupRemit)
@@ -943,6 +944,18 @@ class GroupRemit < ApplicationRecord
 
   end
 
+  def production_premium
+    prem = 0
+    batches.each do |batch|
+      if is_old_process?
+        prem += batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.premium.to_d
+      else
+        prem += batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+      end
+    end
+    prem
+  end
+
   def total_premium(status = nil)
     if type == "LoanInsurance::GroupRemit"
       scope = batches
@@ -1085,7 +1098,14 @@ end
       unused = 0.0
       initial_unused = 0.0
       filtered_batches.each do |batch|
-        chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+        chosen_prem =
+        if batch.adjusted_prem.to_d > 0
+          batch.adjusted_prem.to_d
+        elsif batch.system_premium.to_d > 0
+          batch.system_premium.to_d
+        else
+          batch.premium.to_d
+        end
         prem += chosen_prem.round(2)
 
         chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d

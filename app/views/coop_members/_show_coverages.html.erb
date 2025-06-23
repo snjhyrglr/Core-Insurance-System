@@ -19,8 +19,8 @@
               <% prod_benefit = agreement_benefit&.get_product_benefits %>
               <% prod_benefit&.each do |pb| %>
                 <tr>
-                  <td><small><%= pb.benefit %></small></td>
-                  <td class="text-end"><small><%= to_curr(pb.coverage_amount) %></small></td>
+                  <td><small><%= pb&.benefit %></small></td>
+                  <td class="text-end"><small><%= to_curr(pb&.coverage_amount) %></small></td>
                 </tr>
               <% end %>
             </tbody>
