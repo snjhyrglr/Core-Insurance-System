@@ -24,8 +24,14 @@
 
           <div class="mb-3">
             <%= f.input :ref_no %>
-            <%= f.input :ref_date, as: :string, input_html: { type: "date" } %>
-            <%= f.input :amount, as: :string, input_html: { type: "number", step: "0.01" } %>
+                <%= f.input :ref_date, as: :string, 
+                input_html: { 
+                    type: "date", 
+                    max: Date.current.to_s 
+                } %>
+            <%= label_tag :rrgr_amount, "Amount" %>
+            <%= number_field_tag :rrgr_amount, nil, step: "0.01", class: "form-control", required: true %>
+        
               <%= f.input :ar_type, collection: ["Payment", "Payment with document", "Document"], prompt: "Select AR Type" %>
             <%= f.input :created_by_id, as: :hidden, input_html: { value: current_user.id } %>
 

@@ -2,15 +2,15 @@ class ReferenceReceiptsController < ApplicationController
   before_action :set_reference_receipt, only: %i[ show edit update destroy ]
 
   # GET /reference_receipts
-  def index
-    if params[:q].present?
-      ref_no = params[:q].to_s.gsub("'", "") # prevent injection
-      @reference_receipts = ReferenceReceipt.search("", filter: "ref_no = '#{ref_no}'")
-    else
-      @reference_receipts = ReferenceReceipt.all
-    end
+def index
+  if params[:q].present?
+    ref_no = params[:q].to_s.gsub("'", "") # prevent injection
+    @reference_receipts = ReferenceReceipt.search("", filter: "ref_no = '#{ref_no}'")
+  else
+    @reference_receipts = ReferenceReceipt.all
   end
-  
+end
+
   
   
 
@@ -46,7 +46,8 @@ class ReferenceReceiptsController < ApplicationController
       rrgr = ReferenceReceiptGroupRemit.new(
         reference_receipt: @reference_receipt,
         group_remit: group_remit,
-        agreement_id: group_remit.agreement_id
+        agreement_id: group_remit.agreement_id,
+        amount: params[:rrgr_amount]
       )
   
       if rrgr.save
@@ -82,7 +83,7 @@ class ReferenceReceiptsController < ApplicationController
     end
 
     def reference_receipt_params
-      params.require(:reference_receipt).permit(:ref_no, :ref_date, :amount, :ar_type, :created_by_id)
+      params.require(:reference_receipt).permit(:ref_no, :ref_date, :ar_type, :created_by_id)
     end
     
 
