@@ -4,6 +4,16 @@
 </div>
 
 
+<%= form_with url: reference_receipts_path, method: :get, local: true, class: "row g-2 mb-4" do %>
+  <div class="col-md-10">
+    <%= text_field_tag :q, params[:q], class: "form-control", placeholder: "Search by AR No..." %>
+  </div>
+  <div class="col-md-2">
+    <%= submit_tag "Search", class: "btn btn-outline-primary w-100" %>
+  </div>
+<% end %>
+
+
 <% if current_user.admin? %>
 <div class="text-end mb-3">
   <%= link_to new_reference_receipt_path, class: 'btn btn-primary' do %>
@@ -17,6 +27,7 @@
     <tr>
       <th>AR No</th>
       <th>Ref Date</th>
+      <th> Amount </th>
       <th>Created By</th>
       <th>Actions</th>
     </tr>
@@ -27,6 +38,7 @@
       <tr>
         <td><%= reference_receipt.ref_no %></td>
         <td><%= reference_receipt.ref_date.strftime("%B %d, %Y") %></td>
+        <td> <%= reference_receipt.amount %> </td>
         <td><%= reference_receipt.created_by %></td>
 
         <td>

@@ -3,8 +3,16 @@ class ReferenceReceiptsController < ApplicationController
 
   # GET /reference_receipts
   def index
-    @reference_receipts = ReferenceReceipt.all
+    if params[:q].present?
+      ref_no = params[:q].to_s.gsub("'", "") # prevent injection
+      @reference_receipts = ReferenceReceipt.search("", filter: "ref_no = '#{ref_no}'")
+    else
+      @reference_receipts = ReferenceReceipt.all
+    end
   end
+  
+  
+  
 
   # GET /reference_receipts/1
   def show
@@ -74,7 +82,7 @@ class ReferenceReceiptsController < ApplicationController
     end
 
     def reference_receipt_params
-      params.require(:reference_receipt).permit(:ref_no, :ref_date, :ar_type, :created_by_id)
+      params.require(:reference_receipt).permit(:ref_no, :ref_date, :amount, :ar_type, :created_by_id)
     end
     
 
