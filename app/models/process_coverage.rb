@@ -1,4 +1,38 @@
 class ProcessCoverage < ApplicationRecord
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+  ActiveRecord_Relation.include Pagy::Meilisearch
+
+  meilisearch do
+    attribute :group_remit do
+      self.group_remit.name
+    end
+
+    attribute :cooperative do
+      self.group_remit.agreement.cooperative.name
+    end
+
+    attribute :plan do
+      self.group_remit.agreement.plan.name
+    end
+
+    attribute :agent do
+      self.group_remit.agreement&.agent&.get_fullname
+    end
+
+    attribute :processor do
+      self.processor&.get_fullname
+    end
+
+    attribute :member_first_names do
+      group_remit&.batches&.map { |b| b.coop_member&.member&.first_name }
+    end
+
+    attribute :member_last_names do
+      group_remit&.batches&.map { |b| b.coop_member&.member&.last_name }
+    end
+  end
+
   include NotificationHelper
 
   attr_accessor :premium, :loan_amount, :payment_type, :particulars, :adjust
@@ -23,6 +57,10 @@ class ProcessCoverage < ApplicationRecord
   has_many :batches, through: :group_remit
   has_many :loan_batches, through: :group_remit, class_name: "LoanInsurance::Batch"
   delegate :cooperative, to: :group_remit
+
+  scope :meilisearch_import, -> {
+  includes(:processor, [group_remit: [agreement: [:cooperative, :agent, :plan]]], [group_remit: [batches: [coop_member: :member]]])
+  }
 
   scope :with_pending_members_head, -> (current_user) {
   base_query = includes(:group_remit, :batches, :loan_batches)
@@ -564,7 +602,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.for_vp_approvals(user)
-    where(status: :for_vp_approval)
+    if user.userable.branch.territory.id == 3
+      where(status: :for_head_approval, branch_id: user.userable.branch.territory.branches.pluck(:id))
+    else
+      where(status: [:for_vp_approval, :for_head_approval], branch_id: user.userable.branch.territory.branches.pluck(:id))
+    end
   end
 
   def check_approver
@@ -692,7 +734,7 @@ class ProcessCoverage < ApplicationRecord
     if current_user.analyst?
       self.update(reprocess_status: :reprocess_requested)
       return :requested
-    elsif current_user.head? || current_user.branch_head?
+    elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head? || current_user.senior_officer?
       if status == "approve"
         self.update(reprocess_status: :reprocess_approved, reprocess: true, status: :for_process)
         group_remit.under_review!
@@ -710,7 +752,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head?
       (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable
     elsif current_user.senior_officer?
-      (for_vp_approval? && current_user.senior_officer?)
+      (for_head_approval? || for_vp_approval?) && current_user.senior_officer?
     end
 
     # if current_user.analyst?

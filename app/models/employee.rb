@@ -37,12 +37,20 @@ class Employee < ApplicationRecord
 
   alias_attribute :signed_fullname, :get_fullname
 
-  ANALYSTS = Employee.joins(:user).where(department_id: [17, 23, 21, 20], user: { rank: 1 })
-  HEADS = Employee.joins(:user).where(department_id: 17, user: { rank: 2 })
-  APPROVER = Employee.where(id: [107, 54, 144, 29, 26])
+  scope :analysts, -> { joins(:user).where(department_id: [17, 23, 21, 20], user: { rank: 1 }) }
+  scope :heads, -> { joins(:user).where(department_id: 17, user: { rank: 2 }) }
+  scope :approvers, -> { where(id: [107, 54, 144, 29, 26]) }
 
   def self.get_coso
     joins(:user).where(user: { rank: :senior_officer })
+  end
+
+  def self.get_analysts(current_user)
+    if current_user.head? || current_user.branch_head? 
+      includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.id, department_id: [17, 23, 21, 20])
+    elsif current_user.life_ops_head? || current_user.senior_officer?
+      includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), department_id: [17, 23, 21, 20])
+    end
   end
 
   def to_s
