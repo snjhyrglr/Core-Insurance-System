@@ -106,8 +106,10 @@ class Batch < ApplicationRecord
 
     if batch.present? && batch.group_remit.agreement.grace_period? # Checking for agreements with grace period like MASCOOP
       months += 1 if leftover_days >= 30
-    else
+    elsif batch.present? && batch.group_remit.agreement.cooperative.geo_region.territory_id == 1 #LUZON
       months += 1 if leftover_days >= 16
+    else
+      months += 1 if leftover_days >= 15
     end
     months
   end
