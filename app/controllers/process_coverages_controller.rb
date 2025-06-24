@@ -51,15 +51,24 @@ class ProcessCoveragesController < ApplicationController
       @denied_process_coverages = ProcessCoverage.where(status: :denied)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+      @pc_table_index = ProcessCoverage.all_territory_received(current_user)
+      
+      # if params[:search].present?
+      #   @process_coverages = @process_coverages_x
+      #   .joins(:group_remit)
+      #   .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+      #   .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+      #          search: "%#{params[:search]}%")
+      # else
+      #   @process_coverages = @process_coverages_x
+      # end
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
+        # For life_ops_head, use territory-based filtering with MeiliSearch
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "territory_id = #{current_user.userable.branch.territory.id}")
       else
-        @process_coverages = @process_coverages_x
+        @process_coverages = @pc_table_index
       end
 
       if params[:emp_id].present?
@@ -96,12 +105,8 @@ class ProcessCoveragesController < ApplicationController
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
 
       if params[:search].present?
-        @process_coverages = @pc_table_index
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
-
-
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "branch_id = #{current_user.userable.branch.id}")
       else
         @process_coverages = @pc_table_index
       end
@@ -140,11 +145,8 @@ class ProcessCoveragesController < ApplicationController
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
 
       if params[:search].present?
-        @process_coverages = @pc_table_index
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
-
+        # For admin, use MeiliSearch without filters to search all process coverages
+        @process_coverages = ProcessCoverage.pagy_search(params[:search])
       else
         @process_coverages = @pc_table_index
       end
@@ -240,15 +242,12 @@ class ProcessCoveragesController < ApplicationController
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
-      @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
+      @pc_table_index = ProcessCoverage.all_territory_received(current_user)
 
       if params[:search].present?
-        @process_coverages = @pc_table_index
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
-
-
+        # For life_ops_head, use territory-based filtering with MeiliSearch
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "territory_id = #{current_user.userable.branch.territory.id}")
       else
         @process_coverages = @pc_table_index
       end
