@@ -78,13 +78,17 @@ class ProcessCoverage < ApplicationRecord
       self.branch_id
     end
 
+    attribute :territory_id do
+      self.branch&.territory_id
+    end
+
     # Configure searchable attributes
     searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names, 
                           :group_remit_description, :agreement_moa_no, :agreement_description, 
                           :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
 
     # Configure filterable attributes
-    filterable_attributes [:processor_id, :status, :branch_id]
+    filterable_attributes [:processor_id, :status, :branch_id, :territory_id]
 
     # Configure sortable attributes
     sortable_attributes [:created_at, :updated_at]
@@ -152,6 +156,10 @@ class ProcessCoverage < ApplicationRecord
 
   scope :get_received_per_territories, -> (current_user) {
     includes(:group_remit).where(status: :for_process, processor: nil, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+  }
+
+  scope :all_territory_received, -> (current_user) {
+    includes(:group_remit).where.not(processor: nil, status: :migrated).where(branch_id: current_user.userable.branch.territory.branches.pluck(:id))
   }
 
   scope :get_approved_per_territories, -> (current_user) {
