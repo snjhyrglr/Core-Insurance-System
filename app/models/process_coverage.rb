@@ -422,16 +422,17 @@ class ProcessCoverage < ApplicationRecord
         group_remit&.cashier_entries&.posted&.first&.or_no
       end
     else
-      approved_payments = self.group_remit&.payments&.approved
-      approved_payments&.first&.nil? ? "(No O.R.)" : approved_payments&.first&.entries&.first&.or_no
+      # approved_payments = self.group_remit&.payments&.approved
+      approved_payments = self.group_remit&.cashier_entries&.posted
+      approved_payments&.first&.nil? ? "(No O.R.)" : approved_payments&.first&.or_no
     end
   end
 
   def get_or_date
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_date
-    if group_remit&.payments&.present?
-      approved_payments = self.group_remit&.payments&.approved
-      approved_payments&.first&.nil? ? "-" : approved_payments&.first&.entries&.first&.or_date
+    if group_remit&.cashier_entries&.present?
+      approved_payments = self.group_remit&.cashier_entries&.posted
+      approved_payments&.first&.nil? ? "-" : approved_payments&.first&.or_date
     else
       if group_remit&.mis_entry?
         if group_remit&.cashier_entries&.present?
