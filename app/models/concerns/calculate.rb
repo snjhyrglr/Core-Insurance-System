@@ -97,8 +97,8 @@ module Calculate
       else
         agreement_benefit = group_remit.agreement.agreement_benefits.find_by(id: insured_type)
       end
-
-      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type) if agreement_benefit.nil?
+      # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type) if agreement_benefit.nil?
+      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type, min_age: ..self.age, max_age: self.age..) if agreement_benefit.nil?
       agreement_benefit
     end
   end

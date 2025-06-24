@@ -107,7 +107,7 @@ class Batch < ApplicationRecord
     if batch.present? && batch.group_remit.agreement.grace_period? # Checking for agreements with grace period like MASCOOP
       months += 1 if leftover_days >= 30
     else
-      months += 1 if leftover_days >= 15
+      months += 1 if leftover_days >= 16
     end
     months
   end
@@ -179,7 +179,6 @@ class Batch < ApplicationRecord
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)
     acronym = agreement.plan.acronym
-
     case acronym
     when "GYRTBR", "GYRTFR", "GYRT", "GYRTF"
       batch.set_premium_and_service_fees(rank.present? ? rank : :principal, group_remit, premium) # Determine premium based on rank and batch

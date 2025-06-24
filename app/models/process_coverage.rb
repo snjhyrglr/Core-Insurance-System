@@ -638,7 +638,11 @@ class ProcessCoverage < ApplicationRecord
 
     case type
     when 0 # ALL status
-      includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).where.not(status: :migrated).order(:created_at)
+      if current_user.life_ops_head? || current_user.senior_officer?
+        includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).where.not(status: :migrated).order(:created_at)
+      elsif current_user.head? || current_user.branch_head?
+        includes(branch: :territory).where(process_date: date_from..date_to, branch_id: current_user.userable.branch.id ).where.not(status: :migrated).order(:created_at)
+      end
     when 1 # UNPROCESSED
       includes(branch: :territory).where(status: :for_process, created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)
     when 2 # PROCESSED
