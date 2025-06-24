@@ -287,9 +287,8 @@ class ProcessCoveragesController < ApplicationController
     #   link_extra: 'data-turbo-frame="pro_cov_pagination"'
     # )
     if params[:search].present?
-      # @pagy_pc, @filtered_pc = pagy_meilisearch(@process_coverages, limit: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
-      # Temporary Fix for Error on searching PC 
-      @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+      @pagy_pc, @filtered_pc = pagy_meilisearch(@process_coverages, limit: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+      # @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
     else
       @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
     end

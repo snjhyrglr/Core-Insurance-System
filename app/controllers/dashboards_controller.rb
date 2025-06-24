@@ -531,8 +531,13 @@ class DashboardsController < ApplicationController
           @process_coverages = @emp.get_process_coverages(params[:process_type].to_i, @date_from, @date_to)
         end
       else
-        @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
-                            .where(created_at: @date_from..@date_tom, territory: { id: current_user.userable.branch.territory.id })
+        if current_user.life_ops_head? || current_user.senior_officer?
+          @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
+                              .where(created_at: @date_from..@date_tom, territory: { id: current_user.userable.branch.territory.id })
+        elsif current_user.head? || current_user.branch_head?
+          @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
+                              .where(created_at: @date_from..@date_tom, branch_id: current_user.userable.branch.id)
+        end
       end
 
       # if params[:to_csv].present?
