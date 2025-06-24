@@ -260,7 +260,7 @@
               <%= button_to process_coverages_path, class: "btn btn-outline-secondary" do %>
                 <%= bootstrap_icon "arrow-counterclockwise" %>
               <% end %>
-              <%= button_to reindex_process_coverages_path, class: "btn btn-outline-secondary" do %>
+              <%= button_to reindex_process_coverages_path, method: :get, class: "btn btn-outline-secondary" do %>
                 <%= bootstrap_icon "opencollective" %>
               <% end %>
             </div>
