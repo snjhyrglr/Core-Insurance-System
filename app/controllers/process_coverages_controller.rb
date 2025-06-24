@@ -162,7 +162,7 @@ class ProcessCoveragesController < ApplicationController
     elsif current_user.analyst?
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
       @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)
-      @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
+      @self_process_coverages = ProcessCoverage.where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team
       @coop_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 1 })
@@ -202,12 +202,10 @@ class ProcessCoveragesController < ApplicationController
       end
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x.pagy_search(params[:search])
-
-        # .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        # .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-        #        search: "%#{params[:search]}%")
-
+        # For analysts, we need to search within their scope using MeiliSearch filters
+        # Use processor_id filter to ensure only the analyst's process coverages are searched
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "processor_id = #{current_user.userable.id}")
       else
         @process_coverages = @process_coverages_x
       end
@@ -520,8 +518,6 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-        when "unused" then @batches_o.where("unused > 0")
-
         # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         when "health_decs" then @batches_o.where(for_md: true)
 
