@@ -277,10 +277,37 @@ module CsvGenerator
           net.round(2)
         ]
       end
+
       empty_columns_count = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
 
       csv << empty_columns + ["TOTAL: ", total_gross.round(2), unusable ? total_unused.round(2) : nil, total_coop_sf.round(2), total_net.round(2)]
+
+      # binding.pry
+
+      if ['LoanInsurance::Batch', 'Batch'].include?(data.first.class.name)
+        group_remit = data.first.group_remit
+        pending = group_remit.batches.pending
+        denied = group_remit.batches.denied
+
+        if pending.count > 0
+          csv << ['', "Pending Members: #{pending.count}"]
+
+          pending.each_with_index do |batch, index|
+            csv << [index + 1, batch.coop_member.full_name]
+          end
+
+          csv << []
+        end
+
+        if denied.count > 0
+          csv << ['', "Denied Members: #{denied.count}"]
+
+          denied.each_with_index do |batch, index|
+            csv << [index + 1, batch.coop_member.full_name]
+          end
+        end
+      end
     end
 
     csv_data
