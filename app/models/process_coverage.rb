@@ -31,6 +31,66 @@ class ProcessCoverage < ApplicationRecord
     attribute :member_last_names do
       group_remit&.batches&.map { |b| b.coop_member&.member&.last_name }
     end
+
+    # Add more searchable attributes
+    attribute :group_remit_description do
+      self.group_remit.description
+    end
+
+    attribute :agreement_moa_no do
+      self.group_remit.agreement.moa_no
+    end
+
+    attribute :agreement_description do
+      self.group_remit.agreement.description
+    end
+
+    attribute :cooperative_acronym do
+      self.group_remit.agreement.cooperative.acronym
+    end
+
+    attribute :plan_acronym do
+      self.group_remit.agreement.plan.acronym
+    end
+
+    attribute :official_receipt do
+      self.group_remit.official_receipt
+    end
+
+    attribute :agent_first_name do
+      self.group_remit.agreement&.agent&.first_name
+    end
+
+    attribute :agent_last_name do
+      self.group_remit.agreement&.agent&.last_name
+    end
+
+    # Add filterable attributes
+    attribute :processor_id do
+      self.processor_id
+    end
+
+    attribute :status do
+      self.status
+    end
+
+    attribute :branch_id do
+      self.branch_id
+    end
+
+    # Configure searchable attributes
+    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names, 
+                          :group_remit_description, :agreement_moa_no, :agreement_description, 
+                          :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
+
+    # Configure filterable attributes
+    filterable_attributes [:processor_id, :status, :branch_id]
+
+    # Configure sortable attributes
+    sortable_attributes [:created_at, :updated_at]
+
+    # Configure ranking rules
+    ranking_rules ['sort', 'words', 'proximity', 'attribute', 'typo', 'exactness']
   end
 
   include NotificationHelper
@@ -59,7 +119,7 @@ class ProcessCoverage < ApplicationRecord
   delegate :cooperative, to: :group_remit
 
   scope :meilisearch_import, -> {
-  includes(:processor, [group_remit: [agreement: [:cooperative, :agent, :plan]]], [group_remit: [batches: [coop_member: :member]]])
+    includes(:processor, [group_remit: [agreement: [:cooperative, :agent, :plan]]], [group_remit: [batches: [coop_member: :member]]])
   }
 
   scope :with_pending_members_head, -> (current_user) {
