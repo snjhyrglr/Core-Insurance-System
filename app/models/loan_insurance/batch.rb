@@ -40,6 +40,7 @@ class LoanInsurance::Batch < Batch
     agreement = batches.first.group_remit.agreement
     ctr = 0
     batches.each do |batch|
+      prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
       if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
         batch.rate = batch.send(:find_loan_rate, agreement)
       else
@@ -58,12 +59,12 @@ class LoanInsurance::Batch < Batch
       else
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
-
+      
       if batch.rate.riders.present?
         rider_prem = get_total_rider_prem
-        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due - rider_prem)
+        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
       else
-        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
+        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem)
       end
       # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
