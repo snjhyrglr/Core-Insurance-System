@@ -52,7 +52,7 @@ class ProcessCoveragesController < ApplicationController
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @pc_table_index = ProcessCoverage.all_territory_received(current_user)
-      
+
       # if params[:search].present?
       #   @process_coverages = @process_coverages_x
       #   .joins(:group_remit)

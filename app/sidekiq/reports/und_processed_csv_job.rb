@@ -93,7 +93,7 @@ class Reports::UndProcessedCsvJob
   def csv_headers
     ['Code', 'Reference#', 'Invoice No.', 'Invoice Date', 'Effectivity', 'Expiry', 'Cooperative', 'Plan', 'Marketing',
      'Member Count', 'Gross Premium', 'Coop Service Fee', 'Unused', 'Net Premium',
-     'Region', 'Date', 'Processor', 'Status', 'MIS Status', 'C.R.', 'Old Process?']
+     'Region', 'Date', 'Processor', 'Process Date', 'Status', 'MIS Status', 'C.R.', 'Old Process?']
   end
 
   def build_csv_row(record)
@@ -134,6 +134,7 @@ class Reports::UndProcessedCsvJob
         agreement&.cooperative&.geo_region,
         record.created_at,
         record&.processor,
+        record.date_process,
         record.status,
         record.group_remit&.status,
         receipts,
