@@ -238,7 +238,7 @@
       </div>
     </div>
     <!-- APPROVAL PART -->
-    <% if @process_coverage.group_remit.total_premium <= @process_coverage.processor&.und_auth_amount.to_f %>
+    <% if @process_coverage.group_remit.total_premium <= @process_coverage.processor&.und_auth_amount.to_f && @process_coverage.processor == @process_coverage.who_approved %>
       <%= render "process_coverages/signatories/processor_approved"%>
     <% elsif @process_coverage.group_remit.total_premium <= @process_coverage.who_approved&.und_auth_amount.to_f %>
       <%= render "process_coverages/signatories/head_approved" %>
