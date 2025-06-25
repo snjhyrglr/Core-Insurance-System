@@ -134,7 +134,7 @@ class Reports::UndProcessedCsvJob
         agreement&.cooperative&.geo_region,
         record.created_at,
         record&.processor,
-        record.date_process,
+        record.process_date,
         record.status,
         record.group_remit&.status,
         receipts,
