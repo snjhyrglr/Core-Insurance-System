@@ -563,23 +563,27 @@ class DashboardsController < ApplicationController
   end
 
   def or_report
-    if params[:date_from].present? and params[:date_to].present? and params[:branch].present?
-      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
-      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
-      @branch = Branch.find(params[:branch]) if not params[:branch] == 'all'
-
-      @remittances = case true
-        when current_user.is_treasurer? then Treasury::CashierEntry.for_branch_filtered(@branch, @date_from, @date_to)
-        when current_user.is_und? then GroupRemit.includes(agreement: :plan).where(or_date: @date_from..@date_to)
-                     end
-    else
-      @remittances = case true
-        when current_user.is_treasurer? then Treasury::CashierEntry.commissionable
-        when current_user.is_und? then GroupRemit.includes(agreement: :plan)
-                     end
+    branch = case current_user.rank
+    when ['analyst', 'head', 'branch_head'] then current_user.userable.branch.id
+    when ['life_ops_head', 'senior_officer'] then current_user.userable.branch.territory.branches.pluck(:id)
     end
+    
+    # Eager load all associations that the coop method might access
+    @cashier_entries = Treasury::CashierEntry
+      .includes(
+        :plan,
+        :agent,
+        :agreement,
+        :entriable,
+        :invoice_request_tracker,
+        agreement: :cooperative,
+        entriable: [:agreements, :cooperative]
+      )
+      .by_branch(branch)
+      .order(or_date: :desc)
 
-    @pagy_ors, @filtered_ors = pagy(@remittances, items: 15, page_param: :entries, link_extra: 'data-turbo-frame="pagination"')
+    @pagy, @pagy_entries = pagy(@cashier_entries, limit: 20, page_param: :entries, link_extra: 'data-turbo-frame="entries"')
+
   end
 
   def prod_summary

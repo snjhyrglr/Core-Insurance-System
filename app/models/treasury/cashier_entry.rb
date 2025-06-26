@@ -169,6 +169,7 @@ class Treasury::CashierEntry < ApplicationRecord
     where(agent: Agent.find(agent_id))
   }
 
+
   # * Class Methods *#
 
   def self.last_or_series(branch)
@@ -242,7 +243,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def coop
     if remittance?
-      agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+      # agreement.present? ? agreement.cooperative : entriable.agreement.cooperative
+      agreement.present? ? agreement.cooperative : entriable.agreements.first.cooperative
     elsif nonlife?
       invoice_request_tracker.present? ? invoice_request_tracker.trackable : entriable
     else

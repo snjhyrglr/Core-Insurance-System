@@ -8,6 +8,8 @@ class Member < ApplicationRecord
     attribute :cooperatives do 
       self.cooperatives&.collect(&:name)
     end
+    
+    sortable_attributes [:last_name, :first_name]
   end
 
   attr_accessor :denied_enrollee_id
