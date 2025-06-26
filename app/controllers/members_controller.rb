@@ -1,4 +1,3 @@
-
 class MembersController < InheritedResources::Base
   before_action :authenticate_user!
   before_action :set_member, only: %i[show edit update destroy show_coverages show_aggregate_loans]
@@ -43,10 +42,10 @@ class MembersController < InheritedResources::Base
     if params[:q]
       @q = params[:q]
       # results = Member.pagy_search(@q)
-      results = Member.pagy_search(@q)
+      results = Member.pagy_search(@q, sort: ['last_name:asc', 'first_name:asc'])
       @pagy, @members = pagy_meilisearch(results, limit: 10)
     else
-      @pagy, @members = pagy Member.all, limit: 10
+      @pagy, @members = pagy Member.all.order(:last_name, :first_name), limit: 10
     end
     # @q = Member.ransack(params[:q])
     # @members = @q.result
