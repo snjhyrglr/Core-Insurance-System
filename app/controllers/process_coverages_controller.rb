@@ -772,7 +772,7 @@ class ProcessCoveragesController < ApplicationController
     result = @process_coverage.approval(current_user, @total_gross_prem, @status)
 
       respond_to do |format|
-        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head || result == :approved_by_life_ops_head
+        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head || result == :approved_by_life_ops_head || result == :approved_by_coso
           format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
         elsif result == :for_head_approval || result == :with_deficiency
           format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }

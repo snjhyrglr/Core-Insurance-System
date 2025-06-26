@@ -730,9 +730,16 @@ class ProcessCoverage < ApplicationRecord
         updated_status = case status
           when "For VP" then :for_vp_approval
           when "For Head" then :for_head_approval
+          when "Approve by COSO" then :approved_by_coso
         end
-        self.update!(status: updated_status, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
-        updated_status
+        if updated_status == :approved_by_coso
+          approver = current_user.userable.branch.territory.coso
+          self.update!(status: :approved, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today, who_approved: approver)
+          updated_status
+        else
+          self.update!(status: updated_status, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+          updated_status
+        end
       else
         if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
           # self.create_invoice_request

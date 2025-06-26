@@ -14,7 +14,8 @@ class ProcessRemark < ApplicationRecord
     reprocess_approved: 6,
     reassess: 7,
     refund_request: 8,
-    refund_approved: 9
+    refund_approved: 9,
+    approved_by_coso: 10
   }
 
 end
