@@ -952,20 +952,13 @@ class ProcessCoveragesController < ApplicationController
     respond_to do |format|
       format.html
       format.pdf do
-        render pdf: "PSHEET ##{@process_coverage.id}",
-        template: "process_coverages/psheet",
-        formats: [:html],
-        page_size: "A4",
-        layouts: "pdf",
-        viewport_size: '1280x1024'
-        # pdf = DeniedPdf.new(@process_coverage, view_context)
-        # send_data pdf.render,
-        # filename: "PC-#{@process_coverage.id}.pdf",
-        # type: "application/pdf",
-        # disposition: "inline"
+        pdf = PsheetPdf.new(@process_coverage, view_context)
+        send_data pdf.render,
+        filename: "PSHEET_#{@process_coverage.id}.pdf",
+        type: "application/pdf",
+        disposition: "inline"
       end
     end
-
   end
 
   def letters

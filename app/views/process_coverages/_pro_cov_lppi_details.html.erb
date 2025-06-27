@@ -134,7 +134,7 @@
             <div class="col-2">:</div>
             <div class="col-6">
               <%#= link_to "Request", reprocess_process_coverage_path(process_coverage), method: :get, onclick: "return confirm('Are you sure?')" %>
-              <%= button_to "Request", new_process_remark_path(ref: process_coverage, pro_status: "Reprocess", rem_status: "reprocess", max_amount: session[:max_amount], total_life_cov: @total_life_cov, total_gross_prem: @total_gross_prem), title: "Reprocess", data: { turbo_frame: "remote_modal" } %>
+              <%= button_to "Request", reprocess_process_coverage_path(process_coverage), method: :get, onclick: "return confirm('Are you sure?')", class: "link-primary" %>
             </div>
           <% elsif process_coverage.reprocess_status %>
             <div class="col-3">REPROCESS STATUS</div>
