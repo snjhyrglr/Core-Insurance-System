@@ -224,7 +224,7 @@ class LppiImportService
       end
     # else
     #   if @agreement.unusable? && batch_hash[:unused_prem].present? && !batch_hash[:unused_eff_date].present?
-
+        
     #   end
     end
 

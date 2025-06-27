@@ -8,8 +8,11 @@ class PaymentService
     ActiveRecord::Base.transaction do
       @payment_receipt.invoices.each do |invoice|
         next if invoice.invoice_request_tracker.nil?
-
-        @group_remit = invoice.entriable
+        if invoice.entriable_type == "Cooperative" # if entriable is cooperative, get the group remit from the invoice request tracker
+          @group_remit = invoice.invoice_request_tracker.trackable.invoicable.group_remit
+        else
+          @group_remit = invoice.entriable
+        end
         @group_remit.paid!
 
         if @group_remit.type == "LoanInsurance::GroupRemit"

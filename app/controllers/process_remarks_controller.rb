@@ -64,7 +64,7 @@ class ProcessRemarksController < ApplicationController
       @rem_status = params[:rem_status]
     end
 
-
+    
     @process_coverage = ProcessCoverage.find(params[:ref])
     if Rails.env.development?
       @process_remark = @process_coverage.process_remarks.build(remark: FFaker::Lorem.sentence)
