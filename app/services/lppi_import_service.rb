@@ -216,12 +216,16 @@ class LppiImportService
     # end
 
     if @agreement.unusable? && batch_hash[:unused_eff_date].present? || batch_hash[:unused_loan_amount].present? && (batch_hash[:unused_loan_amount].to_f > 0)
-      unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
+      unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])d
 
       if unused.nil? && !@current_user.is_mis? && !@group_remit.is_old_process?
         create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
         return
       end
+    # else
+    #   if @agreement.unusable? && batch_hash[:unused_prem].present? && !batch_hash[:unused_eff_date].present?
+
+    #   end
     end
 
     new_batch = @group_remit.batches.find_or_initialize_by(
