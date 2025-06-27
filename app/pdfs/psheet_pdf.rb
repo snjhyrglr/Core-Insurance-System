@@ -245,19 +245,39 @@ class PsheetPdf < Prawn::Document
     text "Remarks", style: :bold, size: 10
     move_down 5
     
-    # Create a bordered box for remarks using natural text flow
-    bounding_box([0, cursor], width: @w, height: 120) do
+    # Calculate the actual height needed for all remarks
+    if @process_coverage.process_remarks.any?
+      # Estimate height: each remark needs about 12-15 points, plus padding
+      estimated_height = @process_coverage.process_remarks.length * 15 + 20
+      # Set a reasonable maximum height to prevent excessive space
+      max_height = 300
+      remarks_height = [estimated_height, max_height].min
+    else
+      remarks_height = 60  # Default height for "No remarks"
+    end
+    
+    # Create a bordered box for remarks with calculated height
+    bounding_box([0, cursor], width: @w, height: remarks_height) do
       stroke_bounds
       
-      # Use natural text flow instead of absolute positioning
-      if @process_coverage.process_remarks.any?
-        @process_coverage.process_remarks.each_with_index do |pr, index|
-          # Use natural text flow with proper spacing
-          text "#{index + 1}. #{pr.remark} - #{pr.user}", size: 9
-          move_down 3  # Small spacing between remarks
+      # Use padding inside the box
+      bounding_box([10, bounds.top - 10], width: bounds.width - 20, height: bounds.height - 20) do
+        if @process_coverage.process_remarks.any?
+          @process_coverage.process_remarks.each_with_index do |pr, index|
+            # Check if we have enough space for this remark
+            if cursor > bounds.bottom + 15
+              text "#{index + 1}. #{pr.remark} - #{pr.user}", size: 9
+              move_down 3
+            else
+              # If we're running out of space, show a summary
+              remaining = @process_coverage.process_remarks.length - index
+              text "... and #{remaining} more remarks", size: 9, style: :italic
+              break
+            end
+          end
+        else
+          text "No remarks", size: 9, style: :italic
         end
-      else
-        text "No remarks", size: 9, style: :italic
       end
     end
     
