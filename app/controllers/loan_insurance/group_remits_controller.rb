@@ -177,7 +177,11 @@ class LoanInsurance::GroupRemitsController < ApplicationController
         end
       # For non-consolidated processes, filter by coop branch if user is a coop user
       elsif current_user.is_coop_user?
-        @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
+        if current_user.userable.admin?
+          @cooperative.coop_members
+        else
+          @cooperative.coop_members.where(coop_branch: current_user.userable.coop_branch)
+        end
       else
         @cooperative.coop_members
       end
