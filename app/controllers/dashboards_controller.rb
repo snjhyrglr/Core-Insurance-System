@@ -209,7 +209,8 @@ class DashboardsController < ApplicationController
   end
 
   def coop
-    @coop_members = if !current_user.head?
+    # @coop_members = if !current_user.head?
+    @coop_members = if !current_user.userable.admin?
                       @my_coop.coop_members.where(coop_branch: current_user.userable.coop_branch)
                     else
                       @my_coop.coop_members

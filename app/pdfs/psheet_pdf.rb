@@ -245,43 +245,84 @@ class PsheetPdf < Prawn::Document
     text "Remarks", style: :bold, size: 10
     move_down 5
     
-    # Calculate the actual height needed for all remarks
     if @process_coverage.process_remarks.any?
-      # Estimate height: each remark needs about 12-15 points, plus padding
-      estimated_height = @process_coverage.process_remarks.length * 15 + 20
-      # Set a reasonable maximum height to prevent excessive space
-      max_height = 300
-      remarks_height = [estimated_height, max_height].min
+      # Process remarks with proper page handling
+      process_remarks_with_paging
     else
-      remarks_height = 60  # Default height for "No remarks"
-    end
-    
-    # Create a bordered box for remarks with calculated height
-    bounding_box([0, cursor], width: @w, height: remarks_height) do
-      stroke_bounds
-      
-      # Use padding inside the box
-      bounding_box([10, bounds.top - 10], width: bounds.width - 20, height: bounds.height - 20) do
-        if @process_coverage.process_remarks.any?
-          @process_coverage.process_remarks.each_with_index do |pr, index|
-            # Check if we have enough space for this remark
-            if cursor > bounds.bottom + 15
-              text "#{index + 1}. #{pr.remark} - #{pr.user}", size: 9
-              move_down 3
-            else
-              # If we're running out of space, show a summary
-              remaining = @process_coverage.process_remarks.length - index
-              text "... and #{remaining} more remarks", size: 9, style: :italic
-              break
-            end
-          end
-        else
+      # Simple box for no remarks
+      bounding_box([0, cursor], width: @w, height: 60) do
+        stroke_bounds
+        bounding_box([10, bounds.top - 10], width: bounds.width - 20, height: bounds.height - 20) do
           text "No remarks", size: 9, style: :italic
         end
       end
     end
     
     move_down 30
+  end
+
+  def process_remarks_with_paging
+    remarks = @process_coverage.process_remarks
+    current_page_remarks = []
+    current_height = 0
+    max_box_height = 250  # Maximum height for each remarks box
+    
+    remarks.each_with_index do |remark, index|
+      # Estimate height for this remark (rough calculation)
+      remark_height = estimate_remark_height(remark)
+      
+      # Check if adding this remark would exceed the box height
+      if current_height + remark_height > max_box_height && current_page_remarks.any?
+        # Create a box for current page remarks
+        create_remarks_box(current_page_remarks)
+        
+        # Start new page if needed
+        if cursor < 100  # If we're near the bottom of the page
+          start_new_page
+        end
+        
+        # Reset for next page
+        current_page_remarks = [remark]
+        current_height = remark_height
+      else
+        # Add to current page
+        current_page_remarks << remark
+        current_height += remark_height
+      end
+    end
+    
+    # Create final box for remaining remarks
+    if current_page_remarks.any?
+      create_remarks_box(current_page_remarks)
+    end
+  end
+
+  def create_remarks_box(remarks)
+    # Calculate height needed for these remarks
+    total_height = remarks.sum { |remark| estimate_remark_height(remark) } + 20
+    
+    # Create bordered box
+    bounding_box([0, cursor], width: @w, height: total_height) do
+      stroke_bounds
+      
+      # Add remarks with padding
+      bounding_box([10, bounds.top - 10], width: bounds.width - 20, height: bounds.height - 20) do
+        remarks.each_with_index do |pr, index|
+          text "#{index + 1}. #{pr.remark} - #{pr.user}", size: 9
+          move_down 3
+        end
+      end
+    end
+    
+    move_down 10
+  end
+
+  def estimate_remark_height(remark)
+    # Rough estimation: each character takes about 0.6 points width
+    # and we have about 80 characters per line
+    text_length = "#{remark.remark} - #{remark.user}".length
+    lines = (text_length / 80.0).ceil
+    lines * 12 + 3  # 12 points per line + 3 points spacing
   end
 
   def signatories_section
