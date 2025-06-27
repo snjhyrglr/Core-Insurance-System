@@ -245,23 +245,19 @@ class PsheetPdf < Prawn::Document
     text "Remarks", style: :bold, size: 10
     move_down 5
     
-    # Create a bordered box for remarks
-    bounding_box([0, cursor], width: @w, height: 100) do
+    # Create a bordered box for remarks using natural text flow
+    bounding_box([0, cursor], width: @w, height: 120) do
       stroke_bounds
       
+      # Use natural text flow instead of absolute positioning
       if @process_coverage.process_remarks.any?
         @process_coverage.process_remarks.each_with_index do |pr, index|
-          text_box "#{index + 1}. #{pr.remark} - #{pr.user}", 
-                   at: [10, bounds.top - 10 - (index * 15)], 
-                   width: bounds.width - 20,
-                   size: 9
+          # Use natural text flow with proper spacing
+          text "#{index + 1}. #{pr.remark} - #{pr.user}", size: 9
+          move_down 3  # Small spacing between remarks
         end
       else
-        text_box "No remarks", 
-                 at: [10, bounds.top - 10], 
-                 width: bounds.width - 20,
-                 size: 9,
-                 style: :italic
+        text "No remarks", size: 9, style: :italic
       end
     end
     
