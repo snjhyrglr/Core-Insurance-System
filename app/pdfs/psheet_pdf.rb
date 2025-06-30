@@ -248,17 +248,17 @@ class PsheetPdf < Prawn::Document
     if @process_coverage.process_remarks.any?
       # Process remarks with proper page handling
       process_remarks_with_paging
+      move_down 20  # Extra spacing only when there are remarks
     else
-      # Simple box for no remarks
-      bounding_box([0, cursor], width: @w, height: 60) do
+      # Simple box for no remarks - more compact
+      bounding_box([0, cursor], width: @w, height: 40) do
         stroke_bounds
         bounding_box([10, bounds.top - 10], width: bounds.width - 20, height: bounds.height - 20) do
           text "No remarks", size: 9, style: :italic
         end
       end
+      move_down 10  # Reduced spacing for no remarks case
     end
-    
-    move_down 20
   end
 
   def process_remarks_with_paging
@@ -369,7 +369,10 @@ class PsheetPdf < Prawn::Document
 
   def signatories_section
     # Check if we have enough space for signatories on current page
-    if cursor < 150  # If we're too close to the bottom
+    # Be more lenient when there are no remarks to keep signatories on first page
+    min_space_needed = @process_coverage.process_remarks.any? ? 150 : 100
+    
+    if cursor < min_space_needed  # If we're too close to the bottom
       start_new_page
     end
     
