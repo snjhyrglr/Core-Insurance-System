@@ -20,6 +20,12 @@ class PaymentReceiptsController < ApplicationController
     @payment_receipts = @payment_receipts.by_status(params[:status])
   end
 
+  def reindex
+    PaymentReceipt.reindex!
+
+    redirect_back(fallback_location: payment_receipts_path, notice: "Payment receipts reindexed.")
+  end
+
   def show
   @payment_receipt = PaymentReceipt.find(params[:id])
   @ledgers = @payment_receipt.general_ledgers

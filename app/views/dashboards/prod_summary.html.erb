@@ -1,70 +1,121 @@
+<div class="row">
+  <div class="col-12">
+    <h1>COLLECTION RECEIPT</h1>
+  </div>
+</div>
+<div class="row">
+  <div class="col-6">
+    <div class="card mb-2">
+      <div class="card-body">
+        <%= form_with url: prod_summary_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
+          <div class="row">
+            <div class="col-md-8 row">
+              <%= f.input :date_from, as: :string, label: "From", input_html: { 
+                  value: params[:date_from],
+                  data: { controller: "flatpickr",
+                  flatpickr_max_date: Time.zone.now,
+                  flatpickr_next_arrow: "Next",
+                  flatpickr_prev_arrow: "Prev",
+                  flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-6" } %>
+              <%= f.input :date_to, as: :string, label: "To", input_html: { 
+                  value: params[:date_to],
+                  data: { controller: "flatpickr",
+                  flatpickr_max_date: Time.zone.now,
+                  flatpickr_next_arrow: "Next",
+                  flatpickr_prev_arrow: "Prev",
+                  flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-6" } %>
+            </div>
+            <div class="col-md-2 <%= flex_justify_align('center', 'end') %> p-1">
+              <%= f.submit "Generate", class: small_btn('primary mb-3') %>
+            </div>
+          </div>
+        <% end %>
 
-<div class="card mb-5">
-  <div class="card-body">
-    <%= turbo_frame_tag "pagy_pm" do %>
-      <table class="table mt-2">
-        <thead>
-          <th>Marketing</th>
-          <th>Count</th>
-          <th>Premium</th>
-        </thead>
-        <tbody>
-          <% if @filtered_pm.present? %>
-            <% @filtered_pm.each do |agent, entries| %>
-              <tr>
-                <td><%= agent %></td>
-                <td><%= content_tag :span, entries.count, class: "lead text-secondary" %></td>
-                <td><%= content_tag :span, to_curr(entries.sum(&:deposit)), class: "lead text-secondary" %></td>
-              </tr>
+        <!-- Search Form -->
+        <%= form_with url: prod_summary_dashboards_path, method: :get, data: { turbo_frame: "receipts" } do |f| %>
+          <div class="row">
+            <div class="col-md-8">
+              <div class="input-group">
+                <%= f.text_field :search, 
+                    value: params[:search], 
+                    class: 'form-control', 
+                    placeholder: 'Search by receipt no, payor, or particulars...',
+                    data: { 
+                      controller: "search",
+                      action: "input->search#submit"
+                    } %>
+                <%= f.hidden_field :date_from, value: params[:date_from] if params[:date_from].present? %>
+                <%= f.hidden_field :date_to, value: params[:date_to] if params[:date_to].present? %>
+                <button class="btn btn-outline-secondary" type="submit">
+                  <i class="bi bi-search"></i>
+                </button>
+                <% if params[:search].present? %>
+                  <%= link_to '<i class="bi bi-x-circle"></i>'.html_safe, 
+                      prod_summary_dashboards_path(date_from: params[:date_from], date_to: params[:date_to]), 
+                      class: "btn btn-outline-danger",
+                      data: { turbo_frame: "receipts" } %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+
+        <!-- Reindex Button -->
+        <div class="row mt-2 mb-2">
+          <div class="col-md-8">
+            <%= button_to reindex_payment_receipts_path, 
+                method: :get, 
+                class: "btn btn-outline-primary btn-sm",
+                data: { confirm: "Are you sure you want to reindex payment receipts?" } do %>
+              <i class="bi bi-arrow-clockwise"></i> Reindex Payment Receipts
             <% end %>
-          <% else %>
-            <tr>
-              <%= content_tag :td, "NO RECORD(S).", colspan: 3, class: "lead text-center" %>
-            </tr>
-          <% end %>
-          
-        </tbody>
-      </table>
-      <div class="mb-2 ms-2">
-        <%= render PaginationComponent.new(results: @pagy_per_marketing) %>
-      </div>
-    <% end %>
-  </div>
-  <div class="card-footer">
-    <%= form_with url: prod_summary_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
-      <div class="input-group">
-        <div class="col-3">
-          <%= f.input :year, as: :select, collection: [2020,2021,2022,2023,2024], input_html: { class: "form-control" } %>
-          <%= button_tag type: 'submit', class: "btn btn-outline-success" do %>
-            <%= bootstrap_icon "search" %>
-          <% end %>
+          </div>
         </div>
+
+        <%= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
+          prod_report_dashboards_path(emp_id: params[:emp_id], date_from: params[:date_from], date_to: params[:date_to], process_type: params[:process_type], format: :csv),
+          class: "btn btn-sm btn-outline-success" 
+        %>
+        <%= link_to "View All", prod_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
       </div>
-    <% end %>
+    </div>
   </div>
 </div>
 
-
-<div class="card">
-  <div class="card-body">
-    <%= turbo_frame_tag "pagy_plan" do %>
-      <table class="table">
-        <thead>
-          <th>Plan/Payment</th>
-          <th>Count</th>
-        </thead>
-        <tbody>
-          <% @filtered_pp.each do |particular, entries| %>
-            <tr>
-              <td><%= particular %></td>
-              <td><%= entries.count %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-      <div class="mb-2 ms-2">
-        <%= render PaginationComponent.new(results: @pagy_per_plan) %>
-      </div>
-    <% end %>
+<%= turbo_frame_tag "receipts" do %>
+  <div class="row mb-3">
+    <div class="col-12">
+      <%= render PaginationComponent.new(results: @pagy) %>
+      <%== pagy_info(@pagy) %>
+    </div>
   </div>
-</div>
+  <table class="table">
+    <thead>
+      <th>#</th>
+      <th>Receipt No.</th>
+      <th>Receipt Date</th>
+      <th>Payor</th>
+      <th>Particulars</th>
+      <th>Amount</th>
+      <th>Branch</th>
+      <th>Status</th>
+      <th>Product Category</th>
+    </thead>
+    <tbody>
+      <% @pagy_receipts.each_with_index do |receipt, index| %>
+        <% absolute_index = (@pagy.page - 1) * @pagy.limit + index %>
+        <tr>
+          <td><%= absolute_index + 1 %></td>
+          <td><%= receipt.receipt_no %></td>
+          <td><%= receipt.receipt_date %></td>
+          <td><%= receipt.payor %></td>
+          <td><%= receipt.particulars %></td>
+          <td><%= receipt.amount %></td>
+          <td><%= receipt.branch.branch_code %></td>
+          <td><%= receipt.status.titleize %></td>
+          <td><%= receipt.product_category.titleize %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
