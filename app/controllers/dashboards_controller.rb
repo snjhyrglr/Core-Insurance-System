@@ -652,6 +652,11 @@ class DashboardsController < ApplicationController
     # @per_plan = @cashier_entries.group_by(&:particulars).to_a
     # @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, page_param: :agents, link_extra: 'data-turbo-frame="pagy_pm"')
     # @pagy_per_plan, @filtered_pp = pagy_array(@per_plan, items: 10, page_param: :plans, link_extra: 'data-turbo-frame="pagy_plan"')
+
+    respond_to do |format|
+      format.html
+      format.csv { send_data @collection_receipts.to_csv, filename: "collection-receipts-#{@date_from}to#{@date_to}.csv" }
+    end
   end
 
 
