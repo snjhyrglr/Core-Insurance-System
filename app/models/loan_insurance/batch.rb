@@ -37,10 +37,10 @@ class LoanInsurance::Batch < Batch
   def self.recompute(batches, current_user=nil)
 
     # Agreement ID = 873 is special case for DIVISORIA TRADERS DEVELOPMENT COOPERATIVE that computes premium by days not by terms
-
     agreement = batches.first.group_remit.agreement
     ctr = 0
     batches.each do |batch|
+      prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
       if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
         batch.rate = batch.send(:find_loan_rate, agreement)
       else
@@ -59,12 +59,12 @@ class LoanInsurance::Batch < Batch
       else
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
-
+      
       if batch.rate.riders.present?
         rider_prem = get_total_rider_prem
-        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due - rider_prem)
+        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
       else
-        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.premium_due)
+        batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem)
       end
       # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
@@ -371,7 +371,7 @@ class LoanInsurance::Batch < Batch
         self.adjusted_prem = adjusted_premium
         self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
         self.adjusted_agent_sf = adjusted_premium * (self.rate.agent_sf / 100)
-        self.adjusted_premium_due = adjusted_premium - adjusted_unuse
+        self.adjusted_premium_due = adjusted_premium - adjusted_unuse.to_f
       else
         self.adjusted_cov = adjusted_coverage
       end

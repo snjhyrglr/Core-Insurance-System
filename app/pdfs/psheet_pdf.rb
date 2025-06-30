@@ -1,200 +1,353 @@
-
 class PsheetPdf < Prawn::Document
+  include ActionView::Helpers::NumberHelper
+  include DateHelper
+  include ApplicationHelper
 
-  def initialize(pro_cov, total_life_cov, view)
+  def initialize(process_coverage, view_context)
     super(
       page_size: "A4",
-      page_layout: :portrait
+      page_layout: :portrait,
+      margin: [20, 20, 20, 20]
     )
-    @pro_cov = pro_cov
-    @total_life_cov = total_life_cov
-    @view = view
-
+    
+    @process_coverage = process_coverage
+    @view = view_context
+    
+    # Setup fonts
     self.font_families.update("Roboto" => {
       :normal => Rails.root.join("app/assets/fonts/Roboto/Roboto-Regular.ttf"),
       :italic => Rails.root.join("app/assets/fonts/Roboto/Roboto-Italic.ttf"),
       :bold => Rails.root.join("app/assets/fonts/Roboto/Roboto-Bold.ttf"),
       :bold_italic => Rails.root.join("app/assets/fonts/Roboto/Roboto-BoldItalic.ttf")
-      })
-
-    font "Roboto", size: 9, leading: 150
-
-    @h = (bounds.top/2) - 35 # top: 769.89 ~ 385 height
-    @w = bounds.right # right: 523.28 ~ 261 width
-
-    # define_grid(columns: 24, rows: 12, gutter: 10)
-
-    letterhead
-    title_block
-    upper_part
-    count_table
-
-    @y2 = cursor - 15
-    denied_table
-    amount_summary
-
-    # amount_summary
-    signatories
-
+    })
+    font "Roboto", size: 9
+    
+    # Page measurements
+    @h = bounds.height
+    @w = bounds.right
+    
+    generate_pdf
   end
 
+  def generate_pdf
+    header_section
+    top_information_section
+    count_table_section
+    denied_and_summary_section
+    remarks_section
+    signatories_section
+  end
 
-  def letterhead
-    image Rails.root.join("app/assets/images/cis_logo.png"), width: 65
-    font_size(12) { text "1 COOPERATIVE INSURANCE SYSTEM OF THE PHILIPPINES (1CISP)", style: :bold, leading: 2 }
-    font_size(12) { text "Life and General Insurance", style: :bold, leading: 2 }
-    font_size(7.5) { text "11 Mapagbigay corner Maunlad St., Brgy. Pinyahan, 1100 Quezon City", inline_format: true }
+  def header_section
+    # Title
+    font_size(16) { text "PROCESSING SHEET", style: :bold, align: :center }
     move_down 20
   end
 
-  def title_block
-    font_size(14) { text "PROCESSING SHEET", style: :bold, align: :center }
-    move_down 20
+  def top_information_section
+    # First row: PS ID and OR details
+    start_y = cursor
+    
+    # Left column (col-5 equivalent)
+    left_width = @w * 0.42
+    right_width = @w * 0.42
+    gap = @w * 0.16
+    
+    # PS ID
+    text_box "PS ID:", at: [0, start_y], width: 60, size: 10
+    text_box "#{@process_coverage.id}", at: [60, start_y], width: 100, size: 10, style: :bold
+    
+    # Process Date
+    text_box "Process Date:", at: [0, start_y - 20], width: 80, size: 10
+    text_box "#{month_day_year(@process_coverage.process_date)}", at: [80, start_y - 20], width: 100, size: 10, style: :bold
+    
+    # Right column (OR details)
+    or_x = left_width + gap
+    
+    # OR Number
+    text_box "OR NO:", at: [or_x, start_y], width: 50, size: 10
+    text_box "#{@process_coverage.get_or_number}", at: [or_x + 50, start_y], width: 100, size: 10, style: :bold
+    
+    # OR Date
+    text_box "OR Date:", at: [or_x, start_y - 20], width: 50, size: 10
+    text_box "#{month_day_year(@process_coverage.get_or_date)}", at: [or_x + 50, start_y - 20], width: 100, size: 10, style: :bold
+    
+    # Second row: Cooperative and Branch details
+    start_y2 = start_y - 60
+    
+    # Cooperative - Use dynamic height calculation
+    cooperative_text = "#{@process_coverage.group_remit.cooperative}"
+    cooperative_height = height_of_text_box(cooperative_text, left_width - 80, 10)
+    
+    text_box "Cooperative:", at: [0, start_y2], width: 80, size: 10
+    text_box cooperative_text, at: [80, start_y2], width: left_width - 80, size: 10, style: :bold
+    
+    # Address - Position based on cooperative height
+    address_y = start_y2 - [cooperative_height + 5, 25].max
+    address_text = "#{@process_coverage.group_remit.cooperative.street}"
+    address_height = height_of_text_box(address_text, left_width - 80, 10)
+    
+    text_box "Address:", at: [0, address_y], width: 80, size: 10
+    text_box address_text, at: [80, address_y], width: left_width - 80, size: 10, style: :bold
+    
+    # Region - Position based on address height
+    region_y = address_y - [address_height + 5, 25].max
+    region_text = "#{@process_coverage.group_remit.cooperative.geo_region}"
+    region_height = height_of_text_box(region_text, left_width - 80, 10)
+    
+    text_box "Region:", at: [0, region_y], width: 80, size: 10
+    text_box region_text, at: [80, region_y], width: left_width - 80, size: 10, style: :bold
+    
+    # Branch - Use dynamic height calculation
+    branch_text = "#{@process_coverage.group_remit&.coop_branch&.name}"
+    branch_height = height_of_text_box(branch_text, right_width - 50, 10)
+    
+    text_box "Branch:", at: [or_x, start_y2], width: 50, size: 10
+    text_box branch_text, at: [or_x + 50, start_y2], width: right_width - 50, size: 10, style: :bold
+    
+    # Agent - Position based on branch height
+    agent_y = start_y2 - [branch_height + 5, 25].max
+    agent_text = "#{@process_coverage.group_remit.agreement.agent}"
+    agent_height = height_of_text_box(agent_text, right_width - 50, 10)
+    
+    text_box "Agent:", at: [or_x, agent_y], width: 50, size: 10
+    text_box agent_text, at: [or_x + 50, agent_y], width: right_width - 50, size: 10, style: :bold
+    
+    # Third row: Insurance Plan - Position based on the lowest point of left or right column
+    lowest_left = region_y - [region_height + 5, 25].max
+    lowest_right = agent_y - [agent_height + 5, 25].max
+    start_y3 = [lowest_left, lowest_right].min - 20
+    
+    text_box "Insurance Plan:", at: [0, start_y3], width: 100, size: 10
+    plan_text = "#{@process_coverage.group_remit.agreement.plan} (#{@process_coverage.group_remit.agreement.plan.acronym})"
+    plan_height = height_of_text_box(plan_text, @w - 100, 10)
+    
+    text_box plan_text, at: [100, start_y3], width: @w - 100, size: 10, style: :bold
+    
+    # Calculate total height used and add appropriate spacing
+    total_height_used = start_y - (start_y3 - [plan_height + 5, 25].max)
+    move_down 140
   end
 
-  def upper_part
-    font_size(10) { text "Group Batch ID <b>#{@pro_cov.id}</b>", inline_format: true }
-    font_size(10) { text "Group Batch Date <b>#{@pro_cov.created_at.strftime('%B %d, %Y')}</b>", inline_format: true}
-    move_down 10
-
-    font_size(10) { text "OR Number <b>#{@pro_cov.get_or_number}</b>", inline_format: true }
-    font_size(10) { text "OR Date <b>#{@pro_cov.get_or_date == "-" ? @pro_cov.get_or_date : @view.to_longdate(@pro_cov.get_or_date)}</b>", inline_format: true }
-    move_down 10
-
-    font_size(10) { text "Cooperative <b><u>#{@pro_cov.group_remit.agreement.cooperative}</u></b>", inline_format: true}
-    move_down 10
-
-    muni = @pro_cov.group_remit.agreement.cooperative.geo_municipality
-    prov = @pro_cov.group_remit.agreement.cooperative.geo_province
-    reg = @pro_cov.group_remit.agreement.cooperative.geo_region
-
-    font_size(10) { text "Address <b><u>#{muni}, #{prov}, #{reg}</u></b>", inline_format: true}
-    move_down 10
-
-    font_size(10) { text "Agent: <b><u>#{@pro_cov.agent}</u></b>", inline_format: true}
-    move_down 10
-
-    font_size(10) { text "Insurance Plan: <b><u>#{@pro_cov.group_remit.agreement.plan}</u></b>", inline_format: true}
-
-
-    move_down 20
+  # Helper method to calculate text box height
+  def height_of_text_box(text, width, font_size)
+    # Estimate height based on text length and width
+    # This is a rough calculation - Prawn doesn't provide exact height calculation for text_box
+    chars_per_line = (width / (font_size * 0.6)).to_i
+    lines = (text.length.to_f / chars_per_line).ceil
+    lines * font_size * 1.2 # 1.2 is line height multiplier
   end
 
-  def count_table
-    effectivity = @pro_cov.effectivity.nil? ? @pro_cov.group_remit.batches.first.effectivity_date : @pro_cov.effectivity
-    expiry = @pro_cov.expiry.nil? ? @pro_cov.group_remit.batches.first.expiry_date : @pro_cov.expiry
+  def count_table_section
+    # Add additional spacing before the table to ensure no overlap
+    move_down 80
+    
+    # Table header
     table_data = [
-      ["Count", "Amount of Coverage", "Effectivity", "Expiry", "Premium Due"],
-      # [@pro_cov.group_remit.batches.count, @view.to_currency(@total_life_cov), @pro_cov.effectivity.strftime('%m/%d/%Y'), @pro_cov.expiry.strftime('%m/%d/%Y'), @view.to_currency(@pro_cov.group_remit.batches.sum(:premium))]
-      [@pro_cov.group_remit.count_approved_batches, @view.to_currency(@total_life_cov), effectivity.strftime("%m/%d/%Y"), expiry.strftime("%m/%d/%Y"),
-      @view.to_currency(@pro_cov.group_remit.sum_approved_batches_premium)]
+      ["Count", "Amount of Coverage", "Effectivity", "Expiry", "Premium Due"]
     ]
-
-    table table_data, position: :center
-
-    move_down 10
+    
+    # Get agreement and dates
+    agreement = @process_coverage.group_remit.agreement.decorate
+    effectivity = agreement.is_lppi? ? @process_coverage.get_lppi_effective : @process_coverage.group_remit.batches.first&.effectivity_date
+    expiry = agreement.is_lppi? ? @process_coverage.get_lppi_expiry : @process_coverage.group_remit.batches.first&.expiry_date
+    
+    # Calculate values
+    count = @process_coverage.group_remit.batches.where(insurance_status: :approved).count
+    coverage_amount = if agreement.is_lppi?
+      @process_coverage.group_remit.batches.where(insurance_status: :approved).sum(:loan_amount)
+    else
+      @process_coverage.group_remit.batches.includes(agreement_benefit: :product_benefits).sum(:coverage_amount)
+    end
+    premium_due = @process_coverage.group_remit.total_premium("approved")
+    
+    # Add data row
+    table_data << [
+      count.to_s,
+      psheet_currency(coverage_amount),
+      effectivity.strftime("%m/%d/%Y"),
+      expiry.strftime("%m/%d/%Y"),
+      psheet_currency(premium_due)
+    ]
+    
+    # Create table
+    table(table_data, width: @w) do
+      row(0).font_style = :bold
+      row(0).align = :center
+      row(1).align = :center
+      cells.borders = [:top, :bottom, :left, :right]
+      cells.padding = [5, 5, 5, 5]
+    end
+    
+    move_down 20
   end
 
-  def denied_table
-    denied_batches = @pro_cov.group_remit.batches.where(insurance_status: "denied")
-    total_denied_cov = ProductBenefit.joins(agreement_benefit: :batches).where("batches.id IN (?)", denied_batches.pluck(:id)).where("product_benefits.benefit_id = ?", 1).sum(:coverage_amount)
-    table_data = [[{content: "<b>DENIED MEMBERS</b>", colspan: 3, align: :center, inline_format: true}]]
-    table_data += [
+  def denied_and_summary_section
+    start_y = cursor
+    
+    # Left side - Denied table (col-4 equivalent)
+    denied_width = @w * 0.33
+    summary_width = @w * 0.33
+    gap = @w * 0.34
+    
+    # Denied table
+    denied_batches = @process_coverage.group_remit.batches.where(insurance_status: "denied")
+    denied_count = denied_batches.count
+    denied_premium = denied_batches.sum(:premium)
+    denied_coverage = @process_coverage.sum_denied_cov(denied_batches)
+    service_fee = @process_coverage.sum_denied_batches_sf
+    total_denied_premium = @process_coverage.sum_denied_batches_prem
+    
+    denied_data = [
+      [{content: "DENIED MEMBER/S", colspan: 3, align: :center, font_style: :bold}],
       ["Coverage Count", "Premium", "Coverage"],
-      [@pro_cov.group_remit.batches.where(insurance_status: :denied).count, @view.to_currency(denied_batches.sum(:premium)), @view.to_currency(total_denied_cov)],
-      [
-        {content: "<i>Service Fee         #{@view.to_currency(0)}</i>\n <i>Total Denied Premium Fee         #{@view.to_currency(denied_batches.sum(:premium))}</i>", colspan: 3, align: :right,
-        inline_format: true}
-        ]
-      ]
-
-
-    bounding_box([0, @y2], width: (@w/2)-10, height: 120) do
-      # bounding_box([(@w/2)+5, @y2], width: (@w/2)-5, height: 120) do
-        # transparent(0.5) { stroke_bounds }
-
-        # text "INSURANCE COVERAGE", style: :bold, align: :center
-
-        y_position = cursor
-        x_position = bounds.right * 0.4
-        table table_data
-
-
+      [denied_count.to_s, psheet_currency(denied_premium), psheet_currency(denied_coverage)],
+      [{content: "Service Fee: #{psheet_currency(service_fee)}", colspan: 3, align: :right}],
+      [{content: "Total Denied Premium: #{psheet_currency(total_denied_premium)}", colspan: 3, align: :right}]
+    ]
+    
+    table(denied_data, position: 0, width: denied_width) do
+      row(0).font_style = :bold
+      row(1).font_style = :bold
+      row(1).align = :center
+      row(2).align = :center
+      cells.borders = [:top, :bottom, :left, :right]
+      cells.padding = [3, 3, 3, 3]
     end
-
-    # bounding_box([0, 400], width: 300) do
-    #   table table_data
-    # end
-
-    # bounding_box([350, 400], width: 200) do
-    #   amount_summary
-    # end
-    # bounding_box([0, @y2], width: (@w/2)-10, height: 120) do
-    #     table_data
-    #   end
-
+    
+    # Right side - Summary (col-4 equivalent)
+    summary_x = denied_width + gap
+    
+    premium_due = @process_coverage.group_remit.total_premium("approved")
+    unused_premium = @process_coverage.group_remit.type == "LoanInsurance::GroupRemit" ? @process_coverage.group_remit.get_unused_premiums : 0
+    service_fee = @process_coverage.group_remit.total_coop_comm("psheet")
+    net_premium = @process_coverage.group_remit.total_net_premium("psheet")
+    
+    # Summary layout matching ERB structure
+    text_box "Premium Due", at: [summary_x, start_y], width: summary_width * 0.6, size: 10
+    text_box psheet_currency(premium_due), at: [summary_x + summary_width * 0.6, start_y], width: summary_width * 0.4, size: 10, align: :right
+    
+    text_box "Unuse Premium", at: [summary_x, start_y - 15], width: summary_width * 0.6, size: 10
+    text_box psheet_currency(unused_premium), at: [summary_x + summary_width * 0.6, start_y - 15], width: summary_width * 0.4, size: 10, align: :right
+    
+    text_box "Less Service Fee (#{@process_coverage.group_remit.agreement.coop_sf})", at: [summary_x, start_y - 30], width: summary_width * 0.6, size: 10
+    text_box psheet_currency(service_fee), at: [summary_x + summary_width * 0.6, start_y - 30], width: summary_width * 0.4, size: 10, align: :right
+    
+    # Net Premium (bold italic)
+    text_box "Net Premium", at: [summary_x, start_y - 45], width: summary_width * 0.6, size: 10, style: :bold_italic
+    text_box psheet_currency(net_premium), at: [summary_x + summary_width * 0.6, start_y - 45], width: summary_width * 0.4, size: 10, align: :right, style: :bold_italic
+    
+    move_down 70
   end
 
-  def amount_summary
-    bounding_box([(@w/2)+60, @y2-10], width: (@w/2)-10, height: 120) do
-      y_position = cursor
-      x_position = bounds.right * 0.4
-      bounding_box([0, y_position], width: x_position) do
-        text "Premium Due", leading: 2
-        if @pro_cov.get_plan_acronym == "LPPI"
-          text "Unuse Premium", leading: 2
-        end
-        text "Less: Service Fee", leading: 2
-        pad(5) {stroke_horizontal_rule}
-        text "Net Premium", leading: 2
-        pad(5) {stroke_horizontal_rule}
-        # text "", leading: 2
-        # text "MV File No.", leading: 2
-      end
-      # text "Color", leading: 2
-      bounding_box([x_position, y_position], width: (bounds.right - x_position)) do
-        text "#{@view.to_currency(@pro_cov.group_remit.compute_gross_premium)} ", leading: 2
-        if @pro_cov.get_plan_acronym == "LPPI"
-          text "#{@view.to_currency(@pro_cov.group_remit.get_unused_premiums)} ", leading: 2
-        end
-        text "#{@view.to_currency(@pro_cov.group_remit.approved_coop_commissions)} ", leading: 2
-        pad(5) {stroke_horizontal_rule}
-        text "<b>#{@view.to_currency(@pro_cov.group_remit.total_premium_due)}</b> ", leading: 2, inline_format: true
-        pad(5) {stroke_horizontal_rule}
-
-      end
-    end
-  end
-
-  def signatories
-    move_down 50
-    unless @pro_cov.check_approver == true
-
-      font_size(10) { text "Processed by:", inline_format: true}
-
-      move_down 10
-
-      # font_size(10) { text "<b>#{@pro_cov.processor.signed_fullname}</b>", inline_format: true}
-      if @pro_cov.who_approved.nil?
-        font_size(10) { text "<b>#{@pro_cov.who_processed.signed_fullname}</b> (#{@view.to_shortdate(@pro_cov.process_date)})", inline_format: true}
-        move_down 5
-
-        # font_size(8) { text "<i>#{@pro_cov.processor.designation}</i>", inline_format: true }
-        font_size(8) { text "<i>#{@pro_cov.who_processed.designation}</i>", inline_format: true }
-      end
-
-      move_down 30
-
-    end
-    font_size(10) { text "Approved by:", inline_format: true}
-
-    move_down 10
-
-    # font_size(10) { text "<b>#{@pro_cov.processor.emp_approver.approver.signed_fullname}</b>", inline_format: true}
-    font_size(10) { text "<b>#{@pro_cov.who_approved.signed_fullname}</b> (#{@view.to_shortdate(@pro_cov.evaluate_date)})", inline_format: true}
+  def remarks_section
+    # Remarks box with card-like structure
+    text "Remarks", style: :bold, size: 10
     move_down 5
-
-    # font_size(8) { text "<i>#{@pro_cov.processor.emp_approver.approver.designation}</i>", inline_format: true }
-    font_size(8) { text "<i>#{@pro_cov.who_approved.designation}</i>", inline_format: true }
+    
+    # Create a bordered box for remarks using natural text flow
+    bounding_box([0, cursor], width: @w, height: 120) do
+      stroke_bounds
+      
+      # Use natural text flow instead of absolute positioning
+      if @process_coverage.process_remarks.any?
+        @process_coverage.process_remarks.each_with_index do |pr, index|
+          # Use natural text flow with proper spacing
+          text "#{index + 1}. #{pr.remark} - #{pr.user}", size: 9
+          move_down 3  # Small spacing between remarks
+        end
+      else
+        text "No remarks", size: 9, style: :italic
+      end
+    end
+    
+    move_down 30
   end
+
+  def signatories_section
+    # Determine which signatories to show based on approval logic
+    if @process_coverage.group_remit.total_premium <= @process_coverage.processor&.und_auth_amount.to_f && @process_coverage.processor == @process_coverage.who_approved
+      processor_approved_signature
+    elsif @process_coverage.group_remit.total_premium <= @process_coverage.who_approved&.und_auth_amount.to_f
+      head_approved_signature
+    else
+      coso_approved_signature
+    end
+  end
+
+  def processor_approved_signature
+    bounding_box([0, cursor], width: @w/2, height: 80) do
+      text "Processed by:", size: 10
+      move_down 10
+      text "#{@process_coverage&.processor&.signed_fullname}", size: 10, style: :bold
+      move_down 5
+      text "#{@process_coverage&.processor&.designation}", size: 9
+    end
+  end
+
+  def head_approved_signature
+    # Processed by
+    bounding_box([0, cursor], width: @w/2, height: 80) do
+      text "Processed by:", size: 10
+      move_down 10
+      text "#{@process_coverage&.processor&.signed_fullname}", size: 10, style: :bold
+      move_down 5
+      text "#{@process_coverage&.processor&.designation}", size: 9
+    end
+    
+    # Approved by
+    bounding_box([@w/2, cursor + 80], width: @w/2, height: 80) do
+      text "Approved by:", size: 10
+      move_down 10
+      if @process_coverage.who_approved.present?
+        text "#{@process_coverage&.who_approved&.signed_fullname}", size: 10, style: :bold
+        move_down 5
+        text "#{@process_coverage&.who_approved&.designation}", size: 9
+      else
+        text "#{@process_coverage.branch&.get_head_underwriter&.signed_fullname}", size: 10, style: :bold
+        move_down 5
+        text "#{@process_coverage.branch&.get_head_underwriter&.designation}", size: 9
+      end
+    end
+  end
+
+  def coso_approved_signature
+    # Processed by
+    bounding_box([0, cursor], width: @w/3, height: 80) do
+      text "Processed by:", size: 10
+      move_down 10
+      text "#{@process_coverage&.processor&.signed_fullname}", size: 10, style: :bold
+      move_down 5
+      text "#{@process_coverage&.processor&.designation}", size: 9
+    end
+    
+    # Head Approved by
+    bounding_box([@w/3, cursor + 80], width: @w/3, height: 80) do
+      text "Approved by:", size: 10
+      move_down 10
+      text "#{@process_coverage.branch&.get_head_underwriter&.signed_fullname}", size: 10, style: :bold
+      move_down 5
+      text "#{@process_coverage.branch&.get_head_underwriter&.designation}", size: 9
+    end
+    
+    # COSO Approved by
+    bounding_box([@w*2/3, cursor + 80], width: @w/3, height: 80) do
+      text "Approved by:", size: 10
+      move_down 10
+      text "#{@process_coverage.branch&.territory&.coso}", size: 10, style: :bold
+      move_down 5
+      text "#{@process_coverage.branch&.territory&.coso.designation.titleize}", size: 9
+    end
+  end
+
+  private
+
+  # No need for these methods as they're available through the included helpers
+  # def psheet_currency(amount)
+  #   number_with_delimiter(number_with_precision(amount, precision: 2), delimiter: ",")
+  # end
+
+  # def month_day_year(date)
+  #   date&.strftime("%m/%d/%Y")
+  # end
 end

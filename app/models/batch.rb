@@ -106,6 +106,8 @@ class Batch < ApplicationRecord
 
     if batch.present? && batch.group_remit.agreement.grace_period? # Checking for agreements with grace period like MASCOOP
       months += 1 if leftover_days >= 30
+    elsif batch.present? && batch.group_remit.agreement.cooperative.geo_region.branch.territory_id == 1 #LUZON
+      months += 1 if leftover_days >= 16
     else
       months += 1 if leftover_days >= 15
     end
@@ -118,7 +120,7 @@ class Batch < ApplicationRecord
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
-
+    
     batch.effectivity_date = Date.today if batch.effectivity_date.nil?
     batch.expiry_date = group_remit.expiry_date if batch.expiry_date.nil?
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
@@ -179,7 +181,6 @@ class Batch < ApplicationRecord
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)
     acronym = agreement.plan.acronym
-
     case acronym
     when "GYRTBR", "GYRTFR", "GYRT", "GYRTF"
       batch.set_premium_and_service_fees(rank.present? ? rank : :principal, group_remit, premium) # Determine premium based on rank and batch

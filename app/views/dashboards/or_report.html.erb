@@ -1,67 +1,34 @@
-<h1>Production Report</h1>
-<div class="card col-md-6 mb-2">
-  <div class="card-body">
-    <%= form_with url: or_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
-      <div class="row">
-        <%= f.input :date_from, as: :string, label: "From", input_html: { data: { controller: "flatpickr",
-            flatpickr_max_date: Time.zone.now,
-            flatpickr_next_arrow: "Next",
-            flatpickr_prev_arrow: "Prev",
-            flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-4" } %>
-        <%= f.input :date_to, as: :string, label: "To", input_html: { data: { controller: "flatpickr",
-            flatpickr_max_date: Time.zone.now,
-            flatpickr_next_arrow: "Next",
-            flatpickr_prev_arrow: "Prev",
-            flatpickr_date_format: "m-d-Y" } }, wrapper_html: { class: "col-md-4" } %>
-        <%= f.input :branch, collection: Branch.pluck(:name, :id).prepend(["All Branch", "all"]), wrapper_html: { class: "col-md-4" } %>
-      </div>
-      <%= f.button :submit, "Generate", class: small_btn('outline-primary') %>
-      <%= link_to "View All", or_report_dashboards_path, class: "btn btn-sm btn-outline-secondary" %>
-      <%# if @cashier_entries.present? %>
-      <%= link_to "Download", download_csv_dashboards_path(cashier_entries: @cashier_entries&.pluck(:id), branch: @branch, date_from: @date_from, date_to: @date_to), onclick: "confirm('Are you sure?')", class: "btn btn-sm btn-outline-success" %>
-      <%# end %>
-    <% end %>
+<%= turbo_frame_tag "pagy_pm" do %>
+  <div class="float-end mb-2 ms-2">
+    <%= render PaginationComponent.new(results: @pagy) %>
+    <%== pagy_info(@pagy) %>
   </div>
-</div>
-<%= turbo_frame_tag "pagination" do %>
-  <table class="table mt-2">
+  <table class="table table-bordered">
     <thead>
-      <th>O.R. Details</th>
-      <th>Cooperative</th>
-      <th>Marketing</th>
-      <th>Plan</th>
-      <th>Premium Due</th>
-      <th>Service Fee</th>
-      <th>Unuse Premium</th>
-      <th>Premium Paid</th>
-      <th>Branch</th>
+      <tr>
+        <th>ID</th>
+        <th>Payee</th>
+        <th>Invoice No</th>
+        <th>Invoice Date</th>
+        <th>Invoice Amount</th>
+        <th>Agent</th>
+        <th>Particulars</th>
+        <th>Status</th>
+      </tr>
     </thead>
     <tbody>
-      <% if @remittances.present? %>
-        <% @filtered_ors.each do |entry| %>
-          <tr>
-            <td>
-              O.R. No. : <%= entry.official_receipt %> <br>
-              O.R. Date : <%= month_day_year(entry&.or_date) %>
-            </td>
-            <td><%= entry&.agreement.cooperative %></td>
-            <td><%= entry&.agreement.agent %></td>
-            <td><%= entry&.agreement.plan %></td>
-            <td><%= to_currency(entry.total_premium_paid("all")) %></td>
-            <td><%= to_currency(entry.total_coop_comm("all")) %></td>
-            <td><%= to_currency(entry.total_unused_prem("all")) %></td>
-            <td><%= to_currency(entry.total_premium_due("all")) %></td>
-            <td><%#= entry&.branch&.name %></td>
-          </tr>
-        <% end %>
-      <% else %>
+      <% @pagy_entries.each do |cashier_entry| %>
         <tr>
-          <td colspan=8 class="lead text-center"> NO RECORD(S). </td>
+          <td><%= cashier_entry.id %></td>
+          <td><%= cashier_entry.coop&.name %></td>
+          <td><%= cashier_entry.or_no %></td>
+          <td><%= to_longdate(cashier_entry.or_date) %></td>
+          <td><%= to_currency(cashier_entry.amount) %></td>
+          <td><%= cashier_entry.agent&.full_name %></td>
+          <td><%= cashier_entry.particulars %></td>
+          <td><%= cashier_entry.status.humanize %></td>
         </tr>
       <% end %>
     </tbody>
   </table>
-  <div class="mb-2 ms-2">
-    <%= render PaginationComponent.new(results: @pagy_ors) %>
-  </div>
 <% end %>

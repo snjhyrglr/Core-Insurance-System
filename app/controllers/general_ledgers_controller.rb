@@ -59,6 +59,7 @@ class GeneralLedgersController < ApplicationController
   def post
     begin
       ActiveRecord::Base.transaction do
+
         if @entry.update!(status: :posted)
           result = if cashier_entry?
                     handle_cashier_entry
@@ -147,7 +148,6 @@ class GeneralLedgersController < ApplicationController
     raise "Unable to submit Invoice, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
 
     @entry.update(post_date: Date.today)
-
     if @entry.invoice_request_tracker.present?
       @entry.invoice_request_tracker.trackable.invoice_posted!
 
@@ -167,7 +167,7 @@ class GeneralLedgersController < ApplicationController
 
     if @entry.update(status: :posted, post_date: Date.today)
       with_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker.present? }
-      life_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker.trackable_type == "LifeInvoiceRequest" }
+      life_requests = @entry.invoices.any? { |invoice| invoice.invoice_request_tracker&.trackable_type == "LifeInvoiceRequest" }
 
       if @entry.invoices.present? && with_requests
         PaymentService.new(@entry, current_user).post_payment if with_requests && life_requests

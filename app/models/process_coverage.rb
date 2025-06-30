@@ -31,6 +31,70 @@ class ProcessCoverage < ApplicationRecord
     attribute :member_last_names do
       group_remit&.batches&.map { |b| b.coop_member&.member&.last_name }
     end
+
+    # Add more searchable attributes
+    attribute :group_remit_description do
+      self.group_remit.description
+    end
+
+    attribute :agreement_moa_no do
+      self.group_remit.agreement.moa_no
+    end
+
+    attribute :agreement_description do
+      self.group_remit.agreement.description
+    end
+
+    attribute :cooperative_acronym do
+      self.group_remit.agreement.cooperative.acronym
+    end
+
+    attribute :plan_acronym do
+      self.group_remit.agreement.plan.acronym
+    end
+
+    attribute :official_receipt do
+      self.group_remit.official_receipt
+    end
+
+    attribute :agent_first_name do
+      self.group_remit.agreement&.agent&.first_name
+    end
+
+    attribute :agent_last_name do
+      self.group_remit.agreement&.agent&.last_name
+    end
+
+    # Add filterable attributes
+    attribute :processor_id do
+      self.processor_id
+    end
+
+    attribute :status do
+      self.status
+    end
+
+    attribute :branch_id do
+      self.branch_id
+    end
+
+    attribute :territory_id do
+      self.branch&.territory_id
+    end
+
+    # Configure searchable attributes
+    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names, 
+                          :group_remit_description, :agreement_moa_no, :agreement_description, 
+                          :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
+
+    # Configure filterable attributes
+    filterable_attributes [:processor_id, :status, :branch_id, :territory_id]
+
+    # Configure sortable attributes
+    sortable_attributes [:created_at, :updated_at]
+
+    # Configure ranking rules
+    ranking_rules ['sort', 'words', 'proximity', 'attribute', 'typo', 'exactness']
   end
 
   include NotificationHelper
@@ -59,7 +123,7 @@ class ProcessCoverage < ApplicationRecord
   delegate :cooperative, to: :group_remit
 
   scope :meilisearch_import, -> {
-  includes(:processor, [group_remit: [agreement: [:cooperative, :agent, :plan]]], [group_remit: [batches: [coop_member: :member]]])
+    includes(:processor, [group_remit: [agreement: [:cooperative, :agent, :plan]]], [group_remit: [batches: [coop_member: :member]]])
   }
 
   scope :with_pending_members_head, -> (current_user) {
@@ -92,6 +156,10 @@ class ProcessCoverage < ApplicationRecord
 
   scope :get_received_per_territories, -> (current_user) {
     includes(:group_remit).where(status: :for_process, processor: nil, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
+  }
+
+  scope :all_territory_received, -> (current_user) {
+    includes(:group_remit).where.not(processor: nil, status: :migrated).where(branch_id: current_user.userable.branch.territory.branches.pluck(:id))
   }
 
   scope :get_approved_per_territories, -> (current_user) {
@@ -354,16 +422,17 @@ class ProcessCoverage < ApplicationRecord
         group_remit&.cashier_entries&.posted&.first&.or_no
       end
     else
-      approved_payments = self.group_remit&.payments&.approved
-      approved_payments&.first&.nil? ? "(No O.R.)" : approved_payments&.first&.entries&.first&.or_no
+      # approved_payments = self.group_remit&.payments&.approved
+      approved_payments = self.group_remit&.cashier_entries&.posted
+      approved_payments&.first&.nil? ? "(No O.R.)" : approved_payments&.first&.or_no
     end
   end
 
   def get_or_date
     # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_date
-    if group_remit&.payments&.present?
-      approved_payments = self.group_remit&.payments&.approved
-      approved_payments&.first&.nil? ? "-" : approved_payments&.first&.entries&.first&.or_date
+    if group_remit&.cashier_entries&.present?
+      approved_payments = self.group_remit&.cashier_entries&.posted
+      approved_payments&.first&.nil? ? "-" : approved_payments&.first&.or_date
     else
       if group_remit&.mis_entry?
         if group_remit&.cashier_entries&.present?
@@ -638,7 +707,11 @@ class ProcessCoverage < ApplicationRecord
 
     case type
     when 0 # ALL status
-      includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).where.not(status: :migrated).order(:created_at)
+      if current_user.life_ops_head? || current_user.senior_officer?
+        includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).where.not(status: :migrated).order(:created_at)
+      elsif current_user.head? || current_user.branch_head?
+        includes(branch: :territory).where(process_date: date_from..date_to, branch_id: current_user.userable.branch.id ).where.not(status: :migrated).order(:created_at)
+      end
     when 1 # UNPROCESSED
       includes(branch: :territory).where(status: :for_process, created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)
     when 2 # PROCESSED
@@ -657,9 +730,16 @@ class ProcessCoverage < ApplicationRecord
         updated_status = case status
           when "For VP" then :for_vp_approval
           when "For Head" then :for_head_approval
+          when "Approve by COSO" then :approved_by_coso
         end
-        self.update!(status: updated_status, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
-        updated_status
+        if updated_status == :approved_by_coso
+          approver = current_user.userable.branch.territory.coso
+          self.update!(status: :approved, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today, who_approved: approver)
+          updated_status
+        else
+          self.update!(status: updated_status, who_processed: current_user.userable, process_date: Date.today, evaluate_date: Date.today)
+          updated_status
+        end
       else
         if net_premium <= current_user.get_und_authority_level && count_batches("denied") <= 0
           # self.create_invoice_request
@@ -700,7 +780,7 @@ class ProcessCoverage < ApplicationRecord
     elsif current_user.branch_head?
       self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_branch_head
-      
+
     elsif current_user.life_ops_head?
       self.update(status: :approved, who_approved: current_user.userable, evaluate_date: Date.today)
       :approved_by_life_ops_head

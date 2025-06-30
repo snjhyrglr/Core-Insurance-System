@@ -21,6 +21,7 @@ class ProcessRemarksController < ApplicationController
     when "Reprocess" then "Request for Reprocess"
     when "For Head" then "For Head Approval"
     when "For VP" then "For VP Approval"
+    when "Approve by COSO" then "For COSO Approval"
     else
       "Add Remark"
     end
@@ -63,7 +64,7 @@ class ProcessRemarksController < ApplicationController
       @rem_status = params[:rem_status]
     end
 
-
+    
     @process_coverage = ProcessCoverage.find(params[:ref])
     if Rails.env.development?
       @process_remark = @process_coverage.process_remarks.build(remark: FFaker::Lorem.sentence)
@@ -119,8 +120,7 @@ class ProcessRemarksController < ApplicationController
     respond_to do |format|
 
       if @process_remark.save!
-
-        if params[:process_remark][:process_status] == "Approve"
+        if params[:process_remark][:process_status] == "Approve" 
           # ActiveRecord::Base.transaction do
           #   remittance = @process_coverage.group_remit
 
@@ -141,6 +141,8 @@ class ProcessRemarksController < ApplicationController
           # end
 
           format.html { redirect_to approve_process_coverage_path(id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem])}
+        elsif params[:process_remark][:process_status] == "Approve by COSO"
+          format.html { redirect_to approve_process_coverage_path(id: params[:process_remark][:process_coverage_id], total_life_cov: params[:process_remark][:total_life_cov], max_amount: params[:process_remark][:max_amount], total_gross_prem: params[:process_remark][:total_gross_prem], status: params[:process_remark][:process_status])}
         elsif params[:process_remark][:process_status] == "Deny"
           format.html { redirect_to deny_process_coverage_path(id: params[:process_remark][:process_coverage_id])}
         elsif params[:process_remark][:process_status] == "Reassess"

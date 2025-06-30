@@ -39,7 +39,7 @@ class GroupRemit < ApplicationRecord
   }
 
   validates :coop_branch, presence: true, if: :new_record?
-  validates :official_receipt, uniqueness: true, allow_nil: true
+  validates :official_receipt, uniqueness: { scope: :or_date }, allow_nil: true
 
   belongs_to :agreement, optional: true
   has_many :reference_receipt_group_remits
@@ -83,7 +83,7 @@ class GroupRemit < ApplicationRecord
     with_pending_members: 7,
     with_substandard_members: 8,
     reupload_payment: 9
-  } 
+  }
 
   enum refund_status: {
     unrefunded: 0,
@@ -321,17 +321,17 @@ class GroupRemit < ApplicationRecord
   def compute_gross_premium(user = nil)
     if user&.is_coop_user?
       coop = user.userable.cooperative
-  
+
       if coop&.consolidated_remittance
         return get_principal_premiums(user).to_f + get_dependent_premiums.to_f
       else
         return get_principal_premiums.to_f + get_dependent_premiums.to_f
       end
     end
-  
+
     get_principal_premiums.to_f + get_dependent_premiums.to_f
   end
-  
+
 
   def compute_approved_premium
     get_approved_principal_premiums + get_approved_dependent_premiums
@@ -350,7 +350,7 @@ class GroupRemit < ApplicationRecord
 
       if user&.is_coop_user?
         coop = user.userable.cooperative
-    
+
         if coop.consolidated_remittance
           return get_coop_commissions(user) + get_dependent_coop_commissions
         else
@@ -372,17 +372,17 @@ class GroupRemit < ApplicationRecord
 
   def get_principal_premiums(user = nil)
     if type == "LoanInsurance::GroupRemit"
-  
+
       batches_scope = loan_batches
-  
+
       if user&.is_coop_user?
         coop = user.userable.cooperative
-  
+
         if coop&.consolidated_remittance
           unless user.userable.admin?
             batches_scope = batches_scope.where(creator_id: user.id)
           end
-  
+
           return batches_scope.sum do |batch|
             if batch.adjusted_prem.to_f > 0
               batch.adjusted_prem.to_f
@@ -399,13 +399,13 @@ class GroupRemit < ApplicationRecord
             batch.adjusted_prem.to_f
           elsif batch.system_premium.to_f > 0
             batch.system_premium.to_f
-          else 
+          else
             batch.premium.to_f
           end
         end
       end
-      
-    else 
+
+    else
       batches.sum(:premium) || 0
 
     end
@@ -526,15 +526,16 @@ class GroupRemit < ApplicationRecord
 
   def get_coop_commissions(user = nil)
     scope = batches
-  
+
     if user&.is_coop_user? && !user.userable.admin?
       scope = scope.where(creator_id: user.id)
     end
-  
+
     if pending? || under_review?
       coop_sf_values = scope
         .where(insurance_status: %i[encoded for_review approved pending])
         .map do |batch|
+
           if type == "LoanInsurance::GroupRemit"
             value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
           else
@@ -545,7 +546,7 @@ class GroupRemit < ApplicationRecord
   
       return coop_sf_values.sum.round(2)
     end
-  
+
     if type == "LoanInsurance::GroupRemit"
       scope = scope.approved
       scope.sum do |batch|
@@ -827,7 +828,7 @@ class GroupRemit < ApplicationRecord
     batches.encoded.update(insurance_status: :for_review)
     batches.includes(:batch_dependents).each {|batch|
       next unless batch.batch_dependents.present?
-      
+
       batch.batch_dependents.encoded.update(insurance_status: :for_review)
     }
   end
@@ -969,7 +970,7 @@ class GroupRemit < ApplicationRecord
       end
 
     prem
-    
+
   else
       scope = batches
       scope = scope.send(status) if status.present?
@@ -977,11 +978,11 @@ class GroupRemit < ApplicationRecord
     end
   end
 
-  def total_premium_old(status = nil) 
+  def total_premium_old(status = nil)
 
     if type == "LoanInsurance::GroupRemit"
-      scope = batches 
-      scope = scope.send(status) if status.present? 
+      scope = batches
+      scope = scope.send(status) if status.present?
       prem = 0
 
       scope.each do |batch|
@@ -992,7 +993,7 @@ class GroupRemit < ApplicationRecord
     end
 
   end
-  
+
   def summary_prem_paid(status = nil)
     if is_old_process?
       scope = batches
@@ -1056,8 +1057,8 @@ end
     else
       filtered_batches.sum(:coop_sf_amount)
     end
-  end  
-  
+  end
+
   def coop_comm_system_prem
   coop_sf = 0
   batches.each do |b|
@@ -1067,7 +1068,7 @@ end
 
   coop_sf
 end
-  
+
   def total_excess(type)
     case type
     when "all"
@@ -1108,7 +1109,7 @@ end
           batch.premium.to_d
         end
         prem += chosen_prem.round(2)
-        
+
         chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
         coop_sf += chosen_coop_sf.round(2)  # FIXED: use += here
 
@@ -1122,8 +1123,8 @@ end
      result = prem - coop_sf - unused
 
      result
-    
-    
+
+
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end

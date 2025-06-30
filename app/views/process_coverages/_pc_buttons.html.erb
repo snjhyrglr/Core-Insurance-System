@@ -26,6 +26,9 @@
                   </ul>
                 </div>
               <% end %>
+              <% if (current_user.analyst? || current_user.head?) && (process_coverage.for_vp_approval?) %>
+                <%= link_to 'Approve by COSO', new_process_remark_path(ref: process_coverage, pro_status: "Approve by COSO", rem_status: "approved_by_coso", max_amount: session[:max_amount], total_life_cov: total_life_cov, total_gross_prem: total_gross_prem), class: "btn btn-sm btn-primary", method: :get, data: { turbo_frame: "remote_modal" } %>
+              <% end %>
             </div>
           <% end %>
 

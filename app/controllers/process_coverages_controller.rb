@@ -51,15 +51,24 @@ class ProcessCoveragesController < ApplicationController
       @denied_process_coverages = ProcessCoverage.where(status: :denied)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
+      @pc_table_index = ProcessCoverage.all_territory_received(current_user)
+
+      # if params[:search].present?
+      #   @process_coverages = @process_coverages_x
+      #   .joins(:group_remit)
+      #   .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
+      #   .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
+      #          search: "%#{params[:search]}%")
+      # else
+      #   @process_coverages = @process_coverages_x
+      # end
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x
-        .joins(:group_remit)
-        .joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
+        # For life_ops_head, use territory-based filtering with MeiliSearch
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "territory_id = #{current_user.userable.branch.territory.id}")
       else
-        @process_coverages = @process_coverages_x
+        @process_coverages = @pc_table_index
       end
 
       if params[:emp_id].present?
@@ -96,12 +105,8 @@ class ProcessCoveragesController < ApplicationController
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
 
       if params[:search].present?
-        @process_coverages = @pc_table_index
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
-
-
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "branch_id = #{current_user.userable.branch.id}")
       else
         @process_coverages = @pc_table_index
       end
@@ -140,11 +145,8 @@ class ProcessCoveragesController < ApplicationController
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
 
       if params[:search].present?
-        @process_coverages = @pc_table_index
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
-
+        # For admin, use MeiliSearch without filters to search all process coverages
+        @process_coverages = ProcessCoverage.pagy_search(params[:search])
       else
         @process_coverages = @pc_table_index
       end
@@ -162,7 +164,7 @@ class ProcessCoveragesController < ApplicationController
     elsif current_user.analyst?
       teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
       @process_coverages_team = ProcessCoverage.received_team_process_coverages(current_user)
-      @self_process_coverages = ProcessCoverage.joins(group_remit: { agreement: :plan }).where(processor: current_user.userable)
+      @self_process_coverages = ProcessCoverage.where(processor: current_user.userable)
       @for_process_coverages = @process_coverages_team
       @coop_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.includes(:group_remit).where(group_remits: { mis_entry: 1 })
@@ -202,12 +204,10 @@ class ProcessCoveragesController < ApplicationController
       end
 
       if params[:search].present?
-        @process_coverages = @process_coverages_x.pagy_search(params[:search])
-
-        # .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-        # .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-        #        search: "%#{params[:search]}%")
-
+        # For analysts, we need to search within their scope using MeiliSearch filters
+        # Use processor_id filter to ensure only the analyst's process coverages are searched
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "processor_id = #{current_user.userable.id}")
       else
         @process_coverages = @process_coverages_x
       end
@@ -242,15 +242,12 @@ class ProcessCoveragesController < ApplicationController
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])
       @group_remit_migrated = ProcessCoverage.where(group_remit: GroupRemit.migrated_group_remits)
-      @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
+      @pc_table_index = ProcessCoverage.all_territory_received(current_user)
 
       if params[:search].present?
-        @process_coverages = @pc_table_index
-        .left_joins(group_remit: { agreement: [:cooperative, :agent, :plan] }) # 👈 Include :plan
-      .where("group_remits.name LIKE :search OR group_remits.description LIKE :search OR agreements.moa_no LIKE :search OR cooperatives.name LIKE :search OR agreements.description LIKE :search OR plans.name LIKE :search OR plans.acronym LIKE :search OR cooperatives.acronym LIKE :search OR group_remits.official_receipt LIKE :search OR agents.first_name LIKE :search OR agents.last_name LIKE :search",
-               search: "%#{params[:search]}%")
-
-
+        # For life_ops_head, use territory-based filtering with MeiliSearch
+        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+          filter: "territory_id = #{current_user.userable.branch.territory.id}")
       else
         @process_coverages = @pc_table_index
       end
@@ -288,6 +285,7 @@ class ProcessCoveragesController < ApplicationController
     # )
     if params[:search].present?
       @pagy_pc, @filtered_pc = pagy_meilisearch(@process_coverages, limit: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
+      # @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
     else
       @pagy_pc, @filtered_pc = pagy(@process_coverages, items: 5, page_param: :process_coverage, link_extra: 'data-turbo-frame="pro_cov_pagination"')
     end
@@ -519,8 +517,6 @@ class ProcessCoveragesController < ApplicationController
         when "under" then @batches_o.where(payment_category: :under_payment)
         when "u_age" then @batches_o.where(age: ..@process_coverage.group_remit.agreement.get_rate_min_age).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
         when "o_age" then @batches_o.where(age: @process_coverage.group_remit.agreement.get_rate_max_age..).where.not(birthdate: Batch::DEFAULT_DATE_NO_BDAY)
-        when "unused" then @batches_o.where("unused > 0")
-
         # when "health_decs" then @batches_o.joins(:batch_health_decs).where(loan_insurance_batches: { valid_health_dec: false }).distinct
         when "health_decs" then @batches_o.where(for_md: true)
 
@@ -776,7 +772,7 @@ class ProcessCoveragesController < ApplicationController
     result = @process_coverage.approval(current_user, @total_gross_prem, @status)
 
       respond_to do |format|
-        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head || result == :approved_by_life_ops_head
+        if result == :within_ua_authority_level || result == :approved_by_head || result == :approved_by_vp || result == :approved_by_branch_head || result == :approved_by_life_ops_head || result == :approved_by_coso
           format.html { redirect_to @process_coverage, notice: "Process Coverage Approved" }
         elsif result == :for_head_approval || result == :with_deficiency
           format.html { redirect_to @process_coverage, notice: "Process Coverage for Head Approval" }
@@ -956,20 +952,13 @@ class ProcessCoveragesController < ApplicationController
     respond_to do |format|
       format.html
       format.pdf do
-        render pdf: "PSHEET ##{@process_coverage.id}",
-        template: "process_coverages/psheet",
-        formats: [:html],
-        page_size: "A4",
-        layouts: "pdf",
-        viewport_size: '1280x1024'
-        # pdf = DeniedPdf.new(@process_coverage, view_context)
-        # send_data pdf.render,
-        # filename: "PC-#{@process_coverage.id}.pdf",
-        # type: "application/pdf",
-        # disposition: "inline"
+        pdf = PsheetPdf.new(@process_coverage, view_context)
+        send_data pdf.render,
+        filename: "PSHEET_#{@process_coverage.id}.pdf",
+        type: "application/pdf",
+        disposition: "inline"
       end
     end
-
   end
 
   def letters

@@ -63,7 +63,7 @@
             <% end %>
           </div>
           <div class="col-6">
-            <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval'].include?(process_coverage.status) && (process_coverage.processor == current_user.userable || process_coverage.approver == current_user.userable) && (process_coverage.group_remit.under_review? || process_coverage.group_remit.with_substandard_members?)) %>
+            <% if (['for_process', 'pending', 'reprocess_approved', 'for_head_approval', 'reassess'].include?(process_coverage.status) && (process_coverage.processor == current_user.userable || process_coverage.approver == current_user.userable) && (process_coverage.group_remit.under_review? || process_coverage.group_remit.with_substandard_members?)) %>
               <div class="text-end">
                 <div class="dropdown d-inline-block">
                   <button class="btn btn-outline-success dropdown-toggle" href="#" id="dropdownMenuButton2" data-bs-toggle="dropdown" aria-expanded="false">

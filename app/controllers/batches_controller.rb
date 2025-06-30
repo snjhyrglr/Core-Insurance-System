@@ -250,17 +250,26 @@ class BatchesController < ApplicationController
 
   def edit
     # @coop_members = @cooperative.coop_member_details
-
+    @process_coverage = ProcessCoverage.find(params[:pc_id]) if params[:pc_id].present?
   end
 
   def update
-    @batch.manual_premium_and_fees(batch_params[:premium], @group_remit)
+    if current_user.is_und?
+      @process_coverage = ProcessCoverage.find(batch_params[:pc_id])
+      @batch.update(batch_params.except(:pc_id))
+    else
+      @batch.manual_premium_and_fees(batch_params[:premium], @group_remit)
+    end
 
     respond_to do |format|
       if @batch.save!
 
         format.html {
-          redirect_to coop_agreement_group_remit_path(@agreement, @group_remit), notice: "Premium updated"
+          if current_user.is_und?
+            redirect_to process_coverage_path(@process_coverage), notice: "Coverage updated"
+          else
+            redirect_to coop_agreement_group_remit_path(@agreement, @group_remit), notice: "Premium updated"
+          end
         }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -318,6 +327,7 @@ class BatchesController < ApplicationController
   private
   def batch_params
     params.require(:batch).permit(
+      :pc_id,
       :effectivity_date,
       :expiry_date,
       :rank,
@@ -327,6 +337,7 @@ class BatchesController < ApplicationController
       :agent_sf_amount,
       :status,
       :premium,
+      :terms,
       :coop_member_id,
       batch_dependents_attributes: [
         :member_dependent_id,

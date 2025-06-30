@@ -1,0 +1,60 @@
+<div class="container-fluid py-4">
+  <div class="card">
+    <div class="card-header bg-primary text-white">
+      <h4 class="mb-0">Edit Coverage of <%= @batch.coop_member.full_name %></h4>
+      <small>Cov ID: <%= @batch.id if defined?(@batch) && @batch.present? %></small>
+    </div>
+    
+    <div class="card-body">
+      <%= simple_form_for(@batch, url: group_remit_batch_path(@group_remit, @batch), method: :patch, local: true) do |f| %>
+        <%= f.error_notification %>
+        <%= f.error_notification message: f.object.errors[:base].to_sentence if f.object.errors[:base].present? %>
+        <%= f.hidden_field :pc_id, value: @process_coverage.id %>
+        <!-- Coverage Dates Section -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h5 class="text-primary border-bottom pb-2 mb-3">Coverage Dates</h5>
+          </div>
+          
+          <div class="">
+            <div class="">
+              <%= f.input :effectivity_date, as: :date, label: "Effectivity Date",
+                  input_html: { class: 'form-control' } %>
+            </div>
+            <div class="">
+              <%= f.input :expiry_date, as: :date, label: "Expiry Date",
+                  input_html: { class: 'form-control' } %>
+            </div>
+            <div class="">
+              <%= f.input :terms, label: "Terms (Months)", 
+                  input_html: { class: 'form-control', type: 'number', min: 1 } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Premium Information Section -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <h5 class="text-primary border-bottom pb-2 mb-3">Premium</h5>
+          </div>
+          
+          <div class="col-md-12">
+            <%= f.input :premium, label: "Premium Amount", 
+                input_html: { class: 'form-control', type: 'number', step: '0.01', min: 0 } %>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="row">
+          <div class="col-12">
+              <div class="d-flex gap-2">
+                <%= f.button :submit, "Update Coverage", class: 'btn btn-success' %>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      <% end %>
+    </div>
+  </div>
+</div>

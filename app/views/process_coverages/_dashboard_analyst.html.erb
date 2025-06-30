@@ -249,18 +249,20 @@
   <div class="col-8">
     <div class="ms-5">
       <div class="row">
-        <%= form_with(url: process_coverages_path, method: :get, authenticty_token: :false) do |f| %>
+        <%#= form_with(url: process_coverages_path, method: :get, authenticty_token: :false) do |f| %>
+        <%= form_with url: process_coverages_path, builder: SimpleForm::FormBuilder, method: :get do |f| %>
           <div class="input-group mb-3">
-            <%= f.text_field :search, placeholder: 'Search by Cooperative, OR No., Batch Name and/or Plan', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
+            <%#= f.text_field :search, placeholder: 'Search by Cooperative, OR No., Batch Name and/or Plan', label: false, aria: { label: "Search", describedby: "button-addon2"}, class: "form-control" %>
+            <%= f.search_field :search, value: params[:search], label: false, class: "form-control", placeholder: 'Search by Cooperative, OR No., Batch Name and/or Plan', aria: { label: "Search", describedby: "button-addon2" } %>
             <%#= f.submit as: :button, class: "btn btn-outline-success", id: "button-addon2" do %>
               <%#= button_to "View All", process_coverages_path, class: "btn btn-outline-secondary btn-sm" %>
-              <%= button_tag type: 'submit', class: "btn btn-outline-success", id: "button-addon2" do %>
+              <%= button_tag type: 'submit', class: "btn btn-outline-success" do %>
                 <%= bootstrap_icon "search" %>
               <% end %>
               <%= button_to process_coverages_path, class: "btn btn-outline-secondary" do %>
                 <%= bootstrap_icon "arrow-counterclockwise" %>
               <% end %>
-              <%= button_to reindex_process_coverages_path, class: "btn btn-outline-secondary" do %>
+              <%= button_to reindex_process_coverages_path, method: :get, class: "btn btn-outline-secondary" do %>
                 <%= bootstrap_icon "opencollective" %>
               <% end %>
             </div>
