@@ -55,7 +55,7 @@
                       class: "btn btn-outline-danger",
                       data: { turbo_frame: "receipts" } %>
                 <% end %>
-                <%= link_to prod_report_dashboards_path, class: "btn btn-outline-success" do %>
+                <%= link_to prod_summary_dashboards_path, class: "btn btn-outline-success" do %>
                   <i class="bi bi-arrow-clockwise"></i>
                 <% end %>
               </div>
@@ -75,7 +75,7 @@
           </div>
           <div class="col-md-6">
             <%= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
-              prod_report_dashboards_path(emp_id: params[:emp_id], date_from: params[:date_from], date_to: params[:date_to], process_type: params[:process_type], format: :csv),
+              prod_summary_dashboards_path(request.parameters.merge(format: "csv")),
               class: "btn btn-sm btn-outline-success" 
             %>
           </div>

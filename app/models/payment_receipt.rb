@@ -87,6 +87,26 @@ class PaymentReceipt < ApplicationRecord
     'pr'
   end
 
+  def self.to_csv
+    column_names = ["ID", "RECEIPT NO.", "RECEIPT DATE", "PAYOR", "PARTICULARS", "AMOUNT", "BRANCH", "STATUS", "PRODUCT CATEGORY"]
+    CSV.generate(headers: true) do |csv|
+      csv << column_names
+      all.each do |pr|
+        csv << [
+          pr.id,
+          pr.receipt_no,
+          pr.receipt_date,
+          pr.payor,
+          pr.particulars,
+          pr.amount,
+          pr.branch.name,
+          pr.status.titleize,
+          pr.product_category.titleize
+        ]
+      end
+    end
+  end
+
   private
 
   def reindex_associated_invoices
