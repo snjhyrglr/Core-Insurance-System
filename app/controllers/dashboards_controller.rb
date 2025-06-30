@@ -588,20 +588,70 @@ class DashboardsController < ApplicationController
   end
 
   def prod_summary
-
-    @cashier_entries = Treasury::CashierEntry.commisionable
-
-    if params[:year].present?
-      start_date = Date.new(params[:year].to_i, 1, 1)
-      end_date = start_date.end_of_year
-
-      @cashier_entries = @cashier_entries.where(or_date: start_date..end_date)
+    @collection_receipts = case current_user.rank
+    when *['analyst', 'head', nil, 'branch_head'] then PaymentReceipt.by_branch(current_user.userable.branch)
+    when *['senior_officer', 'life_ops_head'] then PaymentReceipt.by_territory(current_user)
+    end
+    
+    if params[:date_from].present? && params[:date_to].present?
+      @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
+      @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
+      
+      @collection_receipts = @collection_receipts.where(receipt_date: @date_from..@date_to)
     end
 
-    @per_marketing = @cashier_entries.includes(:agent).order('agents.last_name').group_by(&:agent).to_a
-    @per_plan = @cashier_entries.group_by(&:particulars).to_a
-    @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, page_param: :agents, link_extra: 'data-turbo-frame="pagy_pm"')
-    @pagy_per_plan, @filtered_pp = pagy_array(@per_plan, items: 10, page_param: :plans, link_extra: 'data-turbo-frame="pagy_plan"')
+    # Add Meilisearch functionality
+    if params[:search].present?
+      search_term = params[:search]
+      search_options = {}
+      
+      # Add filters based on current user's scope
+      case current_user.rank
+      when *['analyst', 'head', nil, 'branch_head']
+        search_options[:filter] = "branch_id = #{current_user.userable.branch.id}"
+      when *['senior_officer', 'life_ops_head']
+        branch_ids = current_user.userable.branch.territory.branches.pluck(:id)
+        search_options[:filter] = "branch_id IN [#{branch_ids.join(', ')}]"
+      end
+      
+      # Add date filters if present
+      if @date_from.present? && @date_to.present?
+        date_filter = "receipt_date >= #{@date_from.to_time.to_i} AND receipt_date <= #{@date_to.to_time.to_i}"
+        search_options[:filter] = search_options[:filter].present? ? "#{search_options[:filter]} AND #{date_filter}" : date_filter
+      end
+      
+      begin
+        @collection_receipts = PaymentReceipt.pagy_search(search_term, search_options)
+        @pagy, @pagy_receipts = pagy_meilisearch(@collection_receipts, limit: 20, page_param: :receipts, link_extra: 'data-turbo-frame="receipts"')
+        @is_meilisearch = true
+      rescue => e
+        Rails.logger.error "Meilisearch error in prod_summary: #{e.message}"
+        # Fallback to regular search if Meilisearch fails
+        @collection_receipts = @collection_receipts.where("receipt_no LIKE ? OR payor LIKE ? OR particulars LIKE ?", 
+                                                        "%#{search_term}%", "%#{search_term}%", "%#{search_term}%")
+        @pagy, @pagy_receipts = pagy(@collection_receipts, limit: 20, page_param: :receipts, link_extra: 'data-turbo-frame="receipts"')
+        @is_meilisearch = false
+      end
+    else
+      @pagy, @pagy_receipts = pagy(@collection_receipts, limit: 20, page_param: :receipts, link_extra: 'data-turbo-frame="receipts"')
+      @is_meilisearch = false
+    end
+
+    # Sort the results - handle both Meilisearch arrays and ActiveRecord relations
+    if @is_meilisearch
+      # For Meilisearch results (Array), sort in Ruby
+      @pagy_receipts = @pagy_receipts.sort_by { |receipt| [receipt.branch_id, receipt.receipt_no] }
+    else
+      # For ActiveRecord relations, sort in database
+      @pagy_receipts = @pagy_receipts.order(:branch_id, :receipt_no)
+    end
+
+    # @cashier_entries = Treasury::CashierEntry.commisionable
+
+    # @per_marketing = @cashier_entries.includes(:agent).order('agents.last_name').group_by(&:agent).to_a
+    # @per_plan = @cashier_entries.group_by(&:particulars).to_a
+    # @pagy_per_marketing, @filtered_pm = pagy_array(@per_marketing, items: 10, page_param: :agents, link_extra: 'data-turbo-frame="pagy_pm"')
+    # @pagy_per_plan, @filtered_pp = pagy_array(@per_plan, items: 10, page_param: :plans, link_extra: 'data-turbo-frame="pagy_plan"')
   end
 
 
