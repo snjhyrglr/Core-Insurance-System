@@ -62,7 +62,6 @@ class GroupRemit < ApplicationRecord
   has_many :transmittals, through: :transmittable_ors
   # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
-
   has_one :process_coverage, dependent: :destroy
   # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   has_one :progress_tracker, as: :trackable, dependent: :destroy
@@ -541,7 +540,7 @@ class GroupRemit < ApplicationRecord
           end
           value.round(2)
         end
-  
+
       return coop_sf_values.sum.round(2)
     end
 
@@ -554,7 +553,7 @@ class GroupRemit < ApplicationRecord
       scope.approved.sum(:coop_sf_amount)
     end
   end
-  
+
 
   def get_dependent_coop_commissions
     if self.instance_of?(LoanInsurance::GroupRemit)
