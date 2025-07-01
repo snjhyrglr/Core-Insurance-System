@@ -148,7 +148,7 @@ class GeneralLedgersController < ApplicationController
     raise "Unable to submit Invoice, credit and debit total not equal to total amount" if @ledgers.total_debit != @entry.total_amount
 
     @entry.update(post_date: Date.today)
-
+    
     unless @entry.entriable.instance_of?(Cooperative)
       if @entry.invoice_request_tracker.present?
         @entry.invoice_request_tracker.trackable.invoice_posted!
