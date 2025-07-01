@@ -165,8 +165,8 @@ class BatchesController < ApplicationController
 
   def create
     return redirect_to group_remit_path(@group_remit), alert: "Please choose an effectivity date." if params[:batch][:effectivity_date].empty?
-    return redirect_to group_remit_path(@group_remit), alert: "Please choose an expiry date." if @agreement.anniversary_type.downcase == 'multiple' && params[:batch][:expiry_date].empty?
-    return redirect_to group_remit_path(@group_remit), alert: "Please choose an option." if @agreement.plan.acronym == "GYRTFR" && params[:batch][:rank].empty?
+    return redirect_to group_remit_path(@group_remit), alert: "Please choose an expiry date." if (@agreement.anniversary_type.downcase == 'multiple' || !@agreement.plan.acronym.upcase.include?("GYRT")) && params[:batch][:expiry_date].empty?
+    return redirect_to group_remit_path(@group_remit), alert: "Please choose an option." if (@agreement.plan.acronym == "GYRTFR" || @agreement.plan.acronym == "SIP" || @agreement.plan.acronym == "GBLISS") && params[:batch][:rank].empty?
 
     @coop_members = @cooperative.coop_member_details
     @batch = @group_remit.batches.new(batch_params)

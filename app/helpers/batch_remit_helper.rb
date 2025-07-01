@@ -8,7 +8,7 @@ module BatchRemitHelper
                             agreement.group_remits.where(type: 'BatchRemit')
                           end
 
-    if agreement.anniversary_type.nil? or anniv_type == '12 months'
+    if anniv_type.nil? || anniv_type == '12 months' || anniv_type.empty?
       current_batch_remit = current_batch_remit.where(effectivity_date: Date.today.beginning_of_month)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "New Batch", anniv_id: nil)
 

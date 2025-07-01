@@ -64,7 +64,7 @@ class ProcessRemarksController < ApplicationController
       @rem_status = params[:rem_status]
     end
 
-    
+
     @process_coverage = ProcessCoverage.find(params[:ref])
     if Rails.env.development?
       @process_remark = @process_coverage.process_remarks.build(remark: FFaker::Lorem.sentence)
@@ -92,7 +92,7 @@ class ProcessRemarksController < ApplicationController
     agreement = @process_coverage.group_remit.agreement.decorate
     @batch_count = @process_coverage.count_pending_for_review_batches(@process_coverage.group_remit.batches.first.class.name)
 
-    if agreement.is_gyrt?
+    if agreement.is_group_plan?
       @dependent_count = @process_coverage.count_pending_for_review_dep(@process_coverage.get_batch_class_name)
     else
       @dependent_count = 0
@@ -120,7 +120,7 @@ class ProcessRemarksController < ApplicationController
     respond_to do |format|
 
       if @process_remark.save!
-        if params[:process_remark][:process_status] == "Approve" 
+        if params[:process_remark][:process_status] == "Approve"
           # ActiveRecord::Base.transaction do
           #   remittance = @process_coverage.group_remit
 
