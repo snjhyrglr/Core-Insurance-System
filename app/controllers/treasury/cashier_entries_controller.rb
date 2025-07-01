@@ -100,7 +100,7 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def edit
-    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(@entry.entriable_type)
+    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit', 'Remittance'].include?(@entry.entriable_type)
     @life_invoice_request = @entry.invoice_request_tracker&.trackable
 
     set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
@@ -111,7 +111,7 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def update
-    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit'].include?(@entry.entriable_type)
+    @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit', 'Remittance'].include?(@entry.entriable_type)
     @life_invoice_request = @entry.invoice_request_tracker&.trackable
 
     if @entry.update(entry_params)
