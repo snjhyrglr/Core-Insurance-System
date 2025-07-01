@@ -5,7 +5,7 @@ module Calculate
     def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil, rank=nil)
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
       # if savings_amount.nil?
-      if group_remit.agreement.plan.acronym == "GBLISS"
+      if ['GBLISS', 'SIP'].include?(group_remit.agreement.plan.acronym) && rank.instance_of?(Integer)
         agreement_benefit = AgreementBenefit.find(rank)
       else
         agreement_benefit = set_agreement_benefit(insured_type, group_remit)

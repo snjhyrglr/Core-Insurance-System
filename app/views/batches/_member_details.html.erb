@@ -2,7 +2,11 @@
 <div class="">
 	<%#= content_tag :span, "#{member.full_name}", class: 'text-primary' %>
 	<%#= content_tag :span, "#{batch.full_name}", class: 'text-primary' %>
-	<%= link_to batch.full_name, loan_insurance_batch_path(batch), data: {turbo_frame: "modal-xl"} %>
+	<% if batch.instance_of?(LoanInsurance::Batch) %>
+		<%= link_to batch.full_name, loan_insurance_batch_path(batch), data: {turbo_frame: "modal-xl"} %>
+	<% else %>
+		<%= batch.full_name %>
+	<% end %>
 	<%#= batch.full_name %> <br>
 	<%= content_tag :small do %>
 		<%= to_shortdate(batch.birthdate) %>

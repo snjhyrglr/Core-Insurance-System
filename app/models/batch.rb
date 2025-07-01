@@ -120,7 +120,7 @@ class Batch < ApplicationRecord
     coop_member = batch.coop_member
     previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
-    
+
     batch.effectivity_date = Date.today if batch.effectivity_date.nil?
     batch.expiry_date = group_remit.expiry_date if batch.expiry_date.nil?
     batch.terms = if batch.effectivity_date.present? && batch.expiry_date.present?
@@ -181,10 +181,8 @@ class Batch < ApplicationRecord
   def self.check_plan(agreement, batch, rank, group_remit, premium)
     acronym = agreement.plan.acronym
     case acronym
-    when "GYRTBR", "GYRTFR", "GYRT", "GYRTF"
+    when "GYRTBR", "GYRTFR", "GYRT", "GYRTF", "SIP", "GBLISS", "YES", "KOOPamilya"
       batch.set_premium_and_service_fees(rank.present? ? rank : :principal, group_remit, premium) # Determine premium based on rank and batch
-    when "KOOPamilya"
-      batch.set_premium_and_service_fees(rank, group_remit, premium)
     else
       batch.set_premium_and_service_fees(:principal, group_remit, premium, nil, rank) # GBLISS Plan
     end

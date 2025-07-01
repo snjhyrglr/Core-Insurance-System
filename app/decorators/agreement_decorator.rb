@@ -32,6 +32,10 @@ class AgreementDecorator < Draper::Decorator
     object.plan.acronym.include?("GYRT")
   end
 
+  def is_group_plan?
+    ['GYRT', 'GBLISS', 'SIP'].include?(object.plan.acronym)
+  end
+
   def plan_acronym
     case object.plan.acronym
     when "GYRT", "GYRTF", "GYRTBR", "GYRTFR" then "GYRT"
@@ -41,7 +45,7 @@ class AgreementDecorator < Draper::Decorator
 
   def insurance_path
     case object.plan.acronym
-    when "GYRT", "GYRTF", "GYRTBR", "GYRTFR" then coop_agreement_path(object)
+    when "GYRT", "GYRTF", "GYRTBR", "GYRTFR", "SIP", "GBLISS" then coop_agreement_path(object)
     when "LPPI" then loan_insurance_group_remits_path
     end
   end

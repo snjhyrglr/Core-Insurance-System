@@ -457,7 +457,7 @@ class GroupRemit < ApplicationRecord
         coop_prem += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
       end
     else
-      prem = approved_batches.sum(:coop_sf_amount)
+      coop_prem = approved_batches.sum(:coop_sf_amount)
     end
 
     if self.instance_of?(Remittance)
