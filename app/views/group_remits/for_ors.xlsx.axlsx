@@ -1,0 +1,113 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "4472C4", # Blue background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_text_end_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :right } # Right aligned text
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center } # Center text
+)
+
+currency_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right }
+)
+
+wb.add_worksheet(name: "LIFE INVOICE REQUESTS") do |sheet|
+  # Add header row
+  sheet.add_row [
+    "Request Date",
+    "Request ID",
+    "Cooperative",
+    "Branch Code",
+    "Processor",
+    "Plan",
+    "Remittance Code",
+    "Members Count",
+    "Invoice Status",
+    "Invoice Number",
+    "Post Date",
+    "Gross Premium",
+    "Unused Premium",
+    "Service Fee",
+    "Net Premium"
+  ], style: header_style
+
+  # Add data rows
+  @requests.each do |req|
+    pc = req.invoicable
+    remittance = req.invoicable.group_remit
+    approved_coverages = req.invoice_posted? ? 
+      remittance.batches.approved.where(invoice_id: Treasury::CashierEntry.posted.where(group_remit: remittance)) : 
+      remittance.batches.where.missing(:invoice).where(insurance_status: [:approved, :reconsidered])
+    invoice = Treasury::CashierEntry.joins(:invoice_request_tracker).where(invoice_request_tracker: {trackable: req}).last
+    
+    unused_premium = remittance.instance_of?(LoanInsurance::GroupRemit) ? 
+      approved_coverages.get_unused_premiums(current_user) : 0
+
+    sheet.add_row [
+      req.created_at.strftime("%m/%d/%Y"),
+      req.id,
+      remittance.agreement.cooperative.to_s,
+      pc.processor.branch.branch_code,
+      pc.processor.initials_name,
+      remittance.agreement.plan.acronym,
+      remittance.name,
+      approved_coverages.count,
+      req.status.titleize,
+      invoice&.or_no,
+      invoice&.post_date&.strftime("%m/%d/%Y"),
+      approved_coverages.compute_gross_premium.to_f,
+      unused_premium.to_f,
+      approved_coverages.compute_coop_commission.to_f,
+      approved_coverages.compute_net_premium.to_f
+    ], style: [
+      bordered_date,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_text_end_style,
+      bordered_style,
+      bordered_style,
+      bordered_date,
+      currency_style,
+      currency_style,
+      currency_style,
+      currency_style
+    ]
+  end
+
+  # Auto-fit columns
+  sheet.column_widths 12, 10, 25, 12, 20, 8, 20, 12, 15, 15, 12, 15, 15, 15, 15
+end 

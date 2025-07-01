@@ -2,6 +2,7 @@
   <div class="">
     <%= content_tag :h3, "LIFE INVOICE REQUESTS", class: 'text-primary mb-3' %>
     <%= link_to "Create Invoice", new_treasury_cashier_entry_path, class: small_btn("success"), data: { turbo_frame: "modal-lg" } %>
+    <%= link_to "Download Requests", for_ors_group_remits_path(format: :xlsx), class: small_btn("primary") %>
   </div>
 </div>
 
@@ -17,7 +18,7 @@
   </div>
 <% end %>
 
-<% @requests.each do |req| %>
+<% @pagy_requests.each do |req| %>
   <% pc = req.invoicable  %>
   <% remittance = req.invoicable.group_remit %>
   <% approved_coverages = req.invoice_posted? ? remittance.batches.approved.where(invoice_id: Treasury::CashierEntry.posted.where(group_remit: remittance) ) : remittance.batches.where.missing(:invoice).where(insurance_status: [:approved, :reconsidered]) %>
