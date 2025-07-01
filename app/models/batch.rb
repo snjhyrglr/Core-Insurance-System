@@ -2,7 +2,7 @@ class Batch < ApplicationRecord
   self.table_name = "batches"
 
   include Calculate
-  attr_accessor :rank, :encoded_premium
+  attr_accessor :rank, :encoded_premium, :unit
 
   # validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
   # before_validation :check_eff_and_exp_dates
@@ -149,7 +149,6 @@ class Batch < ApplicationRecord
     batch.birthdate = coop_member.member.birth_date
     batch.civil_status = coop_member.member.civil_status
     batch.age = batch.member_details.age(batch.effectivity_date)
-
     check_plan(agreement, batch, rank, group_remit, premium)
 
     if previous_coverage.present? || group_remit.for_renewal?
@@ -187,7 +186,7 @@ class Batch < ApplicationRecord
     when "KOOPamilya"
       batch.set_premium_and_service_fees(rank, group_remit, premium)
     else
-      batch.set_premium_and_service_fees(:principal, group_remit, premium) # GBLISS Plan
+      batch.set_premium_and_service_fees(:principal, group_remit, premium, nil, rank) # GBLISS Plan
     end
   end
 

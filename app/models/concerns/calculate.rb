@@ -2,10 +2,14 @@ module Calculate
   extend ActiveSupport::Concern
 
   included do
-    def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil)
+    def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil, rank=nil)
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
       # if savings_amount.nil?
-      agreement_benefit = set_agreement_benefit(insured_type, group_remit)
+      if group_remit.agreement.plan.acronym == "GBLISS"
+        agreement_benefit = AgreementBenefit.find(rank)
+      else
+        agreement_benefit = set_agreement_benefit(insured_type, group_remit)
+      end
 
       raise ActiveRecord::RecordNotFound if agreement_benefit.nil?
 

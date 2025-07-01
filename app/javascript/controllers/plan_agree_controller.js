@@ -13,7 +13,7 @@ export default class extends Controller {
       this.lppiTarget.hidden = false
       this.gyrtTarget.hidden = true
     }
-    else if (plan_id == "1" || plan_id == "3" || plan_id == "4") {
+    else if (plan_id == "1" || plan_id == "3" || plan_id == "4" || plan_id == "7") {
       this.lppiTarget.hidden = true
       this.gyrtTarget.hidden = false
     }
