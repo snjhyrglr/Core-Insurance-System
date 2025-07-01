@@ -2,7 +2,7 @@
   <div class="">
     <%= content_tag :h3, "LIFE INVOICE REQUESTS", class: 'text-primary mb-3' %>
     <%= link_to "Create Invoice", new_treasury_cashier_entry_path, class: small_btn("success"), data: { turbo_frame: "modal-lg" } %>
-    <%= link_to "Download Requests", for_ors_group_remits_path(format: :xlsx), class: small_btn("primary") %>
+    <%= link_to "Download Requests", for_ors_group_remits_path(format: :xlsx, date_from: params[:date_from], date_to: params[:date_to]), class: small_btn("primary") %>
   </div>
 </div>
 

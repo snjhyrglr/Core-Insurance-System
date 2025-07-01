@@ -75,6 +75,16 @@ class GroupRemitsController < InheritedResources::Base
   def for_ors
     @requests = LifeInvoiceRequest.for_invoice_remittances(current_user.userable)
 
+    # Apply date filtering if present
+    if params[:date_from].present? && params[:date_to].present?
+      start_date = Date.parse(params[:date_from]) rescue nil
+      end_date = Date.parse(params[:date_to]) rescue nil
+
+      if start_date && end_date
+        @requests = @requests.where(created_at: start_date.beginning_of_day..end_date.end_of_day)
+      end
+    end
+
     @pagy, @pagy_requests = pagy(@requests, items: 10)
 
     respond_to do |format|
