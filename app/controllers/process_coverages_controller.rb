@@ -941,6 +941,26 @@ class ProcessCoveragesController < ApplicationController
     end
   end
 
+  # def psheet
+  #   @batches_x = @process_coverage.group_remit.batches
+  #   @total_life_cov = case @process_coverage.get_plan_acronym
+  #   when "LPPI"
+  #     @process_coverage.group_remit.total_loan_amount("psheet")
+  #   else
+  #     ProductBenefit.joins(agreement_benefit: :batches).where("batches.id IN (?)", @batches_x.pluck(:id)).where(batches: { insurance_status: :approved }).where("product_benefits.benefit_id = ?", 1).sum(:coverage_amount)
+  #   end
+  #   respond_to do |format|
+  #     format.html
+  #     format.pdf do
+  #       pdf = PsheetPdf.new(@process_coverage, view_context)
+  #       send_data pdf.render,
+  #       filename: "PSHEET_#{@process_coverage.id}.pdf",
+  #       type: "application/pdf",
+  #       disposition: "inline"
+  #     end
+  #   end
+  # end
+
   def psheet
     @batches_x = @process_coverage.group_remit.batches
     @total_life_cov = case @process_coverage.get_plan_acronym
@@ -952,13 +972,20 @@ class ProcessCoveragesController < ApplicationController
     respond_to do |format|
       format.html
       format.pdf do
-        pdf = PsheetPdf.new(@process_coverage, view_context)
-        send_data pdf.render,
-        filename: "PSHEET_#{@process_coverage.id}.pdf",
-        type: "application/pdf",
-        disposition: "inline"
+        render pdf: "PSHEET ##{@process_coverage.id}",
+        template: "process_coverages/psheet",
+        formats: [:html],
+        page_size: "A4",
+        layouts: "pdf",
+        viewport_size: '1280x1024'
+        # pdf = DeniedPdf.new(@process_coverage, view_context)
+        # send_data pdf.render,
+        # filename: "PC-#{@process_coverage.id}.pdf",
+        # type: "application/pdf",
+        # disposition: "inline"
       end
     end
+
   end
 
   def letters
