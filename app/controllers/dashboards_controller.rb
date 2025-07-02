@@ -480,6 +480,11 @@ class DashboardsController < ApplicationController
     .where(branches: { territory: @territory })
     # UNDERWRITING
     @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(territory: { id: current_user.userable.branch.territory.id })
+    @received_process_coverages = ProcessCoverage.get_received_per_territories(current_user)
+    @approved_pcs = ProcessCoverage.get_approved_per_territories(current_user)
+    @denied_pcs = ProcessCoverage.get_denied_per_territories(current_user)
+    @pending_pcs = ProcessCoverage.includes(:group_remit).where(status: [:pending, :for_head_approval, :for_vp_approval])
+    @for_coso_approval = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}}).where(status: :for_vp_approval).where(territory: { id: current_user.userable.branch.territory.id })
     # CLAIMS
     if params[:fy].present?
       @fiscal_year = FiscalYear.find(params[:fy])
@@ -498,6 +503,7 @@ class DashboardsController < ApplicationController
     end
     # @pc = Claims::ProcessClaim.all
     # @for_evaluation = @pc.joins(:claim_approvers).where(claim_route: :evaluation_coso, claim_approvers: { user: current_user })
+
     render :index
   end
 
@@ -592,6 +598,8 @@ class DashboardsController < ApplicationController
     when *['analyst', 'head', nil, 'branch_head'] then PaymentReceipt.by_branch(current_user.userable.branch)
     when *['senior_officer', 'life_ops_head'] then PaymentReceipt.by_territory(current_user)
     end
+
+    @collection_receipts = PaymentReceipt.by_territory(current_user) if current_user.userable.department_id == 32
     
     if params[:date_from].present? && params[:date_to].present?
       @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
