@@ -201,6 +201,7 @@ class LppiImportService
 
   def create_batch(member, batch_hash)
     creator_id = @current_user.id
+    creator_type = @current_user.userable.class.name
 
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
     loan_type = LoanInsurance::Loan.find_by(name: batch_hash[:loan_type])
@@ -224,12 +225,11 @@ class LppiImportService
       end
     # else
     #   if @agreement.unusable? && batch_hash[:unused_prem].present? && !batch_hash[:unused_eff_date].present?
-        
+
     #   end
     end
 
     new_batch = @group_remit.batches.find_or_initialize_by(
-                  creator_id: creator_id,
                   coop_member_id: coop_member.id,
                   effectivity_date: batch_hash[:effectivity_date].presence,
                   expiry_date: batch_hash[:expiry_date].presence,
@@ -240,29 +240,33 @@ class LppiImportService
                   unused_loan_id: (unused.present?) ? unused.id : nil
                 )
 
-if @current_user.is_coop_user? && !@current_user.userable.admin?
-  if coop_member.coop_branch_id != @current_user.userable.coop_branch_id
-    create_denied_member(member, "You are not allowed to upload members from a different branch.")
-    return # <--- This stops the rest of the method from continuing
-  end
-end
+    new_batch.creator_id = creator_id
+    new_batch.creator_type = creator_type
+    new_batch.reference_no = batch_hash[:certificate_no]
+
+    if @current_user.is_coop_user? && !@current_user.userable.admin?
+      if coop_member.coop_branch_id != @current_user.userable.coop_branch_id
+        create_denied_member(member, "You are not allowed to upload members from a different branch.")
+        return # <--- This stops the rest of the method from continuing
+      end
+    end
 
     result = case @group_remit.agreement.plan.acronym
-    when "SII"
-      new_batch.sii_process_batch(
-      mis_user_and_old_process? ? batch_hash[:premium] : nil,
-      @current_user,
-      mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
-      )
-    else
-      new_batch.process_batch(
-        mis_user_and_old_process? ? batch_hash[:premium] : nil,
-        @current_user,
-        mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
-      )
-    end
-      
-    
+              when "SII"
+                new_batch.sii_process_batch(
+                mis_user_and_old_process? ? batch_hash[:premium] : nil,
+                @current_user,
+                mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+                )
+              else
+                new_batch.process_batch(
+                  mis_user_and_old_process? ? batch_hash[:premium] : nil,
+                  @current_user,
+                  mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+                )
+              end
+
+
     if @current_user.is_coop_user?
         coop_input = CoopInputStatus.find_or_initialize_by(
           group_remit_id: @group_remit.id,
@@ -274,8 +278,6 @@ end
           coop_input.save!
 
     end
-
-
 
     if result == :no_rate_for_age && !@group_remit.is_old_process?
       create_denied_member(member, "No rate available for members with age: #{new_batch.age}. Please contact Administrator")
