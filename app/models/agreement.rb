@@ -240,7 +240,8 @@ class Agreement < ApplicationRecord
         dep = KoopamilyaAb.where.not(insured_type: :principal).where(groupings: ab.groupings)
         dep.each do |db|
           rel = Relationship.find(db.insured_type_before_type_cast - 1)
-          dep_ben = agreement.agreement_benefits.build(
+
+          dep_ben = self.agreement_benefits.build(
             name: rel.name,
             min_age: db.min_age,
             max_age: db.max_age,

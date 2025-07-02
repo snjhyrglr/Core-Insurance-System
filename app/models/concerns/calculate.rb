@@ -49,6 +49,8 @@ module Calculate
     def calculate_premium_and_fees(premium, group_remit, encoded_prem: false)
       if self.instance_of?(BatchDependent)
         terms = self.batch.terms
+      else
+        terms = self.terms
       end
 
       if encoded_prem

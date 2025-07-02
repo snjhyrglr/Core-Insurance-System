@@ -11,7 +11,7 @@ class BatchImportService
 
     @gyrt_plans = ['GYRT', 'GYRTF']
     @gyrt_ranking_plans = ['GYRTBR', 'GYRTFR']
-    @gyrt_family_plans = ['GYRTF', 'GYRTFR']
+    @gyrt_family_plans = ['GYRTF', 'GYRTFR', 'KOOPamilya']
 
     @principal_headers = [
       "No.", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate",
@@ -54,7 +54,6 @@ class BatchImportService
     dependent_spreadsheet = parse_file('Dependents List', @dependent_headers)
     # missing_dependent_headers = check_missing_headers('DEPENDENT', @dependent_headers, dependent_headers)
     # return missing_dependent_headers if missing_dependent_headers
-
     covered_members = @agreement.group_remits.joins(:batches)
     available_member_list = @cooperative.unselected_coop_members(covered_members.pluck(:coop_member_id))
 

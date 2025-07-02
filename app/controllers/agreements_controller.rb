@@ -181,7 +181,7 @@ class AgreementsController < ApplicationController
 
   # DELETE /agreements/1
   def destroy
-    @agreement.update!(deleted: 1)
+    @agreement.update!(deleted: 1, editor_id: current_user.id)
     # raise "errors"
     redirect_to agreements_url, notice: "Agreement was successfully destroyed."
   end
