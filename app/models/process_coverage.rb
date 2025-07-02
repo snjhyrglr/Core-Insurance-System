@@ -233,7 +233,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def for_transmittal
-    "#{group_remit.agreement.plan.acronym}#{id} - #{group_remit.agreement.cooperative}"
+    # "#{group_remit.agreement.plan.acronym}#{id} - #{group_remit.agreement.cooperative}"
+    "#{group_remit.name} - #{group_remit.agreement.cooperative}"
   end
 
   def set_default_attributes
@@ -807,7 +808,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.get_analyst_approved_pcs(current_user, pc_ids)
-    where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
+    where(status: [:approved, :denied], processor: current_user.userable).where.not(id: pc_ids)
   end
 
   def update_reprocess(current_user, status=nil)

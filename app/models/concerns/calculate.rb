@@ -47,9 +47,13 @@ module Calculate
     end
 
     def calculate_premium_and_fees(premium, group_remit, encoded_prem: false)
+      if self.instance_of?(BatchDependent)
+        terms = self.batch.terms
+      end
+
       if encoded_prem
         self.premium = premium
-      elsif self.terms <= group_remit.agreement.minimum_term
+      elsif terms <= group_remit.agreement.minimum_term
         self.premium = group_remit.agreement.minimum_premium
       else
         self.premium = calculate_premium(premium, terms)
