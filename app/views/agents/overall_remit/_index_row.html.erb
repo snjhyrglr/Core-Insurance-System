@@ -1,0 +1,33 @@
+<tr>
+  <th scope="row"><%= index  %></th>
+
+  <td>
+    <strong><%= remit.agreement.cooperative.name %></strong> <br>
+    <small> <%= remit.is_old_process ? "Old Process" : "New Process" %> </small> </br>
+    <small>Date Submitted: <%= to_shortdate(remit.date_submitted) %></small> <br>
+    <small>
+      <%= content_tag :span, remit.status.titleize, class: "badge rounded-pill text-bg-light"  %>
+    </small>
+  </td>
+
+  <td>
+    <strong><%= remit.agreement.plan %></strong> <br>
+    <small><%= remit.agreement.moa_name %></small> <br>
+    <small> <%= remit.name %> </small> </br>
+    <%= to_curr(remit.compute_gross_premium(current_user)) %>
+  </td>
+
+  <td>
+  <div class="text-start">
+    <% if remit.instance_of?(LoanInsurance::GroupRemit) %>
+      <% if remit.agreement.plan.acronym == "LPPI" %>
+        <%= link_to "View", loan_insurance_group_remit_path(remit), class: small_btn('outline-primary') %>
+      <% else %>
+        <%= link_to "View", loan_insurance_group_remit_path(remit, p: "sii"), class: small_btn('outline-primary') %>
+      <% end %>
+    <% else %>
+      <%= link_to "View", group_remit_path(remit), class: small_btn('outline-primary') %>
+    <% end %>
+  </div>
+</td>
+</tr>

@@ -4,6 +4,20 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   # before_validation :check_if_unique_name
 
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+
+  meilisearch index_uid: 'agent_group_remits' do
+    attribute :name, :searchable_or_no, :status
+    searchable_attributes [:name, :searchable_or_no]
+    filterable_attributes [:searchable_or_no, :name]
+  end
+  
+
+
+    
+
+
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
@@ -822,6 +836,14 @@ class GroupRemit < ApplicationRecord
 
   def or_number
     self.official_receipt
+  end
+
+  def or_no_treasury
+    cashier_entries.first&.or_no
+  end
+
+  def searchable_or_no
+    is_old_process ? official_receipt : or_no_treasury
   end
 
   def update_encoded_batches_to_for_review

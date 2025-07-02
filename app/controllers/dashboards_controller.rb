@@ -80,6 +80,24 @@ class DashboardsController < ApplicationController
                                   .group('plans.name')
                                   .count
 
+
+      @group_remits_total = GroupRemit.where(agreement: @agreements)
+                                      .where(
+                                        "(or_date IS NOT NULL AND EXTRACT(YEAR FROM or_date) = ?) 
+                                        OR (or_date IS NULL AND date_submitted IS NOT NULL AND EXTRACT(YEAR FROM date_submitted) = ?) ",
+                                        @selected_year, @selected_year
+                                      )
+      
+
+      
+      @group_remits_pending = GroupRemit
+                                      .where(agreement: @agreements)
+                                      .where.not(status: :paid)
+                                      .where(
+                                        "(or_date IS NOT NULL AND EXTRACT(YEAR FROM or_date) = ?) 
+                                        OR (or_date IS NULL AND date_submitted IS NOT NULL AND EXTRACT(YEAR FROM date_submitted) = ?) ",
+                                        @selected_year, @selected_year
+                                      )      
       # Fill missing plans with "No Available Data Yet"
       @full_plans_data = target_plans.index_with { |plan| agreements_by_plan[plan] || 'No Available Data Yet' }
 
