@@ -158,7 +158,7 @@ class GroupProposal < ApplicationRecord
           )
         end
       end
-    else
+    elsif self.plan.acronym == "GBLISS"
       #GBLISS
       [
         ["Regular", 18, 65], 
@@ -186,6 +186,23 @@ class GroupProposal < ApplicationRecord
             begin_confinement: ub.benefit.hib? ? 4 : 0 
           )
         end
+      end
+    elsif self.plan.acronym == "I-CARD"
+      agreement_benefits = agreement.agreement_benefits.build(
+        name: "PRINCIPAL (18-65)",
+        min_age: 18,
+        max_age: 65,
+        insured_type: 1,
+        exit_age: 65
+      )
+      prem = self.plan_unit.total_prem
+      plan_unit.unit_benefits.each do |ub|
+        pb = agreement_benefits.product_benefits.build(
+          coverage_amount: ub.coverage_amount,
+          benefit: ub.benefit,
+          premium: ub.benefit_id == 2 ? prem : 0
+          main: ub.benefit_id == 2 ? true : false
+        )
       end
     end
     return agreement
