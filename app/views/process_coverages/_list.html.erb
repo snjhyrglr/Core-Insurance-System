@@ -52,7 +52,7 @@
                 <small>Date Submitted: <b><%= month_day_year(pc.created_at) %></b></small>
               </td>
               <td>
-                <% if pc.for_process? && pc.processor.nil? && !current_user.userable.department_id == 32 %>
+                <% if pc.for_process? && pc.processor.nil? && current_user.userable.department_id == 17 %>
                   <%#= link_to "Process", pc, data: {turbo: false}, class: "btn btn-sm btn-outline-success" %>
                   <div data-turbo="false">
                     <%= link_to "Process", set_processor_process_coverage_path(pc), method: :get, data: { turbo: false }, class: "btn btn-sm btn-outline-success", onclick: "return confirm('Are you sure you want to process this?')" %>
