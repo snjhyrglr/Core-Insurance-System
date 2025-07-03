@@ -13,8 +13,8 @@ class Treasury::CashierEntry < ApplicationRecord
 
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
-                        :particulars, :global_entriable, :employee_id, :product_category, :deposit, :amount, :discount,
-                        :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated
+                        :particulars, :employee_id, :product_category, :deposit, :amount, :discount,
+                        :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, :global_entriable
   validates_numericality_of :deposit, :amount, :discount, :withholding_tax, :unuse,
                             :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, greater_than_or_equal_to: 0
 
