@@ -57,7 +57,7 @@ wb.add_worksheet(name: "TREASURY INVOICES") do |sheet|
   sheet.add_row [
     "NAME OF CUSTOMER", "INVOICE NO.", "INVOICE DATE", "REFERENCE", "NATURE OF SERVICE", "AGENT",
     "TOTAL SALES", "VAT", "SERVICE FEE/DISCOUNT", "WITHHOLDING TAX", "OTHERS", "AMOUNT DUE", "AMOUNT COLLECTED",
-    "VATABLE SALES", "0-RATED SALES", "VAT-EXEMPT SALES", "PRODUCT", "STATUS"
+    "VATABLE SALES", "0-RATED SALES", "VAT-EXEMPT SALES", "PRODUCT", "STATUS", "BRANCH"
   ], style: header_style
 
   # Debug information
@@ -82,11 +82,11 @@ wb.add_worksheet(name: "TREASURY INVOICES") do |sheet|
   if @entries.blank?
     sheet.add_row [
       "NO DATA FOUND", nil, nil, nil, nil, nil,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, nil, nil
+      0, 0, 0, 0, 0, 0, 0, 0, 0, nil, nil, nil
     ], style: [
       bordered_style, bordered_style, bordered_date, bordered_style, bordered_style, bordered_style,
       bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency,
-      bordered_currency, bordered_currency, bordered_currency, bordered_style, bordered_style
+      bordered_currency, bordered_currency, bordered_currency, bordered_style, bordered_style, bordered_style
     ]
   else
     @entries.each do |entry|
@@ -128,6 +128,14 @@ wb.add_worksheet(name: "TREASURY INVOICES") do |sheet|
                     rescue => e
                       "N/A"
                     end
+
+      # Get branch name with safety checks
+      branch_name = begin
+                      entry.branch&.name || "N/A"
+                    rescue => e
+                      "N/A"
+                    end
+
       amount_collected = entry.payment_receipts.posted.sum(:amount) || 0
 
       # Add to totals with safety checks
@@ -160,11 +168,12 @@ wb.add_worksheet(name: "TREASURY INVOICES") do |sheet|
         entry.zero_rated || 0,
         entry.vat_exempt || 0,
         entry.product_category&.titleize || "N/A",
-        entry.status&.titleize || "N/A"
+        entry.status&.titleize || "N/A",
+        branch_name
       ], style: [
         bordered_style, bordered_style, bordered_date, bordered_style, bordered_style, bordered_style,
         bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency,
-        bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_style, bordered_style
+        bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_style, bordered_style, bordered_style
       ]
     end
   end
@@ -184,13 +193,14 @@ wb.add_worksheet(name: "TREASURY INVOICES") do |sheet|
     total_zero_rated,
     total_vat_exempt,
     nil,
+    nil,
     nil
   ], style: [
     nil, nil, nil, nil, nil, header_style,
     total_style, total_style, total_style, total_style, total_style, total_style, total_style,
-    total_style, total_style, total_style, nil, nil
+    total_style, total_style, total_style, nil, nil, nil
   ]
 
   # Auto-fit columns
-  sheet.column_widths 25, 15, 12, 20, 25, 20, 15, 12, 15, 15, 12, 15, 15, 15, 15, 12, 12
+  sheet.column_widths 25, 15, 12, 20, 25, 20, 15, 12, 15, 15, 12, 15, 15, 15, 15, 12, 12, 15
 end 

@@ -8,7 +8,7 @@ class Plan < ApplicationRecord
   has_many :targets
 
   GROUP_PLANS = Plan.where(acronym: ['SIP', 'SII', 'GBLISS', 'KOOPamilya']).to_a
-  GROUP_PLANS_ACRONYMS = ['SIP', 'GBLISS', 'KOOPamilya', 'YES', 'GYRT', 'GYRTF', 'GYRTBR', 'GYRTFR']
+  GROUP_PLANS_ACRONYMS = ['SIP', 'GBLISS', 'KOOPamilya', 'YES', 'GYRT', 'GYRTF', 'GYRTBR', 'GYRTFR', 'I-CARD']
   # FOR_LPPI_GYRT = Plan.where()
 
   enum plan_type: {
