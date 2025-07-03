@@ -13,9 +13,9 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def submit_for_invoice
-    if @process_coverage.create_invoice_request
-      redirect_to @process_coverage, notice: "Process Coverage is for Invoicing."
-    end
+    @process_coverage.create_invoice_request
+
+    redirect_to @process_coverage, notice: "Process Coverage is for Invoicing."
   end
 
   def transfer_form
@@ -65,7 +65,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         # For life_ops_head, use territory-based filtering with MeiliSearch
-        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+        @process_coverages = ProcessCoverage.pagy_search(params[:search],
           filter: "territory_id = #{current_user.userable.branch.territory.id}")
       else
         @process_coverages = @pc_table_index
@@ -105,7 +105,7 @@ class ProcessCoveragesController < ApplicationController
       @pc_table_index = ProcessCoverage.selected_team_process_coverage(current_user)
 
       if params[:search].present?
-        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+        @process_coverages = ProcessCoverage.pagy_search(params[:search],
           filter: "branch_id = #{current_user.userable.branch.id}")
       else
         @process_coverages = @pc_table_index
@@ -206,7 +206,7 @@ class ProcessCoveragesController < ApplicationController
       if params[:search].present?
         # For analysts, we need to search within their scope using MeiliSearch filters
         # Use processor_id filter to ensure only the analyst's process coverages are searched
-        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+        @process_coverages = ProcessCoverage.pagy_search(params[:search],
           filter: "processor_id = #{current_user.userable.id}")
       else
         @process_coverages = @process_coverages_x
@@ -246,7 +246,7 @@ class ProcessCoveragesController < ApplicationController
 
       if params[:search].present?
         # For life_ops_head, use territory-based filtering with MeiliSearch
-        @process_coverages = ProcessCoverage.pagy_search(params[:search], 
+        @process_coverages = ProcessCoverage.pagy_search(params[:search],
           filter: "territory_id = #{current_user.userable.branch.territory.id}")
       else
         @process_coverages = @pc_table_index
@@ -553,7 +553,7 @@ class ProcessCoveragesController < ApplicationController
 
       @total_net_prem = @process_coverage.sum_batches_net_premium
 
-    elsif ["GYRT","GYRTF","GYRTBR","GYRTFR","GBLISS","SIP","KOOPAMILYA"].include?(@plan.acronym)
+    elsif Plan::GROUP_PLANS_ACRONYMS.include?(@plan.acronym)
 
       @insured_types = @process_coverage.group_remit.agreement.agreement_benefits.insured_types.symbolize_keys.values
       @insured_types2 = @process_coverage.group_remit.agreement.agreement_benefits
@@ -941,6 +941,26 @@ class ProcessCoveragesController < ApplicationController
     end
   end
 
+  # def psheet
+  #   @batches_x = @process_coverage.group_remit.batches
+  #   @total_life_cov = case @process_coverage.get_plan_acronym
+  #   when "LPPI"
+  #     @process_coverage.group_remit.total_loan_amount("psheet")
+  #   else
+  #     ProductBenefit.joins(agreement_benefit: :batches).where("batches.id IN (?)", @batches_x.pluck(:id)).where(batches: { insurance_status: :approved }).where("product_benefits.benefit_id = ?", 1).sum(:coverage_amount)
+  #   end
+  #   respond_to do |format|
+  #     format.html
+  #     format.pdf do
+  #       pdf = PsheetPdf.new(@process_coverage, view_context)
+  #       send_data pdf.render,
+  #       filename: "PSHEET_#{@process_coverage.id}.pdf",
+  #       type: "application/pdf",
+  #       disposition: "inline"
+  #     end
+  #   end
+  # end
+
   def psheet
     @batches_x = @process_coverage.group_remit.batches
     @total_life_cov = case @process_coverage.get_plan_acronym
@@ -952,13 +972,20 @@ class ProcessCoveragesController < ApplicationController
     respond_to do |format|
       format.html
       format.pdf do
-        pdf = PsheetPdf.new(@process_coverage, view_context)
-        send_data pdf.render,
-        filename: "PSHEET_#{@process_coverage.id}.pdf",
-        type: "application/pdf",
-        disposition: "inline"
+        render pdf: "PSHEET ##{@process_coverage.id}",
+        template: "process_coverages/psheet",
+        formats: [:html],
+        page_size: "A4",
+        layouts: "pdf",
+        viewport_size: '1280x1024'
+        # pdf = DeniedPdf.new(@process_coverage, view_context)
+        # send_data pdf.render,
+        # filename: "PC-#{@process_coverage.id}.pdf",
+        # type: "application/pdf",
+        # disposition: "inline"
       end
     end
+
   end
 
   def letters

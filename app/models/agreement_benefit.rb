@@ -23,9 +23,7 @@ class AgreementBenefit < ApplicationRecord
 
   scope :with_name_like, -> (name) { where('name LIKE ?', "%#{name}%") }
   scope :for_principals, -> {
-    joins(:product_benefits)
-    .where(principal_id: nil, relationship_id: nil, product_benefits: {main: true})
-    .distinct
+    where(principal_id: nil, relationship_id: nil).distinct
   }
 
   def to_s

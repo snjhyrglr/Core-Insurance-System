@@ -2,10 +2,14 @@ module Calculate
   extend ActiveSupport::Concern
 
   included do
-    def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil)
+    def set_premium_and_service_fees(insured_type, group_remit, premium = nil, savings_amount = nil, rank=nil)
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type)
       # if savings_amount.nil?
-      agreement_benefit = set_agreement_benefit(insured_type, group_remit)
+      if ['GBLISS', 'SIP'].include?(group_remit.agreement.plan.acronym) && rank.instance_of?(Integer)
+        agreement_benefit = AgreementBenefit.find(rank)
+      else
+        agreement_benefit = set_agreement_benefit(insured_type, group_remit)
+      end
 
       raise ActiveRecord::RecordNotFound if agreement_benefit.nil?
 
@@ -43,9 +47,15 @@ module Calculate
     end
 
     def calculate_premium_and_fees(premium, group_remit, encoded_prem: false)
+      if self.instance_of?(BatchDependent)
+        terms = self.batch.terms
+      else
+        terms = self.terms
+      end
+
       if encoded_prem
         self.premium = premium
-      elsif self.terms <= group_remit.agreement.minimum_term
+      elsif terms <= group_remit.agreement.minimum_term
         self.premium = group_remit.agreement.minimum_premium
       else
         self.premium = calculate_premium(premium, terms)

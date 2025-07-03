@@ -66,6 +66,7 @@
           </tr>
         <% else %>
           <tr>
+            <td><%= val.transmittable&.group_remit&.name %></td>
             <td>
               <%= val.transmittable.get_or_number %>
             </td>
@@ -73,6 +74,8 @@
             <td><%= val.transmittable.group_remit&.cooperative %></td>
             <td><%= val.transmittable.group_remit&.agreement&.plan %></td>
             <td><%= val.transmittable.group_remit&.batches&.count %></td>
+            <td></td>
+            <td><%= val.transmittable&.status&.titleize %></td>
           </tr>
         <% end %>
       <% end %>

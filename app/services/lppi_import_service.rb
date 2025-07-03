@@ -266,7 +266,7 @@ end
     if @current_user.is_coop_user?
         coop_input = CoopInputStatus.find_or_initialize_by(
           group_remit_id: @group_remit.id,
-          coop_branch_id: coop_member.coop_branch.id,
+          coop_branch_id: coop_member.coop_branch.present? ? coop_member.coop_branch.id : @current_user.userable.coop_branch_id,
           cooperative: coop_member.cooperative,
           )
 

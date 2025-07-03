@@ -61,6 +61,7 @@ Rails.application.routes.draw do
   end
 
   resources :payment_receipts do
+    get :reindex, on: :collection
     post :upload_payment, on: :member
     post :post_payment, on: :member
     post :add_invoices, on: :member

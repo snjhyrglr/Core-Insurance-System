@@ -408,6 +408,9 @@ class LoanInsurance::Batch < Batch
         self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem)
       end
 
+      self.payment_category = :regular
+
+
       batch_remarks.build(remark: "Adjusted premium accepted. : #{self.adjusted_prem}", status: :prem_adjust, user: current_user.userable)
     when "asis"
       self.adjusted_cov = adjusted.adjusted_coverage
@@ -420,6 +423,7 @@ class LoanInsurance::Batch < Batch
   def check_md_reco
     self.batch_remarks.where(status: 2).count
   end
+
 
   def underpayment_amount
     if adjusted_premium_due > 0
