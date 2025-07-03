@@ -3,101 +3,96 @@
   <%= content_tag :h4, "INVOICES", class: "text-primary mb-0" %>
 </div>
 
-<div class="<%= flex_justify_align("between", "center") %> gap-3 mb-3"> 
-  <!--  
-    <div class="d-flex gap-1">
-      <%= render "layouts/partials/search_bar", path: treasury_cashier_entries_path, type: :number, param_name: "or_number", placeholder: "OR Number", button_name: "Search", btn_css: "btn btn-sm btn-outline-primary" %>
-      <%= link_to "All", treasury_cashier_entries_path, class: "#{small_btn("outline-primary")} pt-2", style: "width: 50px;" %>
-    </div>
-  -->
+<div class="card">
+  <div class="card-body bg-light align-items-center">
+    <div class="search-container">
+      <%= form_with url: treasury_cashier_entries_path, method: :get, local: true, class: "search-form" do |form| %>
+        <div class="d-flex gap-2">
+          <div class="">
+            <%= form.label :catgeory, 'Category', class: 'form-label text-secondary' %>
+            <%= form.select :product_category, 
+                  [['All', 'All'], ['Life', 0], ['Nonlife', 1]], 
+                  { selected: params[:product_category] }, 
+                  class: 'form-select' %>
+          </div>
+          <div class="">
+            <% preserved_params = preserve_params_except(:search, :date_from, :date_to, :product_category, :page) %>
+            <!-- Preserve all other parameters -->
+            <% preserved_params.each do |key, value| %>
+              <%= hidden_field_tag key, value %>
+            <% end %>
 
-  <div class="search-container">
-    <%= form_with url: treasury_cashier_entries_path, method: :get, local: true, class: "search-form" do |form| %>
-      <div class="d-flex gap-2">
-        <div class="">
-          <%= form.label :catgeory, 'Category', class: 'form-label text-secondary' %>
-          <%= form.select :product_category, 
-                [['All', 'All'], ['Life', 0], ['Nonlife', 1]], 
-                { selected: params[:product_category] }, 
-                class: 'form-select' %>
-        </div>
-        <div class="">
-          <% preserved_params = preserve_params_except(:search, :date_from, :date_to, :product_category, :page) %>
-          <!-- Preserve all other parameters -->
-          <% preserved_params.each do |key, value| %>
-            <%= hidden_field_tag key, value %>
-          <% end %>
+            <%= form.label :search, 'Search', class: 'form-label text-secondary' %>
+            <%= form.text_field :search, 
+                                value: params[:search], 
+                                placeholder: "Invoice/Payee/Reference", 
+                                label: 'Seaerch',
+                                style: "width: 200px",
+                                class: "form-control search-input",
+                                label: 'Search',
+                                autocomplete: "off" %>
+          </div>
+          <div class="">
+            <%= form.label :invoice_date, 'Invoice Date', class: 'form-label text-secondary' %>
+            <div class="d-flex gap-1">
+              <%= form.text_field :date_from, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date From',
+                error: '*Required',
+                class: 'form-control search-input text-center',
+                value: params[:date_from]
+              %> 
+              <%= form.text_field :date_to, as: :string, data: {
+                controller: "flatpickr",
+                flatpickr_max_date: Date.today,
+                flatpickr_next_arrow: "Next",
+                flatpickr_prev_arrow: "Prev" },
+                placeholder: 'Date To',
+                error: '*Required',
+                class: 'form-control search-input text-center',
+                value: params[:date_to]
+              %> 
+            </div>
+          </div>
+          
+          <div class="">
+            <%= form.label :status, 'Status', class: 'form-label text-secondary' %>
+            <%= form.select :status, 
+                  [['All', 'All']] + Treasury::CashierEntry.statuses.keys.map { |status| [status.humanize, status] }, 
+                  { selected: params[:status] }, 
+                  class: 'form-select' %>
+          </div>
 
-          <%= form.label :search, 'Search', class: 'form-label text-secondary' %>
-          <%= form.text_field :search, 
-                              value: params[:search], 
-                              placeholder: "Invoice/Payee/Reference", 
-                              label: 'Seaerch',
-                              style: "width: 200px",
-                              class: "form-control search-input",
-                              label: 'Search',
-                              autocomplete: "off" %>
-        </div>
-        <div class="">
-          <%= form.label :invoice_date, 'Invoice Date', class: 'form-label text-secondary' %>
-          <div class="d-flex gap-1">
-            <%= form.text_field :date_from, as: :string, data: {
-              controller: "flatpickr",
-              flatpickr_max_date: Date.today,
-              flatpickr_next_arrow: "Next",
-              flatpickr_prev_arrow: "Prev" },
-              placeholder: 'Date From',
-              error: '*Required',
-              class: 'form-control search-input text-center',
-              value: params[:date_from]
-            %> 
-            <%= form.text_field :date_to, as: :string, data: {
-              controller: "flatpickr",
-              flatpickr_max_date: Date.today,
-              flatpickr_next_arrow: "Next",
-              flatpickr_prev_arrow: "Prev" },
-              placeholder: 'Date To',
-              error: '*Required',
-              class: 'form-control search-input text-center',
-              value: params[:date_to]
-            %> 
+          <div class="<%= flex_justify_align('end', 'end') %> gap-1">
+            <%= form.submit "Filter", class: "btn btn-primary search-button" %>
+
+            <% if params[:without_pr].present?  %>
+              <%= link_to "Clear", treasury_cashier_entries_path(params.permit(:life, :u, :without_pr).to_h), 
+              class: "btn btn-secondary" %>
+            <% else %>
+              <%= link_to "Clear", treasury_cashier_entries_path, 
+                          class: "btn btn-secondary" %>
+            <% end %>
+
+            <%= link_to treasury_cashier_entries_path(format: :xlsx, 
+                          search: params[:search],
+                          product_category: params[:product_category],
+                          date_from: params[:date_from],
+                          date_to: params[:date_to],
+                          status: params[:status],
+                          without_pr: params[:without_pr],
+                          life: params[:life],
+                          u: params[:u]), 
+                          class: "btn btn-success" do %>
+              <i class="bi bi-file-earmark-excel"></i> Download Excel
+            <% end %>
           </div>
         </div>
-        
-        <div class="">
-          <%= form.label :status, 'Status', class: 'form-label text-secondary' %>
-          <%= form.select :status, 
-                [['All', 'All']] + Treasury::CashierEntry.statuses.keys.map { |status| [status.humanize, status] }, 
-                { selected: params[:status] }, 
-                class: 'form-select' %>
-        </div>
-
-        <div class="<%= flex_justify_align('end', 'end') %> gap-1">
-          <%= form.submit "Filter", class: "btn btn-primary search-button" %>
-
-          <% if params[:without_pr].present?  %>
-            <%= link_to "Clear", treasury_cashier_entries_path(params.permit(:life, :u, :without_pr).to_h), 
-            class: "btn btn-secondary" %>
-          <% else %>
-            <%= link_to "Clear", treasury_cashier_entries_path, 
-                        class: "btn btn-secondary" %>
-          <% end %>
-
-          <%= link_to treasury_cashier_entries_path(format: :xlsx, 
-                        search: params[:search],
-                        product_category: params[:product_category],
-                        date_from: params[:date_from],
-                        date_to: params[:date_to],
-                        status: params[:status],
-                        without_pr: params[:without_pr],
-                        life: params[:life],
-                        u: params[:u]), 
-                        class: "btn btn-success" do %>
-            <i class="bi bi-file-earmark-excel"></i> Download Excel
-          <% end %>
-        </div>
-      </div>
-    <% end %>
+      <% end %>
+    </div>
   </div>
 </div>
 
