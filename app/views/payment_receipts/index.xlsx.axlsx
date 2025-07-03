@@ -1,0 +1,196 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_currency = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right } # Right-align the currency values
+)
+
+bordered_text_center = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :center } # Center-align
+)
+
+bordered_text_end = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :right } # Right-align
+)
+
+total_style = styles.add_style(
+  b: true,
+  bg_color: "4472C4", # Blue background
+  fg_color: "FFFFFF", # White text
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right }
+)
+
+wb.add_worksheet(name: "COLLECTION RECEIPTS") do |sheet|
+  sheet.add_row [
+    "RECEIPT NO.", "RECEIPT DATE", "PAYOR", "PARTICULARS", "AMOUNT", 
+    "DEPOSIT DATE", "DEPOSITED TO", "STATUS", "PRODUCT CATEGORY", 
+    "VAT STATUS", "BRANCH"
+  ], style: header_style
+
+  # Debug information
+  Rails.logger.info "=== Payment Receipts Excel View Debug ==="
+  Rails.logger.info "@payment_receipts count: #{@payment_receipts&.count || 0}"
+  Rails.logger.info "@payment_receipts class: #{@payment_receipts.class}"
+  Rails.logger.info "First receipt: #{@payment_receipts&.first&.inspect}"
+
+  # Initialize totals
+  total_amount = 0
+  total_count = 0
+  
+  # If no entries, add a debug row
+  if @payment_receipts.blank?
+    sheet.add_row [
+      "NO DATA FOUND", nil, nil, nil, 0, nil, nil, nil, nil, nil, nil, nil, nil
+    ], style: [
+      bordered_style, bordered_date, bordered_style, bordered_style, bordered_currency,
+      bordered_date, bordered_style, bordered_style, bordered_style, bordered_style,
+      bordered_style, bordered_style, bordered_style
+    ]
+  else
+    @payment_receipts.each do |receipt|
+      # Skip if receipt is not a proper model instance
+      next unless receipt.is_a?(PaymentReceipt)
+      
+      # Get payor name with safety checks
+      payor_name = begin
+                     receipt.payor || "N/A"
+                   rescue => e
+                     "N/A"
+                   end
+
+      # Get particulars with safety checks
+      particulars = begin
+                      receipt.particulars || "N/A"
+                    rescue => e
+                      "N/A"
+                    end
+
+      # Get deposited to (accountable) with safety checks
+      deposited_to = begin
+                       receipt.accountable&.name || "N/A"
+                     rescue => e
+                       "N/A"
+                     end
+
+      # Get branch name with safety checks
+      branch_name = begin
+                      receipt.branch&.name || "N/A"
+                    rescue => e
+                      "N/A"
+                    end
+
+      # Get creator name with safety checks
+      creator_name = begin
+                       receipt.creator&.get_fullname || "N/A"
+                     rescue => e
+                       "N/A"
+                     end
+
+      # Get editor name with safety checks
+      editor_name = begin
+                      receipt.editor&.get_fullname || "-"
+                    rescue => e
+                      "-"
+                    end
+
+      # Get status with safety checks
+      status = begin
+                 receipt.status&.humanize || "N/A"
+               rescue => e
+                 "N/A"
+               end
+
+      # Get product category with safety checks
+      product_category = begin
+                           receipt.product_category&.humanize || "N/A"
+                         rescue => e
+                           "N/A"
+                         end
+
+      # Get VAT status with safety checks
+      vat_status = begin
+                     receipt.vatable? ? "VAT" : "Non-VAT"
+                   rescue => e
+                     "N/A"
+                   end
+
+      # Add to totals with safety checks
+      total_amount += receipt.amount&.to_d || 0
+      total_count += 1
+
+      sheet.add_row [
+        receipt.receipt_no || "N/A",
+        receipt.receipt_date,
+        payor_name,
+        particulars,
+        receipt.amount || 0,
+        receipt.deposit_date,
+        deposited_to,
+        status,
+        product_category,
+        vat_status,
+        branch_name
+      ], style: [
+        bordered_text_center, bordered_date, bordered_style, bordered_style, bordered_currency,
+        bordered_date, bordered_style, bordered_text_center, bordered_text_center, bordered_text_center,
+        bordered_style, bordered_style, bordered_style, bordered_date
+      ]
+    end
+  end
+
+  # Add totals row
+  sheet.add_row [
+    nil, nil, nil,
+    "TOTAL (#{total_count} receipts)",
+    total_amount,
+    nil, nil, nil, nil, nil, nil, nil, nil
+  ], style: [
+    nil, nil, nil, header_style,
+    total_style,
+    nil, nil, nil, nil, nil, nil, nil, nil
+  ]
+
+  # Auto-fit columns
+  sheet.column_widths 15, 12, 25, 30, 15, 12, 25, 12, 12, 10, 15, 20, 15
+end 

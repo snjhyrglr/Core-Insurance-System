@@ -83,8 +83,8 @@ class ProcessCoverage < ApplicationRecord
     end
 
     # Configure searchable attributes
-    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names, 
-                          :group_remit_description, :agreement_moa_no, :agreement_description, 
+    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names,
+                          :group_remit_description, :agreement_moa_no, :agreement_description,
                           :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
 
     # Configure filterable attributes
@@ -234,7 +234,7 @@ class ProcessCoverage < ApplicationRecord
 
   def for_transmittal
     # "#{group_remit.agreement.plan.acronym}#{id} - #{group_remit.agreement.cooperative}"
-    "#{group_remit.name} - #{group_remit.agreement.cooperative}"
+    "PS #{self.id} - #{group_remit.name} - #{group_remit.agreement.cooperative}"
   end
 
   def set_default_attributes

@@ -1,0 +1,206 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_currency = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right } # Right-align the currency values
+)
+
+bordered_text_end = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :right } # Right-align
+)
+
+total_style = styles.add_style(
+  b: true,
+  bg_color: "4472C4", # Blue background
+  fg_color: "FFFFFF", # White text
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right }
+)
+
+wb.add_worksheet(name: "TREASURY INVOICES") do |sheet|
+  sheet.add_row [
+    "NAME OF CUSTOMER", "INVOICE NO.", "INVOICE DATE", "REFERENCE", "NATURE OF SERVICE", "AGENT",
+    "TOTAL SALES", "VAT", "SERVICE FEE/DISCOUNT", "WITHHOLDING TAX", "OTHERS", "AMOUNT DUE", "AMOUNT COLLECTED",
+    "VATABLE SALES", "0-RATED SALES", "VAT-EXEMPT SALES", "PRODUCT", "STATUS", "BRANCH"
+  ], style: header_style
+
+  # Debug information
+  Rails.logger.info "=== Excel View Debug ==="
+  Rails.logger.info "@entries count: #{@entries&.count || 0}"
+  Rails.logger.info "@entries class: #{@entries.class}"
+  Rails.logger.info "First entry: #{@entries&.first&.inspect}"
+
+  # Initialize totals
+  total_amount = 0
+  total_vat = 0
+  total_service_fee = 0
+  total_withholding_tax = 0
+  total_unuse = 0
+  total_deposit = 0
+  total_vatable_amount = 0
+  total_zero_rated = 0
+  total_vat_exempt = 0
+  total_amount_collected = 0
+  
+  # If no entries, add a debug row
+  if @entries.blank?
+    sheet.add_row [
+      "NO DATA FOUND", nil, nil, nil, nil, nil,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, nil, nil, nil
+    ], style: [
+      bordered_style, bordered_style, bordered_date, bordered_style, bordered_style, bordered_style,
+      bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency,
+      bordered_currency, bordered_currency, bordered_currency, bordered_style, bordered_style, bordered_style
+    ]
+  else
+    @entries.each do |entry|
+      # Skip if entry is not a proper model instance
+      next unless entry.is_a?(Treasury::CashierEntry)
+      
+      # Get customer name with safety checks
+      customer_name = begin
+                        if entry.respond_to?(:for_nonlife?) && entry.for_nonlife?
+                          entry.entriable&.policyholder_name || "N/A"
+                        else
+                          entry.coop&.to_s || "N/A"
+                        end
+                      rescue => e
+                        "N/A"
+                      end
+
+      # Get reference with safety checks
+      reference = begin
+                    if ['LoanInsurance::GroupRemit', 'Remittance'].include?(entry.entriable_type)
+                      entry.entriable&.to_s || "N/A"
+                    else
+                      entry.policy_number || "N/A"
+                    end
+                  rescue => e
+                    "N/A"
+                  end
+
+      # Get agent name with safety checks
+      agent_name = begin
+                     entry.agent.present? ? entry.agent.to_s : "-"
+                   rescue => e
+                     "-"
+                   end
+
+      # Get particulars with safety checks
+      particulars = begin
+                      entry.particulars || entry.agreement&.plan&.name || "N/A"
+                    rescue => e
+                      "N/A"
+                    end
+
+      # Get branch name with safety checks
+      branch_name = begin
+                      entry.branch&.name || "N/A"
+                    rescue => e
+                      "N/A"
+                    end
+
+      amount_collected = entry.payment_receipts.posted.sum(:amount) || 0
+
+      # Add to totals with safety checks
+      total_amount += entry.amount&.to_d || 0
+      total_vat += entry.vat&.to_d || 0
+      total_service_fee += entry.service_fee&.to_d || 0
+      total_withholding_tax += entry.withholding_tax&.to_d || 0
+      total_unuse += entry.unuse&.to_d || 0
+      total_deposit += entry.deposit&.to_d || 0
+      total_amount_collected += amount_collected.to_d || 0
+      total_vatable_amount += entry.vatable_amount&.to_d || 0
+      total_zero_rated += entry.zero_rated&.to_d || 0
+      total_vat_exempt += entry.vat_exempt&.to_d || 0
+
+      sheet.add_row [
+        customer_name,
+        entry.or_no || "N/A",
+        entry.or_date,
+        reference,
+        particulars,
+        agent_name,
+        entry.amount || 0,
+        entry.vat || 0,
+        entry.service_fee || 0,
+        entry.withholding_tax || 0,
+        entry.unuse || 0,
+        entry.deposit || 0,
+        amount_collected,
+        entry.vatable_amount || 0,
+        entry.zero_rated || 0,
+        entry.vat_exempt || 0,
+        entry.product_category&.titleize || "N/A",
+        entry.status&.titleize || "N/A",
+        branch_name
+      ], style: [
+        bordered_style, bordered_style, bordered_date, bordered_style, bordered_style, bordered_style,
+        bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency,
+        bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_style, bordered_style, bordered_style
+      ]
+    end
+  end
+
+  # Add totals row
+  sheet.add_row [
+    nil, nil, nil, nil, nil,
+    "TOTAL",
+    total_amount,
+    total_vat,
+    total_service_fee,
+    total_withholding_tax,
+    total_unuse,
+    total_deposit,
+    total_amount_collected,
+    total_vatable_amount,
+    total_zero_rated,
+    total_vat_exempt,
+    nil,
+    nil,
+    nil
+  ], style: [
+    nil, nil, nil, nil, nil, header_style,
+    total_style, total_style, total_style, total_style, total_style, total_style, total_style,
+    total_style, total_style, total_style, nil, nil, nil
+  ]
+
+  # Auto-fit columns
+  sheet.column_widths 25, 15, 12, 20, 25, 20, 15, 12, 15, 15, 12, 15, 15, 15, 15, 12, 12, 15
+end 

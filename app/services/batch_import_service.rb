@@ -374,7 +374,9 @@ class BatchImportService
     effectivity_date = batch_hash[:effectivity_date].is_a?(Date) ? batch_hash[:effectivity_date] : Date.strptime(batch_hash[:effectivity_date], '%m/%d/%Y')
 
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
-    new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: effectivity_date, expiry_date: batch_hash[:expiry_date_date])
+    new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: effectivity_date, expiry_date: batch_hash[:expiry_date_date], reference_no: batch_hash[:certificate_no])
+    new_batch.creator_id = @current_user.id
+    new_batch.creator_type = @current_user.userable.class.name
     b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:benefit_type])
 
     Batch.process_batch(

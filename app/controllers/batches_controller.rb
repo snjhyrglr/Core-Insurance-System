@@ -170,6 +170,8 @@ class BatchesController < ApplicationController
 
     @coop_members = @cooperative.coop_member_details
     @batch = @group_remit.batches.new(batch_params)
+    @batch.creator_id = current_user.id
+    @batch.creator_type = current_user.userable.class.name
     coop_member = @batch.coop_member
 
     begin
@@ -261,6 +263,9 @@ class BatchesController < ApplicationController
       @batch.manual_premium_and_fees(batch_params[:premium], @group_remit)
     end
 
+    @batch.editor_type = current_user.userable.class.name
+    @batch.editor_id = current_user.id
+
     respond_to do |format|
       if @batch.save!
 
@@ -338,6 +343,7 @@ class BatchesController < ApplicationController
       :status,
       :premium,
       :terms,
+      :reference_no,
       :coop_member_id,
       batch_dependents_attributes: [
         :member_dependent_id,
