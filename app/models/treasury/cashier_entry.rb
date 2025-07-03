@@ -482,9 +482,13 @@ class Treasury::CashierEntry < ApplicationRecord
 
       total_old_remits = GroupRemit.joins(agreement: :cooperative)
                                    .where(agreement: agreement)
-                                   .where("EXTRACT(YEAR FROM COALESCE(group_remits.or_date)) = ?", year)
-                                   .where(group_remits: { status: 4})
-                                   .where.not(id: group_remit_ids_with_cashier)
+                                   .where(
+                                    "(or_date IS NOT NULL AND EXTRACT(YEAR FROM or_date) = ?) 
+                                    OR (or_date IS NULL AND date_submitted IS NOT NULL AND EXTRACT(YEAR FROM date_submitted) = ?)",
+                                    year, year
+                                  )                                   
+                                  .where(group_remits: { status: 4})
+                                  .where.not(id: group_remit_ids_with_cashier)
 
       total_old_remits
 
@@ -606,6 +610,20 @@ class Treasury::CashierEntry < ApplicationRecord
        .sum(:agent_com)
 
     new_process + old_process_gyrt_pending + old_process_lppi_pending
+  end
+  
+
+  def self.has_cashier_entry(remit)
+    where(entriable: remit).exists?
+  end
+
+  def self.collection_receipt(remit)
+    where(entriable: remit).joins(:payment_receipts).pluck("payment_receipts.receipt_no").first
+  end
+
+  def self.invoice_no(remit)
+    entry = find_by(entriable: remit)
+    entry&.or_no # adjust this field name to match your schema
   end
 
 

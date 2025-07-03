@@ -19,17 +19,27 @@
             <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
           </div>
 
-          <% if @group_remit.reference_receipt&.ref_no.present? %>
-            <div class="d-flex flex-column align-items-start mt-2 ms-6">
-              <p class="text-muted mb-1">
-                <strong>Reference No:</strong> <%= @group_remit.reference_receipt.ref_no %>
-              </p>
-              <p class="text-muted mb-0">
-                <strong>Deposited Amount:</strong>
-                ₱<%= number_with_precision(@group_remit.reference_receipt.amount, precision: 2, delimiter: ',') %>
-              </p>
-            </div>
-          <% end %>
+<% if @group_remit.object.reference_receipts.any? %>
+  <% rr = @group_remit.object.reference_receipts.first %>
+  <% rrgr = rr.reference_receipt_group_remits.find_by(group_remit_id: @group_remit.id) %>
+
+  <% if rrgr.present? %>
+    <div class="d-flex flex-column align-items-start mt-2 ms-6">
+      <p class="text-muted mb-1">
+        <strong>Reference No:</strong> <%= rr.ref_no %>
+      </p>
+      <p class="text-muted mb-0">
+        <strong>Deposited Amount:</strong>
+        ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %>
+      </p>
+    </div>
+  <% end %>
+<% end %>
+
+
+
+   
+
 
           <% if group_remit_is_payable?(@group_remit) %>
             <%= render 'group_remits/payment', group_remit: @group_remit %>  
@@ -51,6 +61,7 @@
             <div class="small"><span class="text-primary">Encoded By: </span><%= content_tag :span, "#{User.find(@group_remit.mis_user).userable.get_fullname}", class: "text-dark" %></div>
           <% end %>
         </div>
+        
 
       </div>
       <div class="<%= flex_justify_align('center') %> gap-5">
@@ -149,6 +160,4 @@
     </div>
   </div>
 </div>
-
-
-
+</div>

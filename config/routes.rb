@@ -1,6 +1,9 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :agent do
+  end
+  resources :reference_receipts
   namespace :agents do
     get 'for_underwriting/index'
     get 'old_process_receipts/index'
@@ -9,6 +12,8 @@ Rails.application.routes.draw do
     get 'remits_for_ors/index'
     get 'lppi_group_remits/index'
     get 'group_remits/index'
+    get 'overall_remit', to: 'overall_remit#index', as: :overall_remit
+    get 'pending_remits', to: 'overall_remit#pending_remits', as: :pending_remits
   end
 
   resources :lppi_proposals
@@ -284,6 +289,7 @@ Rails.application.routes.draw do
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
 
+      get 'remittance', on: :member
       get 'coop_members', on: :member
       resources :group_remits, only: [:index]
       resources :lppi_group_remits, only: [:index]
