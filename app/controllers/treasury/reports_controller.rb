@@ -43,7 +43,7 @@ class Treasury::ReportsController < ApplicationController
 
     respond_to do |format|
       format.xlsx {
-        filename = 'DEPOSITS_SUMMARY.xlsx'
+        filename = 'BANK_DEPOSITS_SUMMARY.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end
