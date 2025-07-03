@@ -550,7 +550,7 @@ class ProcessCoverage < ApplicationRecord
     when "Denied"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "denied")
-      elsif current_user.life_ops_head?
+      elsif current_user.life_ops_head? || current_user.userable.department_id == 32
         where(status: :denied, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :denied, team, current_user)
@@ -564,7 +564,7 @@ class ProcessCoverage < ApplicationRecord
         where(status: :approved, created_at: start_date..end_date, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, "", "approved")
-      elsif current_user.life_ops_head?
+      elsif current_user.life_ops_head? || current_user.userable.department_id == 32
         where(status: :approved, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       end
     when "Reconsider"
