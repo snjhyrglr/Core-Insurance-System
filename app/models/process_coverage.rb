@@ -83,8 +83,8 @@ class ProcessCoverage < ApplicationRecord
     end
 
     # Configure searchable attributes
-    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names, 
-                          :group_remit_description, :agreement_moa_no, :agreement_description, 
+    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names,
+                          :group_remit_description, :agreement_moa_no, :agreement_description,
                           :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
 
     # Configure filterable attributes
@@ -233,7 +233,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def for_transmittal
-    "#{group_remit.agreement.plan.acronym}#{id} - #{group_remit.agreement.cooperative}"
+    # "#{group_remit.agreement.plan.acronym}#{id} - #{group_remit.agreement.cooperative}"
+    "PS #{self.id} - #{group_remit.name} - #{group_remit.agreement.cooperative}"
   end
 
   def set_default_attributes
@@ -549,7 +550,7 @@ class ProcessCoverage < ApplicationRecord
     when "Denied"
       if current_user.analyst?
         cov_list_analyst(current_user.userable, "", "denied")
-      elsif current_user.life_ops_head?
+      elsif current_user.life_ops_head? || current_user.userable.department_id == 32
         where(status: :denied, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       elsif current_user.head? || current_user.branch_head?
         index_cov_list(current_user.userable_id, :denied, team, current_user)
@@ -563,7 +564,7 @@ class ProcessCoverage < ApplicationRecord
         where(status: :approved, created_at: start_date..end_date, branch_id: current_user.userable.branch.territory.branches.pluck(:id))
       elsif current_user.analyst?
         cov_list_analyst(current_user.userable, "", "approved")
-      elsif current_user.life_ops_head?
+      elsif current_user.life_ops_head? || current_user.userable.department_id == 32
         where(status: :approved, branch: current_user.userable.branch.territory.branches.pluck(:id), created_at: start_date..end_date)
       end
     when "Reconsider"
@@ -807,7 +808,7 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.get_analyst_approved_pcs(current_user, pc_ids)
-    where(status: :approved, processor: current_user.userable).where.not(id: pc_ids)
+    where(status: [:approved, :denied], processor: current_user.userable).where.not(id: pc_ids)
   end
 
   def update_reprocess(current_user, status=nil)

@@ -8,7 +8,7 @@ module BatchRemitHelper
                             agreement.group_remits.where(type: 'BatchRemit')
                           end
 
-    if agreement.anniversary_type.nil? or anniv_type == '12 months'
+    if anniv_type.nil? || anniv_type == '12 months' || anniv_type.empty?
       current_batch_remit = current_batch_remit.where(effectivity_date: Date.today.beginning_of_month)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "New Batch", anniv_id: nil)
 
@@ -16,7 +16,7 @@ module BatchRemitHelper
         render_modal_or_batch_btn(agreement, current_user, batch_btn)
       end
 
-    elsif anniv_type == 'single' and (current_user.is_mis? || current_user.is_agent?)
+    elsif anniv_type == 'single' and (current_user.is_mis? || current_user.is_agent? || current_user.is_coop_user?)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "Enroll Members", anniv_id: agreement.anniversaries.first&.id)
 
       render_modal_or_batch_btn(agreement, current_user, batch_btn)

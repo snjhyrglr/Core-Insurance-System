@@ -67,11 +67,13 @@
                   <%#= link_to "C.O.S.O.", pages_coso_path, class: "dropdown-item", data: { turbo: false } %>
                   <%#= link_to "President", pages_president_path, class: "dropdown-item", data: { turbo: false } %>
                   <%= link_to "Processed Report", prod_report_dashboards_path, class: "dropdown-item" %>
-                  <%= link_to "Production Report", or_report_dashboards_path, class: "dropdown-item" %>
+                  <%#= link_to "Production Report", or_report_dashboards_path, class: "dropdown-item" %>
+                  <%= link_to "Production Report (Collection Receipts)", prod_summary_dashboards_path, class: "dropdown-item" %>
                 <% end %>
               <% end %>
             <% end %>
           <%= link_to "My Reports", reports_path, class: "nav-link" if current_user.is_employee? %>
+          <%= link_to "Collection Receipts (Production)", prod_summary_dashboards_path, class: "nav-link" if current_user.userable.department_id == 32 %>
         <% end %>
         <% if current_user.admin? %>
           <%= render 'layouts/partials/navbars/admin_nav' %>

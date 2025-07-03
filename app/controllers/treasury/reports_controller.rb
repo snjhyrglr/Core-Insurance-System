@@ -1,39 +1,76 @@
 class Treasury::ReportsController < ApplicationController
+
+  def index
+  end
+
   def deposits_summary
-    date_range = if params[:date_from].present? || params[:date_to].present?
-                    params[:date_from]..params[:date_to]
-                 else
-                    Date.today.beginning_of_year..Date.today
-                 end
+    # Get date range with defaults
+    date_from = params[:date_from] || Date.today.beginning_of_year
+    date_to = params[:date_to] || Date.today
 
-    @banks = Treasury::Account.bank_accounts
-            .joins(:payment_receipts)
-            .where(payment_receipts: {deposit_date: date_range})
-            .distinct
+    # Get all bank accounts with their deposits in the date range
+    @bank_accounts = Treasury::Account.bank_accounts.includes(:payment_receipts)
 
-    @banks = @banks.where(name: params[:bank]) if params[:bank].present?
-    @pagy, @banks = pagy(@banks, items: 50)
+    # Calculate deposits for each bank account
+    @deposits_data = @bank_accounts.map do |bank|
+      deposits_amount = bank.deposits(date_from, date_to)
+
+      # Apply branch filter if user is not head
+      if !current_user.head?
+        deposits_amount = bank.posted_receipts(date_from, date_to)
+                             .where(branch: current_user.userable.branch)
+                             .sum(:amount)
+      end
+
+      # Ensure amount is a decimal/number
+      amount = deposits_amount.to_d
+
+      {
+        bank: bank,
+        amount: amount
+      }
+    end
+
+    # Filter out banks with zero deposits (convert to decimal for comparison)
+    @deposits_data = @deposits_data.select { |data| data[:amount] > 0.to_d }
+
+    # Calculate total
+    @total_deposits = @deposits_data.sum { |data| data[:amount] }
+
+    # Store date range for the view
+    @date_from = date_from
+    @date_to = date_to
 
     respond_to do |format|
-      format.html
       format.xlsx {
-        filename = "BANK_DEPOSIT_REPORT.xlsx"
+        filename = 'DEPOSITS_SUMMARY.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end
   end
 
-  # def bank_deposit
-  #   @bank = Treasury::Account.bank_accounts.find(params[:id])
-  #   @invoices = Treasury::CashierEntry
-  #               .joins(:payment_receipts)
-  #               .where(payment_receipts: {
-  #                 accountable: @bank,
-  #                 deposit_date: params[:date_from]..params[:date_to]
-  #               })
+  def bank_deposit
+    @bank = Treasury::Account.bank_accounts.find(params[:id])
+    # @invoices = Treasury::CashierEntry
+    #             .joins(:payment_receipts)
+    #             .where(payment_receipts: {
+    #               accountable: @bank,
+    #               deposit_date: params[:date_from]..params[:date_to]
+    #             })
+    @payment_receipts = PaymentReceipt.posted
+                          .where(accountable: @bank, deposit_date: params[:date_from]..params[:date_to])
 
-  #   @pagy, @invoices = pagy(@invoices, items: 50)
-  # end
+    @payment_receipts = @payment_receipts.where(branch: current_user.userable.branch) unless current_user.head?
+
+    # @pagy, @invoices = pagy(@invoices, items: 50)
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'BANK_DEPOSIT_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
 
   def collection_index
     @invoices = Treasury::CashierEntry
@@ -41,15 +78,16 @@ class Treasury::ReportsController < ApplicationController
                 .by_plan(params[:product])
                 .by_agent(params[:agent])
 
-    @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
-    @plans = Plan.where.not(plan_type: :gyrt).map {|p| [p.name, p.id]} << ["GROUP YEARLY RENEWABLE TERM", "gyrt"]
+    # @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
+    # @plans = Plan.where.not(plan_type: :gyrt).map {|p| [p.name, p.id]} << ['GROUP YEARLY RENEWABLE TERM', 'gyrt']
 
-    @pagy, @invoices = pagy(@invoices, items: 50)
 
     respond_to do |format|
-      format.html
+      format.html {
+        @pagy, @invoices = pagy(@invoices, items: 50)
+      }
       format.xlsx {
-        filename = "COLLECTION_REPORT.xlsx"
+        filename = 'COLLECTION_REPORT.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end
@@ -67,7 +105,49 @@ class Treasury::ReportsController < ApplicationController
     respond_to do |format|
       format.html
       format.xlsx {
-        filename = "RECEIVABLES_REPORT.xlsx"
+        filename = 'RECEIVABLES_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
+  def aged_receivables
+    # Define date ranges
+    today = Date.today
+    range_0_30 = 30.days.ago..today
+    range_30_60 = 60.days.ago..30.days.ago
+    range_60_90 = 90.days.ago..60.days.ago
+    range_91_plus = ..90.days.ago
+
+    @invoices = Treasury::CashierEntry.posted
+
+    buckets = [
+      { label: '0-30 Days', range: range_0_30 },
+      { label: '30-60 Days', range: range_30_60 },
+      { label: '60-90 Days', range: range_60_90 },
+      { label: '91+ Days', range: range_91_plus }
+    ]
+
+    @aging_data = buckets.map do |bucket|
+      bucket_invoices = @invoices.where(or_date: bucket[:range])
+      due = bucket_invoices.sum(:deposit)
+      collected = bucket_invoices.joins(:payment_receipts).merge(PaymentReceipt.posted).sum('payment_receipts.amount')
+      percent = due > 0 ? (collected.to_f / due * 100) : 0
+      {
+        period: bucket[:label],
+        amount_due: due,
+        amount_collected: collected,
+        percentage: percent.round(2)
+      }
+    end
+
+    @total_due = @aging_data.sum { |row| row[:amount_due] }
+    @total_collected = @aging_data.sum { |row| row[:amount_collected] }
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        filename = 'AGED_RECEIVABLES_REPORT.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end

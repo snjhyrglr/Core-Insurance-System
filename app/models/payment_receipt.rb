@@ -59,6 +59,7 @@ class PaymentReceipt < ApplicationRecord
 
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
+  scope :by_territory, -> (current_user) { where(branch: current_user.userable.branch.territory.branches.pluck(:id)) }
 
   def self.last_or_series(branch)
     receipts = by_branch(branch)
@@ -84,6 +85,26 @@ class PaymentReceipt < ApplicationRecord
 
   def entry_type
     'pr'
+  end
+
+  def self.to_csv
+    column_names = ["ID", "RECEIPT NO.", "RECEIPT DATE", "PAYOR", "PARTICULARS", "AMOUNT", "BRANCH", "STATUS", "PRODUCT CATEGORY"]
+    CSV.generate(headers: true) do |csv|
+      csv << column_names
+      all.each do |pr|
+        csv << [
+          pr.id,
+          pr.receipt_no,
+          pr.receipt_date,
+          pr.payor,
+          pr.particulars,
+          pr.amount,
+          pr.branch.name,
+          pr.status.titleize,
+          pr.product_category.titleize
+        ]
+      end
+    end
   end
 
   private

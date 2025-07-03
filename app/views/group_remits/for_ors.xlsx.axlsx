@@ -1,0 +1,179 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "4472C4", # Blue background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+bordered_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  }
+)
+
+bordered_text_end_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  alignment: { horizontal: :right } # Right aligned text
+)
+
+bordered_date = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 14,
+  alignment: { horizontal: :center } # Center text
+)
+
+currency_style = styles.add_style(
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right }
+)
+
+total_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "4472C4", # Blue background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  border: {
+    color: '000000',
+    style: :thin
+  },
+  num_fmt: 8, # Currency format
+  alignment: { horizontal: :right }
+)
+
+wb.add_worksheet(name: "LIFE INVOICE REQUESTS") do |sheet|
+  # Add header row
+  sheet.add_row [
+    "Request Date",
+    "Request ID",
+    "Cooperative",
+    "Branch Code",
+    "Processor",
+    "Plan",
+    "Remittance Code",
+    "Members Count",
+    "Invoice Status",
+    "Invoice Number",
+    "Post Date",
+    "Gross Premium",
+    "Unused Premium",
+    "Service Fee",
+    "Net Premium"
+  ], style: header_style
+
+  # Initialize totals
+  total_members = 0
+  total_gross = 0
+  total_unused = 0
+  total_service_fee = 0
+  total_net = 0
+
+  # Add data rows
+  @requests.each do |req|
+    pc = req.invoicable
+    remittance = req.invoicable.group_remit
+    approved_coverages = req.invoice_posted? ? 
+      remittance.batches.approved.where(invoice_id: Treasury::CashierEntry.posted.where(group_remit: remittance)) : 
+      remittance.batches.where.missing(:invoice).where(insurance_status: [:approved, :reconsidered])
+    invoice = Treasury::CashierEntry.joins(:invoice_request_tracker).where(invoice_request_tracker: {trackable: req}).last
+    
+    unused_premium = remittance.instance_of?(LoanInsurance::GroupRemit) ? 
+      approved_coverages.get_unused_premiums(current_user) : 0
+
+    gross_premium = approved_coverages.compute_gross_premium.to_f
+    service_fee = approved_coverages.compute_coop_commission.to_f
+    net_premium = approved_coverages.compute_net_premium.to_f
+    members_count = approved_coverages.count
+
+    # Add to totals
+    total_members += members_count
+    total_gross += gross_premium
+    total_unused += unused_premium.to_f
+    total_service_fee += service_fee
+    total_net += net_premium
+
+    sheet.add_row [
+      req.created_at.strftime("%m/%d/%Y"),
+      req.id,
+      remittance.agreement.cooperative.to_s,
+      pc.processor.branch.branch_code,
+      pc.processor.initials_name,
+      remittance.agreement.plan.acronym,
+      remittance.name,
+      members_count,
+      req.status.titleize,
+      invoice&.or_no,
+      invoice&.post_date&.strftime("%m/%d/%Y"),
+      gross_premium,
+      unused_premium.to_f,
+      service_fee,
+      net_premium
+    ], style: [
+      bordered_date,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_style,
+      bordered_text_end_style,
+      bordered_style,
+      bordered_style,
+      bordered_date,
+      currency_style,
+      currency_style,
+      currency_style,
+      currency_style
+    ]
+  end
+
+  # Add summary row
+  sheet.add_row [
+    nil,
+    nil,
+    nil,
+    nil,
+    nil,
+    nil,
+    "TOTALS",
+    total_members,
+    nil,
+    nil,
+    nil,
+    total_gross,
+    total_unused,
+    total_service_fee,
+    total_net
+  ], style: [
+    nil,
+    nil,
+    nil,
+    nil,
+    nil,
+    nil,
+    header_style,
+    header_style,
+    nil,
+    nil,
+    nil,
+    total_style,
+    total_style,
+    total_style,
+    total_style
+  ]
+
+  # Auto-fit columns
+  sheet.column_widths 12, 10, 25, 12, 20, 8, 20, 12, 15, 15, 12, 15, 15, 15, 15
+end 

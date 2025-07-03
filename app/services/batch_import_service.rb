@@ -11,7 +11,7 @@ class BatchImportService
 
     @gyrt_plans = ['GYRT', 'GYRTF']
     @gyrt_ranking_plans = ['GYRTBR', 'GYRTFR']
-    @gyrt_family_plans = ['GYRTF', 'GYRTFR']
+    @gyrt_family_plans = ['GYRTF', 'GYRTFR', 'KOOPamilya']
 
     @principal_headers = [
       "No.", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate",
@@ -54,7 +54,6 @@ class BatchImportService
     dependent_spreadsheet = parse_file('Dependents List', @dependent_headers)
     # missing_dependent_headers = check_missing_headers('DEPENDENT', @dependent_headers, dependent_headers)
     # return missing_dependent_headers if missing_dependent_headers
-
     covered_members = @agreement.group_remits.joins(:batches)
     available_member_list = @cooperative.unselected_coop_members(covered_members.pluck(:coop_member_id))
 
@@ -375,7 +374,9 @@ class BatchImportService
     effectivity_date = batch_hash[:effectivity_date].is_a?(Date) ? batch_hash[:effectivity_date] : Date.strptime(batch_hash[:effectivity_date], '%m/%d/%Y')
 
     coop_member = member.coop_members.find_by(cooperative: @cooperative)
-    new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: effectivity_date, expiry_date: batch_hash[:expiry_date_date])
+    new_batch = Batch.new(coop_member_id: coop_member.id, effectivity_date: effectivity_date, expiry_date: batch_hash[:expiry_date_date], reference_no: batch_hash[:certificate_no])
+    new_batch.creator_id = @current_user.id
+    new_batch.creator_type = @current_user.userable.class.name
     b_rank = @group_remit.agreement.agreement_benefits.find_by(name: batch_hash[:benefit_type])
 
     Batch.process_batch(

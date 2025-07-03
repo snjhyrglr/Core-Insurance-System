@@ -165,11 +165,13 @@ class BatchesController < ApplicationController
 
   def create
     return redirect_to group_remit_path(@group_remit), alert: "Please choose an effectivity date." if params[:batch][:effectivity_date].empty?
-    return redirect_to group_remit_path(@group_remit), alert: "Please choose an expiry date." if @agreement.anniversary_type.downcase == 'multiple' && params[:batch][:expiry_date].empty?
-    return redirect_to group_remit_path(@group_remit), alert: "Please choose an option." if @agreement.plan.acronym == "GYRTFR" && params[:batch][:rank].empty?
+    return redirect_to group_remit_path(@group_remit), alert: "Please choose an expiry date." if (@agreement.anniversary_type.downcase == 'multiple' || !@agreement.plan.acronym.upcase.include?("GYRT")) && params[:batch][:expiry_date].empty?
+    return redirect_to group_remit_path(@group_remit), alert: "Please choose an option." if (@agreement.plan.acronym == "GYRTFR" || @agreement.plan.acronym == "SIP" || @agreement.plan.acronym == "GBLISS") && params[:batch][:rank].empty?
 
     @coop_members = @cooperative.coop_member_details
     @batch = @group_remit.batches.new(batch_params)
+    @batch.creator_id = current_user.id
+    @batch.creator_type = current_user.userable.class.name
     coop_member = @batch.coop_member
 
     begin
@@ -261,6 +263,9 @@ class BatchesController < ApplicationController
       @batch.manual_premium_and_fees(batch_params[:premium], @group_remit)
     end
 
+    @batch.editor_type = current_user.userable.class.name
+    @batch.editor_id = current_user.id
+
     respond_to do |format|
       if @batch.save!
 
@@ -338,6 +343,7 @@ class BatchesController < ApplicationController
       :status,
       :premium,
       :terms,
+      :reference_no,
       :coop_member_id,
       batch_dependents_attributes: [
         :member_dependent_id,

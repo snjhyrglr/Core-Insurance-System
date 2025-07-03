@@ -1,5 +1,5 @@
 module AgreementHelper
   def with_options?(agreement)
-    agreement.plan.acronym == 'GYRTBR' ||  agreement.plan.acronym == 'GYRTFR' || agreement.plan.acronym == "KOOPamilya"
+    ['GYRTBR', 'GYRTFR', 'KOOPamilya', 'GBLISS', 'SIP', 'GYRT', 'YES'].include?(agreement.plan.acronym)
   end
 end
