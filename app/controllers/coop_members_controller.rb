@@ -13,7 +13,7 @@ class CoopMembersController < InheritedResources::Base
     #   .filter_by_name(params[:last_name_filter], params[:first_name_filter])
 
     # @q = if !current_user.head? && current_user.is_coop_user?
-    @q = if !current_user*.userable&.admin? && current_user.is_coop_user?
+    @q = if !current_user&.userable&.admin? && current_user.is_coop_user?
             Member.coop_member_details(coop_members)
               .where(coop_members: {coop_branch: current_user.userable.coop_branch})
               .ransack(params[:q])
