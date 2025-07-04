@@ -15,7 +15,6 @@ module BatchRemitHelper
       unless current_batch_remit.exists? && current_user.is_coop_user?
         render_modal_or_batch_btn(agreement, current_user, batch_btn)
       end
-
     elsif anniv_type == 'single' and (current_user.is_mis? || current_user.is_agent? || current_user.is_coop_user?)
       batch_btn = new_batch_btn(current_batch_remit, agreement, "Enroll Members", anniv_id: agreement.anniversaries.first&.id)
 

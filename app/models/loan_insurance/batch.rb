@@ -365,8 +365,7 @@ class LoanInsurance::Batch < Batch
       underpayment: underpayment,
       status: :pending,
     )
-
-    if group_remit.mis_entry == true
+    if group_remit.mis_entry == true && group_remit.is_old_process?
       if type == true
         self.adjusted_prem = adjusted_premium
         self.adjusted_coop_sf = adjusted_premium * (self.rate.coop_sf / 100)
