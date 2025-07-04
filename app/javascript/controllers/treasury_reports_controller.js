@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="treasury-reports"
 export default class extends Controller {
-  static targets = ["reportSelect", "bankSelection", "bankSelect", "downloadBtn", "dateFrom", "dateTo"]
+  static targets = ["reportSelect", "bankSelection", "bankSelect", "agentSelection", "agentSelect", "planSelection", "planSelect", "downloadBtn", "dateFrom", "dateTo"]
   static values = { baseUrl: String }
 
   connect() {
@@ -14,11 +14,21 @@ export default class extends Controller {
     const bankSelection = this.bankSelectionTarget
     const downloadBtn = this.downloadBtnTarget
 
-    // Show/hide bank selection based on report type
+    // Show/hide bank and agent selection based on report type
     if (reportType === "bank_deposit") {
       bankSelection.style.display = "block"
     } else {
       bankSelection.style.display = "none"
+    }
+    if (reportType === "collection_per_agent") {
+      this.agentSelectionTarget.style.display = "block"
+    } else {
+      this.agentSelectionTarget.style.display = "none"
+    }
+    if (reportType === "collection_per_plan") {
+      this.planSelectionTarget.style.display = "block"
+    } else {
+      this.planSelectionTarget.style.display = "none"
     }
 
     // Enable/disable download button based on report type
@@ -63,11 +73,36 @@ export default class extends Controller {
       case "collection_index":
         url = `/treasury/reports/collection_index?${params}`
         break
+      case "collection_per_agent":
+        const agentId = this.agentSelectTarget.value
+        if (!agentId) {
+          alert("Agent is required for this report.")
+          return
+        }
+        url = `/treasury/reports/collection_per_agent?agent_id=${encodeURIComponent(agentId)}&${params}`
+        break
       case "receivables":
         url = `/treasury/reports/receivables?${params}`
         break
       case "aged_receivables":
         url = `/treasury/reports/aged_receivables?${params}`
+        break
+      case "cancelled_checks":
+        url = `/treasury/reports/cancelled_checks?${params}`
+        break
+      case "cancelled_receipts":
+        url = `/treasury/reports/cancelled_receipts?${params}`
+        break
+      case "cancelled_invoices":
+        url = `/treasury/reports/cancelled_invoices?${params}`
+        break
+      case "collection_per_plan":
+        const planId = this.planSelectTarget.value
+        if (!planId) {
+          alert("Plan is required for this report.")
+          return
+        }
+        url = `/treasury/reports/collection_per_plan?plan_id=${encodeURIComponent(planId)}&${params}`
         break
       default:
         alert("Unknown report type")

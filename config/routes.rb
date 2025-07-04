@@ -590,8 +590,13 @@ Rails.application.routes.draw do
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
       get :collection_index, on: :collection
+      get :collection_per_agent, on: :collection
+      get :collection_per_plan, on: :collection
       get :receivables, on: :collection
       get :aged_receivables, on: :collection
+      get :cancelled_checks, on: :collection
+      get :cancelled_receipts, on: :collection
+      get :cancelled_invoices, on: :collection
     end
   end
 
