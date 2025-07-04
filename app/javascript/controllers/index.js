@@ -98,6 +98,9 @@ application.register("slim-select", SlimSelectController)
 import TogglerController from "./toggler_controller"
 application.register("toggler", TogglerController)
 
+import TreasuryReportsController from "./treasury_reports_controller"
+application.register("treasury-reports", TreasuryReportsController)
+
 import Ts__SelectController from "./ts/select_controller"
 application.register("ts--select", Ts__SelectController)
 

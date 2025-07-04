@@ -1,96 +1,118 @@
 wb = xlsx_package.workbook
 styles = wb.styles
 
+# Define styles for visual appeal
+title_style = styles.add_style(
+  b: true,
+  sz: 16,
+  fg_color: "FFFFFF",
+  bg_color: "2F5496",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+subtitle_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "44546A",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "D9D9D9" }
+)
+
 header_style = styles.add_style(
-  b: true, # Bold text
-  bg_color: "000000", # Dark background color (Hex code)
-  fg_color: "FFFFFF", # White text
-  alignment: { horizontal: :center } # Center text
-)
-
-bank_name = styles.add_style(
   b: true,
-  indent: 2,  # Indent text by 2 spaces
-  alignment: { horizontal: :left }  # Align text to the left
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "4472C4",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
 )
 
-bank_headers = styles.add_style(
+bank_name_style = styles.add_style(
+  b: false,
+  sz: 11,
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :left, vertical: :center },
+  bg_color: "F8F9FA"
+)
+
+amount_style = styles.add_style(
+  b: false,
+  sz: 11,
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :right, vertical: :center },
+  num_fmt: 8,  # Use built-in currency format instead of custom format
+  bg_color: "F8F9FA"
+)
+
+total_label_style = styles.add_style(
   b: true,
-  bg_color: "000000", # Dark background color (Hex code)
-  fg_color: "FFFFFF", # White text
-  alignment: { horizontal: :center }, # Center text
-  border: {
-    color: '000000',
-    style: :thin
-  }
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
 )
 
-bordered_style = styles.add_style(
-  border: {
-    color: '000000',
-    style: :thin
-  }
-)
-
-bordered_date = styles.add_style(
-  border: {
-    color: '000000',
-    style: :thin
-  },
-  num_fmt: 14,
-  alignment: { horizontal: :center }, # Center text
-)
-
-currency_style = styles.add_style(
-  num_fmt: 8, # This is the built-in currency format (it shows currency with two decimal places)
-  alignment: { horizontal: :right } # Right-align the currency values
-)
-
-bordered_currency = styles.add_style(
+total_amount_style = styles.add_style(
   b: true,
-  num_fmt: 8, # This is the built-in currency format (it shows currency with two decimal places)
-  alignment: { horizontal: :right }, # Right-align the currency values
-  border: {
-    color: '000000',
-    style: :thin
-  }
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: "000000" },
+  num_fmt: 8  # Use built-in currency format instead of custom format
 )
 
-if @banks.size > 1
-  wb.add_worksheet(name: "SUMMARY") do |sheet|
-    sheet.add_row [ "BANK", "AMOUNT DEPOSITED"], style: header_style
-
-    @banks.sort_by { |b| b.name }.each do |b|
-      sheet.add_row [
-        b.name,
-        b.deposits(params[:date_from], params[:date_to])
-      ], style: [nil, currency_style] # Apply the currency style to the second column
-    end
-
-    sheet.add_row [ "TOTAL", @banks.sum('payment_receipts.amount')], style: [header_style, bordered_currency]
+wb.add_worksheet(name: "Deposits Summary") do |sheet|
+  # Add logo/company name placeholder
+  sheet.add_row ["BANK DEPOSITS SUMMARY"], style: title_style
+  sheet.merge_cells("A1:B1")
+  sheet.row_style(1, title_style, col_range: 0..1)
+  
+  # Add empty row for spacing
+  sheet.add_row []
+  
+  # Add date range subtitle
+  formatted_date_from = Date.parse(@date_from.to_s).strftime('%B %d, %Y')
+  formatted_date_to = Date.parse(@date_to.to_s).strftime('%B %d, %Y')
+  date_range = "#{formatted_date_from} to #{formatted_date_to}"
+  
+  sheet.add_row [date_range], style: subtitle_style
+  sheet.merge_cells("A3:B3")
+  sheet.row_style(3, subtitle_style, col_range: 0..1)
+  
+  # Add empty row for spacing
+  sheet.add_row []
+  
+  # Add table headers
+  sheet.add_row ["Bank", "Amount Deposited"], style: header_style
+  
+  # Add bank data rows with proper data type conversion
+  @deposits_data.each do |data|
+    bank_name = "Cash in bank - #{data[:bank].name}"
+    # Ensure amount is converted to number for Excel
+    amount_value = data[:amount].to_f
+    sheet.add_row [bank_name, amount_value], style: [bank_name_style, amount_style]
   end
-else
-   wb.add_worksheet(name: "REPORT") do |sheet|
-    @banks.sort_by { |b| b.name }.each do |b|
-      sheet.add_row [ b.name.upcase.gsub("CASH IN BANK - ", '') ], style: bank_name
-      sheet.add_row [ "Customer Names", "Invoice No.", "Invoice Date", "CR No.", "CR Date", "Nature of Service", "Amount Deposited" ], style: bank_headers
-
-      invoices = Treasury::CashierEntry
-                .joins(:payment_receipts)
-                .where(payment_receipts: {
-                  accountable: b,
-                  deposit_date: params[:date_from]..params[:date_to]
-                })
-
-      invoices.each do |i|
-        pr = i.payment_receipts.last
-
-        sheet.add_row [ i.coop, i.or_no, i.or_date, pr.to_s, pr.receipt_date, nil, pr.amount ],
-          style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_currency]
-      end
-
-      sheet.add_row [ nil, nil, nil, nil, nil, "TOTAL", invoices.sum('payment_receipts.amount') ] ,
-          style: [ nil, nil, nil, nil, nil, bank_headers, bordered_currency]
+  
+  # Add total row with proper data type conversion
+  total_value = @total_deposits.to_f
+  sheet.add_row ["Total", total_value], style: [total_label_style, total_amount_style]
+  
+  # Set column widths for better readability
+  sheet.column_widths 40, 20
+  
+  # Set row heights
+  sheet.rows[0].height = 25  # Title row
+  sheet.rows[2].height = 20  # Date range row
+  sheet.rows[4].height = 20  # Header row
+  
+  # Add some padding to data rows - safe row counting
+  total_rows = sheet.rows.count
+  if total_rows > 5
+    (5..total_rows-1).each do |row_index|
+      sheet.rows[row_index].height = 18
     end
   end
-end
+end 

@@ -39,20 +39,12 @@ class LoanInsurance::GroupRemitsController < ApplicationController
       end
     else
       @q = if current_user.is_coop_user? && @agreement.present?
-<<<<<<< HEAD
-        loan_remittances.where(coop_branch: current_user.userable.coop_branch)
-                        .ransack(params[:q])
-      else
-        loan_remittances.ransack(params[:q])
-      end
-=======
              loan_remittances.where(coop_branch: current_user.userable.coop_branch)
                              .includes(:reference_receipt)
                              .ransack(params[:q])
            else
              loan_remittances.includes(:reference_receipt).ransack(params[:q])
            end
->>>>>>> main
     end
 
     # Get the results of the search query with distinct values

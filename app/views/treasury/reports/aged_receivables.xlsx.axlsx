@@ -1,0 +1,35 @@
+wb = xlsx_package.workbook
+
+# Define styles
+bold = wb.styles.add_style(b: true)
+header = wb.styles.add_style(b: true, alignment: { horizontal: :center }, bg_color: 'BDD7EE', border: { style: :thin, color: '000000' })
+currency = wb.styles.add_style(num_fmt: 44, border: { style: :thin, color: '000000' }) # 44 = ₱ #,##0.00_);[Red](₱ #,##0.00)
+percent = wb.styles.add_style(num_fmt: 9, alignment: { horizontal: :center }, border: { style: :thin, color: '000000' })
+bordered = wb.styles.add_style(border: { style: :thin, color: '000000' })
+total = wb.styles.add_style(b: true, bg_color: 'FCE4D6', border: { style: :thin, color: '000000' })
+total_currency = wb.styles.add_style(b: true, bg_color: 'FCE4D6', num_fmt: 44, border: { style: :thin, color: '000000' })
+
+total_row_style = [total, total_currency, total_currency, total]
+
+wb.add_worksheet(name: "Aged Receivables") do |sheet|
+  # Header row
+  sheet.add_row ["Aging Period", "Amount Due", "Amount Collected", "Percentage"], style: [header, header, header, header]
+
+  # Data rows
+  @aging_data.each do |row|
+    sheet.add_row [
+      row[:period],
+      row[:amount_due],
+      row[:amount_collected],
+      "%.2f%%" % row[:percentage]
+    ], style: [bordered, currency, currency, percent]
+  end
+
+  # Total row
+  sheet.add_row [
+    "Total",
+    @total_due,
+    @total_collected,
+    nil
+  ], style: total_row_style
+end 
