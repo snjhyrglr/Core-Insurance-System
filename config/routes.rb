@@ -1,6 +1,9 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :agent do
+  end
+  resources :reference_receipts
   namespace :agents do
     get 'for_underwriting/index'
     get 'old_process_receipts/index'
@@ -9,13 +12,9 @@ Rails.application.routes.draw do
     get 'remits_for_ors/index'
     get 'lppi_group_remits/index'
     get 'group_remits/index'
-
-
-
+    get 'overall_remit', to: 'overall_remit#index', as: :overall_remit
+    get 'pending_remits', to: 'overall_remit#pending_remits', as: :pending_remits
   end
-
-
-
 
   resources :lppi_proposals
   resources :gyrt_rates
@@ -25,13 +24,13 @@ Rails.application.routes.draw do
   end
   resources :targets
   resources :coverage_notifications
-  #* API routes *#
+  # * API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
   get 'api/nonlife/invoice_requests', action: :index, controller: 'api/nonlife/invoice_requests'
   get 'api/nonlife/invoices', action: :index, controller: 'api/nonlife/invoices'
   get 'api/nonlife/collection_receipts', action: :index, controller: 'api/nonlife/payment_receipts'
 
-  #* Non-Life routes *#
+  # * Non-Life routes *#
   namespace :nonlife do
     namespace :treasury do
       resources :accounts
@@ -39,14 +38,14 @@ Rails.application.routes.draw do
     resources :invoice_requests
   end
 
-  #* Life Routes *#
+  # * Life Routes *#
 
   resources :fiscal_years
   resources :territories
   namespace :pfrs do
     resources :insurance_contracts do
-      get "index_cohorts", on: :collection
-      get "select_cohort", on: :member
+      get 'index_cohorts', on: :collection
+      get 'select_cohort', on: :member
     end
     resources :discount_rates
     resources :ifrs_groups
@@ -290,6 +289,7 @@ Rails.application.routes.draw do
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do
       resources :agreements, only: [:show], controller: 'agents/cooperatives/agreements'
 
+      get 'remittance', on: :member
       get 'coop_members', on: :member
       resources :group_remits, only: [:index]
       resources :lppi_group_remits, only: [:index]
@@ -297,21 +297,21 @@ Rails.application.routes.draw do
   end
 
 
- # API FOR AGENTS
+  # API FOR AGENTS
 
- namespace :api do
-  namespace :life do
-    resources :agent_sales, only: [] do
-      collection do
-        get :monthly_sales
-      end
-    end
+  namespace :api do
+   namespace :life do
+     resources :agent_sales, only: [] do
+       collection do
+         get :monthly_sales
+       end
+     end
 
-    get "agent_targets", to: "agent_targets#show"
-  end
-end
+     get 'agent_targets', to: 'agent_targets#show'
+   end
+ end
 
-post "/update_selected_year", to: "dashboards#update_selected_year"
+  post '/update_selected_year', to: 'dashboards#update_selected_year'
 
 
 
@@ -590,6 +590,8 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
       get :collection_index, on: :collection
+      get :receivables, on: :collection
+      get :aged_receivables, on: :collection
     end
   end
 
@@ -673,10 +675,10 @@ post "/update_selected_year", to: "dashboards#update_selected_year"
     patch :recompute_coop_sf, on: :member
   end
 
-  get "product_csv", to: "process_coverages#product_csv"
-  get "download_csv", to: "dashboards#download_csv"
-  get "ri_csv", to: "reinsurances#ri_csv"
-  get "download", to: "process_coverages#download"
+  get 'product_csv', to: 'process_coverages#product_csv'
+  get 'download_csv', to: 'dashboards#download_csv'
+  get 'ri_csv', to: 'reinsurances#ri_csv'
+  get 'download', to: 'process_coverages#download'
 
 
   # * MIS module routes

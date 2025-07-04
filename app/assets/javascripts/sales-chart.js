@@ -1,37 +1,29 @@
-// Function to format numbers with commas
 const formatCurrency = (num) => `₱${num.toLocaleString()}`;
 
-let salesChart, totalSalesChart; // Declare chart variables globally
-let monthlyTargetSales = {}; // This will store monthly targets
+let salesChart, totalSalesChart;
+let monthlyTargetSales = {};
 
-// Fetch target premium and set monthly target sales
 async function fetchTarget() {
     try {
-        const response = await fetch("/api/life/agent_targets"); // API endpoint
+        const response = await fetch("/api/life/agent_targets");
         if (!response.ok) throw new Error("Failed to fetch target data");
 
         const data = await response.json();
-        const targetPremium = data.target_premium; // Extract target from API response
-
-        // Calculate monthly target by dividing by 12
+        const targetPremium = data.target_premium;
         const monthlyTarget = targetPremium / 12;
-        
-        // Populate monthlyTargetSales with the calculated value
+
         monthlyTargetSales = {
             "January": monthlyTarget, "February": monthlyTarget, "March": monthlyTarget, "April": monthlyTarget,
             "May": monthlyTarget, "June": monthlyTarget, "July": monthlyTarget, "August": monthlyTarget,
             "September": monthlyTarget, "October": monthlyTarget, "November": monthlyTarget, "December": monthlyTarget
         };
 
-        // Fetch sales data after setting monthly targets
         fetchSalesData(new Date().getFullYear());
-
     } catch (error) {
         console.error("Error fetching target data:", error);
     }
 }
 
-// Fetch and initialize sales data
 async function fetchSalesData(year) {
     try {
         const response = await fetch(`/api/life/agent_sales/monthly_sales?year=${year}`);
@@ -40,10 +32,9 @@ async function fetchSalesData(year) {
         const data = await response.json();
         const salesData = initializeSalesData(data);
 
-        // Reset month selector to January when year changes
         const monthSelector = document.getElementById('monthSelector');
         if (monthSelector) {
-            monthSelector.innerHTML = ''; // Clear old options
+            monthSelector.innerHTML = '';
 
             Object.keys(monthlyTargetSales).forEach(month => {
                 const option = document.createElement('option');
@@ -52,8 +43,8 @@ async function fetchSalesData(year) {
                 monthSelector.appendChild(option);
             });
 
-            monthSelector.value = "January"; // Set default month
-            initializeCharts(salesData, "January"); // Reinitialize charts with default month
+            monthSelector.value = "January";
+            initializeCharts(salesData, "January");
 
             monthSelector.addEventListener('change', function () {
                 updateSalesChart(salesData, this.value);
@@ -65,7 +56,6 @@ async function fetchSalesData(year) {
     }
 }
 
-// Initialize sales data with actual sales from API
 function initializeSalesData(data) {
     const salesData = {};
 
@@ -82,11 +72,10 @@ function initializeSalesData(data) {
     return salesData;
 }
 
-// Initialize and update charts
 function initializeCharts(salesData, selectedMonth) {
     const allMonths = Object.keys(salesData);
-    const currentMonthIndex = new Date().getMonth(); // 0-based
-    const months = allMonths.slice(0, currentMonthIndex + 1); // Trim to current month
+    const currentMonthIndex = new Date().getMonth();
+    const months = allMonths.slice(0, currentMonthIndex + 1);
 
     const salesChartElement = document.getElementById('salesChart');
     const totalSalesChartElement = document.getElementById('totalSalesChart');
@@ -96,13 +85,14 @@ function initializeCharts(salesData, selectedMonth) {
     if (salesChart) salesChart.destroy();
     if (totalSalesChart) totalSalesChart.destroy();
 
+    // Monthly bar chart (non-cumulative)
     const ctx = salesChartElement.getContext('2d');
     salesChart = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: ["Total Income", "Target Income"],
+            labels: ["Actual", "Target"],
             datasets: [{
-                label: `${selectedMonth} Sales (Actual: ${formatCurrency(salesData[selectedMonth].actual)}, Target: ${formatCurrency(salesData[selectedMonth].target)})`,
+                label: `${selectedMonth} Sales: ${formatCurrency(salesData[selectedMonth].actual)} | Target: ${formatCurrency(salesData[selectedMonth].target)}`,
                 data: [salesData[selectedMonth].actual, salesData[selectedMonth].target],
                 backgroundColor: ["#28a745", "#ffc107"],
                 borderWidth: 1
@@ -115,6 +105,7 @@ function initializeCharts(salesData, selectedMonth) {
         }
     });
 
+    // Cumulative line chart
     const totalSalesCtx = totalSalesChartElement.getContext('2d');
 
     let totalActual = 0, totalTarget = 0;
@@ -159,29 +150,18 @@ function initializeCharts(salesData, selectedMonth) {
     });
 }
 
-
-// Function to update sales chart when month changes
+// Update bar chart (non-cumulative)
 function updateSalesChart(salesData, selectedMonth) {
     if (!salesChart) return;
 
-    const months = Object.keys(salesData);
-    const monthIndex = months.indexOf(selectedMonth);
+    const actual = salesData[selectedMonth].actual;
+    const target = salesData[selectedMonth].target;
 
-    let cumulativeActual = 0;
-    let cumulativeTarget = 0;
-
-    for (let i = 0; i <= monthIndex; i++) {
-        cumulativeActual += salesData[months[i]].actual;
-        cumulativeTarget += salesData[months[i]].target;
-    }
-
-    salesChart.data.datasets[0].label = `Cumulative Sales up to ${selectedMonth} (Actual: ${formatCurrency(cumulativeActual)}, Target: ${formatCurrency(cumulativeTarget)})`;
-    salesChart.data.datasets[0].data = [cumulativeActual, cumulativeTarget];
+    salesChart.data.datasets[0].label = `${selectedMonth} Sales: ${formatCurrency(actual)} | Target: ${formatCurrency(target)}`;
+    salesChart.data.datasets[0].data = [actual, target];
     salesChart.update();
 }
 
-
-// Ensure the charts load correctly with Turbo
 document.addEventListener("turbo:load", function () {
     fetchTarget();
 });

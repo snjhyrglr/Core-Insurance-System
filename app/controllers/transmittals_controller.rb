@@ -43,11 +43,11 @@ class TransmittalsController < ApplicationController
     end
 
     if params[:remittance_code].present?
-      remittance_code = "%#{params[:remittance_code]}%"
+      remittance_code = "%#{params[:remittance_code].squish}%"
 
       # Search for GroupRemit first, fall back to LoanInsurance::GroupRemit if none found
       @remittances = { ids: LoanInsurance::GroupRemit.where("name LIKE ?", remittance_code).pluck(:id), type: 'LoanInsurance::GroupRemit' }
-      @remittances = { ids: GroupRemit.where("name LIKE ?", remittance_code).pluck(:id), type: 'GroupRemit' } if @remittances.empty?
+      @remittances = { ids: GroupRemit.where("name LIKE ?", remittance_code).pluck(:id), type: 'Remittance' } if @remittances[:ids].empty?
 
       # Filter transmittals by the found remittances
       @transmittals = @transmittals

@@ -1,0 +1,72 @@
+<div class="mb-3">
+  <%= form_with url: request.path, method: :get, local: true, html: { class: "w-50" } do |f| %>
+    <div class="input-group input-group-sm">
+      <%= f.text_field :q, value: params[:q], class: "form-control", placeholder: "Search by OR No or CR No" %>
+      <button class="btn btn-outline-secondary" type="submit">Search</button>
+    </div>
+  <% end %>
+</div>
+
+<div class="table-responsive mt-4">
+  <table class="table table-hover table-bordered align-middle shadow-sm">
+    <thead class="table-light">
+      <tr>
+        <th>CR No.</th>
+        <th>Invoice No.</th>
+        <th>Remittance Name</th>
+        <th>Plan</th>
+        <th>Created At</th>
+        <th>Status</th>
+        <th>Process Type</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @group_remits.each do |remit| %>
+        <tr>
+          <!-- CR No -->
+          <td>
+            <% if remit.is_old_process %>
+              <span> OLD PROCESS </span>
+              <% else %>
+                  <%= Treasury::CashierEntry.has_cashier_entry(remit) ? Treasury::CashierEntry.collection_receipt(remit) : "No CR yet." %>
+            <% end %>
+          </td>
+
+          <!-- Invoice No -->
+          <td>
+            <% if remit.is_old_process %>
+              <%= remit.official_receipt.presence || "N/A" %>
+            <% elsif Treasury::CashierEntry.has_cashier_entry(remit) %>
+              <%= Treasury::CashierEntry.invoice_no(remit) || "No Invoice yet." %>
+            <% else %>
+              No Invoice yet.
+            <% end %>
+          </td>
+
+          <!-- Remittance Name -->
+          <td><strong><%= remit.name %></strong></td>
+
+          <!-- Plan -->
+          <td>
+            <span>
+              <%= remit.agreement.plan.name %>
+            </span>
+          </td>
+
+          <!-- Created At -->
+          <td><%= remit.created_at.strftime("%b %d, %Y") %></td>
+
+          <!-- Status -->
+          <td><%= remit.status.to_s.tr('_', ' ').upcase %></td>
+
+          <!-- Process Type -->
+          <td><%= remit.is_old_process ? "OLD PROCESS" : "NEW PROCESS" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%== pagy_bootstrap_nav(@pagy) if @pagy.pages > 1 %>
+
+  
+</div>

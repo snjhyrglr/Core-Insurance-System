@@ -13,7 +13,7 @@ export default class extends Controller {
       this.lppiTarget.hidden = false
       this.gyrtTarget.hidden = true
     }
-    else if (plan_id == "1" || plan_id == "3" || plan_id == "4" || plan_id == "7") {
+    else if (plan_id == "1" || plan_id == "3" || plan_id == "4" || plan_id == "7" || plan_id == "8" || plan_id == "6" || plan_id == "13") {
       this.lppiTarget.hidden = true
       this.gyrtTarget.hidden = false
     }
@@ -21,7 +21,6 @@ export default class extends Controller {
   }
 
   toggleTargets(event) {
-
     let plan_id = event.target.value
 
     // console.log(`id-${plan_id}`)
@@ -29,7 +28,7 @@ export default class extends Controller {
       this.lppiTarget.hidden = false
       this.gyrtTarget.hidden = true
       // this.siiTarget.hidden = true
-    } else if (plan_id == "1" || plan_id == "3" || plan_id == "4") { // for GYRT
+    } else if (plan_id == "1" || plan_id == "3" || plan_id == "4" || plan_id == "7" || plan_id == "8" || plan_id == "6" || plan_id == "13") { // for GYRT
       // this.siiTarget.hidden = false
       this.lppiTarget.hidden = true
       this.gyrtTarget.hidden = false

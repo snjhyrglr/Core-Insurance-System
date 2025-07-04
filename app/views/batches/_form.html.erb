@@ -12,6 +12,7 @@
                 data: {  
                   controller: "ts--select" }  
                 }, label: false %>
+            <%= f.input :reference_no, label: false, placeholder: 'Policy No.' if @agreement.plan.acronym == 'I-CARD' %>
             <%= f.input :effectivity_date, as: :string, input_html: {data: {
                 controller: "flatpickr",
                 flatpickr_max_date: Date.today,
@@ -21,14 +22,16 @@
                 placeholder: "Effectivity Date",
                 error: '*Required'
               %> 
-            <%= f.input :expiry_date, as: :string, input_html: {data: {
+            <% if @agreement.anniversary_type.downcase == "multiple" || !@agreement.plan.acronym.upcase.include?("GYRT") %>
+              <%= f.input :expiry_date, as: :string, input_html: {data: {
                 controller: "flatpickr",
                 flatpickr_next_arrow: "Next",
                 flatpickr_prev_arrow: "Prev"}
                 }, label: false,
                 placeholder: "Expiry Date",
-                error: '*Required' if @agreement.anniversary_type.downcase == "multiple"
+                error: '*Required'
               %>
+            <% end %>
             <div class="d-flex gap-1 align-items-center mb-3" data-controller="number-formatter">
 
               <% if with_options?(@agreement) %>

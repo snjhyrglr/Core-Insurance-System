@@ -1,0 +1,156 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+# Define styles for better visual appeal
+title_style = styles.add_style(
+  b: true,
+  sz: 18,
+  fg_color: "FFFFFF",
+  bg_color: "2F5496",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+header_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "4472C4",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+data_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { vertical: :center }
+)
+
+date_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :center, vertical: :center },
+  num_fmt: 14  # Date format
+)
+
+currency_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :right, vertical: :center },
+  num_fmt: 8  # Currency format
+)
+
+total_label_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+total_amount_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: "000000" },
+  num_fmt: 8  # Currency format
+)
+
+wb.add_worksheet(name: "Bank Deposit Report") do |sheet|
+  # Title with merged cells
+  sheet.add_row [@bank.name.upcase], style: title_style
+  sheet.merge_cells("A1:G1")
+  sheet.row_style(1, title_style, col_range: 0..6)
+  
+  # Add empty row for spacing
+  sheet.add_row []
+  
+  # Subtitle with date range
+  date_from = params[:date_from] || Date.today.beginning_of_year
+  date_to = params[:date_to] || Date.today
+  subtitle = "Bank Deposit Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
+  
+  subtitle_style = styles.add_style(
+    b: true,
+    sz: 11,
+    fg_color: "44546A",
+    alignment: { horizontal: :center },
+    border: { style: :thin, color: "D9D9D9" }
+  )
+  
+  sheet.add_row [subtitle], style: subtitle_style
+  sheet.merge_cells("A3:G3")
+  
+  # Add empty row for spacing
+  sheet.add_row []
+
+  # Header row with enhanced styling
+  sheet.add_row [
+    "Customer Name", "Invoice No.", "Invoice Date", "CR No.", "CR Date", "Nature of Service", "Amount Deposited"
+  ], style: header_style
+
+  # Data rows with alternating colors using payment_receipts
+  row_count = 0
+  @payment_receipts.includes(:invoices).each do |pr|
+    next unless pr.invoices.present? # Skip if no invoices
+    
+    row_count += 1
+    
+    # Alternate row colors
+    alt_data_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { vertical: :center },
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+    
+    alt_date_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :center, vertical: :center },
+      num_fmt: 14,
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+    
+    alt_currency_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :right, vertical: :center },
+      num_fmt: 8,
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+
+    # Combine all invoices data for this payment receipt
+    customer_names = pr.invoices.map { |inv| inv.coop&.to_s }.compact.uniq
+    invoice_numbers = pr.invoices.map { |inv| inv.or_no }.compact
+    invoice_dates = pr.invoices.map { |inv| inv.or_date&.strftime("%m/%d/%Y") }.compact.uniq
+    nature_of_services = pr.invoices.map { |inv| inv.agreement&.plan&.to_s }.compact.uniq
+
+    # Fallback to payment receipt data if no invoice data
+    customer_name = customer_names.any? ? customer_names.join(", ") : (pr.payor || 'N/A')
+    invoice_no = invoice_numbers.any? ? invoice_numbers.join(", ") : 'N/A'
+    invoice_date_text = invoice_dates.any? ? invoice_dates.join(", ") : 'N/A'
+    nature_of_service = nature_of_services.any? ? nature_of_services.join(", ") : (pr.particulars || 'N/A')
+
+    sheet.add_row [
+      customer_name,
+      invoice_no,
+      invoice_date_text,
+      pr.to_s || 'N/A',
+      pr.receipt_date,
+      nature_of_service,
+      pr.amount || 0
+    ], style: [alt_data_style, alt_data_style, alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_currency_style]
+  end
+
+  # Total row with enhanced styling
+  total = @payment_receipts.sum(:amount)
+  sheet.add_row [
+    "TOTAL", nil, nil, nil, nil, nil, total
+  ], style: [total_label_style, total_label_style, total_label_style, total_label_style, total_label_style, total_label_style, total_amount_style]
+  
+  # Set column widths for better readability
+  sheet.column_widths 25, 12, 12, 12, 12, 20, 15
+  
+  # Set row heights
+  sheet.rows[0].height = 25  # Title row
+  sheet.rows[2].height = 20  # Subtitle row
+  sheet.rows[4].height = 20  # Header row
+end

@@ -10,13 +10,41 @@ class Agents::CooperativesController < ApplicationController
         @pagy, @cooperatives = pagy(@q.result(distinct: true), items: 10)
       end
       
-      
-      
 
+      def remittance
+        @agent = Agent.find(params[:agent_id])
+        @cooperative = Cooperative.find(params[:id])
+      
+        if params[:q].present?
+          query = params[:q].strip
+      
+          # Pagy Meilisearch search
+          result = GroupRemit.pagy_search("", {
+            filter: "searchable_or_no = '#{query}' OR name = '#{query}'"
+          })
+      
+          # Paginate and assign
+          @pagy, @group_remits = pagy_meilisearch(result, items: 5)
+      
+        else
+          # Regular ActiveRecord pagy
+          scope = GroupRemit
+                    .joins(:agreement)
+                    .where(agreements: { cooperative_id: @cooperative.id })
+                    .order(id: :desc)
+      
+          @pagy, @group_remits = pagy(scope, items: 5)
+        end
+      end
+      
+      
+      
     
     def coop_members
+
         @cooperative = Cooperative.find(params[:id])
         @members = @cooperative.coop_members
+
     end
     
       

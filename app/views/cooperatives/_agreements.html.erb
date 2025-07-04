@@ -35,8 +35,6 @@
             <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, loan_insurance_group_remits_path(a: agreement), class: 'btn btn-outline-primary btn-sm' %>
           <% elsif agreement.plan.acronym == "SII" %>
             <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, sii_index_loan_insurance_group_remits_path(p: "sii"), class: 'btn btn-outline-primary btn-sm' %>
-          <% elsif agreement.plan.acronym == "GBLISS" || agreement.plan.acronym == "KOOPamilya" %>
-            <%= link_to '<i class="bi bi-eye-fill"></i>'.html_safe, coop_agreement_path(agreement), class: 'btn btn-outline-primary btn-sm' %>
           <% else %>
             <%= link_to agreement.insurance_path, class: 'btn btn-outline-primary btn-sm', title: 'View' do %>
               <i class="bi bi-eye-fill"></i>

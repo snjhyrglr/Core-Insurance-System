@@ -4,6 +4,20 @@ class GroupRemit < ApplicationRecord
   before_destroy :delete_associated_batches
   # before_validation :check_if_unique_name
 
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+
+  meilisearch index_uid: 'agent_group_remits' do
+    attribute :name, :searchable_or_no, :status
+    searchable_attributes [:name, :searchable_or_no]
+    filterable_attributes [:searchable_or_no, :name]
+  end
+  
+
+
+    
+
+
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
@@ -42,7 +56,9 @@ class GroupRemit < ApplicationRecord
   validates :official_receipt, uniqueness: { scope: :or_date }, allow_nil: true
 
   belongs_to :agreement, optional: true
-  belongs_to :reference_receipt, optional: true
+  has_many :reference_receipt_group_remits
+  has_many :reference_receipts, through: :reference_receipt_group_remits
+  # belongs_to :reference_receipt, optional: true
 
   has_one :cooperative, through: :agreement
   belongs_to :anniversary, optional: true
@@ -62,7 +78,6 @@ class GroupRemit < ApplicationRecord
   has_many :transmittals, through: :transmittable_ors
   # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
-
   has_one :process_coverage, dependent: :destroy
   # has_one :cashier_entry, class_name: "Treasury::CashierEntry"
   has_one :progress_tracker, as: :trackable, dependent: :destroy
@@ -458,7 +473,7 @@ class GroupRemit < ApplicationRecord
         coop_prem += batch.adjusted_coop_sf > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount.to_s.to_f
       end
     else
-      prem = approved_batches.sum(:coop_sf_amount)
+      coop_prem = approved_batches.sum(:coop_sf_amount)
     end
 
     if self.instance_of?(Remittance)
@@ -541,7 +556,7 @@ class GroupRemit < ApplicationRecord
           end
           value.round(2)
         end
-  
+
       return coop_sf_values.sum.round(2)
     end
 
@@ -554,7 +569,7 @@ class GroupRemit < ApplicationRecord
       scope.approved.sum(:coop_sf_amount)
     end
   end
-  
+
 
   def get_dependent_coop_commissions
     if self.instance_of?(LoanInsurance::GroupRemit)
@@ -820,6 +835,14 @@ class GroupRemit < ApplicationRecord
 
   def or_number
     self.official_receipt
+  end
+
+  def or_no_treasury
+    cashier_entries.first&.or_no
+  end
+
+  def searchable_or_no
+    is_old_process ? official_receipt : or_no_treasury
   end
 
   def update_encoded_batches_to_for_review
