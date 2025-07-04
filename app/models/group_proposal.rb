@@ -200,7 +200,7 @@ class GroupProposal < ApplicationRecord
         pb = agreement_benefits.product_benefits.build(
           coverage_amount: ub.coverage_amount,
           benefit: ub.benefit,
-          premium: ub.benefit_id == 2 ? prem : 0
+          premium: ub.benefit_id == 2 ? prem : 0,
           main: ub.benefit_id == 2 ? true : false
         )
       end

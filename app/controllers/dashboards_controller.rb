@@ -595,12 +595,13 @@ class DashboardsController < ApplicationController
 
   def prod_summary
     @collection_receipts = case current_user.rank
-    when *['analyst', 'head', nil, 'branch_head'] then PaymentReceipt.by_branch(current_user.userable.branch)
-    when *['senior_officer', 'life_ops_head'] then PaymentReceipt.by_territory(current_user)
+    when *['analyst', 'head', nil, 'branch_head'] then PaymentReceipt.by_branch(current_user.userable.branch).where(status: :posted)
+    when *['senior_officer', 'life_ops_head'] then PaymentReceipt.by_territory(current_user).where(status: :posted)
     end
 
-    @collection_receipts = PaymentReceipt.by_territory(current_user) if current_user.userable.department_id == 32
-    
+    @collection_receipts = PaymentReceipt.by_territory(current_user).where(status: :posted) if current_user.userable.department_id == 32
+
+    @collection_receipts = PaymentReceipt.all if current_user.admin?
     if params[:date_from].present? && params[:date_to].present?
       @date_from = Date.strptime(params[:date_from], '%m-%d-%Y')
       @date_to = Date.strptime(params[:date_to], '%m-%d-%Y')
