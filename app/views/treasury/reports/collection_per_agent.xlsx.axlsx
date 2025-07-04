@@ -1,0 +1,128 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+title_style = styles.add_style(
+  b: true,
+  sz: 16,
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+header_style = styles.add_style(
+  b: true,
+  bg_color: "4472C4",
+  fg_color: "FFFFFF",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: '000000' },
+  sz: 11
+)
+
+bordered_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  alignment: { vertical: :center }
+)
+
+bordered_date = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  num_fmt: 14,
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+currency_style = styles.add_style(
+  b: true,
+  num_fmt: 44,
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: '000000' }
+)
+
+total_label_style = styles.add_style(
+  b: true,
+  bg_color: "D9E1F2",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: '000000' }
+)
+
+total_amount_style = styles.add_style(
+  b: true,
+  bg_color: "D9E1F2",
+  num_fmt: 44,
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: '000000' }
+)
+
+wb.add_worksheet(name: "Collection Per Agent Report") do |sheet|
+  # Agent name as title
+  agent_name = @invoices.first&.agent&.to_s || "AGENT"
+  sheet.add_row [agent_name], style: title_style
+  sheet.merge_cells("A1:P1")
+  sheet.add_row []
+
+  # Column headers as in the image
+  sheet.add_row [
+    "Name of Customer",
+    "Invoice No.",
+    "Invoice Date",
+    "CR No.",
+    "CR Date",
+    "Nature of Service",
+    "Total Sales",
+    "VAT",
+    "Service Fee/Discount",
+    "Withholding Tax",
+    "Others",
+    "Amount Due",
+    "Amount Collected",
+    "VATable Sales",
+    "O-Rated Sales",
+    "VAT-Exempt Sales"
+  ], style: header_style
+
+  total_amount = 0
+  total_vat = 0
+  total_service_fee = 0
+  total_withholding_tax = 0
+  total_unuse = 0
+  total_deposit = 0
+  total_amount_collected = 0
+  total_vatable_amount = 0
+  total_zero_rated = 0
+  total_vat_exempt = 0
+
+  @invoices.order(:or_date).each do |i|
+    pr = i.payment_receipts.last
+    sheet.add_row [
+      i.coop,
+      i.or_no,
+      i.or_date,
+      pr&.receipt_no,
+      pr&.receipt_date,
+      i.particulars,
+      i.amount,
+      i.vat,
+      i.service_fee,
+      i.withholding_tax,
+      i.unuse,
+      i.deposit,
+      pr&.amount,
+      i.vatable_amount,
+      i.zero_rated,
+      i.vat_exempt
+    ], style: [bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style]
+
+    total_amount += i.amount
+    total_vat += i.vat
+    total_service_fee += i.service_fee
+    total_withholding_tax += i.withholding_tax
+    total_unuse += i.unuse
+    total_deposit += i.deposit
+    total_amount_collected += pr&.amount.to_f
+    total_vatable_amount += i.vatable_amount
+    total_zero_rated += i.zero_rated
+    total_vat_exempt += i.vat_exempt
+  end
+
+  sheet.add_row [
+    "Total", "", "", "", "", "", total_amount, total_vat, total_service_fee, total_withholding_tax, total_unuse, total_deposit, total_amount_collected, total_vatable_amount, total_zero_rated, total_vat_exempt
+  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
+
+  sheet.column_widths 25, 15, 15, 15, 15, 35, 15, 10, 15, 15, 10, 15, 15, 15, 15, 15
+end 

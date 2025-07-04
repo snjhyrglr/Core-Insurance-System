@@ -1,37 +1,45 @@
 <div class="container" data-controller="treasury-reports">
   <div class="row justify-content-center">
     <div class="col-lg-8">
-      <div class="card">
-        <div class="card-header bg-primary text-white">
-          <h4 class="mb-0">
-            <i class="bi bi-file-earmark-spreadsheet"></i>
-            Treasury Reports
-          </h4>
+      <div class="card shadow-sm mb-4 border-0">
+        <div class="card-header bg-primary text-white d-flex align-items-center">
+          <i class="bi bi-file-earmark-spreadsheet me-2" style="font-size: 1.5rem;"></i>
+          <h4 class="mb-0 flex-grow-1">Treasury Reports</h4>
         </div>
         <div class="card-body">
-          <%= form_with url: "#", method: :get, local: true do |form| %>
+          <%= form_with url: "#", method: :get, local: true, html: { class: "mb-0" } do |form| %>
             <div class="row mb-4">
               <div class="col-md-12">
-                <label class="form-label">Select Report Type</label>
+                <label class="form-label fw-bold" for="report_type_select">Select Report Type</label>
                 <%= form.select :report_type, 
                     options_for_select([
-                      ['Select a report...', ''],
-                      ['Bank Deposit Report', 'bank_deposit'],
-                      ['Bank Deposits Summary', 'deposits_summary'],
-                      ['Collections Report', 'collection_index'],
-                      ['Receivables Report', 'receivables'],
-                      ['Aged Receivables', 'aged_receivables']
+                      ['📄 Select a report...', ''],
+                      ['🏦 Bank Deposit Report', 'bank_deposit'],
+                      ['💰 Bank Deposits Summary', 'deposits_summary'],
+                      ['📋 Collections Report', 'collection_index'],
+                      ['🧾 Receivables Report', 'receivables'],
+                      ['⏳ Aged Receivables', 'aged_receivables'],
+                      ['❌ Cancelled Checks Report', 'cancelled_checks'],
+                      ['❌ Cancelled Receipts Report', 'cancelled_receipts'],
+                      ['❌ Cancelled Invoices Report', 'cancelled_invoices'],
+                      ['🧑‍💼 Collection Per Agent Report', 'collection_per_agent'],
+                      ['📦 Collection Per Plan Report', 'collection_per_plan']
                     ]), 
                     { selected: params[:report_type] }, 
                     { 
-                      class: "form-select", 
+                      class: "form-select form-select-lg shadow-sm border-primary",
+                      id: "report_type_select",
                       data: { 
                         controller: 'ts--select',
                         treasury_reports_target: "reportSelect",
                         action: "change->treasury-reports#reportTypeChanged"
-                      } 
+                      },
+                      aria: { describedby: "reportTypeHelp" }
                     } 
                 %>
+                <div id="reportTypeHelp" class="form-text text-muted mt-2" data-treasury-reports-target="reportHelper">
+                  Please select a report type to see more details and enable download.
+                </div>
               </div>
             </div>
 
@@ -42,12 +50,48 @@
                     options_from_collection_for_select(Treasury::Account.bank_accounts, :id, :name, params[:bank_id]), 
                     { prompt: 'Select a bank...' }, 
                     { 
-                      class: "form-select", 
+                      class: "form-select",
                       data: { 
                         controller: 'ts--select',
                         treasury_reports_target: "bankSelect"
-                      } 
-                    } 
+                      }
+                    }
+                %>
+              </div>
+            </div>
+
+            <div class="row mb-4" data-treasury-reports-target="agentSelection" style="display: none;">
+              <div class="col-md-12">
+                <label class="form-label">Select Agent</label>
+                <% agents = Agent.order(:last_name) %>
+                <%= form.select :agent_id, 
+                    options_from_collection_for_select(agents, :id, :to_s, params[:agent_id]), 
+                    { prompt: 'Select an agent...' }, 
+                    { 
+                      class: "form-select",
+                      data: { 
+                        controller: 'ts--select',
+                        treasury_reports_target: "agentSelect"
+                      }
+                    }
+                %>
+              </div>
+            </div>
+
+            <div class="row mb-4" data-treasury-reports-target="planSelection" style="display: none;">
+              <div class="col-md-12">
+                <label class="form-label">Select Plan</label>
+                <% plans = Plan.order(:name) %>
+                <%= form.select :plan_id, 
+                    options_from_collection_for_select(plans, :id, :name, params[:plan_id]), 
+                    { prompt: 'Select a plan...' }, 
+                    { 
+                      class: "form-select",
+                      data: { 
+                        controller: 'ts--select',
+                        treasury_reports_target: "planSelect"
+                      }
+                    }
                 %>
               </div>
             </div>
@@ -85,75 +129,35 @@
               </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center">
-              <div class="btn-group" role="group">
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <div class="btn-group w-100" role="group">
                 <button type="button" 
-                        class="btn btn-outline-secondary" 
+                        class="btn btn-lg btn-success w-100 py-3 fw-bold shadow download-btn"
                         disabled
                         data-treasury-reports-target="downloadBtn"
                         data-action="click->treasury-reports#downloadExcel"
                         data-enabled-class="btn-success">
-                  <i class="bi bi-file-earmark-excel"></i>
-                  Download Excel
+                  <i class="bi bi-file-earmark-excel me-2"></i>
+                  Download Report
                 </button>
               </div>
-              
-              <small class="text-muted">
-                <i class="bi bi-info-circle"></i>
-                Select a report type to enable options
-              </small>
             </div>
           <% end %>
         </div>
       </div>
-
-      <!-- Report Description Cards -->
-      <div class="row mt-4">
-        <div class="col-md-3">
-          <div class="card border-primary h-100">
-            <div class="card-body text-center">
-              <i class="bi bi-bank2 text-primary" style="font-size: 2rem;"></i>
-              <h6 class="card-title mt-2">Bank Deposits</h6>
-              <p class="card-text small text-muted">
-                Summary of bank deposits by account with date filtering and amount totals.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-success h-100">
-            <div class="card-body text-center">
-              <i class="bi bi-collection text-success" style="font-size: 2rem;"></i>
-              <h6 class="card-title mt-2">Collections</h6>
-              <p class="card-text small text-muted">
-                Detailed collection reports with filtering by product, agent, and date range.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-warning h-100">
-            <div class="card-body text-center">
-              <i class="bi bi-clock-history text-warning" style="font-size: 2rem;"></i>
-              <h6 class="card-title mt-2">Receivables</h6>
-              <p class="card-text small text-muted">
-                Outstanding receivables and unpaid invoices with aging analysis.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="card border-info h-100">
-            <div class="card-body text-center">
-              <i class="bi bi-table text-info" style="font-size: 2rem;"></i>
-              <h6 class="card-title mt-2">Aged Receivables</h6>
-              <p class="card-text small text-muted">
-                Aging breakdown of receivables by period, amount due, collected, and collection percentage.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <style>
+        .report-card:hover, .report-card:focus {
+          box-shadow: 0 0 0 0.2rem #0d6efd33;
+          border-color: #0d6efd;
+          cursor: pointer;
+          transition: box-shadow 0.2s, border-color 0.2s;
+        }
+        .download-btn:enabled {
+          background: linear-gradient(90deg, #198754 0%, #28a745 100%);
+          color: #fff;
+          border: none;
+        }
+      </style>
     </div>
   </div>
 </div>

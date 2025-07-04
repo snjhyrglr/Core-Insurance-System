@@ -1,0 +1,70 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+header_style = styles.add_style(
+  b: true,
+  bg_color: "4472C4", # Professional blue background
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: '000000' },
+  sz: 11
+)
+
+bordered_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  alignment: { vertical: :center }
+)
+
+bordered_date = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  num_fmt: 14,
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+currency_style = styles.add_style(
+  b: true,
+  num_fmt: 44, # ₱ #,##0.00
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: '000000' }
+)
+
+total_label_style = styles.add_style(
+  b: true,
+  bg_color: "D9E1F2",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: '000000' }
+)
+
+total_amount_style = styles.add_style(
+  b: true,
+  bg_color: "D9E1F2",
+  num_fmt: 44,
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: '000000' }
+)
+
+wb.add_worksheet(name: "Cancelled Receipts Report") do |sheet|
+  sheet.add_row [
+    "Name of Customer",
+    "CR No.",
+    "CR Date",
+    "Nature of Service",
+    "Amount"
+  ], style: header_style
+
+  @cancelled_receipts.order(:receipt_date).each do |r|
+    sheet.add_row [
+      r.payor,
+      r.receipt_no,
+      r.receipt_date,
+      r.particulars,
+      r.amount
+    ], style: [bordered_style, bordered_style, bordered_date, bordered_style, currency_style]
+  end
+
+  sheet.add_row [
+    "Total", "", "", "", @cancelled_receipts.sum(:amount)
+  ], style: [total_label_style, nil, nil, nil, total_amount_style]
+
+  sheet.column_widths 30, 15, 15, 40, 15
+end 

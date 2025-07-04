@@ -83,11 +83,35 @@ class Treasury::ReportsController < ApplicationController
 
 
     respond_to do |format|
-      format.html {
-        @pagy, @invoices = pagy(@invoices, items: 50)
-      }
       format.xlsx {
         filename = 'COLLECTION_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
+  def collection_per_agent
+    @invoices = Treasury::CashierEntry
+                .with_payment_receipts(params[:date_from], params[:date_to])
+                .by_agent(params[:agent_id])
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'COLLECTION_PER_AGENT_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
+  def collection_per_plan
+    @plan = Plan.find(params[:plan_id])
+    @invoices = Treasury::CashierEntry
+                .with_payment_receipts(params[:date_from], params[:date_to])
+                .where(plan: @plan)
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'COLLECTION_PER_PLAN_REPORT.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end
@@ -103,7 +127,6 @@ class Treasury::ReportsController < ApplicationController
     @pagy, @pagy_invoices = pagy(@invoices, items: 50)
 
     respond_to do |format|
-      format.html
       format.xlsx {
         filename = 'RECEIVABLES_REPORT.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
@@ -145,9 +168,48 @@ class Treasury::ReportsController < ApplicationController
     @total_collected = @aging_data.sum { |row| row[:amount_collected] }
 
     respond_to do |format|
-      format.html
       format.xlsx {
         filename = 'AGED_RECEIVABLES_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
+  def cancelled_checks
+    @cancelled_checks = Treasury::BusinessCheck.cancelled.where(check_date: params[:date_from]..params[:date_to])
+    @cancelled_checks = @cancelled_checks.joins(:voucher).where(voucher: { branch: current_user.userable.branch } ) unless current_user.head?
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'CANCELLED_CHECKS_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
+  def cancelled_receipts
+    @cancelled_receipts = PaymentReceipt.cancelled
+                        .where(receipt_date: params[:date_from]..params[:date_to])
+
+    @cancelled_receipts = @cancelled_receipts.where(branch: current_user.userable.branch) unless current_user.head?
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'CANCELLED_RECEIPTS_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
+  def cancelled_invoices
+    @cancelled_invoices = Treasury::CashierEntry.cancelled
+                        .where(or_date: params[:date_from]..params[:date_to])
+
+    @cancelled_invoices = @cancelled_invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'CANCELLED_INVOICES_REPORT.xlsx'
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end

@@ -1,0 +1,139 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+# Enhanced styling
+header_style = styles.add_style(
+  b: true,
+  bg_color: "4472C4", # Professional blue background
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: '000000' },
+  sz: 11 # Font size
+)
+
+alternating_row_style = styles.add_style(
+  bg_color: "F2F2F2", # Light gray background for alternating rows
+  border: { style: :thin, color: '000000' },
+  alignment: { horizontal: :left, vertical: :center }
+)
+
+regular_row_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  alignment: { horizontal: :left, vertical: :center }
+)
+
+date_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  num_fmt: 14, # Date format
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+alternating_date_style = styles.add_style(
+  bg_color: "F2F2F2",
+  border: { style: :thin, color: '000000' },
+  num_fmt: 14,
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+currency_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  num_fmt: 44, # Philippine peso format: ₱ #,##0.00
+  alignment: { horizontal: :right, vertical: :center }
+)
+
+alternating_currency_style = styles.add_style(
+  bg_color: "F2F2F2",
+  border: { style: :thin, color: '000000' },
+  num_fmt: 44,
+  alignment: { horizontal: :right, vertical: :center }
+)
+
+center_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+alternating_center_style = styles.add_style(
+  bg_color: "F2F2F2",
+  border: { style: :thin, color: '000000' },
+  alignment: { horizontal: :center, vertical: :center }
+)
+
+# Text formatting for check numbers to prevent scientific notation
+text_style = styles.add_style(
+  border: { style: :thin, color: '000000' },
+  alignment: { horizontal: :center, vertical: :center },
+  num_fmt: 49  # Text format
+)
+
+alternating_text_style = styles.add_style(
+  bg_color: "F2F2F2",
+  border: { style: :thin, color: '000000' },
+  alignment: { horizontal: :center, vertical: :center },
+  num_fmt: 49  # Text format
+)
+
+# Total row styling
+total_label_style = styles.add_style(
+  b: true,
+  bg_color: "D9E1F2", # Light blue background
+  fg_color: "000000", # Black text
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: '000000' },
+  sz: 11
+)
+
+total_amount_style = styles.add_style(
+  b: true,
+  bg_color: "D9E1F2",
+  fg_color: "000000",
+  num_fmt: 44,
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: '000000' },
+  sz: 11
+)
+
+wb.add_worksheet(name: "Cancelled Checks Report") do |sheet|
+  # Header row with user-friendly column names matching the reference image
+  sheet.add_row [
+    "Payee", 
+    "Check No.", 
+    "Check Date", 
+    "Bank", 
+    "Particulars", 
+    "Amount"
+  ], style: header_style
+
+  # Data rows with alternating colors
+  @cancelled_checks.includes(:voucher).order(:check_date).each_with_index do |check, index|
+    is_even = index.even?
+    
+    row_styles = if is_even
+      [regular_row_style, text_style, date_style, regular_row_style, regular_row_style, currency_style]
+    else
+      [alternating_row_style, alternating_text_style, alternating_date_style, alternating_row_style, alternating_row_style, alternating_currency_style]
+    end
+    
+    sheet.add_row [
+      check.payee,
+      "'#{check.check_number}",
+      check.check_date,
+      check.voucher&.bank_account&.name || "N/A",
+      check.voucher&.particulars || "N/A",
+      check.amount
+    ], style: row_styles
+  end
+
+  # Total row
+  sheet.add_row [
+    "", 
+    "", 
+    "", 
+    "", 
+    "Total", 
+    @cancelled_checks.sum(:amount)
+  ], style: [nil, nil, nil, nil, total_label_style, total_amount_style]
+
+  # Auto-fit columns for better readability
+  sheet.column_widths 25, 15, 12, 20, 35, 15
+end 
