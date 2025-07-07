@@ -61,7 +61,7 @@ class LoanInsurance::Batch < Batch
       end
       
       if batch.rate.riders.present?
-        rider_prem = get_total_rider_prem
+        rider_prem = batch.get_total_rider_prem
         batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
       else
         batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem)
