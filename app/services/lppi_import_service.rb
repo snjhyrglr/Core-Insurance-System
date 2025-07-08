@@ -262,7 +262,8 @@ class LppiImportService
                 new_batch.process_batch(
                   mis_user_and_old_process? ? batch_hash[:premium] : nil,
                   @current_user,
-                  mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+                  # mis_user_and_old_process? ? batch_hash[:unused_prem] : nil
+                  batch_hash[:unused_prem].present? ? batch_hash[:unused_prem] : nil
                 )
               end
 
