@@ -47,6 +47,7 @@ end
         reference_receipt: @reference_receipt,
         group_remit: group_remit,
         agreement_id: group_remit.agreement_id,
+        plan: group_remit.name,
         amount: params[:rrgr_amount]
       )
   
