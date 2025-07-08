@@ -608,7 +608,7 @@ class ProcessCoverage < ApplicationRecord
       else
         ProcessCoverage.team_pc_for_approval(current_user.userable.branch, current_user)
       end
-    when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
+  when "vp approval" then ProcessCoverage.for_vp_approvals(current_user)
 
     end
 
@@ -673,7 +673,7 @@ class ProcessCoverage < ApplicationRecord
 
   def self.for_vp_approvals(user)
     if user.userable.branch.territory.id == 3
-      where(status: :for_head_approval, branch_id: user.userable.branch.territory.branches.pluck(:id))
+      where(status: :for_vp_approval, branch_id: user.userable.branch.territory.branches.pluck(:id))
     else
       where(status: [:for_vp_approval, :for_head_approval], branch_id: user.userable.branch.territory.branches.pluck(:id))
     end
@@ -711,7 +711,7 @@ class ProcessCoverage < ApplicationRecord
       if current_user.life_ops_head? || current_user.senior_officer?
         includes(branch: :territory).where(created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory }).where.not(status: :migrated).order(:created_at)
       elsif current_user.head? || current_user.branch_head?
-        includes(branch: :territory).where(process_date: date_from..date_to, branch_id: current_user.userable.branch.id ).where.not(status: :migrated).order(:created_at)
+        includes(branch: :territory).where(evaluate_date: date_from..date_to, branch_id: current_user.userable.branch.id ).where.not(status: :migrated).order(:created_at)
       end
     when 1 # UNPROCESSED
       includes(branch: :territory).where(status: :for_process, created_at: date_from..date_to, branch: { territory: current_user.userable.branch.territory } ).order(:created_at)

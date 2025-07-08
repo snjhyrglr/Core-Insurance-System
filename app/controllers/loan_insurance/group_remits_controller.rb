@@ -240,7 +240,7 @@ alert: 'Please choose if process is Old or New' if params[:is_old_process].nil?
       @group_remit.mis_user = current_user.id
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
       @reference_receipt = nil
-      @group_remit.reference_receipt_id = nil
+      # @group_remit.reference_receipt = nil
 
     elsif current_user.is_agent?
       @group_remit.coop_branch = @cooperative.coop_branches.find_by(id: params[:coop_branch_id])
@@ -255,7 +255,7 @@ alert: 'Please choose if process is Old or New' if params[:is_old_process].nil?
       @group_remit.coop_branch = current_user.userable.coop_branch
       @group_remit.is_old_process = false
       @reference_receipt = nil  # Skip ReferenceReceipt creation for non-agent users
-      @group_remit.reference_receipt_id = nil
+      # @group_remit.reference_receipt = nil
     end
 
     begin
