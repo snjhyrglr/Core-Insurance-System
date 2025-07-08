@@ -3,7 +3,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include CsvGenerator
 
   before_action :set_agreement, only: %i[index new create show sii_index]
-  before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return recompute]
+  before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return recompute detach_ar]
 
   def index
     # Ensure an agreement ID is present in the search parameters
@@ -369,6 +369,17 @@ alert: 'Please choose if process is Old or New' if params[:is_old_process].nil?
       redirect_to loan_insurance_group_remit_path(@group_remit), alert: 'Members cleared'
     else
       redirect_to loan_insurance_group_remit_path(@group_remit), alert: 'No members to clear'
+    end
+  end
+
+  def detach_ar
+    ref_receipt_id = params[:ref_receipt_id]
+  
+    if ref_receipt_id.present?
+      @group_remit.detach_reference_receipt(ref_receipt_id)
+      redirect_to loan_insurance_group_remit_path(@group_remit), notice: "AR detached successfully."
+    else
+      redirect_to loan_insurance_group_remit_path, alert: "No AR to detach."
     end
   end
 

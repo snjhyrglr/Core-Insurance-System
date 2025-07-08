@@ -56,7 +56,7 @@ class GroupRemit < ApplicationRecord
   validates :official_receipt, uniqueness: { scope: :or_date }, allow_nil: true
 
   belongs_to :agreement, optional: true
-  has_many :reference_receipt_group_remits
+  has_many :reference_receipt_group_remits, dependent: :destroy
   has_many :reference_receipts, through: :reference_receipt_group_remits
   # belongs_to :reference_receipt, optional: true
 
@@ -1202,6 +1202,10 @@ end
 
   def branch_status_for(coop_branch_id)
     coop_input_statuses.find_by(coop_branch_id: coop_branch_id)&.status
+  end
+
+  def detach_reference_receipt(ref_receipt_id)
+    reference_receipt_group_remits.where(reference_receipt_id: ref_receipt_id).destroy_all
   end
 
 

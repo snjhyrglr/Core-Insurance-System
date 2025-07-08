@@ -488,6 +488,8 @@ Rails.application.routes.draw do
       post :create_deposit, on: :member
       get :show_deposits, on: :member
       delete :destroy_deposit, on: :member
+      delete :detach_ar, on: :member
+      
 
 
     end
