@@ -1,0 +1,143 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Connects to data-controller="treasury-reports"
+export default class extends Controller {
+  static targets = ["reportSelect", "bankSelection", "bankSelect", "agentSelection", "agentSelect", "planSelection", "planSelect", "downloadBtn", "dateFrom", "dateTo"]
+  static values = { baseUrl: String }
+
+  connect() {
+    this.reportTypeChanged()
+  }
+
+  reportTypeChanged() {
+    const reportType = this.reportSelectTarget.value
+    const bankSelection = this.bankSelectionTarget
+    const downloadBtn = this.downloadBtnTarget
+
+    // Show/hide bank and agent selection based on report type
+    if (reportType === "bank_deposit") {
+      bankSelection.style.display = "block"
+    } else {
+      bankSelection.style.display = "none"
+    }
+    if (reportType === "collection_per_agent") {
+      this.agentSelectionTarget.style.display = "block"
+    } else {
+      this.agentSelectionTarget.style.display = "none"
+    }
+    if (reportType === "collection_per_plan") {
+      this.planSelectionTarget.style.display = "block"
+    } else {
+      this.planSelectionTarget.style.display = "none"
+    }
+
+    // Enable/disable download button based on report type
+    if (reportType && reportType !== "") {
+      downloadBtn.disabled = false
+      downloadBtn.className = "btn btn-success"
+    } else {
+      downloadBtn.disabled = true
+      downloadBtn.className = "btn btn-outline-secondary"
+    }
+  }
+
+  downloadExcel() {
+    const reportType = this.reportSelectTarget.value
+    const dateFrom = this.dateFromTarget.value
+    const dateTo = this.dateToTarget.value
+
+    if (!reportType || reportType === "") {
+      alert("Please select a report type first")
+      return
+    }
+
+    let url = ""
+    const params = new URLSearchParams({
+      format: "xlsx",
+      date_from: dateFrom,
+      date_to: dateTo
+    })
+
+    switch (reportType) {
+      case "bank_deposit":
+        const bankId = this.bankSelectTarget.value
+        if (!bankId || bankId === "") {
+          alert("Please select a bank first")
+          return
+        }
+        url = `/treasury/reports/${bankId}/bank_deposit?${params}`
+        break
+      case "deposits_summary":
+        url = `/treasury/reports/deposits_summary?${params}`
+        break
+      case "collection_index":
+        url = `/treasury/reports/collection_index?${params}`
+        break
+      case "collection_per_agent":
+        const agentId = this.agentSelectTarget.value
+        if (!agentId) {
+          alert("Agent is required for this report.")
+          return
+        }
+        url = `/treasury/reports/collection_per_agent?agent_id=${encodeURIComponent(agentId)}&${params}`
+        break
+      case "receivables":
+        url = `/treasury/reports/receivables?${params}`
+        break
+      case "aged_receivables":
+        url = `/treasury/reports/aged_receivables?${params}`
+        break
+      case "cancelled_checks":
+        url = `/treasury/reports/cancelled_checks?${params}`
+        break
+      case "cancelled_receipts":
+        url = `/treasury/reports/cancelled_receipts?${params}`
+        break
+      case "cancelled_invoices":
+        url = `/treasury/reports/cancelled_invoices?${params}`
+        break
+      case "collection_per_plan":
+        const planId = this.planSelectTarget.value
+        if (!planId) {
+          alert("Plan is required for this report.")
+          return
+        }
+        url = `/treasury/reports/collection_per_plan?plan_id=${encodeURIComponent(planId)}&${params}`
+        break
+      default:
+        alert("Unknown report type")
+        return
+    }
+
+    window.open(url, "_blank")
+  }
+
+  // Private methods
+  generateReportUrl(reportType, isDownload = false) {
+    const dateFrom = this.dateFromTarget.value
+    const dateTo = this.dateToTarget.value
+    
+    let url = `/treasury/reports/${reportType}`
+    const params = new URLSearchParams()
+    
+    if (dateFrom) params.append('date_from', dateFrom)
+    if (dateTo) params.append('date_to', dateTo)
+    if (isDownload) params.append('format', 'xlsx')
+    
+    if (params.toString()) {
+      url += '?' + params.toString()
+    }
+    
+    return url
+  }
+
+  toggleButtonClass(button, isEnabled) {
+    if (isEnabled) {
+      button.classList.remove('btn-outline-secondary')
+      button.classList.add(button.dataset.enabledClass || 'btn-success')
+    } else {
+      button.classList.remove(button.dataset.enabledClass || 'btn-success')
+      button.classList.add('btn-outline-secondary')
+    }
+  }
+} 

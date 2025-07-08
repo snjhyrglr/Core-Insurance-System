@@ -199,11 +199,53 @@
           </div>
         </div>
 
+  <hr class="my-4">
+  <h4 class="mt-4 text-center">Remit Summary</h4>
+  <div> 
+  <div class="card-group mb-3">
+  <div class="card bg-info">
+  <div class="card-body">
+    <p class="text-dark card-title">OVERALL</p>
+    <h2 class="text-dark"> <%= @group_remits_total.count %> </h2>
+    <small class="text-dark">     <%= to_currency(@group_remits_total.sum { |gr| gr.compute_gross_premium(current_user) }) %> </small>
+  </div>
+  <div class="card-footer"><small> <%= link_to 'See Details <i class="bi bi-bxox-arrow-right"></i>'.html_safe, agents_overall_remit_path, class: "text-dark" %></small></div>
+</div> 
+
+<div class="card">
+  <div class="card-body">
+    <p class="card-title">PENDING PROCESSES</p>
+
+    <% my_region = @region %>
+
+    <% coop_process = [] %>
+
+    <% if my_region&.branch_id.present? %>
+      <% coop_process = @process_claims
+                          .includes(geo_region: :branch)
+                          .where(entry_type: :coop, branches: { id: my_region.branch_id })
+                          .where.not(claim_route: :released) %>
+    <% end %>
+
+    <h2 class="text-dark"> <%= @group_remits_pending.count %> </h2>
+    <small class="text-dark"> <%= to_currency(@group_remits_pending.sum { |gr| gr.compute_gross_premium(current_user) }) %> </small>
+  </div>
+
+  <div class="card-footer">
+    <small>
+      <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, agents_pending_remits_path, class: "text-dark" %>
+    </small>
+  </div>
+</div>
+
+
+  </div>
+
+
 <!-- CLAIMS -->    
     <hr class="my-4">
 <h4 class="mt-4 text-center">Claims Summary</h4>
 <div class="row">
-
 <div class="card-group mb-3">
         <div class="card bg-info">
         <div class="card-body">
@@ -423,5 +465,6 @@ document.addEventListener("turbo:load", function () {
 
 </script>
 <script src="<%= asset_path 'sales-chart.js' %>"></script>
+
 
 

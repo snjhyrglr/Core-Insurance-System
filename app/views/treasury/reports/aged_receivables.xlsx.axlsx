@@ -1,0 +1,153 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+# Define styles for better visual appeal
+title_style = styles.add_style(
+  b: true,
+  sz: 18,
+  fg_color: "FFFFFF",
+  bg_color: "2F5496",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+header_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "4472C4",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+data_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { vertical: :center }
+)
+
+currency_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :right, vertical: :center },
+  num_fmt: 8  # Currency format
+)
+
+percent_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :center, vertical: :center },
+  num_fmt: 9  # Percentage format
+)
+
+total_label_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+total_amount_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: "000000" },
+  num_fmt: 8  # Currency format
+)
+
+total_percent_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" },
+  num_fmt: 9  # Percentage format
+)
+
+wb.add_worksheet(name: "Aged Receivables Report") do |sheet|
+  # Title with merged cells
+  sheet.add_row ["AGED RECEIVABLES REPORT"], style: title_style
+  sheet.merge_cells("A1:D1")
+  sheet.row_style(1, title_style, col_range: 0..3)
+  
+  # Add empty row for spacing
+  sheet.add_row []
+  
+  # Subtitle with date range
+  date_from = params[:date_from] || Date.today.beginning_of_year
+  date_to = params[:date_to] || Date.today
+  subtitle = "Aged Receivables Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
+  
+  subtitle_style = styles.add_style(
+    b: true,
+    sz: 11,
+    fg_color: "44546A",
+    alignment: { horizontal: :center },
+    border: { style: :thin, color: "D9D9D9" }
+  )
+  
+  sheet.add_row [subtitle], style: subtitle_style
+  sheet.merge_cells("A3:D3")
+  
+  # Add empty row for spacing
+  sheet.add_row []
+
+  # Header row with enhanced styling
+  sheet.add_row [
+    "Aging Period", "Amount Due", "Amount Collected", "Collection Percentage"
+  ], style: header_style
+
+  # Data rows with alternating colors
+  row_count = 0
+  @aging_data.each do |row|
+    row_count += 1
+    
+    # Alternate row colors
+    alt_data_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { vertical: :center },
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+    
+    alt_currency_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :right, vertical: :center },
+      num_fmt: 8,
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+    
+    alt_percent_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :center, vertical: :center },
+      num_fmt: 9,
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+
+    sheet.add_row [
+      row[:period],
+      row[:amount_due],
+      row[:amount_collected],
+      row[:percentage] / 100.0  # Convert percentage to decimal for Excel format
+    ], style: [alt_data_style, alt_currency_style, alt_currency_style, alt_percent_style]
+  end
+
+  # Total row with enhanced styling
+  total_percentage = @total_due > 0 ? (@total_collected.to_f / @total_due * 100) : 0
+  
+  sheet.add_row [
+    "Total",
+    @total_due,
+    @total_collected,
+    total_percentage / 100.0  # Convert percentage to decimal for Excel format
+  ], style: [total_label_style, total_amount_style, total_amount_style, total_percent_style]
+
+  # Set column widths for better readability
+  sheet.column_widths 20, 15, 15, 20
+  
+  # Set row heights
+  sheet.rows[0].height = 25  # Title row
+  sheet.rows[2].height = 20  # Subtitle row
+  sheet.rows[4].height = 20  # Header row
+end 

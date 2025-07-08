@@ -1,0 +1,32 @@
+<!-- AR Header -->
+<div class="mb-4">
+  <h2 class="fw-bold">
+    Acknowledgment Receipt No: <span class="text-primary"><%= @reference_receipt.ref_no %></span>
+  </h2>
+  <p class="text-muted">Date: <%= @reference_receipt.ref_date.strftime("%B %d, %Y") %></p>
+
+  <!-- Back Button -->
+  <%= link_to "← Back to List", reference_receipts_path, class: "btn btn-outline-secondary mt-2" %>
+</div>
+
+<!-- Group Remits -->
+<div class="row">
+  <% @group_remits.each do |rrgr| %>
+    <% remit = rrgr.group_remit %>
+    <% url_path = if remit.is_a?(LoanInsurance::GroupRemit)
+                    loan_insurance_group_remit_path(remit)
+                  else
+                    group_remit_path(remit)
+                  end %>
+
+    <div class="col-md-6 mb-3">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h5 class="card-title mb-1"><%= remit.name %></h5>
+          <p class="text-muted small">Group Remit ID: <%= remit.id %></p>
+          <%= link_to "View", url_path, class: small_btn("success") %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

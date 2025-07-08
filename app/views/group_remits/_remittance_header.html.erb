@@ -6,6 +6,19 @@
           <%= content_tag :span, @group_remit.status.titleize, class: @group_remit.status_badge %>
           <%= content_tag :h3, @group_remit, class: 'mb-0 text-primary' %>
         </div>
+        <% if @group_remit.object.reference_receipts.any? %>
+        <% rr = @group_remit.object.reference_receipts.first %>
+        <% rrgr = rr.reference_receipt_group_remits.find_by(group_remit_id: @group_remit.id) %>
+        <div class="d-flex flex-column align-items-start mt-2 ms-6">
+          <p class="text-muted mb-1">
+            <strong>Reference No:</strong> <%= rr.ref_no %>
+          </p>
+          <p class="text-muted mb-0">
+            <strong>Deposited Amount:</strong>
+            ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %>
+          </p>
+        </div>
+      <% end %>
         <div style="width: 100%">
           <% if(@group_remit.is_for_payment? || @group_remit.is_for_reupload?) && (@group_remit.process_coverage&.approved?) %>
             <%= render 'payment', group_remit: @group_remit %>

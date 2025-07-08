@@ -77,12 +77,8 @@ class Cooperative < ApplicationRecord
   end
 
   def self.for_agent(agent)
-    target_region_ids = Target.where(agent: agent).pluck(:geo_region_id).uniq
-    agreement_coop_ids = agent.agreements.pluck(:cooperative_id).uniq
-
-    scoped = where(geo_region_id: target_region_ids)
-    scoped = scoped.or(where(id: agreement_coop_ids)) if agreement_coop_ids.any?
-    scoped
+    coop_ids = agent.agreements.pluck(:cooperative_id).uniq
+    where(id: coop_ids)
   end
 
 

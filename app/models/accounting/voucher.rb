@@ -1,5 +1,5 @@
 class Accounting::Voucher < ApplicationRecord
-  validates_presence_of :date_voucher, :particulars, :voucher, :particulars, :status, :audit, :type, :branch, :global_payable,:employee_id, :payable_type, :payable_id
+  validates_presence_of :date_voucher, :particulars, :voucher, :particulars, :status, :audit, :type, :branch,:employee_id, :payable_type, :payable_id, :global_payable
 
   belongs_to :payable, polymorphic: true
   belongs_to :voucher_request, class_name: "Accounting::VoucherRequest", foreign_key: :request_id, optional: true
@@ -14,7 +14,7 @@ class Accounting::Voucher < ApplicationRecord
   enum audit: { for_audit: 0, approved: 1, pending_audit: 2 }
   enum status: {
     pending: 0,
-    posted: 1, # in views this is called "approved" 
+    posted: 1, # in views this is called "approved"
     cancelled: 2,
     for_approval: 3 # in views this is called "posted"
   }

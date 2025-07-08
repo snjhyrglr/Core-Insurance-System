@@ -10,6 +10,16 @@
       <% end %>
     <% end %>
 
+    <!-- Trigger button -->
+    <%= button_tag type: 'button',
+                  class: 'btn btn-sm btn-primary',
+                  data: { bs_toggle: 'modal', bs_target: '#arModal' } do %>
+      <i class="bi bi-plus-circle"></i> Add AR
+    <% end %>
+
+    <!-- Modal form -->
+    <%= render 'reference_receipts/modal_form', reference_receipt: ReferenceReceipt.new, group_remit: @group_remit %>
+
     <% unless @group_remit.for_renewal? %>
       <%= button_to group_remit_path(@group_remit), method: :delete, data: { turbo_confirm: "Delete #{@group_remit}?"}, class: small_btn('danger') do %>
         <i class="bi bi-trash-fill"></i> Delete
@@ -33,4 +43,5 @@
     <% end %>
   <% end %>
 </div>
+
 

@@ -5,7 +5,7 @@
   <div class="card-body">
       <div class="d-flex gap-3">
         <div style="width: 100%">
-            <% if agreement.is_gyrt? %>
+            <% if agreement.is_group_plan? %>
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Gross Premium", style: "font-size: .8rem" %>
                 <%= content_tag :span, "#{to_curr(group_batches.compute_gross_premium)}", style: "font-size: .8rem; color: var(--bs-blue);" %>

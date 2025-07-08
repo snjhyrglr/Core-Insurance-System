@@ -1,71 +1,145 @@
 wb = xlsx_package.workbook
 styles = wb.styles
 
-header_style = styles.add_style(
-  b: true, # Bold text
-  bg_color: "000000", # Dark background color (Hex code)
-  fg_color: "FFFFFF", # White text
-  alignment: { horizontal: :center } # Center text
-)
-
-bordered_style = styles.add_style(
-  border: {
-    color: '000000',
-    style: :thin
-  }
-)
-
-bordered_date = styles.add_style(
-  border: {
-    color: '000000',
-    style: :thin
-  },
-  num_fmt: 14,
-  alignment: { horizontal: :center }, # Center text
-)
-
-bordered_currency = styles.add_style(
+# Define styles for better visual appeal
+title_style = styles.add_style(
   b: true,
-  num_fmt: 8, # This is the built-in currency format (it shows currency with two decimal places)
-  alignment: { horizontal: :right }, # Right-align the currency values
-  border: {
-    color: '000000',
-    style: :thin
-  }
+  sz: 18,
+  fg_color: "FFFFFF",
+  bg_color: "2F5496",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
 )
 
+header_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "4472C4",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
 
-wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
-  sheet.add_row [ 
-    "NAME OF CUSTOMER", "INVOICE NO.", "INVOICE DATE", "DUE DATE", "DAYS OVERDUE", "NATURE OF SERVICE",
-    "TOTAL SALES", "VAT", "SERVICE FEE/DISCOUNT", "WITHHOLDING TAX", "OTHERS", "AMOUNT DUE", "AMOUNT COLLECTED",
-    "VATABLES SALES", "0-RATED SALES", "VAT-EXEMPT SALES"
+data_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { vertical: :center }
+)
+
+date_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :center, vertical: :center },
+  num_fmt: 14  # Date format
+)
+
+currency_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :right, vertical: :center },
+  num_fmt: 8  # Currency format
+)
+
+total_label_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+total_amount_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: "000000" },
+  num_fmt: 8  # Currency format
+)
+
+wb.add_worksheet(name: "Receivables Report") do |sheet|
+  # Title with merged cells
+  sheet.add_row ["RECEIVABLES REPORT"], style: title_style
+  sheet.merge_cells("A1:P1")
+  sheet.row_style(1, title_style, col_range: 0..15)
+  
+  # Add empty row for spacing
+  sheet.add_row []
+  
+  # Subtitle with date range
+  date_from = params[:date_from] || Date.today.beginning_of_year
+  date_to = params[:date_to] || Date.today
+  subtitle = "Receivables Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
+  
+  subtitle_style = styles.add_style(
+    b: true,
+    sz: 11,
+    fg_color: "44546A",
+    alignment: { horizontal: :center },
+    border: { style: :thin, color: "D9D9D9" }
+  )
+  
+  sheet.add_row [subtitle], style: subtitle_style
+  sheet.merge_cells("A3:P3")
+  
+  # Add empty row for spacing
+  sheet.add_row []
+
+  # Header row with enhanced styling
+  sheet.add_row [
+    "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Days Overdue", "Nature of Service",
+    "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
+    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales"
   ], style: header_style
 
+  # Data rows with alternating colors
+  row_count = 0
   @invoices.order(or_date: :desc).each do |i|
+    row_count += 1
+    
+    # Alternate row colors
+    alt_data_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { vertical: :center },
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+    
+    alt_date_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :center, vertical: :center },
+      num_fmt: 14,
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+    
+    alt_currency_style = styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :right, vertical: :center },
+      num_fmt: 8,
+      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
+    )
+
     sheet.add_row [
       i.coop,
       i.or_no,
       i.or_date,
-      nil,
-      nil,
-      i.agreement&.plan,
+      nil,  # Due date - not available in current data
+      nil,  # Days overdue - not calculated in current data
+      i.agreement&.plan&.to_s || i.particulars || 'N/A',
       i.amount,
       i.vat,
       i.service_fee,
       i.withholding_tax,
       i.unuse,
       i.deposit,
-      nil,
+      i.payment_receipts.posted.sum(:amount),
       i.vatable_amount,
       i.zero_rated,
       i.vat_exempt
-    ], style: [ bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
   end
 
-  sheet.add_row [ 
-    nil, nil, nil, nil, nil,
-    "TOTAL",
+  # Total row with enhanced styling
+  sheet.add_row [
+    "TOTAL", "", "", "", "", "",
     @invoices.sum(:amount),
     @invoices.sum(:vat),
     @invoices.sum(:service_fee),
@@ -76,5 +150,13 @@ wb.add_worksheet(name: "COLLECTION REPORT") do |sheet|
     @invoices.sum(:vatable_amount),
     @invoices.sum(:zero_rated),
     @invoices.sum(:vat_exempt)
-    ], style: [ nil, nil, nil, nil, nil, header_style, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency, bordered_currency ]
+  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
+
+  # Set column widths for better readability
+  sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12
+  
+  # Set row heights
+  sheet.rows[0].height = 25  # Title row
+  sheet.rows[2].height = 20  # Subtitle row
+  sheet.rows[4].height = 20  # Header row
 end

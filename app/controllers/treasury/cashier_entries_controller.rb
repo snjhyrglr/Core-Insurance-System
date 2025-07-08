@@ -5,6 +5,13 @@ class Treasury::CashierEntriesController < ApplicationController
   def index
     set_index_variables
     build_search_results
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        response.headers['Content-Disposition'] = 'attachment; filename="treasury_invoices_' + Date.current.strftime('%Y%m%d') + '.xlsx"'
+      }
+    end
   end
 
   def show
@@ -242,17 +249,21 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def handle_standard_search
-    begin
-      meilisearch_results = Treasury::CashierEntry.pagy_search(search_term, search_options)
-      if meilisearch_results.nil?
-        # Fallback to empty result set if search fails
+    if request.format.xlsx?
+      @entries = Treasury::CashierEntry.search(search_term, search_options)
+    else
+      begin
+        meilisearch_results = Treasury::CashierEntry.pagy_search(search_term, search_options)
+        if meilisearch_results.nil?
+          # Fallback to empty result set if search fails
+          @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
+        else
+          @pagy, @entries = pagy_meilisearch(meilisearch_results, items: 20)
+        end
+      rescue StandardError => e
+        Rails.logger.error "Meilisearch error in handle_standard_search: #{e.message}"
         @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
-      else
-        @pagy, @entries = pagy_meilisearch(meilisearch_results, items: 20)
       end
-    rescue StandardError => e
-      Rails.logger.error "Meilisearch error in handle_standard_search: #{e.message}"
-      @pagy, @entries = pagy(Treasury::CashierEntry.none, items: 20)
     end
   end
 
@@ -283,7 +294,10 @@ class Treasury::CashierEntriesController < ApplicationController
   end
 
   def search_options
-    options = { sort: ['or_date:desc'] }
+    options = {
+      sort: ['or_date:desc'],
+      limit: 100000  # Set high limit to get many more records
+    }
     options[:filter] = filter_string if filter_string.present?
     options
   end

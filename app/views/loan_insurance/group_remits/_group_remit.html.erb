@@ -1,7 +1,6 @@
 <% if group_remit.agreement.plan.acronym == "LPPI" %>
   <tr>
     <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
-    <td class="align-middle text-start"><%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %></td>
     <td class="align-middle text-start"><%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %></td>
     <td class="align-middle text-start"><%= short_month_day_year group_remit.date_submitted %></td>
     <% unless current_user.is_coop_user? %>
@@ -21,7 +20,6 @@
     <td class="align-middle text-center"><%= group_remit.id %></td>
     <td class="align-middle text-center"><%= render 'action_buttons', gr: group_remit  %></td>
     <td class="align-middle text-center">
-      <%= group_remit.reference_receipt&.ref_no? ? group_remit.reference_receipt.ref_no : '-' %> <br>
       <%= group_remit.official_receipt.present? ? group_remit.official_receipt : '-' %>
     </td>
     <td class="align-middle text-center"><%= short_month_day_year group_remit.date_submitted %></td>

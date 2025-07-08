@@ -1,0 +1,51 @@
+<!-- Modal for creating ReferenceReceipt -->
+<div class="modal fade" id="arModal" tabindex="-1" aria-labelledby="arModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="arModalLabel">New Acknowledgment Receipt</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <%# 👇 Use Turbo to re-render this modal with errors %>
+        <%= simple_form_for(reference_receipt, url: reference_receipts_path, method: :post, data: { turbo_frame: "_top" }) do |f| %>
+
+          <% if reference_receipt.errors.any? %>
+            <div class="alert alert-danger">
+              <ul class="mb-0">
+                <% reference_receipt.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= f.input :ref_no %>
+                <%= f.input :ref_date, as: :string, 
+                input_html: { 
+                    type: "date", 
+                    max: Date.current.to_s 
+                } %>
+            <%= label_tag :rrgr_amount, "Amount" %>
+            <%= number_field_tag :rrgr_amount, nil, step: "0.01", class: "form-control", required: true %>
+        
+              <%= f.input :ar_type, collection: ["Payment", "Payment with document", "Document"], prompt: "Select AR Type" %>
+            <%= f.input :created_by_id, as: :hidden, input_html: { value: current_user.id } %>
+
+            <%= hidden_field_tag :group_remit_id, group_remit.id %> <!-- ✅ This stays outside `f.` -->
+
+
+          </div>
+
+          <div class="modal-footer">
+            <%= f.button :submit, class: "btn btn-success" %>
+          </div>
+        <% end %>
+      </div>
+
+    </div>
+  </div>
+</div>
