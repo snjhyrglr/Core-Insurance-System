@@ -95,7 +95,8 @@ class GroupRemit < ApplicationRecord
     expired: 6,
     with_pending_members: 7,
     with_substandard_members: 8,
-    reupload_payment: 9
+    reupload_payment: 9,
+    deleted: 10
   }
 
   enum refund_status: {
