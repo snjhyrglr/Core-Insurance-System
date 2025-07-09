@@ -7,9 +7,10 @@ class AccountingDashboardService
 
   def requests
     [
-      { collection: pending_requests.check_voucher, type: :check_voucher },
-      { collection: pending_requests.journal_voucher, type: :journal_voucher },
-      { collection: pending_requests.debit_advice, type: :debit_advice }
+      { collection: pending_requests.disbursement_voucher, type: :disbursement_voucher },
+      # { collection: pending_requests.check_voucher, type: :check_voucher },
+      # { collection: pending_requests.journal_voucher, type: :journal_voucher },
+      # { collection: pending_requests.debit_advice, type: :debit_advice }
     ]
   end
 

@@ -117,6 +117,11 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
     )
 
+    # Helper method to convert zero values to '-'
+    def format_amount(value)
+      value.to_f == 0 ? '-' : value
+    end
+
     sheet.add_row [
       i.coop,
       i.or_no,
@@ -124,32 +129,63 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       nil,  # Due date - not available in current data
       nil,  # Days overdue - not calculated in current data
       i.agreement&.plan&.to_s || i.particulars || 'N/A',
-      i.amount,
-      i.vat,
-      i.service_fee,
-      i.withholding_tax,
-      i.unuse,
-      i.deposit,
-      i.payment_receipts.posted.sum(:amount),
-      i.vatable_amount,
-      i.zero_rated,
-      i.vat_exempt
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+      format_amount(i.amount),
+      format_amount(i.vat),
+      format_amount(i.service_fee),
+      format_amount(i.withholding_tax),
+      format_amount(i.unuse),
+      format_amount(i.deposit),
+      format_amount(i.payment_receipts.posted.sum(:amount)),
+      format_amount(i.vatable_amount),
+      format_amount(i.zero_rated),
+      format_amount(i.vat_exempt)
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+
+    # If option enabled, add ledger entries for this invoice
+    if defined?(@with_ledger_entries) && @with_ledger_entries && i.general_ledgers.any?
+      ledger_header_style = styles.add_style(
+        b: true,
+        sz: 10,
+        fg_color: "FFFFFF",
+        bg_color: "A5A5A5",
+        alignment: { horizontal: :center, vertical: :center },
+        border: { style: :thin, color: "000000" }
+      )
+      ledger_row_style = styles.add_style(
+        alignment: { vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD"
+      )
+      ledger_amount_style = styles.add_style(
+        alignment: { horizontal: :right, vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD",
+        num_fmt: 8
+      )
+      # Add a header row for ledger entries
+      sheet.add_row ["", "Ledger Entries for Invoice ##{i.or_no}", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], style: ledger_header_style
+      sheet.add_row ["", "Type", "Account", "Amount"], style: ledger_header_style
+      i.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
+        sheet.add_row ["", gl.ledger_type.titleize, gl.accountable, gl.amount], style: [ledger_row_style, ledger_row_style, ledger_row_style, ledger_amount_style]
+      end
+    end
   end
 
   # Total row with enhanced styling
   sheet.add_row [
     "TOTAL", "", "", "", "", "",
-    @invoices.sum(:amount),
-    @invoices.sum(:vat),
-    @invoices.sum(:service_fee),
-    @invoices.sum(:withholding_tax),
-    @invoices.sum(:unuse),
-    @invoices.sum(:deposit),
-    @invoices.sum('payment_receipts.amount'),
-    @invoices.sum(:vatable_amount),
-    @invoices.sum(:zero_rated),
-    @invoices.sum(:vat_exempt)
+    format_amount(@invoices.sum(:amount)),
+    format_amount(@invoices.sum(:vat)),
+    format_amount(@invoices.sum(:service_fee)),
+    format_amount(@invoices.sum(:withholding_tax)),
+    format_amount(@invoices.sum(:unuse)),
+    format_amount(@invoices.sum(:deposit)),
+    format_amount(@invoices.sum('payment_receipts.amount')),
+    format_amount(@invoices.sum(:vatable_amount)),
+    format_amount(@invoices.sum(:zero_rated)),
+    format_amount(@invoices.sum(:vat_exempt))
   ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
 
   # Set column widths for better readability

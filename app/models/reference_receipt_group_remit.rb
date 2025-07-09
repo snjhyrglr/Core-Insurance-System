@@ -1,6 +1,7 @@
 class ReferenceReceiptGroupRemit < ApplicationRecord
   belongs_to :reference_receipt
   belongs_to :group_remit
+  
   validates :amount,
   presence: true,
   numericality: { greater_than_or_equal_to: 0 },
@@ -16,5 +17,4 @@ validates :amount,
   def amount_required?
     reference_receipt&.ar_type.in?(["Payment", "Payment with validation"])
   end
-
 end

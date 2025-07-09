@@ -14,13 +14,13 @@ class BatchImportService
     @gyrt_family_plans = ['GYRTF', 'GYRTFR', 'KOOPamilya']
 
     @principal_headers = [
-      "No.", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate",
-      "Gender", "Age", "Effectivity Date", "Expiry Date", "Terms", "Benefit Type", "Premium"
+      'No.', 'Certificate No.', 'Last Name', 'First Name', 'Middle Name', 'Suffix', 'Marital Status', 'Birthdate',
+      'Gender', 'Age', 'Effectivity Date', 'Expiry Date', 'Terms', 'Benefit Type', 'Premium'
     ]
     @dependent_headers = [
-      "No.", "Certificate No.", "Principal Last Name", "Principal First Name", "Principal Birthdate",
-      "Dependent Last Name", "Dependent First Name", "Dependent Middle Name", "Dependent Suffix", "Dependent Birthdate",
-      "Age", "Effectivity Date", "Expiry Date", "Terms", "Relationship", "Premium"
+      'No.', 'Certificate No.', 'Principal Last Name', 'Principal First Name', 'Principal Birthdate',
+      'Dependent Last Name', 'Dependent First Name', 'Dependent Middle Name', 'Dependent Suffix', 'Dependent Birthdate',
+      'Age', 'Effectivity Date', 'Expiry Date', 'Terms', 'Relationship', 'Premium'
     ]
 
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
@@ -116,7 +116,8 @@ class BatchImportService
         begin
           create_batch(member, batch_hash)
         rescue ActiveRecord::RecordNotFound
-          create_denied_member(member, "'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.where(principal_id: nil).map(&:name).join(', ')}")
+          create_denied_member(member,
+"'#{batch_hash[:benefit_type]}' - option not found in the agreement. Available options are: #{@agreement.agreement_benefits.where(principal_id: nil).map(&:name).join(', ')}")
         end
       end
 
@@ -162,12 +163,21 @@ class BatchImportService
         end
 
         begin
+          relationship = case dependent_hash[:relationship]
+                          when 'DAUGHTER', 'SON'
+                            'CHILD'
+                          when 'FATHER', 'MOTHER'
+                            'PARENT'
+                          else
+                            dependent_hash[:relationship]
+                         end
+
           dependent = member.member_dependents.find_or_create_by(
             first_name: dependent_hash[:first_name],
             middle_name: dependent_hash[:middle_name],
             last_name: dependent_hash[:last_name],
             birth_date: dependent_hash[:birth_date],
-            relationship: dependent_hash[:relationship]
+            relationship: relationship
           )
           dependent.save!
         rescue ActiveRecord::RecordInvalid => e
@@ -246,13 +256,13 @@ class BatchImportService
       end
     end
 
-    import_result = {
+    # return the result of the import
+    {
       added_members_counter: @added_members_counter,
       denied_members_counter: @denied_members_counter,
       added_dependents_counter: @added_dependents_counter,
       denied_dependents_counter: @denied_dependents_counter
     }
-
   end
 
   private
@@ -322,18 +332,18 @@ class BatchImportService
 
   def extract_batch_data(row)
     {
-      certificate_no: capitalize_then_squish(row["Certificate No."]),
-      last_name: capitalize_then_squish(row["Last Name"]),
-      first_name: capitalize_then_squish(row["First Name"]),
-      middle_name: capitalize_then_squish(row["Middle Name"]),
-      marital_status: capitalize_then_squish(row["Marital Status"]),
-      suffix: capitalize_then_squish(row["Suffix"]),
-      birth_date: row["Birthdate"],
-      gender: capitalize_then_squish(row["Gender"]),
-      effectivity_date: row["Effectivity Date"],
-      expiry_date_date: row["Expiry Date"],
-      benefit_type: capitalize_then_squish(row["Benefit Type"]),
-      premium: @current_user.is_mis? && row["Premium"].present? && @group_remit.is_old_process? ? row["Premium"].to_f : nil
+      certificate_no: capitalize_then_squish(row['Certificate No.']),
+      last_name: capitalize_then_squish(row['Last Name']),
+      first_name: capitalize_then_squish(row['First Name']),
+      middle_name: capitalize_then_squish(row['Middle Name']),
+      marital_status: capitalize_then_squish(row['Marital Status']),
+      suffix: capitalize_then_squish(row['Suffix']),
+      birth_date: row['Birthdate'],
+      gender: capitalize_then_squish(row['Gender']),
+      effectivity_date: row['Effectivity Date'],
+      expiry_date_date: row['Expiry Date'],
+      benefit_type: capitalize_then_squish(row['Benefit Type']),
+      premium: @current_user.is_mis? && row['Premium'].present? && @group_remit.is_old_process? ? row['Premium'].to_f : nil
     }
   end
 
@@ -385,6 +395,7 @@ class BatchImportService
       b_rank,
       @current_user.is_mis? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) && @group_remit.is_old_process? ? batch_hash[:premium] : nil
     )
+
 
     if new_batch.recent? #FOR NEW
       if member.age(new_batch.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(new_batch.effectivity_date) > new_batch.agreement_benefit.max_age

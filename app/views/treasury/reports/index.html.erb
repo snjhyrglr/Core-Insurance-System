@@ -96,6 +96,17 @@
               </div>
             </div>
 
+            <div class="row mb-4" data-treasury-reports-target="withLedgerEntriesSelection" style="display: none;">
+              <div class="col-md-12">
+                <div class="form-check">
+                  <%= form.check_box :with_ledger_entries, { class: "form-check-input", id: "with_ledger_entries_checkbox", data: { treasury_reports_target: "withLedgerEntriesCheckbox" } }, '1', '0' %>
+                  <label class="form-check-label fw-bold" for="with_ledger_entries_checkbox">
+                    With Ledger Entries
+                  </label>
+                </div>
+              </div>
+            </div>
+
             <div class="row mb-4">
               <div class="col-md-6">
                 <label class="form-label">Date From</label>

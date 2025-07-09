@@ -13,11 +13,6 @@ class GroupRemit < ApplicationRecord
     filterable_attributes [:searchable_or_no, :name]
   end
   
-
-
-    
-
-
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
