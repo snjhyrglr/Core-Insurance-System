@@ -5,7 +5,7 @@ class GroupRemitsController < InheritedResources::Base
   include BatchesLoader
 
   before_action :authenticate_user!
-  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches mis_return und_return]
+  before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches mis_return und_return detach_ar]
   # before_action :set_members, only: %i[new create edit update]
 
   def renewal
@@ -254,8 +254,17 @@ class GroupRemitsController < InheritedResources::Base
     end
   end
 
-
-
+  def detach_ar
+    ref_receipt_id = params[:ref_receipt_id]
+  
+    if ref_receipt_id.present?
+      @group_remit.detach_reference_receipt(ref_receipt_id)
+      redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), notice: "AR detached successfully."
+    else
+      redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "No AR to detach."
+    end
+  end
+  
 
   def gyrt_summary
     @batches = @group_remit.batches

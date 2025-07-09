@@ -396,12 +396,13 @@ class BatchImportService
       @current_user.is_mis? && (batch_hash[:premium].present? && batch_hash[:premium] > 0) && @group_remit.is_old_process? ? batch_hash[:premium] : nil
     )
 
-    if new_batch.recent? # FOR NEW
-      if member.age(@group_remit.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age
+
+    if new_batch.recent? #FOR NEW
+      if member.age(new_batch.effectivity_date) < new_batch.agreement_benefit.min_age or member.age(new_batch.effectivity_date) > new_batch.agreement_benefit.max_age
 
         new_batch.insurance_status = :denied
 
-        if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.max_age && new_batch.new_record?
+        if member.age(new_batch.effectivity_date) > new_batch.agreement_benefit.max_age && new_batch.new_record?
           new_batch.batch_remarks.build(remark: 'Member age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
         else
           new_batch.batch_remarks.build(remark: 'Member age is below the minimum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
@@ -409,8 +410,8 @@ class BatchImportService
 
       end
     else
-      # FOR RENEWAL
-      if member.age(@group_remit.effectivity_date) > new_batch.agreement_benefit.exit_age
+      #FOR RENEWAL
+      if member.age(new_batch.effectivity_date) > new_batch.agreement_benefit.exit_age
         new_batch.batch_remarks.build(remark: 'Member age is over the maximum age limit of the plan.', status: :denied, user_type: @current_user.userable_type, user_id: @current_user.userable_id)
       end
     end
