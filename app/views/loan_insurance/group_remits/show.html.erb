@@ -23,18 +23,34 @@
   <% rr = @group_remit.object.reference_receipts.first %>
   <% rrgr = rr.reference_receipt_group_remits.find_by(group_remit_id: @group_remit.id) %>
 
-  <% if rrgr.present? %>
-    <div class="d-flex flex-column align-items-start mt-2 ms-6">
-      <p class="text-muted mb-1">
-        <strong>Reference No:</strong> <%= rr.ref_no %>
-      </p>
-      <p class="text-muted mb-0">
-        <strong>Deposited Amount:</strong>
-        ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %>
-      </p>
-    </div>
-  <% end %>
+  <%= render 'reference_receipts/edit_amount_modal', rrgr: rrgr %>
+
+    <% if rrgr.present? %>
+      <div class="d-flex flex-column align-items-start mt-2 ms-6">
+        <p class="text-muted mb-1">
+          <strong>Reference No:</strong> <%= rr.ref_no %>
+        </p>
+        <p class="text-muted mb-0">
+          <strong>Deposited Amount:</strong>
+          
+          <% if @group_remit.status == "pending" %>
+            <span
+              data-bs-toggle="modal"
+              data-bs-target="#editAmountModal"
+              style="cursor: pointer;"
+              title="Click to edit">
+              ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %> ✎
+            </span>
+          <% else %>
+            ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %>
+          <% end %>
+          
+        </p>
+      </div>
+    <% end %>
 <% end %>
+
+
 
 
 
@@ -161,3 +177,5 @@
   </div>
 </div>
 </div>
+
+
