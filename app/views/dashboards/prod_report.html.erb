@@ -96,13 +96,13 @@
         <% end %>
       <% else %>
         <tr>
-          <td colspan=9 class="lead text-center"> NO RECORD(S). </td>
+          <td colspan=11 class="lead text-center"> NO RECORD(S). </td>
         </tr>
       <% end %>
     </tbody>
   </table>
   <div class="mb-2 ms-2">
     <%= render PaginationComponent.new(results: @pagy) if @process_coverages.present? %>
-    <%== pagy_info(@pagy) %>
+    <%== pagy_info(@pagy) if @pagy.present? %>
   </div>
 <% end %>
