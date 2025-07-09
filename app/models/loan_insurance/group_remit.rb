@@ -237,4 +237,5 @@ class LoanInsurance::GroupRemit < GroupRemit
   def under_paid_coop_sf
     batches.under_payment.sum(:coop_sf_amount)
   end
+ 
 end

@@ -52,9 +52,9 @@ end
       )
   
       if rrgr.save
-        redirect_to reference_receipts_path, notice: "Acknowledgment Receipt created successfully."
+        redirect_to loan_insurance_group_remit_path(group_remit), notice: "Acknowledgment Receipt created successfully."
       else
-        redirect_to reference_receipts_path, alert: rrgr.errors.full_messages.to_sentence, status: :unprocessable_entity
+        redirect_to loan_insurance_group_remit_path(group_remit), alert: rrgr.errors.full_messages.to_sentence, status: :unprocessable_entity
       end
     else
       render_form_with_error(@reference_receipt.errors.full_messages.to_sentence)
