@@ -142,6 +142,39 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
       format_amount(i.zero_rated),
       format_amount(i.vat_exempt)
     ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+
+    # If option enabled, add ledger entries for this payment receipt
+    if defined?(@with_ledger_entries) && @with_ledger_entries && pr.present? && pr.general_ledgers.any?
+      ledger_header_style = styles.add_style(
+        b: true,
+        sz: 10,
+        fg_color: "FFFFFF",
+        bg_color: "A5A5A5",
+        alignment: { horizontal: :center, vertical: :center },
+        border: { style: :thin, color: "000000" }
+      )
+      # Use a more distinct background for ledger rows (light yellow)
+      ledger_row_style = styles.add_style(
+        alignment: { vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD"
+      )
+      ledger_amount_style = styles.add_style(
+        alignment: { horizontal: :right, vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD",
+        num_fmt: 8 # Standard currency/accounting format
+      )
+      # Add a header row for ledger entries
+      sheet.add_row ["", "Ledger Entries for CR ##{pr.to_s}", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], style: ledger_header_style
+      sheet.add_row ["", "Type", "Account", "Amount"], style: ledger_header_style
+      # Sort debits first, then credits
+      pr.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
+        sheet.add_row ["", gl.ledger_type.titleize, gl.accountable, gl.amount], style: [ledger_row_style, ledger_row_style, ledger_row_style, ledger_amount_style]
+      end
+    end
   end
 
   # Total row with enhanced styling

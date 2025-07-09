@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Connects to data-controller="treasury-reports"
 export default class extends Controller {
-  static targets = ["reportSelect", "bankSelection", "bankSelect", "agentSelection", "agentSelect", "planSelection", "planSelect", "downloadBtn", "dateFrom", "dateTo"]
+  static targets = ["reportSelect", "bankSelection", "bankSelect", "agentSelection", "agentSelect", "planSelection", "planSelect", "downloadBtn", "dateFrom", "dateTo", "withLedgerEntriesSelection", "withLedgerEntriesCheckbox"]
   static values = { baseUrl: String }
 
   connect() {
@@ -29,6 +29,12 @@ export default class extends Controller {
       this.planSelectionTarget.style.display = "block"
     } else {
       this.planSelectionTarget.style.display = "none"
+    }
+    // Show/hide 'With Ledger Entries' checkbox for Collection and Receivables Reports
+    if (reportType === "collection_index" || reportType === "receivables") {
+      this.withLedgerEntriesSelectionTarget.style.display = "block"
+    } else {
+      this.withLedgerEntriesSelectionTarget.style.display = "none"
     }
 
     // Enable/disable download button based on report type
@@ -71,7 +77,8 @@ export default class extends Controller {
         url = `/treasury/reports/deposits_summary?${params}`
         break
       case "collection_index":
-        url = `/treasury/reports/collection_index?${params}`
+        const withLedgerEntries = this.withLedgerEntriesCheckboxTarget.checked ? '1' : '0'
+        url = `/treasury/reports/collection_index?${params}&with_ledger_entries=${withLedgerEntries}`
         break
       case "collection_per_agent":
         const agentId = this.agentSelectTarget.value
@@ -82,7 +89,8 @@ export default class extends Controller {
         url = `/treasury/reports/collection_per_agent?agent_id=${encodeURIComponent(agentId)}&${params}`
         break
       case "receivables":
-        url = `/treasury/reports/receivables?${params}`
+        const withLedgerEntriesReceivables = this.withLedgerEntriesCheckboxTarget.checked ? '1' : '0'
+        url = `/treasury/reports/receivables?${params}&with_ledger_entries=${withLedgerEntriesReceivables}`
         break
       case "aged_receivables":
         url = `/treasury/reports/aged_receivables?${params}`

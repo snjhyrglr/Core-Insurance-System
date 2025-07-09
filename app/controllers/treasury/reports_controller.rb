@@ -78,6 +78,8 @@ class Treasury::ReportsController < ApplicationController
                 .by_plan(params[:product])
                 .by_agent(params[:agent])
 
+    @with_ledger_entries = params[:with_ledger_entries] == '1'
+
     # @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
     # @plans = Plan.where.not(plan_type: :gyrt).map {|p| [p.name, p.id]} << ['GROUP YEARLY RENEWABLE TERM', 'gyrt']
 
@@ -123,6 +125,8 @@ class Treasury::ReportsController < ApplicationController
                 .where.missing(:payment_receipts)
                 .within_or_date(params[:date_from], params[:date_to])
                 .order(or_date: :desc)
+
+    @with_ledger_entries = params[:with_ledger_entries] == '1'
 
     @pagy, @pagy_invoices = pagy(@invoices, items: 50)
 

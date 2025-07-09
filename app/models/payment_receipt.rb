@@ -88,7 +88,7 @@ class PaymentReceipt < ApplicationRecord
   end
 
   def self.to_csv
-    column_names = ["ID", "RECEIPT NO.", "RECEIPT DATE", "PAYOR", "PARTICULARS", "AMOUNT", "BRANCH", "STATUS", "PRODUCT CATEGORY"]
+    column_names = ["ID", "RECEIPT NO.", "RECEIPT DATE", "AMOUNT", "PARTICULARS", "COOP", "SALES PERSON", "STATUS", "TOTAL AGENT COMMISSION", "TOTAL SERVICE FEE", "BRANCH", "PRODUCT CATEGORY"]
     CSV.generate(headers: true) do |csv|
       csv << column_names
       all.each do |pr|
@@ -96,11 +96,14 @@ class PaymentReceipt < ApplicationRecord
           pr.id,
           pr.receipt_no,
           pr.receipt_date,
-          pr.payor,
-          pr.particulars,
           pr.amount,
-          pr.branch.name,
+          pr.particulars,
+          pr.payor,
+          pr.invoices.first.present? ? pr.invoices.first.agent : '-',
           pr.status.titleize,
+          pr.invoices.present? && pr.invoices.sum(:agent_com) > 0 ? pr.invoices.sum(:agent_com) : '-',
+          pr.invoices.present? && pr.invoices.sum(:service_fee) > 0 ? pr.invoices.sum(:service_fee) : '-',
+          pr.branch.name,
           pr.product_category.titleize
         ]
       end

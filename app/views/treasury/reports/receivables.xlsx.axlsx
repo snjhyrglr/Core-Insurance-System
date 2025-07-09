@@ -139,7 +139,38 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       format_amount(i.vatable_amount),
       format_amount(i.zero_rated),
       format_amount(i.vat_exempt)
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+
+    # If option enabled, add ledger entries for this invoice
+    if defined?(@with_ledger_entries) && @with_ledger_entries && i.general_ledgers.any?
+      ledger_header_style = styles.add_style(
+        b: true,
+        sz: 10,
+        fg_color: "FFFFFF",
+        bg_color: "A5A5A5",
+        alignment: { horizontal: :center, vertical: :center },
+        border: { style: :thin, color: "000000" }
+      )
+      ledger_row_style = styles.add_style(
+        alignment: { vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD"
+      )
+      ledger_amount_style = styles.add_style(
+        alignment: { horizontal: :right, vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD",
+        num_fmt: 8
+      )
+      # Add a header row for ledger entries
+      sheet.add_row ["", "Ledger Entries for Invoice ##{i.or_no}", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], style: ledger_header_style
+      sheet.add_row ["", "Type", "Account", "Amount"], style: ledger_header_style
+      i.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
+        sheet.add_row ["", gl.ledger_type.titleize, gl.accountable, gl.amount], style: [ledger_row_style, ledger_row_style, ledger_row_style, ledger_amount_style]
+      end
+    end
   end
 
   # Total row with enhanced styling
