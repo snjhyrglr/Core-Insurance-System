@@ -1,174 +1,225 @@
-<div class="container" data-controller="treasury-reports">
-  <div class="row justify-content-center">
-    <div class="col-lg-8">
-      <div class="card shadow-sm mb-4 border-0">
-        <div class="card-header bg-primary text-white d-flex align-items-center">
-          <i class="bi bi-file-earmark-spreadsheet me-2" style="font-size: 1.5rem;"></i>
-          <h4 class="mb-0 flex-grow-1">Treasury Reports</h4>
-        </div>
-        <div class="card-body">
-          <%= form_with url: "#", method: :get, local: true, html: { class: "mb-0" } do |form| %>
-            <div class="row mb-4">
-              <div class="col-md-12">
-                <label class="form-label fw-bold" for="report_type_select">Select Report Type</label>
-                <%= form.select :report_type, 
-                    options_for_select([
-                      ['📄 Select a report...', ''],
-                      ['🏦 Bank Deposit Report', 'bank_deposit'],
-                      ['💰 Bank Deposits Summary', 'deposits_summary'],
-                      ['📋 Collections Report', 'collection_index'],
-                      ['🧾 Receivables Report', 'receivables'],
-                      ['⏳ Aged Receivables', 'aged_receivables'],
-                      ['❌ Cancelled Checks Report', 'cancelled_checks'],
-                      ['❌ Cancelled Receipts Report', 'cancelled_receipts'],
-                      ['❌ Cancelled Invoices Report', 'cancelled_invoices'],
-                      ['🧑‍💼 Collection Per Agent Report', 'collection_per_agent'],
-                      ['📦 Collection Per Plan Report', 'collection_per_plan']
-                    ]), 
-                    { selected: params[:report_type] }, 
-                    { 
-                      class: "form-select form-select-lg shadow-sm border-primary",
-                      id: "report_type_select",
-                      data: { 
-                        controller: 'ts--select',
-                        treasury_reports_target: "reportSelect",
-                        action: "change->treasury-reports#reportTypeChanged"
-                      },
-                      aria: { describedby: "reportTypeHelp" }
-                    } 
-                %>
-                <div id="reportTypeHelp" class="form-text text-muted mt-2" data-treasury-reports-target="reportHelper">
-                  Please select a report type to see more details and enable download.
+<div class="treasury-reports-container" data-controller="treasury-reports">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-xl-10 col-lg-11">
+        <!-- Main Report Form -->
+        <div class="reports-form-card">
+          <div class="card border-0 shadow-lg">
+            <div class="card-header bg-gradient-primary text-white py-4">
+              <div class="d-flex align-items-center">
+                <div class="header-icon me-3">
+                  <i class="bi bi-file-earmark-spreadsheet fs-1"></i>
+                </div>
+                <div>
+                  <h3 class="mb-1 fw-bold">Report Configuration</h3>
+                  <p class="mb-0 opacity-75">Configure your report parameters below</p>
                 </div>
               </div>
             </div>
-
-            <div class="row mb-4" data-treasury-reports-target="bankSelection" style="display: none;">
-              <div class="col-md-12">
-                <label class="form-label">Select Bank</label>
-                <%= form.select :bank_id, 
-                    options_from_collection_for_select(Treasury::Account.bank_accounts, :id, :name, params[:bank_id]), 
-                    { prompt: 'Select a bank...' }, 
-                    { 
-                      class: "form-select",
-                      data: { 
-                        controller: 'ts--select',
-                        treasury_reports_target: "bankSelect"
-                      }
-                    }
-                %>
-              </div>
-            </div>
-
-            <div class="row mb-4" data-treasury-reports-target="agentSelection" style="display: none;">
-              <div class="col-md-12">
-                <label class="form-label">Select Agent</label>
-                <% agents = Agent.order(:last_name) %>
-                <%= form.select :agent_id, 
-                    options_from_collection_for_select(agents, :id, :to_s, params[:agent_id]), 
-                    { prompt: 'Select an agent...' }, 
-                    { 
-                      class: "form-select",
-                      data: { 
-                        controller: 'ts--select',
-                        treasury_reports_target: "agentSelect"
-                      }
-                    }
-                %>
-              </div>
-            </div>
-
-            <div class="row mb-4" data-treasury-reports-target="planSelection" style="display: none;">
-              <div class="col-md-12">
-                <label class="form-label">Select Plan</label>
-                <% plans = Plan.order(:name) %>
-                <%= form.select :plan_id, 
-                    options_from_collection_for_select(plans, :id, :name, params[:plan_id]), 
-                    { prompt: 'Select a plan...' }, 
-                    { 
-                      class: "form-select",
-                      data: { 
-                        controller: 'ts--select',
-                        treasury_reports_target: "planSelect"
-                      }
-                    }
-                %>
-              </div>
-            </div>
-
-            <div class="row mb-4" data-treasury-reports-target="withLedgerEntriesSelection" style="display: none;">
-              <div class="col-md-12">
-                <div class="form-check">
-                  <%= form.check_box :with_ledger_entries, { class: "form-check-input", id: "with_ledger_entries_checkbox", data: { treasury_reports_target: "withLedgerEntriesCheckbox" } }, '1', '0' %>
-                  <label class="form-check-label fw-bold" for="with_ledger_entries_checkbox">
-                    With Ledger Entries
-                  </label>
+            
+            <div class="card-body p-5">
+              <%= form_with url: "#", method: :get, local: true, html: { class: "reports-form" } do |form| %>
+                <!-- Report Type Selection -->
+                <div class="form-section mb-5">
+                  <div class="section-header mb-4">
+                    <h4 class="fw-bold text-dark mb-2">
+                      <i class="bi bi-list-check me-2 text-primary"></i>
+                      Report Type
+                    </h4>
+                    <p class="text-muted mb-0">Choose the type of report you want to generate</p>
+                  </div>
+                  
+                  <div class="report-type-selector">
+                    <%= form.select :report_type, 
+                        report_type_options(params[:report_type]), 
+                        { selected: params[:report_type] }, 
+                        { 
+                          class: "form-select form-select-lg shadow-sm border-2",
+                          id: "report_type_select",
+                          data: { 
+                            treasury_reports_target: "reportSelect",
+                            action: "change->treasury-reports#reportTypeChanged"
+                          },
+                          aria: { describedby: "reportTypeHelp" }
+                        } 
+                    %>
+                    <div id="reportTypeHelp" class="form-text text-muted mt-3" data-treasury-reports-target="reportHelper">
+                      <i class="bi bi-info-circle me-1"></i>
+                      Select a report type to see additional configuration options and enable download.
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <div class="row mb-4">
-              <div class="col-md-6">
-                <label class="form-label">Date From</label>
-                <%= form.text_field :date_from, 
-                    data: {
-                      controller: "flatpickr",
-                      flatpickr_max_date: Date.today,
-                      flatpickr_next_arrow: "Next",
-                      flatpickr_prev_arrow: "Prev",
-                      treasury_reports_target: "dateFrom"
-                    },
-                    placeholder: 'Select start date',
-                    class: 'form-control text-center',
-                    value: params[:date_from].present? ? params[:date_from] : Date.today.beginning_of_year
-                %>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Date To</label>
-                <%= form.text_field :date_to, 
-                    data: {
-                      controller: "flatpickr",
-                      flatpickr_max_date: Date.today,
-                      flatpickr_next_arrow: "Next",
-                      flatpickr_prev_arrow: "Prev",
-                      treasury_reports_target: "dateTo"
-                    },
-                    placeholder: 'Select end date',
-                    class: 'form-control text-center',
-                    value: params[:date_to].present? ? params[:date_to] : Date.today
-                %>
-              </div>
-            </div>
+                <!-- Dynamic Options Section -->
+                <div class="dynamic-options" data-treasury-reports-target="dynamicOptions">
+                  <!-- Bank Selection -->
+                  <div class="form-section mb-4" data-treasury-reports-target="bankSelection" style="display: none;">
+                    <div class="section-header mb-3">
+                      <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-bank me-2 text-info"></i>
+                        Bank Selection
+                      </h5>
+                      <p class="text-muted small mb-0">Select the bank for your deposit report</p>
+                    </div>
+                    <%= form.select :bank_id, 
+                        bank_options(params[:bank_id]), 
+                        { prompt: 'Choose a bank...' }, 
+                        { 
+                          class: "form-select shadow-sm",
+                          data: { 
+                            treasury_reports_target: "bankSelect"
+                          }
+                        }
+                    %>
+                  </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-4">
-              <div class="btn-group w-100" role="group">
-                <button type="button" 
-                        class="btn btn-lg btn-success w-100 py-3 fw-bold shadow download-btn"
-                        disabled
-                        data-treasury-reports-target="downloadBtn"
-                        data-action="click->treasury-reports#downloadExcel"
-                        data-enabled-class="btn-success">
-                  <i class="bi bi-file-earmark-excel me-2"></i>
-                  Download Report
-                </button>
-              </div>
+                  <!-- Agent Selection -->
+                  <div class="form-section mb-4" data-treasury-reports-target="agentSelection" style="display: none;">
+                    <div class="section-header mb-3">
+                      <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-person-badge me-2 text-warning"></i>
+                        Agent Selection
+                      </h5>
+                      <p class="text-muted small mb-0">Select the agent for your collection report</p>
+                    </div>
+                    <%= form.select :agent_id, 
+                        agent_options(params[:agent_id]), 
+                        { prompt: 'Choose an agent...' }, 
+                        { 
+                          class: "form-select shadow-sm",
+                          data: { 
+                            treasury_reports_target: "agentSelect"
+                          }
+                        }
+                    %>
+                  </div>
+
+                  <!-- Plan Selection -->
+                  <div class="form-section mb-4" data-treasury-reports-target="planSelection" style="display: none;">
+                    <div class="section-header mb-3">
+                      <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-clipboard-data me-2 text-success"></i>
+                        Plan Selection
+                      </h5>
+                      <p class="text-muted small mb-0">Select the plan for your collection report</p>
+                    </div>
+                    <%= form.select :plan_id, 
+                        plan_options(params[:plan_id]), 
+                        { prompt: 'Choose a plan...' }, 
+                        { 
+                          class: "form-select shadow-sm",
+                          data: { 
+                            treasury_reports_target: "planSelect"
+                          }
+                        }
+                    %>
+                  </div>
+
+                  <!-- Product Category Selection -->
+                  <div class="form-section mb-4" data-treasury-reports-target="productCategorySelection" style="display: none;">
+                    <div class="section-header mb-3">
+                      <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-tags me-2 text-primary"></i>
+                        Product Category
+                      </h5>
+                      <p class="text-muted small mb-0">Filter by product category</p>
+                    </div>
+                    <div class="category-options">
+                      <%= render_product_category_radio_buttons(form) %>
+                    </div>
+                  </div>
+
+                  <!-- With Ledger Entries Option -->
+                  <div class="form-section mb-4" data-treasury-reports-target="withLedgerEntriesSelection" style="display: none;">
+                    <div class="section-header mb-3">
+                      <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-journal-text me-2 text-secondary"></i>
+                        Additional Options
+                      </h5>
+                      <p class="text-muted small mb-0">Include additional details in your report</p>
+                    </div>
+                    <div class="form-check form-switch">
+                      <%= form.check_box :with_ledger_entries, 
+                          { 
+                            class: "form-check-input", 
+                            id: "with_ledger_entries_checkbox", 
+                            data: { treasury_reports_target: "withLedgerEntriesCheckbox" } 
+                          }, 
+                          '1', 
+                          '0' 
+                      %>
+                      <label class="form-check-label fw-bold ps-3" for="with_ledger_entries_checkbox">
+                        Include Ledger Entries
+                      </label>
+                      <div class="form-text text-muted ms-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        This will include detailed ledger entries for each transaction in your report.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Date Range Selection -->
+                <div class="form-section mb-5">
+                  <div class="section-header mb-4">
+                    <h4 class="fw-bold text-dark mb-2">
+                      <i class="bi bi-calendar-range me-2 text-primary"></i>
+                      Date Range
+                    </h4>
+                    <p class="text-muted mb-0">Select the period for your report</p>
+                  </div>
+                  
+                  <div class="row g-4">
+                    <div class="col-md-6">
+                      <div class="date-field-wrapper">
+                        <label class="form-label fw-bold">
+                          <i class="bi bi-calendar-plus me-1 text-success"></i>
+                          Start Date
+                        </label>
+                        <%= form.text_field :date_from, 
+                            date_field_options(:date_from, params[:date_from], Date.today.beginning_of_year)
+                        %>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="date-field-wrapper">
+                        <label class="form-label fw-bold">
+                          <i class="bi bi-calendar-minus me-1 text-danger"></i>
+                          End Date
+                        </label>
+                        <%= form.text_field :date_to, 
+                            date_field_options(:date_to, params[:date_to], Date.today)
+                        %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-actions">
+                  <div class="d-grid">
+                    <button type="button" 
+                            class="btn btn-primary btn-lg py-3 fw-bold shadow-sm download-btn"
+                            disabled
+                            data-treasury-reports-target="downloadBtn"
+                            data-action="click->treasury-reports#downloadExcel"
+                            data-enabled-class="btn-primary">
+                      <i class="bi bi-download me-2"></i>
+                      <span class="btn-text">Generate Report</span>
+                      <div class="btn-loading d-none">
+                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                        Processing...
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              <% end %>
             </div>
-          <% end %>
+          </div>
         </div>
       </div>
-      <style>
-        .report-card:hover, .report-card:focus {
-          box-shadow: 0 0 0 0.2rem #0d6efd33;
-          border-color: #0d6efd;
-          cursor: pointer;
-          transition: box-shadow 0.2s, border-color 0.2s;
-        }
-        .download-btn:enabled {
-          background: linear-gradient(90deg, #198754 0%, #28a745 100%);
-          color: #fff;
-          border: none;
-        }
-      </style>
     </div>
   </div>
 </div>
+
+<%= render 'shared/treasury_reports_styles' %>

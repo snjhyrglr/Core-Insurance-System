@@ -1,6 +1,11 @@
 wb = xlsx_package.workbook
 styles = wb.styles
 
+# Helper method to convert zero values to '-'
+def format_amount(value)
+  value.to_f == 0 ? '-' : value
+end
+
 # Define styles for better visual appeal
 title_style = styles.add_style(
   b: true,
@@ -70,6 +75,12 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
   date_to = params[:date_to] || Date.today
   subtitle = "Receivables Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
   
+  # Add product category to subtitle if specified
+  if params[:product_category].present?
+    category_name = params[:product_category].titleize
+    subtitle += " (#{category_name} Category)"
+  end
+  
   subtitle_style = styles.add_style(
     b: true,
     sz: 11,
@@ -116,11 +127,6 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       num_fmt: 8,
       bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
     )
-
-    # Helper method to convert zero values to '-'
-    def format_amount(value)
-      value.to_f == 0 ? '-' : value
-    end
 
     sheet.add_row [
       i.coop,

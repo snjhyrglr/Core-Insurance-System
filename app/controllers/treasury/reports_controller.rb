@@ -77,6 +77,12 @@ class Treasury::ReportsController < ApplicationController
                 .with_payment_receipts(params[:date_from], params[:date_to])
 
     @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
+    # Filter by product category if specified
+    if params[:product_category].present?
+      @invoices = @invoices.where(product_category: params[:product_category])
+    end
+
     @with_ledger_entries = params[:with_ledger_entries] == '1'
 
     # @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
@@ -110,6 +116,9 @@ class Treasury::ReportsController < ApplicationController
                 .with_payment_receipts(params[:date_from], params[:date_to])
                 .where(plan: @plan)
 
+    # Filter by branch if user is not head
+    @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
     respond_to do |format|
       format.xlsx {
         filename = 'COLLECTION_PER_PLAN_REPORT.xlsx'
@@ -126,6 +135,12 @@ class Treasury::ReportsController < ApplicationController
                 .order(or_date: :desc)
 
     @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
+    # Filter by product category if specified
+    if params[:product_category].present?
+      @invoices = @invoices.where(product_category: params[:product_category])
+    end
+
     @with_ledger_entries = params[:with_ledger_entries] == '1'
 
     respond_to do |format|
