@@ -73,14 +73,20 @@ class Treasury::ReportsController < ApplicationController
   end
 
   def collection_index
-    @invoices = Treasury::CashierEntry
-                .with_payment_receipts(params[:date_from], params[:date_to])
+    # @invoices = Treasury::CashierEntry
+    #             .with_payment_receipts(params[:date_from], params[:date_to])
 
-    @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+    # @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
+    @receipts = PaymentReceipt.posted.left_joins(:invoices)
+                              .where(receipt_date: params[:date_from]..params[:date_to])
+                              .distinct
+
+    @receipts = @receipts.where(branch: current_user.userable.branch) unless current_user.head?
 
     # Filter by product category if specified
     if params[:product_category].present?
-      @invoices = @invoices.where(product_category: params[:product_category])
+      @receipts = @receipts.where(product_category: params[:product_category])
     end
 
     @with_ledger_entries = params[:with_ledger_entries] == '1'
