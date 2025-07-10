@@ -73,7 +73,9 @@ wb.add_worksheet(name: "Collection Per Plan Report") do |sheet|
     "Amount Collected",
     "VATable Sales",
     "O-Rated Sales",
-    "VAT-Exempt Sales"
+    "VAT-Exempt Sales",
+    "Branch",
+    "Encoded By"
   ], style: header_style
 
   total_amount = 0
@@ -105,8 +107,10 @@ wb.add_worksheet(name: "Collection Per Plan Report") do |sheet|
       pr&.amount,
       i.vatable_amount,
       i.zero_rated,
-      i.vat_exempt
-    ], style: [bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style]
+      i.vat_exempt,
+      i.branch&.branch_code,
+      i.employee
+    ], style: [bordered_style, bordered_style, bordered_date, bordered_style, bordered_date, bordered_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, currency_style, bordered_style, bordered_style]
 
     total_amount += i.amount
     total_vat += i.vat
@@ -121,8 +125,8 @@ wb.add_worksheet(name: "Collection Per Plan Report") do |sheet|
   end
 
   sheet.add_row [
-    "Total", "", "", "", "", "", total_amount, total_vat, total_service_fee, total_withholding_tax, total_unuse, total_deposit, total_amount_collected, total_vatable_amount, total_zero_rated, total_vat_exempt
-  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
+    "Total", "", "", "", "", "", total_amount, total_vat, total_service_fee, total_withholding_tax, total_unuse, total_deposit, total_amount_collected, total_vatable_amount, total_zero_rated, total_vat_exempt, "", ""
+  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
 
-  sheet.column_widths 25, 15, 15, 15, 15, 35, 15, 10, 15, 15, 10, 15, 15, 15, 15, 15
+  sheet.column_widths 25, 15, 15, 15, 15, 35, 15, 10, 15, 15, 10, 15, 15, 15, 15, 15, 15, 20
 end 

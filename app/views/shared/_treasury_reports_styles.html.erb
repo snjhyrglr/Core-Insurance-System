@@ -1,0 +1,315 @@
+<style>
+  /* Treasury Reports Container */
+  .treasury-reports-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+  }
+
+  /* Header Section */
+  .reports-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    padding: 3rem;
+    color: white;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+
+  .reports-header h1 {
+    color: white !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .header-illustration .stats-card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-item i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .stat-number {
+    font-size: 1.5rem;
+    font-weight: bold;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  /* Main Form Card */
+  .reports-form-card .card {
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .reports-form-card .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15) !important;
+  }
+
+  .bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  }
+
+  .header-icon {
+    background: rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 1rem;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Form Sections */
+  .form-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 2rem;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+
+  .form-section:hover {
+    background: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+
+  .section-header h4, .section-header h5 {
+    color: #2c3e50;
+  }
+
+  .section-header i {
+    font-size: 1.2em;
+  }
+
+  /* Form Controls */
+  .form-select {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+
+  .form-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  }
+
+  .form-select-lg {
+    font-size: 1.1rem;
+    padding: 1rem 1.5rem;
+  }
+
+  /* Date Fields */
+  .date-field-wrapper {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+  }
+
+  .date-field-wrapper:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+  }
+
+  .date-field-wrapper .form-control {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .date-field-wrapper .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  }
+
+  /* Category Options */
+  .category-options {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  }
+
+  .product-category-options .form-check {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .product-category-options .form-check:hover {
+    background: #f8f9fa;
+  }
+
+  .product-category-options .form-check:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-check-input {
+    width: 1.2em;
+    height: 1.2em;
+    margin-top: 0.1em;
+  }
+
+  .form-check-input:checked {
+    background-color: #667eea;
+    border-color: #667eea;
+  }
+
+  /* Switch Toggle */
+  .form-switch .form-check-input {
+    width: 2.5em;
+    height: 1.25em;
+  }
+
+  /* Action Button */
+  .form-actions .btn {
+    border-radius: 15px;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-actions .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  .form-actions .btn:disabled {
+    opacity: 0.6;
+    transform: none;
+  }
+
+  .btn-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Quick Stats */
+  .quick-stats .stat-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .quick-stats .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+  }
+
+  .stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 1.5rem;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    color: #6c757d;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .form-section {
+    animation: fadeInUp 0.6s ease forwards;
+  }
+
+  .form-section:nth-child(1) { animation-delay: 0.1s; }
+  .form-section:nth-child(2) { animation-delay: 0.2s; }
+  .form-section:nth-child(3) { animation-delay: 0.3s; }
+  .form-section:nth-child(4) { animation-delay: 0.4s; }
+
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .reports-header {
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    .reports-header .d-flex {
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .form-section {
+      padding: 1.5rem;
+    }
+
+    .quick-stats .col-md-3 {
+      margin-bottom: 1rem;
+    }
+  }
+
+  /* Loading States */
+  .btn-loading .spinner-border {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  /* Accessibility */
+  .form-label:focus-within {
+    color: #667eea;
+  }
+
+  /* Custom Scrollbar */
+  .reports-form-card ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .reports-form-card ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  .reports-form-card ::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 10px;
+  }
+
+  .reports-form-card ::-webkit-scrollbar-thumb:hover {
+    background: #5a6fd8;
+  }
+</style> 
