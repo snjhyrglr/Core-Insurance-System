@@ -77,6 +77,23 @@ class Batch < ApplicationRecord
 
   #* Class Methods *#
 
+  def self.recompute(batches, current_user=nil, group_remit: nil)
+    ctr = 0
+
+    batches.each do |batch|
+      initial_prem = batch.premium
+      batch.set_premium_and_service_fees(batch.agreement_benefit, group_remit)
+
+      if initial_prem != batch.premium
+        batch.batch_remarks.create!(remark: "Recomputed premium from #{initial_prem} to #{batch.premium}", user: current_user.userable, status: :cov_adjust)
+      end
+
+      ctr += 1 if batch.save!
+    end
+
+    ctr
+  end
+
   def self.get_member_gyrt_coverages(member)
     joins(coop_member: :member).where(member: { id: member.id })
   end
@@ -180,7 +197,7 @@ class Batch < ApplicationRecord
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)
     acronym = agreement.plan.acronym
-    
+
     case acronym
     when "GYRTBR", "GYRTFR", "GYRT", "GYRTF", "SIP", "GBLISS", "YES", "KOOPamilya", 'I-CARD'
       batch.set_premium_and_service_fees(rank.present? ? rank : :principal, group_remit, premium) # Determine premium based on rank and batch
