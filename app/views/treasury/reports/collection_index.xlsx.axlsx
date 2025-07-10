@@ -60,7 +60,7 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
   # Title with merged cells
   sheet.add_row ["COLLECTION REPORT"], style: title_style
   sheet.merge_cells("A1:Q1")
-  sheet.row_style(1, title_style, col_range: 0..16)
+  sheet.row_style(1, title_style, col_range: 0..18)
   
   # Add empty row for spacing
   sheet.add_row []
@@ -88,7 +88,7 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
   sheet.add_row [
     "Name of Customer", "Invoice No.", "Invoice Date", "CR No.", "CR Date", "Nature of Service", "Agent",
     "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales"
+    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
   ], style: header_style
 
   # Data rows with alternating colors
@@ -140,8 +140,10 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
       format_amount(pr&.amount || 0),
       format_amount(i.vatable_amount),
       format_amount(i.zero_rated),
-      format_amount(i.vat_exempt)
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+      format_amount(i.vat_exempt),
+      pr&.branch&.branch_code || 'N/A',
+      pr&.creator&.get_fullname || 'N/A'
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
 
     # If option enabled, add ledger entries for this payment receipt
     if defined?(@with_ledger_entries) && @with_ledger_entries && pr.present? && pr.general_ledgers.any?
@@ -189,11 +191,12 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
     format_amount(@invoices.joins(:payment_receipts).sum('payment_receipts.amount')),
     format_amount(@invoices.sum(:vatable_amount)),
     format_amount(@invoices.sum(:zero_rated)),
-    format_amount(@invoices.sum(:vat_exempt))
-  ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
+    format_amount(@invoices.sum(:vat_exempt)),
+    "", ""
+  ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
 
   # Set column widths for better readability
-  sheet.column_widths 25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12
+  sheet.column_widths 25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
   
   # Set row heights
   sheet.rows[0].height = 25  # Title row

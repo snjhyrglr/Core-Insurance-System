@@ -88,7 +88,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
   sheet.add_row [
     "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Days Overdue", "Nature of Service",
     "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales"
+    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
   ], style: header_style
 
   # Data rows with alternating colors
@@ -138,8 +138,10 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       format_amount(i.payment_receipts.posted.sum(:amount)),
       format_amount(i.vatable_amount),
       format_amount(i.zero_rated),
-      format_amount(i.vat_exempt)
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+      format_amount(i.vat_exempt),
+      i.branch&.branch_code || 'N/A',
+      i.employee || 'N/A'
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
 
     # If option enabled, add ledger entries for this invoice
     if defined?(@with_ledger_entries) && @with_ledger_entries && i.general_ledgers.any?
@@ -185,11 +187,12 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
     format_amount(@invoices.sum('payment_receipts.amount')),
     format_amount(@invoices.sum(:vatable_amount)),
     format_amount(@invoices.sum(:zero_rated)),
-    format_amount(@invoices.sum(:vat_exempt))
-  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
+    format_amount(@invoices.sum(:vat_exempt)),
+    "", ""
+  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
 
   # Set column widths for better readability
-  sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12
+  sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
   
   # Set row heights
   sheet.rows[0].height = 25  # Title row

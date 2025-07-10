@@ -75,9 +75,8 @@ class Treasury::ReportsController < ApplicationController
   def collection_index
     @invoices = Treasury::CashierEntry
                 .with_payment_receipts(params[:date_from], params[:date_to])
-                .by_plan(params[:product])
-                .by_agent(params[:agent])
 
+    @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
     @with_ledger_entries = params[:with_ledger_entries] == '1'
 
     # @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
@@ -126,9 +125,8 @@ class Treasury::ReportsController < ApplicationController
                 .within_or_date(params[:date_from], params[:date_to])
                 .order(or_date: :desc)
 
+    @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
     @with_ledger_entries = params[:with_ledger_entries] == '1'
-
-    @pagy, @pagy_invoices = pagy(@invoices, items: 50)
 
     respond_to do |format|
       format.xlsx {
