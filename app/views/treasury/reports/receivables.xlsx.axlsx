@@ -97,15 +97,17 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
 
   # Header row with enhanced styling
   sheet.add_row [
-    "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Days Overdue", "Nature of Service",
+    "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service",
     "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
     "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
   ], style: header_style
 
   # Data rows with alternating colors
   row_count = 0
+  total_collected = 0
   @invoices.order(or_date: :desc).each do |i|
     row_count += 1
+    total_collected += i.payment_receipts.posted.sum(:amount)
     
     # Alternate row colors
     alt_data_style = styles.add_style(
@@ -128,12 +130,28 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
     )
 
+    due_date = (i.or_date + 90.days).to_date
+    ageing = if i.payment_receipts.empty?
+               (Date.today - i.or_date).to_i
+             else
+               0
+             end
+
+    days_overdue = if i.payment_receipts.empty?
+                    (Date.today - due_date).to_i
+                  else
+                    (i.payment_receipts.posted.maximum(:receipt_date) - due_date).to_i
+                  end
+    days_overdue = 0 if days_overdue < 0
+
+
     sheet.add_row [
       i.coop,
       i.or_no,
       i.or_date,
-      nil,  # Due date - not available in current data
-      nil,  # Days overdue - not calculated in current data
+      due_date,
+      ageing,
+      days_overdue,
       i.agreement&.plan&.to_s || i.particulars || 'N/A',
       format_amount(i.amount),
       format_amount(i.vat),
@@ -147,7 +165,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       format_amount(i.vat_exempt),
       i.branch&.branch_code || 'N/A',
       i.employee || 'N/A'
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
 
     # If option enabled, add ledger entries for this invoice
     if defined?(@with_ledger_entries) && @with_ledger_entries && i.general_ledgers.any?
@@ -183,19 +201,19 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
 
   # Total row with enhanced styling
   sheet.add_row [
-    "TOTAL", "", "", "", "", "",
+    "TOTAL", "", "", "", "", "", "",
     format_amount(@invoices.sum(:amount)),
     format_amount(@invoices.sum(:vat)),
     format_amount(@invoices.sum(:service_fee)),
     format_amount(@invoices.sum(:withholding_tax)),
     format_amount(@invoices.sum(:unuse)),
     format_amount(@invoices.sum(:deposit)),
-    format_amount(@invoices.sum('payment_receipts.amount')),
+    format_amount(total_collected),
     format_amount(@invoices.sum(:vatable_amount)),
     format_amount(@invoices.sum(:zero_rated)),
     format_amount(@invoices.sum(:vat_exempt)),
     "", ""
-  ], style: [total_label_style, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+  ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
 
   # Set column widths for better readability
   sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
