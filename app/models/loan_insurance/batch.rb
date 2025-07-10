@@ -34,7 +34,7 @@ class LoanInsurance::Batch < Batch
 
   #* Class Methods *#
 
-  def self.recompute(batches, current_user=nil, group_remit: nil)
+  def self.recompute(batches, current_user=nil)
 
     # Agreement ID = 873 is special case for DIVISORIA TRADERS DEVELOPMENT COOPERATIVE that computes premium by days not by terms
     agreement = batches.first.group_remit.agreement
