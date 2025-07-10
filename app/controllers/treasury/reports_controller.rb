@@ -136,7 +136,6 @@ class Treasury::ReportsController < ApplicationController
   def receivables
     @invoices = Treasury::CashierEntry
                 .posted
-                .where.missing(:payment_receipts)
                 .within_or_date(params[:date_from], params[:date_to])
                 .order(or_date: :desc)
 
