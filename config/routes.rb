@@ -223,6 +223,7 @@ Rails.application.routes.draw do
       get :prod_summary
       get :treasury
       get :sales_marketing
+      get :und_inventory
     end
   end
 
@@ -342,6 +343,7 @@ Rails.application.routes.draw do
     get :select_agreement, on: :member
     get :details, on: :member
     get :get_plan, on: :member
+    get :reindex, on: :collection
   end
   resources :coop_banks
   resources :coop_branches

@@ -85,7 +85,7 @@ class ProcessCoveragesController < ApplicationController
       # teams = EmployeeTeam.where(employee: current_user.userable).pluck(:team_id)
       teams = Employee.where(branch: current_user.userable.branch)
 
-      @overall_coverages = ProcessCoverage.where(team: current_user.userable.teams)
+      @overall_coverages = ProcessCoverage.where(branch: current_user.userable.branch)
       @approved_coverages = @overall_coverages.where(status: :approved)
       @denied_coverages = @overall_coverages.where(status: :denied)
       @on_process_coverages = @overall_coverages.where(status: :for_process)
@@ -94,10 +94,12 @@ class ProcessCoveragesController < ApplicationController
       @for_process_coverages = @process_coverages_x.where(status: :for_process)
       @coop_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 0 })
       @mis_coverages = @for_process_coverages.joins(:group_remit).where(group_remits: { mis_entry: 1 })
-      @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
+      # @approved_process_coverages = @process_coverages_x.where(status: :approved).order(process_date: :desc)
+      @approved_process_coverages = ProcessCoverage.approved_branch_process_coverages(current_user)
       @request_reprocess_coverages = ProcessCoverage.branch_for_reprocess_approval(current_user)
       @reassess_coverages = @process_coverages_x.where(status: :reassess)
-      @denied_process_coverages = @process_coverages_x.where(status: :denied)
+      # @denied_process_coverages = @process_coverages_x.where(status: :denied)
+      @denied_process_coverages = ProcessCoverage.denied_branch_process_coverages(current_user)
       @for_approval_pcs = ProcessCoverage.team_pc_for_approval(teams, current_user)
 
       @coverages_total_processed = ProcessCoverage.where(status: [:approved, :denied, :reprocess])

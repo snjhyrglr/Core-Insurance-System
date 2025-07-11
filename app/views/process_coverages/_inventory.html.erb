@@ -3,12 +3,12 @@
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title text-center" id="staticBackdropLabel">
-          <%= "#{current_user.userable.teams.first.name} INVENTORY " %>
+          <%= "#{current_user.userable.branch.name} INVENTORY ".upcase %>
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <h5>Team's over-all count</h5>
+        <h5>Branch's over-all count</h5>
         <ul class="list-group lead">
           <li class="list-group-item">
             <div class="row">
@@ -19,7 +19,7 @@
                 :
               </div>
               <div class="col-5">
-                <%= current_user.userable.teams.first.for_assignment_count %>
+                <%= ProcessCoverage.received_team_process_coverages(current_user).count %>
               </div>
             </div>
           </li>
@@ -32,7 +32,7 @@
                 :
               </div>
               <div class="col-5">
-                <%= current_user.userable.teams.first.for_process_count %>
+                <%= ProcessCoverage.selected_team_process_coverage(current_user).count %>
               </div>
             </div>
           </li>
@@ -45,7 +45,7 @@
                 :
               </div>
               <div class="col-5">
-                <%= current_user.userable.teams.first.approved_count %>
+                <%= ProcessCoverage.processed_branch_process_coverages(current_user).count %>
               </div>
             </div>
           </li>
@@ -53,9 +53,9 @@
         <hr>
         <h5>by Analysts count</h5>
         <ul class="list-group">
-          <% current_user.userable.teams.first.get_team_members.each do |member| %>
+          <% current_user.userable.branch.get_analysts.each do |member| %>
             <li class="list-group-item">
-              <%= content_tag :span, member.employee.get_fullname, class: "lead" %>
+              <%= content_tag :span, member.get_fullname, class: "lead" %>
               <br>
               <div class="ms-5">
                 <div class="row">
@@ -66,7 +66,7 @@
                     :
                   </div>
                   <div class="col-5">
-                    <%= member.employee.get_for_process_count %>
+                    <%= member.get_for_process_count %>
                   </div>
                 </div>
                 <hr>
@@ -78,13 +78,50 @@
                     :
                   </div>
                   <div class="col-5">
-                    <%= member.employee.get_approved_count %>
+                    <%= ProcessCoverage.approved_process_coverage_analyst(member.user).count + ProcessCoverage.denied_process_coverage_analyst(member.user).count %>
+                  </div>
+                </div>
+              </div>
+            </li>
+          <% end %>
+          <% if current_user.head? || current_user.branch_head? %>
+            <li class="list-group-item">
+              <%= content_tag :span, current_user.userable.get_fullname, class: "lead" %>
+              <br>
+              <div class="ms-5">
+                <div class="row">
+                  <div class="col-5">
+                    FOR PROCESS
+                  </div>
+                  <div class="col-2">
+                    :
+                  </div>
+                  <div class="col-5">
+                    <%= current_user.userable.get_for_process_count %>
+                  </div>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-5 text-success">
+                    PROCESSED
+                  </div>
+                  <div class="col-2">
+                    :
+                  </div>
+                  <div class="col-5">
+                    <%= ProcessCoverage.approved_process_coverage_analyst(current_user).count + ProcessCoverage.denied_process_coverage_analyst(current_user).count %>
                   </div>
                 </div>
               </div>
             </li>
           <% end %>
         </ul>
+      </div>
+      <div class="modal-footer">
+        <%= link_to 'Download <i class="bi bi-filetype-xlsx"></i>'.html_safe, 
+          und_inventory_dashboards_path(format: :csv),
+          class: "btn btn-sm btn-outline-success" 
+        %>
       </div>
     </div>
   </div>

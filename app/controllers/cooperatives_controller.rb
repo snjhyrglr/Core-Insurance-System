@@ -2,6 +2,11 @@ class CooperativesController < ApplicationController
   # before_action :set_cooperative, only: %i[ show edit update destroy ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
 
+  def reindex
+    Cooperative.reindex!
+
+    redirect_to cooperatives_path, notice: 'Cooperatives reindexed'
+  end
   # GET /cooperatives or /cooperatives.json
   def index
 

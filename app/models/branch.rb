@@ -23,7 +23,7 @@ class Branch < ApplicationRecord
   end
 
   def get_analysts
-    employees.includes(:user).where(user: { rank: :analyst })
+    employees.includes(:user).where(user: { rank: :analyst, approved: true })
   end
 
   def get_head_underwriter

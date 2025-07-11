@@ -4,6 +4,7 @@
       <%= content_tag :h3, "List of Cooperatives", class: 'text-primary' %>
       <% if current_user.admin? || current_user.admin_marketing? || current_user.is_mis? %>
         <%= link_to 'Add Cooperative', new_cooperative_path, class: 'btn btn-primary', data: { turbo_frame: "remote_modal" } %>
+        <%= link_to 'Reindex', reindex_cooperatives_path, class: 'btn btn-secondary', onclick: "return confirm('Are you sure you want to reindex cooperatives?')" %>
       <% end %>
     </div>
   </div>
