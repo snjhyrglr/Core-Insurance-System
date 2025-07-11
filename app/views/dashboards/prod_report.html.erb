@@ -2,14 +2,18 @@
 <div class="card mb-2">
   <div class="card-body">
     <%= form_with url: prod_report_dashboards_path, builder: SimpleForm::FormBuilder, method: :get, data: { turbo: false } do |f| %>
-      <% analysts = [["All", 0]] + Employee.get_analysts(current_user).map { |analyst| [analyst.signed_fullname, analyst.id] } %>
+      <% if current_user.head? || current_user.branch_head? %>
+        <% analysts = [["All", 0]] + Employee.get_analysts(current_user).map { |analyst| [analyst.signed_fullname, analyst.id] } %>
+      <% end %>
       <% process_types = ProcessCoverage::STATUSES.map { |status| [status[0], status[1]] } %>
       <div class="row">
-        <%= f.input :emp_id, as: :select, collection: analysts, 
-          label: "Select UA",
-          input_html: { class: "form-select" }, 
-          wrapper_html: { class: "col-md-3" }, 
-          selected: params[:emp_id] %>
+        <% if current_user.head? || current_user.branch_head? %>
+          <%= f.input :emp_id, as: :select, collection: analysts, 
+            label: "Select UA",
+            input_html: { class: "form-select" }, 
+            wrapper_html: { class: "col-md-3" }, 
+            selected: params[:emp_id] %>
+        <% end %>
         <div class="col-md-4 row">
           <%= f.input :date_from, as: :string, label: "From", input_html: { 
               value: params[:date_from],
@@ -58,7 +62,7 @@
       <th>UND Status</th>
       <th>MIS Status</th>
       <th>Collection Receipt</th>
-      <th>Created at</th>
+      <th>Dates</th>
     </thead>
     <tbody>
       <% if @process_coverages.present? %>
@@ -91,7 +95,10 @@
                 <% end %>
               <% end %>
             </td>
-            <td><%= month_day_year(pc.created_at) %></td>
+            <td>
+              <%= "Created at: #{month_day_year(pc.created_at)}"  %> <br>
+              <%= "Process Date: #{month_day_year(pc.process_date)}"  %>
+            </td>
           </tr>
         <% end %>
       <% else %>

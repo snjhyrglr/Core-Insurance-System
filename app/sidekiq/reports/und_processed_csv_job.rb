@@ -59,7 +59,7 @@ class Reports::UndProcessedCsvJob
   def fetch_process_coverages_with_associations
     # Eagerly load associations to prevent N+1 queries
     if @team_pcs.nil?
-      @employee.get_process_coverages(@type, @date_from, @date_to)
+      ProcessCoverage.analyst_get_reports(@type, @date_from, @date_to, @current_user)
     else
       ProcessCoverage.get_reports(@type, @date_from, @date_to, @current_user)
     end

@@ -1,9 +1,41 @@
 class Cooperative < ApplicationRecord
+  include MeiliSearch::Rails
+  extend Pagy::Meilisearch
+  ActiveRecord_Relation.include Pagy::Meilisearch
+
   validates :name, presence: true
   validates :registration_number, uniqueness: true, allow_nil: true, allow_blank: true
 
   after_commit :reindex_cashier_entries
   before_save :upcase_name
+
+  meilisearch do
+    attribute :name, :registration_number, :old_code
+    attribute :address do
+      get_address
+    end
+    attribute :coop_type_name do
+      coop_type&.name
+    end
+    attribute :geo_region_name do
+      geo_region&.name
+    end
+    attribute :geo_province_name do
+      geo_province&.name
+    end
+    attribute :geo_municipality_name do
+      geo_municipality&.name
+    end
+    attribute :geo_barangay_name do
+      geo_barangay&.name
+    end
+
+    searchable_attributes [:name, :registration_number, :old_code, :address]
+    filterable_attributes [:coop_type_name, :geo_region_name, :geo_province_name, :geo_municipality_name, :geo_barangay_name]
+    sortable_attributes [:name, :registration_number, :created_at, :updated_at]
+  end
+
+  scope :meilisearch_import, -> { includes(:coop_type, :geo_region, :geo_province, :geo_municipality, :geo_barangay) }
 
   has_many :payees, dependent: :destroy
   has_many :coop_users, dependent: :destroy

@@ -544,9 +544,9 @@ class DashboardsController < ApplicationController
 
   def prod_report
     if params[:date_from].present? && params[:date_to].present?
+      @date_from = Date.strptime(params[:date_from], "%m-%d-%Y")
+      @date_to = Date.strptime(params[:date_to], "%m-%d-%Y")
       if params[:emp_id].present?
-        @date_from = params[:date_from]
-        @date_to = params[:date_to]
         case params[:emp_id]
         when '0' then
           @emp = 'PROCESS COVERAGES'
@@ -558,10 +558,13 @@ class DashboardsController < ApplicationController
       else
         if current_user.life_ops_head? || current_user.senior_officer?
           @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
-                              .where(created_at: @date_from..@date_tom, territory: { id: current_user.userable.branch.territory.id })
+                              .where(created_at: @date_from..@date_to, territory: { id: current_user.userable.branch.territory.id })
         elsif current_user.head? || current_user.branch_head?
           @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
-                              .where(created_at: @date_from..@date_tom, branch_id: current_user.userable.branch.id)
+                              .where(created_at: @date_from..@date_to, branch_id: current_user.userable.branch.id)
+        else
+          @process_coverages = ProcessCoverage.includes(group_remit: { agreement: { team: { branch: :territory }}})
+                              .where(created_at: @date_from..@date_to, processor: current_user.userable)
         end
       end
 
@@ -576,12 +579,22 @@ class DashboardsController < ApplicationController
       format.csv {
         return redirect_to prod_report_dashboards_path, alert: 'No records found.' unless @process_coverages.present?
         if @emp.is_a? String
-          Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from, @date_to, params[:process_type].to_i, current_user.id, true)
+          Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from.to_s, @date_to.to_s, params[:process_type].to_i, current_user.id, true)
         else
-          Reports::UndProcessedCsvJob.perform_async(params[:emp_id], @date_from, @date_to, params[:process_type].to_i, current_user.id)
+          Reports::UndProcessedCsvJob.perform_async(current_user.userable.id, @date_from.to_s, @date_to.to_s, params[:process_type].to_i, current_user.id)
         end
 
         redirect_to request.referrer, notice: "Report generation started. You'll be notified when it's ready."
+      }
+    end
+  end
+
+  def und_inventory
+    respond_to do |format|
+      format.csv {
+        Reports::UndInventoryCsvJob.perform_async(current_user.id)
+
+        redirect_to process_coverages_path, notice: "Report generation started. You'll be notified when it's ready."
       }
     end
   end

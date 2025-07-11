@@ -149,6 +149,18 @@ class ProcessCoverage < ApplicationRecord
     includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch).order(created_at: :asc)
   }
 
+  scope :processed_branch_process_coverages, -> (current_user) {
+    includes(:group_remit).where(status: [:approved, :denied], branch: current_user.userable.branch).order(created_at: :asc)
+  }
+
+  scope :approved_branch_process_coverages, -> (current_user) {
+    includes(:group_remit).where(status: :approved, branch: current_user.userable.branch).order(created_at: :asc)
+  }
+
+  scope :denied_branch_process_coverages, -> (current_user) {
+    includes(:group_remit).where(status: :denied, branch: current_user.userable.branch).order(created_at: :asc)
+  }
+
   scope :received_territory_process_coverages, -> (current_user) {
     # where(status: :for_process, processor: nil, team: current_user.userable.teams)
     includes(:group_remit).where(status: :for_process, processor: nil, branch: current_user.userable.branch.territory.branches.pluck(:id)).order(created_at: :asc)
@@ -460,6 +472,18 @@ class ProcessCoverage < ApplicationRecord
   def get_lppi_expiry
     self&.group_remit&.batches&.order(expiry_date: :asc)&.pluck(:expiry_date)&.last
   end
+  
+  def self.analyst_get_reports(type, date_from, date_to, current_user)
+    
+    case type
+    when 0
+      where(created_at: date_from..date_to, processor: current_user.userable).order(created_at: :asc)
+    when 1
+      where(status: :for_process, created_at: date_from..date_to, processor: current_user.userable).order(created_at: :asc)
+    when 2
+      where(status: [:approved, :denied], created_at: date_from..date_to).order(created_at: :asc)
+    end
+  end
 
   def self.team_process_coverages(team, current_user=nil)
     where(branch: current_user.userable.branch).order(created_at: :desc)
@@ -703,8 +727,8 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def self.get_reports(type, date_from, date_to, current_user)
-    date_from = Date.strptime(date_from, "%m-%d-%Y")
-    date_to = Date.strptime(date_to, "%m-%d-%Y")
+    # date_from = Date.strptime(date_from, "%m-%d-%Y")
+    # date_to = Date.strptime(date_to, "%m-%d-%Y")
 
     case type
     when 0 # ALL status
