@@ -2,7 +2,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include BatchesLoader
   include CsvGenerator
 
-  before_action :set_agreement, only: %i[index new show sii_index]
+  before_action :set_agreement, only: %i[new show sii_index]
   before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return recompute detach_ar]
 
   def index
