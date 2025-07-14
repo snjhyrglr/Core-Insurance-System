@@ -1,0 +1,26 @@
+<div class="container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Cooperative</th>
+        <th>Remittance Name</th>
+        <th>Created</th>
+        <th>Submit to Underwriting</th>
+        <th>Date Processed</th>
+        <th>Submit for Invoice</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @group_remits.each do |group_remit| %>
+        <tr>
+          <td><%= group_remit.cooperative.name %></td>
+          <td><%= group_remit.name %></td>
+          <td><%= group_remit.created_at.strftime('%B %d, %Y') %></td>
+          <td><%= group_remit.process_coverage.created_at.strftime('%B %d, %Y') %></td>
+          <td><%= group_remit.process_coverage.process_date.present? ? group_remit.process_coverage.process_date&.strftime('%B %d, %Y') : 'N/A' %></td>
+          <td><%= group_remit.process_coverage.invoice_requests.present? ? group_remit.process_coverage.invoice_requests&.first&.created_at&.strftime('%B %d, %Y') : 'N/A' %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

@@ -8,6 +8,10 @@ class GroupRemitsController < InheritedResources::Base
   before_action :set_group_remit, only: %i[show edit update destroy submit payment gyrt_summary destroy_batches mis_return und_return]
   # before_action :set_members, only: %i[new create edit update]
 
+  def tracking
+    @group_remits = GroupRemit.includes(:process_coverage, agreement: :cooperative).where.not(process_coverage: { status: :migrated })
+  end
+
   def renewal
 
     @group_remit = GroupRemit.find_by(id: params[:id])
