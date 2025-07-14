@@ -386,6 +386,8 @@ Rails.application.routes.draw do
     get 'denied_members', to: 'denied_members#index'
     get 'download_csv', to: 'denied_members#download_csv'
     delete 'destroy_all', to: 'denied_members#destroy_all'
+    delete :detach_ar, on: :member
+
     get :submit, on: :member
     get :renewal, on: :member
     get :gyrt_summary, on: :member
@@ -491,6 +493,8 @@ Rails.application.routes.draw do
       post :create_deposit, on: :member
       get :show_deposits, on: :member
       delete :destroy_deposit, on: :member
+      delete :detach_ar, on: :member
+      
 
 
     end
@@ -740,4 +744,9 @@ Rails.application.routes.draw do
   resources :reports, only: [:index] do
     get :status, on: :member
   end
+
+  # Update of Reference Receipt Group Remits Amount
+  resources :reference_receipt_group_remits, only: [:update]
+
+
 end

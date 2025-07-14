@@ -58,19 +58,17 @@ class MembersController < InheritedResources::Base
   end
 
   def new
-    # byebug
     # if params[:coop_id].present?
     #   @cooperative = Cooperative.find(params[:coop_id])
     # end
+
     if current_user.userable_type == "CoopUser"
       @cooperative = @my_coop
+    elsif params[:c_id].present?
+      @cooperative = Cooperative.find(params[:c_id])
     else
       @cooperative = Cooperative.find(params[:c])
     end
-    if params[:c_id].present?
-      @cooperative = Cooperative.find(params[:c_id])
-    end
-
 
     @group_remit = GroupRemit.find(params[:group_remit_id]) if params[:group_remit_id].present?
     denied_enrollee = DeniedEnrollee.find(params[:de]) if params[:de].present?
@@ -83,7 +81,7 @@ class MembersController < InheritedResources::Base
     @coop_member = @member.coop_members.build
     @coop_member.cooperative = @cooperative
     @prov = @muni = @brgy = []
-    set_dummy_value if Rails.env.development?
+    # set_dummy_value if Rails.env.development?
     # raise "error"
   end
 

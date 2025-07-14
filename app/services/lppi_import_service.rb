@@ -7,11 +7,21 @@ class LppiImportService
     @cooperative = cooperative
     @agreement = @group_remit.agreement
     @current_user = current_user
+
+    
+
     @headers = [
       "No", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender",
       "Age", "Sum Insured", "Effectivity Date", "Expiry Date", "Loan Type", "Term", "Gross Premium", "Service Fee", "Net Premium",
       "Unuse Effectivity Date", "Unuse Loan Amount", "Unused Premium"
     ]
+
+    @headers_with_maturity = [
+    "No", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender",
+    "Age", "Amount of Loan", "Release Date", "Maturity Date", "Sum Insured",
+    "Effectivity Date", "Expiry Date", "Loan Type", "Term", "Gross Premium", "Service Fee", "Net Premium",
+    "Unuse Effectivity Date", "Unuse Loan Amount", "Unused Premium"
+  ]
 
     @progress_tracker = @group_remit.create_progress_tracker(progress: 0.0)
   end
@@ -34,6 +44,9 @@ class LppiImportService
     end
     # missing_headers = check_missing_headers("Listing", @headers, headers)
     # return missing_headers if missing_headers
+
+    
+
 
     total_members = spreadsheet.drop(1).count
     progress_counter = 0
@@ -81,23 +94,59 @@ class LppiImportService
     end
   end
 
+  # def parse_file(sheet_name)
+  #   begin
+  #     rows = @spreadsheet.sheet(sheet_name).parse
+
+  
+  #     # Peek ahead to determine which headers to use
+  #     sample_row = rows[14] || []
+  #     headers_to_use = sample_row.include?("Maturity Date") ? @headers_with_maturity : @headers
+      
+  #     file = rows[14..-1].map do |row|
+  #       headers_to_use.zip(row).to_h
+  #     end.delete_if { |row| row.values.all?(&:blank?) }
+  
+  #   rescue RangeError
+  #     return nil
+  #   end
+  
+  #   file
+  # end
+
+
   def parse_file(sheet_name)
-    # Get all rows from the sheet
     begin
       rows = @spreadsheet.sheet(sheet_name).parse
-
-      # Drop the first 15 rows (0-15) to start from row 16
-      # Then create hashes with the correct headers
-      file = rows[14..-1].map do |row|
-        @headers.zip(row).to_h
-      end.delete_if { |row| row.values.all?(&:blank?) }
-    rescue RangeError
+  
+      # Dynamically locate the actual header row by checking for known keywords
+      # like "Maturity Date" or "Last Name" within the first few rows.
+      header_row_index = rows.find_index do |row|
+        row&.include?("Maturity Date") || row&.include?("Last Name")
+      end
+  
+      return nil unless header_row_index
+  
+      sample_row = rows[header_row_index]
+      headers_to_use = sample_row.include?("Maturity Date") ? @headers_with_maturity : @headers
+  
+      # Map each data row (after the header row) to a hash using the selected headers
+      file = rows[(header_row_index)..-1].map do |row|
+        headers_to_use.zip(row).to_h
+      end.reject { |row| row.values.all?(&:blank?) }
+  
+    rescue RangeError => e
+      Rails.logger.error("RangeError while parsing file: #{e.message}")
       return nil
+    rescue => e
+      Rails.logger.error("Unexpected error while parsing file: #{e.class} - #{e.message}")
+      raise e
     end
-
+  
     file
   end
-
+  
+  
   def check_missing_headers(sheet_name, expected_headers, actual_headers)
     missing_headers = expected_headers - actual_headers
     if missing_headers.any?
@@ -135,6 +184,8 @@ class LppiImportService
       suffix: capitalize_then_squish(row["Suffix"]),
       birth_date: row["Birthdate"],
       gender: capitalize_then_squish(row["Gender"]),
+      release_date: row["Release Date"].presence,
+      maturity_date: row["Maturity Date"].presence,
       sum_insured: row["Sum Insured"].to_f,
       effectivity_date: row["Effectivity Date"],
       expiry_date: row["Expiry Date"],

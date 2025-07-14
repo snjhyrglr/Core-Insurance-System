@@ -76,7 +76,6 @@ class Batch < ApplicationRecord
   alias_attribute :remarks, :batch_remarks
 
   #* Class Methods *#
-
   def self.get_member_gyrt_coverages(member)
     joins(coop_member: :member).where(member: { id: member.id })
   end
@@ -180,7 +179,7 @@ class Batch < ApplicationRecord
 
   def self.check_plan(agreement, batch, rank, group_remit, premium)
     acronym = agreement.plan.acronym
-    
+
     case acronym
     when "GYRTBR", "GYRTFR", "GYRT", "GYRTF", "SIP", "GBLISS", "YES", "KOOPamilya", 'I-CARD'
       batch.set_premium_and_service_fees(rank.present? ? rank : :principal, group_remit, premium) # Determine premium based on rank and batch

@@ -1,0 +1,41 @@
+class Accounting::Disbursement < Accounting::Voucher
+  include Filterable
+
+  validates_presence_of :treasury_account_id, :amount
+
+  # has_many :business_checks, class_name: "Treasury::BusinessCheck", foreign_key: :voucher_id, dependent: :destroy
+
+  # scope :for_business_check, -> {
+  #   where(status: :posted, claimable: false, audit: :approved)
+  # }
+
+  def self.disbursement_book_pdf(employee_id, date_from, date_to, type)
+    Reports::BooksPdfJob.perform_async(employee_id, date_from, date_to, type)
+  end
+
+  def reference
+    "#{self.voucher}"
+  end
+
+  def payment_type
+    'Disbursement Voucher'
+  end
+
+  def entry_type
+    'dv'
+  end
+
+  def total_amount
+    amount
+  end
+
+  private
+
+  # def format_cv_no
+  #   self.voucher = "CV#{self.voucher}"
+  # end
+
+  def self.ransackable_attributes(auth_object = nil)
+    ["voucher"]
+  end
+end

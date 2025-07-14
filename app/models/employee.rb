@@ -46,10 +46,16 @@ class Employee < ApplicationRecord
   end
 
   def self.get_analysts(current_user)
-    if current_user.head? || current_user.branch_head? 
-      includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.id, department_id: [17, 23, 21, 20])
-    elsif current_user.life_ops_head? || current_user.senior_officer?
+    # if current_user.head? || current_user.branch_head?
+    #   includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.id, department_id: [17, 23, 21, 20])
+    # elsif current_user.life_ops_head? || current_user.senior_officer?
+    #   includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), department_id: [17, 23, 21, 20])
+    # end
+
+    if current_user.life_ops_head? || current_user.senior_officer?
       includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), department_id: [17, 23, 21, 20])
+    else
+      includes(:user).where(user: { rank: 1 }).where(branch_id: current_user.userable.branch.id, department_id: [17, 23, 21, 20])
     end
   end
 
@@ -127,7 +133,7 @@ class Employee < ApplicationRecord
   def get_process_coverages(type, date_from, date_to)
     date_from = Date.strptime(date_from, "%m-%d-%Y")
     date_to = Date.strptime(date_to, "%m-%d-%Y")
-    
+
     case type
     when 0 # ALL status
       processor_pcs.where(created_at: date_from..date_to).order(:created_at)

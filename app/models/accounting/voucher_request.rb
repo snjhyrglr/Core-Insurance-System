@@ -16,7 +16,8 @@ class Accounting::VoucherRequest < ApplicationRecord
   enum payment_type: {
     check_voucher: 0,
     debit_advice: 1,
-    journal_voucher: 2
+    journal_voucher: 2,
+    disbursement_voucher: 3
   }
 
   enum request_type: {
