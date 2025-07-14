@@ -60,6 +60,8 @@ class Treasury::CashierEntriesController < ApplicationController
       or_date:      Date.today,
       particulars:  @group_remit.present? ? @group_remit.agreement.plan.name : nil
     )
+
+    # @entry.build_reference_receipt
     # group_remit_id = params[:gr_id]
 
     if params[:nl_id].present?
@@ -109,6 +111,7 @@ class Treasury::CashierEntriesController < ApplicationController
   def edit
     @group_remit = @entry.entriable if ['LoanInsurance::GroupRemit', 'GroupRemit', 'Remittance'].include?(@entry.entriable_type)
     @life_invoice_request = @entry.invoice_request_tracker&.trackable
+    # @entry.build_reference_receipt unless @entry.reference_receipt
 
     set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
 
@@ -374,7 +377,9 @@ class Treasury::CashierEntriesController < ApplicationController
       :product_category, :overage_premium?, :deposit, :service_fee, :or_no, :or_date, :global_entriable,
       :treasury_account_id, :amount, :agreement_id, :plan_id, :agent_id, :vatable, :unuse, :discount, :withholding_tax,
       :vatable_amount, :vat_exempt, :zero_rated, :vat, :insurance, :discounted, :particulars, :cash, :check,
-      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao, :coop_branch_name
+      :coop_branch_id, :employee_id, :nl_id, :req_id, :address, :agent_com, :policy_number, :fao, :coop_branch_name,
+      :reference_receipt_id,
+      reference_receipt_attributes: [:ref_no, :ref_date]
     )
   end
 

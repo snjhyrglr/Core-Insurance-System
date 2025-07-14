@@ -73,10 +73,23 @@ class Treasury::ReportsController < ApplicationController
   end
 
   def collection_index
-    @invoices = Treasury::CashierEntry
-                .with_payment_receipts(params[:date_from], params[:date_to])
-                .by_plan(params[:product])
-                .by_agent(params[:agent])
+    # @invoices = Treasury::CashierEntry
+    #             .with_payment_receipts(params[:date_from], params[:date_to])
+
+    # @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
+    @receipts = PaymentReceipt.posted.left_joins(:invoices)
+                              .where(receipt_date: params[:date_from]..params[:date_to])
+                              .distinct
+
+    @receipts = @receipts.where(branch: current_user.userable.branch) unless current_user.head?
+
+    # Filter by product category if specified
+    if params[:product_category].present?
+      @receipts = @receipts.where(product_category: params[:product_category])
+    end
+
+    @with_ledger_entries = params[:with_ledger_entries] == '1'
 
     # @agents = Agent.joins(:cashier_entries).distinct.order(:last_name).map {|a| [a.to_s, a.id]}
     # @plans = Plan.where.not(plan_type: :gyrt).map {|p| [p.name, p.id]} << ['GROUP YEARLY RENEWABLE TERM', 'gyrt']
@@ -109,6 +122,9 @@ class Treasury::ReportsController < ApplicationController
                 .with_payment_receipts(params[:date_from], params[:date_to])
                 .where(plan: @plan)
 
+    # Filter by branch if user is not head
+    @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
     respond_to do |format|
       format.xlsx {
         filename = 'COLLECTION_PER_PLAN_REPORT.xlsx'
@@ -120,11 +136,17 @@ class Treasury::ReportsController < ApplicationController
   def receivables
     @invoices = Treasury::CashierEntry
                 .posted
-                .where.missing(:payment_receipts)
                 .within_or_date(params[:date_from], params[:date_to])
                 .order(or_date: :desc)
 
-    @pagy, @pagy_invoices = pagy(@invoices, items: 50)
+    @invoices = @invoices.where(branch: current_user.userable.branch) unless current_user.head?
+
+    # Filter by product category if specified
+    if params[:product_category].present?
+      @invoices = @invoices.where(product_category: params[:product_category])
+    end
+
+    @with_ledger_entries = params[:with_ledger_entries] == '1'
 
     respond_to do |format|
       format.xlsx {

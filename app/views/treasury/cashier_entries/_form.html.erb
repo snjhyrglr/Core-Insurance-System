@@ -5,6 +5,10 @@
       <%= f.hidden_field :employee_id, value: current_user.userable.id %>
       <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
       <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
+      <%# <%= f.fields_for :reference_receipt do |rrf| %>
+        <%#= rrf.input :ref_no, label: 'AR Number', wrapper_html: { class: 'col-md-3' } %>
+        <%#= rrf.input :ref_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'AR Date' %>
+      <%# end %> 
 
       <% if @nl_id.present? || @nl_request.present? %>
         <%= f.hidden_field :nl_id, value: (@nl_id.presence || @nl_request&.id) %>

@@ -1,6 +1,11 @@
 wb = xlsx_package.workbook
 styles = wb.styles
 
+# Helper method to convert zero values to '-'
+def format_amount(value)
+  value.to_f == 0 ? '-' : value
+end
+
 # Define styles for better visual appeal
 title_style = styles.add_style(
   b: true,
@@ -60,7 +65,7 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
   # Title with merged cells
   sheet.add_row ["COLLECTION REPORT"], style: title_style
   sheet.merge_cells("A1:Q1")
-  sheet.row_style(1, title_style, col_range: 0..16)
+  sheet.row_style(1, title_style, col_range: 0..18)
   
   # Add empty row for spacing
   sheet.add_row []
@@ -69,6 +74,12 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
   date_from = params[:date_from] || Date.today.beginning_of_year
   date_to = params[:date_to] || Date.today
   subtitle = "Collection Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
+  
+  # Add product category to subtitle if specified
+  if params[:product_category].present?
+    category_name = params[:product_category].titleize
+    subtitle += " (#{category_name} Category)"
+  end
   
   subtitle_style = styles.add_style(
     b: true,
@@ -86,15 +97,15 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
 
   # Header row with enhanced styling
   sheet.add_row [
-    "Name of Customer", "Invoice No.", "Invoice Date", "CR No.", "CR Date", "Nature of Service", "Agent",
+    "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent",
     "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales"
+    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
   ], style: header_style
 
   # Data rows with alternating colors
   row_count = 0
-  @invoices.order(or_date: :desc).each do |i|
-    pr = i.payment_receipts.last
+  @receipts.order(receipt_date: :desc).each do |pr|
+    invoices = pr.invoices
     row_count += 1
     
     # Alternate row colors
@@ -119,43 +130,95 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
     )
 
     sheet.add_row [
-      i.coop,
-      i.or_no,
-      i.or_date,
-      pr&.to_s || 'N/A',
-      pr&.receipt_date,
-      i.agreement&.plan&.to_s || i.particulars || 'N/A',
-      i.agent.present? ? i.agent.to_s : "-",
-      i.amount,
-      i.vat,
-      i.service_fee,
-      i.withholding_tax,
-      i.unuse,
-      i.deposit,
-      pr&.amount || 0,
-      i.vatable_amount,
-      i.zero_rated,
-      i.vat_exempt
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style]
+      pr.payor || '-',
+      invoices.map(&:or_no).join(', ') || '-',
+      invoices.map(&:or_date).join(', ') || '-',
+      pr.to_s,
+      pr.receipt_date,
+      pr.particulars || '-',
+      invoices.detect(&:agent)&.agent.to_s || '-',
+      format_amount(invoices.sum(&:amount)),
+      format_amount(invoices.sum(&:vat)),
+      format_amount(invoices.sum(&:service_fee)),
+      format_amount(invoices.sum(&:withholding_tax)),
+      format_amount(invoices.sum(&:unuse)),
+      format_amount(invoices.sum(&:deposit)),
+      format_amount(pr.amount),
+      format_amount(invoices.sum(&:vatable_amount)),
+      format_amount(invoices.sum(&:zero_rated)),
+      format_amount(invoices.sum(&:vat_exempt)),
+      pr.branch&.branch_code || '-',
+      pr.creator&.get_fullname || '-'
+    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
+
+    # If option enabled, add ledger entries for this payment receipt
+    if defined?(@with_ledger_entries) && @with_ledger_entries && pr.general_ledgers.any?
+      ledger_header_style = styles.add_style(
+        b: true,
+        sz: 10,
+        fg_color: "FFFFFF",
+        bg_color: "A5A5A5",
+        alignment: { horizontal: :center, vertical: :center },
+        border: { style: :thin, color: "000000" }
+      )
+      # Use a more distinct background for ledger rows (light yellow)
+      ledger_row_style = styles.add_style(
+        alignment: { vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD"
+      )
+      ledger_amount_style = styles.add_style(
+        alignment: { horizontal: :right, vertical: :center },
+        border: { style: :thin, color: "BFBFBF" },
+        sz: 10,
+        bg_color: "FFFACD",
+        num_fmt: 8 # Standard currency/accounting format
+      )
+      # Add a header row for ledger entries
+      sheet.add_row ["", "Ledger Entries for CR ##{pr.to_s}", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], style: ledger_header_style
+      sheet.add_row ["", "Type", "Account", "Amount"], style: ledger_header_style
+      # Sort debits first, then credits
+      pr.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
+        sheet.add_row ["", gl.ledger_type.titleize, gl.accountable, gl.amount], style: [ledger_row_style, ledger_row_style, ledger_row_style, ledger_amount_style]
+      end
+    end
   end
 
   # Total row with enhanced styling
+  # app/controllers/treasury/reports_controller.rb
+
+  # Get all unique invoice IDs associated with the selected receipts
+  @invoice_ids = Treasury::InvoiceReceipt.where(payment_receipt_id: @receipts.select(:id)).distinct.pluck(:invoice_id)
+
+  # Sum the amounts for those invoices
+  @total_invoice_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:amount)
+  @total_invoice_vat = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat)
+  @total_invoice_service_fee = Treasury::CashierEntry.where(id: @invoice_ids).sum(:service_fee)
+  @total_invoice_withholding_tax = Treasury::CashierEntry.where(id: @invoice_ids).sum(:withholding_tax)
+  @total_invoice_unuse = Treasury::CashierEntry.where(id: @invoice_ids).sum(:unuse)
+  @total_invoice_deposit = Treasury::CashierEntry.where(id: @invoice_ids).sum(:deposit)
+  @total_invoice_vatable_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vatable_amount)
+  @total_invoice_zero_rated = Treasury::CashierEntry.where(id: @invoice_ids).sum(:zero_rated)
+  @total_invoice_vat_exempt = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat_exempt)     
+
   sheet.add_row [
     "TOTAL", "", "", "", "", "", "",
-    @invoices.sum(:amount),
-    @invoices.sum(:vat),
-    @invoices.sum(:service_fee),
-    @invoices.sum(:withholding_tax),
-    @invoices.sum(:unuse),
-    @invoices.sum(:deposit),
-    @invoices.joins(:payment_receipts).sum('payment_receipts.amount'),
-    @invoices.sum(:vatable_amount),
-    @invoices.sum(:zero_rated),
-    @invoices.sum(:vat_exempt)
-  ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style]
+    format_amount(@total_invoice_amount),
+    format_amount(@total_invoice_vat),
+    format_amount(@total_invoice_service_fee),
+    format_amount(@total_invoice_withholding_tax),
+    format_amount(@total_invoice_unuse),
+    format_amount(@total_invoice_deposit),
+    format_amount(@receipts.sum(:amount)),
+    format_amount(@total_invoice_vatable_amount),
+    format_amount(@total_invoice_zero_rated),
+    format_amount(@total_invoice_vat_exempt),
+    "", ""
+  ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
 
   # Set column widths for better readability
-  sheet.column_widths 25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12
+  sheet.column_widths 25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
   
   # Set row heights
   sheet.rows[0].height = 25  # Title row

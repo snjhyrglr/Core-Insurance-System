@@ -9,16 +9,31 @@
         <% if @group_remit.object.reference_receipts.any? %>
         <% rr = @group_remit.object.reference_receipts.first %>
         <% rrgr = rr.reference_receipt_group_remits.find_by(group_remit_id: @group_remit.id) %>
+        <%= render 'reference_receipts/edit_amount_modal', rrgr: rrgr %>
+
         <div class="d-flex flex-column align-items-start mt-2 ms-6">
           <p class="text-muted mb-1">
             <strong>Reference No:</strong> <%= rr.ref_no %>
           </p>
           <p class="text-muted mb-0">
             <strong>Deposited Amount:</strong>
-            ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %>
+            <span>
+              ₱<%= number_with_precision(rrgr.amount, precision: 2, delimiter: ',') %>
+            <% if @group_remit.status == "pending" %>
+              <button 
+                type="button" 
+                class="btn btn-sm btn-link p-0 ms-1" 
+                data-bs-toggle="modal" 
+                data-bs-target="#editAmountModal" 
+                title="Edit Amount">
+                ✎
+              </button>
+            <% end %>
+            </span>
           </p>
         </div>
       <% end %>
+      
         <div style="width: 100%">
           <% if(@group_remit.is_for_payment? || @group_remit.is_for_reupload?) && (@group_remit.process_coverage&.approved?) %>
             <%= render 'payment', group_remit: @group_remit %>

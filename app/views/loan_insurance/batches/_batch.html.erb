@@ -45,8 +45,8 @@
   <% end %>
   <td class="align-middle text-end">
     <%= content_tag :small, to_curr(batch.premium_due) %> <br>
-    <% if batch.adjusted_premium_due > 0 %>
-      <%#= content_tag :small, to_curr(batch.adjusted_premium_due), class: "text-danger" %>
+    <% if batch.adjusted_prem > 0 %>
+      <%#= content_tag :small, to_curr(batch.adjusted_prem), class: "text-danger" %>
       <%= content_tag :small, to_curr(batch.adjusted_prem - batch.adjusted_coop_sf), class: "text-danger" %>
     <% end %>
   </td>

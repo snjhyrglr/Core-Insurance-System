@@ -10,7 +10,6 @@ class Treasury::CashierEntry < ApplicationRecord
   after_save :reindex_if_receipts_changed
   after_destroy :remove_from_index
 
-
   validates :coop_branch, presence: true, if: -> { plan.present? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
                         :particulars, :employee_id, :product_category, :deposit, :amount, :discount,
@@ -43,6 +42,11 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :invoice_receipts, dependent: :destroy, class_name: 'Treasury::InvoiceReceipt', foreign_key: 'invoice_id'
   has_many :payment_receipts, through: :invoice_receipts
   has_many :remarks, as: :remarkable, dependent: :destroy
+
+  # aknowledgement receipt
+  has_many :reference_receipt_group_remits, dependent: :destroy
+  belongs_to :reference_receipt, optional: true
+  accepts_nested_attributes_for :reference_receipt, allow_destroy: false
 
   has_one :invoice_request_tracker, class_name: 'InvoiceRequestTracker', foreign_key: 'invoice_id', dependent: :destroy
 
@@ -483,10 +487,10 @@ class Treasury::CashierEntry < ApplicationRecord
       total_old_remits = GroupRemit.joins(agreement: :cooperative)
                                    .where(agreement: agreement)
                                    .where(
-                                    "(or_date IS NOT NULL AND EXTRACT(YEAR FROM or_date) = ?) 
+                                    "(or_date IS NOT NULL AND EXTRACT(YEAR FROM or_date) = ?)
                                     OR (or_date IS NULL AND date_submitted IS NOT NULL AND EXTRACT(YEAR FROM date_submitted) = ?)",
                                     year, year
-                                  )                                   
+                                  )
                                   .where(group_remits: { status: 4})
                                   .where.not(id: group_remit_ids_with_cashier)
 
@@ -611,7 +615,7 @@ class Treasury::CashierEntry < ApplicationRecord
 
     new_process + old_process_gyrt_pending + old_process_lppi_pending
   end
-  
+
 
   def self.has_cashier_entry(remit)
     where(entriable: remit).exists?

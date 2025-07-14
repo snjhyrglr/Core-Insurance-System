@@ -1,0 +1,19 @@
+<div class="modal fade" id="editAmountModal" tabindex="-1" aria-labelledby="editAmountModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editAmountModalLabel">Edit Deposited Amount</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <%= form_with(model: rrgr, url: reference_receipt_group_remit_path(rrgr), method: :patch, local: true) do |f| %>
+          <div class="mb-3">
+            <%= f.label :amount, "Amount", class: "form-label" %>
+            <%= f.number_field :amount, value: rrgr.amount, step: 0.01, class: "form-control" %>
+          </div>
+          <%= f.submit "Save changes", class: "btn btn-primary" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

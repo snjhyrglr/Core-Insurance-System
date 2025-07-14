@@ -259,6 +259,14 @@ class BatchesController < ApplicationController
     if current_user.is_und?
       @process_coverage = ProcessCoverage.find(batch_params[:pc_id])
       @batch.update(batch_params.except(:pc_id))
+
+      initial_prem = @batch.premium
+      @batch.set_premium_and_service_fees(@batch.agreement_benefit, @process_coverage.group_remit)
+      @batch.save!
+      
+      if initial_prem != @batch.premium
+        @batch.batch_remarks.create!(remark: "Recomputed premium from #{initial_prem} to #{@batch.premium}", user: current_user.userable, status: :cov_adjust)
+      end
     else
       @batch.manual_premium_and_fees(batch_params[:premium], @group_remit)
     end

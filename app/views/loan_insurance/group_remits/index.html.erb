@@ -1,7 +1,7 @@
 <div class="mb-2">
 
   <% if current_user.is_mis? %>
-    <%= render 'branch_modal', url: loan_insurance_group_remits_path %>
+    <%= render 'branch_modal', url: loan_insurance_group_remits_path(agreement_id: params[:a]) %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('secondary me-3')}" %>
     <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
       class: small_btn('success'), 
@@ -10,7 +10,7 @@
       }
     %>
     <% elsif current_user.is_agent? %>
-    <%= render 'agent_remittance', url: loan_insurance_group_remits_path %>
+    <%= render 'agent_remittance', url: loan_insurance_group_remits_path(agreement_id: params[:a]) %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, cooperative_path(@cooperative), class: "#{small_btn('secondary me-3')}" %>
     <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
       class: small_btn('success'), 
@@ -23,13 +23,13 @@
   
  <% if !@consolidated_process %>
     <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
-                loan_insurance_group_remits_path,
+                loan_insurance_group_remits_path(agreement_id: params[:a]),
                 class: small_btn('success ms-3'),
                 data: { turbo_method: :post } %>
   <% else %>
     <% if current_user.is_coop_user? && current_user.userable.admin? %>
       <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
-                  loan_insurance_group_remits_path,
+            loan_insurance_group_remits_path(agreement_id: params[:a]),
                   class: small_btn('success ms-3'),
                   data: { turbo_method: :post } %>
     <% end %>
@@ -98,3 +98,4 @@
       <% end %>
     </tbody>
   </table>
+
