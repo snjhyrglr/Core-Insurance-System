@@ -2,7 +2,7 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   include BatchesLoader
   include CsvGenerator
 
-  before_action :set_agreement, only: %i[index new create show sii_index]
+  before_action :set_agreement, only: %i[new show sii_index]
   before_action :set_group_remit, only: %i[submit show destroy destroy_batches lppi_summary revert_selected deny_selected mis_return recompute detach_ar]
 
   def index
@@ -208,8 +208,12 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def create
+
+    agreement_id = params[:agreement_id] || params[:a]
+    @agreement = Agreement.find(agreement_id)
+
+
     if params[:pid].present?
-      @agreement = Agreement.find(params[:agreement_id])
       official_receipt = Treasury::CashierEntry.find_by(id: params[:pid])
       existing_gr = official_receipt.group_remit
 
