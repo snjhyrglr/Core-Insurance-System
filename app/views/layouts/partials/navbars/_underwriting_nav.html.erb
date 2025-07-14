@@ -8,6 +8,7 @@
     <%#= link_to "Production Report", or_report_dashboards_path, class: "dropdown-item" %>
     <%= link_to "Production Report (Collection Receipts)", prod_summary_dashboards_path, class: "dropdown-item" %>
     <%= link_to "Inventory", "#", class: "dropdown-item", data: { bs_toggle: "modal", bs_target: "#inventoryModal" } %>
+    <%= link_to "Tracking", "#", class: "dropdown-item" %>
     <% if current_user.medical_director? %>
     <%= link_to "Medical Director", med_directors_home_path, class: "dropdown-item" %>
     <% end %>

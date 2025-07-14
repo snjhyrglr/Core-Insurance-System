@@ -77,6 +77,8 @@ class Cooperative < ApplicationRecord
   CATEGORIES = ['Primary', 'Secondary', 'Special', 'Tertiary']
   ASSETSIZES = ['Large', 'Medium', 'Micro', 'Small']
 
+  NET_UNUSED = [22, 4744, 19886, 4749, 4992, 24293, 13, 18868, 7430, 5933, 5996]
+
   scope :with_agreements_per_territory, -> (current_user) {
     base_query = includes(agreements: :team).references(:agreements, :teams)
 

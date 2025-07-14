@@ -40,7 +40,7 @@ class LoanInsurance::Batch < Batch
     agreement = batches.first.group_remit.agreement
     ctr = 0
     batches.each do |batch|
-      prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      # prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
       if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
         batch.rate = batch.send(:find_loan_rate, agreement)
       else
@@ -60,6 +60,12 @@ class LoanInsurance::Batch < Batch
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
 
+      prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+
+      if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
+        prem = batch.premium_due
+      end
+      
       if batch.rate.riders.present?
         rider_prem = batch.get_total_rider_prem
         batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
@@ -643,18 +649,23 @@ class LoanInsurance::Batch < Batch
     previous_batch = LoanInsurance::Batch.find(unused_loan_id)
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
+    coop_id = previous_batch.group_remit.cooperative.id
+
+    prev_prem = Cooperative::NET_UNUSED.include?(coop_id) ? previous_batch.premium_due : previous_batch.premium
 
     if system_unused
       if previous_batch.rate.present?
         self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+        self.system_unused = (self.system_unused - (self.system_unused * (self.rate.coop_sf / 100))) if Cooperative::NET_UNUSED.include?(coop_id)
       else
-        self.system_unused = (((previous_batch.premium) / previous_batch.terms ) * unused_term)
+        self.system_unused = (((prev_prem) / previous_batch.terms ) * unused_term)
       end
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+        self.unused = (self.unused - (self.unused * (self.rate.coop_sf / 100))) if Cooperative::NET_UNUSED.include?(coop_id)
       else
-        self.unused = (((previous_batch.premium) / previous_batch.terms ) * unused_term)
+        self.unused = (((prev_prem) / previous_batch.terms ) * unused_term)
       end
     end
   end

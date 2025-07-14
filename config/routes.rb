@@ -394,6 +394,7 @@ Rails.application.routes.draw do
     get :for_ors, on: :collection
     get :mis_return, on: :member
     get :und_return, on: :member
+    get :tracking, on: :collection
 
     resources :batches do
       get :health_dec, on: :member
