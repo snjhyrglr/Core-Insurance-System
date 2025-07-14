@@ -649,19 +649,21 @@ class LoanInsurance::Batch < Batch
     previous_batch = LoanInsurance::Batch.find(unused_loan_id)
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
-    coop_id = previous_batch.coop_member.cooperative.id
+    coop_id = previous_batch.group_remit.cooperative.id
 
     prev_prem = Cooperative::NET_UNUSED.include?(coop_id) ? previous_batch.premium_due : previous_batch.premium
 
     if system_unused
       if previous_batch.rate.present?
         self.system_unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+        self.system_unused = (self.system_unused - (self.system_unused * (self.rate.coop_sf / 100))) if Cooperative::NET_UNUSED.include?(coop_id)
       else
         self.system_unused = (((prev_prem) / previous_batch.terms ) * unused_term)
       end
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
+        self.unused = (self.unused - (self.unused * (self.rate.coop_sf / 100))) if Cooperative::NET_UNUSED.include?(coop_id)
       else
         self.unused = (((prev_prem) / previous_batch.terms ) * unused_term)
       end
