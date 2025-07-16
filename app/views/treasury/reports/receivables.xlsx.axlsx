@@ -140,7 +140,11 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
     days_overdue = if i.payment_receipts.empty?
                     (Date.today - due_date).to_i
                   else
-                    (i.payment_receipts.posted.maximum(:receipt_date) - due_date).to_i
+                    if i.payment_receipts.posted.present?
+                      (i.payment_receipts.posted.maximum(:receipt_date) - due_date).to_i
+                    else
+                      0
+                    end
                   end
     days_overdue = 0 if days_overdue < 0
 
