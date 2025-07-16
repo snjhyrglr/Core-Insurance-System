@@ -463,7 +463,7 @@ class LoanInsurance::Batch < Batch
     compute_premium(encoded_premium, agreement, current_user)
     self.excess = 0 # reset excess value
 
-    if encoded_unused and encoded_unused > 0
+    if encoded_unused # and encoded_unused > 0
       self.unused = encoded_unused
 
       if unused_loan_id and unused_loan_id != 0
