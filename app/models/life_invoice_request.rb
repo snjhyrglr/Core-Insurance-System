@@ -18,7 +18,8 @@ class LifeInvoiceRequest < ApplicationRecord
     requested: 0,
     invoice_issued: 1,
     invoice_posted: 2,
-    invoice_cancelled: 3
+    invoice_cancelled: 3,
+    voided: 4
   }
 
   def self.latest_per_group_remit
