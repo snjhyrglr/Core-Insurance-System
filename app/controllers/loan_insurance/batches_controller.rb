@@ -262,7 +262,6 @@ class LoanInsurance::BatchesController < ApplicationController
           @batch.adjusted_premium_due = net_prem > 0 ? net_prem : 0
         end
 
-
         @batch.update!(batch_params)
         # comment temporarily for 03/11/25 demo
         # @batch.pfrs_coverage_save
