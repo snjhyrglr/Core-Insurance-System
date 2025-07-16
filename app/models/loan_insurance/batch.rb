@@ -32,7 +32,6 @@ class LoanInsurance::Batch < Batch
   has_many :coverage_notifications, as: :coverageable, dependent: :destroy
 
   #* Class Methods *#
-
   def self.recompute(batches, current_user=nil)
 
     # Agreement ID = 873 is special case for DIVISORIA TRADERS DEVELOPMENT COOPERATIVE that computes premium by days not by terms

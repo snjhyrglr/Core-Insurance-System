@@ -96,7 +96,8 @@ end
       bounding_box([13, cursor], width: bounds.width) do
 
         coop = Cooperative.ransack(name_cont: @payment_receipt.payor).result
-        branch = CoopBranch.find_by(cooperative_id: coop.ids)
+        # branch = CoopBranch.find_by(cooperative_id: coop.ids)
+        branch = @payment_receipt.invoices&.first&.coop_branch
         branch_name = branch&.name.present? ? "- #{branch.name}" : ''
 
         if coop&.first&.name == 'ONE COOPERATIVE BANK (ONE CB) - DAVAO'
