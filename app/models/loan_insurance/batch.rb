@@ -7,7 +7,6 @@ class LoanInsurance::Batch < Batch
   # after_save :pfrs_contract_save
   before_destroy :remove_unused_loan
 
-
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
