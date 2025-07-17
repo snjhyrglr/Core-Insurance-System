@@ -1,0 +1,355 @@
+<style>
+  .remit-table-container {
+    background: #fff;
+    border-radius: 1rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    border: 1px solid #6c757d;
+    overflow: hidden;
+    margin: 1rem 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  .remit-table-header {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    color: white;
+    padding: 1rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    width: 100%;
+  }
+  
+  .remit-row {
+    display: flex;
+    align-items: baseline;
+    padding: 1rem;
+    border-bottom: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    width: 100%;
+  }
+  
+  .remit-row:hover {
+    background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+    transform: translateX(4px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  
+  .remit-row:nth-child(even) {
+    background: #f8f9fa;
+  }
+  
+  .remit-row:nth-child(even):hover {
+    background: linear-gradient(90deg, #e9ecef 0%, #dee2e6 100%);
+  }
+  
+  .remit-cell {
+    padding: 0.5rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    flex: 1;
+  }
+  
+  .remit-cell-icon {
+    width: 16px;
+    height: 16px;
+    color: #0d6efd;
+    flex-shrink: 0;
+  }
+  
+  .remit-cell-content {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .remit-status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .remit-status-paid {
+    background: linear-gradient(135deg, #ffc107 0%, #ffca2c 100%);
+    color: #212529;
+  }
+  
+  .remit-status-pending {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+  }
+  
+  .remit-premium-amount {
+    font-weight: 600;
+    color: #212529;
+    font-size: 0.8rem;
+  }
+  
+  .remit-actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+  
+  .remit-action-btn {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    font-size: 0.65rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  
+  .remit-action-btn:hover {
+    transform: translateY(-1px);
+  }
+  
+  .remit-action-primary {
+    background: #0d6efd;
+    color: white;
+  }
+  
+  .remit-action-secondary {
+    background: #6c757d;
+    color: white;
+  }
+  
+  .remit-action-warning {
+    background: #ffc107;
+    color: #212529;
+  }
+  
+  /* Column widths for better space utilization */
+  .col-name { flex: 2.5; }
+  .col-status { flex: 1; }
+  .col-gross { flex: 1.5; }
+  .col-net { flex: 1.5; }
+  .col-receipt { flex: 1.5; }
+  .col-branch { flex: 1.5; }
+  .col-date { flex: 1.5; }
+  .col-actions { flex: 1; }
+  
+  @media (max-width: 1200px) {
+    .remit-row {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    
+    .remit-cell {
+      min-width: 120px;
+    }
+    
+    .col-name { flex: 2; }
+    .col-status { flex: 1; }
+    .col-gross { flex: 1; }
+    .col-net { flex: 1; }
+    .col-receipt { flex: 1; }
+    .col-branch { flex: 1; }
+    .col-date { flex: 1; }
+    .col-actions { flex: 1; }
+  }
+  
+  @media (max-width: 768px) {
+    .remit-table-container {
+      margin: 0.5rem 0;
+      border-radius: 0.5rem;
+    }
+    
+    .remit-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.75rem;
+      padding: 0.75rem;
+    }
+    
+    .remit-cell {
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #dee2e6;
+      padding: 0.75rem 0;
+      flex: none;
+    }
+    
+    .remit-cell:last-child {
+      border-bottom: none;
+    }
+    
+    .col-name, .col-status, .col-gross, .col-net, .col-receipt, .col-branch, .col-date, .col-actions {
+      flex: none;
+    }
+  }
+  
+  @media (max-width: 576px) {
+    .remit-table-header {
+      padding: 0.75rem;
+      font-size: 0.8rem;
+    }
+    
+    .remit-cell {
+      font-size: 0.75rem;
+    }
+    
+    .remit-premium-amount {
+      font-size: 0.8rem;
+    }
+  }
+</style>
+<div class='w-100'>
+  <%= form_with url: coop_agreement_path(@agreement), method: :get, local: true, class: "d-flex gap-1" do |f| %>
+    <%= f.text_field :remit_search, value: @remit_search, placeholder: "Search remittance (code, name, OR #, etc.)", class: "form-control rounded-pill", style: "max-width: 260px;" %>
+    <button type="submit" class="btn btn-outline-primary rounded-circle" title="Search">
+      <i class="bi bi-search"></i>
+    </button>
+    <% if @remit_search.present? %>
+      <%= link_to coop_agreement_path(@agreement), class: "btn btn-outline-secondary rounded-circle", title: "Clear search" do %>
+        <i class="bi bi-x"></i>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <div class="remit-table-container">
+    <!-- Header Row -->
+    <div class="remit-table-header">
+      <div class="row align-items-center g-0">
+        <div class="col-name">
+          <i class="bi bi-file-earmark-text me-2"></i>Code
+        </div>
+        <div class="col-status">
+          <i class="bi bi-tag me-2"></i>Status
+        </div>
+        <div class="col-gross">
+          Gross
+        </div>
+        <div class="col-net">
+          Net
+        </div>
+        <div class="col-receipt">
+          <i class="bi bi-receipt me-2"></i>Receipt
+        </div>
+        <div class="col-branch">
+          <i class="bi bi-building me-2"></i>Branch
+        </div>
+        <div class="col-date">
+          <i class="bi bi-calendar-event me-2"></i>Date Submitted
+        </div>
+        <div class="col-actions">
+          <i class="bi bi-gear me-2"></i>Actions
+        </div>
+      </div>
+    </div>
+    
+    <!-- Data Rows -->
+    <% @remittances.each_with_index do |remit, idx| %>
+      <% 
+        receipts = if remit.cashier_entries.posted.any?
+                    remit.cashier_entries.map { |entry| entry.payment_receipt.receipt_no.to_i }.join(', ')
+                  elsif remit.official_receipt.present?
+                    remit.official_receipt.to_i
+                  else
+                    '-'
+                  end
+      %>
+      
+      <div class="remit-row">
+        <div class="col-name">
+          <div class="remit-cell">
+            <i class="bi bi-file-earmark-text remit-cell-icon"></i>
+            <div class="remit-cell-content">
+              <%= truncate(remit.name, length: 35) %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-status">
+          <div class="remit-cell">
+            <span class="remit-status-badge <%= remit.paid? ? 'remit-status-paid' : 'remit-status-pending' %>">
+              <i class="bi <%= remit.paid? ? 'bi-check-circle' : 'bi-clock' %> me-1"></i>
+              <%= remit.status.humanize rescue remit.status %>
+            </span>
+          </div>
+        </div>
+        
+        <div class="col-gross">
+          <div class="remit-cell">
+            <div class="remit-cell-content remit-premium-amount">
+              <%= to_curr(remit.compute_gross_premium) %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-net">
+          <div class="remit-cell">
+            <div class="remit-cell-content remit-premium-amount">
+              <%= to_curr(remit.compute_net_premium) %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-receipt">
+          <div class="remit-cell">
+            <i class="bi bi-receipt remit-cell-icon"></i>
+            <div class="remit-cell-content">
+              <%= receipts %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-branch">
+          <div class="remit-cell">
+            <i class="bi bi-building remit-cell-icon"></i>
+            <div class="remit-cell-content">
+              <%= truncate(remit.coop_branch&.name || 'N/A', length: 20) %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-date">
+          <div class="remit-cell">
+            <i class="bi bi-calendar-event remit-cell-icon"></i>
+            <div class="remit-cell-content">
+              <%= remit.date_submitted&.strftime('%m/%d/%Y') || 'N/A' %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-actions">
+          <div class="remit-cell">
+            <div class="remit-actions" onclick="event.stopPropagation()">
+              <a href="<%= coop_agreement_group_remit_path(@agreement, remit) %>" 
+                class="remit-action-btn remit-action-primary" 
+                title="View Details">
+                <i class="bi bi-eye"></i>
+              </a>
+              <% if remit.pending? || remit.under_review? %>
+                <a href="#" 
+                  class="remit-action-btn remit-action-warning" 
+                  title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              <% end %>
+              <button class="remit-action-btn remit-action-secondary" 
+                      title="Download" 
+                      onclick="alert('Download feature coming soon!')">
+                <i class="bi bi-download"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    
+    <% if @remittances.empty? %>
+      <div class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+        <h4 class="text-muted">No remittances found</h4>
+        <p class="text-muted">There are no remittances to display at this time.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,6 +1,8 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1">
   <% if params[:p] == "sii" %>
-    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, loan_insurance_group_remits_path(p: params[:p], a: @group_remit.agreement), class: "#{small_btn("secondary")} me-3"%>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, loan_insurance_group_remits_path(p: params[:p]), class: "#{small_btn("secondary")} me-3"%>
+  <% elsif params[:tr].present? %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, transmittal_path(params[:tr]), class: "#{small_btn("secondary")} me-3"%>
   <% else %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, current_user.is_treasurer? ? for_ors_group_remits_path : loan_insurance_group_remits_path(a: @group_remit.agreement), class: "#{small_btn("secondary")} me-3"%>
   <% end %>

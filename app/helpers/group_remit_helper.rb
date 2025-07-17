@@ -146,10 +146,6 @@ module GroupRemitHelper
 end
 
 
-
-
-
-
   def render_lppi_form(group_remit, batch, coop_members_select_options)
     plan = group_remit.agreement.plan.acronym
 
