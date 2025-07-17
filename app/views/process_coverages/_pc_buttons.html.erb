@@ -117,7 +117,7 @@
             </div>
           <% end %>
           <div class="col-auto">
-            <% if agreement.is_lppi? %>
+            <% if agreement.is_lppi? || agreement.is_sii? %>
               <%= link_to lppi_summary_loan_insurance_group_remit_path(process_coverage.group_remit), class: "btn btn-sm btn-outline-secondary mb-2" do %>
                 <%= bootstrap_icon "box-arrow-down" %> Summary Report
               <% end %>

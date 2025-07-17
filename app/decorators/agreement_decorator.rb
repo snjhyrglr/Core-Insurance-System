@@ -28,6 +28,10 @@ class AgreementDecorator < Draper::Decorator
     object.plan.acronym.include?("LPPI")
   end
 
+  def is_sii?
+    object.plan.acronym.include?("SII")
+  end
+
   def is_gyrt?
     object.plan.acronym.include?("GYRT")
   end

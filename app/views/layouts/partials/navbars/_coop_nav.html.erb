@@ -11,7 +11,7 @@
     <% when 'LPPI' %>
       <%= link_to agreement_name, loan_insurance_group_remits_path(a: a), class: "dropdown-item" %>
     <% when "SII" %>
-      <%= link_to agreement_name, sii_index_loan_insurance_group_remits_path(p: "sii"), class: "dropdown-item" %>
+      <%= link_to agreement_name, sii_index_loan_insurance_group_remits_path(p: "sii", agreement_id: a), class: "dropdown-item" %>
     <% else %>
     <%#= link_to "GYRT", coop_agreement_path(a), class: "dropdown-item" %>
       <%= link_to agreement_name, coop_agreement_path(a), class: "dropdown-item" %>
