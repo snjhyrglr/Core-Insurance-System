@@ -39,6 +39,20 @@ export default class extends Controller {
     // Show/hide product category selection for Collections and Receivables Reports
     if (["collection_index", "receivables", "production_report"].includes(reportType)) {
       this.productCategorySelectionTarget.style.display = "block"
+      // Hide 'all' radio for production_report
+      const allRadio = this.productCategoryRadioTargets.find(radio => radio.value === 'all')
+      if (allRadio) {
+        if (reportType === 'production_report') {
+          allRadio.parentElement.style.display = 'none'
+          // If 'all' is selected, switch to 'life' by default
+          if (allRadio.checked) {
+            const lifeRadio = this.productCategoryRadioTargets.find(radio => radio.value === 'life')
+            if (lifeRadio) lifeRadio.checked = true
+          }
+        } else {
+          allRadio.parentElement.style.display = ''
+        }
+      }
     } else {
       this.productCategorySelectionTarget.style.display = "none"
     }

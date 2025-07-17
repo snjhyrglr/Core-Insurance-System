@@ -17,7 +17,12 @@ class Treasury::ReportsController < ApplicationController
 
     respond_to do |format|
       format.xlsx {
-        filename = 'PRODUCTION_REPORT.xlsx'
+        category = params[:product_category].presence || 'all'
+        date_from = params[:date_from].presence || @receipts.minimum(:receipt_date)
+        date_to = params[:date_to].presence || @receipts.maximum(:receipt_date)
+        date_from_str = date_from.present? ? Date.parse(date_from.to_s).strftime('%Y%m%d') : 'start'
+        date_to_str = date_to.present? ? Date.parse(date_to.to_s).strftime('%Y%m%d') : 'end'
+        filename = "#{category}_production_report_#{date_from_str}_to_#{date_to_str}.xlsx"
         response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
       }
     end

@@ -58,13 +58,13 @@ module Treasury::ReportsHelper
     }
   end
 
-  def render_product_category_radio_buttons(form)
+  def render_product_category_radio_buttons(form, report_type = nil)
     content_tag(:div, class: 'product-category-options') do
       safe_join([
-        product_category_radio_button(form, 'all', 'All Categories'),
+        (report_type == 'production_report' ? nil : product_category_radio_button(form, 'all', 'All Categories')),
         product_category_radio_button(form, 'life', 'Life'),
         product_category_radio_button(form, 'nonlife', 'Nonlife')
-      ])
+      ].compact)
     end
   end
 
