@@ -32,34 +32,12 @@
       <% if @group_remit.reference_receipts.any? %>
       <% ref_receipt = @group_remit.reference_receipts.first %>
     
-      <!-- Trigger button -->
-      <%= button_tag "Detach AR",
-          type: 'button',
-          class: 'btn btn-danger btn-sm',
-          data: { bs_toggle: 'modal', bs_target: '#detachArModal' } %>
+      <%= button_to "Detach AR",
+          detach_ar_loan_insurance_group_remit_path(@group_remit, ref_receipt_id: ref_receipt.id),
+          method: :delete,
+          data: { confirm: "Are you sure you want to detach this AR?" },
+          class: "btn btn-danger btn-sm" %>
     
-      <!-- Modal -->
-      <div class="modal fade" id="detachArModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">Confirm Detach</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-              Are you sure you want to detach this AR?
-            </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-              <%= button_to "Yes, Detach",
-                  detach_ar_loan_insurance_group_remit_path(@group_remit, ref_receipt_id: ref_receipt.id),
-                  method: :delete,
-                  form: { class: 'd-inline' },
-                  class: "btn btn-danger" %>
-            </div>
-          </div>
-        </div>
-      </div>
     <% else %>
       <%= button_tag type: 'button',
           class: 'btn btn-primary btn-sm',
@@ -67,7 +45,6 @@
         <i class="bi bi-plus-circle"></i> Add AR
       <% end %>
     <% end %>
-    
     
 
       <!-- Modal form -->

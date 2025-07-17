@@ -190,12 +190,21 @@ module CsvGenerator
         und_header(csv, process_coverage)
       end
 
-      header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
+      plan_name = data.find { |batch| batch.agreement&.plan&.name.present? }&.agreement&.plan&.name
+      
+      if plan_name == "SAVINGS INCENTIVE INSURANCE"
+        header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Sum Insured", "-", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
+      else 
+        header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
+      end
+
+
+      # header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
       data = data.sort_by { |record| record.coop_member&.coop_branch&.name&.to_s&.downcase || '' }
 
-
+      
 
 
       if current_user.is_coop_user? &&  !current_user.userable.admin?

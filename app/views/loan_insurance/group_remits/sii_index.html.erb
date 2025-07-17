@@ -15,9 +15,9 @@
       </div>
     </div>
     <%#= turbo_frame_tag "new_batch" do %>
-      <%#= link_to 'New Batch', new_loan_insurance_group_remit_path(p: "sii"), class: small_btn('primary'), data: { turbo_frame: "new_batch" } %>
+      <%#= link_to 'New Batch', new_loan_insurance_group_remit_path(p: "sii", agreement_id: @agreement.id), class: small_btn('primary'), data: { turbo_frame: "new_batch" } %>
     <%# end %>
-    <%= render 'branch_modal', url: loan_insurance_group_remits_path(p: "sii") %>
+    <%= render 'branch_modal', url: loan_insurance_group_remits_path(p: "sii", agreement_id: @agreement.id) %>
     <% if current_user.is_mis? || current_user.is_agent? %>
       <%= content_tag :button, "<i class='bi bi-plus-lg'></i> New Batch".html_safe, 
         class: small_btn('success'), 
@@ -27,7 +27,7 @@
       %>
     <% elsif current_user.is_coop_user? #&& current_user.userable.admin? %>
       <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
-        loan_insurance_group_remits_path(p: "sii"),
+        loan_insurance_group_remits_path(p: "sii", agreement_id: @agreement.id),
         class: small_btn('success ms-3'),
         data: { turbo_method: :post } 
       %>
@@ -63,3 +63,5 @@
       <% end %>
     </tbody>
   </table>
+
+
