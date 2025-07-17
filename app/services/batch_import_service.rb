@@ -36,7 +36,7 @@ class BatchImportService
     # end
 
     principal_spreadsheet = parse_file('Principals List', @principal_headers)
-    binding.pry
+    # binding.pry
     if principal_spreadsheet.nil?
       return 'Incorrect template or missing sheet name: Listing'
     end
