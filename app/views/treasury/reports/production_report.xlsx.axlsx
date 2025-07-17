@@ -1,0 +1,202 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+
+title_style = styles.add_style(
+  b: true,
+  sz: 18,
+  fg_color: "FFFFFF",
+  bg_color: "2F5496",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+header_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "4472C4",
+  alignment: { horizontal: :center, vertical: :center },
+  border: { style: :thin, color: "000000" }
+)
+
+data_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { vertical: :center }
+)
+
+date_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :center, vertical: :center },
+  num_fmt: 14
+)
+
+currency_style = styles.add_style(
+  border: { style: :thin, color: "D9D9D9" },
+  alignment: { horizontal: :right, vertical: :center },
+  num_fmt: 8
+)
+
+# Style for totals row
+total_style = styles.add_style(
+  b: true,
+  sz: 12,
+  fg_color: "FFFFFF",
+  bg_color: "70AD47",
+  alignment: { horizontal: :right, vertical: :center },
+  border: { style: :thin, color: "000000" },
+  num_fmt: 8
+)
+# For mixed rows (text + currency), build style arrays
+life_total_styles = [total_style] + [total_style]*7 + [total_style]*4
+nonlife_total_styles = [total_style] + [total_style]*8 + [total_style]
+
+wb.add_worksheet(name: "Production Report") do |sheet|
+  # Title
+  sheet.add_row ["PRODUCTION REPORT"], style: title_style
+  sheet.merge_cells("A1:L1")
+  sheet.add_row []
+
+  # Set column widths: CR number (narrow), others default/auto
+  sheet.column_widths 12, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+
+  product_category = params[:product_category].presence || 'all'
+
+  def life_headers
+    [
+      "CR number", "CR date", "Name of Coop", "Coop Branch", "Plan", "Sales In-charged", "Region", "Territory", "Gross Premium", "Service Fee", "Net premium", "Unused"
+    ]
+  end
+
+  def nonlife_headers
+    [
+      "CR number", "CR date", "Policy number", "Name of Coop", "Coop Branch", "Plan", "Sales In-charged", "Region", "Territory", "Basic Premium"
+    ]
+  end
+
+  # Helper to format amounts: show '-' if zero
+  def fmt_amount(val)
+    val.to_f == 0 ? '-' : val
+  end
+
+  def life_row(rcpt)
+    invoices = rcpt.invoices.posted
+    inv_with_plan = invoices.detect { |inv| inv.plan.present? }
+    inv_with_agent = invoices.detect { |inv| inv.agent.present? }
+
+    [
+      rcpt.receipt_no,
+      rcpt.receipt_date,
+      rcpt.payor,
+      invoices.first.try(:coop_branch)&.name&.upcase,
+      inv_with_plan.try(:plan)&.name,
+      inv_with_agent.try(:agent)&.to_s,
+      invoices.first.try(:coop_branch)&.geo_region&.name,
+      rcpt.try(:branch)&.territory&.name,
+      fmt_amount(invoices.sum(:amount) != 0 ? invoices.sum(:amount) : rcpt.amount),
+      fmt_amount(invoices.sum(:service_fee)),
+      fmt_amount(invoices.sum(:deposit) != 0 ? invoices.sum(:deposit) : rcpt.amount),
+      fmt_amount(invoices.sum(:unuse))
+    ]
+  end
+
+  def nonlife_row(rcpt)
+    invoices = rcpt.invoices.posted
+    inv_with_policy = invoices.detect { |inv| inv.policy_number.present? }
+    inv_with_coop_branch = invoices.detect { |inv| inv.coop_branch.present? }
+    inv_with_agent = invoices.detect { |inv| inv.agent.present? }
+
+
+    [
+      rcpt.receipt_no,
+      rcpt.receipt_date,
+      inv_with_policy.try(:policy_number) || rcpt.particulars || '-',
+      rcpt.payor,
+      inv_with_coop_branch.try(:coop_branch)&.name || '-',
+      invoices.first&.particulars || '-',
+      inv_with_agent.try(:agent)&.to_s || '-',
+      invoices.first.try(:coop_branch)&.geo_region&.name || '-',
+      rcpt.try(:branch)&.territory&.name || '-',
+      fmt_amount(invoices.sum(:amount) != 0 ? invoices.sum(:deposit) : rcpt.amount)
+    ]
+  end
+
+  # Styles for data rows: accounting/currency for amounts
+  life_data_styles = [data_style, date_style, data_style, data_style, data_style, data_style, data_style, data_style, currency_style, currency_style, currency_style, currency_style]
+  nonlife_data_styles = [data_style, date_style, data_style, data_style, data_style, data_style, data_style, data_style, data_style, currency_style]
+
+  if product_category == 'life'
+    sheet.add_row life_headers, style: header_style
+    life_rows = []
+    @receipts.order(receipt_date: :desc).each do |rcpt|
+      row = life_row(rcpt)
+      sheet.add_row row, style: life_data_styles
+      life_rows << row
+    end
+    # Add totals row
+    if life_rows.any?
+      total_amount = life_rows.map { |r| r[8].is_a?(Numeric) ? r[8] : (r[8].to_s.gsub(',', '').to_f rescue 0) }.sum
+      total_service_fee = life_rows.map { |r| r[9].is_a?(Numeric) ? r[9] : (r[9].to_s.gsub(',', '').to_f rescue 0) }.sum
+      total_net_premium = life_rows.map { |r| r[10].is_a?(Numeric) ? r[10] : (r[10].to_s.gsub(',', '').to_f rescue 0) }.sum
+      total_unused = life_rows.map { |r| r[11].is_a?(Numeric) ? r[11] : (r[11].to_s.gsub(',', '').to_f rescue 0) }.sum
+      sheet.add_row ["TOTAL", nil, nil, nil, nil, nil, nil, nil,
+        fmt_amount(total_amount),
+        fmt_amount(total_service_fee),
+        fmt_amount(total_net_premium),
+        fmt_amount(total_unused)
+      ], style: life_total_styles
+    end
+  elsif product_category == 'nonlife'
+    sheet.add_row nonlife_headers, style: header_style
+    nonlife_rows = []
+    @receipts.order(receipt_date: :desc).each do |rcpt|
+      row = nonlife_row(rcpt)
+      sheet.add_row row, style: nonlife_data_styles
+      nonlife_rows << row
+    end
+    # Add totals row
+    if nonlife_rows.any?
+      total_basic_premium = nonlife_rows.map { |r| r[9].is_a?(Numeric) ? r[9] : (r[9].to_s.gsub(',', '').to_f rescue 0) }.sum
+      sheet.add_row ["TOTAL", nil, nil, nil, nil, nil, nil, nil, nil,
+        fmt_amount(total_basic_premium)
+      ], style: nonlife_total_styles
+    end
+  else # all
+    # Life section
+    sheet.add_row ["LIFE INVOICES"], style: title_style
+    sheet.add_row life_headers, style: header_style
+    life_rows = []
+    @receipts.where(product_category: 'life').order(receipt_date: :desc).each do |rcpt|
+      row = life_row(rcpt)
+      sheet.add_row row, style: life_data_styles
+      life_rows << row
+    end
+    if life_rows.any?
+      total_amount = life_rows.map { |r| r[8].is_a?(Numeric) ? r[8] : (r[8].to_s.gsub(',', '').to_f rescue 0) }.sum
+      total_service_fee = life_rows.map { |r| r[9].is_a?(Numeric) ? r[9] : (r[9].to_s.gsub(',', '').to_f rescue 0) }.sum
+      total_net_premium = life_rows.map { |r| r[10].is_a?(Numeric) ? r[10] : (r[10].to_s.gsub(',', '').to_f rescue 0) }.sum
+      total_unused = life_rows.map { |r| r[11].is_a?(Numeric) ? r[11] : (r[11].to_s.gsub(',', '').to_f rescue 0) }.sum
+      sheet.add_row ["TOTAL", nil, nil, nil, nil, nil, nil, nil,
+        fmt_amount(total_amount),
+        fmt_amount(total_service_fee),
+        fmt_amount(total_net_premium),
+        fmt_amount(total_unused)
+      ], style: life_total_styles
+    end
+    sheet.add_row []
+    # Nonlife section
+    sheet.add_row ["NONLIFE INVOICES"], style: title_style
+    sheet.add_row nonlife_headers, style: header_style
+    nonlife_rows = []
+    @receipts.where(product_category: 'nonlife').order(receipt_date: :desc).each do |rcpt|
+      row = nonlife_row(rcpt)
+      sheet.add_row row, style: nonlife_data_styles
+      nonlife_rows << row
+    end
+    if nonlife_rows.any?
+      total_basic_premium = nonlife_rows.map { |r| r[9].is_a?(Numeric) ? r[9] : (r[9].to_s.gsub(',', '').to_f rescue 0) }.sum
+      sheet.add_row ["TOTAL", nil, nil, nil, nil, nil, nil, nil, nil,
+        fmt_amount(total_basic_premium)
+      ], style: nonlife_total_styles
+    end
+  end
+end 
