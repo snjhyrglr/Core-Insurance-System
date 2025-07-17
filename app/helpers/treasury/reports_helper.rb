@@ -2,16 +2,17 @@ module Treasury::ReportsHelper
   def report_type_options(selected_value = nil)
     options_for_select([
       ['📄 Select a report...', ''],
+      ['⏳ Aged Receivables', 'aged_receivables'],
       ['🏦 Bank Deposit Report', 'bank_deposit'],
       ['💰 Bank Deposits Summary', 'deposits_summary'],
       ['📋 Collections Report', 'collection_index'],
-      ['🧾 Receivables Report', 'receivables'],
-      ['⏳ Aged Receivables', 'aged_receivables'],
-      ['❌ Cancelled Checks Report', 'cancelled_checks'],
-      ['❌ Cancelled Receipts Report', 'cancelled_receipts'],
-      ['❌ Cancelled Invoices Report', 'cancelled_invoices'],
       ['🧑‍💼 Collection Per Agent Report', 'collection_per_agent'],
-      ['📦 Collection Per Plan Report', 'collection_per_plan']
+      ['📦 Collection Per Plan Report', 'collection_per_plan'],
+      ['❌ Cancelled Checks Report', 'cancelled_checks'],
+      ['❌ Cancelled Invoices Report', 'cancelled_invoices'],
+      ['❌ Cancelled Receipts Report', 'cancelled_receipts'],
+      ['🧾 Receivables Report', 'receivables'],
+      ['🏭 Production Report', 'production_report']
     ], selected_value)
   end
 

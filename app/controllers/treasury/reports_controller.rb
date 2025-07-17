@@ -3,6 +3,26 @@ class Treasury::ReportsController < ApplicationController
   def index
   end
 
+  def production_report
+    @receipts = PaymentReceipt.includes(:invoices).posted.where(receipt_date: params[:date_from]..params[:date_to])
+    @receipts = @receipts.where(branch: current_user.userable.branch) unless current_user.head?
+
+    if params[:product_category].present? && params[:product_category] != 'all'
+      @receipts = @receipts.where(product_category: params[:product_category])
+
+      if params[:product_category] == 'life'
+        @receipts = @receipts.joins(invoices: :plan)
+      end
+    end
+
+    respond_to do |format|
+      format.xlsx {
+        filename = 'PRODUCTION_REPORT.xlsx'
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
   def deposits_summary
     # Get date range with defaults
     date_from = params[:date_from] || Date.today.beginning_of_year
@@ -236,4 +256,6 @@ class Treasury::ReportsController < ApplicationController
       }
     end
   end
+
+
 end
