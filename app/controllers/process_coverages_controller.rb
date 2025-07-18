@@ -454,7 +454,6 @@ class ProcessCoveragesController < ApplicationController
   end
 
   def update_batch_selected
-
     @pro_cov = ProcessCoverage.find_by(id: params[:p_id])
     ids = params[:b_ids]
 
@@ -489,7 +488,7 @@ class ProcessCoveragesController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to @pro_cov, notice: @notif }
-      format.turbo_stream
+      format.turbo_stream if @pro_cov.group_remit.agreement.plan.acronym.upcase == "LPPI"
     end
 
 
