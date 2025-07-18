@@ -49,7 +49,7 @@ class AgreementDecorator < Draper::Decorator
 
   def insurance_path
     case object.plan.acronym
-    when "GYRT", "GYRTF", "GYRTBR", "GYRTFR", "SIP", "GBLISS", "YES", "I-CARD" then coop_agreement_path(object)
+    when "GYRT", "GYRTF", "GYRTBR", "GYRTFR", "SIP", "GBLISS", "YES", "I-CARD", "KOOPamilya" then coop_agreement_path(object)
     when "LPPI" then loan_insurance_group_remits_path
     end
   end
