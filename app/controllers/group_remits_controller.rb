@@ -116,6 +116,7 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def create
+    binding.pry
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @group_remit = @agreement.group_remits.build(type: 'Remittance')
     if current_user.is_mis?
@@ -128,9 +129,11 @@ class GroupRemitsController < InheritedResources::Base
     else
       @group_remit.coop_branch = current_user.userable.coop_branch
     end
+
     @group_remit.is_old_process = false
     pending_remittances = @agreement.group_remits.for_renewal_or_pending_remittances(current_user)
     anniversary_date = set_anniversary(@agreement.anniversary_type, params[:anniversary_id])
+
     last_pending_remittance = if params[:anniversary_id].present?
                                 pending_remittances.where(anniversary_id: params[:anniversary_id]).last
                               else
@@ -140,6 +143,7 @@ class GroupRemitsController < InheritedResources::Base
     # binding.pry
 
     return redirect_to coop_agreement_group_remit_path(@agreement, last_pending_remittance), alert: 'Please complete the pending list first.' if last_pending_remittance.present?
+
     return redirect_to coop_agreement_path(@agreement), alert: 'No anniversary date. Please contact the administrator.' if anniversary_date.nil? && @agreement.anniversary_type.downcase == 'single'
 
     GroupRemit.process_group_remit(@group_remit, anniversary_date, params[:anniversary_id])
@@ -260,7 +264,7 @@ class GroupRemitsController < InheritedResources::Base
 
   def detach_ar
     ref_receipt_id = params[:ref_receipt_id]
-  
+
     if ref_receipt_id.present?
       @group_remit.detach_reference_receipt(ref_receipt_id)
       redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), notice: "AR detached successfully."
@@ -268,7 +272,7 @@ class GroupRemitsController < InheritedResources::Base
       redirect_to coop_agreement_group_remit_path(@group_remit.agreement, @group_remit), alert: "No AR to detach."
     end
   end
-  
+
 
   def gyrt_summary
     @batches = @group_remit.batches
