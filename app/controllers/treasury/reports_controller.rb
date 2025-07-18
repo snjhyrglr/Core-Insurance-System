@@ -10,9 +10,9 @@ class Treasury::ReportsController < ApplicationController
     if params[:product_category].present? && params[:product_category] != 'all'
       @receipts = @receipts.where(product_category: params[:product_category])
 
-      if params[:product_category] == 'life'
-        @receipts = @receipts.joins(invoices: :plan).distinct
-      end
+      # if params[:product_category] == 'life'
+      #   @receipts = @receipts.joins(invoices: :plan).distinct
+      # end
     end
 
     respond_to do |format|

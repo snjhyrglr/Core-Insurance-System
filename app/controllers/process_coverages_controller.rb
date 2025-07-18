@@ -459,7 +459,6 @@ class ProcessCoveragesController < ApplicationController
 
     @type = params[:type]
 
-
     if ids.nil?
       redirect_to process_coverage_path(@pro_cov), alert: "Please select batch(es) to update!"
     else
