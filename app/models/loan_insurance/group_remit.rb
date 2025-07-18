@@ -70,7 +70,9 @@ class LoanInsurance::GroupRemit < GroupRemit
     batches.approved.sum(:premium_due)
   end
 
-  def get_unused_premiums(current_user = nil)
+  def get_unused_premiums(current_user = nil, status: nil)
+    batches = status.present? ? self.batches.where(insurance_status: status) : self.batches
+
     if current_user.present? && current_user.is_treasurer?
       batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
     else
@@ -237,5 +239,5 @@ class LoanInsurance::GroupRemit < GroupRemit
   def under_paid_coop_sf
     batches.under_payment.sum(:coop_sf_amount)
   end
- 
+
 end
