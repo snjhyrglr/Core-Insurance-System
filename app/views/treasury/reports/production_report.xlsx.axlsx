@@ -112,7 +112,7 @@ wb.add_worksheet(name: "Production Report") do |sheet|
       inv_with_policy.try(:policy_number) || rcpt.particulars || '-',
       rcpt.payor,
       inv_with_coop_branch.try(:coop_branch)&.name || '-',
-      invoices.first&.particulars || '-',
+      invoices.first&.particulars || rcpt.particulars,
       inv_with_agent.try(:agent)&.to_s || '-',
       invoices.first.try(:coop_branch)&.geo_region&.name || '-',
       rcpt.try(:branch)&.territory&.name || '-',
