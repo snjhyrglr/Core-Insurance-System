@@ -237,6 +237,14 @@ class Treasury::CashierEntry < ApplicationRecord
     self.or_no
   end
 
+  def remittance_code
+    if self.nonlife?
+      self.policy_number
+    else
+      ['Remittance', 'LoanInsurance::GroupRemit'].include?(self.entriable_type) ? self.entriable.name : ''
+    end
+  end
+
   def global_entriable
     self.entriable.to_global_id if self.entriable.present?
   end

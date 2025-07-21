@@ -3,6 +3,31 @@ class Treasury::ReportsController < ApplicationController
   def index
   end
 
+  def production_report
+    @receipts = PaymentReceipt.includes(:invoices).posted.where(receipt_date: params[:date_from]..params[:date_to])
+    @receipts = @receipts.where(branch: current_user.userable.branch) unless current_user.head?
+
+    if params[:product_category].present? && params[:product_category] != 'all'
+      @receipts = @receipts.where(product_category: params[:product_category])
+
+      # if params[:product_category] == 'life'
+      #   @receipts = @receipts.joins(invoices: :plan).distinct
+      # end
+    end
+
+    respond_to do |format|
+      format.xlsx {
+        category = params[:product_category].presence || 'all'
+        date_from = params[:date_from].presence || @receipts.minimum(:receipt_date)
+        date_to = params[:date_to].presence || @receipts.maximum(:receipt_date)
+        date_from_str = date_from.present? ? Date.parse(date_from.to_s).strftime('%Y%m%d') : 'start'
+        date_to_str = date_to.present? ? Date.parse(date_to.to_s).strftime('%Y%m%d') : 'end'
+        filename = "#{category}_production_report_#{date_from_str}_to_#{date_to_str}.xlsx"
+        response.headers['Content-Disposition'] = "attachment; filename=\"#{filename}\""
+      }
+    end
+  end
+
   def deposits_summary
     # Get date range with defaults
     date_from = params[:date_from] || Date.today.beginning_of_year
@@ -236,4 +261,6 @@ class Treasury::ReportsController < ApplicationController
       }
     end
   end
+
+
 end

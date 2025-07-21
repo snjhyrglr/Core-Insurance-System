@@ -15,21 +15,27 @@ class CoopAgreementsController < ApplicationController
                       @agreement.group_remits.where(type: 'BatchRemit')
                     elsif current_user.is_coop_user?
                       @agreement.group_remits.where(type: 'BatchRemit', coop_branch_id: current_user.userable.coop_branch_id)
-                    elsif current_user.is_agent?                    
-                      # agent = current_user.userable                      
+                    elsif current_user.is_agent?
+                      # agent = current_user.userable
                       # agreements = agent.agreements
                       # @batch_remits = GroupRemit.where(c
                       #   agreement_id: agreements.select(:id),
                       #   type: 'BatchRemit',
                       #   coop_branch_id: @cooperative
-                      # )    
+                      # )
                       @agreement.group_remits.where(type: 'BatchRemit')
-
-
-                                
                     end
 
-    # @batch_remmittance = @batch_remits.last
+    # MeiliSearch search for remittances
+    if params[:remit_search].present?
+      query = params[:remit_search]
+      # Search by name, official_receipt, or_no (from cashier_entries)
+      ms_results = GroupRemit.search(query, where: { agreement_id: @agreement.id, type: 'Remittance' }, limit: 1000)
+      @remittances = ms_results.select { |gr| gr.type == 'Remittance' && gr.agreement_id == @agreement.id }
+    else
+      @remittances = @agreement.group_remits.where(type: 'Remittance')
+    end
+    @remit_search = params[:remit_search]
   end
 
   # GET /agreements/new
@@ -52,7 +58,7 @@ class CoopAgreementsController < ApplicationController
     @agreement.moa_no = "#{plan.acronym}-Agreement-#{Agreement.count + 1}"
 
     if @agreement.save
-      redirect_to @agreement, notice: "Agreement was successfully created."
+      redirect_to @agreement, notice: 'Agreement was successfully created.'
     else
       render :new, status: :unprocessable_entity
     end
@@ -61,7 +67,7 @@ class CoopAgreementsController < ApplicationController
   # PATCH/PUT /agreements/1
   def update
     if @agreement.update(agreement_params)
-      redirect_to @agreement, notice: "Agreement was successfully updated."
+      redirect_to @agreement, notice: 'Agreement was successfully updated.'
     else
       render :edit, status: :unprocessable_entity
     end
@@ -70,7 +76,7 @@ class CoopAgreementsController < ApplicationController
   # DELETE /agreements/1
   def destroy
     @agreement.destroy
-    redirect_to agreements_url, notice: "Agreement was successfully destroyed."
+    redirect_to agreements_url, notice: 'Agreement was successfully destroyed.'
   end
 
   # def migrate
@@ -118,7 +124,7 @@ class CoopAgreementsController < ApplicationController
   end
 
   def check_userable_type
-    unless current_user.userable_type == "CoopUser" or current_user.userable_type == "Agent"
+    unless current_user.userable_type == 'CoopUser' or current_user.userable_type == 'Agent'
       render file: "#{Rails.root}/public/404.html", status: :not_found
     end
   end
