@@ -121,8 +121,16 @@ class Batch < ApplicationRecord
     # previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     # transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
 
-    previous_coverage = coop_member.batches.where.not(status: "transferred").where("effectivity_date < ?", batch.effectivity_date).first
-    transferred_member = coop_member.batches.where(status: "transferred")
+    previous_coverage = coop_member.batches
+                                    .joins(batch_group_remits: :group_remit)
+                                    .where(batch_group_remits: { batch: batch })
+                                    .where(group_remits: { status: 4 })
+                                    .where.not(batches: { status: :denied })
+                                    .where.not(batches: { expiry_date: nil })
+                                    .where("batches.effectivity_date < ?", batch.effectivity_date)
+                                    .order("batches.effectivity_date DESC")
+                                    .first
+    # transferred_member = coop_member.batches.where(status: "transferred")
 
 
     batch.effectivity_date = Date.today if batch.effectivity_date.nil?
@@ -156,7 +164,7 @@ class Batch < ApplicationRecord
     check_plan(agreement, batch, rank, group_remit, premium)
 
     if previous_coverage.present? || group_remit.for_renewal?
-      month_difference = expiry_and_today_month_diff(previous_coverage&.expiry_date || Date.today)
+      month_difference = expiry_and_today_month_diff(previous_coverage.expiry_date)
 
       if month_difference > 24
         batch.status = :reinstated
@@ -165,8 +173,8 @@ class Batch < ApplicationRecord
       else
         batch.status = :recent
       end
-    elsif transferred_member.present?
-      batch.status = :transferred
+    # elsif transferred_member.present?
+    #   batch.status = :transferred
     else
       batch.status = :recent
     end
