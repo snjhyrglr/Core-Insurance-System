@@ -117,8 +117,13 @@ class Batch < ApplicationRecord
   def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
     coop_member = batch.coop_member
-    previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
-    transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
+    
+    # previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
+    # transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
+
+    previous_coverage = coop_member.batches.where.not(status: "transferred").where("effectivity_date < ?", batch.effectivity_date).first
+    transferred_member = coop_member.batches.where(status: "transferred")
+
 
     batch.effectivity_date = Date.today if batch.effectivity_date.nil?
     batch.expiry_date = group_remit.expiry_date if batch.expiry_date.nil?
@@ -151,11 +156,11 @@ class Batch < ApplicationRecord
     check_plan(agreement, batch, rank, group_remit, premium)
 
     if previous_coverage.present? || group_remit.for_renewal?
-      month_difference = expiry_and_today_month_diff(previous_coverage.expiry)
+      month_difference = expiry_and_today_month_diff(previous_coverage&.expiry_date || Date.today)
 
       if month_difference > 24
         batch.status = :reinstated
-      elsif group_remit.for_renewal? || previous_coverage.expiry <= Date.today
+      elsif group_remit.for_renewal? || (previous_coverage.expiry_date.present? && previous_coverage.expiry_date <= Date.today)
         batch.status = :renewal
       else
         batch.status = :recent
