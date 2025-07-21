@@ -50,7 +50,9 @@
               remittance_path = if val.transmittable.is_a?(LoanInsurance::GroupRemit)
                                   loan_insurance_group_remit_path(val.transmittable, tr: @transmittal.id)
                                 else
-                                  coop_agreement_group_remit_path(val.transmittable&.agreement, val.transmittable, tr: @transmittal.id)
+                                  if val.transmittable.present?
+                                    coop_agreement_group_remit_path(val.transmittable&.agreement, val.transmittable, tr: @transmittal.id)
+                                  end
                                 end
             %>
             <td><%= link_to val.transmittable&.name, remittance_path %></td>
