@@ -356,7 +356,7 @@ alert: 'Please choose if process is Old or New' if params[:is_old_process].nil?
       if ctr == 1
         redirect_to sii_index_loan_insurance_group_remits_path(p: 'sii'), alert: 'Remittance deleted'
       else
-        redirect_to loan_insurance_group_remits_path, alert: 'Remittance deleted'
+        redirect_to loan_insurance_group_remits_path(a: @group_remit.agreement), alert: 'Remittance deleted'
       end
     end
   end

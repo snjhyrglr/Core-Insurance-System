@@ -37,8 +37,22 @@ export default class extends Controller {
       this.productCategorySelectionTarget.style.display = "none"
     }
     // Show/hide product category selection for Collections and Receivables Reports
-    if (reportType === "collection_index" || reportType === "receivables") {
+    if (["collection_index", "receivables", "production_report"].includes(reportType)) {
       this.productCategorySelectionTarget.style.display = "block"
+      // Hide 'all' radio for production_report
+      const allRadio = this.productCategoryRadioTargets.find(radio => radio.value === 'all')
+      if (allRadio) {
+        if (reportType === 'production_report') {
+          allRadio.parentElement.style.display = 'none'
+          // If 'all' is selected, switch to 'life' by default
+          if (allRadio.checked) {
+            const lifeRadio = this.productCategoryRadioTargets.find(radio => radio.value === 'life')
+            if (lifeRadio) lifeRadio.checked = true
+          }
+        } else {
+          allRadio.parentElement.style.display = ''
+        }
+      }
     } else {
       this.productCategorySelectionTarget.style.display = "none"
     }
@@ -131,6 +145,13 @@ export default class extends Controller {
           return
         }
         url = `/treasury/reports/collection_per_plan?plan_id=${encodeURIComponent(planId)}&${params}`
+        break
+      case "production_report":
+        const productCategoryProduction = this.getSelectedProductCategory()
+        url = `/treasury/reports/production_report?${params}`
+        if (productCategoryProduction && productCategoryProduction !== 'all') {
+          url += `&product_category=${encodeURIComponent(productCategoryProduction)}`
+        }
         break
       default:
         alert("Unknown report type")

@@ -494,7 +494,7 @@ Rails.application.routes.draw do
       get :show_deposits, on: :member
       delete :destroy_deposit, on: :member
       delete :detach_ar, on: :member
-      
+
 
 
     end
@@ -594,6 +594,7 @@ Rails.application.routes.draw do
     resources :debit_advices, only: %i[index]
 
     resources :reports do
+      get :production_report, on: :collection
       get :deposits_summary, on: :collection
       get :bank_deposit, on: :member
       get :collection_index, on: :collection

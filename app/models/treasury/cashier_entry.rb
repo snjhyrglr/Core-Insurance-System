@@ -237,6 +237,14 @@ class Treasury::CashierEntry < ApplicationRecord
     self.or_no
   end
 
+  def remittance_code
+    if self.nonlife?
+      self.policy_number
+    else
+      ['Remittance', 'LoanInsurance::GroupRemit'].include?(self.entriable_type) ? self.entriable.name : ''
+    end
+  end
+
   def global_entriable
     self.entriable.to_global_id if self.entriable.present?
   end
@@ -474,29 +482,29 @@ class Treasury::CashierEntry < ApplicationRecord
 
 
   def self.total_old_process(agreement, year)
-
-    entries = self
-      .lppi_payments(agreement)
-      .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
-      .group("MONTH(treasury_cashier_entries.or_date)")  # Group by month directly
-      .select("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales")
-
-    group_remit_ids_with_cashier = entries.pluck(:entriable_id)
-
-
-      total_old_remits = GroupRemit.joins(agreement: :cooperative)
-                                   .where(agreement: agreement)
-                                   .where(
-                                    "(or_date IS NOT NULL AND EXTRACT(YEAR FROM or_date) = ?)
-                                    OR (or_date IS NULL AND date_submitted IS NOT NULL AND EXTRACT(YEAR FROM date_submitted) = ?)",
-                                    year, year
-                                  )
-                                  .where(group_remits: { status: 4})
-                                  .where.not(id: group_remit_ids_with_cashier)
-
-      total_old_remits
-
+ 
+    entries = total_life_collection_receipts(agreement, year)
+    # 👇 merge both IDs here
+    group_remit_ids_with_cashier =
+      entries.pluck(:entriable_id).uniq
+  
+    total_old_remits = GroupRemit.joins(agreement: :cooperative)
+                                 .where(agreement: agreement)
+                                 .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
+                                 .where(group_remits: { status: 4 })
+                                 .where.not(id: group_remit_ids_with_cashier)
+  
+    total_old_remits
   end
+  
+  def self.total_sii_premium_old(agreement, year)
+    sii_plan = Plan.find_by(name: 'SAVINGS INCENTIVE INSURANCE')
+  
+    sii = total_old_process(agreement, year)
+          .joins(:loan_batches)
+          .where("agreements.plan_id = ?", sii_plan.id)
+          .sum("CASE WHEN adjusted_prem > 0 THEN adjusted_prem ELSE premium END")
+    end
 
 
   def self.total_lppi_premium_old(agreement, year)
@@ -516,18 +524,41 @@ class Treasury::CashierEntry < ApplicationRecord
     lppi = total_lppi_premium_old(agreement, year)
 
 
-    gyrt = total_gyrt_premium_old(agreement, year)
+    gyrt = total_gyrt_premium_old(agreement, year) 
 
-    total = lppi + gyrt
+    sii = total_sii_premium_old(agreement, year)
+
+    total = lppi + gyrt + sii
 
     total
 
   end
 
-  def self.total_lppi_premium_new(agreement, year)
+  def self.total_sii_premium_new(agreement, year)
+    sii_plan = Plan.find_by(name: 'SAVINGS INCENTIVE INSURANCE')
+
     lppi = total_life_collection_receipts(agreement, year)
 
-    result = lppi.where(entriable_type: "LoanInsurance::GroupRemit")
+    result = lppi
+                  .where(entriable_type: "LoanInsurance::GroupRemit")
+                  .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                  .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                  .where("agreements.plan_id = ?", sii_plan.id)
+    result.sum(:amount)
+  
+  end
+
+
+  def self.total_lppi_premium_new(agreement, year)
+    lppi_plan = Plan.find_by(name: 'LOAN PAYMENT PROTECTION INSURANCE')
+
+    lppi = total_life_collection_receipts(agreement, year)
+
+    result = lppi
+                .where(entriable_type: "LoanInsurance::GroupRemit")
+                .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                .where("agreements.plan_id = ?", lppi_plan.id)
 
     result.sum(:amount)
   end
@@ -566,12 +597,15 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def self.total_life_collection_receipts(agreement, year)
       joins(:invoice_receipts, :payment_receipts)
+      .joins("INNER JOIN group_remits ON treasury_cashier_entries.entriable_id = group_remits.id")
+      .where("group_remits.id IS NOT NULL")
       .where(entriable_type: ['LoanInsurance::GroupRemit', 'Remittance'])
       .where(agreement: agreement)
+      .where.not(entriable_id: nil)
       .where("payment_receipts.status = ?", "1")
       .where("YEAR(payment_receipts.receipt_date) = ?", year)
-      .order("payment_receipts.receipt_date")
-  end
+      .order(Arel.sql("MONTH(payment_receipts.receipt_date) ASC")) # ✅ ok to order by what you grouped by
+    end
 
   def self.total_life_collection_receipts_pending(agreement, year)
     Treasury::CashierEntry

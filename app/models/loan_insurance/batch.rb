@@ -7,7 +7,6 @@ class LoanInsurance::Batch < Batch
   # after_save :pfrs_contract_save
   before_destroy :remove_unused_loan
 
-
   validate :agreement_benefit, unless: :skip_validation # skip agreement_benefit validation
   validates_presence_of :coop_member_id, :insurance_status, :loan_amount, :effectivity_date, :expiry_date
 
@@ -33,7 +32,6 @@ class LoanInsurance::Batch < Batch
   has_many :coverage_notifications, as: :coverageable, dependent: :destroy
 
   #* Class Methods *#
-
   def self.recompute(batches, current_user=nil)
 
     # Agreement ID = 873 is special case for DIVISORIA TRADERS DEVELOPMENT COOPERATIVE that computes premium by days not by terms
@@ -65,7 +63,7 @@ class LoanInsurance::Batch < Batch
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
       end
-      
+
       if batch.rate.riders.present?
         rider_prem = batch.get_total_rider_prem
         batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
@@ -404,6 +402,7 @@ class LoanInsurance::Batch < Batch
       #   self.adjusted_premium_due = self.adjusted_prem
       # end
       self.adjusted_unuse = unused
+      self.adjusted_premium_due = self.adjusted_prem - self.adjusted_unuse
 
       self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem, self.unused)
 
@@ -464,7 +463,7 @@ class LoanInsurance::Batch < Batch
     compute_premium(encoded_premium, agreement, current_user)
     self.excess = 0 # reset excess value
 
-    if encoded_unused and encoded_unused > 0
+    if encoded_unused # and encoded_unused > 0
       self.unused = encoded_unused
 
       if unused_loan_id and unused_loan_id != 0

@@ -42,9 +42,7 @@ class BatchDecorator < Draper::Decorator
   end
 
   def capitalized_insured_type
-    object.agreement_benefit
-        .name
-        .titleize
+    object.agreement_benefit&.name&.titleize
   end
 
   def insurance_status_text

@@ -9,6 +9,8 @@
 <div class="<%= flex_justify_align('', 'center') %> gap-1 mb-1">
   <% if @group_remit.is_batch_remit? %>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, coop_agreement_path(@agreement), class: "#{small_btn('secondary')} me-3" %>
+  <% elsif params[:tr].present? %>
+    <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, transmittal_path(params[:tr]), class: "#{small_btn("secondary")} me-3"%>
   <% else %>
     <%#= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, , class: small_btn('secondary me-3')%>
     <%= link_to "<i class='bi bi-chevron-left'></i> Back".html_safe, current_user.is_treasurer? ? for_ors_group_remits_path : coop_agreement_group_remit_remittances_path(@agreement, @group_remit.batch_remit_id), class: "#{small_btn("secondary")} me-3"%>

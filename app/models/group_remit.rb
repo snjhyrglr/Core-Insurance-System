@@ -12,7 +12,7 @@ class GroupRemit < ApplicationRecord
     searchable_attributes [:name, :searchable_or_no]
     filterable_attributes [:searchable_or_no, :name]
   end
-  
+
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}
@@ -1077,13 +1077,15 @@ end
   end
 
   def coop_comm_system_prem
-  coop_sf = 0
-  batches.each do |b|
-    # coop_sf += b.system_premium.to_f * (b.rate&.coop_sf&.to_f / 100)
-    coop_sf += b.coop_sf_amount.to_s.to_f
-  end
+  # coop_sf = 0
 
-  coop_sf
+  # batches.each do |b|
+  #   # coop_sf += b.system_premium.to_f * (b.rate&.coop_sf&.to_f / 100)
+  #   coop_sf += b.coop_sf_amount.to_s.to_f
+  # end
+
+  # coop_sf
+  batches.sum(:coop_sf_amount)
 end
 
   def total_excess(type)
