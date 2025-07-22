@@ -35,6 +35,7 @@
                 <% unless pc.group_remit.agreement.plan.acronym == "LPPI" %>
                   <small>Effectivity: <%= pc.effectivity %> / Expiry: <%= pc.expiry %></small> <br>
                 <% end %>
+                <small>Premium: <%= to_curr(pc.group_remit.total_net_premium("all")) %></small> <br>
                 <% if pc.group_remit.agreement.agent.present? %>
                   <small><%= pc.group_remit.agreement.agent %></small> <br>
                 <% end %>
