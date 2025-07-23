@@ -73,9 +73,10 @@ class LoanInsurance::Batch < Batch
       # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
       if batch.group_remit.agreement.comm_type == "Net Commission"
-        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due - batch.coop_sf_amount)
+        premium = batch.group_remit.is_old_process? ? batch.premium : batch.premium_due
+        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium - batch.coop_sf_amount)
       else
-        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due)
+        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium)
       end
 
       ctr += 1 if batch.save!

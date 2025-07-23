@@ -39,7 +39,7 @@
           <td class="text-end"> <small><%= to_curr(cc.amount) %></small> </td>
           <td class="text-end"> <small><%= to_curr(cc.amount_cover) %></small> </td>
           <% sum_ri = @coverage_reinsurances.where(claim_coverage: cc).sum(:amount) %>
-          <td class="text-end"> <small><%= to_curr(cc.amount_cover - sum_ri) %></small> </td>
+          <td class="text-end"> <small><%= to_curr(cc.amount_cover.to_f - sum_ri) %></small> </td>
            <% @reinsurers.each do |r| %>
               <% @unreported = cc.claim_coverage_reinsurances.where(status: :unreported) %>
               <% if @unreported.empty? %>
