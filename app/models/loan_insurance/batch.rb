@@ -649,7 +649,13 @@ class LoanInsurance::Batch < Batch
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
     coop_id = previous_batch.group_remit.cooperative.id
-
+    
+    if Cooperative::NET_UNUSED.include?(coop_id)
+      if previous_batch.present?
+        previous_batch.coop_sf_amount = self.rate.present? ? previous_batch.premium * (self.rate.coop_sf / 100) : 0
+        previous_batch.premium_due = previous_batch.premium - previous_batch.coop_sf_amount
+      end
+    end
     prev_prem = Cooperative::NET_UNUSED.include?(coop_id) ? previous_batch.premium_due : previous_batch.premium
 
     if system_unused
@@ -795,7 +801,7 @@ class LoanInsurance::Batch < Batch
   def lppi_premium_due
     # prem = group_remit.is_old_process? ? premium : system_premium
     prem = group_remit.is_old_process?  ? premium : system_premium
-    return adjusted_prem > 0 ? adjusted_prem : prem
+    return adjusted_prem.to_f > 0 ? adjusted_prem : prem
   end
 
   def lppi_coverage
@@ -818,8 +824,8 @@ class LoanInsurance::Batch < Batch
 
   def lppi_net_prem
     batch_prem = group_remit.is_old_process? ? premium : system_premium
-    prem = adjusted_prem > 0 ? adjusted_prem.to_d : batch_prem.to_d
-    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
+    prem = adjusted_prem.to_f > 0 ? adjusted_prem.to_d : batch_prem.to_d
+    coop_sf = adjusted_coop_sf.to_f > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
     unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse.to_d : self.unused.to_d
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
     prem - coop_sf - unuse

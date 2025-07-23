@@ -69,6 +69,7 @@
       <th>Terms</th>
       <th>Loan</th>
       <th>Premium</th>
+      <th>Coop SF</th>
       <th class="text-center">Actions</th>
     </thead>
     <tbody>
@@ -85,6 +86,7 @@
             <%= to_curr(lppi.loan_amount) %>
           </td>
           <td><%= to_curr(lppi.premium) %></td>
+          <td><%= to_curr(lppi.coop_sf_amount) %></td>
           <td class="text-center">
             <% if lppi.remarks.exists? %>
               <%= link_to modal_remarks_loan_insurance_batch_path(lppi), data: { turbo_frame: "reg_form_modal" }, class: small_btn('warning'), title: 'Remarks' do %>
