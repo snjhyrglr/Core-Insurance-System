@@ -11,7 +11,7 @@ export default class extends Controller {
 
     this.muniSelectTarget.hidden = true
     this.brgySelectTarget.hidden = true
-
+    
     get(`/geo_regions/${region_id}/selected?target=${target}`, {
       responseKind: "turbo-stream"
     })
