@@ -130,6 +130,16 @@
               <span class="small col-10"><%= invoice.remittance_code %></span>
             </div>
           <% end %>
+
+          <% invoice_with_agent = @payment_receipt.invoices.detect { |invoice| invoice.agent_id.present? } %>
+
+          <% if invoice_with_agent.present? %>
+            <span class="small fw-bold col-2">Agent: </span>
+            <div class="">
+              <span class="small col-10"><%= invoice_with_agent.agent.to_s.upcase %></span>
+            </div>
+          <% end %>
+
           <span class="small fw-bold col-2">Particulars: </span>
           <div class="">
             <span class="small col-10"><%= @payment_receipt.particulars %></span>
