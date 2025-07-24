@@ -477,7 +477,11 @@ class ProcessCoverage < ApplicationRecord
     
     case type
     when 0
-      where(created_at: date_from..date_to, processor: current_user.userable).order(created_at: :asc)
+      if current_user.branch_head? || current_user.head?
+        where(created_at: date_from..date_to, branch_id: current_user.userable.branch.id).order(created_at: :asc)
+      elsif current_user.analyst?
+        where(created_at: date_from..date_to, processor: current_user.userable).order(created_at: :asc)
+      end
     when 1
       where(status: :for_process, created_at: date_from..date_to, processor: current_user.userable).order(created_at: :asc)
     when 2
