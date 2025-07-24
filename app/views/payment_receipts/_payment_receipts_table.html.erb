@@ -5,6 +5,7 @@
       <th class="text-center" style="width: 8%; min-width: 110px">Date</th>
       <th>Payor</th>
       <th>Particulars</th>
+      <th>Reference</th>
       <th class="text-center">Amount</th>
       <th class="text-center">Status</th>
       <th class="text-center">Category</th>
@@ -19,6 +20,7 @@
           <td class="text-center"><%= month_day_year(pr.receipt_date) %></td>
           <td><%= pr.payor %></td>
           <td><%= pr.particulars %></td>
+          <td><%= pr.invoices.map(&:remittance_code).join(', ') %></td>
           <td class="text-end"><%= to_curr(pr.amount) %></td>
           <td class="text-center">
             <span class="<%= pr.decorate.status_badge %>"><%= pr.status.humanize %></span>

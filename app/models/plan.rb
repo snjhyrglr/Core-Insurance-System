@@ -17,6 +17,11 @@ class Plan < ApplicationRecord
     other_plan: 2
   }
 
+  enum category: {
+    life: 0,
+    non_life: 1
+  }
+
   scope :micro_plans , -> { where(micro: true) }
 
   def to_s
