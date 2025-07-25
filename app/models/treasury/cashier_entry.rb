@@ -44,8 +44,8 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :remarks, as: :remarkable, dependent: :destroy
 
   # aknowledgement receipt
-  has_many :reference_receipt_group_remits, dependent: :destroy
-  has_many :reference_receipts, through: :reference_receipt_group_remits
+  has_many :reference_receipt_group_remits, dependent: :destroy, class_name: 'ReferenceReceiptGroupRemit', foreign_key: 'referencable_id'
+  has_many :reference_receipts, through: :reference_receipt_group_remits, source: :reference_receipt
 
   has_one :invoice_request_tracker, class_name: 'InvoiceRequestTracker', foreign_key: 'invoice_id', dependent: :destroy
 
@@ -367,7 +367,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?
+    (self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?) && !self.nonlife?
   end
 
   private

@@ -13,7 +13,7 @@ class ReferenceReceiptGroupRemit < ApplicationRecord
     allow_nil: true,
     unless: :amount_required?
 
-  validates :group_remit_id, uniqueness: { scope: :reference_receipt_id, message: "has already been assigned to this AR" }
+  # validates :group_remit_id, uniqueness: { scope: :reference_receipt_id, message: "has already been assigned to this AR" }
 
   def amount_required?
     reference_receipt&.ar_type.in?(["Payment", "Payment with validation"])
