@@ -40,7 +40,7 @@ class Ability
       claims_access
     end
 
-    if user.is_claims?
+    if user.is_claims? || user.is_csa?
       can :read, Agreement
       can :manage, Member
       claims_access

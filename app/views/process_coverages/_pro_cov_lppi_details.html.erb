@@ -33,6 +33,11 @@
           <div class="col-6"><%= process_coverage.id %></div>
         </div>
         <div class="row">
+          <div class="col-3">Acknowledgement Receipt No.</div>
+          <div class="col-2">:</div>
+          <div class="col-6"><%= process_coverage.group_remit.reference_receipts.first&.ref_no %></div>
+        </div>
+        <div class="row">
           <div class="col-3">1CISP BRANCH</div>
           <div class="col-2">:</div>
           <div class="col-6"><%= process_coverage&.branch&.name&.upcase %></div>

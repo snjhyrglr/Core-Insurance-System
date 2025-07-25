@@ -10,7 +10,7 @@
             <%= form.select :product_category, 
                   [['All', 'All'], ['Life', 0], ['Nonlife', 1]], 
                   { selected: params[:product_category] }, 
-                  class: 'form-select' %>
+                  class: 'form-select' %> 
           </div>
           <div class="">
             <% preserved_params = preserve_params_except(:search, :date_from, :date_to, :product_category, :page) %>

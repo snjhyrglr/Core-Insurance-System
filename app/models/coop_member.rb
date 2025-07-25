@@ -48,7 +48,7 @@ class CoopMember < ApplicationRecord
   end
 
   def to_s
-    full_name.to_s.titleize.presence || 'Unnamed Member'
+    full_name.present? ? "#{full_name.titleize}" : "#{member.last_name}, #{member.first_name} #{member.middle_name}"
   end
 
   def get_fullname

@@ -48,7 +48,7 @@ class GroupRemit < ApplicationRecord
   }
 
   validates :coop_branch, presence: true, if: :new_record?
-  validates :official_receipt, uniqueness: { scope: :or_date }, allow_nil: true
+  # validates :official_receipt, uniqueness: { scope: :or_date }, allow_nil: true
 
   belongs_to :agreement, optional: true
   has_many :reference_receipt_group_remits, dependent: :destroy

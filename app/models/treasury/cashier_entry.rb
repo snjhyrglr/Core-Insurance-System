@@ -10,7 +10,7 @@ class Treasury::CashierEntry < ApplicationRecord
   after_save :reindex_if_receipts_changed
   after_destroy :remove_from_index
 
-  validates :coop_branch, presence: true, if: -> { plan.present? }
+  validates :coop_branch, presence: true, if: -> { plan.present? && self.life? }
   validates_presence_of :or_no, :or_date, :amount, :branch_id,
                         :particulars, :employee_id, :product_category, :deposit, :amount, :discount,
                         :withholding_tax, :unuse, :service_fee, :vat, :vatable_amount, :vat_exempt, :zero_rated, :global_entriable
