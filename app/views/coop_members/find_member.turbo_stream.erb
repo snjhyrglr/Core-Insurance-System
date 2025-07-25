@@ -13,7 +13,6 @@
 <% else %>
   <turbo-stream action="update" target="member loans">
     <template>
-        <%= group_remit.id %>
         <h6 class="text-primary">Active loan to terminate <span class="small text-secondary">(For unused premium computation)</span> </h6>
         <select class="form-select select optional" name="loan_insurance_batch[unused_loan_id]" id="loan_insurance_batch_unused_loan_id" data-action="change->loan-form#updateLoan focus->loan-form#updateLoan">
           <option value="none">None</option>
