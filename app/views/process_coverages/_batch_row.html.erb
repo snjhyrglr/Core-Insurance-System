@@ -64,7 +64,7 @@
       <% if batch.adjusted_cov > 0 %>
         <%= to_currency(batch.adjusted_cov) %>
       <% end %>
-      <% if batch.adjusted_prem > 0 %>
+      <% if batch.adjusted_prem.to_d > 0 %>
         <div class="row">
           <%= process_premiums("Premium", batch.adjusted_prem) %>
         </div>
