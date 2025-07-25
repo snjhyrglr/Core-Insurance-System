@@ -3,7 +3,7 @@ class Treasury::CashierEntry < ApplicationRecord
   extend Pagy::Meilisearch
 
   attr_accessor :dummy_payee, :dummy_entry_type, :product_check, :vat_check, :discount_check, :view_agent, :view_plan,
-                :request_id, :nl_id, :req_id
+                :request_id, :nl_id, :req_id, :ref_no, :ref_date
 
   before_save :format_or_no, :set_agreement
   before_validation :unique_or_no, :set_net_amount, :check_computation# , :set_fields
@@ -44,9 +44,8 @@ class Treasury::CashierEntry < ApplicationRecord
   has_many :remarks, as: :remarkable, dependent: :destroy
 
   # aknowledgement receipt
-  has_many :reference_receipt_group_remits, dependent: :destroy
-  belongs_to :reference_receipt, optional: true
-  accepts_nested_attributes_for :reference_receipt, allow_destroy: false
+  has_many :reference_receipt_group_remits, dependent: :destroy, class_name: 'ReferenceReceiptGroupRemit', foreign_key: 'referencable_id'
+  has_many :reference_receipts, through: :reference_receipt_group_remits, source: :reference_receipt
 
   has_one :invoice_request_tracker, class_name: 'InvoiceRequestTracker', foreign_key: 'invoice_id', dependent: :destroy
 
@@ -368,7 +367,7 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def remittance?
-    self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?
+    (self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?) && !self.nonlife?
   end
 
   private
@@ -482,24 +481,24 @@ class Treasury::CashierEntry < ApplicationRecord
 
 
   def self.total_old_process(agreement, year)
- 
+
     entries = total_life_collection_receipts(agreement, year)
     # 👇 merge both IDs here
     group_remit_ids_with_cashier =
       entries.pluck(:entriable_id).uniq
-  
+
     total_old_remits = GroupRemit.joins(agreement: :cooperative)
                                  .where(agreement: agreement)
                                  .where("EXTRACT(YEAR FROM group_remits.or_date) = ?", year)
                                  .where(group_remits: { status: 4 })
                                  .where.not(id: group_remit_ids_with_cashier)
-  
+
     total_old_remits
   end
-  
+
   def self.total_sii_premium_old(agreement, year)
     sii_plan = Plan.find_by(name: 'SAVINGS INCENTIVE INSURANCE')
-  
+
     sii = total_old_process(agreement, year)
           .joins(:loan_batches)
           .where("agreements.plan_id = ?", sii_plan.id)
@@ -524,7 +523,7 @@ class Treasury::CashierEntry < ApplicationRecord
     lppi = total_lppi_premium_old(agreement, year)
 
 
-    gyrt = total_gyrt_premium_old(agreement, year) 
+    gyrt = total_gyrt_premium_old(agreement, year)
 
     sii = total_sii_premium_old(agreement, year)
 
@@ -545,7 +544,7 @@ class Treasury::CashierEntry < ApplicationRecord
                   .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
                   .where("agreements.plan_id = ?", sii_plan.id)
     result.sum(:amount)
-  
+
   end
 
 

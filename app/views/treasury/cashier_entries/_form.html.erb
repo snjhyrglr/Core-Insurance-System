@@ -3,8 +3,10 @@
   <div class="form-inputs mb-3" data-controller="hider cashier-entry">
     <div class="row">
       <%= f.hidden_field :employee_id, value: current_user.userable.id %>
-      <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-3'} %>
-      <%= f.input :or_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'Invoice Date' %>
+          <%= f.input :or_no, label: 'Invoice Number', wrapper_html: { class: 'col-md-4'} %>
+          <%= f.input :or_date, as: :date, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-8' }, label: 'Invoice Date' %>
+          <%= f.input :ref_no, label: 'Reference Number', wrapper_html: { class: 'col-md-4'}, input_html: {value: @ref_numbers} %>
+          <%= f.input :ref_date, as: :date, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-8' }, label: 'Reference Date', input_html: {value: @ref_date.presence || Date.today} %>
       <%# <%= f.fields_for :reference_receipt do |rrf| %>
         <%#= rrf.input :ref_no, label: 'AR Number', wrapper_html: { class: 'col-md-3' } %>
         <%#= rrf.input :ref_date, as: :string, input_html: { type: 'date' }, wrapper_html: { class: 'col-md-3' }, label: 'AR Date' %>
