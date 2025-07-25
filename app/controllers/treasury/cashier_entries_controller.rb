@@ -108,23 +108,26 @@ class Treasury::CashierEntriesController < ApplicationController
           InvoiceRequestTracker.create!(trackable: req, invoice: @entry)
         end
 
-        reference_receipt = ReferenceReceipt.find_or_initialize_by(ref_no: entry_params[:ref_no])
-        reference_receipt.ref_date = entry_params[:ref_date]
-        reference_receipt.created_by = current_user
-        reference_receipt.ar_type = 'Payment'
-        reference_receipt.save!
+        if entry_params[:ref_no].present? && entry_params[:ref_date].present?
+          reference_receipt = ReferenceReceipt.find_or_initialize_by(ref_no: entry_params[:ref_no])
+          reference_receipt.ref_date = entry_params[:ref_date]
+          reference_receipt.created_by = current_user
+          reference_receipt.ar_type = 'Payment'
+          reference_receipt.save!
 
-        @entry.reference_receipt_group_remits.create!(
-          referencable: @entry,
-          reference_receipt: reference_receipt,
-          agreement_id: @group_remit&.agreement_id ,
-          plan: @group_remit&.name,
-          amount: @entry.amount
-        )
+          @entry.reference_receipt_group_remits.create!(
+            referencable: @entry,
+            reference_receipt: reference_receipt,
+            agreement_id: @group_remit&.agreement_id ,
+            plan: @group_remit&.name,
+            amount: @entry.amount
+          )
+        end
+
         redirect_to @entry, notice: 'Invoice created!'
       else
         # set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
-        set_select_options
+        set_select_options(@entry.entriable)
         render :new, status: :unprocessable_entity
       end
     end
@@ -136,7 +139,7 @@ class Treasury::CashierEntriesController < ApplicationController
     # @entry.build_reference_receipt unless @entry.reference_receipt
     @ref_receipts         = @entry.reference_receipts
     @ref_numbers          = @ref_receipts.map(&:ref_no).join(', ')
-    @ref_date             = @ref_receipts.first.ref_date
+    @ref_date             = @ref_receipts.first&.ref_date
 
     set_select_options
 
@@ -150,15 +153,14 @@ class Treasury::CashierEntriesController < ApplicationController
     @life_invoice_request = @entry.invoice_request_tracker&.trackable
     @ref_receipts         = @entry.reference_receipts
     @ref_numbers          = @ref_receipts.map(&:ref_no).join(', ')
-    @ref_date             = @ref_receipts.first.ref_date
-    
+    @ref_date             = @ref_receipts&.first&.ref_date
+
     if @entry.update(entry_params)
       @entry.set_net_amount
 
       redirect_to @entry, notice: 'Entry updated'
     else
-      set_select_options
-
+      set_select_options(@entry.entriable)
       render :edit, status: :unprocessable_entity
     end
   end
