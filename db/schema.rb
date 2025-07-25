@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_07_24_020000) do
+ActiveRecord::Schema[7.0].define(version: 2025_07_25_012056) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1957,7 +1957,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_24_020000) do
     t.index ["plan_id"], name: "index_plan_units_on_plan_id"
   end
 
-  create_table "plans", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "plans", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", options: "ENGINE=InnoDB ROW_FORMAT=DYNAMIC", force: :cascade do |t|
     t.string "name"
     t.text "description"
     t.integer "entry_age_from"
@@ -2230,8 +2230,11 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_24_020000) do
     t.bigint "agreement_id"
     t.decimal "amount", precision: 15, scale: 2
     t.string "plan"
+    t.string "referencable_type"
+    t.bigint "referencable_id"
     t.index ["agreement_id"], name: "index_reference_receipt_group_remits_on_agreement_id"
     t.index ["group_remit_id"], name: "index_reference_receipt_group_remits_on_group_remit_id"
+    t.index ["referencable_type", "referencable_id"], name: "index_reference_receipt_group_remits_on_referencable"
     t.index ["reference_receipt_id", "agreement_id", "plan"], name: "index_unique_receipt_agreement_plan", unique: true
     t.index ["reference_receipt_id"], name: "index_reference_receipt_group_remits_on_reference_receipt_id"
   end
