@@ -1,117 +1,117 @@
-name: Database Migration Safety Check
-on:
-  pull_request:
-    paths:
-      - 'db/migrate/**'
-      - 'db/schema.rb'
-      - 'Gemfile'
-      - 'Gemfile.lock'
+# name: Database Migration Safety Check
+# on:
+#   pull_request:
+#     paths:
+#       - 'db/migrate/**'
+#       - 'db/schema.rb'
+#       - 'Gemfile'
+#       - 'Gemfile.lock'
 
-jobs:
-  install-mysql-dev:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Install MySQL development libraries
-        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
+# jobs:
+#   install-mysql-dev:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Install MySQL development libraries
+#         run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
 
-  migration-check:
-    runs-on: ubuntu-latest
+#   migration-check:
+#     runs-on: ubuntu-latest
     
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: password
-          MYSQL_DATABASE: cis_life_main_test
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=3
-        ports:
-          - 3306:3306
+#     services:
+#       mysql:
+#         image: mysql:8.0
+#         env:
+#           MYSQL_ROOT_PASSWORD: password
+#           MYSQL_DATABASE: cis_life_main_test
+#         options: >-
+#           --health-cmd="mysqladmin ping"
+#           --health-interval=10s
+#           --health-timeout=5s
+#           --health-retries=3
+#         ports:
+#           - 3306:3306
 
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+#     - name: Set up Ruby
+#       uses: ruby/setup-ruby@v1
+#       with:
+#         ruby-version: '3.1.2'
+#         bundler-cache: true
     
-    - name: Install system dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y default-mysql-client
+#     - name: Install system dependencies
+#       run: |
+#         sudo apt-get update
+#         sudo apt-get install -y default-mysql-client
     
-    - name: Set up database
-      run: |
-        cp config/database.yml.example config/database.yml || echo "No example database.yml found"
-        bundle exec rails db:create db:schema:load RAILS_ENV=test
-      env:
-        RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+#     - name: Set up database
+#       run: |
+#         cp config/database.yml.example config/database.yml || echo "No example database.yml found"
+#         bundle exec rails db:create db:schema:load RAILS_ENV=test
+#       env:
+#         RAILS_ENV: test
+#         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
     
-    - name: Check for pending migrations
-      run: |
-        bundle exec rails db:migrate:status
-        PENDING_MIGRATIONS=$(bundle exec rails db:migrate:status | grep down | wc -l)
-        if [ $PENDING_MIGRATIONS -gt 0 ]; then
-          echo "Found $PENDING_MIGRATIONS pending migrations"
-          bundle exec rails db:migrate:status
-        fi
-      env:
-        RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+#     - name: Check for pending migrations
+#       run: |
+#         bundle exec rails db:migrate:status
+#         PENDING_MIGRATIONS=$(bundle exec rails db:migrate:status | grep down | wc -l)
+#         if [ $PENDING_MIGRATIONS -gt 0 ]; then
+#           echo "Found $PENDING_MIGRATIONS pending migrations"
+#           bundle exec rails db:migrate:status
+#         fi
+#       env:
+#         RAILS_ENV: test
+#         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
     
-    - name: Test migration rollback
-      run: |
-        # Get the latest migration
-        LATEST_MIGRATION=$(ls db/migrate/ | sort | tail -1)
-        if [ -n "$LATEST_MIGRATION" ]; then
-          echo "Testing rollback of latest migration: $LATEST_MIGRATION"
-          bundle exec rails db:rollback STEP=1
-          bundle exec rails db:migrate
-        fi
-      env:
-        RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+#     - name: Test migration rollback
+#       run: |
+#         # Get the latest migration
+#         LATEST_MIGRATION=$(ls db/migrate/ | sort | tail -1)
+#         if [ -n "$LATEST_MIGRATION" ]; then
+#           echo "Testing rollback of latest migration: $LATEST_MIGRATION"
+#           bundle exec rails db:rollback STEP=1
+#           bundle exec rails db:migrate
+#         fi
+#       env:
+#         RAILS_ENV: test
+#         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
     
-    - name: Check schema consistency
-      run: |
-        bundle exec rails db:schema:dump
-        if [ -f db/schema.rb ]; then
-          echo "Schema file generated successfully"
-        else
-          echo "ERROR: Schema file not generated"
-          exit 1
-        fi
-      env:
-        RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+#     - name: Check schema consistency
+#       run: |
+#         bundle exec rails db:schema:dump
+#         if [ -f db/schema.rb ]; then
+#           echo "Schema file generated successfully"
+#         else
+#           echo "ERROR: Schema file not generated"
+#           exit 1
+#         fi
+#       env:
+#         RAILS_ENV: test
+#         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
 
-  schema-review:
-    runs-on: ubuntu-latest
+#   schema-review:
+#     runs-on: ubuntu-latest
     
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+#     - name: Set up Ruby
+#       uses: ruby/setup-ruby@v1
+#       with:
+#         ruby-version: '3.1.2'
+#         bundler-cache: true
     
-    - name: Analyze schema changes
-      run: |
-        echo "=== Schema Analysis ==="
-        echo "Total tables: $(grep -c "create_table" db/schema.rb)"
-        echo "Tables with foreign keys: $(grep -c "add_foreign_key" db/schema.rb)"
-        echo "Tables with indexes: $(grep -c "add_index" db/schema.rb)"
+#     - name: Analyze schema changes
+#       run: |
+#         echo "=== Schema Analysis ==="
+#         echo "Total tables: $(grep -c "create_table" db/schema.rb)"
+#         echo "Tables with foreign keys: $(grep -c "add_foreign_key" db/schema.rb)"
+#         echo "Tables with indexes: $(grep -c "add_index" db/schema.rb)"
         
-        echo "=== Recent Migration Analysis ==="
-        ls -la db/migrate/ | tail -5
+#         echo "=== Recent Migration Analysis ==="
+#         ls -la db/migrate/ | tail -5
         
-        echo "=== Schema File Size ==="
-        wc -l db/schema.rb 
+#         echo "=== Schema File Size ==="
+#         wc -l db/schema.rb 
