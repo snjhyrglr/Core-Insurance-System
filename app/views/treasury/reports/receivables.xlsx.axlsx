@@ -64,8 +64,8 @@ total_amount_style = styles.add_style(
 wb.add_worksheet(name: "Receivables Report") do |sheet|
   # Title with merged cells
   sheet.add_row ["RECEIVABLES REPORT"], style: title_style
-  sheet.merge_cells("A1:P1")
-  sheet.row_style(1, title_style, col_range: 0..15)
+  sheet.merge_cells("A1:Q1")
+  sheet.row_style(1, title_style, col_range: 0..16)
   
   # Add empty row for spacing
   sheet.add_row []
@@ -90,7 +90,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
   )
   
   sheet.add_row [subtitle], style: subtitle_style
-  sheet.merge_cells("A3:P3")
+  sheet.merge_cells("A3:Q3")
   
   # Add empty row for spacing
   sheet.add_row []
@@ -98,13 +98,13 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
   # Header row with enhanced styling
   if params[:product_category] == 'nonlife'
     sheet.add_row [
-      "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service",
+      "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
       "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
       "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
     ], style: header_style
   else
     sheet.add_row [
-      "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service",
+      "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
       "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
       "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
     ], style: header_style
@@ -167,6 +167,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         ageing,
         days_overdue,
         i.agreement&.plan&.to_s || i.particulars || 'N/A',
+        i.agent&.to_s || 'N/A',
         format_amount(i.amount),
         format_amount(i.vat),
         format_amount(i.service_fee),
@@ -179,7 +180,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         format_amount(i.vat_exempt),
         i.branch&.branch_code || 'N/A',
         i.employee || 'N/A'
-      ], style: [alt_data_style, alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
+      ], style: [alt_data_style, alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
     else
       sheet.add_row [
         i.coop,
@@ -189,6 +190,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         ageing,
         days_overdue,
         i.agreement&.plan&.to_s || i.particulars || 'N/A',
+        i.agent&.to_s || 'N/A',
         format_amount(i.amount),
         format_amount(i.vat),
         format_amount(i.service_fee),
@@ -201,7 +203,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         format_amount(i.vat_exempt),
         i.branch&.branch_code || 'N/A',
         i.employee || 'N/A'
-      ], style: [alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
+      ], style: [alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
     end
 
     # If option enabled, add ledger entries for this invoice
@@ -239,6 +241,21 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
   # Total row with enhanced styling
   if params[:product_category] == 'nonlife'
     sheet.add_row [
+      "TOTAL", "", "", "", "", "", "", "", "",
+      format_amount(@invoices.sum(:amount)),
+      format_amount(@invoices.sum(:vat)),
+      format_amount(@invoices.sum(:service_fee)),
+      format_amount(@invoices.sum(:withholding_tax)),
+      format_amount(@invoices.sum(:unuse)),
+      format_amount(@invoices.sum(:deposit)),
+      format_amount(total_collected),
+      format_amount(@invoices.sum(:vatable_amount)),
+      format_amount(@invoices.sum(:zero_rated)),
+      format_amount(@invoices.sum(:vat_exempt)),
+      "", ""
+    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+  else
+    sheet.add_row [
       "TOTAL", "", "", "", "", "", "", "",
       format_amount(@invoices.sum(:amount)),
       format_amount(@invoices.sum(:vat)),
@@ -252,25 +269,10 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       format_amount(@invoices.sum(:vat_exempt)),
       "", ""
     ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
-  else
-    sheet.add_row [
-      "TOTAL", "", "", "", "", "", "",
-      format_amount(@invoices.sum(:amount)),
-      format_amount(@invoices.sum(:vat)),
-      format_amount(@invoices.sum(:service_fee)),
-      format_amount(@invoices.sum(:withholding_tax)),
-      format_amount(@invoices.sum(:unuse)),
-      format_amount(@invoices.sum(:deposit)),
-      format_amount(total_collected),
-      format_amount(@invoices.sum(:vatable_amount)),
-      format_amount(@invoices.sum(:zero_rated)),
-      format_amount(@invoices.sum(:vat_exempt)),
-      "", ""
-    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
   end
 
   # Set column widths for better readability
-  sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
+  sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
   
   # Set row heights
   sheet.rows[0].height = 25  # Title row

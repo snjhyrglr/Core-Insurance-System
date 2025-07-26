@@ -71,8 +71,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Setup Ruby with MySQL
-      uses: ./.github/actions/setup-ruby-mysql
+    - name: Setup Ruby
+      uses: ./.github/actions/setup-ruby
     
     - name: Run RuboCop
       run: bundle exec rubocop --parallel
@@ -89,8 +89,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Setup Ruby with MySQL
-      uses: ./.github/actions/setup-ruby-mysql
+    - name: Setup Ruby
+      uses: ./.github/actions/setup-ruby
     
     - name: Run Brakeman security scan
       run: bundle exec brakeman -o brakeman-report.json
@@ -107,8 +107,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Setup Ruby with MySQL
-      uses: ./.github/actions/setup-ruby-mysql
+    - name: Setup Ruby
+      uses: ./.github/actions/setup-ruby
     
     - name: Run bundle audit
       run: bundle exec bundle-audit check --update
@@ -120,8 +120,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Setup Ruby with MySQL
-      uses: ./.github/actions/setup-ruby-mysql
+    - name: Setup Ruby
+      uses: ./.github/actions/setup-ruby
     
     - name: Check deployment configuration
       run: |
