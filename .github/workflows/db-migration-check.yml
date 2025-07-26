@@ -1,5 +1,4 @@
 name: Database Migration Safety Check
-
 on:
   pull_request:
     paths:
@@ -9,6 +8,12 @@ on:
       - 'Gemfile.lock'
 
 jobs:
+  install-mysql-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install MySQL development libraries
+        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
+
   migration-check:
     runs-on: ubuntu-latest
     
