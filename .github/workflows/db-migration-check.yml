@@ -8,12 +8,6 @@
 #       - 'Gemfile.lock'
 
 # jobs:
-#   install-mysql-dev:
-#     runs-on: ubuntu-latest
-#     steps:
-#       - name: Install MySQL development libraries
-#         run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev
-
 #   migration-check:
 #     runs-on: ubuntu-latest
     
@@ -34,16 +28,8 @@
 #     steps:
 #     - uses: actions/checkout@v4
     
-#     - name: Set up Ruby
-#       uses: ruby/setup-ruby@v1
-#       with:
-#         ruby-version: '3.1.2'
-#         bundler-cache: true
-    
-#     - name: Install system dependencies
-#       run: |
-#         sudo apt-get update
-#         sudo apt-get install -y default-mysql-client
+#     - name: Setup Ruby with MySQL
+#       uses: ./.github/actions/setup-ruby-mysql
     
 #     - name: Set up database
 #       run: |
@@ -97,11 +83,8 @@
 #     steps:
 #     - uses: actions/checkout@v4
     
-#     - name: Set up Ruby
-#       uses: ruby/setup-ruby@v1
-#       with:
-#         ruby-version: '3.1.2'
-#         bundler-cache: true
+#     - name: Setup Ruby with MySQL
+#       uses: ./.github/actions/setup-ruby-mysql
     
 #     - name: Analyze schema changes
 #       run: |

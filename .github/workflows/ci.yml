@@ -36,16 +36,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Install MySQL development libraries
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y default-mysql-client libmysqlclient-dev pkg-config
-    
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+    - name: Setup Ruby with MySQL
+      uses: ./.github/actions/setup-ruby-mysql
     
     - name: Set up Node.js
       uses: actions/setup-node@v4
@@ -53,10 +45,8 @@ jobs:
         node-version: '18'
         cache: 'npm'
     
-    - name: Install dependencies
-      run: |
-        bundle install
-        npm install
+    - name: Install Node dependencies
+      run: npm install
     
     - name: Set up database
       run: |
@@ -81,11 +71,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+    - name: Setup Ruby with MySQL
+      uses: ./.github/actions/setup-ruby-mysql
     
     - name: Run RuboCop
       run: bundle exec rubocop --parallel
@@ -102,11 +89,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+    - name: Setup Ruby with MySQL
+      uses: ./.github/actions/setup-ruby-mysql
     
     - name: Run Brakeman security scan
       run: bundle exec brakeman -o brakeman-report.json
@@ -123,11 +107,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+    - name: Setup Ruby with MySQL
+      uses: ./.github/actions/setup-ruby-mysql
     
     - name: Run bundle audit
       run: bundle exec bundle-audit check --update
@@ -139,11 +120,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: '3.1.2'
-        bundler-cache: true
+    - name: Setup Ruby with MySQL
+      uses: ./.github/actions/setup-ruby-mysql
     
     - name: Check deployment configuration
       run: |
