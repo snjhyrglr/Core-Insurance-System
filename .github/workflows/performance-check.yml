@@ -1,0 +1,166 @@
+name: Performance Monitoring
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'  # Every Sunday at 3 AM
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'config/**'
+      - 'Gemfile'
+
+jobs:
+  performance-analysis:
+    runs-on: ubuntu-latest
+    
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: cis_life_main_test
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+        ports:
+          - 3306:3306
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
+        ports:
+          - 6379:6379
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1.2'
+        bundler-cache: true
+    
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y default-mysql-client
+    
+    - name: Set up database
+      run: |
+        cp config/database.yml.example config/database.yml || echo "No example database.yml found"
+        bundle exec rails db:create db:schema:load RAILS_ENV=test
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+    
+    - name: Run Bullet analysis
+      run: |
+        echo "Running Bullet analysis for N+1 queries..."
+        RAILS_ENV=test bundle exec rails runner "
+          Bullet.enable = true
+          Bullet.alert = true
+          Bullet.bullet_logger = true
+          Bullet.console = true
+          Bullet.rails_logger = true
+          Bullet.add_footer = true
+          
+          # Test common queries
+          User.includes(:userable).limit(10).each { |u| u.userable }
+          Member.includes(:cooperatives).limit(10).each { |m| m.cooperatives }
+          Agreement.includes(:plan, :cooperative).limit(10).each { |a| a.plan; a.cooperative }
+        "
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+    
+    - name: Analyze asset sizes
+      run: |
+        echo "=== Asset Analysis ==="
+        if [ -d "public/assets" ]; then
+          echo "Total asset files: $(find public/assets -type f | wc -l)"
+          echo "Total asset size: $(du -sh public/assets | cut -f1)"
+          echo "Largest assets:"
+          find public/assets -type f -exec ls -lh {} \; | sort -k5 -hr | head -10
+        else
+          echo "No compiled assets found"
+        fi
+    
+    - name: Check for large files
+      run: |
+        echo "=== Large Files Analysis ==="
+        find . -type f -size +1M -not -path "./.git/*" -not -path "./node_modules/*" | head -10
+    
+    - name: Analyze database indexes
+      run: |
+        echo "=== Database Index Analysis ==="
+        bundle exec rails runner "
+          puts 'Tables without indexes:'
+          ActiveRecord::Base.connection.tables.each do |table|
+            indexes = ActiveRecord::Base.connection.indexes(table)
+            puts \"#{table}: #{indexes.count} indexes\" if indexes.count == 0
+          end
+          
+          puts '\\nTables with many indexes:'
+          ActiveRecord::Base.connection.tables.each do |table|
+            indexes = ActiveRecord::Base.connection.indexes(table)
+            puts \"#{table}: #{indexes.count} indexes\" if indexes.count > 5
+          end
+        "
+      env:
+        RAILS_ENV: test
+        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+
+  memory-analysis:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1.2'
+        bundler-cache: true
+    
+    - name: Analyze memory usage patterns
+      run: |
+        echo "=== Memory Analysis ==="
+        echo "Gemfile dependencies: $(grep -c '^gem' Gemfile)"
+        echo "Total gems: $(bundle list | wc -l)"
+        
+        echo "=== Large Gems ==="
+        bundle list | grep -E "(rails|mysql|sidekiq|devise)" || echo "No large gems found"
+        
+        echo "=== Development Gems ==="
+        bundle list --only-group development | wc -l
+        
+        echo "=== Test Gems ==="
+        bundle list --only-group test | wc -l
+
+  code-complexity:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1.2'
+        bundler-cache: true
+    
+    - name: Run Reek for code complexity
+      run: |
+        echo "=== Code Complexity Analysis ==="
+        bundle exec reek app lib --format json > reek-report.json || echo '[]' > reek-report.json
+        
+        echo "=== File Size Analysis ==="
+        find app -name "*.rb" -exec wc -l {} \; | sort -nr | head -10
+        
+        echo "=== Method Complexity ==="
+        bundle exec reek app --format text | grep -E "(Complexity|Duplication)" || echo "No complexity issues found" 

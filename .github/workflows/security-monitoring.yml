@@ -1,0 +1,170 @@
+name: Security Monitoring
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'  # Every Monday at 2 AM
+  push:
+    paths:
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - 'config/**'
+      - 'app/**'
+  pull_request:
+    paths:
+      - 'Gemfile'
+      - 'Gemfile.lock'
+      - 'config/**'
+      - 'app/**'
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1.2'
+        bundler-cache: true
+    
+    - name: Run Brakeman security scan
+      run: |
+        bundle exec brakeman -o brakeman-report.json --format json
+        bundle exec brakeman -o brakeman-report.html --format html
+    
+    - name: Upload Brakeman reports
+      uses: actions/upload-artifact@v4
+      with:
+        name: brakeman-reports
+        path: |
+          brakeman-report.json
+          brakeman-report.html
+    
+    - name: Comment on PR with security findings
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          let report = {};
+          try {
+            report = JSON.parse(fs.readFileSync('brakeman-report.json', 'utf8'));
+          } catch (e) {
+            console.log('No Brakeman report found');
+            return;
+          }
+          
+          const warnings = report.warnings || [];
+          const highWarnings = warnings.filter(w => w.confidence === 'High');
+          const mediumWarnings = warnings.filter(w => w.confidence === 'Medium');
+          
+          let comment = '## 🔒 Security Scan Results\n\n';
+          
+          if (warnings.length === 0) {
+            comment += '✅ No security warnings found!\n';
+          } else {
+            comment += `⚠️ Found ${warnings.length} security warnings:\n`;
+            comment += `- High confidence: ${highWarnings.length}\n`;
+            comment += `- Medium confidence: ${mediumWarnings.length}\n`;
+            comment += `- Low confidence: ${warnings.length - highWarnings.length - mediumWarnings.length}\n\n`;
+            
+            if (highWarnings.length > 0) {
+              comment += '### 🚨 High Priority Issues:\n';
+              highWarnings.forEach(warning => {
+                comment += `- **${warning.warning_type}** in ${warning.file}:${warning.line}\n`;
+                comment += `  ${warning.message}\n\n`;
+              });
+            }
+          }
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+  dependency-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1.2'
+        bundler-cache: true
+    
+    - name: Run bundle audit
+      run: |
+        bundle exec bundle-audit check --update
+        bundle exec bundle-audit check --format json > bundle-audit-report.json || echo '[]' > bundle-audit-report.json
+    
+    - name: Upload bundle audit report
+      uses: actions/upload-artifact@v4
+      with:
+        name: bundle-audit-report
+        path: bundle-audit-report.json
+    
+    - name: Comment on PR with dependency findings
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          let vulnerabilities = [];
+          try {
+            vulnerabilities = JSON.parse(fs.readFileSync('bundle-audit-report.json', 'utf8'));
+          } catch (e) {
+            console.log('No bundle audit report found');
+            return;
+          }
+          
+          if (vulnerabilities.length === 0) {
+            const comment = '## 🔒 Dependency Security Scan\n\n✅ No vulnerable dependencies found!';
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+            return;
+          }
+          
+          let comment = '## 🔒 Dependency Security Scan\n\n⚠️ Found vulnerable dependencies:\n\n';
+          
+          vulnerabilities.forEach(vuln => {
+            comment += `### ${vuln.gem}\n`;
+            comment += `- **CVE:** ${vuln.cve}\n`;
+            comment += `- **Severity:** ${vuln.severity}\n`;
+            comment += `- **Description:** ${vuln.description}\n`;
+            comment += `- **Solution:** ${vuln.patched_versions.join(', ')}\n\n`;
+          });
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Run TruffleHog
+      uses: trufflesecurity/trufflehog@main
+      with:
+        args: --only-verified --format json --output trufflehog-report.json
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Upload TruffleHog report
+      uses: actions/upload-artifact@v4
+      with:
+        name: trufflehog-report
+        path: trufflehog-report.json 
