@@ -1,0 +1,23 @@
+name: 'Setup Ruby with MySQL'
+description: 'Set up Ruby environment with MySQL development libraries'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Install MySQL development libraries
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y default-mysql-client libmysqlclient-dev pkg-config
+
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1.2'
+        bundler-cache: false
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        bundle config build.mysql2 --with-mysql-config=/usr/bin/mysql_config
+        bundle install 

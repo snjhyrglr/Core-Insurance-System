@@ -101,6 +101,7 @@ group :development do
   # rubocop extension that optimize the linting for rails
   gem "rubocop-rails"
   gem "reek"
+  gem "bundle-audit"
 
 end
 
