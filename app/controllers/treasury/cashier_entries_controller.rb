@@ -70,6 +70,8 @@ class Treasury::CashierEntriesController < ApplicationController
       @amount         = @nl_request&.amount
       @deposit        = @nl_request&.amount
     end
+
+    set_select_options
   end
 
   def create
@@ -103,7 +105,8 @@ class Treasury::CashierEntriesController < ApplicationController
 
       redirect_to @entry, notice: 'Invoice created!'
     else
-      set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
+      # set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
+      set_select_options
       render :new, status: :unprocessable_entity
     end
   end
@@ -113,7 +116,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @life_invoice_request = @entry.invoice_request_tracker&.trackable
     # @entry.build_reference_receipt unless @entry.reference_receipt
 
-    set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
+    set_select_options
 
     if @entry.for_nonlife?
       @nl_request = @entry.entriable
@@ -129,7 +132,7 @@ class Treasury::CashierEntriesController < ApplicationController
 
       redirect_to @entry, notice: 'Entry updated'
     else
-      set_select_options(@entry.entriable) if @entry.entriable_type == 'Cooperative'
+      set_select_options
 
       render :edit, status: :unprocessable_entity
     end
@@ -396,7 +399,11 @@ class Treasury::CashierEntriesController < ApplicationController
     @date_from = params[:date_from]
     @date_to = params[:date_to]
     @employee = Employee.find(params[:u]) if params[:u].present?
-    @branch = Branch.find(params[:branch_id]) if params[:branch_id].present?
+    @branch = if params[:branch_id].present?
+                Branch.find(params[:branch_id])
+              else
+                current_user.userable.branch unless current_user.head?
+              end
   end
 
   def index_entries
@@ -411,8 +418,12 @@ class Treasury::CashierEntriesController < ApplicationController
     @vat = receipt.vat
   end
 
-  def set_select_options(entriable)
-    @coop_branches = entriable.coop_branches.order(:name)
-    @plans = entriable.agreements.map(&:plan)
+  def set_select_options(entriable = nil)
+    @coop_branches = entriable&.coop_branches&.order(:name)
+    @plans = if params[:nl_id].present? || params[:nl].present? || @entry.nonlife?
+               Plan.non_life.order(name: :asc)
+             else
+               entriable&.agreements&.map(&:plan)&.order(name: :asc)
+             end
   end
 end

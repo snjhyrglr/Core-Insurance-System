@@ -102,7 +102,6 @@ class LoanInsurance::BatchesController < ApplicationController
     @batch.creator_id = current_user.id
     @batch.creator_type = current_user.userable.class.name
     @batch.loan_amount = nil if @batch.loan_amount <= 0
-
     if agreement.plan.acronym == "SII"
       result = @batch.sii_process_batch
     else
@@ -272,7 +271,10 @@ class LoanInsurance::BatchesController < ApplicationController
         end
 
 
-        result = @batch.process_batch(encoded_prem, current_user, encoded_unused)
+        result = case @batch.group_remit.agreement.plan.acronym
+          when 'LPPI' then @batch.process_batch(encoded_prem, current_user, encoded_unused)
+          when 'SII' then @batch.sii_process_batch(encoded_prem, current_user, encoded_unused)
+        end
 
         case result
         when :no_rate_for_amount

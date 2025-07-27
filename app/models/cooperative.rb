@@ -10,7 +10,7 @@ class Cooperative < ApplicationRecord
   before_save :upcase_name
 
   meilisearch do
-    attribute :name, :registration_number, :old_code
+    attribute :id, :name, :registration_number, :old_code
     attribute :address do
       get_address
     end
@@ -30,9 +30,9 @@ class Cooperative < ApplicationRecord
       geo_barangay&.name
     end
 
-    searchable_attributes [:name, :registration_number, :old_code, :address]
-    filterable_attributes [:coop_type_name, :geo_region_name, :geo_province_name, :geo_municipality_name, :geo_barangay_name]
-    sortable_attributes [:name, :registration_number, :created_at, :updated_at]
+    searchable_attributes [:id, :name, :registration_number, :old_code, :address]
+    filterable_attributes [:id, :coop_type_name, :geo_region_name, :geo_province_name, :geo_municipality_name, :geo_barangay_name]
+    sortable_attributes [:id, :name, :registration_number, :created_at, :updated_at]
   end
 
   scope :meilisearch_import, -> { includes(:coop_type, :geo_region, :geo_province, :geo_municipality, :geo_barangay) }

@@ -73,9 +73,10 @@ class LoanInsurance::Batch < Batch
       # batch.coop_sf_amount =  ApplicationController.helpers.count_decimal(coop_comm) > 0 ? coop_comm.truncate(3) : coop_comm
 
       if batch.group_remit.agreement.comm_type == "Net Commission"
-        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due - batch.coop_sf_amount)
+        premium = batch.group_remit.is_old_process? ? batch.premium : batch.premium_due
+        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium - batch.coop_sf_amount)
       else
-        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, batch.premium_due)
+        batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium)
       end
 
       ctr += 1 if batch.save!
@@ -556,7 +557,10 @@ class LoanInsurance::Batch < Batch
         self.system_premium = 0
       else
         if agreement.grace_period?
-          self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+          self.grace_period_prem = (loan_amount / 1000) * ((rate.annual_rate / 12) / 2)
+          # self.system_premium = ((loan_amount / 1000) * ((rate.annual_rate / 12) * terms)) + ((rate.annual_rate / 12) / 2)
+        # else
+          # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
           # else
           #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
@@ -597,7 +601,8 @@ class LoanInsurance::Batch < Batch
         # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # self.system_premium = self.premium
         if agreement.grace_period?
-          self.grace_period_prem = (loan_amount / 1000) * (rate.grace_period_rate)
+          self.grace_period_prem = (loan_amount / 1000) * ((rate.annual_rate / 12) / 2)
+          # self.system_premium = ((loan_amount / 1000) * ((rate.annual_rate / 12) * terms)) + ((rate.annual_rate / 12) / 2)
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + (loan_amount / 1000) * (rate.grace_period_rate)
           # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
@@ -609,6 +614,7 @@ class LoanInsurance::Batch < Batch
         end
 
         self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem + rider_prem
+        # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + rider_prem
         self.premium = self.system_premium
       else
         # if no birthdate and no premium encoded
@@ -649,7 +655,13 @@ class LoanInsurance::Batch < Batch
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
     coop_id = previous_batch.group_remit.cooperative.id
-
+    
+    if Cooperative::NET_UNUSED.include?(coop_id)
+      if previous_batch.present?
+        previous_batch.coop_sf_amount = self.rate.present? ? previous_batch.premium * (self.rate.coop_sf / 100) : 0
+        previous_batch.premium_due = previous_batch.premium - previous_batch.coop_sf_amount
+      end
+    end
     prev_prem = Cooperative::NET_UNUSED.include?(coop_id) ? previous_batch.premium_due : previous_batch.premium
 
     if system_unused
@@ -820,6 +832,7 @@ class LoanInsurance::Batch < Batch
     batch_prem = group_remit.is_old_process? ? premium : system_premium
     prem = adjusted_prem.to_d > 0 ? adjusted_prem.to_d : batch_prem.to_d
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
+  
     unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse.to_d : self.unused.to_d
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
     prem - coop_sf - unuse

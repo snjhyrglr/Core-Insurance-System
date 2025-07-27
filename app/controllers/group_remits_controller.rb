@@ -116,7 +116,6 @@ class GroupRemitsController < InheritedResources::Base
   end
 
   def create
-    # binding.pry
     @agreement = Agreement.find_by(id: params[:agreement_id])
     @group_remit = @agreement.group_remits.build(type: 'Remittance')
     if current_user.is_mis?

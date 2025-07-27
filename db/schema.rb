@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_07_07_023640) do
+ActiveRecord::Schema[7.0].define(version: 2025_07_24_020000) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1970,6 +1970,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_07_07_023640) do
     t.boolean "dependable", default: false
     t.boolean "micro"
     t.integer "plan_type"
+    t.integer "category", default: 0
   end
 
   create_table "process_claims", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
