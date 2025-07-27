@@ -16,6 +16,9 @@ class Api::Life::AgentSalesController < ApplicationController
 
       # gyrt_sales = Treasury::CashierEntry.compute_gyrt_premium(agreements)
 
+
+
+
       gyrt_sales_old_process = GroupRemit
                                         .joins(agreement: :cooperative)
                                         .left_joins(:batches)
@@ -49,25 +52,20 @@ class Api::Life::AgentSalesController < ApplicationController
                                       )                           
 
 
-      gyrt_sales = Treasury::CashierEntry
-                    .gyrt_payments(agreements)
-                    .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
-                    .group(Arel.sql("MONTH(treasury_cashier_entries.or_date)"))
-                    .pluck(Arel.sql("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales"))
-  
-      # Fetch LPPI Sales (filtered by year and agent agreements)
-      lppi_sales = Treasury::CashierEntry
-                    .lppi_payments(agreements)
-                    .where("YEAR(treasury_cashier_entries.or_date) = ?", year)
-                    .group(Arel.sql("MONTH(treasury_cashier_entries.or_date)"))
-                    .pluck(Arel.sql("MONTH(treasury_cashier_entries.or_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales"))
 
    
   
+                                      sales = Treasury::CashierEntry
+                                      .total_life_collection_receipts(agreements, year)
+                                      .distinct
+                                      .group(Arel.sql("MONTH(payment_receipts.receipt_date)"))
+                                      .pluck(Arel.sql("MONTH(payment_receipts.receipt_date) AS month, SUM(treasury_cashier_entries.amount) AS total_sales"))
+                                    
+
       # Combine both sales into a hash
       monthly_sales = Hash.new(0) # Default to 0 if a month is missing
   
-      (gyrt_sales_old_process + lppi_sales_old_process + gyrt_sales + lppi_sales).each do |row|
+      (gyrt_sales_old_process + lppi_sales_old_process + sales).each do |row|
         month, total_sales = row
       
         # Skip if month is nil (invalid row)

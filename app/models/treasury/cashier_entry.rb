@@ -508,15 +508,28 @@ class Treasury::CashierEntry < ApplicationRecord
 
 
   def self.total_lppi_premium_old(agreement, year)
+    lppi_plan = Plan.find_by(name: 'LOAN PAYMENT PROTECTION INSURANCE')
+
     lppi = total_old_process(agreement, year)
-    .joins(:loan_batches)
-    .sum("CASE WHEN adjusted_prem > 0 THEN adjusted_prem ELSE premium END")
+            .joins(:loan_batches)
+            .where("agreements.plan_id = ?", lppi_plan.id)
+            .sum("CASE WHEN adjusted_prem > 0 THEN adjusted_prem ELSE premium END")
   end
 
   def self.total_gyrt_premium_old(agreement, year)
     total_old_process(agreement, year)
     .joins(:batches)
     .sum(:premium)
+  end
+
+  def self.total_gbliss_premium_old(agreement, year)
+    gbliss_plan = Plan.find_by(name: 'GROUP BASIC LIFE INSURANCE SECURITY SYSTEM')
+    
+    gbliss = total_old_process(agreement, year)
+                              .joins(:batches)
+                              .where("agreements.plan_id = ?", gbliss_plan.id)
+                              .sum(:premium)
+
   end
 
 
@@ -528,7 +541,10 @@ class Treasury::CashierEntry < ApplicationRecord
 
     sii = total_sii_premium_old(agreement, year)
 
-    total = lppi + gyrt + sii
+    gbliss = total_gbliss_premium_old(agreement, year)
+
+
+    total = lppi + gyrt + sii + gbliss
 
     total
 
@@ -564,9 +580,31 @@ class Treasury::CashierEntry < ApplicationRecord
   end
 
   def self.total_gyrt_premium_new(agreement, year)
+    
+    gyrt_plan = Plan.find_by(name: "GROUP YEARLY RENEWABLE TERM")
+
     gyrt = total_life_collection_receipts(agreement, year)
 
-    result = gyrt.where(entriable_type: "Remittance")
+    result = gyrt
+                .where(entriable_type: "Remittance")
+                .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                .where("agreements.plan_id = ?", gyrt_plan.id)
+
+    result.sum(:amount)
+
+  end
+
+  def self.total_gbliss_premium_new(agreement, year)
+
+    gbliss_plan = Plan.find_by(name: 'GROUP BASIC LIFE INSURANCE SECURITY SYSTEM')
+
+    gbliss = total_life_collection_receipts(agreement, year)
+
+    result = gbliss.where(entriable_type: "Remittance")
+                    .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                    .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                    .where("agreements.plan_id = ?", gbliss_plan.id)
 
     result.sum(:amount)
 
