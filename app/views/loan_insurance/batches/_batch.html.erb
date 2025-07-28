@@ -13,14 +13,14 @@
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <%= content_tag :small, "#{to_curr(batch.adjusted_cov)}" if batch.adjusted_cov.to_f > 0 %>
-      <%= content_tag :small, "#{to_curr(batch.loan_amount)}", class: batch.adjusted_cov.to_f > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %>
+      <%= content_tag :small, "#{to_curr(batch.adjusted_cov.to_d)}" if batch.adjusted_cov.to_d > 0 %>
+      <%= content_tag :small, "#{to_curr(batch.loan_amount)}", class: batch.adjusted_cov.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %>
     </div>
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <%= content_tag :small, "#{to_curr(batch.adjusted_prem)}" if batch.adjusted_prem.to_f > 0 %>
-      <%= content_tag :small, "#{to_curr(batch.premium)}", class: batch.adjusted_prem.to_f > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %> 
+      <%= content_tag :small, "#{to_curr(batch.adjusted_prem)}" if batch.adjusted_prem.to_d > 0 %>
+      <%= content_tag :small, "#{to_curr(batch.premium)}", class: batch.adjusted_prem.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %> 
     </div>
     <% if current_user.is_mis? && (batch.system_premium != batch.premium) && (!batch.system_premium.nil? && batch.system_premium > 0) %>
         <%= content_tag :small, "Correct premium: #{to_curr(batch.system_premium)}", class: "text-danger" %>
@@ -45,7 +45,7 @@
   <% end %>
   <td class="align-middle text-end">
     <%= content_tag :small, to_curr(batch.premium_due) %> <br>
-    <% if batch.adjusted_prem.to_f > 0 %>
+    <% if batch.adjusted_prem.to_d > 0 %>
       <%#= content_tag :small, to_curr(batch.adjusted_prem), class: "text-danger" %>
       <%= content_tag :small, to_curr(batch.adjusted_prem - batch.adjusted_coop_sf), class: "text-danger" %>
     <% end %>

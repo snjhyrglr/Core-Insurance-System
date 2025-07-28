@@ -78,7 +78,7 @@ class LoanInsurance::BatchesController < ApplicationController
 
   # GET /loan_insurance/batches/1/edit
   def edit
-    @edit = true
+    @edit = true unless current_user.is_coop_user?
   end
 
   def edit_birthdate
@@ -102,6 +102,7 @@ class LoanInsurance::BatchesController < ApplicationController
     @batch.creator_id = current_user.id
     @batch.creator_type = current_user.userable.class.name
     @batch.loan_amount = nil if @batch.loan_amount <= 0
+
     if agreement.plan.acronym == "SII"
       result = @batch.sii_process_batch
     else
@@ -270,17 +271,16 @@ class LoanInsurance::BatchesController < ApplicationController
           @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
         end
 
-
         result = case @batch.group_remit.agreement.plan.acronym
-          when 'LPPI' then @batch.process_batch(encoded_prem, current_user, encoded_unused)
-          when 'SII' then @batch.sii_process_batch(encoded_prem, current_user, encoded_unused)
-        end
+                   when 'LPPI' then @batch.process_batch(encoded_prem, current_user, encoded_unused)
+                   when 'SII' then @batch.sii_process_batch(encoded_prem, current_user, encoded_unused)
+                 end
 
         case result
-        when :no_rate_for_amount
-          raise ActiveRecord::RangeError
-        when :no_dates
-          raise ActiveRecord::RecordInvalid
+          when :no_rate_for_amount
+            raise ActiveRecord::RangeError
+          when :no_dates
+            raise ActiveRecord::RecordInvalid
         end
 
         if @batch.save!
