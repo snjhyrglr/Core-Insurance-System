@@ -58,7 +58,14 @@ class LoanInsurance::Batch < Batch
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
 
-      prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      # prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      prem = if batch.group_remit.is_old_process?
+               batch.premium
+             elsif batch.adjusted_premium_due > 0
+               batch.adjusted_premium_due
+             else
+               batch.premium_due
+             end
 
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
@@ -403,14 +410,26 @@ class LoanInsurance::Batch < Batch
       #   self.adjusted_premium_due = self.adjusted_prem
       # end
       self.adjusted_unuse = unused
-      self.adjusted_premium_due = self.adjusted_prem - self.adjusted_unuse
+      abs_prem = self.adjusted_prem - self.adjusted_unuse
 
-      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem, self.unused)
+      self.adjusted_premium_due = if abs_prem < 0
+                                    0
+                                  else
+                                    abs_prem
+                                  end
+
+      self.excess = if abs_prem < 0
+                      abs_prem.abs
+                    else
+                      0
+                    end
+
+      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_premium_due, self.unused)
 
       if self.group_remit.agreement.comm_type == "Net Commission"
-        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem - self.adjusted_coop_sf)
+        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_premium_due - self.adjusted_coop_sf)
       else
-        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem)
+        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_premium_due)
       end
 
       self.payment_category = :regular
