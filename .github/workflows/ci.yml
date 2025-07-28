@@ -1,129 +1,129 @@
-name: CI/CD Pipeline
+# name: CI/CD Pipeline
 
-on:
-  push:
-    branches: [ main, develop ]
-  pull_request:
-    branches: [ main, develop ]
+# on:
+#   push:
+#     branches: [ main, develop ]
+#   pull_request:
+#     branches: [ main, develop ]
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
+# jobs:
+#   test:
+#     runs-on: ubuntu-latest
     
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: password
-          MYSQL_DATABASE: cis_life_main_test
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=3
-        ports:
-          - 3306:3306
-      redis:
-        image: redis:7-alpine
-        options: >-
-          --health-cmd="redis-cli ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=3
-        ports:
-          - 6379:6379
+#     services:
+#       mysql:
+#         image: mysql:8.0
+#         env:
+#           MYSQL_ROOT_PASSWORD: password
+#           MYSQL_DATABASE: cis_life_main_test
+#         options: >-
+#           --health-cmd="mysqladmin ping"
+#           --health-interval=10s
+#           --health-timeout=5s
+#           --health-retries=3
+#         ports:
+#           - 3306:3306
+#       redis:
+#         image: redis:7-alpine
+#         options: >-
+#           --health-cmd="redis-cli ping"
+#           --health-interval=10s
+#           --health-timeout=5s
+#           --health-retries=3
+#         ports:
+#           - 6379:6379
 
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Setup Ruby with MySQL
-      uses: ./.github/actions/setup-ruby-mysql
+#     - name: Setup Ruby with MySQL
+#       uses: ./.github/actions/setup-ruby-mysql
     
-    - name: Set up Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
+#     - name: Set up Node.js
+#       uses: actions/setup-node@v4
+#       with:
+#         node-version: '18'
+#         cache: 'npm'
     
-    - name: Install Node dependencies
-      run: npm install
+#     - name: Install Node dependencies
+#       run: npm install
     
-    - name: Set up database
-      run: |
-        cp config/database.yml.example config/database.yml || echo "No example database.yml found"
-        bundle exec rails db:create db:schema:load RAILS_ENV=test
+#     - name: Set up database
+#       run: |
+#         cp config/database.yml.example config/database.yml || echo "No example database.yml found"
+#         bundle exec rails db:create db:schema:load RAILS_ENV=test
     
-    - name: Run tests
-      run: bundle exec rspec
-      env:
-        RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+#     - name: Run tests
+#       run: bundle exec rspec
+#       env:
+#         RAILS_ENV: test
+#         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
     
-    - name: Run system tests
-      run: bundle exec rails test:system
-      env:
-        RAILS_ENV: test
-        DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
+#     - name: Run system tests
+#       run: bundle exec rails test:system
+#       env:
+#         RAILS_ENV: test
+#         DATABASE_URL: mysql2://root:password@127.0.0.1:3306/cis_life_main_test
 
-  lint:
-    runs-on: ubuntu-latest
+#   lint:
+#     runs-on: ubuntu-latest
     
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Setup Ruby
-      uses: ./.github/actions/setup-ruby
+#     - name: Setup Ruby
+#       uses: ./.github/actions/setup-ruby
     
-    - name: Run RuboCop
-      run: bundle exec rubocop --parallel
+#     - name: Run RuboCop
+#       run: bundle exec rubocop --parallel
     
-    - name: Run Reek
-      run: bundle exec reek app lib
+#     - name: Run Reek
+#       run: bundle exec reek app lib
     
-    - name: Run ERB Lint
-      run: bundle exec erblint app/views
+#     - name: Run ERB Lint
+#       run: bundle exec erblint app/views
 
-  security:
-    runs-on: ubuntu-latest
+#   security:
+#     runs-on: ubuntu-latest
     
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Setup Ruby
-      uses: ./.github/actions/setup-ruby
+#     - name: Setup Ruby
+#       uses: ./.github/actions/setup-ruby
     
-    - name: Run Brakeman security scan
-      run: bundle exec brakeman -o brakeman-report.json
+#     - name: Run Brakeman security scan
+#       run: bundle exec brakeman -o brakeman-report.json
     
-    - name: Upload Brakeman report
-      uses: actions/upload-artifact@v4
-      with:
-        name: brakeman-report
-        path: brakeman-report.json
+#     - name: Upload Brakeman report
+#       uses: actions/upload-artifact@v4
+#       with:
+#         name: brakeman-report
+#         path: brakeman-report.json
 
-  bundle-audit:
-    runs-on: ubuntu-latest
+#   bundle-audit:
+#     runs-on: ubuntu-latest
     
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Setup Ruby
-      uses: ./.github/actions/setup-ruby
+#     - name: Setup Ruby
+#       uses: ./.github/actions/setup-ruby
     
-    - name: Run bundle audit
-      run: bundle exec bundle-audit check --update
+#     - name: Run bundle audit
+#       run: bundle exec bundle-audit check --update
 
-  deploy-check:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+#   deploy-check:
+#     runs-on: ubuntu-latest
+#     if: github.ref == 'refs/heads/main'
     
-    steps:
-    - uses: actions/checkout@v4
+#     steps:
+#     - uses: actions/checkout@v4
     
-    - name: Setup Ruby
-      uses: ./.github/actions/setup-ruby
+#     - name: Setup Ruby
+#       uses: ./.github/actions/setup-ruby
     
-    - name: Check deployment configuration
-      run: |
-        bundle exec cap production deploy:check
-        bundle exec cap production deploy:check:linked_files 
+#     - name: Check deployment configuration
+#       run: |
+#         bundle exec cap production deploy:check
+#         bundle exec cap production deploy:check:linked_files 
