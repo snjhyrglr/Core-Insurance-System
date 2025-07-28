@@ -127,13 +127,15 @@
           <th class="text-center" scope="col">Effectivity-Expiry</th>
           <th class="text-center" scope="col">Terms</th>
           <th class="text-end" scope="col"><%= @agreement.plan.acronym == "SII" ? 'Savings' : 'Loan' %></th>
-          <th class="text-end" scope="col">Gross Premium</th>
+          <th class="text-end" scope="col">Gross</th>
 
           <% if @agreement.plan.acronym == "LPPI" and @group_remit.agreement.unusable == true %>
-              <th class="text-end" scope="col">Unused</th>
+            <th class="text-end" scope="col">Unused</th>
+            <th class="text-end" scope="col">Due</th>
           <% end %>
-          
-          <th class="text-end" scope="col">Premium Due</th>
+
+          <th class="text-end" scope="col">SF</th>
+          <th class="text-end" scope="col">Net</th>
           <th class="text-center" scope="col"></th>
           <th> Branch </th>
         </tr>
