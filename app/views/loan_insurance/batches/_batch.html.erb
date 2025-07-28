@@ -62,10 +62,10 @@
   </td>
   <td class="align-middle text-end">
     <%=  
-      if batch.adjusted_premium_due > 0
-        content_tag :small, to_curr(batch.adjusted_premium_due - batch.adjusted_coop_sf)
+      if batch.adjusted_premium_due.to_d > 0
+        content_tag :small, to_curr(batch.adjusted_premium_due.to_d - batch.adjusted_coop_sf.to_d)
       else
-        content_tag :small, to_curr(batch.premium_due - batch.coop_sf_amount)
+        content_tag :small, to_curr(batch.premium_due.to_d - batch.coop_sf_amount.to_d)
       end
     %>
   </td>
