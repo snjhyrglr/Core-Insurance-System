@@ -3,7 +3,7 @@ class ReferenceReceipt < ApplicationRecord
 
   meilisearch do
     attribute :ref_no, :ref_date, :created_by_id, :ar_type
-  
+
     filterable_attributes [:ref_no, :created_by_id, :ar_type]
   end
 
@@ -12,6 +12,7 @@ class ReferenceReceipt < ApplicationRecord
   has_many :reference_receipt_group_remits, dependent: :destroy
   has_many :group_remits, through: :reference_receipt_group_remits
 
+  validates_presence_of :ar_type
   validates :ref_no, presence: true, uniqueness: true
   validates :ar_type, presence: true, inclusion: {
     in: ["Payment", "Payment with document", "Document"],

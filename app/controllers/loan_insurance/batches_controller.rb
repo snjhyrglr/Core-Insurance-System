@@ -271,7 +271,6 @@ class LoanInsurance::BatchesController < ApplicationController
           @batch.coop_member.member.update!(birth_date: birthdate, last_name: last_name, first_name: first_name, middle_name: middle_name)
         end
 
-
         result = case @batch.group_remit.agreement.plan.acronym
                    when 'LPPI' then @batch.process_batch(encoded_prem, current_user, encoded_unused)
                    when 'SII' then @batch.sii_process_batch(encoded_prem, current_user, encoded_unused)
