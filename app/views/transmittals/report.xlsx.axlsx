@@ -1,0 +1,77 @@
+wb = xlsx_package.workbook
+styles = wb.styles
+header_style = styles.add_style(
+  b: true, # Bold text
+  bg_color: "000000", # Dark background color (Hex code)
+  fg_color: "FFFFFF", # White text
+  alignment: { horizontal: :center } # Center text
+)
+
+# Accounting format for currency values
+accounting_style = styles.add_style(
+  num_fmt: 44, # Accounting format (#,##0.00)
+  alignment: { horizontal: :right }
+)
+
+wb.add_worksheet(name: "Transmittals Report") do |sheet|
+  # Header row
+  sheet.add_row [
+    "OR_NO", "COOP", "TOTAL PREMIUM", "TOTAL UNUSED PREMIUM", "TOTAL BORROWERS", 
+    "DATE ENCODED", "DATE TRANSMITTED", "TRANSMITTAL", "ENCODER NAME", "MARKETING", "PLAN"
+  ], style: header_style
+
+  # Data rows
+  @group_remits.each do |gr|
+    # Get OR number
+    or_number = gr.official_receipt || gr.cashier_entries.map { |ce| ce.payment_receipts.map { |pr| pr.receipt_no } }.flatten.join(", ")
+    
+    # Get cooperative name
+    coop_name = gr.agreement&.cooperative&.name || "N/A"
+    
+    # Get total premium
+    total_premium = gr.compute_gross_premium || 0.0
+    
+    # Get total unused premium
+    total_unused_premium = gr.agreement.plan.acronym === 'LPPI' ? gr.get_unused_premiums : 0
+    
+    # Get total borrowers
+    total_borrowers = gr.batches.count || gr.loan_batches.count
+    
+    # Get date encoded
+    date_encoded = gr.created_at&.strftime("%m/%d/%Y") || "N/A"
+    
+    # Get date transmitted
+    date_transmitted = gr.transmittal_ors.first&.created_at&.strftime("%m/%d/%Y") || "N/A"
+    
+    # Get transmittal code
+    transmittal_code = gr.transmittal_ors.first&.transmittal&.code || "N/A"
+    
+    # Get encoder name
+    encoder_name = User.find(gr.mis_user)&.get_fullname || "N/A"
+    
+    # Get marketing info
+    marketing = gr.agreement&.agent || "N/A"
+    
+    # Get plan
+    plan = gr.agreement&.plan&.acronym || "N/A"
+    
+          # Create row with accounting format for premium columns
+      row = sheet.add_row [
+        or_number,
+        coop_name,
+        total_premium,
+        total_unused_premium,
+        total_borrowers,
+        date_encoded,
+        date_transmitted,
+        transmittal_code,
+        encoder_name,
+        marketing,
+        plan
+      ]
+      
+      # Apply accounting format to premium columns (columns 3 and 4, 0-indexed)
+      row.cells[2].style = accounting_style # TOTAL PREMIUM
+      row.cells[3].style = accounting_style # TOTAL UNUSED PREMIUM
+  end
+end 

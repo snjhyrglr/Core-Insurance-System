@@ -80,8 +80,10 @@ Rails.application.routes.draw do
   end
 
   resources :demo_schedules
+
   resources :transmittals do
     get :remove_or, on: :member
+    get :report, on: :collection
   end
 
   resources :special_arrangements
