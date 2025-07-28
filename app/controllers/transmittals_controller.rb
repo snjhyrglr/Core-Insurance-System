@@ -124,6 +124,17 @@ class TransmittalsController < ApplicationController
     redirect_to @transmittal, notice: "OR removed in the transmittal.", status: :see_other
   end
 
+  def report
+    @group_remits = GroupRemit.left_joins(cashier_entries: :payment_receipts).where(mis_user: current_user).order(created_at: :desc)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        response.headers['Content-Disposition'] = 'attachment; filename="transmittals_report_' + Date.current.strftime('%Y%m%d') + '.xlsx"'
+      }
+    end
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_transmittal
