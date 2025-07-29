@@ -4,9 +4,7 @@ class LoanStatusUpdater
   include Sidekiq::Job
 
   def perform
-    expired_loans = LoanInsurance::Batch.where(insurance_status: :approved)
-      .where.not(status: :expired)
-      .where("expiry_date <= ?", Date.current).includes(coop_member: :member)
+    expired_loans = LoanInsurance::Batch.where.not(status: [:terminated, :expired]).where("expiry_date <= ?", Date.current).includes(coop_member: :member)
 
     expired_loans.each do |loan|
       member = loan.coop_member.member
