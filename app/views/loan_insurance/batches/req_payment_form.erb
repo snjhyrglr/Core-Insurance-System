@@ -1,0 +1,56 @@
+<%= turbo_frame_tag "reg_form_modal_xl" do %>
+  <div class="modal-header">
+    <h5 class="modal-title" id="exampleModalLabel">Request Payment</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    <% if @cooperative.coop_banks.present? %>
+      <%= simple_form_for(@batch, url: request_payment_loan_insurance_batch_path(@batch), method: :post) do |f| %>
+        <%= hidden_field_tag :pt, params[:pt] %>
+        
+        <div class="mb-3">
+          <%= f.label :full_payment_date, "Full Payment Date", class: "form-label" %>
+          <%= f.text_field :full_payment_date, 
+              class: "form-control", 
+              data: { 
+                controller: "flatpickr",
+                flatpickr_date_format: "Y-m-d",
+                flatpickr_allow_input: true,
+                flatpickr_click_opens: true
+              },
+              placeholder: "Select full payment date" %>
+        </div>
+
+        <div class="field <%= flex_justify_align('center', 'center', true) %>">
+          <% @cooperative.coop_banks.each do |cb| %>
+            <div class="d-flex gap-3">
+              <%= f.radio_button :coop_bank, cb.id %>
+              <%= f.label "coop_bank_#{cb.id}" do %>
+                <div class="card" style="width: 500px">
+                  <div class="card-body">
+                    <div class="d-flex gap-1">
+                      <div>
+                        <h5 class="card-title"><%= cb.name %></h5>
+                        <p class="card-text"><%= "#{cb.account_number} | #{cb.bank}" %></p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        <div class="field <%= flex_justify_align('center', 'center', true) %>">
+          <%= f.text_area :particulars, class: "form-control", placeholder: "Particulars" %>
+        </div>
+        <div class="text-center mt-3">
+          <%= f.submit "Request Payment", class: "btn btn-success", id: "submit-button", data: {turbo: false} %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="alert alert-warning" role="alert">
+        No bank available. Please add bank first.
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -22,7 +22,7 @@ Rails.application.routes.draw do
   resources :lppi_rate_matrices do
     get :selected_comm, on: :collection
   end
-  
+
   resources :targets do
     get :reindex, on: :collection
   end
@@ -463,6 +463,8 @@ Rails.application.routes.draw do
       post :approve, on: :member
       post :revert, on: :member
       post :notify, on: :member
+      get :req_payment_form, on: :member
+      post :request_payment, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking

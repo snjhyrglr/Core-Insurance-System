@@ -1,8 +1,40 @@
 class LoanInsurance::BatchesController < ApplicationController
   include NotificationHelper
 
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify ]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify req_payment_form request_payment]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks ]
+
+
+  def req_payment_form
+    @cooperative  = @batch.cooperative
+  end
+
+  def request_payment
+    @full_payment_date = params[:loan_insurance_batch][:full_payment_date]
+    @coop_bank = CoopBank.find(params[:loan_insurance_batch][:coop_bank])
+    @particulars = params[:loan_insurance_batch][:particulars]
+    @process_coverage = @batch.group_remit.process_coverage
+
+    @unused_prem = @batch.compute_unused_premium(@full_payment_date)
+    begin
+      ActiveRecord::Base.transaction do
+        if @batch.voucher_requests&.last&.vouchers&.pending_audit.present?
+          # * put the check voucher to pending here
+          @batch.voucher_request.vouchers.pending_audit.last.update(audit: :for_audit)
+        else
+          account_id = @coop_bank.id
+          request = VoucherRequestService.new(@batch, @unused_prem, :refund, current_user, params[:pt].to_sym, account_id, nil, @particulars)
+
+          if request.create_request
+            @batch.batch_remarks.create!(remark: "Request for payment sent!", user: current_user, status: :pending)
+            redirect_to process_coverage_path(@process_coverage), notice: "Request for payment sent!"
+          else
+            redirect_to process_coverage_path(@process_coverage), alert: 'Something went wrong'
+          end
+        end
+      end
+    end
+  end
 
   def import
     import_service = CsvImportService.new(
