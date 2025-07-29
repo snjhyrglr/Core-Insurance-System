@@ -187,14 +187,14 @@ module CsvGenerator
     csv_data = CSV.generate(headers: true) do |csv|
 
       if current_user.userable_type == "Employee"
-        und_header(csv, process_coverage)
+        und_header(csv, process_coverage) if process_coverage.present?
       end
 
       plan_name = data.find { |batch| batch.agreement&.plan&.name.present? }&.agreement&.plan&.name
-      
+
       if plan_name == "SAVINGS INCENTIVE INSURANCE"
         header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Sum Insured", "-", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
-      else 
+      else
         header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       end
 
@@ -204,7 +204,7 @@ module CsvGenerator
 
       data = data.sort_by { |record| record.coop_member&.coop_branch&.name&.to_s&.downcase || '' }
 
-      
+
 
 
       if current_user.is_coop_user? &&  !current_user.userable.admin?
@@ -424,7 +424,7 @@ module CsvGenerator
   end
 
   def und_header(csv, process_coverage)
-    coop = process_coverage.group_remit.cooperative
+    coop = process_coverage&.group_remit&.cooperative
     csv << ["COOPERATIVE: ", coop]
     address = coop.get_fulladdress
     csv << ["ADDRESS: ", address]
