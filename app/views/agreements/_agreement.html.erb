@@ -34,6 +34,18 @@
             <dd class="col-sm-5">
               <%= agreement&.cooperative&.geo_region&.branch&.name %> Branch<br>
             </dd>
+            <% if agreement.coop_sf.present? %>
+              <dt class="col-sm-7">Coop Service Fee</dt>
+              <dd class="col-sm-5">
+                <%= agreement.coop_sf %>% <br>
+              </dd>
+            <% end %>
+            <% if agreement.agent_sf.present? %>
+              <dt class="col-sm-7">Agent Service Fee</dt>
+              <dd class="col-sm-5">
+                <%= agreement.agent_sf %>% <br>
+              </dd>
+            <% end %>
             <% if agreement.plan.acronym == "LPPI" %>
               <dt class="col-sm-7">Benefit Provision</dt>
               <dd class="col-sm-5"><%= agreement.benefit_provision %></dd>

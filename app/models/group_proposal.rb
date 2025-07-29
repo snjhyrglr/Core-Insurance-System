@@ -11,10 +11,10 @@ class GroupProposal < ApplicationRecord
 
   validates_presence_of :cooperative, :plan, :plan_unit
 
-  attr_accessor :team, :comm_type, :remit_type
+  attr_accessor :team, :comm_type, :remit_type, :coop_sf, :agent_sf
 
 
-  def create_agreement(ctr, team_id=nil, comm_type=nil, remit_type=nil)        
+  def create_agreement(ctr, team_id=nil, comm_type=nil, remit_type=nil, coop_sf=nil, agent_sf=nil)        
     agreement = self.build_agreement(
       cooperative: self.cooperative,
       plan: self.plan,
@@ -28,8 +28,8 @@ class GroupProposal < ApplicationRecord
       # @agreement.proposal_id = @group_proposal.id     # default
       nel: 25000,     # default value
       nml: 2000000,   # default value
-      coop_sf: 10,   # change this value
-      agent_sf: 10,   # change this value
+      coop_sf: coop_sf,   # change this value
+      agent_sf: agent_sf,   # change this value
       anniversary_type: "Single",
       team_id: team_id,
       comm_type: comm_type,

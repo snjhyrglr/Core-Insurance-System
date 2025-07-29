@@ -58,7 +58,14 @@ class LoanInsurance::Batch < Batch
         batch.compute_premium(nil, batch.group_remit.agreement)
       end
 
-      prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      # prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      prem = if batch.group_remit.is_old_process?
+               batch.premium
+             elsif batch.adjusted_premium_due > 0
+               batch.adjusted_premium_due
+             else
+               batch.premium_due
+             end
 
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
@@ -236,9 +243,9 @@ class LoanInsurance::Batch < Batch
   end
 
   def sii_set_terms_and_details(agreement)
-    self.effectivity_date = Date.today
-    anniv_date = agreement.anniversaries.present? ? agreement.anniversaries.first.anniversary_date : effectivity_date.next_year
-    self.expiry_date = self.effectivity_date <= anniv_date ? anniv_date : anniv_date.next_year
+    # self.effectivity_date = Date.today
+    # anniv_date = agreement.anniversaries.present? ? agreement.anniversaries.first.anniversary_date : effectivity_date.next_year
+    # self.expiry_date = self.effectivity_date <= anniv_date ? anniv_date : anniv_date.next_year
     self.terms = Batch.compute_terms(expiry_date, effectivity_date)
     self.insurance_status = :encoded unless self.insurance_status == :pending
     self.age = coop_member.age(effectivity_date)
@@ -403,14 +410,26 @@ class LoanInsurance::Batch < Batch
       #   self.adjusted_premium_due = self.adjusted_prem
       # end
       self.adjusted_unuse = unused
-      self.adjusted_premium_due = self.adjusted_prem - self.adjusted_unuse
+      abs_prem = self.adjusted_prem - self.adjusted_unuse
 
-      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_prem, self.unused)
+      self.adjusted_premium_due = if abs_prem < 0
+                                    0
+                                  else
+                                    abs_prem
+                                  end
+
+      self.excess = if abs_prem < 0
+                      abs_prem.abs
+                    else
+                      0
+                    end
+
+      self.adjusted_coop_sf = calculate_service_fee(self.rate.coop_sf, self.adjusted_premium_due, self.unused)
 
       if self.group_remit.agreement.comm_type == "Net Commission"
-        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem - self.adjusted_coop_sf)
+        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_premium_due - self.adjusted_coop_sf)
       else
-        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_prem)
+        self.adjusted_agent_sf = calculate_service_fee(self.rate.agent_sf, self.adjusted_premium_due)
       end
 
       self.payment_category = :regular
@@ -655,7 +674,7 @@ class LoanInsurance::Batch < Batch
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
     coop_id = previous_batch.group_remit.cooperative.id
-    
+
     if Cooperative::NET_UNUSED.include?(coop_id)
       if previous_batch.present?
         previous_batch.coop_sf_amount = self.rate.present? ? previous_batch.premium * (self.rate.coop_sf / 100) : 0
@@ -832,7 +851,7 @@ class LoanInsurance::Batch < Batch
     batch_prem = group_remit.is_old_process? ? premium : system_premium
     prem = adjusted_prem.to_d > 0 ? adjusted_prem.to_d : batch_prem.to_d
     coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
-  
+
     unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse.to_d : self.unused.to_d
     unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
     prem - coop_sf - unuse

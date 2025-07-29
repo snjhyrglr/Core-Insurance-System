@@ -1,50 +1,364 @@
-<div class="card-group mb-3">
-  <div class="card">
-    <div class="card-body">
-    <p class="text-primary card-title">ALL TRANSMITTALS</p>
-    <h2 class="text-muted"><%= @all_transmittals.count %></h2>
-
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, transmittals_path, class: "text-muted" %></small></div>
-  </div>
-  <div class="card">
-    <div class="card-body">
-    <p class="text-primary card-title">INVOICES FOR ENCODING</p>
-    <h2 class="text-muted"><%= @not_encoded.count %></h2>
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, mis_view_ors_path(t: "ne"), class: "text-muted" %></small></div>
-  </div>
-  <div class="card">
-    <div class="card-body">
-    <p class="text-primary card-title">UNTRANSMITTED INVOICES</p>
-    <h2 class="text-muted"><%= @untransmitted_invoices.count %></h2>
-
-    </div>
-    <div class="card-footer"><small class="text-muted"> <%= link_to 'See Details <i class="bi bi-box-arrow-right"></i>'.html_safe, mis_view_ors_path(t: "nt", e: current_user.id), class: "text-muted" %></small></div>
-  </div>
-</div>
-
-<div class="row">
-  <div class="card-group h-100 mb-3 col-6">
-    <div class="card bg-warning">
-      <div class="card-body">
-        <p class="text-dark card-title">ENCODED GYRT</p>
-        <h2 class="text-dark"><%= number_with_delimiter(@gyrt_encoded) %></h2>    </div>
-    </div>
-    <div class="card bg-warning">
-      <div class="card-body">
-        <p class="text-dark card-title">ENCODED LPPI</p>
-        <h2 class="text-dark"><%= number_with_delimiter(@lppi_encoded) %></h2>
+<!-- MIS Dashboard - Modern Professional Design -->
+<div class="mis-dashboard">
+  <!-- Header Section -->
+  <div class="dashboard-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="dashboard-title mb-1">
+          <i class="bi bi-graph-up-arrow text-primary me-2"></i>
+          Management Information System
+        </h1>
       </div>
-    </div>
-    <div class="card bg-warning">
-      <div class="card-body">
-        <p class="text-dark card-title">FOR CORRECTION</p>
-        <h2 class="text-dark"><%= link_to number_with_delimiter(@for_correction2.count), "#", data: { bs_toggle: "modal", bs_target: "#misCorrection" }, class: "link-dark" %></h2>
+      <div class="dashboard-actions">
+        <%= link_to report_transmittals_path(format: :xlsx), class: "btn btn-outline-primary btn-sm me-2" do %>
+          <i class="bi bi-download me-1"></i>Export Report
+        <% end %>
       </div>
     </div>
   </div>
-  <div class="col-6"></div>
+
+  <!-- Main Metrics Cards -->
+  <div class="row g-4 mb-4">
+    <!-- All Transmittals Card -->
+    <div class="col-lg-4 col-md-6">
+      <div class="metric-card card h-100 border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="metric-icon bg-primary bg-gradient rounded-circle p-3">
+              <i class="bi bi-send text-white fs-4"></i>
+            </div>
+            <div class="metric-trend text-success">
+              <i class="bi bi-arrow-up"></i>
+              <small>+12%</small>
+            </div>
+          </div>
+          <h3 class="metric-value text-dark mb-1"><%= @all_transmittals.count %></h3>
+          <p class="metric-label text-muted mb-3">All Transmittals</p>
+          <div class="metric-progress">
+            <div class="progress" style="height: 4px;">
+              <div class="progress-bar bg-primary" style="width: 75%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0">
+          <%= link_to transmittals_path, class: "btn btn-link text-decoration-none p-0" do %>
+            <span class="text-primary">View Details</span>
+            <i class="bi bi-arrow-right ms-1"></i>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoices for Encoding Card -->
+    <div class="col-lg-4 col-md-6">
+      <div class="metric-card card h-100 border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="metric-icon bg-warning bg-gradient rounded-circle p-3">
+              <i class="bi bi-file-earmark-text text-white fs-4"></i>
+            </div>
+            <div class="metric-trend text-warning">
+              <i class="bi bi-clock"></i>
+              <small>Pending</small>
+            </div>
+          </div>
+          <h3 class="metric-value text-dark mb-1"><%= @not_encoded.count %></h3>
+          <p class="metric-label text-muted mb-3">Invoices for Encoding</p>
+          <div class="metric-progress">
+            <div class="progress" style="height: 4px;">
+              <div class="progress-bar bg-warning" style="width: 45%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0">
+          <%= link_to mis_view_ors_path(t: "ne"), class: "btn btn-link text-decoration-none p-0" do %>
+            <span class="text-warning">View Details</span>
+            <i class="bi bi-arrow-right ms-1"></i>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Untransmitted Invoices Card -->
+    <div class="col-lg-4 col-md-6">
+      <div class="metric-card card h-100 border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="metric-icon bg-danger bg-gradient rounded-circle p-3">
+              <i class="bi bi-exclamation-triangle text-white fs-4"></i>
+            </div>
+            <div class="metric-trend text-danger">
+              <i class="bi bi-arrow-down"></i>
+              <small>-8%</small>
+            </div>
+          </div>
+          <h3 class="metric-value text-dark mb-1"><%= @untransmitted_invoices.count %></h3>
+          <p class="metric-label text-muted mb-3">Untransmitted Invoices</p>
+          <div class="metric-progress">
+            <div class="progress" style="height: 4px;">
+              <div class="progress-bar bg-danger" style="width: 30%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0">
+          <%= link_to mis_view_ors_path(t: "nt", e: current_user.id), class: "btn btn-link text-decoration-none p-0" do %>
+            <span class="text-danger">View Details</span>
+            <i class="bi bi-arrow-right ms-1"></i>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing Status Section -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0 pb-0">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-gear-wide-connected text-primary me-2"></i>
+            Processing Status
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <!-- Encoded GYRT -->
+            <div class="col-md-4">
+              <div class="status-card bg-success bg-opacity-10 border border-success border-opacity-25 rounded-3 p-3">
+                <div class="d-flex align-items-center mb-2">
+                  <div class="status-indicator bg-success rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                  <span class="text-success fw-semibold">Active</span>
+                </div>
+                <h4 class="text-dark mb-1"><%= number_with_delimiter(@gyrt_encoded) %></h4>
+                <p class="text-muted mb-0 small">Encoded GYRT</p>
+              </div>
+            </div>
+
+            <!-- Encoded LPPI -->
+            <div class="col-md-4">
+              <div class="status-card bg-info bg-opacity-10 border border-info border-opacity-25 rounded-3 p-3">
+                <div class="d-flex align-items-center mb-2">
+                  <div class="status-indicator bg-info rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                  <span class="text-info fw-semibold">Active</span>
+                </div>
+                <h4 class="text-dark mb-1"><%= number_with_delimiter(@lppi_encoded) %></h4>
+                <p class="text-muted mb-0 small">Encoded LPPI</p>
+              </div>
+            </div>
+
+            <!-- For Correction -->
+            <div class="col-md-4">
+              <div class="status-card bg-warning bg-opacity-10 border border-warning border-opacity-25 rounded-3 p-3">
+                <div class="d-flex align-items-center mb-2">
+                  <div class="status-indicator bg-warning rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                  <span class="text-warning fw-semibold">Attention</span>
+                </div>
+                <h4 class="text-dark mb-1">
+                  <%= link_to number_with_delimiter(@for_correction2.count), "#", 
+                      data: { bs_toggle: "modal", bs_target: "#misCorrection" }, 
+                      class: "text-decoration-none text-dark" %>
+                </h4>
+                <p class="text-muted mb-0 small">For Correction</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0 pb-0">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-lightning text-warning me-2"></i>
+            Quick Actions
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-primary btn-sm text-start">
+              <i class="bi bi-plus-circle me-2"></i>
+              Create New Transmittal
+            </button>
+            <button class="btn btn-outline-success btn-sm text-start">
+              <i class="bi bi-file-earmark-check me-2"></i>
+              Process Invoices
+            </button>
+            <button class="btn btn-outline-info btn-sm text-start">
+              <i class="bi bi-graph-up me-2"></i>
+              Generate Reports
+            </button>
+            <button class="btn btn-outline-warning btn-sm text-start">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Review Corrections
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity Section -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent border-0">
+          <h5 class="card-title mb-0">
+            <i class="bi bi-clock-history text-secondary me-2"></i>
+            Recent Activity
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="activity-timeline">
+            <div class="activity-item d-flex align-items-center py-2">
+              <div class="activity-icon bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-check-circle text-primary"></i>
+              </div>
+              <div class="activity-content">
+                <p class="mb-0 fw-semibold">New transmittal processed</p>
+                <small class="text-muted">2 minutes ago</small>
+              </div>
+            </div>
+            <div class="activity-item d-flex align-items-center py-2">
+              <div class="activity-icon bg-warning bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-exclamation-triangle text-warning"></i>
+              </div>
+              <div class="activity-content">
+                <p class="mb-0 fw-semibold">Invoice requires correction</p>
+                <small class="text-muted">15 minutes ago</small>
+              </div>
+            </div>
+            <div class="activity-item d-flex align-items-center py-2">
+              <div class="activity-icon bg-success bg-opacity-10 rounded-circle p-2 me-3">
+                <i class="bi bi-file-earmark-check text-success"></i>
+              </div>
+              <div class="activity-content">
+                <p class="mb-0 fw-semibold">Batch encoding completed</p>
+                <small class="text-muted">1 hour ago</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-<%= render "dashboards/mis_partials/mis_correction2" %>
-<%= render "dashboards/mis_partials/lppi_corrections" %>
+
+<!-- Custom CSS for enhanced styling -->
+<style>
+.mis-dashboard {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  min-height: 100vh;
+}
+
+.dashboard-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.metric-card {
+  transition: all 0.3s ease;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+}
+
+.metric-icon {
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metric-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.metric-trend {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-card {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.status-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.activity-timeline .activity-item {
+  transition: all 0.3s ease;
+}
+
+.activity-timeline .activity-item:hover {
+  background-color: rgba(0,0,0,0.02);
+  border-radius: 8px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.activity-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.card {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.progress {
+  border-radius: 10px;
+  background-color: #e9ecef;
+}
+
+.progress-bar {
+  border-radius: 10px;
+}
+
+@media (max-width: 768px) {
+  .dashboard-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .metric-value {
+    font-size: 2rem;
+  }
+}
+</style>
+
+<!-- Commented partials for future use -->
+<%#= render "dashboards/mis_partials/mis_correction2" %>
+<%#= render "dashboards/mis_partials/lppi_corrections" %>

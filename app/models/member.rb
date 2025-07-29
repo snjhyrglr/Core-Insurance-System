@@ -5,10 +5,10 @@ class Member < ApplicationRecord
 
   meilisearch do
     attribute :last_name, :first_name
-    attribute :cooperatives do 
+    attribute :cooperatives do
       self.cooperatives&.collect(&:name)
     end
-    
+
     sortable_attributes [:last_name, :first_name]
   end
 

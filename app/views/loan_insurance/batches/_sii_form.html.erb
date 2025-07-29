@@ -17,6 +17,10 @@
       %>
     <% end %>
   </div>
+  <div class="row">
+    <%= f.input :effectivity_date, as: :string, input_html: { type: 'date', max: Date.today, data: { date_difference_target: "effectivityDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-6' } %>
+    <%= f.input :expiry_date, as: :string, input_html: { type: 'date', data: { date_difference_target: "expiryDate", action: "change->date-difference#calculateMonths"} }, wrapper_html: { class: 'col-md-6' } %>
+  </div>
   
   <div class="<%= flex_justify_align('start', 'start') %> gap-2" style="height: auto;">
     <div class="form-inputs mb-3  "  >
@@ -28,9 +32,6 @@
       </div>
       
     </div>
-  </div>
-  <div class="mb-3 ">
-    <%= turbo_frame_tag "member loans" %>
   </div>
   <div class="form-actions text-center">
     <%= f.button :submit, "#{batch.persisted? ? "Update" : "Add"}", class: small_btn('primary') %> 
