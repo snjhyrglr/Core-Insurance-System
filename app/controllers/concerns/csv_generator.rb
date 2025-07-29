@@ -1,6 +1,9 @@
 # app/controllers/concerns/csv_generator.rb
 
 module CsvGenerator
+  include ApplicationHelper
+  include ActionView::Helpers::NumberHelper
+
   extend ActiveSupport::Concern
   def generate_csv(data, filename, balance = nil)
     case data.first.class.name
@@ -245,20 +248,20 @@ module CsvGenerator
           end
         end
 
-        gross = gross.round(2)
+        gross = gross
 
 
         record.group_remit.is_old_process? ? record.premium.to_d : record.system_premium.to_d
         unuse = record.unused.present? ? record.unused.to_d : 0
         coop_sf = record.adjusted_coop_sf > 0 ? record.adjusted_coop_sf.to_d : record.coop_sf_amount.to_d
-        coop_sf = coop_sf.round(2)
+        coop_sf = coop_sf
 
         excess = record.excess.present? ? record.excess.to_d : 0
         unuse = (unuse - excess) > 0 ? (unuse - excess) : 0
         total_unused += unuse
 
 
-        net = (gross - unuse - coop_sf).round(2)
+        net = (gross - unuse - coop_sf)
 
         total_gross += gross
         total_net += net
@@ -274,23 +277,23 @@ module CsvGenerator
           record.birthdate,
           record.age,
           record.coop_member.member.gender,
-          record&.loan_amount.round(2),
+          to_curr(record&.loan_amount),
           record&.loan&.name,
           view_context.month_day_year(record.effectivity_date),
           view_context.month_day_year(record.expiry_date),
           record.terms,
           view_context.batch_status_report(record.status),
-          gross.round(2),
-          unusable ? unuse.round(2) : '-',
-          coop_sf.round(2),
-          net.round(2)
+          to_curr(gross),
+          unusable ? to_curr(unuse) : '-',
+          to_curr(coop_sf),
+          to_curr(net)
         ]
       end
 
       empty_columns_count = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
 
-      csv << empty_columns + ["TOTAL: ", total_gross.round(2), unusable ? total_unused.round(2) : nil, total_coop_sf.round(2), total_net.round(2)]
+      csv << empty_columns + ["TOTAL: ", to_curr(total_gross), unusable ? to_curr(total_unused) : nil, to_curr(total_coop_sf), to_curr(total_net)]
 
       # binding.pry
 
