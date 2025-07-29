@@ -1,0 +1,115 @@
+<%# app/views/accounting/disbursements/index.html.erb %>
+<%# Helper for formatting numbers %>
+<% require 'action_view/helpers/number_helper' %>
+<% extend ActionView::Helpers::NumberHelper %>
+
+<div class="container-fluid my-4">
+  <h2 class="fw-bold text-center mb-4">Disbursement Journal</h2>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped table-sm text-center align-middle">
+      <thead class="table-light align-middle">
+        <tr>
+          <th rowspan="2">No.</th>
+          <th rowspan="2">DV#</th>
+          <th rowspan="2">Payment Type</th>
+          <th rowspan="2">Date</th>
+          <th rowspan="2">Payee</th>
+          <th rowspan="2">Ref: INV/P.O./OR/etc.</th>
+          <th colspan="2" class="bg-success-subtle">Credited Account</th>
+          <th colspan="11" class="bg-warning-subtle">Debited Account</th>
+          <th rowspan="2" class="bg-light">Total Debit</th>
+        </tr>
+        <tr>
+          <th>Cash</th>
+          <th>WHT</th>
+          <% 1.upto(10) do |i| %>
+            <th>Acct <%= i %></th>
+          <% end %>
+          <th>Sundry</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <% 
+          total_cash = 0
+          total_wht = 0
+          total_accounts = Array.new(10, 0)
+          total_sundry = 0
+          total_credit_total = 0
+          total_debit_total = 0
+        %>
+
+        <% 1.upto(10) do |i| %>
+          <%
+            cash = rand(5000..20000)
+            wht = rand(100..1000)
+            total_credit = cash + wht
+
+            debit_accounts = Array.new(10, 0)
+            filled_indexes = (0..9).to_a.sample(rand(2..4))
+            filled_total = 0
+
+            filled_indexes.each_with_index do |idx, j|
+              if j == filled_indexes.size - 1
+                val = rand(100..2000)
+              else
+                max_val = total_credit - filled_total - (filled_indexes.size - j - 1) * 100
+                val = rand(100..[max_val, 2000].min)
+              end
+              debit_accounts[idx] = val
+              filled_total += val
+            end
+
+            sundry = total_credit - filled_total
+            sundry = 0 if sundry < 0  # prevent negative
+            total_debit = debit_accounts.sum + sundry
+
+            # Accumulate totals
+            total_cash += cash
+            total_wht += wht
+            total_credit_total += total_credit
+            total_debit_total += total_debit
+            debit_accounts.each_with_index { |val, idx| total_accounts[idx] += val }
+            total_sundry += sundry
+          %>
+          <tr>
+            <td><%= i %></td>
+            <td>DV-00<%= i %></td>
+            <td><%= ['Check', 'Cash'].sample %></td>
+            <td><%= (Date.today - i.days).strftime("%Y-%m-%d") %></td>
+            <td class="text-start">Payee <%= i %></td>
+            <td>INV-2025-<%= i %></td>
+            <td class="text-end text-success"><%= number_with_precision(cash, precision: 2, delimiter: ',') %></td>
+            <td class="text-end text-success"><%= number_with_precision(wht, precision: 2, delimiter: ',') %></td>
+            <% debit_accounts.each do |val| %>
+              <td class="text-end"><%= val == 0 ? '' : number_with_precision(val, precision: 2, delimiter: ',') %></td>
+            <% end %>
+            <td class="text-end"><%= sundry == 0 ? '' : number_with_precision(sundry, precision: 2, delimiter: ',') %></td>
+            <td class="fw-bold text-end bg-light"><%= number_with_precision(total_debit, precision: 2, delimiter: ',') %></td>
+          </tr>
+        <% end %>
+      </tbody>
+
+      <tfoot class="fw-bold">
+        <tr class="table-light">
+          <td colspan="6" class="text-end">Total</td>
+          <td class="text-end text-success"><%= number_with_precision(total_cash, precision: 2, delimiter: ',') %></td>
+          <td class="text-end text-success"><%= number_with_precision(total_wht, precision: 2, delimiter: ',') %></td>
+          <% total_accounts.each do |val| %>
+            <td class="text-end"><%= val == 0 ? '' : number_with_precision(val, precision: 2, delimiter: ',') %></td>
+          <% end %>
+          <td class="text-end"><%= total_sundry == 0 ? '' : number_with_precision(total_sundry, precision: 2, delimiter: ',') %></td>
+          <td class="text-end bg-light"><%= number_with_precision(total_debit_total, precision: 2, delimiter: ',') %></td>
+        </tr>
+
+        <tr class="bg-info-subtle text-dark">
+          <td colspan="6" class="text-end">Total Credit (Cash + WHT)</td>
+          <td colspan="2" class="text-end text-success"><%= number_with_precision(total_credit_total, precision: 2, delimiter: ',') %></td>
+          <td colspan="11"></td>
+          <td class="text-end bg-light"><%= number_with_precision(total_debit_total, precision: 2, delimiter: ',') %></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>

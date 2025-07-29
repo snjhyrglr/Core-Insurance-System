@@ -1,6 +1,9 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :accounting do
+    get 'disbursements/index'
+  end
   namespace :agent do
   end
   resources :reference_receipts
