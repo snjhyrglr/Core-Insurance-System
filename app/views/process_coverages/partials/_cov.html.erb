@@ -132,6 +132,9 @@
           <%= link_to "Edit Coverage", edit_loan_insurance_batch_path(cov, group_remit_id: process_coverage.group_remit.id, edit: true),
             data: { turbo_frame: "modal" },
             class: "dropdown-item" %>
+          <% unless cov.voucher_requests.present? %>
+            <%= link_to "Terminate (fully paid)", req_payment_form_loan_insurance_batch_path(cov), class: "dropdown-item", data: { turbo_frame: "reg_form_modal" }, data: {turbo_frame: "reg_form_modal_xl"} %>
+          <% end %>          
 
           <%# end %>
           <%# if cov.under_payment? %>
