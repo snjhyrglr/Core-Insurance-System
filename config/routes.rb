@@ -25,7 +25,11 @@ Rails.application.routes.draw do
   resources :lppi_rate_matrices do
     get :selected_comm, on: :collection
   end
-  resources :targets
+  
+  resources :targets do
+    get :reindex, on: :collection
+  end
+
   resources :coverage_notifications
   # * API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
@@ -83,8 +87,10 @@ Rails.application.routes.draw do
   end
 
   resources :demo_schedules
+
   resources :transmittals do
     get :remove_or, on: :member
+    get :report, on: :collection
   end
 
   resources :special_arrangements

@@ -71,6 +71,7 @@ class GroupRemit < ApplicationRecord
   has_many :loan_batches, dependent: :destroy, class_name: "LoanInsurance::Batch"
   has_many :transmittable_ors, as: :transmittable, inverse_of: :transmittable
   has_many :transmittals, through: :transmittable_ors
+  has_many :transmittal_ors, as: :transmittable, inverse_of: :transmittable, class_name: "TransmittalOr"
   # has_many :cashier_entries, class_name: "Treasury::CashierEntry"
   has_many :cashier_entries, as: :entriable, class_name: "Treasury::CashierEntry"
   has_one :process_coverage, dependent: :destroy

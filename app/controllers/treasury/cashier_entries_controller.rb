@@ -55,7 +55,7 @@ class Treasury::CashierEntriesController < ApplicationController
       @deposit              = @group_remit.invoice_form_net_premium
       @ref_receipts         = @group_remit.reference_receipts
       @ref_numbers          = @ref_receipts.map(&:ref_no).join(', ')
-      @ref_date             = @ref_receipts.first.ref_date
+      @ref_date             = @ref_receipts&.first&.ref_date
     end
 
     @entry = Treasury::CashierEntry.new(
@@ -139,7 +139,7 @@ class Treasury::CashierEntriesController < ApplicationController
     # @entry.build_reference_receipt unless @entry.reference_receipt
     @ref_receipts         = @entry.reference_receipts
     @ref_numbers          = @ref_receipts.map(&:ref_no).join(', ')
-    @ref_date             = @ref_receipts.first&.ref_date
+    @ref_date             = @ref_receipts&.first&.ref_date
 
     set_select_options
 
