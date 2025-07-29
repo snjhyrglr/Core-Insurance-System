@@ -127,9 +127,25 @@ class DashboardsController < ApplicationController
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
       @pending_agent_com = Treasury::CashierEntry.pending_agent_com(@agreements, @selected_year.to_i)
 
+      # SII
+      @sii_total_premium = Treasury::CashierEntry.total_sii_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_sii_premium_new(@agreements, @selected_year)
+      # Gbliss
+      @gbliss_total_premium = Treasury::CashierEntry.total_gbliss_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_gbliss_premium_new(@agreements, @selected_year)
+
+      # SIP
+      @sip_total_premium = Treasury::CashierEntry.total_sip_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_sip_premium_new(@agreements, @selected_year)
+      
+      # KOOPAMILYA
+      @koopamilya_total_premium = Treasury::CashierEntry.total_koopamilya_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_koopamilya_premium_new(@agreements, @selected_year)
+      
+      # YES 
+      @yes_total_premium = Treasury::CashierEntry.total_yes_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_yes_premium_new(@agreements, @selected_year)
+
       @lppi_total_premium = Treasury::CashierEntry.total_lppi_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_lppi_premium_new(@agreements, @selected_year)
       @total_gross_premium = @total_old_premium + @total_life_collection_receipts.sum(:amount)
       # binding.irb
+
+
 
       @sorted_plans = @full_plans_data.sort_by do |plan_name, count|
         premium_value = case plan_name
@@ -137,6 +153,16 @@ class DashboardsController < ApplicationController
                           @lppi_total_premium
                         when 'GROUP YEARLY RENEWABLE TERM'
                           @gyrt_total_premium
+                        when 'SAVINGS INCENTIVE INSURANCE'
+                          @sii_total_premium
+                        when "GROUP BASIC LIFE INSURANCE SECURITY SYSTEM"
+                          @gbliss_total_premium
+                        when "STUDENT INSURANCE PLAN"
+                          @sip_total_premium 
+                        when "KOOPAMILYA"
+                          @koopamilya_total_premium
+                        when "YOUTH ELDERLY SHIELD"
+                          @yes_total_premium
                         else
                           0
                         end

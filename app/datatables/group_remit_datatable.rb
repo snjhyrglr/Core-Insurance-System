@@ -43,13 +43,18 @@ class GroupRemitDatatable < AjaxDatatablesRails::ActiveRecord
 
     selected_year = options[:session][:selected_year].to_i
 
+    plan = Plan.find_by(name: options[:plan_name])
+
+
   
     base_scope = GroupRemit
                 .joins(agreement: :cooperative)
                 .left_joins(:batches)
                 .where(agreement: agreements)
+                .where("agreements.plan_id = ?", plan.id)
                 .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
                 .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
+                .where("agreements.plan_id = ?", plan.id)
                 .select(
                   "group_remits.*",
                   "COUNT(DISTINCT batches.id) AS member_count",

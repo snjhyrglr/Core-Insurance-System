@@ -373,18 +373,17 @@
                                 <tbody>  
                                   <% @sorted_plans.each do |plan_name, count| %>
                                     <tr> 
-                                    <td>
-                                    <% if plan_name == "LOAN PAYMENT PROTECTION INSURANCE" %>
-                                      <%= link_to plan_name, agents_lppi_group_remits_index_path(region: session[:region]) %>
-                                    <% elsif plan_name == "GROUP YEARLY RENEWABLE TERM" %>
-                                      <%= link_to plan_name, agents_group_remits_index_path(region: session[:region]) %>
-                                    <% else %>
-                                      <%= plan_name %> 
-                                    <% end %>
-                                  </td>
+                                  <td>
+                                  <% if ["LOAN PAYMENT PROTECTION INSURANCE", "SAVINGS INCENTIVE INSURANCE"].include?(plan_name) %>
+                                    <%= link_to plan_name, agents_lppi_group_remits_index_path(region: session[:region], plan_name: plan_name) %>
+                                  <% else %>
+                                    <%= link_to plan_name, agents_group_remits_index_path(region: session[:region], plan_name: plan_name) %>
+                                  <% end %>
+                                </td>
+
                                       <td class="text-center"><%= count %></td>
                                   
-                                    <td><%= formatted_premium(plan_name, @lppi_total_premium, @gyrt_total_premium) %></td>  
+                                    <td><%= formatted_premium(plan_name, @lppi_total_premium, @gyrt_total_premium, @sii_total_premium, @gbliss_total_premium, @sip_total_premium, @koopamilya_total_premium, @yes_total_premium) %></td>  
                                     <td><%= formatted_plan_total(plan_name, @targets) %></td>
 
                                     </tr>
@@ -413,6 +412,7 @@
 
 </body>
 
+<%= console %>
 
 <script> 
 
@@ -461,6 +461,7 @@ document.addEventListener("turbo:load", function () {
         fetchTarget(); 
     }
 });
+
 
 
 </script>
