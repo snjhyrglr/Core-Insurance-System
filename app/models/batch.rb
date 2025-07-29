@@ -7,7 +7,7 @@ class Batch < ApplicationRecord
   # validates_presence_of :effectivity_date, :expiry_date, :premium, :coop_sf_amount, :age, :agent_sf_amount, :coop_member_id
   # before_validation :check_eff_and_exp_dates
 
-  before_validation :check_expiry_date
+  # before_validation :check_expiry_date
 
   enum status: {
     recent: 0, # change to New
@@ -117,7 +117,7 @@ class Batch < ApplicationRecord
   def self.process_batch(batch, group_remit, rank = nil, premium = nil)
     agreement = group_remit.agreement
     coop_member = batch.coop_member
-    
+
     # previous_coverage = agreement.agreements_coop_members.where.not(status: "transferred").find_by(coop_member_id: coop_member.id)
     # transferred_member = agreement.agreements_coop_members.where(status: "transferred").find_by(coop_member_id: coop_member.id)
 
