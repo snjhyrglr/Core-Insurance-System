@@ -211,7 +211,7 @@ module ApplicationHelper
     total_amount.positive? ? number_to_currency(total_amount, unit: "₱", precision: 2, delimiter: ",") : "No Available Data Yet"
   end
 
-  def formatted_premium(plan_name, lppi_total_premium, gyrt_total_premium, sii_total_premium, gbliss_total_premium)
+  def formatted_premium(plan_name, lppi_total_premium, gyrt_total_premium, sii_total_premium, gbliss_total_premium, sip_total_premium, koopamilya_total_premium, yes_total_premium)
     case plan_name
     when "LOAN PAYMENT PROTECTION INSURANCE"
       number_to_currency(lppi_total_premium, unit: "₱", precision: 2, delimiter: ",")
@@ -221,6 +221,12 @@ module ApplicationHelper
       number_to_currency(sii_total_premium, unit: "₱", precision: 2, delimiter: ",")
     when "GROUP BASIC LIFE INSURANCE SECURITY SYSTEM"
       number_to_currency(gbliss_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    when "STUDENT INSURANCE PLAN"
+      number_to_currency(sip_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    when "KOOPAMILYA"
+      number_to_currency(koopamilya_total_premium, unit: "₱", precision: 2, delimiter: ",")
+    when "YOUTH ELDERLY SHIELD"
+      number_to_currency(yes_total_premium, unit: "₱", precision: 2, delimiter: ",")
     else
       "No Available Data Yet"
     end

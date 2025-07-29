@@ -132,10 +132,14 @@ class DashboardsController < ApplicationController
       # Gbliss
       @gbliss_total_premium = Treasury::CashierEntry.total_gbliss_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_gbliss_premium_new(@agreements, @selected_year)
 
-
-      # LPPI
-      @lppi_old = Treasury::CashierEntry.total_lppi_premium_old(@agreements, @selected_year)
-      @lppi_new = Treasury::CashierEntry.total_lppi_premium_new(@agreements, @selected_year)
+      # SIP
+      @sip_total_premium = Treasury::CashierEntry.total_sip_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_sip_premium_new(@agreements, @selected_year)
+      
+      # KOOPAMILYA
+      @koopamilya_total_premium = Treasury::CashierEntry.total_koopamilya_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_koopamilya_premium_new(@agreements, @selected_year)
+      
+      # YES 
+      @yes_total_premium = Treasury::CashierEntry.total_yes_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_yes_premium_new(@agreements, @selected_year)
 
       @lppi_total_premium = Treasury::CashierEntry.total_lppi_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_lppi_premium_new(@agreements, @selected_year)
       @total_gross_premium = @total_old_premium + @total_life_collection_receipts.sum(:amount)
@@ -153,6 +157,12 @@ class DashboardsController < ApplicationController
                           @sii_total_premium
                         when "GROUP BASIC LIFE INSURANCE SECURITY SYSTEM"
                           @gbliss_total_premium
+                        when "STUDENT INSURANCE PLAN"
+                          @sip_total_premium 
+                        when "KOOPAMILYA"
+                          @koopamilya_total_premium
+                        when "YOUTH ELDERLY SHIELD"
+                          @yes_total_premium
                         else
                           0
                         end

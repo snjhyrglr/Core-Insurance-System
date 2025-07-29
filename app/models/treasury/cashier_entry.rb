@@ -532,6 +532,36 @@ class Treasury::CashierEntry < ApplicationRecord
 
   end
 
+  def self.total_sip_premium_old(agreement, year)
+    sip_plan = Plan.find_by(name: 'STUDENT INSURANCE PLAN')
+    
+    sip = total_old_process(agreement, year)
+                              .joins(:batches)
+                              .where("agreements.plan_id = ?", sip_plan.id)
+                              .sum(:premium)
+
+  end
+
+  def self.total_koopamilya_premium_old(agreement, year)
+    koopamilya_plan = Plan.find_by(name: 'KOOPAMILYA')
+    
+    koopamilya = total_old_process(agreement, year)
+                              .joins(:batches)
+                              .where("agreements.plan_id = ?", koopamilya_plan.id)
+                              .sum(:premium)
+
+  end
+
+  def self.total_yes_premium_old(agreement, year)
+    yes_plan = Plan.find_by(name: 'YOUTH ELDERLY SHIELD')
+    
+    yes = total_old_process(agreement, year)
+                              .joins(:batches)
+                              .where("agreements.plan_id = ?", yes_plan.id)
+                              .sum(:premium)
+
+  end
+
 
   def self.total_premium_old(agreement, year)
     lppi = total_lppi_premium_old(agreement, year)
@@ -543,8 +573,13 @@ class Treasury::CashierEntry < ApplicationRecord
 
     gbliss = total_gbliss_premium_old(agreement, year)
 
+    sip = total_sip_premium_old(agreement, year)
 
-    total = lppi + gyrt + sii + gbliss
+    koopamilya = total_koopamilya_premium_old(agreement, year)
+
+    yes = total_yes_premium_old(agreement, year)
+
+    total = lppi + gyrt + sii + gbliss + sip + koopamilya + yes
 
     total
 
@@ -609,6 +644,54 @@ class Treasury::CashierEntry < ApplicationRecord
     result.sum(:amount)
 
   end
+
+  def self.total_sip_premium_new(agreement, year)
+
+    sip_plan = Plan.find_by(name: 'STUDENT INSURANCE PLAN')
+
+    sip = total_life_collection_receipts(agreement, year)
+
+    result = sip.where(entriable_type: "Remittance")
+                    .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                    .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                    .where("agreements.plan_id = ?", sip_plan.id)
+
+    result.sum(:amount)
+
+  end
+
+  def self.total_koopamilya_premium_new(agreement, year)
+
+    koopamilya_plan = Plan.find_by(name: 'KOOPAMILYA')
+
+    koopamilya = total_life_collection_receipts(agreement, year)
+
+    result = koopamilya.where(entriable_type: "Remittance")
+                    .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                    .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                    .where("agreements.plan_id = ?", koopamilya_plan.id)
+
+    result.sum(:amount)
+
+  end
+
+  def self.total_yes_premium_new(agreement, year)
+
+    yes_plan = Plan.find_by(name: 'YOUTH ELDERLY SHIELD')
+
+    yes = total_life_collection_receipts(agreement, year)
+
+    result = yes.where(entriable_type: "Remittance")
+                    .joins("INNER JOIN group_remits gr2 ON treasury_cashier_entries.entriable_id = gr2.id")
+                    .joins("INNER JOIN agreements ON agreements.id = group_remits.agreement_id")
+                    .where("agreements.plan_id = ?", yes_plan.id)
+
+    result.sum(:amount)
+
+  end
+
+
+  
 
 
 
