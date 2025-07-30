@@ -257,6 +257,8 @@ module CsvGenerator
                 else
                   cov.premium
                 end
+        
+        gross = gross.to_s.delete(',').to_d
 
 
         # record.group_remit.is_old_process? ? cov.premium : cov.system_premium
