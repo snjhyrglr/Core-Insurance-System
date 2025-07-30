@@ -1134,8 +1134,9 @@ end
 
         initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
 
-        final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
-        unused  += final_unuse
+        # final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
+        # unused  += final_unuse
+        unused  += initial_unused
       end
 
 
