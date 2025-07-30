@@ -1,0 +1,31 @@
+<div class="modal fade" id="addCollectionReceiptModal-<%= process_coverage.id %>" tabindex="-1" aria-labelledby="addReceiptLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <%= form_with url: add_collection_receipt_process_coverage_path(process_coverage), method: :patch, local: true do |form| %>
+        <div class="modal-header">
+          <h5 class="modal-title" id="addReceiptLabel">Add Collection Receipt</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <%= hidden_field_tag "group_remit[id]", process_coverage.group_remit.id %>
+
+          <div class="mb-3">
+            <%= label_tag "group_remit[official_receipt]", "Official Receipt", class: "form-label" %>
+            <%= text_field_tag "group_remit[official_receipt]", process_coverage.group_remit.official_receipt, class: "form-control", placeholder: "Enter OR Number" %>
+          </div>
+
+          <div class="mb-3">
+            <%= label_tag "group_remit[or_date]", "OR Date", class: "form-label" %>
+            <%= date_field_tag "group_remit[or_date]", process_coverage.group_remit.or_date, class: "form-control" %>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <%= submit_tag "Save", class: "btn btn-primary" %>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

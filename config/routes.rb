@@ -693,7 +693,10 @@ Rails.application.routes.draw do
     get :gen_csv, on: :collection
     get :set_processor, on: :member
     get :search, on: :collection
+    get :edit_collection_receipt, on: :member
     patch :recompute_coop_sf, on: :member
+    patch :add_collection_receipt, on: :member
+    
   end
 
   get 'product_csv', to: 'process_coverages#product_csv'
