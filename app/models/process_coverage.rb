@@ -8,6 +8,10 @@ class ProcessCoverage < ApplicationRecord
       self.group_remit.name
     end
 
+    attribute :reference_receipt do
+      self.group_remit&.reference_receipts&.map { |r| r.ref_no }
+    end
+
     attribute :cooperative do
       self.group_remit.agreement.cooperative.name
     end
@@ -83,9 +87,9 @@ class ProcessCoverage < ApplicationRecord
     end
 
     # Configure searchable attributes
-    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names,
+    searchable_attributes [:id, :group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names,
                           :group_remit_description, :agreement_moa_no, :agreement_description,
-                          :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
+                          :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name, :reference_receipt]
 
     # Configure filterable attributes
     filterable_attributes [:processor_id, :status, :branch_id, :territory_id]
