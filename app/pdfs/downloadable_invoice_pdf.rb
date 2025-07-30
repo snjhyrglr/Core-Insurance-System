@@ -191,7 +191,11 @@ def invoice_details
 
       bounding_box([40, bounds.top], width: 135, height: 15) do
         #stroke_bounds
-        text "<b>#{@entry.entriable&.tin_number}</b>", size: 8, align: :left, inline_format: true
+        if @entry.entriable_type == "Cooperative"
+          text "<b>#{@entry.entriable&.tin_number}</b>", size: 8, align: :left, inline_format: true
+        else
+          text "<b></b>", size: 8, align: :left, inline_format: true
+        end
       end
 
       bounding_box([180, bounds.top], width: 140, height: 15) do
@@ -365,7 +369,11 @@ def invoice_details_2
 
       bounding_box([40, bounds.top], width: 135, height: 15) do
         #stroke_bounds
-        text "#{@entry.entriable&.tin_number}", size: 8, align: :left, inline_format: true
+        if @entry.entriable_type == "Cooperative"
+          text "#{@entry.entriable&.tin_number}", size: 8, align: :left, inline_format: true
+        else
+          text "<b></b>", size: 8, align: :left, inline_format: true
+        end
       end
 
       bounding_box([180, bounds.top], width: 140, height: 15) do
