@@ -74,9 +74,10 @@ class LoanInsurance::GroupRemit < GroupRemit
     batches = status.present? ? self.batches.where(insurance_status: status) : self.batches
 
     if current_user.present? && current_user.is_treasurer?
-      batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
+      # batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
+      batches.approved.where(invoice_id: nil).sum(:unused)
     else
-      batches.sum(:unused) - batches.sum(:excess)
+      batches.sum(:unused)
     end
   end
 
