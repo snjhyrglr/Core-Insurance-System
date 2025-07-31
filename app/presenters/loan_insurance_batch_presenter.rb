@@ -34,7 +34,6 @@ class LoanInsuranceBatchPresenter
 
   def total_net_premium
     if @current_user&.is_coop_user? && !@current_user&.userable&.admin?
-
       coop = @current_user.userable.cooperative
 
       if coop.consolidated_remittance
