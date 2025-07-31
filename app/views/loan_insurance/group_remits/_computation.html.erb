@@ -32,6 +32,7 @@
 %>
 
 <% group_batches = current_user.is_treasurer? ? batches : remit %>
+<% loan_batches = LoanInsuranceBatchPresenter.new(group_batches) %>
 
 <div class="card pt-4" style="max-height: 300px; width: 500px; margin-left: auto">
   <div class="card-body">
@@ -53,26 +54,26 @@
         <div style="width: 100%">
           <div class="d-flex justify-content-between">
             <%= content_tag :h6, "Gross premium" %>
-            <%= content_tag :h6, display_gross_premium(group_batches, batches) %>
+            <%= content_tag :h6, loan_batches.total_gross_premium %>
           </div>
           <div class="text-secondary d-flex justify-content-between">
           </div>           
           <% if agreement.unusable? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Unused premium", style: "font-size: .8rem" %>
-              <%= content_tag :small, "(#{to_curr(group_batches.get_unused_premiums(current_user))})"%>
+              <%= content_tag :small, "(#{loan_batches.total_unused_premium})"%>
             </div>
           <% end %>
           <% if agreement.loan_rates.with_coop_service_fee.present? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "Coop service fee", style: "font-size: .8rem" %>
-              <%= content_tag :small, "(#{to_curr(display_coop_service_fee(group_batches))})" %>
+              <%= content_tag :small, "(#{loan_batches.total_coop_service_fee})" %>
             </div>     
           <% end %>
           <% unless current_user.is_treasurer? %>
             <div class="d-flex justify-content-between">
               <%= content_tag :span, "#{group_remit.pending? ? "For review" : "Denied"} premium", style: "font-size: .8rem" %>
-              <%= content_tag :span, "(#{to_curr(group_batches.get_denied_principal_premiums)})", style: "font-size: .8rem; color: var(--bs-red)"%>
+              <%= content_tag :span, "(#{loan_batches.total_denied_premium})", style: "font-size: .8rem; color: var(--bs-red)"%>
             </div>       
           <% end %>
         </div>
@@ -80,13 +81,13 @@
       <hr>
       <div class="<%= flex_justify_align('between') %>">
         <%= content_tag :h6, "Net Premium", style: "width: 200px;", class: 'text-primary' %>
-          <%= content_tag :h6, display_net_premium(group_batches, batches), style: "color: var(--bs-blue);" %>
+          <%= content_tag :h6, loan_batches.total_net_premium, style: "color: var(--bs-blue);" %>
       </div>
 
       <% if group_remit.total_excess_premium > 0 && current_user.is_mis? %>
         <div class="<%= flex_justify_align('between') %>">
           <%= content_tag :p, "Excess Premium", style: "width: 200px; font-size: .8rem;", class: 'text-success' %>
-          <%= content_tag :p, "(#{number_to_currency(group_remit.total_excess_premium, unit: "₱", precision: 2)})", style: "font-size: .8rem; color: var(--bs-green);"%>
+          <%= content_tag :p, "(#{loan_batches.total_excess_premium})", style: "font-size: .8rem; color: var(--bs-green);"%>
         </div>
       <% end %>
   </div>

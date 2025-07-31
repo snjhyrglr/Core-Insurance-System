@@ -1,4 +1,5 @@
 <tr>
+  <% cov = LoanInsuranceBatchPresenter.new(batch) %>
   <td>
     <%= render 'batches/member_details', batch: batch, member: batch.member_details, agreement: agreement %>
     <div>
@@ -13,29 +14,29 @@
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <%= content_tag :small, "#{to_curr(batch.adjusted_cov.to_d)}" if batch.adjusted_cov.to_d > 0 %>
-      <%= content_tag :small, "#{to_curr(batch.loan_amount)}", class: batch.adjusted_cov.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %>
+      <%= content_tag :small, cov.adjusted_coverage if batch.adjusted_cov.to_d > 0 %>
+      <%= content_tag :small, cov.loan_amount, class: batch.adjusted_cov.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %>
     </div>
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <%= content_tag :small, "#{to_curr(batch.adjusted_prem)}" if batch.adjusted_prem.to_d > 0 %>
-      <%= content_tag :small, "#{to_curr(batch.premium)}", class: batch.adjusted_prem.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %> 
+      <%= content_tag :small, cov.adjusted_premium if batch.adjusted_prem.to_d > 0 %>
+      <%= content_tag :small, cov.premium, class: batch.adjusted_prem.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %> 
     </div>
     <% if current_user.is_mis? && (batch.system_premium != batch.premium) && (!batch.system_premium.nil? && batch.system_premium > 0) %>
-        <%= content_tag :small, "Correct premium: #{to_curr(batch.system_premium)}", class: "text-danger" %>
+        <%= content_tag :small, "Correct premium: #{cov.system_premium}", class: "text-danger" %>
     <% end %>
   </td>
   <% if agreement.plan.acronym == "LPPI" && group_remit.agreement.unusable == true %>
     <td class="align-middle text-end">
-      <%= content_tag :small, to_curr(batch.unused) %> <br>
+      <%= content_tag :small, cov.unused %> <br>
       <% if current_user.is_mis? && batch.system_unused != batch.unused && (!batch.system_unused.nil? && batch.system_unused != 0) %>
-        <%= content_tag :small, "Correct unused: #{to_curr(batch.system_unused)}" %>
+        <%= content_tag :small, "Correct unused: #{cov.system_unused}" %>
         <% if batch.adjusted_unuse > 0 %>
-          <%= content_tag :small, "#{to_curr(batch.adjusted_unuse)}", class: "text-danger" %>
+          <%= content_tag :small, "#{cov.adjusted_unused}", class: "text-danger" %>
         <% end %>
         <% if batch.excess > 0 %>
-          <%= content_tag :small, "Excess: #{to_curr(batch.excess)}" %>
+          <%= content_tag :small, "Excess: #{cov.excess}" %>
         <% end %>
         <% if batch.unused_loan_id.present? && batch.unused_loan_id != 0 %>
           <%= link_to '(Show)', loan_insurance_batch_path(batch.unused_loan_id, unused: true), data: {turbo_frame: "modal-xl"}, class: 'text-primary sm-green-text' %>
@@ -43,10 +44,10 @@
       <% end %>
     </td>
     <td class="align-middle text-end">
-      <%= content_tag :small, to_curr(batch.premium_due) %> <br>
+      <%= content_tag :small, cov.premium_due %> <br>
       <% if batch.adjusted_prem.to_d > 0 %>
         <%#= content_tag :small, to_curr(batch.adjusted_prem), class: "text-danger" %>
-        <%= content_tag :small, to_curr(batch.adjusted_prem - batch.adjusted_coop_sf), class: "text-danger" %>
+        <%= content_tag :small, cov.adjusted_premium_due, class: "text-danger" %>
       <% end %>
     </td>
   <% end %>
@@ -54,18 +55,18 @@
   <td class="align-middle text-end">
     <%=
       if batch.adjusted_coop_sf.to_d > 0
-        content_tag :small, to_curr(batch.adjusted_coop_sf)
+        content_tag :small, cov.adjusted_coop_sf
       else
-        content_tag :small, to_curr(batch.coop_sf_amount)
+        content_tag :small, cov.coop_sf_amount
       end 
     %>
   </td>
   <td class="align-middle text-end">
     <%=  
       if batch.adjusted_premium_due.to_d > 0
-        content_tag :small, to_curr(batch.adjusted_premium_due.to_d - batch.adjusted_coop_sf.to_d)
+        content_tag :small, cov.adjusted_net_premium
       else
-        content_tag :small, to_curr(batch.premium_due.to_d - batch.coop_sf_amount.to_d)
+        content_tag :small, cov.net_premium
       end
     %>
   </td>
