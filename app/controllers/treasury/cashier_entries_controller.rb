@@ -450,7 +450,7 @@ class Treasury::CashierEntriesController < ApplicationController
     @plans = if params[:nl_id].present? || params[:nl].present? || @entry.nonlife?
                Plan.non_life.order(name: :asc)
              else
-               entriable&.agreements&.map(&:plan)&.order(name: :asc)
+               entriable&.agreements&.map(&:plan)
              end
   end
 end
