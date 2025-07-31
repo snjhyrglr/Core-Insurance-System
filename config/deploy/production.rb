@@ -9,8 +9,8 @@
 
 
 # server "139.162.28.33", user: "deploy", roles: %w{app db web} # beta.1cisp.coop
-server "139.177.186.220", user: "deploy", roles: %w{app db web} # demo.cis.1cisp.coop
-# server '172.104.190.70', user: 'deploy', roles: %w{app db web} # life.cis.1cisp.coop
+# server "139.177.186.220", user: "deploy", roles: %w{app db web} # demo.cis.1cisp.coop
+server '172.104.190.70', user: 'deploy', roles: %w{app db web} # life.cis.1cisp.coop
 
 # role-based syntax
 # ==================
