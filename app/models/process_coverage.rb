@@ -109,7 +109,7 @@ class ProcessCoverage < ApplicationRecord
 
   belongs_to :group_remit, optional: true
   belongs_to :agent, optional: true
-
+  
   belongs_to :processor, class_name: "Employee", optional: true
   belongs_to :approver, class_name: "Employee", optional: true
   belongs_to :team, optional: true
@@ -198,7 +198,7 @@ class ProcessCoverage < ApplicationRecord
 
   scope :territory_for_reprocess_approval, -> (current_user){
   includes(:group_remit).where(reprocess_status: :reprocess_requested, branch_id: current_user.userable.branch.territory.branches.pluck(:id)).order(created_at: :asc)
-}
+  }
 
   scope :for_process_analyst_coverages, -> (current_user) {
     includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)
