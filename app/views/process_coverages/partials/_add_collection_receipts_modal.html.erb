@@ -4,8 +4,16 @@
       <%= form_with url: add_collection_receipt_process_coverage_path(process_coverage), method: :patch, local: true do |form| %>
         <div class="modal-header">
           <h5 class="modal-title" id="addReceiptLabel">Add Collection Receipt</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+        
         </div>
+
+               
+        <div class="alert alert-warning mb-0 py-2 px-3 small" role="alert">
+        ⚠️ Note: This feature is only for remittances that are already in production.
+      </div>  
 
         <div class="modal-body">
           <%= hidden_field_tag "group_remit[id]", process_coverage.group_remit.id %>
@@ -29,3 +37,5 @@
     </div>
   </div>
 </div>
+
+
