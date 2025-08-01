@@ -340,13 +340,15 @@ module ApplicationHelper
   end
 
   def container_check(current_user)
-    # raise errors
-   if params[:controller] == "process_coverages" && params[:action] == "show"
+    if params[:controller] == "process_coverages" && params[:action] == "show"
+      "container-fluid"
+    elsif params[:controller] == "accounting/disbursements" && params[:action] == "index"
       "container-fluid"
     else
       "container"
     end
   end
+  
 
 
   def user_rank(rank)

@@ -77,7 +77,7 @@ class LoanInsuranceBatchPresenter
   end
 
   def net_premium
-    to_curr(@batches.premium_due.round(2) - @batches.coop_sf_amount.round(2))
+    to_curr(@batches.premium_due.to_d.round(2) - @batches.coop_sf_amount.to_d.round(2))
   end
 
   def system_premium
