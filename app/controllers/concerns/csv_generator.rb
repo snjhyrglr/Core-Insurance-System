@@ -219,8 +219,8 @@ module CsvGenerator
 
         if coop.consolidated_remittance
           data = data.select { |d| d.creator_id == current_user.id }
-        else
-          data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase || '' }
+        # else
+        #   data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase || '' }
         end
 
       end

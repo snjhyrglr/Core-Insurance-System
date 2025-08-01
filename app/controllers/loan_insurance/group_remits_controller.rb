@@ -70,7 +70,6 @@ class LoanInsurance::GroupRemitsController < ApplicationController
               else
                 @group_remit.object
               end
-
     if @batches.class != LoanInsurance::GroupRemit && @batches.empty?
       redirect_to @group_remit.process_coverage, alert: 'No listings to be download.'
     else

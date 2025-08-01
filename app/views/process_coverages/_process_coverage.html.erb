@@ -172,7 +172,7 @@
               <% end %>
               <div class="text-secondary d-flex justify-content-between">
                 <%= content_tag :span, "Less #{group_remit.agreement.coop_sf}% coop service fee", style: "font-size: .8rem" %>
-                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.get_approved_premiums_without_ors) * (group_remit.agreement.coop_sf / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
+                <%= content_tag :span, "(#{to_curr((group_remit.gross_premium - group_remit.get_approved_premiums_without_ors) * (group_remit.agreement.coop_sf.to_f / 100))})", style: "font-size: .8rem; color: var(--bs-red)"%>
               </div>  
               <hr>
               <div class="text-secondary d-flex justify-content-between">
