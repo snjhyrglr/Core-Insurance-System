@@ -4,6 +4,8 @@ class ProcessCoverage < ApplicationRecord
   ActiveRecord_Relation.include Pagy::Meilisearch
 
   meilisearch do
+    attribute :id
+    
     attribute :group_remit do
       self.group_remit.name
     end
