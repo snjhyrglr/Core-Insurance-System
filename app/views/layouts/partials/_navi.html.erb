@@ -32,7 +32,7 @@
           <% if coop_user?(current_user) %>
             <%= render 'layouts/partials/navbars/coop_nav' %>
           <% elsif agent_user?(current_user) %>
-            <%= render 'layouts/partials/nav_dropdown', title: "Agent" do %>
+            <%= render 'layouts/partials/nav_dropdown', title: "Marketing" do %>
               <%= link_to "Group Proposals", group_proposals_path, class: "dropdown-item" %>
               <%= link_to "Cooperatives", agent_cooperatives_path(current_user.userable), class: "dropdown-item" %>
 

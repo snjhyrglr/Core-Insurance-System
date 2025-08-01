@@ -691,6 +691,24 @@ class ProcessCoveragesController < ApplicationController
     redirect_to @process_coverage, notice: "Recomputed successfully"
   end
 
+  def edit_collection_receipt
+    @process_coverage = ProcessCoverage.find(params[:id])
+    @group_remit = @process_coverage.group_remit
+  end
+
+
+  def add_collection_receipt
+    @process_coverage = ProcessCoverage.find(params[:id])
+    @group_remit = @process_coverage.group_remit
+  
+    if @group_remit.update(receipt_params)
+      redirect_to @process_coverage, notice: "Collection receipt added."
+    else
+      puts @group_remit.errors.full_messages
+      render :edit_collection_receipt, status: :unprocessable_entity
+    end
+  end
+
   def recompute
     @group_remit = @process_coverage.group_remit
     @ctr = @group_remit.batches.recompute(@group_remit.batches, current_user)
@@ -1042,5 +1060,9 @@ class ProcessCoveragesController < ApplicationController
   # Only allow a list of trusted parameters through.
   def process_coverage_params
     params.require(:process_coverage).permit(:group_remit_id, :agent_id, :effectivity, :expiry, :status)
+  end
+
+  def receipt_params
+    params.require(:group_remit).permit(:official_receipt, :or_date)
   end
 end
