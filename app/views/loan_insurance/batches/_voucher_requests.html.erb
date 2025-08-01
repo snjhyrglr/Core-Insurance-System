@@ -1,0 +1,118 @@
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">
+            <i class="bi bi-cash-coin"></i> Payment Requests
+          </h6>
+          <% if batch.voucher_requests.empty? %>
+            <%= link_to req_payment_form_loan_insurance_batch_path(batch), 
+                class: "btn btn-sm btn-primary", 
+                data: { turbo_frame: "reg_form_modal_xl" } do %>
+              <i class="bi bi-plus-circle"></i> Request Payment
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+      
+      <div class="card-body">
+        <% if batch.voucher_requests.present? %>
+          <div class="table-responsive">
+            <table class="table table-hover table-sm">
+              <thead class="table-light">
+                <tr>
+                  <th>Request Date</th>
+                  <th>Amount</th>
+                  <th>Payment Type</th>
+                  <th>Status</th>
+                  <th>Requester</th>
+                  <th>Particulars</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% batch.voucher_requests.order(created_at: :desc).each do |voucher_request| %>
+                  <tr>
+                    <td><%= month_day_year(voucher_request.created_at) %></td>
+                    <td class="text-end"><%= to_curr(voucher_request.amount) %></td>
+                    <td>
+                      <span class="badge bg-info"><%= voucher_request.payment_type&.humanize %></span>
+                    </td>
+                    <td>
+                      <% case voucher_request.status %>
+                      <% when 'pending' %>
+                        <span class="badge bg-warning">Pending</span>
+                      <% when 'voucher_generated' %>
+                        <span class="badge bg-info">Voucher Generated</span>
+                      <% when 'rejected' %>
+                        <span class="badge bg-danger">Rejected</span>
+                      <% when 'posted' %>
+                        <span class="badge bg-success">Posted</span>
+                      <% end %>
+                    </td>
+                    <td><%= voucher_request.requester %></td>
+                    <td>
+                      <small class="text-muted">
+                        <%= truncate(voucher_request.particulars, length: 50) if voucher_request.particulars.present? %>
+                      </small>
+                    </td>
+                    <td>
+                      <div class="btn-group btn-group-sm" role="group">
+                        <% if voucher_request.vouchers.present? %>
+                          <%= link_to "#", 
+                              class: "btn btn-outline-primary btn-sm", 
+                              title: "View Vouchers",
+                              data: { 
+                                turbo_frame: "reg_form_modal_xl",
+                                action: "click->modal#showVouchers",
+                                voucher_request_id: voucher_request.id
+                              } do %>
+                            <i class="bi bi-eye"></i>
+                          <% end %>
+                        <% end %>
+                        
+                        <% if voucher_request.status == 'pending' %>
+                          <%= link_to "#", 
+                              class: "btn btn-outline-warning btn-sm", 
+                              title: "Cancel Request",
+                              data: { 
+                                confirm: "Are you sure you want to cancel this payment request?" 
+                              } do %>
+                            <i class="bi bi-x-circle"></i>
+                          <% end %>
+                        <% end %>
+                      </div>
+                    </td>
+                  </tr>
+                  
+                  <% if voucher_request.vouchers.present? %>
+                    <tr class="table-light">
+                      <td colspan="7">
+                        <div class="ms-3">
+                          <small class="text-muted">Vouchers:</small>
+                          <% voucher_request.vouchers.each do |voucher| %>
+                            <span class="badge bg-secondary me-1">
+                              <%= voucher.voucher %> 
+                              (<%= voucher.status.humanize %>)
+                            </span>
+                          <% end %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% end %>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <div class="text-center py-4">
+            <i class="bi bi-cash-coin text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">No payment requests found</p>
+            <p class="text-muted small">Click "Request Payment" to create a new payment request</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div> 

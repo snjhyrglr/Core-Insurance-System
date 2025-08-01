@@ -1,6 +1,9 @@
 # app/controllers/concerns/csv_generator.rb
 
 module CsvGenerator
+  include ApplicationHelper
+  include ActionView::Helpers::NumberHelper
+
   extend ActiveSupport::Concern
   def generate_csv(data, filename, balance = nil)
     case data.first.class.name
@@ -178,6 +181,8 @@ module CsvGenerator
   end
 
   def lppi_report(data, unusable = false, process_coverage=nil)
+    is_group_remit = data.class == LoanInsurance::GroupRemit
+
     # raise 'errors'
     total_net = 0.0
     total_gross = 0.0
@@ -187,14 +192,18 @@ module CsvGenerator
     csv_data = CSV.generate(headers: true) do |csv|
 
       if current_user.userable_type == "Employee"
-        und_header(csv, process_coverage)
+        und_header(csv, process_coverage) if process_coverage.present?
       end
 
-      plan_name = data.find { |batch| batch.agreement&.plan&.name.present? }&.agreement&.plan&.name
-      
+      plan_name = if is_group_remit
+                    data.agreement&.plan&.name
+                  else
+                    data.find { |batch| batch.agreement&.plan&.name.present? }&.agreement&.plan&.name
+                  end
+
       if plan_name == "SAVINGS INCENTIVE INSURANCE"
         header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Sum Insured", "-", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
-      else 
+      else
         header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       end
 
@@ -202,10 +211,7 @@ module CsvGenerator
       # header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       csv << header_row
 
-      data = data.sort_by { |record| record.coop_member&.coop_branch&.name&.to_s&.downcase || '' }
-
-      
-
+      data = data.sort_by { |record| record.coop_member&.coop_branch&.name&.to_s&.downcase || '' } unless is_group_remit
 
       if current_user.is_coop_user? &&  !current_user.userable.admin?
 
@@ -213,56 +219,67 @@ module CsvGenerator
 
         if coop.consolidated_remittance
           data = data.select { |d| d.creator_id == current_user.id }
-        else
-          data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase || '' }
+        # else
+        #   data = data.sort_by { |record| record.coop_member.coop_branch.name.downcase || '' }
         end
 
       end
 
+      iterator = is_group_remit ? data.batches : data
 
-      data.each_with_index do |record, index|
+      iterator.each_with_index do |record, index|
         branch = record.coop_member&.coop_branch&.name
         last_name = record.last_name.nil? ? record.coop_member.member.last_name : record.last_name
         first_name = record.first_name.nil? ? record.coop_member.member.first_name : record.first_name
         middle_name = record.middle_name.nil? ? record.coop_member.member.middle_name : record.middle_name
+        cov = LoanInsuranceBatchPresenter.new(record)
+
+        # if record.group_remit.is_old_process?
+        #   if record.adjusted_prem > 0
+        #     gross = cov.adjusted_premium
+        #   elsif record.system_premium > 0
+        #     gross = cov.system_premium
+        #   else
+        #     gross = cov.premium
+        #   end
+        # else
+        #   if record.adjusted_prem > 0
+        #     gross = cov.adjusted_premium
+        #   elsif record.system_premium > 0
+        #     gross = cov.system_premium
+        #   else
+        #     gross = cov.premium
+        #   end
+        # end
+
+        # gross = gross
+
+        gross = if record.adjusted_prem > 0
+                  cov.adjusted_premium
+                elsif record.system_premium > 0
+                  cov.system_premium
+                else
+                  cov.premium
+                end
+
+        gross = gross.to_s.delete(',').to_d
 
 
-        if record.group_remit.is_old_process?
-          if record.adjusted_prem > 0
-            gross = record.adjusted_prem.to_d
-          elsif record.system_premium > 0
-            gross = record.system_premium.to_d
-          else
-            gross = record.premium.to_d
-          end
-        else
-          if record.adjusted_prem > 0
-            gross = record.adjusted_prem.to_d
-          elsif record.system_premium > 0
-            gross = record.system_premium.to_d
-          else
-            gross = record.premium.to_d
-          end
-        end
+        # record.group_remit.is_old_process? ? cov.premium : cov.system_premium
+        unuse = record.unused.present? ? cov.unused : 0
+        coop_sf = record.adjusted_coop_sf > 0 ? cov.adjusted_coop_sf : cov.coop_sf_amount
+        # coop_sf = coop_sf
 
-        gross = gross.round(2)
-
-
-        record.group_remit.is_old_process? ? record.premium.to_d : record.system_premium.to_d
-        unuse = record.unused.present? ? record.unused.to_d : 0
-        coop_sf = record.adjusted_coop_sf > 0 ? record.adjusted_coop_sf.to_d : record.coop_sf_amount.to_d
-        coop_sf = coop_sf.round(2)
-
-        excess = record.excess.present? ? record.excess.to_d : 0
-        unuse = (unuse - excess) > 0 ? (unuse - excess) : 0
+        excess = record.excess.present? ? cov.excess : 0
+        unuse = (unuse.to_d - excess.to_d) > 0 ? (unuse.to_d - excess.to_d) : 0
         total_unused += unuse
 
 
-        net = (gross - unuse - coop_sf).round(2)
+        net = (gross.to_d - unuse.to_d - coop_sf.to_d)
 
-        total_gross += gross
-        total_net += net
-        total_coop_sf += coop_sf
+        total_gross += gross.to_d
+        total_net += net.to_d
+        total_coop_sf += coop_sf.to_d
 
         csv << [
           index + 1,
@@ -274,47 +291,46 @@ module CsvGenerator
           record.birthdate,
           record.age,
           record.coop_member.member.gender,
-          record&.loan_amount.round(2),
+          to_curr(record&.loan_amount),
           record&.loan&.name,
           view_context.month_day_year(record.effectivity_date),
           view_context.month_day_year(record.expiry_date),
           record.terms,
           view_context.batch_status_report(record.status),
-          gross.round(2),
-          unusable ? unuse.round(2) : '-',
-          coop_sf.round(2),
-          net.round(2)
+          to_curr(gross),
+          unusable ? to_curr(unuse) : '-',
+          to_curr(coop_sf),
+          to_curr(net)
         ]
       end
 
       empty_columns_count = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Loan Amount", "Loan Type", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"].count - 5
       empty_columns = [""] * empty_columns_count
 
-      csv << empty_columns + ["TOTAL: ", total_gross.round(2), unusable ? total_unused.round(2) : nil, total_coop_sf.round(2), total_net.round(2)]
+      all_cov = LoanInsuranceBatchPresenter.new(data)
+      csv << empty_columns + ["TOTAL: ", all_cov.total_gross_premium, unusable ? all_cov.total_unused_premium : nil, all_cov.total_coop_service_fee, all_cov.total_net_premium]
 
       # binding.pry
 
-      if ['LoanInsurance::Batch', 'Batch'].include?(data.first.class.name)
-        group_remit = data.first.group_remit
-        pending = group_remit.batches.pending
-        denied = group_remit.batches.denied
+      group_remit = data.class == LoanInsurance::GroupRemit ? data : data.first.group_remit
+      pending = group_remit.batches.pending
+      denied = group_remit.batches.denied
 
-        if pending.count > 0
-          csv << ['', "Pending Members: #{pending.count}"]
+      if pending.count > 0
+        csv << ['', "Pending Members: #{pending.count}"]
 
-          pending.each_with_index do |batch, index|
-            csv << [index + 1, batch.coop_member.full_name]
-          end
-
-          csv << []
+        pending.each_with_index do |batch, index|
+          csv << [index + 1, batch.coop_member.full_name]
         end
 
-        if denied.count > 0
-          csv << ['', "Denied Members: #{denied.count}"]
+        csv << []
+      end
 
-          denied.each_with_index do |batch, index|
-            csv << [index + 1, batch.coop_member.full_name]
-          end
+      if denied.count > 0
+        csv << ['', "Denied Members: #{denied.count}"]
+
+        denied.each_with_index do |batch, index|
+          csv << [index + 1, batch.coop_member.full_name]
         end
       end
     end
@@ -424,7 +440,7 @@ module CsvGenerator
   end
 
   def und_header(csv, process_coverage)
-    coop = process_coverage.group_remit.cooperative
+    coop = process_coverage&.group_remit&.cooperative
     csv << ["COOPERATIVE: ", coop]
     address = coop.get_fulladdress
     csv << ["ADDRESS: ", address]

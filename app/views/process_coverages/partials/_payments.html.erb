@@ -1,0 +1,122 @@
+<div class="card" id="payments">
+  <div class="card-header">
+    <h5 class="mb-0">Payment Information</h5>
+  </div>
+  <div class="card-body">
+    <!-- Voucher Requests Section -->
+    <% voucher_requests = process_coverage.group_remit.batches.joins(:voucher_requests).includes(:voucher_requests) %>
+    <% if voucher_requests.present? %>
+      <div class="mb-3">
+        <h6>
+          <i class="bi bi-cash-coin"></i> Payment Requests
+          <span class="badge bg-primary ms-1"><%= voucher_requests.sum { |batch| batch.voucher_requests.count } %></span>
+        </h6>
+        <div class="table-responsive">
+          <table class="table table-hover table-sm">
+            <thead class="table-light">
+              <tr>
+                <th>Batch</th>
+                <th>Request Date</th>
+                <th>Amount</th>
+                <th>Payment Type</th>
+                <th>Status</th>
+                <th>Requester</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% voucher_requests.each do |batch| %>
+                <% batch.voucher_requests.order(created_at: :desc).each do |voucher_request| %>
+                  <tr>
+                    <td>
+                      <small class="text-muted">Batch #<%= batch.id %></small><br>
+                      <strong><%= batch.coop_member.member.full_name %></strong>
+                    </td>
+                    <td><%= month_day_year(voucher_request.created_at) %></td>
+                    <td class="text-end"><%= to_curr(voucher_request.amount) %></td>
+                    <td>
+                      <span class="badge bg-info"><%= voucher_request.payment_type&.humanize %></span>
+                    </td>
+                    <td>
+                      <% case voucher_request.status %>
+                      <% when 'pending' %>
+                        <span class="badge bg-warning">Pending</span>
+                      <% when 'voucher_generated' %>
+                        <span class="badge bg-info">Voucher Generated</span>
+                      <% when 'rejected' %>
+                        <span class="badge bg-danger">Rejected</span>
+                      <% when 'posted' %>
+                        <span class="badge bg-success">Posted</span>
+                      <% end %>
+                    </td>
+                    <td><%= voucher_request.requester %></td>
+                    <td>
+                      <div class="btn-group btn-group-sm" role="group">
+                        <% if voucher_request.vouchers.present? %>
+                          <%= link_to "#", 
+                              class: "btn btn-outline-primary btn-sm", 
+                              title: "View Vouchers",
+                              data: { 
+                                turbo_frame: "reg_form_modal_xl",
+                                action: "click->modal#showVouchers",
+                                voucher_request_id: voucher_request.id
+                              } do %>
+                            <i class="bi bi-eye"></i>
+                          <% end %>
+                        <% end %>
+                      </div>
+                    </td>
+                  </tr>
+                  
+                  <% if voucher_request.vouchers.present? %>
+                    <tr class="table-light">
+                      <td colspan="7">
+                        <div class="ms-3">
+                          <small class="text-muted">Vouchers:</small>
+                          <% voucher_request.vouchers.each do |voucher| %>
+                            <span class="badge bg-secondary me-1">
+                              <%= voucher.voucher %> 
+                              (<%= voucher.status.humanize %>)
+                            </span>
+                          <% end %>
+                        </div>
+                      </td>
+                    </tr>
+                  <% end %>
+                <% end %>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+
+    <% if process_coverage.group_remit.agreement.cooperative.coop_banks.present? %>
+      <div class="mb-3">
+        <h6>Cooperative Banks</h6>
+        <% process_coverage.group_remit.agreement.cooperative.coop_banks.each do |bank| %>
+          <div class="border rounded p-3 mb-2">
+            <div class="row">
+              <div class="col-md-6">
+                <strong>Bank Name:</strong> <%= bank.name %><br>
+                <strong>Account Number:</strong> <%= bank.account_number %>
+              </div>
+              <div class="col-md-6">
+                <strong>Bank:</strong> <%= bank.bank %><br>
+                <strong>Branch:</strong> <%= bank.branch %>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if !process_coverage.group_remit.cashier_entries.present? && !process_coverage.group_remit.official_receipt.present? && !process_coverage.group_remit.payments.present? && voucher_requests.blank? %>
+      <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> No payment information available yet.
+      </div>
+    <% end %>
+  </div>
+  <div class="card-footer">
+    <%= link_to 'New Account', new_coop_bank_path(p: process_coverage.group_remit.agreement.cooperative), class: 'btn btn-outline-secondary btn-sm', data: { turbo_frame: "remote_modal" } %>
+  </div>
+</div>

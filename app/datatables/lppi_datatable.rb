@@ -42,6 +42,8 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
     # agreements = agent.agreements
     
     selected_year = options[:session][:selected_year].to_i
+
+    plan = Plan.find_by(name: options[:plan_name])
   
     paid_remit_ids = Treasury::CashierEntry.lppi_payments(agreements).pluck(:entriable_id)
   
@@ -49,8 +51,10 @@ class LppiDatatable < AjaxDatatablesRails::ActiveRecord
     .joins(agreement: :cooperative)
     .left_joins(:loan_batches)
     .where(agreement: agreements)
+    .where("agreements.plan_id = ?", plan.id)
     .where("group_remits.or_date IS NULL OR EXTRACT(YEAR FROM group_remits.or_date) = ?", selected_year)
     .or(GroupRemit.where(id: paid_remit_ids, agreement: agreements))
+    .where("agreements.plan_id = ?", plan.id)
     .select(
       "group_remits.*",
       "COUNT(DISTINCT loan_insurance_batches.id) AS member_count",

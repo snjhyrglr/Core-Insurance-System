@@ -63,10 +63,14 @@ class LoanInsurance::GroupRemitsController < ApplicationController
   end
 
   def lppi_summary
-    @batches = @group_remit.get_filtered_batches(params[:type])
-    @batches = @batches.where(invoice_id: params[:invoice_id]) if params[:invoice_id].present?
-
-    if @batches.empty?
+    @batches = if current_user.is_treasurer?
+                records = @group_remit.get_filtered_batches(params[:type])
+                records = records.where(invoice_id: params[:invoice_id]) if params[:invoice_id].present?
+                records
+              else
+                @group_remit.object
+              end
+    if @batches.class != LoanInsurance::GroupRemit && @batches.empty?
       redirect_to @group_remit.process_coverage, alert: 'No listings to be download.'
     else
       if params[:type].present?
@@ -378,7 +382,7 @@ alert: 'Please choose if process is Old or New' if params[:is_old_process].nil?
 
   def detach_ar
     ref_receipt_id = params[:ref_receipt_id]
-  
+
     if ref_receipt_id.present?
       @group_remit.detach_reference_receipt(ref_receipt_id)
       redirect_to loan_insurance_group_remit_path(@group_remit), notice: "AR detached successfully."

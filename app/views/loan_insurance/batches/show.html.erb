@@ -10,153 +10,182 @@
   
   <div class="modal-body sm-secondary-text">
     <div id="error_notif"></div>
-    <div class="row <%= flex_justify_align('center') %>">
-      <div class="col-md-10" style="margin: auto;">
-        <div class="card mb-3">
-          <div class="card-body">
-            <div class="row mb-1">
-              <%= content_tag :span, class: 'text-primary' do %>
-                <i class="bi bi-person"></i> Member Details
-              <% end %>
-            </div>
-            <hr>
-            <div class="row">
-              <div class="col-sm-2">
-                <span class="mb-0 text-secondary">First name</span>
-              </div>
-              <div class="col-sm-2 text-primary">
-                <%= "#{@member.first_name}" %>
-              </div>
-              <div class="col-sm-2">
-                <span class="mb-0 text-secondary">Middle name</span>
-              </div>
-              <div class="col-sm-2 text-primary">
-                <%= "#{@member.middle_name}" %>
-              </div>
-              <div class="col-sm-2 text-secondary">
-                <span class="mb-0">Last name</span>
-              </div>
-              <div class="col-sm-2 text-primary">
-                <%= "#{@member.last_name}" %>
-              </div>
-            </div>
-            <hr>
-            <div class="row">
-              <div class="col-sm-2">
-                <span class="mb-0 text-secondary">Birthdate</span>
-              </div>
-              <div class="col-sm-2">
-                <%= month_day_year(@member.birth_date) %>
-              </div>
-              <div class="col-sm-2 text-secondary">
-                <span class="mb-0">Age</span>
-              </div>
-              <div class="col-sm-2">
-                <%= @member.age %>
-              </div>
-              <div class="col-sm-2 text-secondary">
-                <span class="mb-0">Gender</span>
-              </div>
-              <div class="col-sm-2">
-                <%= @member.gender %>
-              </div>
-            </div>
-            <hr class="mb-5">
-            
-            <% if plan == "LPPI" %>
-              
-            <div class="row mb-1">
-              <%= content_tag :span, class: 'text-primary' do %>
-                <i class="bi bi-cash"></i> Loan Details
-              <% end %>
-            </div>
-            <hr>
-            <div class="row">
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Loan Type</span>
-              </div>
-              <div class="col-sm-3">
-                <%= @batch.loan&.name %>
-              </div>
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Premium</span>
-              </div>
-              <div class="col-sm-3">
-                <%= to_number(@batch.premium) %>
-              </div>
-            </div>
-            <hr>
-            <div class="row">
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Loan Amount</span>
-              </div>
-              <div class="col-sm-3 ">
-                <%= to_number(@batch.loan_amount) %>
-                <% if @batch.adjusted_cov.present? && @batch.adjusted_cov > 0 %>
-                  <%= to_number(@batch.adjusted_cov) %>
+    
+    <!-- Tab Navigation -->
+    <ul class="nav nav-tabs mb-3" id="batchTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="true">
+          <i class="bi bi-person"></i> Details
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button" role="tab" aria-controls="payments" aria-selected="false">
+          <i class="bi bi-cash"></i> Payments
+          <% if @batch.voucher_requests.present? %>
+            <span class="badge bg-primary ms-1"><%= @batch.voucher_requests.count %></span>
+          <% end %>
+        </button>
+      </li>
+    </ul>
+    
+    <!-- Tab Content -->
+    <div class="tab-content" id="batchTabContent">
+      <!-- Details Tab -->
+      <div class="tab-pane fade show active" id="details" role="tabpanel" aria-labelledby="details-tab">
+        <div class="row <%= flex_justify_align('center') %>">
+          <div class="col-md-10" style="margin: auto;">
+            <div class="card mb-3">
+              <div class="card-body">
+                <div class="row mb-1">
+                  <%= content_tag :span, class: 'text-primary' do %>
+                    <i class="bi bi-person"></i> Member Details
+                  <% end %>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-sm-2">
+                    <span class="mb-0 text-secondary">First name</span>
+                  </div>
+                  <div class="col-sm-2 text-primary">
+                    <%= "#{@member.first_name}" %>
+                  </div>
+                  <div class="col-sm-2">
+                    <span class="mb-0 text-secondary">Middle name</span>
+                  </div>
+                  <div class="col-sm-2 text-primary">
+                    <%= "#{@member.middle_name}" %>
+                  </div>
+                  <div class="col-sm-2 text-secondary">
+                    <span class="mb-0">Last name</span>
+                  </div>
+                  <div class="col-sm-2 text-primary">
+                    <%= "#{@member.last_name}" %>
+                  </div>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-sm-2">
+                    <span class="mb-0 text-secondary">Birthdate</span>
+                  </div>
+                  <div class="col-sm-2">
+                    <%= month_day_year(@member.birth_date) %>
+                  </div>
+                  <div class="col-sm-2 text-secondary">
+                    <span class="mb-0">Age</span>
+                  </div>
+                  <div class="col-sm-2">
+                    <%= @member.age %>
+                  </div>
+                  <div class="col-sm-2 text-secondary">
+                    <span class="mb-0">Gender</span>
+                  </div>
+                  <div class="col-sm-2">
+                    <%= @member.gender %>
+                  </div>
+                </div>
+                <hr class="mb-5">
+                
+                <% if plan == "LPPI" %>
+                  
+                <div class="row mb-1">
+                  <%= content_tag :span, class: 'text-primary' do %>
+                    <i class="bi bi-cash"></i> Loan Details
+                  <% end %>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Loan Type</span>
+                  </div>
+                  <div class="col-sm-3">
+                    <%= @batch.loan&.name %>
+                  </div>
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Premium</span>
+                  </div>
+                  <div class="col-sm-3">
+                    <%= to_number(@batch.premium) %>
+                  </div>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Loan Amount</span>
+                  </div>
+                  <div class="col-sm-3 ">
+                    <%= to_number(@batch.loan_amount) %>
+                    <% if @batch.adjusted_cov.present? && @batch.adjusted_cov > 0 %>
+                      <%= to_number(@batch.adjusted_cov) %>
+                    <% end %>
+                  </div>
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Unused Premium</span>
+                  </div>
+                  <div class="col-sm-3 ">
+                    <%= to_number(@batch.unused) %>
+                  </div>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Terms</span>
+                  </div>
+                  <div class="col-sm-3 ">
+                    <%= @batch.terms %>
+                  </div>
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Premium Due</span>
+                  </div>
+                  <div class="col-sm-3 ">
+                    <%= to_number(@batch.premium_due) %>
+                  </div>
+                </div>
+                <hr>
+
+                <div class="row">
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Release Date</span>
+                  </div>
+                  <div class="col-sm-3 ">
+                    <%= month_day_year(@batch.date_release) %>
+                  </div>
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Effectivity Date</span>
+                  </div>
+                  <div class="col-sm-3 ">
+                    <%= month_day_year(@batch.effectivity_date) %>
+                  </div>
+                </div>
+                <hr>
+                <div class="row">
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Maturity Date</span>
+                  </div>
+                  <div class="col-sm-3">
+                    <%= month_day_year(@batch.date_mature)%>
+                  </div>
+                  <div class="col-sm-3">
+                    <span class="mb-0 text-secondary">Expiry Date</span>
+                  </div>
+                  <div class="col-sm-3">
+                    <%= month_day_year(@batch.expiry_date)%>
+                  </div>
+                </div>
+                <hr>
+                <% else %>
+                  <%= render "sii_show" %>
                 <% end %>
-              </div>
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Unused Premium</span>
-              </div>
-              <div class="col-sm-3 ">
-                <%= to_number(@batch.unused) %>
-              </div>
-            </div>
-            <hr>
-            <div class="row">
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Terms</span>
-              </div>
-              <div class="col-sm-3 ">
-                <%= @batch.terms %>
-              </div>
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Premium Due</span>
-              </div>
-              <div class="col-sm-3 ">
-                <%= to_number(@batch.premium_due) %>
-              </div>
-            </div>
-            <hr>
+                
 
-            <div class="row">
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Release Date</span>
-              </div>
-              <div class="col-sm-3 ">
-                <%= month_day_year(@batch.date_release) %>
-              </div>
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Effectivity Date</span>
-              </div>
-              <div class="col-sm-3 ">
-                <%= month_day_year(@batch.effectivity_date) %>
               </div>
             </div>
-            <hr>
-            <div class="row">
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Maturity Date</span>
-              </div>
-              <div class="col-sm-3">
-                <%= month_day_year(@batch.date_mature)%>
-              </div>
-              <div class="col-sm-3">
-                <span class="mb-0 text-secondary">Expiry Date</span>
-              </div>
-              <div class="col-sm-3">
-                <%= month_day_year(@batch.expiry_date)%>
-              </div>
-            </div>
-            <hr>
-            <% else %>
-              <%= render "sii_show" %>
-            <% end %>
-            
-
           </div>
         </div>
+      </div>
+      
+      <!-- Payments Tab -->
+      <div class="tab-pane fade" id="payments" role="tabpanel" aria-labelledby="payments-tab">
+        <%= render "voucher_requests", batch: @batch %>
       </div>
     </div>
   </div>
