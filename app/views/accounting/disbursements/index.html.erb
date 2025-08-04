@@ -1,103 +1,198 @@
-<%# app/views/accounting/disbursements/index.html.erb %>
-<%# Helper for formatting numbers %>
-<% extend ActionView::Helpers::NumberHelper %>
 
-<div class="container-fluid my-4">
-  <h2 class="fw-bold text-center mb-4">Disbursement Journal</h2>
+<div class="container-fluid my-5">
+  <h2 class="fw-bold text-center mb-4">
+    Disbursement Journal
+  </h2>
 
-  <div class="mb-3">
-    <label for="datePicker" class="form-label fw-semibold">Select Date:</label>
-    <input type="date" class="form-control" id="datePicker" name="date">
-  </div>
+  <div class="card shadow-sm mb-4">
+    <div class="card-body table-container">
+      <table class="table table-bordered table-sm table-hover small text-center align-middle">
+        <thead class="table-light">
+          <tr>
+            <th rowspan="2">#</th>
+            <th rowspan="2">Ref</th>
+            <th rowspan="2">Type</th>
+            <th rowspan="2">Date</th>
+            <th rowspan="2">Payee</th>
+            <th rowspan="2">Particulars</th>
+            <th colspan="3" class="text-success">CREDIT</th>
+            <% 10.times do |i| %>
+              <th class="text-primary">
+                <a href="#" data-bs-toggle="modal" data-bs-target="#modalA<%= i+1 %>">A<%= i+1 %></a>
+              </th>
+            <% end %>
+            <th class="text-primary">
+              <a href="#" data-bs-toggle="modal" data-bs-target="#modalS">S</a>
+            </th>
+            <th rowspan="2" class="bg-light">Total</th>
+          </tr>
+          <tr>
+            <th>Cash</th>
+            <th>WHT</th>
+            <th>Others</th>
+            <% 10.times { %><th></th><% } %>
+            <th></th>
+          </tr>
+        </thead>
 
-  <table class="table table-bordered table-sm text-nowrap table-striped">
-    <thead class="table-dark text-center">
-      <tr>
-        <th rowspan="2">#</th>
-        <th rowspan="2">Reference</th>
-        <th rowspan="2">Type</th>
-        <th rowspan="2">Date</th>
-        <th rowspan="2">Payee</th>
-        <th rowspan="2">Particulars</th>
-        <th colspan="3">Credited</th>
-        <th colspan="10">Debited</th>
-        <th rowspan="2">Sundry</th>
-        <th rowspan="2">Total Debit</th>
-      </tr>
-      <tr>
-        <th>Cash</th>
-        <th>WHT</th>
-        <th>Others</th>
-        <% 10.times do |i| %>
-          <th>A<%= i + 1 %></th>
-        <% end %>
-      </tr>
-    </thead>
-    <tbody>
-      <%
-        transactions = [
-          {
-            index: 1,
-            reference: "225-01-001-LDAV",
-            transaction_date: Date.parse("2025-01-02"),
-            payment_type: "Check",
-            entries: [
-              { type: "credit", code: "A-1-1-2-41", name: "Cash in Bank - Metrobank Davao Bangoy Chinatown Branch", amount: 722.25 },
-              { type: "credit", code: "ACCT100008", name: "Service Fee - GYRT", amount: 80.25 },
-              { type: "credit", code: "I-0000025", name: "Other Income", amount: 50.00 },
-              { type: "debit",  code: "A-0000013", name: "Accounts Receivable", amount: 50.00 },
-              { type: "debit",  code: "ACCT100004", name: "Premium Income - GYRT", amount: 802.50 },
-            ]
-          }
-        ]
-      %>
+        <tbody>
+          <%
+            grand_total_cash = 0
+            grand_total_wht = 0
+            grand_total_others = 0
+            grand_total_debit_accounts = Array.new(10, 0)
+            grand_total_sundry = 0
+          %>
 
-      <% transactions.each do |txn| %>
-        <%
-          cash = 0
-          wht = 0
-          others = 0
-          debit_accounts = Array.new(10, 0)
-          sundry = 0
+          <% @grouped_vouchers.each_with_index do |group, idx| %>
+            <%
+              cash = 0
+              wht = 0
+              others = 0
+              debit_accounts = Array.new(10, 0)
+              sundry = 0
 
-          txn[:entries].select { |e| e[:type] == "credit" }.each do |e|
-            if e[:name].downcase.include?("cash in bank")
-              cash += e[:amount]
-            elsif e[:name].downcase.include?("withholding") || e[:name].downcase.include?("wht")
-              wht += e[:amount]
-            else
-              others += e[:amount]
-            end
-          end
+              group[:credit_accounts].each do |credit|
+                name = credit[:name].to_s.downcase
+                amount = credit[:amount]
 
-          txn[:entries].select { |e| e[:type] == "debit" }.each_with_index do |e, idx|
-            debit_accounts[idx] = e[:amount]
-          end
+                if name.include?("cash in bank")
+                  cash += amount
+                elsif name.include?("withholding") || name.include?("wht")
+                  wht += amount
+                else
+                  others += amount
+                end
+              end
 
-          total_credit = cash + wht + others
-          total_debit = debit_accounts.sum + sundry
-          row_class = total_credit != total_debit ? "table-danger" : ""
-        %>
+              group[:debit_entries].each do |debit|
+                found = false
+                10.times do |i|
+                  if @account_buckets[i].include?(debit[:code])
+                    debit_accounts[i] += debit[:amount]
+                    found = true
+                    break
+                  end
+                end
+                sundry += debit[:amount] unless found
+              end
 
-        <tr class="<%= row_class %>">
-          <td><%= txn[:index] %></td>
-          <td><%= txn[:reference] %></td>
-          <td><%= txn[:payment_type] %></td>
-          <td><%= txn[:transaction_date].strftime("%Y-%m-%d") %></td>
-          <td class="text-start">Payee <%= txn[:index] %></td>
-          <td>INV-2025-<%= txn[:index] %></td>
-          <td class="text-end text-success"><%= number_with_precision(cash, precision: 2, delimiter: ",") %></td>
-          <td class="text-end text-success"><%= number_with_precision(wht, precision: 2, delimiter: ",") %></td>
-          <td class="text-end text-success"><%= number_with_precision(others, precision: 2, delimiter: ",") %></td>
+              total_credit = cash + wht + others
+              total_debit = debit_accounts.sum + sundry
+              row_class = total_credit.round(2) != total_debit.round(2) ? "table-danger" : ""
 
-          <% debit_accounts.each do |val| %>
-            <td class="text-end"><%= val.zero? ? "" : number_with_precision(val, precision: 2, delimiter: ",") %></td>
+              grand_total_cash += cash
+              grand_total_wht += wht
+              grand_total_others += others
+              debit_accounts.each_with_index { |val, i| grand_total_debit_accounts[i] += val }
+              grand_total_sundry += sundry
+            %>
+
+            <tr class="<%= row_class %>">
+              <td><%= idx + 1 %></td>
+              <td><%= group[:reference] %></td>
+              <td><%= group[:entry_type] %></td>
+              <td><%= group[:date] %></td>
+              <td class="text-start"><%= group[:payee] %> <%= idx + 1 %></td>
+              <td></td>
+
+              <td class="text-end text-success"><%= number_with_precision(cash, precision: 2, delimiter: ",") %></td>
+              <td class="text-end text-success"><%= number_with_precision(wht, precision: 2, delimiter: ",") %></td>
+              <td class="text-end text-success"><%= number_with_precision(others, precision: 2, delimiter: ",") %></td>
+
+              <% debit_accounts.each do |val| %>
+                <td class="text-end"><%= val.zero? ? "" : number_with_precision(val, precision: 2, delimiter: ",") %></td>
+              <% end %>
+
+              <td class="text-end"><%= sundry.zero? ? "" : number_with_precision(sundry, precision: 2, delimiter: ",") %></td>
+              <td class="fw-bold text-end bg-light"><%= number_with_precision(total_debit, precision: 2, delimiter: ",") %></td>
+            </tr>
           <% end %>
+        </tbody>
 
-          <td class="text-end"><%= sundry.zero? ? "" : number_with_precision(sundry, precision: 2, delimiter: ",") %></td>
-          <td class="fw-bold text-end bg-light"><%= number_with_precision(total_debit, precision: 2, delimiter: ",") %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+        <tfoot class="table-light fw-bold text-end">
+          <tr>
+            <td colspan="6" class="text-center">TOTAL</td>
+            <td class="text-success"><%= number_with_precision(grand_total_cash, precision: 2, delimiter: ",") %></td>
+            <td class="text-success"><%= number_with_precision(grand_total_wht, precision: 2, delimiter: ",") %></td>
+            <td class="text-success"><%= number_with_precision(grand_total_others, precision: 2, delimiter: ",") %></td>
+
+            <% grand_total_debit_accounts.each do |val| %>
+              <td><%= val.zero? ? "" : number_with_precision(val, precision: 2, delimiter: ",") %></td>
+            <% end %>
+
+            <td><%= grand_total_sundry.zero? ? "" : number_with_precision(grand_total_sundry, precision: 2, delimiter: ",") %></td>
+            <td class="bg-light">
+              <%= number_with_precision(grand_total_debit_accounts.sum + grand_total_sundry, precision: 2, delimiter: ",") %>
+            </td>
+          </tr>
+
+          <tr>
+            <td colspan="9" class="text-end">
+              CREDIT GRAND TOTAL:
+              <span class="text-success">
+                <%= number_with_precision(grand_total_cash + grand_total_wht + grand_total_others, precision: 2, delimiter: ",") %>
+              </span>
+            </td>
+            <td colspan="12" class="text-end">
+              DEBIT GRAND TOTAL:
+              <span class="text-success">
+                <%= number_with_precision(grand_total_debit_accounts.sum + grand_total_sundry, precision: 2, delimiter: ",") %>
+              </span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
 </div>
+<!-- Modals for A1–A10 -->
+<% 10.times do |i| %>
+  <div class="modal fade" id="modalA<%= i+1 %>" tabindex="-1" aria-labelledby="modalA<%= i+1 %>Label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="modalA<%= i+1 %>Label">Accounts under A<%= i+1 %></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <ol class="list-group list-group-numbered">
+            <% @account_buckets[i].each do |code| %>
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div class="ms-2 me-auto">
+                  <div class="fw-bold"><%= code %></div>
+                  <%= @debit_code_to_name[code] %>
+                </div>
+              </li>
+            <% end %>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Modal for Sundry -->
+<div class="modal fade" id="modalS" tabindex="-1" aria-labelledby="modalSLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-secondary text-white">
+        <h5 class="modal-title" id="modalSLabel">Accounts under Sundry</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <ol class="list-group list-group-numbered">
+          <% @sundry_accounts.each do |code| %>
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div class="ms-2 me-auto">
+                <div class="fw-bold"><%= code %></div>
+                <%= @debit_code_to_name[code] %>
+              </div>
+            </li>
+          <% end %>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+

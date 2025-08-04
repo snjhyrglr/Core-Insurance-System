@@ -1,4 +1,54 @@
 class Accounting::DisbursementsController < ApplicationController
+  require 'csv'
+
   def index
+    check_voucher_path = Rails.root.join("app/assets/files/combined_disbursement_journal.csv")
+    debit_accounts_path = Rails.root.join("app/assets/files/enriched_debit_accounts_with_parent_names.csv")
+
+    raw_data = CSV.read(check_voucher_path, headers: true)
+    debit_data = CSV.read(debit_accounts_path, headers: true)
+
+    # Create map from code to account name
+    @debit_code_to_name = debit_data.each_with_object({}) do |row, hash|
+      hash[row["DebitCode"]] = row["DebitAccountName"]
+  end
+
+    debit_codes = debit_data['DebitCode'].uniq.compact
+
+    # Initialize 11 buckets (A1–A10 + Sundry)
+    @account_buckets = Array.new(11) { [] }
+
+    # Shuffle and distribute codes across all 11 buckets
+    debit_codes.shuffle.each_with_index do |code, idx|
+      bucket_index = idx % 11  # indexes 0–10 (last is Sundry)
+      @account_buckets[bucket_index] << code
+    end
+
+    @account_counts = @account_buckets.map(&:count)
+    @sundry_accounts = @account_buckets.last
+
+    # Group transactions by Reference
+    @grouped_vouchers = raw_data.group_by { |row| row["Reference"] }.map do |reference, rows|
+      {
+        reference: reference,
+        date: rows.first["TransactionDate"],
+        entry_type: rows.first["EntryType"],
+        payee: "Payee", # Placeholder; customize in the view
+        credit_accounts: rows.map do |row|
+          {
+            code: row["CreditCode"],
+            amount: row["Credit"].to_d,
+            name: row["CreditAccountName"]
+          }
+        end,
+        debit_entries: rows.map do |row|
+          {
+            code: row["DebitCode"],
+            amount: row["Debit"].to_d,
+            name: row["DebitAccountName"] # Also include name directly from raw_data
+          }
+        end
+      }
+    end
   end
 end
