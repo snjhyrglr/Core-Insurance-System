@@ -286,14 +286,18 @@ module CsvGenerator
         unuse = unuse.to_s.delete(',').to_d
 
         coop_sf = record.adjusted_coop_sf > 0 ? cov.adjusted_coop_sf : cov.coop_sf_amount
+        coop_sf = coop_sf.to_s.delete(',').to_d
         # coop_sf = coop_sf
 
         excess = record.excess.present? ? cov.excess : 0
         unuse = (unuse.to_d - excess.to_d) > 0 ? (unuse.to_d - excess.to_d) : 0
         total_unused += unuse
 
-
-        net = (gross.to_d - unuse.to_d - coop_sf.to_d)
+        net = if record.adjusted_premium_due.to_d > 0
+                cov.adjusted_net_premium
+              else 
+                cov.net_premium
+              end
 
         total_gross += gross.to_d
         total_net += net.to_d
