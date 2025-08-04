@@ -37,7 +37,7 @@
     <% @reference_receipts.each do |reference_receipt| %>
       <tr>
         <td><%= reference_receipt.ref_no %></td>
-        <td><%= reference_receipt.ref_date.strftime("%B %d, %Y") %></td>
+        <td>  <%= reference_receipt.ref_date.present? ? reference_receipt.ref_date.strftime("%B %d, %Y") : "—" %></td>
         <td><%= reference_receipt.created_by %></td>
 
         <td>
