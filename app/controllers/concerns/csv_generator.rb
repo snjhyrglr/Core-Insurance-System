@@ -201,6 +201,9 @@ module CsvGenerator
                     data.find { |batch| batch.agreement&.plan&.name.present? }&.agreement&.plan&.name
                   end
 
+      unusable = plan_name != "SAVINGS INCENTIVE INSURANCE"
+
+
       if plan_name == "SAVINGS INCENTIVE INSURANCE"
         header_row = ["No.", "Branch", "Last Name", "First Name", "MI", "Suffix", "Birthdate", "Age", "Gender", "Sum Insured", "-", "Effectivity", "Expiry", "Terms", "Status", "Gross Prem", unusable ? "Unuse Prem" : nil, "Coop SF", "Net Prem"]
       else
@@ -265,17 +268,36 @@ module CsvGenerator
         gross = gross.to_s.delete(',').to_d
 
 
-        # record.group_remit.is_old_process? ? cov.premium : cov.system_premium
-        unuse = record.unused.present? ? cov.unused : 0
+        # <%= content_tag :small, "Correct unused: #{cov.system_unused}" %>
+        # <% if batch.adjusted_unuse > 0 %>
+        #   <%= content_tag :small, "#{cov.adjusted_unused}", class: "text-danger" %>
+        # <% end %>
+
+
+        # # record.group_remit.is_old_process? ? cov.premium : cov.system_premium
+        unuse = if record.adjusted_unuse.to_d > 0
+                      cov.adjusted_unused
+                    elsif record.system_unused.to_d > 0
+                      cov.system_unused
+                    else
+                      cov.unused
+                    end
+
+        unuse = unuse.to_s.delete(',').to_d
+
         coop_sf = record.adjusted_coop_sf > 0 ? cov.adjusted_coop_sf : cov.coop_sf_amount
+        coop_sf = coop_sf.to_s.delete(',').to_d
         # coop_sf = coop_sf
 
         excess = record.excess.present? ? cov.excess : 0
         unuse = (unuse.to_d - excess.to_d) > 0 ? (unuse.to_d - excess.to_d) : 0
         total_unused += unuse
 
-
-        net = (gross.to_d - unuse.to_d - coop_sf.to_d)
+        net = if record.adjusted_premium_due.to_d > 0
+                cov.adjusted_net_premium
+              else 
+                cov.net_premium
+              end
 
         total_gross += gross.to_d
         total_net += net.to_d
