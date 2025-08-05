@@ -1,6 +1,9 @@
 wb = xlsx_package.workbook
 styles = wb.styles
 
+# Disable formula escaping to allow Excel formulas to work properly
+Axlsx.escape_formulas = false
+
 # Helper method to convert zero values to '-'
 def format_amount(value)
   value.to_f == 0 ? '-' : value
@@ -61,26 +64,138 @@ total_amount_style = styles.add_style(
   num_fmt: 8  # Currency format
 )
 
+# Helper method to create alternating row styles
+def create_alternating_styles(row_count, styles)
+  bg_color = row_count.even? ? "F8F9FA" : "FFFFFF"
+
+  {
+    data: styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { vertical: :center },
+      bg_color: bg_color
+    ),
+    date: styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :center, vertical: :center },
+      num_fmt: 14,
+      bg_color: bg_color
+    ),
+    currency: styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :right, vertical: :center },
+      num_fmt: 8,
+      bg_color: bg_color
+    )
+  }
+end
+
+# Helper method to build subtitle
+def build_subtitle(date_from, date_to, product_category, with_ledger_entries)
+  subtitle = "Receivables Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
+
+  if product_category.present?
+    category_name = product_category.titleize
+    subtitle += " (#{category_name} Category)"
+  end
+
+  if with_ledger_entries
+    subtitle += " (With Ledger Entries)"
+  end
+
+  subtitle
+end
+
+# Helper method to get headers based on ledger entries setting and product category
+def get_headers(with_ledger_entries, product_category)
+  if with_ledger_entries
+    if product_category == 'nonlife'
+      [
+        "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Account", "Debit", "Credit", "Branch", "Encoded By"
+      ]
+    else
+      [
+        "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Account", "Debit", "Credit", "Branch", "Encoded By"
+      ]
+    end
+  else
+    if product_category == 'nonlife'
+      [
+        "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
+        "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
+      ]
+    else
+      [
+        "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
+        "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
+      ]
+    end
+  end
+end
+
+# Helper method to calculate ageing and days overdue
+def calculate_ageing_and_overdue(invoice)
+  due_date = (invoice.or_date + 90.days).to_date
+
+  ageing = if invoice.payment_receipts.empty?
+             (Date.today - invoice.or_date).to_i
+           else
+             0
+           end
+
+  days_overdue = if invoice.payment_receipts.empty?
+                  (Date.today - due_date).to_i
+                else
+                  if invoice.payment_receipts.posted.present?
+                    (invoice.payment_receipts.posted.maximum(:receipt_date) - due_date).to_i
+                  else
+                    0
+                  end
+                end
+
+  days_overdue = 0 if days_overdue < 0
+
+  { due_date: due_date, ageing: ageing, days_overdue: days_overdue }
+end
+
+# Helper method to get column widths
+def get_column_widths(with_ledger_entries, product_category)
+  if with_ledger_entries
+    if product_category == 'nonlife'
+      [25, 12, 12, 12, 12, 20, 12, 10, 15, 25, 12, 12, 15, 20]
+    else
+      [25, 12, 12, 12, 12, 20, 12, 10, 15, 25, 12, 12, 15, 20]
+    end
+  else
+    [25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20]
+  end
+end
+
 wb.add_worksheet(name: "Receivables Report") do |sheet|
+  # Row height variables
+  title_row_height = 25
+  subtitle_row_height = 20
+  header_row_height = 20
+
+  # Get parameters with defaults
+  date_from = params[:date_from] || Date.today.beginning_of_year
+  date_to = params[:date_to] || Date.today
+  product_category = params[:product_category]
+  with_ledger_entries = defined?(@with_ledger_entries) && @with_ledger_entries
+
   # Title with merged cells
   sheet.add_row ["RECEIVABLES REPORT"], style: title_style
   sheet.merge_cells("A1:Q1")
   sheet.row_style(1, title_style, col_range: 0..16)
-  
+
   # Add empty row for spacing
   sheet.add_row []
-  
-  # Subtitle with date range
-  date_from = params[:date_from] || Date.today.beginning_of_year
-  date_to = params[:date_to] || Date.today
-  subtitle = "Receivables Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
-  
-  # Add product category to subtitle if specified
-  if params[:product_category].present?
-    category_name = params[:product_category].titleize
-    subtitle += " (#{category_name} Category)"
-  end
-  
+
+  # Subtitle
+  subtitle = build_subtitle(date_from, date_to, product_category, with_ledger_entries)
   subtitle_style = styles.add_style(
     b: true,
     sz: 11,
@@ -88,194 +203,215 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
     alignment: { horizontal: :center },
     border: { style: :thin, color: "D9D9D9" }
   )
-  
+
   sheet.add_row [subtitle], style: subtitle_style
   sheet.merge_cells("A3:Q3")
-  
+
   # Add empty row for spacing
   sheet.add_row []
 
-  # Header row with enhanced styling
-  if params[:product_category] == 'nonlife'
-    sheet.add_row [
-      "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
-      "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-      "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
-    ], style: header_style
-  else
-    sheet.add_row [
-      "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
-      "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-      "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
-    ], style: header_style
-  end
+  # Headers
+  headers = get_headers(with_ledger_entries, product_category)
+  sheet.add_row headers, style: header_style
 
   # Data rows with alternating colors
   row_count = 0
   total_collected = 0
-  @invoices.order(or_date: :desc).each do |i|
-    row_count += 1
-    total_collected += i.payment_receipts.posted.sum(:amount)
-    
-    # Alternate row colors
-    alt_data_style = styles.add_style(
-      border: { style: :thin, color: "D9D9D9" },
-      alignment: { vertical: :center },
-      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
-    )
-    
-    alt_date_style = styles.add_style(
-      border: { style: :thin, color: "D9D9D9" },
-      alignment: { horizontal: :center, vertical: :center },
-      num_fmt: 14,
-      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
-    )
-    
-    alt_currency_style = styles.add_style(
-      border: { style: :thin, color: "D9D9D9" },
-      alignment: { horizontal: :right, vertical: :center },
-      num_fmt: 8,
-      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
-    )
 
-    due_date = (i.or_date + 90.days).to_date
-    ageing = if i.payment_receipts.empty?
-               (Date.today - i.or_date).to_i
-             else
-               0
-             end
+  if with_ledger_entries
+    # New presentation: Each ledger entry gets its own row with invoice data
+    @invoices.order(or_date: :desc).each do |invoice|
+      total_collected += invoice.payment_receipts.posted.sum(:amount)
 
-    days_overdue = if i.payment_receipts.empty?
-                    (Date.today - due_date).to_i
-                  else
-                    if i.payment_receipts.posted.present?
-                      (i.payment_receipts.posted.maximum(:receipt_date) - due_date).to_i
-                    else
-                      0
-                    end
-                  end
-    days_overdue = 0 if days_overdue < 0
+      ageing_data = calculate_ageing_and_overdue(invoice)
 
+      # If this invoice has ledger entries, show each entry as a separate row
+      if invoice.general_ledgers.any?
+        invoice.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
+          row_count += 1
+          alt_styles = create_alternating_styles(row_count, styles)
 
-    if params[:product_category] == 'nonlife'
-      sheet.add_row [
-        i.coop,
-        i.or_no,
-        i.policy_number,
-        i.or_date,
-        due_date,
-        ageing,
-        days_overdue,
-        i.agreement&.plan&.to_s || i.particulars || 'N/A',
-        i.agent&.to_s || 'N/A',
-        format_amount(i.amount),
-        format_amount(i.vat),
-        format_amount(i.service_fee),
-        format_amount(i.withholding_tax),
-        format_amount(i.unuse),
-        format_amount(i.deposit),
-        format_amount(i.payment_receipts.posted.sum(:amount)),
-        format_amount(i.vatable_amount),
-        format_amount(i.zero_rated),
-        format_amount(i.vat_exempt),
-        i.branch&.branch_code || 'N/A',
-        i.employee || 'N/A'
-      ], style: [alt_data_style, alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
-    else
-      sheet.add_row [
-        i.coop,
-        i.or_no,
-        i.or_date,
-        due_date,
-        ageing,
-        days_overdue,
-        i.agreement&.plan&.to_s || i.particulars || 'N/A',
-        i.agent&.to_s || 'N/A',
-        format_amount(i.amount),
-        format_amount(i.vat),
-        format_amount(i.service_fee),
-        format_amount(i.withholding_tax),
-        format_amount(i.unuse),
-        format_amount(i.deposit),
-        format_amount(i.payment_receipts.posted.sum(:amount)),
-        format_amount(i.vatable_amount),
-        format_amount(i.zero_rated),
-        format_amount(i.vat_exempt),
-        i.branch&.branch_code || 'N/A',
-        i.employee || 'N/A'
-      ], style: [alt_data_style, alt_data_style, alt_date_style, alt_date_style, alt_data_style, alt_data_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
+          # Determine debit and credit amounts based on ledger type
+          debit_amount = gl.ledger_type == "debit" ? gl.amount : 0
+          credit_amount = gl.ledger_type == "credit" ? gl.amount : 0
+
+          if product_category == 'nonlife'
+            sheet.add_row [
+              invoice.coop,
+              invoice.or_no,
+              invoice.policy_number,
+              invoice.or_date,
+              ageing_data[:due_date],
+              ageing_data[:ageing],
+              ageing_data[:days_overdue],
+              invoice.agreement&.plan&.to_s || invoice.particulars || 'N/A',
+              invoice.agent&.to_s || 'N/A',
+              gl.accountable,
+              format_amount(debit_amount),
+              format_amount(credit_amount),
+              invoice.branch&.branch_code || 'N/A',
+              invoice.employee || 'N/A'
+            ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+          else
+            sheet.add_row [
+              invoice.coop,
+              invoice.or_no,
+              invoice.or_date,
+              ageing_data[:due_date],
+              ageing_data[:ageing],
+              ageing_data[:days_overdue],
+              invoice.agreement&.plan&.to_s || invoice.particulars || 'N/A',
+              invoice.agent&.to_s || 'N/A',
+              gl.accountable,
+              format_amount(debit_amount),
+              format_amount(credit_amount),
+              invoice.branch&.branch_code || 'N/A',
+              invoice.employee || 'N/A'
+            ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+          end
+        end
+      else
+        # If no ledger entries, show the invoice as a single row with empty entry fields
+        row_count += 1
+        alt_styles = create_alternating_styles(row_count, styles)
+
+        if product_category == 'nonlife'
+          sheet.add_row [
+            invoice.coop,
+            invoice.or_no,
+            invoice.policy_number,
+            invoice.or_date,
+            ageing_data[:due_date],
+            ageing_data[:ageing],
+            ageing_data[:days_overdue],
+            invoice.agreement&.plan&.to_s || invoice.particulars || 'N/A',
+            invoice.agent&.to_s || 'N/A',
+            'No Ledger Entry',
+            format_amount(invoice.amount),
+            '-',
+            invoice.branch&.branch_code || 'N/A',
+            invoice.employee || 'N/A'
+          ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        else
+          sheet.add_row [
+            invoice.coop,
+            invoice.or_no,
+            invoice.or_date,
+            ageing_data[:due_date],
+            ageing_data[:ageing],
+            ageing_data[:days_overdue],
+            invoice.agreement&.plan&.to_s || invoice.particulars || 'N/A',
+            invoice.agent&.to_s || 'N/A',
+            'No Ledger Entry',
+            format_amount(invoice.amount),
+            '-',
+            invoice.branch&.branch_code || 'N/A',
+            invoice.employee || 'N/A'
+          ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        end
+      end
     end
+  else
+    # Original presentation: Each invoice as a single row
+    @invoices.order(or_date: :desc).each do |invoice|
+      row_count += 1
+      total_collected += invoice.payment_receipts.posted.sum(:amount)
 
-    # If option enabled, add ledger entries for this invoice
-    if defined?(@with_ledger_entries) && @with_ledger_entries && i.general_ledgers.any?
-      ledger_header_style = styles.add_style(
-        b: true,
-        sz: 10,
-        fg_color: "FFFFFF",
-        bg_color: "A5A5A5",
-        alignment: { horizontal: :center, vertical: :center },
-        border: { style: :thin, color: "000000" }
-      )
-      ledger_row_style = styles.add_style(
-        alignment: { vertical: :center },
-        border: { style: :thin, color: "BFBFBF" },
-        sz: 10,
-        bg_color: "FFFACD"
-      )
-      ledger_amount_style = styles.add_style(
-        alignment: { horizontal: :right, vertical: :center },
-        border: { style: :thin, color: "BFBFBF" },
-        sz: 10,
-        bg_color: "FFFACD",
-        num_fmt: 8
-      )
-      # Add a header row for ledger entries
-      sheet.add_row ["", "Ledger Entries for Invoice ##{i.or_no}", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], style: ledger_header_style
-      sheet.add_row ["", "Type", "Account", "Amount"], style: ledger_header_style
-      i.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
-        sheet.add_row ["", gl.ledger_type.titleize, gl.accountable, gl.amount], style: [ledger_row_style, ledger_row_style, ledger_row_style, ledger_amount_style]
+      ageing_data = calculate_ageing_and_overdue(invoice)
+      alt_styles = create_alternating_styles(row_count, styles)
+
+      if product_category == 'nonlife'
+        sheet.add_row [
+          invoice.coop,
+          invoice.or_no,
+          invoice.policy_number,
+          invoice.or_date,
+          ageing_data[:due_date],
+          ageing_data[:ageing],
+          ageing_data[:days_overdue],
+          invoice.agreement&.plan&.to_s || invoice.particulars || 'N/A',
+          invoice.agent&.to_s || 'N/A',
+          format_amount(invoice.amount),
+          format_amount(invoice.vat),
+          format_amount(invoice.service_fee),
+          format_amount(invoice.withholding_tax),
+          format_amount(invoice.unuse),
+          format_amount(invoice.deposit),
+          format_amount(invoice.payment_receipts.posted.sum(:amount)),
+          format_amount(invoice.vatable_amount),
+          format_amount(invoice.zero_rated),
+          format_amount(invoice.vat_exempt),
+          invoice.branch&.branch_code || 'N/A',
+          invoice.employee || 'N/A'
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+      else
+        sheet.add_row [
+          invoice.coop,
+          invoice.or_no,
+          invoice.or_date,
+          ageing_data[:due_date],
+          ageing_data[:ageing],
+          ageing_data[:days_overdue],
+          invoice.agreement&.plan&.to_s || invoice.particulars || 'N/A',
+          invoice.agent&.to_s || 'N/A',
+          format_amount(invoice.amount),
+          format_amount(invoice.vat),
+          format_amount(invoice.service_fee),
+          format_amount(invoice.withholding_tax),
+          format_amount(invoice.unuse),
+          format_amount(invoice.deposit),
+          format_amount(invoice.payment_receipts.posted.sum(:amount)),
+          format_amount(invoice.vatable_amount),
+          format_amount(invoice.zero_rated),
+          format_amount(invoice.vat_exempt),
+          invoice.branch&.branch_code || 'N/A',
+          invoice.employee || 'N/A'
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
       end
     end
   end
 
   # Total row with enhanced styling
-  if params[:product_category] == 'nonlife'
-    sheet.add_row [
-      "TOTAL", "", "", "", "", "", "", "", "",
-      format_amount(@invoices.sum(:amount)),
-      format_amount(@invoices.sum(:vat)),
-      format_amount(@invoices.sum(:service_fee)),
-      format_amount(@invoices.sum(:withholding_tax)),
-      format_amount(@invoices.sum(:unuse)),
-      format_amount(@invoices.sum(:deposit)),
-      format_amount(total_collected),
-      format_amount(@invoices.sum(:vatable_amount)),
-      format_amount(@invoices.sum(:zero_rated)),
-      format_amount(@invoices.sum(:vat_exempt)),
-      "", ""
-    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
-  else
-    sheet.add_row [
-      "TOTAL", "", "", "", "", "", "", "",
-      format_amount(@invoices.sum(:amount)),
-      format_amount(@invoices.sum(:vat)),
-      format_amount(@invoices.sum(:service_fee)),
-      format_amount(@invoices.sum(:withholding_tax)),
-      format_amount(@invoices.sum(:unuse)),
-      format_amount(@invoices.sum(:deposit)),
-      format_amount(total_collected),
-      format_amount(@invoices.sum(:vatable_amount)),
-      format_amount(@invoices.sum(:zero_rated)),
-      format_amount(@invoices.sum(:vat_exempt)),
-      "", ""
-    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+  unless with_ledger_entries
+    if product_category == 'nonlife'
+      sheet.add_row [
+        "TOTAL", "", "", "", "", "", "", "", "",
+        format_amount(@invoices.sum(:amount)),
+        format_amount(@invoices.sum(:vat)),
+        format_amount(@invoices.sum(:service_fee)),
+        format_amount(@invoices.sum(:withholding_tax)),
+        format_amount(@invoices.sum(:unuse)),
+        format_amount(@invoices.sum(:deposit)),
+        format_amount(total_collected),
+        format_amount(@invoices.sum(:vatable_amount)),
+        format_amount(@invoices.sum(:zero_rated)),
+        format_amount(@invoices.sum(:vat_exempt)),
+        "", ""
+      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+    else
+      sheet.add_row [
+        "TOTAL", "", "", "", "", "", "", "",
+        format_amount(@invoices.sum(:amount)),
+        format_amount(@invoices.sum(:vat)),
+        format_amount(@invoices.sum(:service_fee)),
+        format_amount(@invoices.sum(:withholding_tax)),
+        format_amount(@invoices.sum(:unuse)),
+        format_amount(@invoices.sum(:deposit)),
+        format_amount(total_collected),
+        format_amount(@invoices.sum(:vatable_amount)),
+        format_amount(@invoices.sum(:zero_rated)),
+        format_amount(@invoices.sum(:vat_exempt)),
+        "", ""
+      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+    end
   end
 
   # Set column widths for better readability
-  sheet.column_widths 25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
-  
+  column_widths = get_column_widths(with_ledger_entries, product_category)
+  sheet.column_widths *column_widths
+
   # Set row heights
-  sheet.rows[0].height = 25  # Title row
-  sheet.rows[2].height = 20  # Subtitle row
-  sheet.rows[4].height = 20  # Header row
+  sheet.rows[0].height = title_row_height
+  sheet.rows[2].height = subtitle_row_height
+  sheet.rows[4].height = header_row_height
 end

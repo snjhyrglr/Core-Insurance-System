@@ -1,6 +1,9 @@
 wb = xlsx_package.workbook
 styles = wb.styles
 
+# Disable formula escaping to allow Excel formulas to work properly
+Axlsx.escape_formulas = false
+
 # Helper method to convert zero values to '-'
 def format_amount(value)
   value.to_f == 0 ? '-' : value
@@ -61,26 +64,118 @@ total_amount_style = styles.add_style(
   num_fmt: 8  # Currency format
 )
 
+# Helper method to create alternating row styles
+def create_alternating_styles(row_count, styles)
+  bg_color = row_count.even? ? "F8F9FA" : "FFFFFF"
+
+  {
+    data: styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { vertical: :center },
+      bg_color: bg_color
+    ),
+    date: styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :center, vertical: :center },
+      num_fmt: 14,
+      bg_color: bg_color
+    ),
+    currency: styles.add_style(
+      border: { style: :thin, color: "D9D9D9" },
+      alignment: { horizontal: :right, vertical: :center },
+      num_fmt: 8,
+      bg_color: bg_color
+    )
+  }
+end
+
+# Helper method to build subtitle
+def build_subtitle(date_from, date_to, product_category, with_ledger_entries)
+  subtitle = "Collection Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
+
+  if product_category.present?
+    category_name = product_category.titleize
+    subtitle += " (#{category_name} Category)"
+  end
+
+  if with_ledger_entries
+    subtitle += " (With Ledger Entries)"
+  end
+
+  subtitle
+end
+
+# Helper method to get headers based on ledger entries setting
+def get_headers(with_ledger_entries)
+  if with_ledger_entries
+    [
+      "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent",
+      "Account", "Debit", "Credit", "Branch", "Encoded By"
+    ]
+  else
+    [
+      "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent",
+      "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
+      "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
+    ]
+  end
+end
+
+# Helper method to create Excel SUM formulas
+def create_sum_formulas(data_start_row, data_end_row, with_ledger_entries)
+  if with_ledger_entries
+    {
+      debit: "=SUM(I#{data_start_row}:I#{data_end_row})",
+      credit: "=SUM(J#{data_start_row}:J#{data_end_row})"
+    }
+  else
+    {
+      total_sales: "=SUM(H#{data_start_row}:H#{data_end_row})",
+      vat: "=SUM(I#{data_start_row}:I#{data_end_row})",
+      service_fee: "=SUM(J#{data_start_row}:J#{data_end_row})",
+      withholding_tax: "=SUM(K#{data_start_row}:K#{data_end_row})",
+      others: "=SUM(L#{data_start_row}:L#{data_end_row})",
+      amount_due: "=SUM(M#{data_start_row}:M#{data_end_row})",
+      amount_collected: "=SUM(N#{data_start_row}:N#{data_end_row})",
+      vatable_sales: "=SUM(O#{data_start_row}:O#{data_end_row})",
+      zero_rated: "=SUM(P#{data_start_row}:P#{data_end_row})",
+      vat_exempt: "=SUM(Q#{data_start_row}:Q#{data_end_row})"
+    }
+  end
+end
+
+# Helper method to get column widths
+def get_column_widths(with_ledger_entries)
+  if with_ledger_entries
+    [25, 12, 12, 12, 12, 20, 15, 25, 12, 12, 15, 20]
+  else
+    [25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20]
+  end
+end
+
 wb.add_worksheet(name: "Collection Report") do |sheet|
+  # Row height variables
+  title_row_height = 25
+  subtitle_row_height = 20
+  header_row_height = 20
+  data_start_row = 6
+
+  # Get parameters with defaults
+  date_from = params[:date_from] || Date.today.beginning_of_year
+  date_to = params[:date_to] || Date.today
+  product_category = params[:product_category]
+  with_ledger_entries = defined?(@with_ledger_entries) && @with_ledger_entries
+
   # Title with merged cells
   sheet.add_row ["COLLECTION REPORT"], style: title_style
   sheet.merge_cells("A1:Q1")
   sheet.row_style(1, title_style, col_range: 0..18)
-  
+
   # Add empty row for spacing
   sheet.add_row []
-  
-  # Subtitle with date range
-  date_from = params[:date_from] || Date.today.beginning_of_year
-  date_to = params[:date_to] || Date.today
-  subtitle = "Collection Report - #{Date.parse(date_from.to_s).strftime('%B %d, %Y')} to #{Date.parse(date_to.to_s).strftime('%B %d, %Y')}"
-  
-  # Add product category to subtitle if specified
-  if params[:product_category].present?
-    category_name = params[:product_category].titleize
-    subtitle += " (#{category_name} Category)"
-  end
-  
+
+  # Subtitle
+  subtitle = build_subtitle(date_from, date_to, product_category, with_ledger_entries)
   subtitle_style = styles.add_style(
     b: true,
     sz: 11,
@@ -88,140 +183,147 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
     alignment: { horizontal: :center },
     border: { style: :thin, color: "D9D9D9" }
   )
-  
+
   sheet.add_row [subtitle], style: subtitle_style
   sheet.merge_cells("A3:Q3")
-  
+
   # Add empty row for spacing
   sheet.add_row []
 
-  # Header row with enhanced styling
-  sheet.add_row [
-    "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent",
-    "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-    "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
-  ], style: header_style
+  # Headers
+  headers = get_headers(with_ledger_entries)
+  sheet.add_row headers, style: header_style
 
   # Data rows with alternating colors
   row_count = 0
-  @receipts.order(receipt_date: :desc).each do |pr|
-    invoices = pr.invoices
-    row_count += 1
-    
-    # Alternate row colors
-    alt_data_style = styles.add_style(
-      border: { style: :thin, color: "D9D9D9" },
-      alignment: { vertical: :center },
-      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
-    )
-    
-    alt_date_style = styles.add_style(
-      border: { style: :thin, color: "D9D9D9" },
-      alignment: { horizontal: :center, vertical: :center },
-      num_fmt: 14,
-      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
-    )
-    
-    alt_currency_style = styles.add_style(
-      border: { style: :thin, color: "D9D9D9" },
-      alignment: { horizontal: :right, vertical: :center },
-      num_fmt: 8,
-      bg_color: row_count.even? ? "F8F9FA" : "FFFFFF"
-    )
 
-    sheet.add_row [
-      pr.payor || '-',
-      invoices.map(&:or_no).join(', ') || '-',
-      invoices.map(&:or_date).join(', ') || '-',
-      pr.to_s,
-      pr.receipt_date,
-      pr.particulars || '-',
-      invoices.detect(&:agent)&.agent.to_s || '-',
-      format_amount(invoices.sum(&:amount)),
-      format_amount(invoices.sum(&:vat)),
-      format_amount(invoices.sum(&:service_fee)),
-      format_amount(invoices.sum(&:withholding_tax)),
-      format_amount(invoices.sum(&:unuse)),
-      format_amount(invoices.sum(&:deposit)),
-      format_amount(pr.amount),
-      format_amount(invoices.sum(&:vatable_amount)),
-      format_amount(invoices.sum(&:zero_rated)),
-      format_amount(invoices.sum(&:vat_exempt)),
-      pr.branch&.branch_code || '-',
-      pr.creator&.get_fullname || '-'
-    ], style: [alt_data_style, alt_data_style, alt_date_style, alt_data_style, alt_date_style, alt_data_style, alt_data_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_currency_style, alt_data_style, alt_data_style]
+  if with_ledger_entries
+    # New presentation: Each ledger entry gets its own row with receipt data
+    @receipts.order(receipt_date: :desc).each do |pr|
+      invoices = pr.invoices
 
-    # If option enabled, add ledger entries for this payment receipt
-    if defined?(@with_ledger_entries) && @with_ledger_entries && pr.general_ledgers.any?
-      ledger_header_style = styles.add_style(
-        b: true,
-        sz: 10,
-        fg_color: "FFFFFF",
-        bg_color: "A5A5A5",
-        alignment: { horizontal: :center, vertical: :center },
-        border: { style: :thin, color: "000000" }
-      )
-      # Use a more distinct background for ledger rows (light yellow)
-      ledger_row_style = styles.add_style(
-        alignment: { vertical: :center },
-        border: { style: :thin, color: "BFBFBF" },
-        sz: 10,
-        bg_color: "FFFACD"
-      )
-      ledger_amount_style = styles.add_style(
-        alignment: { horizontal: :right, vertical: :center },
-        border: { style: :thin, color: "BFBFBF" },
-        sz: 10,
-        bg_color: "FFFACD",
-        num_fmt: 8 # Standard currency/accounting format
-      )
-      # Add a header row for ledger entries
-      sheet.add_row ["", "Ledger Entries for CR ##{pr.to_s}", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""], style: ledger_header_style
-      sheet.add_row ["", "Type", "Account", "Amount"], style: ledger_header_style
-      # Sort debits first, then credits
-      pr.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
-        sheet.add_row ["", gl.ledger_type.titleize, gl.accountable, gl.amount], style: [ledger_row_style, ledger_row_style, ledger_row_style, ledger_amount_style]
+      # If this receipt has ledger entries, show each entry as a separate row
+      if pr.general_ledgers.any?
+        pr.general_ledgers.sort_by { |gl| gl.ledger_type == "debit" ? 0 : 1 }.each do |gl|
+          row_count += 1
+          alt_styles = create_alternating_styles(row_count, styles)
+
+          # Determine debit and credit amounts based on ledger type
+          debit_amount = gl.ledger_type == "debit" ? gl.amount : 0
+          credit_amount = gl.ledger_type == "credit" ? gl.amount : 0
+
+          sheet.add_row [
+            pr.payor || '-',
+            invoices.map(&:or_no).join(', ') || '-',
+            invoices.map(&:or_date).join(', ') || '-',
+            pr.to_s,
+            pr.receipt_date,
+            pr.particulars || '-',
+            invoices.detect(&:agent)&.agent.to_s || '-',
+            gl.accountable,
+            format_amount(debit_amount),
+            format_amount(credit_amount),
+            pr.branch&.branch_code || '-',
+            pr.creator&.get_fullname || '-'
+          ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        end
+      else
+        # If no ledger entries, show the receipt as a single row with empty entry fields
+        row_count += 1
+        alt_styles = create_alternating_styles(row_count, styles)
+
+        sheet.add_row [
+          pr.payor || '-',
+          invoices.map(&:or_no).join(', ') || '-',
+          invoices.map(&:or_date).join(', ') || '-',
+          pr.to_s,
+          pr.receipt_date,
+          pr.particulars || '-',
+          invoices.detect(&:agent)&.agent.to_s || '-',
+          'No Ledger Entry',
+          format_amount(pr.amount),
+          '-',
+          pr.branch&.branch_code || '-',
+          pr.creator&.get_fullname || '-'
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
       end
+    end
+  else
+    # Original presentation: Each receipt as a single row
+    @receipts.order(receipt_date: :desc).each do |pr|
+      invoices = pr.invoices
+      row_count += 1
+      alt_styles = create_alternating_styles(row_count, styles)
+
+      sheet.add_row [
+        pr.payor || '-',
+        invoices.map(&:or_no).join(', ') || '-',
+        invoices.map(&:or_date).join(', ') || '-',
+        pr.to_s,
+        pr.receipt_date,
+        pr.particulars || '-',
+        invoices.detect(&:agent)&.agent.to_s || '-',
+        format_amount(invoices.sum(&:amount)),
+        format_amount(invoices.sum(&:vat)),
+        format_amount(invoices.sum(&:service_fee)),
+        format_amount(invoices.sum(&:withholding_tax)),
+        format_amount(invoices.sum(&:unuse)),
+        format_amount(invoices.sum(&:deposit)),
+        format_amount(pr.amount),
+        format_amount(invoices.sum(&:vatable_amount)),
+        format_amount(invoices.sum(&:zero_rated)),
+        format_amount(invoices.sum(&:vat_exempt)),
+        pr.branch&.branch_code || '-',
+        pr.creator&.get_fullname || '-'
+      ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
     end
   end
 
   # Total row with enhanced styling
-  # app/controllers/treasury/reports_controller.rb
+  unless with_ledger_entries
+    # Get all unique invoice IDs associated with the selected receipts
+    @invoice_ids = Treasury::InvoiceReceipt.where(payment_receipt_id: @receipts.select(:id)).distinct.pluck(:invoice_id)
 
-  # Get all unique invoice IDs associated with the selected receipts
-  @invoice_ids = Treasury::InvoiceReceipt.where(payment_receipt_id: @receipts.select(:id)).distinct.pluck(:invoice_id)
+    # Sum the amounts for those invoices
+    @total_invoice_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:amount)
+    @total_invoice_vat = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat)
+    @total_invoice_service_fee = Treasury::CashierEntry.where(id: @invoice_ids).sum(:service_fee)
+    @total_invoice_withholding_tax = Treasury::CashierEntry.where(id: @invoice_ids).sum(:withholding_tax)
+    @total_invoice_unuse = Treasury::CashierEntry.where(id: @invoice_ids).sum(:unuse)
+    @total_invoice_deposit = Treasury::CashierEntry.where(id: @invoice_ids).sum(:deposit)
+    @total_invoice_vatable_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vatable_amount)
+    @total_invoice_zero_rated = Treasury::CashierEntry.where(id: @invoice_ids).sum(:zero_rated)
+    @total_invoice_vat_exempt = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat_exempt)
 
-  # Sum the amounts for those invoices
-  @total_invoice_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:amount)
-  @total_invoice_vat = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat)
-  @total_invoice_service_fee = Treasury::CashierEntry.where(id: @invoice_ids).sum(:service_fee)
-  @total_invoice_withholding_tax = Treasury::CashierEntry.where(id: @invoice_ids).sum(:withholding_tax)
-  @total_invoice_unuse = Treasury::CashierEntry.where(id: @invoice_ids).sum(:unuse)
-  @total_invoice_deposit = Treasury::CashierEntry.where(id: @invoice_ids).sum(:deposit)
-  @total_invoice_vatable_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vatable_amount)
-  @total_invoice_zero_rated = Treasury::CashierEntry.where(id: @invoice_ids).sum(:zero_rated)
-  @total_invoice_vat_exempt = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat_exempt)     
+    # Calculate the row range for the data (excluding header rows)
+    data_end_row = sheet.rows.count
 
-  sheet.add_row [
-    "TOTAL", "", "", "", "", "", "",
-    format_amount(@total_invoice_amount),
-    format_amount(@total_invoice_vat),
-    format_amount(@total_invoice_service_fee),
-    format_amount(@total_invoice_withholding_tax),
-    format_amount(@total_invoice_unuse),
-    format_amount(@total_invoice_deposit),
-    format_amount(@receipts.sum(:amount)),
-    format_amount(@total_invoice_vatable_amount),
-    format_amount(@total_invoice_zero_rated),
-    format_amount(@total_invoice_vat_exempt),
-    "", ""
-  ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+    # Create Excel SUM formulas for each amount column
+    formulas = create_sum_formulas(data_start_row, data_end_row, with_ledger_entries)
+
+    # Add total row with formulas
+    sheet.add_row [
+      "TOTAL", "", "", "", "", "", "", "",
+      formulas[:total_sales],
+      formulas[:vat],
+      formulas[:service_fee],
+      formulas[:withholding_tax],
+      formulas[:others],
+      formulas[:amount_due],
+      formulas[:amount_collected],
+      formulas[:vatable_sales],
+      formulas[:zero_rated],
+      formulas[:vat_exempt],
+      "", ""
+    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+  end
 
   # Set column widths for better readability
-  sheet.column_widths 25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20
-  
+  column_widths = get_column_widths(with_ledger_entries)
+  sheet.column_widths *column_widths
+
   # Set row heights
-  sheet.rows[0].height = 25  # Title row
-  sheet.rows[2].height = 20  # Subtitle row
-  sheet.rows[4].height = 20  # Header row
+  sheet.rows[0].height = title_row_height
+  sheet.rows[2].height = subtitle_row_height
+  sheet.rows[4].height = header_row_height
 end
