@@ -124,13 +124,13 @@ def get_headers(with_ledger_entries, product_category)
       [
         "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
         "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-        "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
+        "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Agent Commission", "Branch", "Encoded By"
       ]
     else
       [
         "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
         "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-        "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
+        "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Agent Commission", "Branch", "Encoded By"
       ]
     end
   end
@@ -170,7 +170,7 @@ def get_column_widths(with_ledger_entries, product_category)
       [25, 12, 12, 12, 12, 20, 12, 10, 15, 25, 12, 12, 15, 20]
     end
   else
-    [25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20]
+    [25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 15, 10, 12, 12, 12, 12, 12, 15, 15, 20]
   end
 end
 
@@ -341,9 +341,10 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
           format_amount(invoice.vatable_amount),
           format_amount(invoice.zero_rated),
           format_amount(invoice.vat_exempt),
+          format_amount(invoice.agent_com),
           invoice.branch&.branch_code || 'N/A',
           invoice.employee || 'N/A'
-        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
       else
         sheet.add_row [
           invoice.coop,
@@ -364,9 +365,10 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
           format_amount(invoice.vatable_amount),
           format_amount(invoice.zero_rated),
           format_amount(invoice.vat_exempt),
+          format_amount(invoice.agent_com),
           invoice.branch&.branch_code || 'N/A',
           invoice.employee || 'N/A'
-        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
       end
     end
   end
@@ -386,8 +388,9 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         format_amount(@invoices.sum(:vatable_amount)),
         format_amount(@invoices.sum(:zero_rated)),
         format_amount(@invoices.sum(:vat_exempt)),
+        format_amount(@invoices.sum(:agent_com)),
         "", ""
-      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
     else
       sheet.add_row [
         "TOTAL", "", "", "", "", "", "", "",
@@ -401,8 +404,9 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         format_amount(@invoices.sum(:vatable_amount)),
         format_amount(@invoices.sum(:zero_rated)),
         format_amount(@invoices.sum(:vat_exempt)),
+        format_amount(@invoices.sum(:agent_com)),
         "", ""
-      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
     end
   end
 

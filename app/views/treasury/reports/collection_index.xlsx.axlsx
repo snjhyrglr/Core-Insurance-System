@@ -109,14 +109,11 @@ end
 def get_headers(with_ledger_entries)
   if with_ledger_entries
     [
-      "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent",
-      "Account", "Debit", "Credit", "Branch", "Encoded By"
+      "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent", "Account", "Debit", "Credit", "Branch", "Encoded By"
     ]
   else
     [
-      "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent",
-      "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
-      "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Branch", "Encoded By"
+      "Name of Customer", "Invoices", "Invoice Dates", "CR No.", "CR Date", "Nature of Service", "Agent", "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected", "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Agent Commission", "Branch", "Encoded By"
     ]
   end
 end
@@ -147,9 +144,9 @@ end
 # Helper method to get column widths
 def get_column_widths(with_ledger_entries)
   if with_ledger_entries
-    [25, 12, 12, 12, 12, 20, 15, 25, 12, 12, 15, 20]
+    [25, 12, 12, 12, 12, 20, 12, 10, 25, 12, 12, 15, 20]
   else
-    [25, 12, 12, 12, 12, 20, 15, 12, 10, 15, 15, 10, 12, 12, 12, 12, 12, 15, 20]
+    [25, 12, 12, 12, 12, 20, 12, 10, 15, 15, 15, 10, 12, 12, 12, 12, 12, 15, 15, 20]
   end
 end
 
@@ -273,9 +270,10 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
         format_amount(invoices.sum(&:vatable_amount)),
         format_amount(invoices.sum(&:zero_rated)),
         format_amount(invoices.sum(&:vat_exempt)),
+        format_amount(invoices.sum(&:agent_com)),
         pr.branch&.branch_code || '-',
         pr.creator&.get_fullname || '-'
-      ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+      ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
     end
   end
 
@@ -294,6 +292,7 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
     @total_invoice_vatable_amount = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vatable_amount)
     @total_invoice_zero_rated = Treasury::CashierEntry.where(id: @invoice_ids).sum(:zero_rated)
     @total_invoice_vat_exempt = Treasury::CashierEntry.where(id: @invoice_ids).sum(:vat_exempt)
+    @total_invoice_agent_com = Treasury::CashierEntry.where(id: @invoice_ids).sum(:agent_com)
 
     # Calculate the row range for the data (excluding header rows)
     data_end_row = sheet.rows.count
@@ -314,8 +313,9 @@ wb.add_worksheet(name: "Collection Report") do |sheet|
       formulas[:vatable_sales],
       formulas[:zero_rated],
       formulas[:vat_exempt],
+      format_amount(@total_invoice_agent_com),
       "", ""
-    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+    ], style: [total_label_style, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
   end
 
   # Set column widths for better readability
