@@ -40,7 +40,7 @@ class Accounting::DisbursementsController < ApplicationController
         reference: reference,
         date: rows.first["TransactionDate"],
         entry_type: rows.first["EntryType"],
-        payee: "Payee", # Placeholder; customize in the view
+        payee: rows.first["Payee"], 
         credit_accounts: rows.map do |row|
           {
             code: row["CreditCode"],
