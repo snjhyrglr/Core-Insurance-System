@@ -1,11 +1,17 @@
 class Accounting::DisbursementsController < ApplicationController
   require 'csv'
 
+  # Technical Debts:
+  # Exceptions for disbursements
+  # TODO: Refactor this controller to use a service object or a presenter for better separation of concerns.
+  # TODO: Add error handling for CSV reading and parsing.
+  # TODO: Migration of Database
+
   def index
-    check_voucher_path = Rails.root.join("app/assets/files/combined_disbursement_journal.csv")
+    disbursement_path = Rails.root.join("app/assets/files/combined_disbursement_journal.csv")
     debit_accounts_path = Rails.root.join("app/assets/files/enriched_debit_accounts_with_parent_names.csv")
 
-    raw_data = CSV.read(check_voucher_path, headers: true)
+    raw_data = CSV.read(disbursement_path, headers: true)
     debit_data = CSV.read(debit_accounts_path, headers: true)
 
     # Create map from code to account name
