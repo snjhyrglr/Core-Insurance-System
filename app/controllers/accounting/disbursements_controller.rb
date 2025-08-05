@@ -12,6 +12,7 @@ class Accounting::DisbursementsController < ApplicationController
     debit_accounts_path = Rails.root.join("app/assets/files/enriched_debit_accounts_with_parent_names.csv")
 
     raw_data = CSV.read(disbursement_path, headers: true)
+    raw_data = DisbursementJournalExceptions.apply(raw_data)
     debit_data = CSV.read(debit_accounts_path, headers: true)
 
     # Create map from code to account name
@@ -57,4 +58,20 @@ class Accounting::DisbursementsController < ApplicationController
       }
     end
   end
+
+
+  # This method is for testing purposes only
+  def test_data
+    disbursement_path = Rails.root.join("app/assets/files/combined_disbursement_journal.csv")
+    debit_accounts_path = Rails.root.join("app/assets/files/enriched_debit_accounts_with_parent_names.csv")
+
+    @raw_data = CSV.read(disbursement_path, headers: true)
+    @raw_data = DisbursementJournalExceptions.apply(@raw_data)
+    debit_data = CSV.read(debit_accounts_path, headers: true) 
+
+
+
+  end
+
+
 end

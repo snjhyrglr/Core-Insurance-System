@@ -2,7 +2,11 @@ require 'sidekiq/web'
 
 Rails.application.routes.draw do
   namespace :accounting do
-    get 'disbursements/index'
+    resources :disbursements, only: [:index] do
+      collection do
+        get :test_data
+      end
+    end
   end
   namespace :agent do
   end

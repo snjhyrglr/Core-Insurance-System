@@ -1,0 +1,22 @@
+<h2>Filtered Disbursement Data</h2>
+
+
+<table border="1" cellpadding="5">
+  <thead>
+    <tr>
+      <% headers = @raw_data.first&.headers || [] %>
+      <% headers.each do |header| %>
+        <th><%= header %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% @raw_data.each do |row| %>
+      <tr>
+        <% headers.each do |header| %>
+          <td><%= row[header] %></td>
+        <% end %>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
