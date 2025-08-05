@@ -1,9 +1,11 @@
 <div class="<%= flex_justify_align('center','center', true) %> gap-1">
 	<div class="<%= flex_justify_align('','center') %> gap-1">
-		<%= content_tag :span, 
-				"#{batch.agreement_benefit&.name}: ", 
-				class: "text-secondary sm-green-text"
-		%>
+		<% if ["GBLISS"].include?(@group_remit.agreement.plan.acronym)%>
+			<%= content_tag :span, 
+					"#{batch.agreement_benefit&.name}: ", 
+					class: "text-secondary sm-green-text"
+			%>
+		<% end %>
 		<%= content_tag :span, 
 				"#{number_to_currency(batch.premium, unit: "₱", precision: 2)}", 
 				class: "text-primary sm-green-text"

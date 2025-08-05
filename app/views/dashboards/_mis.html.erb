@@ -161,6 +161,22 @@
                 <p class="text-muted mb-0 small">For Correction</p>
               </div>
             </div>
+
+            <!-- Returned to MIS -->
+            <div class="col-md-4">
+              <div class="status-card bg-warning bg-opacity-10 border border-warning border-opacity-25 rounded-3 p-3">
+                <div class="d-flex align-items-center mb-2">
+                  <div class="status-indicator bg-warning rounded-circle me-2" style="width: 12px; height: 12px;"></div>
+                  <span class="text-warning fw-semibold">Attention</span>
+                </div>
+                <h4 class="text-dark mb-1">
+                  <%= link_to number_with_delimiter(@returned_to_mis.count), "#", 
+                      data: { bs_toggle: "modal", bs_target: "#returnedMis" }, 
+                      class: "text-decoration-none text-dark" %>
+                </h4>
+                <p class="text-muted mb-0 small">Returned by UND</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -360,5 +376,6 @@
 </style>
 
 <!-- Commented partials for future use -->
-<%#= render "dashboards/mis_partials/mis_correction2" %>
-<%#= render "dashboards/mis_partials/lppi_corrections" %>
+<%= render "dashboards/mis_partials/mis_correction2" %>
+<%= render "dashboards/mis_partials/lppi_corrections" %>
+<%= render "dashboards/mis_partials/returned_to_mis" %>

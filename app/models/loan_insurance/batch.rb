@@ -893,7 +893,7 @@ class LoanInsurance::Batch < Batch
   def find_loan_rate(agreement)
     # self.rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age).where("? BETWEEN min_amount AND max_amount", loan_amount).first
     date_checker = Date.parse("0001-01-01")
-    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age)
+    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ? AND active = ?", age, age, true)
 
     if age_loan_rate.empty?
       if coop_member.member.birth_date == date_checker

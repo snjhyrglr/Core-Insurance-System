@@ -9,8 +9,11 @@ class GroupRemit < ApplicationRecord
 
   meilisearch index_uid: 'agent_group_remits' do
     attribute :name, :searchable_or_no, :status
-    searchable_attributes [:name, :searchable_or_no]
-    filterable_attributes [:searchable_or_no, :name]
+    attribute :coop_name do 
+      self.agreement.cooperative.name
+    end
+    searchable_attributes [:name, :searchable_or_no, :coop_name]
+    filterable_attributes [:searchable_or_no, :name, :coop_name]
   end
 
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
