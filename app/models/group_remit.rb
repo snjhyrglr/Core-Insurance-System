@@ -1089,13 +1089,17 @@ end
   # end
 
   # coop_sf
-  coop_sf = 0
-  batches.each do |batch|
-    chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
-    coop_sf += chosen_coop_sf.round(2)
+  if type == "LoanInsurance::GroupRemit"
+    coop_sf = 0
+    batches.each do |batch|
+      chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+      coop_sf += chosen_coop_sf.round(2)
+    end
+    coop_sf
+  else
+    batches.sum(:coop_sf_amount)
   end
 
-  coop_sf
   # batches.sum(:coop_sf_amount)
 end
 
