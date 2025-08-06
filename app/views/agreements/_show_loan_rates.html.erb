@@ -51,6 +51,11 @@
                         <td>
                             <%= link_to "#{bootstrap_icon('pencil-square')}".html_safe, edit_loan_insurance_rate_path(rate), class: small_btn('primary'), data: { turbo_frame: "remote_modal" } %>
                             <%= link_to '<i class="bi bi-trash"></i>'.html_safe, rate, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: small_btn('danger') %>
+                            <% if rate.active? %>
+                                <%= link_to '<i class="bi bi-caret-down-fill"></i>'.html_safe, change_status_loan_insurance_rate_path(rate, status: false), class: small_btn('danger'), data: { turbo_method: :post, turbo_confirm: "Are you sure?" } %>
+                            <% else %>
+                                <%= link_to '<i class="bi bi-caret-up-fill"></i>'.html_safe, change_status_loan_insurance_rate_path(rate, status: true), class: small_btn('info'), data: { turbo_method: :post, turbo_confirm: "Are you sure?" } %>
+                            <% end %>
                         </td>
                     <% end %>
                 </tr>
