@@ -511,6 +511,7 @@ Rails.application.routes.draw do
     end
 
     resources :rates do
+      post :change_status, on: :member
       resources :riders
     end
 
