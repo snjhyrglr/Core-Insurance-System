@@ -1,8 +1,8 @@
 class Treasury::Account < ApplicationRecord
-  before_save :set_code
+  # before_save :set_code
 
   validates_presence_of :name, :account_type#, :code
-  validates :code, uniqueness: true
+  # validates :code, uniqueness: true
 
   enum account_type: {
     assets: 1,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_08_05_084159) do
+ActiveRecord::Schema[7.0].define(version: 2025_08_06_053541) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", options: "ENGINE=InnoDB ROW_FORMAT=DYNAMIC", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1686,6 +1686,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_08_05_084159) do
     t.string "code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ref_code"
+    t.string "ref_parent_code"
   end
 
   create_table "nonlife_invoice_requests", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", options: "ENGINE=InnoDB ROW_FORMAT=DYNAMIC", force: :cascade do |t|
@@ -2453,6 +2455,8 @@ ActiveRecord::Schema[7.0].define(version: 2025_08_05_084159) do
     t.string "parent_code"
     t.integer "children", default: 0
     t.bigint "pfrs_ifrs_account_id"
+    t.string "ref_parent_code"
+    t.string "ref_code"
     t.index ["pfrs_ifrs_account_id"], name: "index_treasury_accounts_on_pfrs_ifrs_account_id"
   end
 
