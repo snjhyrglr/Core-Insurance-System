@@ -8,11 +8,14 @@ class Accounting::DisbursementsController < ApplicationController
   # TODO: Migration of Database
 
   def index
-    disbursement_path = Rails.root.join("app/assets/files/combined_disbursement_journal.csv")
+    disbursement_path = Rails.root.join("app/assets/files/combined_disbursement_journal.csv") 
     debit_accounts_path = Rails.root.join("app/assets/files/enriched_debit_accounts_with_parent_names.csv")
 
     raw_data = CSV.read(disbursement_path, headers: true)
-    raw_data = DisbursementJournalExceptions.apply(raw_data)
+    result = DisbursementJournalExceptions.apply(raw_data)
+
+    filtered_data = result[:data]
+
     debit_data = CSV.read(debit_accounts_path, headers: true)
 
     # Create map from code to account name
@@ -35,7 +38,7 @@ class Accounting::DisbursementsController < ApplicationController
     @sundry_accounts = @account_buckets.last
 
     # Group transactions by Reference
-    @grouped_vouchers = raw_data.group_by { |row| row["Reference"] }.map do |reference, rows|
+    @grouped_vouchers = filtered_data.group_by { |row| row["Reference"] }.map do |reference, rows|
       {
         reference: reference,
         date: rows.first["TransactionDate"],
@@ -66,11 +69,14 @@ class Accounting::DisbursementsController < ApplicationController
     debit_accounts_path = Rails.root.join("app/assets/files/enriched_debit_accounts_with_parent_names.csv")
 
     @raw_data = CSV.read(disbursement_path, headers: true)
-    @raw_data = DisbursementJournalExceptions.apply(@raw_data)
-    debit_data = CSV.read(debit_accounts_path, headers: true) 
 
+    result = DisbursementJournalExceptions.apply(@raw_data)
 
+    @filtered_data = result[:data] || []
+    @excluded_refs = result[:excluded_refs] || []
 
+    # Select the actual rows that match the excluded refs
+    @excluded_rows = @raw_data.select { |row| @excluded_refs.include?(row['Reference']) }
   end
 
 

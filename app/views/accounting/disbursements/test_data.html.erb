@@ -1,22 +1,30 @@
-<h2>Filtered Disbursement Data</h2>
+<h2>Excluded Disbursement Rows (for inspection)</h2>
 
+<% headers = @raw_data.headers || [] %>
 
-<table border="1" cellpadding="5">
+<table class="table table-sm table-bordered">
   <thead>
     <tr>
-      <% headers = @raw_data.first&.headers || [] %>
-      <% headers.each do |header| %>
-        <th><%= header %></th>
+      <% headers.each do |h| %>
+        <th><%= h %></th>
       <% end %>
     </tr>
   </thead>
+
   <tbody>
-    <% @raw_data.each do |row| %>
+    <% @excluded_rows.each do |row| %>
       <tr>
-        <% headers.each do |header| %>
-          <td><%= row[header] %></td>
+        <% headers.each do |h| %>
+          <td><%= row[h] %></td>
         <% end %>
       </tr>
     <% end %>
   </tbody>
 </table>
+
+<h4>Excluded references</h4>
+<ul>
+  <% @excluded_refs.each do |ref| %>
+    <li><%= ref %></li>
+  <% end %>
+</ul>
