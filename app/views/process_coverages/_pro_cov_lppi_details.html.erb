@@ -134,7 +134,7 @@
         <% end %>
         <hr>
         <div class="row">
-          <% if process_coverage.reprocess_status.nil? && process_coverage.reprocess.nil? && process_coverage.approved? %>
+          <% if process_coverage.reprocess_status.nil? && process_coverage.reprocess.nil? && [process_coverage.approved?, process_coverage.denied?].include?(true) %>
             <div class="col-3">REPROCESS?</div>
             <div class="col-2">:</div>
             <div class="col-6">
