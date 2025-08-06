@@ -87,6 +87,12 @@
                         class: "dropdown-item", 
                         data: {turbo_method: :get, turbo_confirm: "return confirm('Are you sure do you want to transfer to MIS?')" } %>
                   <% end %>
+              
+              <% if process_coverage.group_remit.agreement.cooperative.geo_region.branch.territory_id == 3 %>
+                     <%= link_to "Add Collection Receipt", "#", class: "dropdown-item", data: { bs_toggle: "modal", bs_target: "#addCollectionReceiptModal-#{process_coverage.id}" } %>                
+              <% end %>
+
+
 
                   <% if process_coverage.group_remit.agreement.plan.acronym == "LPPI" %>
                     <%#= button_to "Recompute Coop SF",
@@ -95,6 +101,7 @@
                         class: "btn btn-sm btn-warning me-2",
                         form: { data: { turbo: false } },
                         onclick: "return confirm('Recompute all coverages?')" %>
+                        
 
                     <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) %>
                       <%= button_to "Recompute",
@@ -104,6 +111,7 @@
                           form: { data: { turbo: false } },
                           data: {turbo_method: :get, turbo_confirm: "return confirm('Recompute all coverages?')" } %>
                     <% end %>
+                    
                   <% end %>
 
 
@@ -132,3 +140,5 @@
     </div>
   <% end %>
 </div>
+
+<%= render partial: "process_coverages/partials/add_collection_receipts_modal", locals: { process_coverage: process_coverage } %>

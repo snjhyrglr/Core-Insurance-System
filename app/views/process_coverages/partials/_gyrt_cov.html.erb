@@ -38,11 +38,13 @@
   <td>
     <%= cov.get_terms %>
   </td>
-  <td>
-    <% cov.get_benefits.each do |ben| %>
-      <%= content_tag :small, "#{ben.benefit}: #{to_curr(ben.coverage_amount)}" %> <br>
-    <% end %>
-  </td>
+  <% if ["GBLISS", "GYRT"].include?(process_coverage.group_remit.agreement.plan.acronym) %>
+    <td>
+      <% cov.get_benefits.each do |ben| %>
+        <%= content_tag :small, "#{ben.benefit}: #{to_curr(ben.coverage_amount)}" %> <br>
+      <% end %>
+    </td>
+  <% end %>
   <td>
     <%= to_curr(cov.premium) %>
   </td>

@@ -1,7 +1,7 @@
 class LoanInsurance::Batch < Batch
   self.table_name = "loan_insurance_batches"
 
-  attr_accessor :encoded_premium, :encoded_unused
+  attr_accessor :encoded_premium, :encoded_unused, :coop_bank, :full_payment_date, :particulars
   include CoverageStatus
 
   # after_save :pfrs_contract_save
@@ -30,6 +30,8 @@ class LoanInsurance::Batch < Batch
   has_many :reserves, through: :reserve_batches, class_name: "Actuarial::Reserve"
   has_many :adjusted_coverages, as: :coverageable, dependent: :destroy
   has_many :coverage_notifications, as: :coverageable, dependent: :destroy
+  has_many :voucher_requests, as: :requestable, dependent: :destroy, class_name: 'Accounting::VoucherRequest'
+
 
   #* Class Methods *#
   def self.recompute(batches, current_user=nil)
@@ -446,6 +448,11 @@ class LoanInsurance::Batch < Batch
 
   def check_md_reco
     self.batch_remarks.where(status: 2).count
+  end
+
+  def compute_unused_premium(full_payment_date)
+    unused_term = compute_terms(expiry_date, full_payment_date.to_date)
+    (loan_amount / 1000) * (rate.monthly_rate * unused_term)
   end
 
 
@@ -889,7 +896,7 @@ class LoanInsurance::Batch < Batch
   def find_loan_rate(agreement)
     # self.rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age).where("? BETWEEN min_amount AND max_amount", loan_amount).first
     date_checker = Date.parse("0001-01-01")
-    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age)
+    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ? AND active = ?", age, age, true)
 
     if age_loan_rate.empty?
       if coop_member.member.birth_date == date_checker

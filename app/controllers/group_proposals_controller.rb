@@ -77,7 +77,7 @@ class GroupProposalsController < ApplicationController
         format.html { redirect_to new_group_proposal_path, alert: "Cooperative and Plan selected already exists." }
       else
 
-        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team], params[:group_proposal][:comm_type], @remit_type)
+        @agreement = @group_proposal.create_agreement(ctr.to_s.rjust(4, '0'), params[:group_proposal][:team], params[:group_proposal][:comm_type], @remit_type, params[:group_proposal][:coop_sf], params[:group_proposal][:agent_sf])
         @agreement.creator = current_user
         
         if @group_proposal.save

@@ -127,9 +127,25 @@ class DashboardsController < ApplicationController
       @for_receipts = Treasury::CashierEntry.total_life_collection_receipts_pending(@agreements, @selected_year.to_i)
       @pending_agent_com = Treasury::CashierEntry.pending_agent_com(@agreements, @selected_year.to_i)
 
+      # SII
+      @sii_total_premium = Treasury::CashierEntry.total_sii_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_sii_premium_new(@agreements, @selected_year)
+      # Gbliss
+      @gbliss_total_premium = Treasury::CashierEntry.total_gbliss_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_gbliss_premium_new(@agreements, @selected_year)
+
+      # SIP
+      @sip_total_premium = Treasury::CashierEntry.total_sip_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_sip_premium_new(@agreements, @selected_year)
+      
+      # KOOPAMILYA
+      @koopamilya_total_premium = Treasury::CashierEntry.total_koopamilya_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_koopamilya_premium_new(@agreements, @selected_year)
+      
+      # YES 
+      @yes_total_premium = Treasury::CashierEntry.total_yes_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_yes_premium_new(@agreements, @selected_year)
+
       @lppi_total_premium = Treasury::CashierEntry.total_lppi_premium_old(@agreements, @selected_year) + Treasury::CashierEntry.total_lppi_premium_new(@agreements, @selected_year)
       @total_gross_premium = @total_old_premium + @total_life_collection_receipts.sum(:amount)
       # binding.irb
+
+
 
       @sorted_plans = @full_plans_data.sort_by do |plan_name, count|
         premium_value = case plan_name
@@ -137,6 +153,16 @@ class DashboardsController < ApplicationController
                           @lppi_total_premium
                         when 'GROUP YEARLY RENEWABLE TERM'
                           @gyrt_total_premium
+                        when 'SAVINGS INCENTIVE INSURANCE'
+                          @sii_total_premium
+                        when "GROUP BASIC LIFE INSURANCE SECURITY SYSTEM"
+                          @gbliss_total_premium
+                        when "STUDENT INSURANCE PLAN"
+                          @sip_total_premium 
+                        when "KOOPAMILYA"
+                          @koopamilya_total_premium
+                        when "YOUTH ELDERLY SHIELD"
+                          @yes_total_premium
                         else
                           0
                         end
@@ -354,16 +380,21 @@ class DashboardsController < ApplicationController
     @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untransmitted
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
-
+    @returned_to_mis = GroupRemit.includes(process_coverage: :process_remarks).where(process_remarks: { status: :returned_to_mis }).where(status: :pending).where(process_coverage: { branch: current_user.userable.branch.territory.branches })
+    @returned = @returned_to_mis
     # @corrected = LoanInsurance::Batch.corrected_batches
     # @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
     @corrected2 = GroupRemit.remittance_with_corrected_lppi
     @for_correction2 = GroupRemit.remittance_with_for_correction_lppi
 
     @lppi_corrections = LoanInsurance::Batch.joins(:batch_remarks).where(creator_id: current_user, batch_remarks: { status: 7 })
-
     if params[:search].present?
-      @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
+      if params[:type] == "returned_to_mis"
+        @returned_to_mis =  @returned_to_mis.pagy_search(params[:search])
+        @pagy_returned, @returned = pagy_meilisearch(@returned_to_mis, limit: 10)
+      else
+        @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
+      end
     end
 
     respond_to do |format|

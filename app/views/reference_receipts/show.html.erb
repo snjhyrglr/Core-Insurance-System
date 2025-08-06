@@ -3,7 +3,8 @@
   <h2 class="fw-bold">
     Acknowledgment Receipt No: <span class="text-primary"><%= @reference_receipt.ref_no %></span>
   </h2>
-  <p class="text-muted">Date: <%= @reference_receipt.ref_date.strftime("%B %d, %Y") %></p>
+  <p class="text-muted">Date:   <%= @reference_receipt.ref_date.present? ? @reference_receipt.ref_date.strftime("%B %d, %Y") : "—" %>
+</p>
 
   <!-- Back Button -->
   <%= link_to "← Back to List", reference_receipts_path, class: "btn btn-outline-secondary mt-2" %>

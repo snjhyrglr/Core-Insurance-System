@@ -4,8 +4,14 @@ class ProcessCoverage < ApplicationRecord
   ActiveRecord_Relation.include Pagy::Meilisearch
 
   meilisearch do
+    attribute :id
+    
     attribute :group_remit do
       self.group_remit.name
+    end
+
+    attribute :reference_receipt do
+      self.group_remit&.reference_receipts&.map { |r| r.ref_no }
     end
 
     attribute :cooperative do
@@ -83,9 +89,9 @@ class ProcessCoverage < ApplicationRecord
     end
 
     # Configure searchable attributes
-    searchable_attributes [:group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names,
+    searchable_attributes [:id, :group_remit, :cooperative, :plan, :agent, :member_first_names, :member_last_names,
                           :group_remit_description, :agreement_moa_no, :agreement_description,
-                          :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name]
+                          :cooperative_acronym, :plan_acronym, :official_receipt, :agent_first_name, :agent_last_name, :reference_receipt]
 
     # Configure filterable attributes
     filterable_attributes [:processor_id, :status, :branch_id, :territory_id]
@@ -103,7 +109,7 @@ class ProcessCoverage < ApplicationRecord
 
   belongs_to :group_remit, optional: true
   belongs_to :agent, optional: true
-
+  
   belongs_to :processor, class_name: "Employee", optional: true
   belongs_to :approver, class_name: "Employee", optional: true
   belongs_to :team, optional: true
@@ -192,7 +198,7 @@ class ProcessCoverage < ApplicationRecord
 
   scope :territory_for_reprocess_approval, -> (current_user){
   includes(:group_remit).where(reprocess_status: :reprocess_requested, branch_id: current_user.userable.branch.territory.branches.pluck(:id)).order(created_at: :asc)
-}
+  }
 
   scope :for_process_analyst_coverages, -> (current_user) {
     includes(:group_remit).where(status: [:for_process, :pending], processor: current_user.userable)

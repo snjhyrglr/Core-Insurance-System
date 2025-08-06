@@ -1,6 +1,9 @@
 require 'sidekiq/web'
 
 Rails.application.routes.draw do
+  namespace :accounting do
+    get 'disbursements/index'
+  end
   namespace :agent do
   end
   resources :reference_receipts
@@ -22,7 +25,11 @@ Rails.application.routes.draw do
   resources :lppi_rate_matrices do
     get :selected_comm, on: :collection
   end
-  resources :targets
+
+  resources :targets do
+    get :reindex, on: :collection
+  end
+
   resources :coverage_notifications
   # * API routes *#
   post 'api/nonlife/invoice_requests', action: :create, controller: 'api/nonlife/invoice_requests'
@@ -461,6 +468,8 @@ Rails.application.routes.draw do
       post :approve, on: :member
       post :revert, on: :member
       post :notify, on: :member
+      get :req_payment_form, on: :member
+      post :request_payment, on: :member
       collection do
         get :approve_all
         get :approve_all_without_checking
@@ -502,6 +511,7 @@ Rails.application.routes.draw do
     end
 
     resources :rates do
+      post :change_status, on: :member
       resources :riders
     end
 
@@ -687,7 +697,10 @@ Rails.application.routes.draw do
     get :gen_csv, on: :collection
     get :set_processor, on: :member
     get :search, on: :collection
+    get :edit_collection_receipt, on: :member
     patch :recompute_coop_sf, on: :member
+    patch :add_collection_receipt, on: :member
+    
   end
 
   get 'product_csv', to: 'process_coverages#product_csv'

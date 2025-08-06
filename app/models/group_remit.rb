@@ -9,8 +9,11 @@ class GroupRemit < ApplicationRecord
 
   meilisearch index_uid: 'agent_group_remits' do
     attribute :name, :searchable_or_no, :status
-    searchable_attributes [:name, :searchable_or_no]
-    filterable_attributes [:searchable_or_no, :name]
+    attribute :coop_name do 
+      self.agreement.cooperative.name
+    end
+    searchable_attributes [:name, :searchable_or_no, :coop_name]
+    filterable_attributes [:searchable_or_no, :name, :coop_name]
   end
 
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
@@ -1086,7 +1089,18 @@ end
   # end
 
   # coop_sf
-  batches.sum(:coop_sf_amount)
+  if type == "LoanInsurance::GroupRemit"
+    coop_sf = 0
+    batches.each do |batch|
+      chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+      coop_sf += chosen_coop_sf.round(2)
+    end
+    coop_sf
+  else
+    batches.sum(:coop_sf_amount)
+  end
+
+  # batches.sum(:coop_sf_amount)
 end
 
   def total_excess(type)
@@ -1135,8 +1149,9 @@ end
 
         initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
 
-        final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
-        unused  += final_unuse
+        # final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
+        # unused  += final_unuse
+        unused  += initial_unused
       end
 
 

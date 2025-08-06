@@ -96,7 +96,9 @@
                   <th scop="col">Invoice</th>
                   <th scope="col">Effectivity - Expiry</th>
                   <th scope="col">Terms</th>
-                  <th scope="col">Benefits</th>
+                  <% if ["GBLISS", "GYRT"].include?(process_coverage.group_remit.agreement.plan.acronym) %>
+                    <th scope="col">Benefits</th>
+                  <% end %>
                   <th scope="col">Due</th>
                   <th scope="col">Paid</th>
                   <th scope="col">Coop SF</th>

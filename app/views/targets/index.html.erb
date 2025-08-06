@@ -1,41 +1,160 @@
 <%= content_tag :h1, "List of Targets" %>
 
-
 <div class="text-end mb-3">
   <%= link_to new_target_path, class: 'btn btn-primary' do %>
     New Target
   <% end %>
 </div>
 
+<!-- Search Form -->
+<div class="card mb-4">
+  <div class="card-body bg-light">
+    <%= form_with url: targets_path, method: :get, local: true, class: "search-form" do |form| %>
+      <div class="row g-3">
+        <!-- Text Search -->
+        <div class="col-md-3">
+          <%= form.label :search, 'Search', class: 'form-label text-secondary' %>
+          <%= form.text_field :search, 
+                              value: params[:search], 
+                              placeholder: "Agent/Plan/Region/Territory", 
+                              class: "form-control",
+                              autocomplete: "off" %>
+        </div>
 
+        <!-- Agent Filter -->
+        <div class="col-md-2">
+          <%= form.label :agent_id, 'Agent', class: 'form-label text-secondary' %>
+          <%= form.select :agent_id, 
+                          [['All Agents', '']] + Agent.all.order(:last_name, :first_name).map { |agent| [agent.to_s, agent.id] }, 
+                          { selected: params[:agent_id] }, 
+                          class: 'form-select' %>
+        </div>
+
+        <!-- Plan Filter -->
+        <div class="col-md-2">
+          <%= form.label :plan_id, 'Plan', class: 'form-label text-secondary' %>
+          <%= form.select :plan_id, 
+                          [['All Plans', '']] + Plan.all.order(:name).map { |plan| [plan.name, plan.id] }, 
+                          { selected: params[:plan_id] }, 
+                          class: 'form-select' %>
+        </div>
+
+        <!-- Geo Region Filter -->
+        <div class="col-md-2">
+          <%= form.label :geo_region_id, 'Geo Region', class: 'form-label text-secondary' %>
+          <%= form.select :geo_region_id, 
+                          [['All Regions', '']] + GeoRegion.all.order(:name).map { |region| [region.name, region.id] }, 
+                          { selected: params[:geo_region_id] }, 
+                          class: 'form-select' %>
+        </div>
+
+        <!-- Territory Filter -->
+        <div class="col-md-2">
+          <%= form.label :territory_id, 'Territory', class: 'form-label text-secondary' %>
+          <%= form.select :territory_id, 
+                          [['All Territories', '']] + Territory.all.order(:name).map { |territory| [territory.name, territory.id] }, 
+                          { selected: params[:territory_id] }, 
+                          class: 'form-select' %>
+        </div>
+
+        <!-- Fiscal Year Filter -->
+        <div class="col-md-2">
+          <%= form.label :fiscal_year_id, 'Fiscal Year', class: 'form-label text-secondary' %>
+          <%= form.select :fiscal_year_id, 
+                          [['All Years', '']] + FiscalYear.all.order(:name).map { |fy| [fy.name, fy.id] }, 
+                          { selected: params[:fiscal_year_id] }, 
+                          class: 'form-select' %>
+        </div>
+
+        <!-- Amount Range -->
+        <div class="col-md-3">
+          <%= form.label :amount_min, 'Amount Range', class: 'form-label text-secondary' %>
+          <div class="d-flex gap-1">
+            <%= form.number_field :amount_min, 
+                                  placeholder: 'Min Amount',
+                                  value: params[:amount_min],
+                                  class: 'form-control' %>
+            <%= form.number_field :amount_max, 
+                                  placeholder: 'Max Amount',
+                                  value: params[:amount_max],
+                                  class: 'form-control' %>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-md-4 d-flex align-items-end gap-2">
+          <%= form.submit "Search", class: "btn btn-primary" %>
+          <%= link_to "Clear", targets_path, class: "btn btn-secondary" %>
+          <%= link_to "Reindex", reindex_targets_path, class: "btn btn-warning" %>
+          <%= link_to targets_path(format: :xlsx, 
+                                  search: params[:search],
+                                  agent_id: params[:agent_id],
+                                  plan_id: params[:plan_id],
+                                  geo_region_id: params[:geo_region_id],
+                                  territory_id: params[:territory_id],
+                                  fiscal_year_id: params[:fiscal_year_id],
+                                  amount_min: params[:amount_min],
+                                  amount_max: params[:amount_max]), 
+                                  class: "btn btn-success" do %>
+            <i class="bi bi-file-earmark-excel"></i> Export
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Results Count -->
+<% if search_params_present? %>
+  <div class="alert alert-info">
+    <i class="bi bi-search"></i> 
+    Found <%= @pagy.count %> target(s) 
+    <% if params[:search].present? %>
+      for "<%= params[:search] %>"
+    <% end %>
+  </div>
+<% end %>
+
+<!-- Targets Table -->
+<div class="table-responsive">
   <table class="table table-striped table-bordered table-hover">
     <thead>
       <tr>
-      <th>#</th>
-            <th>Agent</th>
-            <th>Amount</th>
-            <th></th>
-        </tr>
+        <th>#</th>
+        <th>Agent</th>
+        <th>Plan</th>
+        <th>Geo Region</th>
+        <th>Territory</th>
+        <th>Fiscal Year</th>
+        <th>Amount</th>
+        <th>Actions</th>
+      </tr>
     </thead>
 
     <tbody>
       <% @targets.each do |target| %>
         <tr>
-
-        <th scope="row"><%= target.id %></th>
-        <td><%= target.agent %> 
-          <%= content_tag :small, target.plan.acronym, class: "text-secondary" %> |
-          <%= content_tag :small, target.geo_region, class: "text-secondary" %>
-        </td>
-        <td><%= to_curr(target.amount) %></td>
-    
+          <th scope="row"><%= target.id %></th>
+          <td><%= target.agent %></td>
+          <td><%= target.plan.name %></td>
+          <td><%= target.geo_region.name %></td>
+          <td><%= target.territory.name %></td>
+          <td><%= target.fiscal_year.name %></td>
+          <td><%= to_curr(target.amount) %></td>
           <td>
             <%= link_to 'View', target, class: 'btn btn-secondary btn-sm' %>
             <%= link_to 'Edit', edit_target_path(target), class: 'btn btn-secondary btn-sm' %>
             <%= link_to "Delete", target, class: "btn btn-danger btn-sm", method: :delete, data: { "turbo-method": :delete, turbo_confirm: "Are you sure?" } %>
           </td>
-
         </tr>
       <% end %>
     </tbody>
   </table>
+</div>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-end mb-3">
+  <% if @pagy.pages > 1 %>
+    <%== pagy_bootstrap_nav(@pagy) %>
+  <% end %>
+</div>
