@@ -632,7 +632,8 @@ class LoanInsurance::Batch < Batch
           rider_prem = 0
         end
 
-        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem + rider_prem
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem.to_d + rider_prem
+
         # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + rider_prem
         self.premium = self.system_premium
       else
@@ -674,7 +675,7 @@ class LoanInsurance::Batch < Batch
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
     coop_id = previous_batch.group_remit.cooperative.id
-
+    # binding.pry if previous_batch.last_name == 'VILLARAZA'
     if Cooperative::NET_UNUSED.include?(coop_id)
       if previous_batch.present?
         previous_batch.coop_sf_amount = self.rate.present? ? previous_batch.premium * (self.rate.coop_sf / 100) : 0
@@ -690,6 +691,8 @@ class LoanInsurance::Batch < Batch
       else
         self.system_unused = (((prev_prem) / previous_batch.terms ) * unused_term)
       end
+
+      self.unused = self.system_unused
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
