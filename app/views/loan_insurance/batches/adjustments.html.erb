@@ -47,7 +47,7 @@
                     Action
                   </button>
                   <ul class="dropdown-menu" aria-labelledby="ddButton1">
-                    <% if current_user.userable_type == "CoopUser" || (current_user.is_und? &&  batch.group_remit.mis_entry?) %>
+                    <% if current_user.userable_type == "CoopUser" || current_user.is_und? %>
                       <%= button_to "Accept", accept_adjustment_loan_insurance_batch_path(batch, ac: ac, type: "accept"), data: { turbo: false}, method: :post, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
                       <%= button_to "Adjust Coverage", accept_adjustment_loan_insurance_batch_path(batch, ac: ac, type: "asis"), data: { turbo: false}, method: :post , onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>
                     <% end %>
