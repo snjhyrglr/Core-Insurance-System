@@ -1141,29 +1141,26 @@ end
       initial_unused = 0.0
 
       filtered_batches.each do |batch|
-        chosen_prem =
-        if batch.adjusted_prem.to_d > 0
-          batch.adjusted_prem.to_d
-        elsif batch.system_premium.to_d > 0
-          batch.system_premium.to_d
-        else
-          batch.premium.to_d
-        end
-        prem += chosen_prem.round(2)
+        chosen_prem = if batch.adjusted_prem.to_d > 0
+                        batch.adjusted_prem.to_d
+                      elsif batch.system_premium.to_d > 0
+                        batch.system_premium.to_d
+                      else
+                        batch.premium.to_d
+                      end
 
-        chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+        chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
         coop_sf += chosen_coop_sf.round(2)  # FIXED: use += here
-        initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
+        initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse : batch.unused
         final_unuse = (initial_unused.to_d - batch.excess.to_d) < 0 ? 0 : (initial_unused.to_d - batch.excess.to_d)
-        unused  += final_unuse
+        chosen_prem = (chosen_prem.to_d - initial_unused.to_d) < 0 ? 0 : chosen_prem
+
+        unused  += final_unuse if chosen_prem > 0
+        prem += chosen_prem
       end
 
-
      result = prem - coop_sf - unused
-
      result
-
-
     else
       filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
     end
