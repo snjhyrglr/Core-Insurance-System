@@ -514,6 +514,10 @@ class LoanInsurance::Batch < Batch
       self.premium_due = 0
     end
 
+    if self.adjusted_unuse.present? && self.adjusted_unuse > self.adjusted_prem
+      self.excess = (self.adjusted_unuse - self.adjusted_prem).abs
+    end
+
     # if agreement.with_markup == true
     #   self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
     # else
