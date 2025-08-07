@@ -8,7 +8,7 @@ class LppiImportService
     @agreement = @group_remit.agreement
     @current_user = current_user
 
-    
+
 
     @headers = [
       "No", "Certificate No.", "Last Name", "First Name", "Middle Name", "Suffix", "Marital Status", "Birthdate", "Gender",
@@ -45,7 +45,7 @@ class LppiImportService
     # missing_headers = check_missing_headers("Listing", @headers, headers)
     # return missing_headers if missing_headers
 
-    
+
 
 
     total_members = spreadsheet.drop(1).count
@@ -98,19 +98,19 @@ class LppiImportService
   #   begin
   #     rows = @spreadsheet.sheet(sheet_name).parse
 
-  
+
   #     # Peek ahead to determine which headers to use
   #     sample_row = rows[14] || []
   #     headers_to_use = sample_row.include?("Maturity Date") ? @headers_with_maturity : @headers
-      
+
   #     file = rows[14..-1].map do |row|
   #       headers_to_use.zip(row).to_h
   #     end.delete_if { |row| row.values.all?(&:blank?) }
-  
+
   #   rescue RangeError
   #     return nil
   #   end
-  
+
   #   file
   # end
 
@@ -118,23 +118,23 @@ class LppiImportService
   def parse_file(sheet_name)
     begin
       rows = @spreadsheet.sheet(sheet_name).parse
-  
+
       # Dynamically locate the actual header row by checking for known keywords
       # like "Maturity Date" or "Last Name" within the first few rows.
       header_row_index = rows.find_index do |row|
         row&.include?("Maturity Date") || row&.include?("Last Name")
       end
-  
+
       return nil unless header_row_index
-  
+
       sample_row = rows[header_row_index]
       headers_to_use = sample_row.include?("Maturity Date") ? @headers_with_maturity : @headers
-  
+
       # Map each data row (after the header row) to a hash using the selected headers
       file = rows[(header_row_index)..-1].map do |row|
         headers_to_use.zip(row).to_h
       end.reject { |row| row.values.all?(&:blank?) }
-  
+
     rescue RangeError => e
       Rails.logger.error("RangeError while parsing file: #{e.message}")
       return nil
@@ -142,11 +142,11 @@ class LppiImportService
       Rails.logger.error("Unexpected error while parsing file: #{e.class} - #{e.message}")
       raise e
     end
-  
+
     file
   end
-  
-  
+
+
   def check_missing_headers(sheet_name, expected_headers, actual_headers)
     missing_headers = expected_headers - actual_headers
     if missing_headers.any?
@@ -158,40 +158,22 @@ class LppiImportService
 
   def extract_batch_data(row)
     {
-      # first_name: row["FIRST_NAME"].to_s.squish.upcase,
-      # middle_name: row["MIDDLE_NAME"].to_s.squish.upcase,
-      # last_name: row["LAST_NAME"].to_s.squish.upcase,
-      # # birth_date: row["BIRTHDATE"],
-      # birth_date: row["BIRTHDATE"].nil? ? "0001-01-01" : row["BIRTHDATE"],
-      # effectivity_date: row["EFFECTIVITY_DATE"].presence,
-      # expiry_date: row["EXPIRY_DATE"].presence,
-      # release_date: row["RELEASE_DATE"].presence,
-      # maturity_date: row["MATURITY_DATE"].presence,
-      # loan_amount: row["LOAN_AMOUNT"].to_d,
-      # loan_type: row["LOAN_TYPE"].to_s.squish.upcase,
-      # premium: @current_user.is_mis? && row["PREMIUM"].present? ? row["PREMIUM"].to_f : nil,
-      # unused: @current_user.is_mis? && row["UNUSED"].present? ? row["UNUSED"].to_f : nil,
-      # unused_eff_date: row["UNUSED_EFF_DATE"].present? ? row["UNUSED_EFF_DATE"] : nil,
-      # unused_loan_amount: row["UNUSED_LOAN_AMOUNT"].present? ? row["UNUSED_LOAN_AMOUNT"].to_f : nil,
-      # unused_loan_type: row["UNUSED_LOAN_TYPE"].to_s.squish.upcase,
-      # reference_id: @current_user.is_mis? && row["REFERENCE_ID"].present? ? row["REFERENCE_ID"].to_s.squish.upcase : nil
-
       certificate_no: capitalize_then_squish(row["Certificate No."]),
       last_name: capitalize_then_squish(row["Last Name"]),
       first_name: capitalize_then_squish(row["First Name"]),
       middle_name: capitalize_then_squish(row["Middle Name"]),
       marital_status: capitalize_then_squish(row["Marital Status"]),
       suffix: capitalize_then_squish(row["Suffix"]),
-      birth_date: row["Birthdate"],
+      birth_date: parse_date(row["Birthdate"]),
       gender: capitalize_then_squish(row["Gender"]),
-      release_date: row["Release Date"].presence,
-      maturity_date: row["Maturity Date"].presence,
+      release_date: parse_date(row["Release Date"]),
+      maturity_date: parse_date(row["Maturity Date"]),
       sum_insured: row["Sum Insured"].to_f,
-      effectivity_date: row["Effectivity Date"],
-      expiry_date: row["Expiry Date"],
+      effectivity_date: parse_date(row["Effectivity Date"]),
+      expiry_date: parse_date(row["Expiry Date"]),
       loan_type: row["Loan Type"],
       premium: row["Gross Premium"].to_f,
-      unused_eff_date: row["Unuse Effectivity Date"],
+      unused_eff_date: parse_date(row["Unuse Effectivity Date"]),
       unused_loan_amount: row["Unuse Loan Amount"].to_f,
       unused_prem: row["Unused Premium"].to_f
     }
@@ -199,6 +181,49 @@ class LppiImportService
 
   def capitalize_then_squish(value)
     value.to_s.squish.upcase
+  end
+
+  def parse_date(date_value)
+    return nil if date_value.blank?
+
+    # If it's already a Date object, return it
+    return date_value if date_value.is_a?(Date)
+
+    # Convert to string and clean it up
+    date_string = date_value.to_s.strip
+
+    begin
+      # Try parsing with Date.parse first (handles most common formats)
+      return Date.parse(date_string)
+    rescue ArgumentError
+      # If Date.parse fails, try specific formats
+      begin
+        # Try MM/DD/YYYY format
+        if date_string.match?(/^\d{1,2}\/\d{1,2}\/\d{4}$/)
+          parts = date_string.split('/')
+          day, month, year = parts[0].to_i, parts[1].to_i, parts[2].to_i
+          # If day > 12, assume DD/MM/YYYY, otherwise MM/DD/YYYY
+          if day > 12 && day <= 31 && month <= 12
+            return Date.strptime(date_string, '%d/%m/%Y')
+          else
+            return Date.strptime(date_string, '%m/%d/%Y')
+          end
+        end
+
+        # Try MM-DD-YYYY format
+        if date_string.match?(/^\d{1,2}-\d{1,2}-\d{4}$/)
+          return Date.strptime(date_string, '%m-%d-%Y')
+        end
+
+        # If all else fails, log the error and return default date
+        Rails.logger.warn("Failed to parse date: #{date_string}")
+        return Date.parse("0001-01-01") # Default invalid date as used in the codebase
+
+      rescue ArgumentError => e
+        Rails.logger.warn("Failed to parse date with specific formats: #{date_string}. Error: #{e.message}")
+        return Date.parse("0001-01-01") # Default invalid date as used in the codebase
+      end
+    end
   end
 
   def find_or_initialize_member(batch_hash)
@@ -271,7 +296,7 @@ class LppiImportService
       unused = active_loans.find_by(loan_amount: batch_hash[:unused_loan_amount], effectivity_date: batch_hash[:unused_eff_date])
 
       if unused.nil? && !@current_user.is_mis? && !@group_remit.is_old_process?
-        create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.to_date&.strftime('%b %d, %Y')}. Please check and input manually.")
+        create_denied_member(member, "No existing loan with amount #{number_with_precision(batch_hash[:unused_loan_amount], :precision => 2, :delimiter => ',')} and effectivity date #{batch_hash[:unused_eff_date]&.strftime('%b %d, %Y')}. Please check and input manually.")
         return
       end
     # else
