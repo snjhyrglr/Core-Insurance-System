@@ -909,7 +909,7 @@ class GroupRemit < ApplicationRecord
     unused_prem = 0
 
     filtered_batches.each do |batch|
-      unused_prem += batch.adjusted_unuse.present? ? batch.adjusted_unuse : batch.unused
+      unused_prem += batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
     end
 
     unused_prem
