@@ -115,6 +115,7 @@ module Calculate
       if group_remit.agreement.plan.acronym == "KOOPamilya"
         agreement_benefit = group_remit.agreement.agreement_benefits.first
       end
+      
       agreement_benefit
     end
   end

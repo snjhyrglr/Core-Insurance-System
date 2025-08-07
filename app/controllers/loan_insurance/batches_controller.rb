@@ -288,8 +288,8 @@ class LoanInsurance::BatchesController < ApplicationController
         encoded_unused = params.dig(:loan_insurance_batch, :encoded_unused).presence&.to_d
 
         if current_user.is_und?
-          @batch.adjusted_prem = encoded_prem if encoded_prem != @batch.premium
-          @batch.adjusted_unuse = encoded_unused if encoded_unused != @batch.unused
+          @batch.adjusted_prem = encoded_prem
+          @batch.adjusted_unuse = encoded_unused
           net_prem = @batch.adjusted_prem.to_d - @batch.adjusted_unuse.to_d
           @batch.adjusted_premium_due = net_prem > 0 ? net_prem : 0
         end
