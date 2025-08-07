@@ -89,7 +89,7 @@
           </div>
           <% if batch.group_remit.agreement.unusable? %>
             <div class="form-floating mb-3 col-md-6" data-controller="number-formatter" data-loan-form-target="unusedPremium" >
-              <%= f.input :encoded_unused, as: :text, label: false, placeholder: 'Unused Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.unused }%>
+              <%= f.input :encoded_unused, as: :text, label: false, placeholder: 'Unused Premium', class: 'form-control', wrapper: false, input_html: {class: 'text-primary', data: {number_formatter_target: 'input'}, value: batch.adjusted_unuse.present? ? batch.adjusted_unuse : batch.unused }%>
               <%= f.label :encoded_unused, 'Unused Premium', class: 'ps-4' %>
             </div>
           <% end %>
