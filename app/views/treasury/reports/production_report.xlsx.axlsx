@@ -63,7 +63,7 @@ wb.add_worksheet(name: "Production Report") do |sheet|
 
   def life_headers
     [
-      "CR number", "CR date", "Name of Coop", "Coop Branch", "Plan", "Sales In-charged", "Region", "Territory", "Gross Premium", "Service Fee", "Net premium", "Unused"
+      "CR number", "CR date", "Name of Coop", "Coop Branch", "Plan", "Sales In-charged", "Region", "Territory", "Gross Premium", "Service Fee", "Net premium", "Unused", "Agent SF"
     ]
   end
 
@@ -95,7 +95,8 @@ wb.add_worksheet(name: "Production Report") do |sheet|
       fmt_amount(invoices.sum(:amount) != 0 ? invoices.sum(:amount) : rcpt.amount),
       fmt_amount(invoices.sum(:service_fee)),
       fmt_amount(invoices.sum(:deposit) != 0 ? invoices.sum(:deposit) : rcpt.amount),
-      fmt_amount(invoices.sum(:unuse))
+      fmt_amount(invoices.sum(:unuse)),
+      fmt_amount(rcpt.invoices.sum(:agent_com))
     ]
   end
 

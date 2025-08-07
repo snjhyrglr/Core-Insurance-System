@@ -108,12 +108,14 @@ module Calculate
         agreement_benefit = group_remit.agreement.agreement_benefits.find_by(id: insured_type)
       end
       # agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type) if agreement_benefit.nil?
-      agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type, min_age: ..self.age, max_age: self.age..) if agreement_benefit.nil?
-      agreement_benefit
-
+      if agreement_benefit.nil?
+        agreement_benefit = group_remit.agreement.agreement_benefits.find_by(insured_type: insured_type, min_age: ..self.age, max_age: self.age..)
+      end
+      # agreement_benefit
       if group_remit.agreement.plan.acronym == "KOOPamilya"
         agreement_benefit = group_remit.agreement.agreement_benefits.first
       end
+      agreement_benefit
     end
   end
 end
