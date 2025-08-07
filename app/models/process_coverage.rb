@@ -452,6 +452,7 @@ class ProcessCoverage < ApplicationRecord
     if group_remit&.cashier_entries&.present?
       approved_payments = self.group_remit&.cashier_entries&.posted
       approved_payments&.first&.nil? ? "-" : approved_payments&.first&.or_date
+      group_remit.mis_entry? ? group_remit.or_date : approved_payments&.first&.or_date
     else
       if group_remit&.mis_entry?
         if group_remit&.cashier_entries&.present?
