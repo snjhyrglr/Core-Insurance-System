@@ -503,7 +503,11 @@ class ProcessCoverage < ApplicationRecord
     if territory.nil?
       where(branch: current_user.userable.branch, status: :for_head_approval).order(process_date: :asc)
     else
-      where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), status: :for_head_approval).order(process_date: :asc)
+      if current_user.userable.branch.territory.id == 1
+        where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), status: [:for_head_approval, :for_vp_approval]).order(process_date: :asc)
+      else
+        where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), status: :for_head_approval).order(process_date: :asc)
+      end
     end
   end
   def self.filter_cov_list(current_user, cov_type, start_date, end_date, encoded_by=nil, mis_entry = nil)
@@ -870,7 +874,7 @@ class ProcessCoverage < ApplicationRecord
     if current_user.analyst?
       ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
     elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head?
-      (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable
+      (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable || (for_vp_approval? && group_remit.total_premium("approved") <= current_user.get_und_authority_level)
     elsif current_user.senior_officer?
       (for_head_approval? || for_vp_approval?) && current_user.senior_officer?
     end
