@@ -594,6 +594,7 @@ class LoanInsurance::Batch < Batch
           # else
           #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
+
         self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem
       end
 
@@ -630,6 +631,7 @@ class LoanInsurance::Batch < Batch
 
         # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # self.system_premium = self.premium
+
         if agreement.grace_period?
           self.grace_period_prem = (loan_amount / 1000) * ((rate.annual_rate / 12) / 2)
           # self.system_premium = ((loan_amount / 1000) * ((rate.annual_rate / 12) * terms)) + ((rate.annual_rate / 12) / 2)
