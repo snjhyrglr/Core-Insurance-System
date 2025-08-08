@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2025_08_06_053541) do
+ActiveRecord::Schema[7.0].define(version: 2025_08_08_030828) do
   create_table "accounting_check_vouchers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", options: "ENGINE=InnoDB ROW_FORMAT=DYNAMIC", force: :cascade do |t|
     t.date "date_voucher"
     t.string "voucher"
@@ -1809,6 +1809,7 @@ ActiveRecord::Schema[7.0].define(version: 2025_08_06_053541) do
     t.string "payor_address"
     t.string "payor_tin"
     t.string "fao"
+    t.string "code"
     t.index ["accountable_type", "accountable_id"], name: "index_payment_receipts_on_accountable"
     t.index ["branch_id"], name: "index_payment_receipts_on_branch_id"
     t.index ["creator_id"], name: "index_payment_receipts_on_creator_id"
