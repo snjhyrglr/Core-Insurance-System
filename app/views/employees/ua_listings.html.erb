@@ -1,0 +1,18 @@
+<h3>Lists of Employees</h3>
+
+<table class="table">
+  <thead>
+    <th>Name</th>
+    <th>Branch</th>
+    <th></th>
+  </thead>
+  <tbody>
+    <% @employees.each do |employee| %>
+      <tr>
+        <td><%= employee.get_fullname %></td>
+        <td><%= employee.branch.name %></td>
+        <td><%= link_to "Transfer", transfer_branch_employee_path(employee), class: "btn btn-primary btn-sm", data: { turbo_frame: "modal" } %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

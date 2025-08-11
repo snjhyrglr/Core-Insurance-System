@@ -136,7 +136,9 @@
           <% unless cov.voucher_requests.present? %>
             <%= link_to "Terminate (fully paid)", req_payment_form_loan_insurance_batch_path(cov), class: "dropdown-item", data: { turbo_frame: "reg_form_modal" }, data: {turbo_frame: "reg_form_modal_xl"} %>
           <% end %>          
-
+          <% if cov.adjusted_coverages.where(status: :approved).present? && process_coverage.for_process? %>
+            <%= link_to "Remove Subrate", remove_subrate_loan_insurance_batch_path(cov), class: "dropdown-item", onclick: "return confirm('Are you sure?')", data: { turbo_method: :post } %>
+          <% end %>
           <%# end %>
           <%# if cov.under_payment? %>
           <%#= link_to "Adjust U/P", update_batch_prem_process_coverage_path(process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>

@@ -1,12 +1,26 @@
 class LoanInsurance::BatchesController < ApplicationController
   include NotificationHelper
 
-  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify req_payment_form request_payment]
+  before_action :set_batch, only: %i[ show edit update destroy adjusted accept_adjustment cancel_coverage adjustments edit_birthdate update_birthdate cancel_md reconsider approve revert notify req_payment_form request_payment, remove_subrate]
   before_action :set_group_remit, only: %i[ new import edit filtered_batches add_remarks ]
 
 
   def req_payment_form
     @cooperative  = @batch.cooperative
+  end
+
+  def remove_subrate
+    @batch.adjusted_coverages.where(status: :approved).destroy_all
+    @batch.update(
+      adjusted_prem: 0, 
+      adjusted_unuse: 0, 
+      adjusted_coop_sf: 0, 
+      adjusted_agent_sf: 0, 
+      adjusted_premium_due: 0, 
+      substandard: false
+    )
+
+    redirect_to @batch.group_remit.process_coverage, notice: "Subrate removed."
   end
 
   def request_payment
