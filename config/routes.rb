@@ -205,7 +205,12 @@ Rails.application.routes.draw do
   end
   # resources :denied_dependents
 
-  resources :anniversaries, :agent_groups, :departments, :coop_users, :employees, :product_benefits
+  resources :anniversaries, :agent_groups, :departments, :coop_users, :product_benefits
+
+  resources :employees do
+    get :transfer_branch, on: :member
+    get :ua_listings, on: :collection
+  end
 
   resources :plans do
     get :selected, on: :member
@@ -460,6 +465,7 @@ Rails.application.routes.draw do
       get :adjusted, on: :member
       post :accept_adjustment, on: :member
       post :cancel_coverage, on: :member
+      post :remove_subrate, on: :member
       get :adjustments, on: :member
       get :edit_birthdate, on: :member
       patch :update_birthdate, on: :member

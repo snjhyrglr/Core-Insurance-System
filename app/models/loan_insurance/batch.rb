@@ -88,6 +88,13 @@ class LoanInsurance::Batch < Batch
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium)
       end
 
+      batch.premium_due = batch.premium.to_f - batch.unused.to_f
+
+      if batch.premium_due < 0
+        batch.excess = batch.premium_due.abs
+        batch.premium_due = 0
+      end
+
       ctr += 1 if batch.save!
     end
     return ctr
@@ -765,8 +772,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def get_under_over_payment
-    if adjusted_premium_due > 0
-       system_premium - adjusted_premium_due
+    if adjusted_premium_due.to_f > 0
+       system_premium - adjusted_premium_due.to_f
     else
       system_premium - premium
     end
@@ -853,7 +860,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_coop_sf
-    adjusted_coop_sf > 0 ? adjusted_coop_sf : coop_sf_amount
+    adjusted_coop_sf.to_f > 0 ? adjusted_coop_sf.to_f : coop_sf_amount
     # if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
     #   adjusted_coop_sf
     # else

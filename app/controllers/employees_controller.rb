@@ -1,6 +1,6 @@
 class EmployeesController < ApplicationController
-  before_action :set_employee, only: %i[ show edit update destroy ]
-  before_action :authenticate_user!, only: %i[ index show edit update destroy ]
+  before_action :set_employee, only: %i[ show edit update destroy transfer_branch ]
+  before_action :authenticate_user!, only: %i[ index show edit update destroy transfer_branch ]
 
   # GET /employees or /employees.json
   def index
@@ -12,6 +12,13 @@ class EmployeesController < ApplicationController
 
   # GET /employees/1 or /employees/1.json
   def show
+  end
+
+  def transfer_branch
+  end
+
+  def ua_listings
+    @employees = Employee.where(branch_id: current_user.userable.branch.territory.branches.pluck(:id), department_id: 17)
   end
 
   # GET /employees/new
