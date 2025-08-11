@@ -14,7 +14,7 @@ class PaymentReceipt < ApplicationRecord
   belongs_to :payment, optional: true
   belongs_to :accountable, polymorphic: true
   belongs_to :branch
-  belongs_to :creator, class_name: 'User'
+  belongs_to :creator, class_name: 'User', optional: true
   belongs_to :editor, class_name: 'User', optional: true
 
   # has_many :invoices, class_name: "Treasury::9CashierEntries", foreign_key: "invoice_id"
