@@ -61,6 +61,13 @@ class LoanInsurance::Batch < Batch
       end
 
       # prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      batch.premium_due = batch.premium.to_f - batch.unused.to_f
+
+      if batch.premium_due < 0
+        batch.excess = batch.premium_due.abs
+        batch.premium_due = 0
+      end
+
       prem = if batch.group_remit.is_old_process?
                batch.premium
              elsif batch.adjusted_premium_due > 0
@@ -72,7 +79,7 @@ class LoanInsurance::Batch < Batch
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
       end
-
+      
       if batch.rate.riders.present?
         rider_prem = batch.get_total_rider_prem
         batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
@@ -86,13 +93,6 @@ class LoanInsurance::Batch < Batch
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium - batch.coop_sf_amount)
       else
         batch.agent_sf_amount = batch.send(:calculate_service_fee,batch.rate.agent_sf, premium)
-      end
-
-      batch.premium_due = batch.premium.to_f - batch.unused.to_f
-
-      if batch.premium_due < 0
-        batch.excess = batch.premium_due.abs
-        batch.premium_due = 0
       end
 
       ctr += 1 if batch.save!
