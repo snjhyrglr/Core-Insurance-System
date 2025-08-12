@@ -1234,7 +1234,7 @@ end
 
       unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
 
-      if unused > chosen_prem
+      if unused.to_d > chosen_prem.to_d
         unused_prem += chosen_prem
       else
         unused_prem += unused
