@@ -982,7 +982,7 @@ class GroupRemit < ApplicationRecord
   def total_premium(status = nil)
     if type == "LoanInsurance::GroupRemit"
       scope = batches
-      scope = scope.send(status) if status.present?
+      scope = scope.send(status) if status.present? && status != "psheet"
       prem = 0
 
       scope.each do |batch|
@@ -993,7 +993,7 @@ class GroupRemit < ApplicationRecord
     prem
   else
       scope = batches
-      scope = scope.send(status) if status.present?
+      scope = scope.send(status) if status.present? && status != "psheet"
       scope.sum(:premium)
     end
   end
