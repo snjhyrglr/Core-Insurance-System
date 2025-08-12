@@ -397,23 +397,23 @@ class GroupRemit < ApplicationRecord
           end
 
           return batches_scope.sum do |batch|
-            if batch.adjusted_prem.to_f > 0
-              batch.adjusted_prem.to_f
-            elsif batch.system_premium.to_f > 0
-              batch.system_premium.to_f
+            if batch.adjusted_prem.to_d > 0
+              batch.adjusted_prem.to_d
+            elsif batch.system_premium.to_d > 0
+              batch.system_premium.to_d
             else
-              batch.premium.to_f
+              batch.premium.to_d
             end
           end
         end
       else
         return loan_batches.sum do |batch|
-          if batch.adjusted_prem.to_f > 0
-            batch.adjusted_prem.to_f
-          elsif batch.system_premium.to_f > 0
-            batch.system_premium.to_f
+          if batch.adjusted_prem.to_d > 0
+            batch.adjusted_prem.to_d
+          elsif batch.system_premium.to_d > 0
+            batch.system_premium.to_d
           else
-            batch.premium.to_f
+            batch.premium.to_d
           end
         end
       end
@@ -906,27 +906,7 @@ class GroupRemit < ApplicationRecord
                             batches.where(payment_category: :under_payment)
                         end
 
-    unused_prem = 0
-
-    filtered_batches.each do |batch|
-      chosen_prem = if batch.adjusted_prem.to_d > 0
-                      batch.adjusted_prem.to_d
-                    elsif batch.system_premium.to_d > 0
-                      batch.system_premium.to_d
-                    else
-                      batch.premium.to_d
-                    end
-
-      unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
-
-      if unused > chosen_prem
-        unused_prem += chosen_prem
-      else
-        unused_prem += unused
-      end
-    end
-
-    unused_prem
+    compute_unused_premium(filtered_batches)
   end
 
   def total_premium_paid(type)
@@ -1011,7 +991,6 @@ class GroupRemit < ApplicationRecord
       end
 
     prem
-
   else
       scope = batches
       scope = scope.send(status) if status.present?
@@ -1063,17 +1042,7 @@ end
 
 
   def old_process_gross_premium
-    batches.sum(:premium)
-  end
-
-
-  def total_coop_comm(type)
-    filtered_batches = case type
-    when "all"
-      batches#.sum(:coop_sf_amount)
-    when "psheet"
-      batches.where(insurance_status: [:approved, :pending])#.sum(:coop_sf_amount)
-    when "approved"
+    gn "approved"
       batches.where(insurance_status: :approved)#.sum(:coop_sf_amount)
     when "denied"
       batches.where(insurance_status: :denied)#.sum(:coop_sf_amount)
@@ -1238,10 +1207,32 @@ end
     reference_receipt_group_remits.where(reference_receipt_id: ref_receipt_id).destroy_all
   end
 
-
-
-
   private
+
+  def compute_unused_premium(batches)
+    unused_prem = 0
+
+    batches.each do |batch|
+      next if batch.id.nil?
+      chosen_prem = if batch.adjusted_prem.to_d > 0
+                      batch.adjusted_prem.to_d
+                    elsif batch.system_premium.to_d > 0
+                      batch.system_premium.to_d
+                    else
+                      batch.premium.to_d
+                    end
+
+      unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
+
+      if unused > chosen_prem
+        unused_prem += chosen_prem
+      else
+        unused_prem += unused
+      end
+    end
+
+    unused_prem
+  end
 
   def delete_associated_batches
     batches.each do |batch|

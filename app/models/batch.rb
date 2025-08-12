@@ -231,21 +231,51 @@ class Batch < ApplicationRecord
     gross_prem
   end
 
+  def self.total_premium(status = nil)
+    scope = all
+    scope = scope.where(status: status) if status.present?
+    scope.sum(:premium)
+  end
+
   def self.get_unused_premiums(current_user = nil)
-    if current_user.present? && current_user.is_treasurer?
-      self.approved.where(invoice_id: nil).sum(:unused) - self.approved.where(invoice_id: nil).sum(:excess)
-    else
-      self.sum(:unused) - self.sum(:excess)
+    filtered_batches = if current_user.present? && current_user.is_treasurer?
+                          self.approved.where(invoice_id: nil)
+                        else
+                          all
+                        end
+
+                        unused_prem = 0
+
+    filtered_batches.each do |batch|
+      next if batch.id.nil?
+      chosen_prem = if batch.adjusted_prem.to_d > 0
+                      batch.adjusted_prem.to_d
+                    elsif batch.system_premium.to_d > 0
+                      batch.system_premium.to_d
+                    else
+                      batch.premium.to_d
+                    end
+
+      unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
+
+      if unused > chosen_prem
+        unused_prem += chosen_prem
+      else
+        unused_prem += unused
+      end
     end
+
+    unused_prem
   end
 
   def self.compute_coop_commission
     if self.first.is_a?(LoanInsurance::Batch)
-      sum {|batch| batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d }
+      sum {|batch| batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d.round(2) : batch.coop_sf_amount.to_d.round(2) }
     else
       batches = self.includes(:batch_dependents)
-      batch_dependent_sf = batches.sum { |batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount).to_f }
-      batch_dependent_sf + sum(:coop_sf_amount)
+      batch_sf = batches.sum { |batch| batch.coop_sf_amount.to_d.round(2) }
+      batch_dependent_sf = batches.sum { |batch| batch.batch_dependents&.approved&.where(invoice_id: nil)&.sum(:coop_sf_amount).to_d.round(2) }
+      batch_sf + batch_dependent_sf
     end
   end
 

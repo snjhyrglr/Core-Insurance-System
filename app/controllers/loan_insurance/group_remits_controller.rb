@@ -167,6 +167,9 @@ class LoanInsurance::GroupRemitsController < ApplicationController
 
     @consolidated_process = @cooperative.consolidated_remittance?
 
+    # @coop_members.includes(:coop_branch).map do |member|
+    #   ["#{member} - #{member.coop_branch&.name || 'No Coop Branch'}", member.id]
+    # end
     # Memoize @coop_members_select_options to avoid repeated computation
     @coop_members_select_options ||= begin
       @coop_members =
