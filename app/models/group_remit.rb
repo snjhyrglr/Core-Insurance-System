@@ -1042,7 +1042,17 @@ end
 
 
   def old_process_gross_premium
-    gn "approved"
+    batches.sum(:premium)
+  end
+
+
+  def total_coop_comm(type)
+    filtered_batches = case type
+    when "all"
+      batches#.sum(:coop_sf_amount)
+    when "psheet"
+      batches.where(insurance_status: [:approved, :pending])#.sum(:coop_sf_amount)
+    when "approved"
       batches.where(insurance_status: :approved)#.sum(:coop_sf_amount)
     when "denied"
       batches.where(insurance_status: :denied)#.sum(:coop_sf_amount)
