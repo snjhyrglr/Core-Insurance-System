@@ -134,12 +134,12 @@
     <hr>
     <div class="row d-flex justify-content-between align-items-end" data-controller="auto-compute">
       <%= f.input :amount, 
-        input_html: {value: @amount.presence&.round(2) || entry.amount&.round(2) || 0.0, data: {auto_compute_target: 'grossAmount', action: 'auto-compute#compute'}}, 
+        input_html: {value: @amount || entry.amount&.round(2) || 0.0, data: {auto_compute_target: 'grossAmount', action: 'auto-compute#compute'}}, 
         error: '*check', label: 'Total Sales', 
         wrapper_html: {class: 'col-3'} 
       %>
       <%= f.input :service_fee, 
-        input_html: {value: @service_fee.presence&.round(2) || entry.service_fee&.round(2) || 0.0, data: {auto_compute_target: 'fees', action: 'auto-compute#compute'} }, 
+        input_html: {value: @service_fee || entry.service_fee&.round(2) || 0.0, data: {auto_compute_target: 'fees', action: 'auto-compute#compute'} }, 
         error: '*check', 
         label: "Discount (SC/PWD/NAAC/MOV/SP)",
         wrapper_html: {class: 'col-3'} 
@@ -151,12 +151,12 @@
         input_html: {data: {auto_compute_target: 'fees', action: 'auto-compute#compute'}} 
       %>
       <%= f.input :unuse, 
-        input_html: {value: @other_fees.presence&.round(2) || entry.unuse&.round(2) || 0.0, data: {auto_compute_target: 'fees', action: 'auto-compute#compute'} }, 
+        input_html: {value: @other_fees || entry.unuse&.round(2) || 0.0, data: {auto_compute_target: 'fees', action: 'auto-compute#compute'} }, 
         label: 'Others', 
         error: '*check', wrapper_html: {class: 'col-3'} 
       %>
       <%= f.input :deposit, 
-        input_html: {value: @deposit.presence&.round(2) || entry.deposit&.round(2) || 0.0, data: {auto_compute_target: 'netAmount'}}, 
+        input_html: {value: @deposit || entry.deposit&.round(2) || 0.0, data: {auto_compute_target: 'netAmount'}}, 
         error: '*check', 
         label: 'Amount Due', 
         wrapper_html: {class: 'col-3'}, readonly: true %>
@@ -166,7 +166,7 @@
         <%= f.input :vatable_amount, label: 'VATable Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :vat_exempt, label: 'VAT-Exempt Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
         <%= f.input :zero_rated, label: 'Zero Rated Sales', error: '*check', wrapper_html: {class: 'col-3'} %>
-        <%= f.input :vat, input_html: {value: @nl_request&.vat&.presence&.round(2) || 0.0 }, label: 'Value Added Tax', error: '*check', wrapper_html: {class: 'col-3'} %>
+        <%= f.input :vat, input_html: {value: @nl_request&.vat || 0.0 }, label: 'Value Added Tax', error: '*check', wrapper_html: {class: 'col-3'} %>
       </div>
     </div>
     <hr>

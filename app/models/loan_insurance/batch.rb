@@ -100,10 +100,24 @@ class LoanInsurance::Batch < Batch
     return ctr
   end
 
-  def self.total_premium
+  # Implemented self.total_premium in Batch class *#
+  # def self.total_premium
+  #   prem = 0
+  #   paid_coverages.each do |batch|
+  #     prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+  #   end
+
+  #   prem
+  # end
+
+  def self.total_premium(status = nil)
+    scope = all
+    scope = scope.where(status: status) if status.present?
     prem = 0
-    paid_coverages.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+
+    scope.each do |batch|
+      chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+      prem += chosen_prem.round(2)
     end
 
     prem

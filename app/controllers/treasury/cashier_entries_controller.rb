@@ -49,10 +49,12 @@ class Treasury::CashierEntriesController < ApplicationController
     if params[:req_id].present?
       @life_invoice_request = LifeInvoiceRequest.find(params[:req_id])
       @group_remit          = @life_invoice_request.invoicable.group_remit
-      @amount               = @group_remit.get_approved_premiums_without_ors
-      @service_fee          = @group_remit.coop_commission_without_ors
-      @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
-      @deposit              = @group_remit.invoice_form_net_premium
+      for_invoice_batches = @group_remit.batches.where.missing(:invoice).approved
+      remit_presenter = LoanInsuranceBatchPresenter.new(for_invoice_batches)
+      @amount               = remit_presenter.total_gross_premium.gsub(',','').to_d.round(2)
+      @service_fee          = remit_presenter.total_coop_service_fee.gsub(',','').to_d.round(2)
+      @other_fees           = remit_presenter.total_unused_premium.gsub(',','').to_d.round(2)
+      @deposit              = remit_presenter.total_net_premium.gsub(',','').to_d.round(2)
       @ref_receipts         = @group_remit.reference_receipts
       @ref_numbers          = @ref_receipts.map(&:ref_no).join(', ')
       @ref_date             = @ref_receipts&.first&.ref_date
@@ -92,10 +94,16 @@ class Treasury::CashierEntriesController < ApplicationController
       @life_invoice_request = LifeInvoiceRequest.find(@req_id)
       @group_remit          = @life_invoice_request.invoicable.group_remit
       @entry.coop_branch    = @group_remit.coop_branch
-      @amount               = @group_remit.get_approved_premiums_without_ors
-      @service_fee          = @group_remit.coop_commission_without_ors
-      @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
-      @deposit              = @group_remit.invoice_form_net_premium
+      for_invoice_batches = @group_remit.batches.where.missing(:invoice).approved
+      remit_presenter = LoanInsuranceBatchPresenter.new(for_invoice_batches)
+      @amount               = remit_presenter.total_gross_premium.gsub(',','').to_d.round(2)
+      @service_fee          = remit_presenter.total_coop_service_fee.gsub(',','').to_d.round(2)
+      @other_fees           = remit_presenter.total_unused_premium.gsub(',','').to_d.round(2)
+      @deposit              = remit_presenter.total_net_premium.gsub(',','').to_d.round(2)
+      # @amount               = @group_remit.get_approved_premiums_without_ors
+      # @service_fee          = @group_remit.coop_commission_without_ors
+      # @other_fees           = @group_remit.try(:unused_premium_without_ors) || 0
+      # @deposit              = @group_remit.invoice_form_net_premium
       @ref_receipts         = @group_remit.reference_receipts
     end
 
