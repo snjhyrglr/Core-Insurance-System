@@ -14,7 +14,7 @@
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <% if batch.adjusted_cov.to_d > 0 && batch.adjusted_cov != batch.cov %>
+      <% if batch.adjusted_cov.to_d > 0 && batch.adjusted_cov != batch.loan_amount %>
         <%= content_tag :small, cov.adjusted_coverage %><br>
         <%= content_tag :small, cov.loan_amount, class: "text-decoration-line-through text-muted sm-green-text" %>
       <% else %>
