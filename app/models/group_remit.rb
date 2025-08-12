@@ -1042,7 +1042,7 @@ end
 
 
   def old_process_gross_premium
-    gn "approved"
+    case "approved"
       batches.where(insurance_status: :approved)#.sum(:coop_sf_amount)
     when "denied"
       batches.where(insurance_status: :denied)#.sum(:coop_sf_amount)
