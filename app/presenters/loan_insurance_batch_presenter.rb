@@ -41,6 +41,7 @@ class LoanInsuranceBatchPresenter
         denied = @batches.get_denied_principal_premiums
         coop_sf = @batches.compute_coop_commission
         net = gross - denied - coop_sf
+
         to_curr(net)
       else
         to_curr(@batches.compute_net_premium)
@@ -104,7 +105,7 @@ class LoanInsuranceBatchPresenter
     to_curr(@batches.adjusted_coop_sf)
   end
 
-  def adjusted_unused
+  def adjusted_unuse
     to_curr(@batches.adjusted_unuse)
   end
 

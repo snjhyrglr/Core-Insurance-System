@@ -79,7 +79,7 @@ class LoanInsurance::Batch < Batch
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
       end
-      
+
       if batch.rate.riders.present?
         rider_prem = batch.get_total_rider_prem
         batch.coop_sf_amount = batch.send(:calculate_service_fee, batch.rate.coop_sf, prem - rider_prem)
@@ -521,8 +521,10 @@ class LoanInsurance::Batch < Batch
       self.premium_due = 0
     end
 
-    if self.adjusted_unuse.present? && self.adjusted_unuse > self.adjusted_prem
-      self.excess = (self.adjusted_unuse - self.adjusted_prem).abs
+    # if adjusted prem is present and not 0, use it, otherwise use the original premium
+    prem = self.adjusted_prem.present? && self.adjusted_prem != 0 ? self.adjusted_prem : self.premium
+    if self.adjusted_unuse.present? && self.adjusted_unuse > prem
+      self.excess = (self.adjusted_unuse - prem).abs
     end
 
     # if agreement.with_markup == true
