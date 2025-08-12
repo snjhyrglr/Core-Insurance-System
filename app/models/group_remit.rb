@@ -916,8 +916,8 @@ class GroupRemit < ApplicationRecord
                     else
                       batch.premium.to_d
                     end
-                    
-      unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
+
+      unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
 
       if unused > chosen_prem
         unused_prem += chosen_prem
