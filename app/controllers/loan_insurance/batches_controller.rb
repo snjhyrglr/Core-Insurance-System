@@ -12,11 +12,11 @@ class LoanInsurance::BatchesController < ApplicationController
   def remove_subrate
     @batch.adjusted_coverages.where(status: :approved).destroy_all
     @batch.update(
-      adjusted_prem: 0, 
-      adjusted_unuse: 0, 
-      adjusted_coop_sf: 0, 
-      adjusted_agent_sf: 0, 
-      adjusted_premium_due: 0, 
+      adjusted_prem: 0,
+      adjusted_unuse: 0,
+      adjusted_coop_sf: 0,
+      adjusted_agent_sf: 0,
+      adjusted_premium_due: 0,
       substandard: false
     )
 

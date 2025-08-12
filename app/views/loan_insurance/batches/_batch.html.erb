@@ -14,14 +14,22 @@
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <%= content_tag :small, cov.adjusted_coverage if batch.adjusted_cov.to_d > 0 %>
-      <%= content_tag :small, cov.loan_amount, class: batch.adjusted_cov.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %>
+      <% if batch.adjusted_cov.to_d > 0 && batch.adjusted_cov != batch.cov %>
+        <%= content_tag :small, cov.adjusted_coverage %><br>
+        <%= content_tag :small, cov.loan_amount, class: "text-decoration-line-through text-muted sm-green-text" %>
+      <% else %>
+        <%= content_tag :small, cov.loan_amount %>
+      <% end %>
     </div>
   </td>
   <td class="align-middle text-end">
     <div class="<%= flex_justify_align('end', 'end', true) %>">
-      <%= content_tag :small, cov.adjusted_premium if batch.adjusted_prem.to_d > 0 %>
-      <%= content_tag :small, cov.premium, class: batch.adjusted_prem.to_d > 0 ? "text-decoration-line-through text-muted sm-green-text" : '' %> 
+      <% if batch.adjusted_prem.to_d > 0 && batch.adjusted_prem != batch.premium %>
+        <%= content_tag :small, cov.adjusted_premium %><br>
+        <%= content_tag :small, cov.premium, class: "text-decoration-line-through text-muted sm-green-text" %>
+      <% else %>
+        <%= content_tag :small, cov.premium %>
+      <% end %>
     </div>
     <% if current_user.is_mis? && (batch.system_premium != batch.premium) && (!batch.system_premium.nil? && batch.system_premium > 0) %>
         <%= content_tag :small, "Correct premium: #{cov.system_premium}", class: "text-danger" %>
@@ -29,12 +37,13 @@
   </td>
   <% if agreement.plan.acronym == "LPPI" && group_remit.agreement.unusable == true %>
     <td class="align-middle text-end">
-      <%= content_tag :small, cov.unused %> <br>
+      <% if batch.adjusted_unuse.to_d > 0 && batch.adjusted_unuse != batch.unused %>
+        <%= content_tag :small, cov.adjusted_unuse %><br>
+        <%= content_tag :small, cov.unused, class: "text-decoration-line-through text-muted sm-green-text" %>
+      <% else %>
+        <%= content_tag :small, cov.unused %>
+      <% end %>
       <% if current_user.is_mis? && batch.system_unused != batch.unused && (!batch.system_unused.nil? && batch.system_unused != 0) %>
-        <%= content_tag :small, "Correct unused: #{cov.system_unused}" %>
-        <% if batch.adjusted_unuse > 0 %>
-          <%= content_tag :small, "#{cov.adjusted_unused}", class: "text-danger" %>
-        <% end %>
         <% if batch.excess > 0 %>
           <%= content_tag :small, "Excess: #{cov.excess}" %>
         <% end %>
@@ -44,17 +53,18 @@
       <% end %>
     </td>
     <td class="align-middle text-end">
-      <%= content_tag :small, cov.premium_due %> <br>
-      <% if batch.adjusted_prem.to_d > 0 %>
-        <%#= content_tag :small, to_curr(batch.adjusted_prem), class: "text-danger" %>
-        <%= content_tag :small, cov.adjusted_premium_due, class: "text-danger" %>
+      <% if batch.adjusted_premium_due.to_d > 0 && batch.adjusted_premium_due != batch.premium_due %>
+        <%= content_tag :small, cov.adjusted_premium_due %><br>
+        <%= content_tag :small, cov.premium_due, class: "text-decoration-line-through text-muted sm-green-text" %>
+      <% else %>
+        <%= content_tag :small, cov.premium_due %>
       <% end %>
     </td>
   <% end %>
 
   <td class="align-middle text-end">
     <%=
-      if batch.adjusted_coop_sf.to_d > 0
+      if batch.adjusted_coop_sf.to_d > 0 && batch.adjusted_coop_sf != batch.coop_sf_amount
         content_tag :small, cov.adjusted_coop_sf
       else
         content_tag :small, cov.coop_sf_amount
@@ -63,7 +73,7 @@
   </td>
   <td class="align-middle text-end">
     <%=  
-      if batch.adjusted_premium_due.to_d > 0
+      if batch.adjusted_premium_due.to_d > 0 && batch.adjusted_premium_due != batch.net_premium 
         content_tag :small, cov.adjusted_net_premium
       else
         content_tag :small, cov.net_premium
