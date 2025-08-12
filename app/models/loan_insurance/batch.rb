@@ -889,9 +889,9 @@ class LoanInsurance::Batch < Batch
   def lppi_net_prem
     batch_prem = group_remit.is_old_process? ? premium : system_premium
     prem = adjusted_prem.to_d > 0 ? adjusted_prem : batch_prem
-    coop_sf = adjusted_coop_sf.to_d > 0 ? adjusted_coop_sf : coop_sf_amount
+    coop_sf = adjusted_coop_sf.to_d > 0 ? adjusted_coop_sf : coop_sf_amount.to_f
 
-    unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse : self.unused
+    unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse : self.unused.to_f
     # unuse = (unuse.to_d - excess.to_d) < 0 ? 0 : (unuse.to_d - excess.to_d)
     net = prem - coop_sf - unuse
     net < 0 ? 0 : net

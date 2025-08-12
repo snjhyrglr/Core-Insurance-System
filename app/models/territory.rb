@@ -23,6 +23,6 @@ class Territory < ApplicationRecord
   end
 
   def get_und_analyst
-    employees.includes(:user).where(user: { rank: :analyst, approved: true }).where(department_id: 17)
+    employees.includes(:user).where(user: { rank: [:analyst, :head], approved: true }).where(department_id: 17)
   end
 end
