@@ -276,7 +276,7 @@ module CsvGenerator
 
         # # record.group_remit.is_old_process? ? cov.premium : cov.system_premium
         unuse = if record.adjusted_unuse.to_d > 0
-                      cov.adjusted_unused
+                      cov.adjusted_unuse
                     elsif record.system_unused.to_d > 0
                       cov.system_unused
                     else
@@ -295,7 +295,7 @@ module CsvGenerator
 
         net = if record.adjusted_premium_due.to_d > 0
                 cov.adjusted_net_premium
-              else 
+              else
                 cov.net_premium
               end
 
