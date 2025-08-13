@@ -900,6 +900,8 @@ class GroupRemit < ApplicationRecord
                             batches.where(insurance_status: :denied)
                           when "pending"
                             batches.where(insurance_status: :pending)
+                          when "reconsidered"
+                            batches.where(insurance_status: :reconsidered)
                           when "over"
                             batches.where(payment_category: :over_payment)
                           when "under"
