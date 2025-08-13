@@ -284,8 +284,12 @@ module CsvGenerator
                     end
 
         unuse = unuse.to_s.delete(',').to_d
-
-        coop_sf = record.adjusted_coop_sf > 0 ? cov.adjusted_coop_sf : cov.coop_sf_amount
+        
+        if record.group_remit.is_old_process? && record.under_payment?
+          coop_sf = record.send(:calculate_service_fee, record.rate.coop_sf, record.system_premium)
+        else
+          coop_sf = record.adjusted_coop_sf > 0 ? cov.adjusted_coop_sf : cov.coop_sf_amount
+        end
         coop_sf = coop_sf.to_s.delete(',').to_d
         # coop_sf = coop_sf
 

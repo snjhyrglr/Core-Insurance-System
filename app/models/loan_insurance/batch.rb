@@ -75,7 +75,6 @@ class LoanInsurance::Batch < Batch
              else
                batch.premium_due
              end
-
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
       end

@@ -27,7 +27,8 @@
                 class: small_btn('success ms-3'),
                 data: { turbo_method: :post } %>
   <% else %>
-    <% if current_user.is_coop_user? && current_user.userable.admin? %>
+    <%# if current_user.is_coop_user? && current_user.userable.admin? %>
+    <% if current_user.is_coop_user? %>
       <%= link_to "<i class='bi bi-plus-lg'></i> New Batch".html_safe,
             loan_insurance_group_remits_path(agreement_id: params[:a]),
                   class: small_btn('success ms-3'),

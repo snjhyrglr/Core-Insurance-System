@@ -550,7 +550,7 @@ class GroupRemit < ApplicationRecord
         .map do |batch|
 
           if type == "LoanInsurance::GroupRemit"
-            value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+            value = batch.under_payment? && batch.group_remit.is_old_process? ? batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) : batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
           else
             value = batch.coop_sf_amount.to_d
           end
@@ -1072,6 +1072,7 @@ end
       coop_sf = 0
       filtered_batches.each do |batch|
         chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+        chosen_coop_sf = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) if batch.under_payment? && batch.group_remit.is_old_process?
         coop_sf += chosen_coop_sf.round(2)
       end
 
@@ -1094,6 +1095,7 @@ end
     coop_sf = 0
     batches.each do |batch|
       chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+      chosen_coop_sf = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) if batch.under_payment? && batch.group_remit.is_old_process?
       coop_sf += chosen_coop_sf.round(2)
     end
     coop_sf
