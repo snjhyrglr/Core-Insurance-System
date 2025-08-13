@@ -37,6 +37,28 @@ class Accounting::Voucher < ApplicationRecord
       .preload(:payable, general_ledgers: :accountable)
   }
 
+  scope :disbursements, -> {
+    joins(:general_ledgers)
+    .where.not(general_ledgers: { accountable_type: nil})
+    .where.not(
+      id: GeneralLedger.joins("INNER JOIN treasury_accounts ON general_ledgers.accountable_type = 'Treasury::Account' AND general_ledgers.accountable_id = treasury_accounts.id")
+        .where(ledger_type: :debit)
+        .where("LOWER(treasury_accounts.name) LIKE ?", "%cash in bank%")
+        .select(:ledgerable_id)
+    )
+    .distinct
+
+    # Exclude vouchers that have debit entries with "cash in bank" accounts
+    # This follows the rules from DisbursementJournalExceptions service
+    # where.not(
+    #   id: GeneralLedger.joins("INNER JOIN treasury_accounts ON general_ledgers.accountable_type = 'Treasury::Account' AND general_ledgers.accountable_id = treasury_accounts.id")
+    #     .where(ledger_type: :debit)
+    #     .where("LOWER(treasury_accounts.name) LIKE ?", "%cash in bank%")
+    #     .where.not(accountable_type: nil)
+    #     .select(:ledgerable_id)
+    # )
+  }
+
   # def self.with_total_debit_and_credit(range)
   #   start_date = range.nil? ? Date.today.beginning_of_year : range.min
   #   end_date = range.nil? ? Date.today : range.max

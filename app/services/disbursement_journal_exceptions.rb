@@ -2,13 +2,13 @@ class DisbursementJournalExceptions
   def self.apply(raw_data)
     cv_entries = raw_data.select { |row| row['EntryType'].to_s.strip.upcase == 'CV' }
     jv_entries = raw_data.select { |row| row['EntryType'].to_s.strip.upcase == 'JV' }
-  
+
     filtered_cv, refs_cv = check_voucher_exceptions(cv_entries)    # returns [kept_rows, refs_to_exclude]
     filtered_jv, refs_jv = journal_voucher_exceptions(jv_entries)  # same
-  
+
     { data: filtered_cv + filtered_jv, excluded_refs: refs_cv + refs_jv }
   end
-  
+
 
   # Main CV exception handler
   def self.check_voucher_exceptions(cv_data)

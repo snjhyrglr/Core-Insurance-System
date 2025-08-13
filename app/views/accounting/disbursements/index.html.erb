@@ -44,7 +44,7 @@
             grand_total_sundry = 0
           %>
 
-          <% @grouped_vouchers.each_with_index do |group, idx| %>
+          <% @disbursements.each_with_index do |voucher, idx| %>
             <%
               cash = 0
               wht = 0
@@ -52,9 +52,9 @@
               debit_accounts = Array.new(10, 0)
               sundry = 0
 
-              group[:credit_accounts].each do |credit|
-                name = credit[:name].to_s.downcase
-                amount = credit[:amount]
+              voucher.general_ledgers.each do |ledger|
+                name = ledger.accountable.name.to_s.downcase
+                amount = ledger.amount
 
                 if name.include?("cash in bank")
                   cash += amount
@@ -65,10 +65,10 @@
                 end
               end
 
-              group[:debit_entries].each do |debit|
+              voucher.general_ledgers.each do |ledger|
                 found = false
                 10.times do |i|
-                  if @account_buckets[i].include?(debit[:code])
+                  if @account_buckets[i].include?(ledger.accountable.code)
                     debit_accounts[i] += debit[:amount]
                     found = true
                     break
@@ -90,10 +90,10 @@
 
             <tr class="<%= row_class %>">
               <td><%= idx + 1 %></td>
-              <td><%= group[:reference] %></td>
-              <td><%= group[:entry_type] %></td>
-              <td><%= group[:date] %></td>
-              <td class="text-start"><%= group[:payee] %> <%= idx + 1 %></td>
+              <td><%= voucher.voucher %></td>
+              <td><%= voucher.entry_type %></td>
+              <td><%= voucher.date_voucher %></td>
+              <td class="text-start"><%= voucher.payable.name %> <%= idx + 1 %></td>
               <td></td>
 
               <td class="text-end text-success"><%= number_with_precision(cash, precision: 2, delimiter: ",") %></td>
