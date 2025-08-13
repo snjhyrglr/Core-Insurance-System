@@ -270,7 +270,7 @@ class Batch < ApplicationRecord
 
   def self.compute_coop_commission
     if self.first.is_a?(LoanInsurance::Batch)
-      sum {|batch| batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d.round(2) : batch.coop_sf_amount.to_d.round(2) }
+      sum {|batch| batch.under_payment? && batch.group_remit.is_old_process? ? batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) : batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d.round(2) : batch.coop_sf_amount.to_d.round(2) }
     else
       batches = self.includes(:batch_dependents)
       batch_sf = batches.sum { |batch| batch.coop_sf_amount.to_d.round(2) }
