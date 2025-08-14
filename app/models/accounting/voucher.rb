@@ -38,15 +38,20 @@ class Accounting::Voucher < ApplicationRecord
   }
 
   scope :disbursements, -> {
-    joins(:general_ledgers)
-    .where.not(general_ledgers: { accountable_type: nil})
-    .where.not(
-      id: GeneralLedger.joins("INNER JOIN treasury_accounts ON general_ledgers.accountable_type = 'Treasury::Account' AND general_ledgers.accountable_id = treasury_accounts.id")
-        .where(ledger_type: :debit)
-        .where("LOWER(treasury_accounts.name) LIKE ?", "%cash in bank%")
-        .select(:ledgerable_id)
-    )
-    .distinct
+    # where("INNER JOIN general_ledgers ON general_ledgers.ledgerable_type = 'Accounting::Voucher' AND general_ledgers.ledgerable_id = accounting_vouchers.id")
+    # .where("general_ledgers.accountable_type IS NOT NULL")
+    # .where("general_ledgers.accountable_id IS NOT NULL")
+    # .where("general_ledgers.accountable_id NOT IN (SELECT id FROM treasury_accounts WHERE name LIKE '%cash in bank%')")
+    # .distinct
+    # joins(:general_ledgers)
+    # .where.not(general_ledgers: { accountable_type: nil})
+    # .where.not( general_ledgers: {
+    #   id: GeneralLedger.joins("INNER JOIN treasury_accounts ON general_ledgers.accountable_type = 'Treasury::Account' AND general_ledgers.accountable_id = treasury_accounts.id")
+    #     .where(ledger_type: :debit)
+    #     .where("LOWER(treasury_accounts.name) LIKE ?", "%cash in bank%")
+    #     .select(:ledgerable_id)
+    # })
+    # .distinct
 
     # Exclude vouchers that have debit entries with "cash in bank" accounts
     # This follows the rules from DisbursementJournalExceptions service

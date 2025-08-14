@@ -1,28 +1,95 @@
 
 <div class="container-fluid my-5">
+  <style>
+    .minimal-column {
+      width: 50px !important;
+      min-width: 50px !important;
+      max-width: 50px !important;
+    }
+
+    .date-column {
+      width: 100px !important;
+      min-width: 100px !important;
+      max-width: 100px !important;
+    }
+    
+    .payee-column {
+      width: 150px !important;
+      min-width: 150px !important;
+      max-width: 150px !important;
+    }
+
+    .particulars-column {
+      width: 150px !important;
+      min-width: 150px !important;
+      max-width: 150px !important;
+    }
+  </style>
+
   <h2 class="fw-bold text-center mb-4">
     Disbursement Journal
   </h2>
+
+  <!-- Summary Statistics -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card bg-primary text-white">
+        <div class="card-body text-center">
+          <h5 class="card-title">Top 10 Parent Accounts Total</h5>
+          <h3 class="mb-0">₱<%= number_with_delimiter(@top_10_parent_total_amount) %></h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-secondary text-white">
+        <div class="card-body text-center">
+          <h5 class="card-title">Sundry Accounts Total</h5>
+          <h3 class="mb-0">₱<%= number_with_delimiter(@sundry_total_amount) %></h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-info text-white">
+        <div class="card-body text-center">
+          <h5 class="card-title">Total Accounts</h5>
+          <h3 class="mb-0"><%= @total_accounts %></h3>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="card shadow-sm mb-4">
     <div class="card-body table-container">
       <table class="table table-bordered table-sm table-hover small text-center align-middle">
         <thead class="table-light">
           <tr>
-            <th rowspan="2">#</th>
+            <th rowspan="2" class="minimal-column">#</th>
             <th rowspan="2">Ref</th>
-            <th rowspan="2">Type</th>
-            <th rowspan="2">Date</th>
-            <th rowspan="2">Payee</th>
-            <th rowspan="2">Particulars</th>
+            <th rowspan="2" class="minimal-column">Type</th>
+            <th rowspan="2" class="date-column">Date</th>
+            <th rowspan="2" class="payee-column">Payee</th>
+            <th rowspan="2" class="particulars-column">Particulars</th>
             <th colspan="3" class="text-success">CREDIT</th>
             <% 10.times do |i| %>
               <th class="text-primary">
-                <a href="#" data-bs-toggle="modal" data-bs-target="#modalA<%= i+1 %>">A<%= i+1 %></a>
+                <a href="#" data-bs-toggle="modal" data-bs-target="#modalA<%= i+1 %>">
+                  <% 
+                    # Get the parent account for this bucket index from the ordered array
+                    if @top_10_parent_details_ordered[i]
+                      parent_name = @top_10_parent_details_ordered[i][:name]
+                      parent_amount = @top_10_parent_details_ordered[i][:total_amount]
+                  %>
+                    <%= parent_name %> (₱<%= number_with_delimiter(parent_amount) %>)
+                  <% else %>
+                    A<%= i+1 %>
+                  <% end %>
+                </a>
               </th>
             <% end %>
             <th class="text-primary">
-              <a href="#" data-bs-toggle="modal" data-bs-target="#modalS">S</a>
+              <a href="#" data-bs-toggle="modal" data-bs-target="#modalS">
+                Sundry (₱<%= number_with_delimiter(@sundry_total_amount) %>)
+              </a>
             </th>
             <th rowspan="2" class="bg-light">Total</th>
           </tr>
@@ -52,8 +119,9 @@
               debit_accounts = Array.new(10, 0)
               sundry = 0
 
-              voucher.general_ledgers.each do |ledger|
-                name = ledger.accountable.name.to_s.downcase
+              # Process credit side (ledger_type = 1)
+              voucher.general_ledgers.where(ledger_type: :credit).each do |ledger|
+                name = ledger.accountable&.name&.to_s&.downcase || ""
                 amount = ledger.amount
 
                 if name.include?("cash in bank")
@@ -65,16 +133,17 @@
                 end
               end
 
-              voucher.general_ledgers.each do |ledger|
+              # Process debit side (ledger_type = 0) and distribute to buckets
+              voucher.general_ledgers.where(ledger_type: :debit).each do |ledger|
                 found = false
                 10.times do |i|
-                  if @account_buckets[i].include?(ledger.accountable.code)
-                    debit_accounts[i] += debit[:amount]
+                  if @account_buckets[i].include?(ledger.accountable_id)
+                    debit_accounts[i] += ledger.amount
                     found = true
                     break
                   end
                 end
-                sundry += debit[:amount] unless found
+                sundry += ledger.amount unless found
               end
 
               total_credit = cash + wht + others
@@ -87,14 +156,13 @@
               debit_accounts.each_with_index { |val, i| grand_total_debit_accounts[i] += val }
               grand_total_sundry += sundry
             %>
-
             <tr class="<%= row_class %>">
               <td><%= idx + 1 %></td>
               <td><%= voucher.voucher %></td>
               <td><%= voucher.entry_type %></td>
-              <td><%= voucher.date_voucher %></td>
-              <td class="text-start"><%= voucher.payable.name %> <%= idx + 1 %></td>
-              <td></td>
+              <td class="date-column"><%= voucher.date_voucher %></td>
+              <td class="payee-column"><%= voucher.payable&.name || "N/A" %></td>
+              <td><%= voucher.particulars %></td>
 
               <td class="text-end text-success"><%= number_with_precision(cash, precision: 2, delimiter: ",") %></td>
               <td class="text-end text-success"><%= number_with_precision(wht, precision: 2, delimiter: ",") %></td>
@@ -117,11 +185,11 @@
             <td class="text-success"><%= number_with_precision(grand_total_wht, precision: 2, delimiter: ",") %></td>
             <td class="text-success"><%= number_with_precision(grand_total_others, precision: 2, delimiter: ",") %></td>
 
-            <% grand_total_debit_accounts.each do |val| %>
-              <td><%= val.zero? ? "" : number_with_precision(val, precision: 2, delimiter: ",") %></td>
+            <% @column_totals[0..9].each do |val| %>
+              <td class="text-primary"><%= val.zero? ? "" : number_with_precision(val, precision: 2, delimiter: ",") %></td>
             <% end %>
 
-            <td><%= grand_total_sundry.zero? ? "" : number_with_precision(grand_total_sundry, precision: 2, delimiter: ",") %></td>
+            <td class="text-secondary"><%= @column_totals[10].zero? ? "" : number_with_precision(@column_totals[10], precision: 2, delimiter: ",") %></td>
             <td class="bg-light">
               <%= number_with_precision(grand_total_debit_accounts.sum + grand_total_sundry, precision: 2, delimiter: ",") %>
             </td>
@@ -139,31 +207,51 @@
               <span class="text-success">
                 <%= number_with_precision(grand_total_debit_accounts.sum + grand_total_sundry, precision: 2, delimiter: ",") %>
               </span>
-            </td>
-          </tr>
+            </tr>
         </tfoot>
       </table>
     </div>
   </div>
 </div>
-<!-- Modals for A1–A10 -->
+
+<!-- Modals for A1–A10 (Top 10 Parent Accounts) -->
 <% 10.times do |i| %>
   <div class="modal fade" id="modalA<%= i+1 %>" tabindex="-1" aria-labelledby="modalA<%= i+1 %>Label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white">
-          <h5 class="modal-title" id="modalA<%= i+1 %>Label">Accounts under A<%= i+1 %></h5>
+          <% 
+            # Get the parent account for this bucket index from the ordered array
+            if @top_10_parent_details_ordered[i]
+              parent_name = @top_10_parent_details_ordered[i][:name]
+              parent_amount = @top_10_parent_details_ordered[i][:total_amount]
+          %>
+            <h5 class="modal-title" id="modalA<%= i+1 %>Label">
+              Name: <%= parent_name %> <br>
+              Code: <%= @top_10_parent_details_ordered[i][:ref_code] %><br> 
+              Total: ₱<%= number_with_delimiter(parent_amount) %>
+            </h5>
+          <% else %>
+            <h5 class="modal-title" id="modalA<%= i+1 %>Label">Accounts under A<%= i+1 %></h5>
+          <% end %>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
           <ol class="list-group list-group-numbered">
-            <% @account_buckets[i].each do |code| %>
-              <li class="list-group-item d-flex justify-content-between align-items-start">
-                <div class="ms-2 me-auto">
-                  <div class="fw-bold"><%= code %></div>
-                  <%= @debit_code_to_name[code] %>
-                </div>
-              </li>
+            <% @account_buckets[i].each do |account_id| %>
+              <% account_detail = @top_10_account_details[account_id] %>
+              <% if account_detail %>
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                  <div class="ms-2 me-auto">
+                    <div class="fw-bold"><%= account_detail[:ref_code] %></div>
+                    <div><%= account_detail[:name] %></div>
+                    <small class="text-muted">
+                      Parent: <%= account_detail[:ref_parent_code] %> | 
+                      Total: ₱<%= number_with_delimiter(account_detail[:total_amount]) %>
+                    </small>
+                  </div>
+                </li>
+              <% end %>
             <% end %>
           </ol>
         </div>
@@ -177,16 +265,20 @@
   <div class="modal-dialog modal-dialog-scrollable modal-lg">
     <div class="modal-content">
       <div class="modal-header bg-secondary text-white">
-        <h5 class="modal-title" id="modalSLabel">Accounts under Sundry</h5>
+        <h5 class="modal-title" id="modalSLabel">Total: ₱<%= number_with_delimiter(@sundry_total_amount) %></h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
         <ol class="list-group list-group-numbered">
-          <% @sundry_accounts.each do |code| %>
+          <% @sundry_account_details.each do |account_id, account_detail| %>
             <li class="list-group-item d-flex justify-content-between align-items-start">
               <div class="ms-2 me-auto">
-                <div class="fw-bold"><%= code %></div>
-                <%= @debit_code_to_name[code] %>
+                <div class="fw-bold"><%= account_detail[:ref_code] %></div>
+                <div><%= account_detail[:name] %></div>
+                <small class="text-muted">
+                  Parent: <%= account_detail[:ref_parent_code] %> | 
+                  Total: ₱<%= number_with_delimiter(account_detail[:total_amount]) %>
+                </small>
               </div>
             </li>
           <% end %>
