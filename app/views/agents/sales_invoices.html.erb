@@ -1,0 +1,29 @@
+<table class="table table-striped">
+  <thead>
+    <th></th>
+    <th>Cooperative</th>
+    <th>Invoice No.</th>
+    <th>Invoice Date</th>
+    <th>Plan</th>
+    <th>Amount</th>
+    <th>Agent Commission</th>
+  </thead>
+  <tbody>
+    <% @invoices.each do |invoice| %>
+      <tr>
+        <td><%= invoice.id %></td>
+        <td>
+          <%= invoice.coop %> <br>
+          <%= invoice.manual? ? "NONE" : invoice.remittance_name %>
+        </td>
+        <td><%= invoice.or_no %></td>
+        <td><%= month_day_year(invoice.or_date) %></td>
+        <td>
+          <%= invoice.plan.nil? ? invoice.particulars : invoice.entriable_type == "Cooperative" ? invoice.plan&.name : invoice.entriable.agreement.plan.name %>
+        </td>
+        <td><%= to_curr(invoice.amount) %></td>
+        <td><%= to_curr(invoice.agent_com) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

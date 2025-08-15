@@ -1,0 +1,22 @@
+<table class="table table-striped">
+  <thead>
+    <th>Cooperative</th>
+    <th>C.R. No.</th>
+    <th>C.R. Date</th>
+    <th>Plan</th>
+    <th>Amount</th>
+    <th>Agent Commission</th>
+  </thead>
+  <tbody>
+    <% @receipts.each do |receipt| %>
+      <tr>
+        <td><%= receipt.payor %></td>
+        <td><%= receipt.receipt_no %></td>
+        <td><%= receipt.receipt_date %></td>
+        <td><%= receipt.particulars %></td>
+        <td><%= to_curr(receipt.amount) %></td>
+        <td><%= to_curr(receipt.invoices.sum(:agent_com)) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

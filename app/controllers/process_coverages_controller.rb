@@ -293,6 +293,8 @@ class ProcessCoveragesController < ApplicationController
     end
 
     @notifications = Notification.get_user_notifications(@current_date, current_user.userable.teams) unless current_user.senior_officer?
+
+    @agents = Agent.territory_agents(current_user) if current_user.life_ops_head?
   end
 
   def substandard_batches

@@ -73,6 +73,10 @@ gem "carrierwave", "~> 3.0"
 gem "humanize"
 gem 'caxlsx_rails'
 
+# Security gems
+gem 'rack-attack'
+# gem 'rack-cors'
+
 
 
 group :development, :test do
