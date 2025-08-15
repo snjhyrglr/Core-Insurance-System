@@ -110,25 +110,25 @@ def get_headers(with_ledger_entries, product_category)
   if with_ledger_entries
     if product_category == 'nonlife'
       [
-        "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Name of Customer", "AR No.", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
         "Account", "Debit", "Credit", "Branch", "Encoded By"
       ]
     else
       [
-        "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Name of Customer", "AR No.", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
         "Account", "Debit", "Credit", "Branch", "Encoded By"
       ]
     end
   else
     if product_category == 'nonlife'
       [
-        "Name of Customer", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Name of Customer", "AR No.", "Invoice No.", "Policy Number", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
         "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
         "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Agent Commission", "Branch", "Encoded By"
       ]
     else
       [
-        "Name of Customer", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
+        "Name of Customer", "AR No.", "Invoice No.", "Invoice Date", "Due Date", "Ageing", "Days Overdue", "Nature of Service", "Agent",
         "Total Sales", "VAT", "Service Fee/Discount", "Withholding Tax", "Others", "Amount Due", "Amount Collected",
         "VATable Sales", "0-Rated Sales", "VAT-Exempt Sales", "Agent Commission", "Branch", "Encoded By"
       ]
@@ -224,6 +224,11 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       total_collected += invoice.payment_receipts.posted.sum(:amount)
 
       ageing_data = calculate_ageing_and_overdue(invoice)
+      ar_no = if ['LoanInsurance::GroupRemit', 'Remittance'].include?(invoice.entriable_type)
+        invoice.entriable.reference_receipts.map(&:ref_no).join(', ')
+      else
+        ''
+      end
 
       # If this invoice has ledger entries, show each entry as a separate row
       if invoice.general_ledgers.any?
@@ -238,6 +243,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
           if product_category == 'nonlife'
             sheet.add_row [
               invoice.coop,
+              ar_no,
               invoice.or_no,
               invoice.policy_number,
               invoice.or_date,
@@ -251,10 +257,11 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
               format_amount(credit_amount),
               invoice.branch&.branch_code || 'N/A',
               invoice.employee || 'N/A'
-            ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+            ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
           else
             sheet.add_row [
               invoice.coop,
+              ar_no,
               invoice.or_no,
               invoice.or_date,
               ageing_data[:due_date],
@@ -267,7 +274,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
               format_amount(credit_amount),
               invoice.branch&.branch_code || 'N/A',
               invoice.employee || 'N/A'
-            ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+            ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
           end
         end
       else
@@ -278,6 +285,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         if product_category == 'nonlife'
           sheet.add_row [
             invoice.coop,
+            ar_no,
             invoice.or_no,
             invoice.policy_number,
             invoice.or_date,
@@ -291,10 +299,11 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
             '-',
             invoice.branch&.branch_code || 'N/A',
             invoice.employee || 'N/A'
-          ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+          ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
         else
           sheet.add_row [
             invoice.coop,
+            ar_no,
             invoice.or_no,
             invoice.or_date,
             ageing_data[:due_date],
@@ -320,9 +329,16 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       ageing_data = calculate_ageing_and_overdue(invoice)
       alt_styles = create_alternating_styles(row_count, styles)
 
+      ar_no = if ['LoanInsurance::GroupRemit', 'Remittance'].include?(invoice.entriable_type)
+        invoice.entriable.reference_receipts.map(&:ref_no).join(', ')
+      else
+        ''
+      end
+
       if product_category == 'nonlife'
         sheet.add_row [
           invoice.coop,
+          ar_no,
           invoice.or_no,
           invoice.policy_number,
           invoice.or_date,
@@ -344,10 +360,11 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
           format_amount(invoice.agent_com),
           invoice.branch&.branch_code || 'N/A',
           invoice.employee || 'N/A'
-        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
       else
         sheet.add_row [
           invoice.coop,
+          ar_no,
           invoice.or_no,
           invoice.or_date,
           ageing_data[:due_date],
@@ -393,7 +410,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
       ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
     else
       sheet.add_row [
-        "TOTAL", "", "", "", "", "", "", "",
+        "TOTAL", "", "", "", "", "", "", "", "",
         format_amount(@invoices.sum(:amount)),
         format_amount(@invoices.sum(:vat)),
         format_amount(@invoices.sum(:service_fee)),
@@ -406,7 +423,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
         format_amount(@invoices.sum(:vat_exempt)),
         format_amount(@invoices.sum(:agent_com)),
         "", ""
-      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
+      ], style: [total_label_style, nil, nil, nil, nil, nil, nil, nil, nil, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, total_amount_style, nil, nil]
     end
   end
 
