@@ -1,0 +1,43 @@
+<table class="table">
+  <thead>
+    <th></th>
+    <th>Agent</th>
+    <th>Encoded (MIS)</th>
+    <th>Encoded (COOP)</th>
+    <th>Underwriting</th>
+    <th>SI</th>
+    <th>CR</th>
+    <th>Commission</th>
+  </thead>
+  <tbody>
+    <% agents.each do |agent| %>
+      <tr>
+        <td><%= agent.id %></td>
+        <td><%= agent.get_fullname&.upcase %></td>
+        <td><%= GroupRemit.agent_mis_encoded(agent).count %></td>
+        <td><%= GroupRemit.agent_coop_encoded(agent).count %></td>
+        <td><%= GroupRemit.agent_mis_encoded_with_process_coverage(agent).count %></td>
+        <td>
+          <%= link_to Treasury::CashierEntry.by_agent(agent.id, 0).count, sales_invoices_agent_path(agent) %> <br>
+          <small><%= to_curr(Treasury::CashierEntry.by_agent(agent.id, 0).sum(:amount)) %></small>
+        </td>
+        <td>
+          <%= link_to PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)).count, collection_receipts_agent_path(agent) %> <br>
+          <small><%= to_curr(PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)).sum(:amount)) %></small>
+        </td>
+        <td><small><%= to_curr(PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)).sum("invoices.agent_com")) %></small></td>
+      </tr>
+      
+      <%# Render modal for each agent %>
+      <%#= render "process_coverages/partials/agent_si", 
+                 agent: agent, 
+                 invoices: Treasury::CashierEntry.by_agent(agent.id, 0),
+                 modal_id: "agent_si_#{agent.id}" %>
+
+      <%#= render "process_coverages/partials/agent_cr", 
+                 agent: agent, 
+                 receipts: PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)),
+                 modal_id: "agent_cr_#{agent.id}" %>
+    <% end %>
+  </tbody>
+</table>

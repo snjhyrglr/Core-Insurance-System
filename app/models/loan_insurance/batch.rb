@@ -41,8 +41,10 @@ class LoanInsurance::Batch < Batch
     ctr = 0
     batches.each do |batch|
       # prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
-      if batch.send(:find_loan_rate, agreement).is_a?(LoanInsurance::Rate)
-        batch.rate = batch.send(:find_loan_rate, agreement)
+      if batch.send(:find_loan_rate, agreement, batch).is_a?(LoanInsurance::Rate)
+        if batch.rate.nil?
+          batch.rate = batch.send(:find_loan_rate, agreement)
+        end
       else
         rem = batch.send(:find_loan_rate, agreement).to_s
           batch.pending! if ["for_review", "pending"].include?(batch.insurance_status)
@@ -922,25 +924,29 @@ class LoanInsurance::Batch < Batch
     self.date_mature = expiry_date if not self.date_mature.present?
   end
 
-  def find_loan_rate(agreement)
+  def find_loan_rate(agreement, batch=nil)
     # self.rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age).where("? BETWEEN min_amount AND max_amount", loan_amount).first
-    date_checker = Date.parse("0001-01-01")
-    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ? AND active = ?", age, age, true)
-
-    if age_loan_rate.empty?
-      if coop_member.member.birth_date == date_checker
-        self.system_premium = 0 #to accept blank birth_dates for MIS entries
-        return 0
-      else
-        return :no_rate_for_age
-      end
+    if batch.present? && batch.rate.present?
+      return batch.rate
     else
-      self.rate = age_loan_rate.where("? BETWEEN min_amount AND max_amount", loan_amount).first
-
-      if self.rate.nil?
-        return :no_rate_for_amount
+      date_checker = Date.parse("0001-01-01")
+      age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ? AND active = ?", age, age, true)
+  
+      if age_loan_rate.empty?
+        if coop_member.member.birth_date == date_checker
+          self.system_premium = 0 #to accept blank birth_dates for MIS entries
+          return 0
+        else
+          return :no_rate_for_age
+        end
       else
-        return self.rate
+        self.rate = age_loan_rate.where("? BETWEEN min_amount AND max_amount", loan_amount).first
+  
+        if self.rate.nil?
+          return :no_rate_for_amount
+        else
+          return self.rate
+        end
       end
     end
   end

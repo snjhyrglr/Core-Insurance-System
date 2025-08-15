@@ -16,6 +16,13 @@ class GroupRemit < ApplicationRecord
     filterable_attributes [:searchable_or_no, :name, :coop_name]
   end
 
+  scope :agent_mis_encoded, -> (agent) { includes(:agreement, :process_coverage).where(agreement: {agent: agent}, mis_entry: true).where.not(process_coverage: { status: :migrated}) }
+  scope :agent_mis_encoded_with_process_coverage, -> (agent) { 
+  includes(:agreement, :process_coverage)
+    .where(agreement: {agent: agent}, mis_entry: true)
+    .where.not(process_coverage: { id: nil, status: :migrated })
+  }
+  scope :agent_coop_encoded, -> (agent) { includes(:agreement, :process_coverage).where(agreement: {agent: agent}, mis_entry: false).where.not(process_coverage: { status: :migrated}) }
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
   scope :batch_remits, -> { where(:type => "BatchRemit")}
   scope :loan_remits, -> { where(:type => "LoanInsurance::GroupRemit")}

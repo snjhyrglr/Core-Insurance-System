@@ -1,13 +1,17 @@
-<%= content_tag :h3, "Marketing Agents", class: "text-primary" %>
+<%= content_tag :h3, "#{current_user.userable.branch.territory.name.upcase} Marketing Agents", class: "text-primary" %>
 
 <div class="table-responsive">
   <table class="<%= table_sm_hoverable %>">
     <thead class="table-dark">
       <tr>
         <th>ID</th>
-        <th>Last Name</th>
-        <th>First Name</th>
-        <th>Middle Name</th>
+        <th>Full Name</th>
+        <th>MIS (Encoded)</th>
+        <th>COOP (Encoded)</th>
+        <th>Underwriting</th>
+        <th>Sales Invoice</th>
+        <th>Collection Receipt</th>
+        <th>Commission</th>
         <th></th>
       </tr>
     </thead>
@@ -16,9 +20,21 @@
       <% @agents.each do |agent| %>
         <tr>
           <td><%= agent.id %></td>
-          <td><%= agent.last_name.upcase %></td>
-          <td><%= agent.first_name.upcase %></td>
-          <td><%= agent.middle_name&.upcase %></td>
+          <td><%= agent %></td>        
+          <td><%= link_to GroupRemit.agent_mis_encoded(agent).count, "#" %></td>
+          <td><%= link_to GroupRemit.agent_coop_encoded(agent).count, "#" %></td>  
+          <td><%= GroupRemit.agent_mis_encoded_with_process_coverage(agent).count %></td>
+          <td>
+            <%= link_to Treasury::CashierEntry.by_agent(agent.id, 0).count, sales_invoices_agent_path(agent) %> <br>
+            <small><%= to_curr(Treasury::CashierEntry.by_agent(agent.id, 0).sum(:amount)) %></small>
+          </td>
+          <td>
+            <%= link_to PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)).count, collection_receipts_agent_path(agent) %> <br>
+            <small><%= to_curr(PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)).sum(:amount)) %></small>
+          </td>
+          <td>
+            <%= to_curr(PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(agent.id, 0)).sum("invoices.agent_com")) %>
+          </td>
           <td class="text-center"><%= link_to 'View', agent, class: small_btn('outline-primary') %>
             <%= link_to 'Edit', edit_agent_path(agent), class: "btn btn-outline-primary btn-sm", data: { turbo_frame: "remote_modal" } %>
           </td>

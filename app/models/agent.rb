@@ -31,6 +31,10 @@ class Agent < ApplicationRecord
     "#{first_name} #{last_name}".upcase
   end
 
+  def self.territory_agents(current_user)
+    where(id: Target.where(territory: current_user.userable.branch.territory).distinct.pluck(:agent_id))
+  end
+
   private
 
   def uppercase_fields

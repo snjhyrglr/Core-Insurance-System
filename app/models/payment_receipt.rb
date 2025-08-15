@@ -60,6 +60,7 @@ class PaymentReceipt < ApplicationRecord
   scope :by_status, -> (status = nil) { where(status: status) if status.present? }
   scope :by_branch, -> (branch = nil) { where(branch: branch) if branch.present? }
   scope :by_territory, -> (current_user) { where(branch: current_user.userable.branch.territory.branches.pluck(:id)) }
+  scope :by_agent, -> (invoices) { joins(:invoices).where(invoices: { id: invoices.pluck(:id)}) }
 
   def self.last_or_series(branch)
     receipts = by_branch(branch)

@@ -303,6 +303,8 @@ Rails.application.routes.draw do
   resources :agents do
     member do
       get :agent_reg_details  # This adds /agents/:id/lookup
+      get :sales_invoices
+      get :collection_receipts
     end
 
     resources :cooperatives, only: [:index, :show], controller: 'agents/cooperatives' do

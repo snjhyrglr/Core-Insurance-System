@@ -1,12 +1,18 @@
 class AgentsController < ApplicationController
-  before_action :set_agent, only: %i[ show edit update destroy ]
+  before_action :set_agent, only: %i[ show edit update destroy sales_invoices collection_receipts ]
   before_action :authenticate_user!, only: %i[ index show edit update destroy ]
   skip_before_action :authenticate_user!, only: [:show]
 
 
   # GET /agents or /agents.json
   def index
-    @agents = Agent.order(:last_name)
+    if current_user.life_ops_head? || current_user.senior_officer?
+      @agents = Agent.territory_agents(current_user).order(:last_name) 
+
+      @group_remits_mis = GroupRemit.agent_mis_encoded(agent)
+    else
+      @agents = Agent.where().order(:last_name)
+    end
   end
 
   # GET /agents/1 or /agents/1.json
@@ -25,6 +31,14 @@ class AgentsController < ApplicationController
 
      @agent = Agent.find(params[:id])
     # render json: @agent
+  end
+
+  def sales_invoices
+    @invoices = Treasury::CashierEntry.by_agent(@agent.id, 0)
+  end
+
+  def collection_receipts
+    @receipts = PaymentReceipt.by_agent(Treasury::CashierEntry.by_agent(@agent.id, 0))
   end
 
   def agent_reg_details

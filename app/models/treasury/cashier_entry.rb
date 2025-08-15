@@ -166,10 +166,10 @@ class Treasury::CashierEntry < ApplicationRecord
   }
 
 
-  scope :by_agent, -> (agent_id) {
-    return if agent_id.nil? || agent_id.empty?
-
-    where(agent: Agent.find(agent_id))
+  scope :by_agent, -> (agent_id, category_id) {
+    return if agent_id.nil? #|| agent_id.empty?
+    start_date = Date.new(2025, 7, 1)
+    where(agent: Agent.find(agent_id), product_category: category_id, or_date: start_date..Date.today.end_of_month)
   }
 
 
@@ -287,6 +287,14 @@ class Treasury::CashierEntry < ApplicationRecord
     end
   end
 
+  def remittance_name
+    if remittance?
+      entriable.name
+    else
+      'None'
+    end
+  end
+
   def show_agent
     agreement.try(:agent) || entriable.try(:payable).try(:agreement).try(:agent) || agent || 'None'
   end
@@ -368,6 +376,10 @@ class Treasury::CashierEntry < ApplicationRecord
 
   def remittance?
     (self.entriable_type == 'Remittance' || self.entriable_type == 'LoanInsurance::GroupRemit' || self.plan.present?) && !self.nonlife?
+  end
+
+  def manual?
+    !(self.entriable_type == 'LoanInsurance::GroupRemit' || self.entriable_type == 'Remittance')
   end
 
   private
