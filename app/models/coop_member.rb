@@ -131,7 +131,7 @@ class CoopMember < ApplicationRecord
   def self.find_or_create_coop_member(cooperative, coop_branch, member, old_mem_code, creator, coop_members)
     key = "#{cooperative.id}_#{member.id}"
     return coop_members[key] if coop_members[key]
-  
+
     coop_member = find_or_create_by!(
       cooperative: cooperative,
       member: member
@@ -141,7 +141,7 @@ class CoopMember < ApplicationRecord
       cm.creator_type = "User"
       cm.import_type = :migrate
     end
-    
+
     coop_members[key] = coop_member
   end
 end

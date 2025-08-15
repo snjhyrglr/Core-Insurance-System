@@ -9,8 +9,11 @@ class GroupRemit < ApplicationRecord
 
   meilisearch index_uid: 'agent_group_remits' do
     attribute :name, :searchable_or_no, :status
-    searchable_attributes [:name, :searchable_or_no]
-    filterable_attributes [:searchable_or_no, :name]
+    attribute :coop_name do
+      self.agreement.cooperative.name
+    end
+    searchable_attributes [:name, :searchable_or_no, :coop_name]
+    filterable_attributes [:searchable_or_no, :name, :coop_name]
   end
 
   scope :untransmitted, -> { where.not(id: TransmittalOr.with_ors_already) }
@@ -394,23 +397,23 @@ class GroupRemit < ApplicationRecord
           end
 
           return batches_scope.sum do |batch|
-            if batch.adjusted_prem.to_f > 0
-              batch.adjusted_prem.to_f
-            elsif batch.system_premium.to_f > 0
-              batch.system_premium.to_f
+            if batch.adjusted_prem.to_d > 0
+              batch.adjusted_prem.to_d
+            elsif batch.system_premium.to_d > 0
+              batch.system_premium.to_d
             else
-              batch.premium.to_f
+              batch.premium.to_d
             end
           end
         end
       else
         return loan_batches.sum do |batch|
-          if batch.adjusted_prem.to_f > 0
-            batch.adjusted_prem.to_f
-          elsif batch.system_premium.to_f > 0
-            batch.system_premium.to_f
+          if batch.adjusted_prem.to_d > 0
+            batch.adjusted_prem.to_d
+          elsif batch.system_premium.to_d > 0
+            batch.system_premium.to_d
           else
-            batch.premium.to_f
+            batch.premium.to_d
           end
         end
       end
@@ -547,7 +550,7 @@ class GroupRemit < ApplicationRecord
         .map do |batch|
 
           if type == "LoanInsurance::GroupRemit"
-            value = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+            value = batch.under_payment? && batch.group_remit.is_old_process? ? batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) : batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
           else
             value = batch.coop_sf_amount.to_d
           end
@@ -884,26 +887,28 @@ class GroupRemit < ApplicationRecord
   end
 
   def total_unused_prem(type)
-    unused_prem = if agreement.plan.acronym == "LPPI"
-      case type
-      when "all"
-        batches.sum(:unused)
-      when "psheet"
-        batches.where(insurance_status: [:approved, :pending]).sum(:unused)
-      when "approved"
-        batches.where(insurance_status: :approved).sum(:unused)
-      when "denied"
-        batches.where(insurance_status: :denied).sum(:unused)
-      when "pending"
-        batches.where(insurance_status: :pending).sum(:unused)
-      when "over"
-        batches.where(payment_category: :over_payment).sum(:unused)
-      when "under"
-        batches.where(payment_category: :under_payment).sum(:unused)
-      end
-    else
-      0
-    end
+    return 0 unless agreement.plan.acronym == "LPPI"
+
+    filtered_batches = case type
+                          when "all"
+                            batches
+                          when "psheet"
+                            batches.where(insurance_status: [:approved, :pending])
+                          when "approved"
+                            batches.where(insurance_status: :approved)
+                          when "denied"
+                            batches.where(insurance_status: :denied)
+                          when "pending"
+                            batches.where(insurance_status: :pending)
+                          when "reconsidered"
+                            batches.where(insurance_status: :reconsidered)
+                          when "over"
+                            batches.where(payment_category: :over_payment)
+                          when "under"
+                            batches.where(payment_category: :under_payment)
+                        end
+
+    compute_unused_premium(filtered_batches)
   end
 
   def total_premium_paid(type)
@@ -937,7 +942,7 @@ class GroupRemit < ApplicationRecord
       batches.approved
     end
 
-    filtered_batches = filtered_batches.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) if paid and cashier_entries.present?
+    filtered_batches = filtered_batches.joins(invoice: :payment_receipts).where(payment_receipts: {status: :posted}) if paid
 
     if type == "net"
       filtered_batches.sum(:premium_due) + filtered_batches.sum(:grace_period_prem) - filtered_batches.sum(:coop_sf_amount)
@@ -979,7 +984,7 @@ class GroupRemit < ApplicationRecord
   def total_premium(status = nil)
     if type == "LoanInsurance::GroupRemit"
       scope = batches
-      scope = scope.send(status) if status.present?
+      scope = scope.send(status) if status.present? && status != "psheet"
       prem = 0
 
       scope.each do |batch|
@@ -988,10 +993,9 @@ class GroupRemit < ApplicationRecord
       end
 
     prem
-
   else
       scope = batches
-      scope = scope.send(status) if status.present?
+      scope = scope.send(status) if status.present? && status != "psheet"
       scope.sum(:premium)
     end
   end
@@ -1068,6 +1072,7 @@ end
       coop_sf = 0
       filtered_batches.each do |batch|
         chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+        chosen_coop_sf = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) if batch.under_payment? && batch.group_remit.is_old_process?
         coop_sf += chosen_coop_sf.round(2)
       end
 
@@ -1086,13 +1091,18 @@ end
   # end
 
   # coop_sf
-  coop_sf = 0
-  batches.each do |batch|
-    chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
-    coop_sf += chosen_coop_sf.round(2)
+  if type == "LoanInsurance::GroupRemit"
+    coop_sf = 0
+    batches.each do |batch|
+      chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
+      chosen_coop_sf = batch.send(:calculate_service_fee, batch.rate.coop_sf, batch.system_premium) if batch.under_payment? && batch.group_remit.is_old_process?
+      coop_sf += chosen_coop_sf.round(2)
+    end
+    coop_sf
+  else
+    batches.sum(:coop_sf_amount)
   end
 
-  coop_sf
   # batches.sum(:coop_sf_amount)
 end
 
@@ -1110,52 +1120,46 @@ end
   end
 
   def total_net_premium(type)
-    filtered_batches = case type
-    when "all" then batches
-    when "psheet" then batches.where(insurance_status: [:approved, :pending])
-    when "approved" then batches.where(insurance_status: :approved)
-    when "denied" then batches.where(insurance_status: :denied)
-    when "pending" then batches.where(insurance_status: :pending)
-    when "over" then batches.where(payment_category: :over)
-    when "under" then batches.where(payment_category: :under)
-    when "reconsidered" then batches.where(insurance_status: :reconsidered)
-    end
+    # filtered_batches = case type
+    # when "all" then batches
+    # when "psheet" then batches.where(insurance_status: [:approved, :pending])
+    # when "approved" then batches.where(insurance_status: :approved)
+    # when "denied" then batches.where(insurance_status: :denied)
+    # when "pending" then batches.where(insurance_status: :pending)
+    # when "over" then batches.where(payment_category: :over)
+    # when "under" then batches.where(payment_category: :under)
+    # when "reconsidered" then batches.where(insurance_status: :reconsidered)
+    # end
 
-    if self.type == "LoanInsurance::GroupRemit"
-      prem = 0.0
-      coop_sf = 0.0
-      unused = 0.0
-      initial_unused = 0.0
-      filtered_batches.each do |batch|
-        chosen_prem =
-        if batch.adjusted_prem.to_d > 0
-          batch.adjusted_prem.to_d
-        elsif batch.system_premium.to_d > 0
-          batch.system_premium.to_d
-        else
-          batch.premium.to_d
-        end
-        prem += chosen_prem.round(2)
+    # if self.type == "LoanInsurance::GroupRemit"
+    #   prem = 0.0
+    #   coop_sf = 0.0
+    #   unused = 0.0
+    #   initial_unused = 0.0
 
-        chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf.to_d : batch.coop_sf_amount.to_d
-        coop_sf += chosen_coop_sf.round(2)  # FIXED: use += here
+    #   filtered_batches.each do |batch|
+    #     chosen_prem = if batch.adjusted_prem.to_d > 0
+    #                     batch.adjusted_prem.to_d
+    #                   elsif batch.system_premium.to_d > 0
+    #                     batch.system_premium.to_d
+    #                   else
+    #                     batch.premium.to_d
+    #                   end
 
-        initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
+    #     chosen_coop_sf = batch.adjusted_coop_sf.to_d > 0 ? batch.adjusted_coop_sf : batch.coop_sf_amount
+    #     coop_sf += chosen_coop_sf.to_f.round(2)  # FIXED: use += here
+    #     initial_unused = batch.adjusted_unuse.to_d > 0 ? batch.adjusted_unuse : batch.unused
+    #     final_unuse = (initial_unused.to_d - batch.excess.to_d) < 0 ? 0 : (initial_unused.to_d - batch.excess.to_d)
+    #     chosen_prem = (chosen_prem.to_d - initial_unused.to_d) < 0 ? 0 : chosen_prem
+    #     unused  += final_unuse if chosen_prem > 0
+    #     prem += chosen_prem
+    #   end
 
-        # final_unuse = (initial_unused - batch.excess) < 0 ? 0 : (initial_unused - batch.excess)
-        # unused  += final_unuse
-        unused  += initial_unused
-      end
-
-
-     result = prem - coop_sf - unused
-
-     result
-
-
-    else
-      filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
-    end
+    # result = prem - coop_sf - unused
+    # result
+    # else
+    #   filtered_batches.sum(:premium) - filtered_batches.sum(:coop_sf_amount)
+    # end
     # case type
     # when "all"
     #   batches.select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
@@ -1172,6 +1176,8 @@ end
     # when "under"
     #   batches.where(payment_category: :under).select('SUM(premium_due - coop_sf_amount) as total').first.total || 0
     # end
+
+    self.total_premium(type) - self.total_unused_prem(type) - self.total_coop_comm(type)
   end
 
   def get_filtered_batches(type=nil)
@@ -1215,10 +1221,32 @@ end
     reference_receipt_group_remits.where(reference_receipt_id: ref_receipt_id).destroy_all
   end
 
-
-
-
   private
+
+  def compute_unused_premium(batches)
+    unused_prem = 0
+
+    batches.each do |batch|
+      next if batch.id.nil?
+      chosen_prem = if batch.adjusted_prem.to_d > 0
+                      batch.adjusted_prem.to_d
+                    elsif batch.system_premium.to_d > 0
+                      batch.system_premium.to_d
+                    else
+                      batch.premium.to_d
+                    end
+
+      unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse.to_d : batch.unused.to_d
+        
+      if unused.to_d > chosen_prem.to_d
+        unused_prem += chosen_prem
+      else
+        unused_prem += unused
+      end
+    end
+
+    unused_prem
+  end
 
   def delete_associated_batches
     batches.each do |batch|

@@ -1,0 +1,14 @@
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal-header">
+    <%= content_tag :h5, 'Transfer UA', class: "modal-title text-center", id: "staticBackdropLabel" %>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  </div>
+  <div class="modal-body">
+    <%= simple_form_for @employee do |f| %>
+
+      <%= f.association :branch, collection: Branch.where(id: current_user.userable.branch.territory.branches.pluck(:id)), label: "Select Branch" %>
+
+      <%= f.submit "Transfer Branch", class: "btn btn-primary" %>
+    <% end %>
+  </div>
+<% end %>

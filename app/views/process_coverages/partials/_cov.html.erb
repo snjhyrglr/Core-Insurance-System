@@ -69,9 +69,10 @@
   <% if process_coverage.group_remit.agreement.unusable? %>
     <td class="text-end">
       <% if cov.unused.to_f > 0 %>
-        <%= link_to to_curr(cov.unused), unuse_batch_loan_insurance_batch_path(cov, unused_id: cov.unused_loan_id), class: "text-dark mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
+        <% unuse = cov.adjusted_unuse.present? && cov.adjusted_unuse > 0 ? cov.adjusted_unuse : cov.unused %>
+        <%= link_to to_curr(unuse), unuse_batch_loan_insurance_batch_path(cov, unused_id: cov.unused_loan_id), class: "text-dark mb-1", data: { turbo_frame: "modal-xl", turbo: true } %>
       <% else %>
-        <%= to_curr(cov.unused) %>
+        <%= to_curr(cov.unused < 0 ? 0 :cov.unused) %>
       <% end %>
     </td>
     <td class="text-end">
@@ -135,7 +136,9 @@
           <% unless cov.voucher_requests.present? %>
             <%= link_to "Terminate (fully paid)", req_payment_form_loan_insurance_batch_path(cov), class: "dropdown-item", data: { turbo_frame: "reg_form_modal" }, data: {turbo_frame: "reg_form_modal_xl"} %>
           <% end %>          
-
+          <% if cov.adjusted_coverages.where(status: :approved).present? && process_coverage.for_process? %>
+            <%= link_to "Remove Subrate", remove_subrate_loan_insurance_batch_path(cov), class: "dropdown-item", onclick: "return confirm('Are you sure?')", data: { turbo_method: :post } %>
+          <% end %>
           <%# end %>
           <%# if cov.under_payment? %>
           <%#= link_to "Adjust U/P", update_batch_prem_process_coverage_path(process_coverage, premium: 1, batch: cov), data: { turbo_method: :post }, onclick: "return confirm('Are you sure?')", class: "dropdown-item" %>

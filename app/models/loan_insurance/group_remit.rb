@@ -72,13 +72,9 @@ class LoanInsurance::GroupRemit < GroupRemit
 
   def get_unused_premiums(current_user = nil, status: nil)
     batches = status.present? ? self.batches.where(insurance_status: status) : self.batches
+    batches = batches.approved.where(invoice_id: nil) if current_user.present? && current_user.is_treasurer?
 
-    if current_user.present? && current_user.is_treasurer?
-      # batches.approved.where(invoice_id: nil).sum(:unused) - batches.approved.where(invoice_id: nil).sum(:excess)
-      batches.approved.where(invoice_id: nil).sum(:unused)
-    else
-      batches.sum(:unused)
-    end
+    compute_unused_premium(batches)
   end
 
   def unused_premium_without_ors

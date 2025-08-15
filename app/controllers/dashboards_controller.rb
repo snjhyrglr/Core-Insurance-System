@@ -380,16 +380,21 @@ class DashboardsController < ApplicationController
     @untransmitted_invoices = GroupRemit.mis_entries(current_user.id).untransmitted
     @lppi_encoded = LoanInsurance::Batch.get_lppi_batches_count(current_user.id)
     @gyrt_encoded = Batch.get_gyrt_encoded(current_user.id)
-
+    @returned_to_mis = GroupRemit.includes(process_coverage: :process_remarks).where(process_remarks: { status: :returned_to_mis }).where(status: :pending).where(process_coverage: { branch: current_user.userable.branch.territory.branches })
+    @returned = @returned_to_mis
     # @corrected = LoanInsurance::Batch.corrected_batches
     # @for_correction = LoanInsurance::Batch.get_for_corrected_batches(@corrected)
     @corrected2 = GroupRemit.remittance_with_corrected_lppi
     @for_correction2 = GroupRemit.remittance_with_for_correction_lppi
 
     @lppi_corrections = LoanInsurance::Batch.joins(:batch_remarks).where(creator_id: current_user, batch_remarks: { status: 7 })
-
     if params[:search].present?
-      @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
+      if params[:type] == "returned_to_mis"
+        @returned_to_mis =  @returned_to_mis.pagy_search(params[:search])
+        @pagy_returned, @returned = pagy_meilisearch(@returned_to_mis, limit: 10)
+      else
+        @for_correction2 = @for_correction2.where('group_remits.official_receipt LIKE :q OR group_remits.name LIKE :q OR cooperatives.name LIKE :q', q: "%#{params[:search]}%")
+      end
     end
 
     respond_to do |format|

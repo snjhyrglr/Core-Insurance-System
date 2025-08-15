@@ -188,7 +188,7 @@
           </div>
           <div class="col-4">
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_premium("approved")) %></div>
-            <div class="text-end"><%= @process_coverage.group_remit.type == "LoanInsurance::GroupRemit" ? psheet_currency(@process_coverage.group_remit.get_unused_premiums(status: :approved)) : 0 %></div>
+            <div class="text-end"><%= @process_coverage.group_remit.type == "LoanInsurance::GroupRemit" ? psheet_currency(@process_coverage.group_remit.total_unused_prem('approved')) : 0 %></div>
             <div class="text-end"><%= psheet_currency(@process_coverage.group_remit.total_coop_comm("psheet")) %></div>
           </div>
         </div>
@@ -197,7 +197,7 @@
             <div class="fw-bold fst-italic">Net Premium</div>
           </div>
           <div class="col-4">
-            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_net_premium("psheet")) %></div>
+            <div class="text-end fw-bold fst-italic"><%= psheet_currency(@process_coverage.group_remit.total_net_premium("approved")) %></div>
           </div>
         </div>
         <!-- <div class="row">

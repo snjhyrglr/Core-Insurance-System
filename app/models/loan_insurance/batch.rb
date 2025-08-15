@@ -61,6 +61,13 @@ class LoanInsurance::Batch < Batch
       end
 
       # prem = batch.group_remit.is_old_process? ? batch.premium : batch.system_premium
+      batch.premium_due = batch.premium.to_f - batch.unused.to_f
+
+      if batch.premium_due < 0
+        batch.excess = batch.premium_due.abs
+        batch.premium_due = 0
+      end
+
       prem = if batch.group_remit.is_old_process?
                batch.premium
              elsif batch.adjusted_premium_due > 0
@@ -68,7 +75,6 @@ class LoanInsurance::Batch < Batch
              else
                batch.premium_due
              end
-
       if Cooperative::NET_UNUSED.include?(batch.group_remit.cooperative.id)
         prem = batch.premium_due
       end
@@ -93,10 +99,24 @@ class LoanInsurance::Batch < Batch
     return ctr
   end
 
-  def self.total_premium
+  # Implemented self.total_premium in Batch class *#
+  # def self.total_premium
+  #   prem = 0
+  #   paid_coverages.each do |batch|
+  #     prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+  #   end
+
+  #   prem
+  # end
+
+  def self.total_premium(status = nil)
+    scope = all
+    scope = scope.where(status: status) if status.present?
     prem = 0
-    paid_coverages.each do |batch|
-      prem += batch.adjusted_premium_due > 0 ? batch.adjusted_premium_due : batch.premium
+
+    scope.each do |batch|
+      chosen_prem = batch.adjusted_prem.to_d > 0 ? batch.adjusted_prem.to_d : batch.system_premium.to_d
+      prem += chosen_prem.round(2)
     end
 
     prem
@@ -514,6 +534,12 @@ class LoanInsurance::Batch < Batch
       self.premium_due = 0
     end
 
+    # if adjusted prem is present and not 0, use it, otherwise use the original premium
+    prem = self.adjusted_prem.present? && self.adjusted_prem != 0 ? self.adjusted_prem : self.premium
+    if self.adjusted_unuse.present? && self.adjusted_unuse > prem
+      self.excess = (self.adjusted_unuse - prem).abs
+    end
+
     # if agreement.with_markup == true
     #   self.coop_sf_amount = calculate_service_fee((loan_rate.coop_sf + loan_rate.markup_sf.to_s.to_d), premium_due)
     # else
@@ -590,6 +616,7 @@ class LoanInsurance::Batch < Batch
           # else
           #   self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms)
         end
+
         self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem
       end
 
@@ -626,6 +653,7 @@ class LoanInsurance::Batch < Batch
 
         # self.premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) # use encoded premium by MIS if present
         # self.system_premium = self.premium
+
         if agreement.grace_period?
           self.grace_period_prem = (loan_amount / 1000) * ((rate.annual_rate / 12) / 2)
           # self.system_premium = ((loan_amount / 1000) * ((rate.annual_rate / 12) * terms)) + ((rate.annual_rate / 12) / 2)
@@ -639,7 +667,8 @@ class LoanInsurance::Batch < Batch
           rider_prem = 0
         end
 
-        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem + rider_prem
+        self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + self.grace_period_prem.to_d + rider_prem
+
         # self.system_premium = (loan_amount / 1000) * ((rate.annual_rate / 12) * terms) + rider_prem
         self.premium = self.system_premium
       else
@@ -681,7 +710,7 @@ class LoanInsurance::Batch < Batch
     previous_batch.update(status: :terminated, terminate_date: effectivity_date)
     unused_term = Batch.compute_terms(previous_batch.expiry_date, effectivity_date)
     coop_id = previous_batch.group_remit.cooperative.id
-
+    # binding.pry if previous_batch.last_name == 'VILLARAZA'
     if Cooperative::NET_UNUSED.include?(coop_id)
       if previous_batch.present?
         previous_batch.coop_sf_amount = self.rate.present? ? previous_batch.premium * (self.rate.coop_sf / 100) : 0
@@ -697,6 +726,8 @@ class LoanInsurance::Batch < Batch
       else
         self.system_unused = (((prev_prem) / previous_batch.terms ) * unused_term)
       end
+
+      self.unused = self.system_unused
     else
       if previous_batch.rate.present?
         self.unused = (previous_batch.loan_amount / 1000) * (previous_batch.rate.monthly_rate * unused_term)
@@ -758,8 +789,8 @@ class LoanInsurance::Batch < Batch
   end
 
   def get_under_over_payment
-    if adjusted_premium_due > 0
-       system_premium - adjusted_premium_due
+    if adjusted_premium_due.to_f > 0
+       system_premium - adjusted_premium_due.to_f
     else
       system_premium - premium
     end
@@ -846,7 +877,7 @@ class LoanInsurance::Batch < Batch
   end
 
   def lppi_coop_sf
-    adjusted_coop_sf > 0 ? adjusted_coop_sf : coop_sf_amount
+    adjusted_coop_sf.to_f > 0 ? adjusted_coop_sf.to_f : coop_sf_amount
     # if adjusted_coop_sf > 0 && adjusted_coverages.where(status: :approved).count >= 1
     #   adjusted_coop_sf
     # else
@@ -856,12 +887,13 @@ class LoanInsurance::Batch < Batch
 
   def lppi_net_prem
     batch_prem = group_remit.is_old_process? ? premium : system_premium
-    prem = adjusted_prem.to_d > 0 ? adjusted_prem.to_d : batch_prem.to_d
-    coop_sf = adjusted_coop_sf > 0 ? adjusted_coop_sf.to_d : coop_sf_amount.to_d
+    prem = adjusted_prem.to_d > 0 ? adjusted_prem : batch_prem
+    coop_sf = adjusted_coop_sf.to_d > 0 ? adjusted_coop_sf : coop_sf_amount.to_f
 
-    unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse.to_d : self.unused.to_d
-    unuse = (unuse - excess) < 0 ? 0 : (unuse - excess)
-    prem - coop_sf - unuse
+    unuse = adjusted_unuse.to_d > 0 ? adjusted_unuse : self.unused.to_f
+    # unuse = (unuse.to_d - excess.to_d) < 0 ? 0 : (unuse.to_d - excess.to_d)
+    net = prem - coop_sf - unuse
+    net < 0 ? 0 : net
   end
 
 
@@ -893,7 +925,7 @@ class LoanInsurance::Batch < Batch
   def find_loan_rate(agreement)
     # self.rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age).where("? BETWEEN min_amount AND max_amount", loan_amount).first
     date_checker = Date.parse("0001-01-01")
-    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ?", age, age)
+    age_loan_rate = agreement.loan_rates.where("min_age <= ? AND max_age >= ? AND active = ?", age, age, true)
 
     if age_loan_rate.empty?
       if coop_member.member.birth_date == date_checker

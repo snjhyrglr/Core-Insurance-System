@@ -12,7 +12,7 @@ class LoanInsuranceBatchPresenter
     if @current_user&.is_coop_user? && !@current_user&.userable&.admin?
       to_curr(@batches).sum(:system_premium)
     else
-      to_curr(@batches.compute_gross_premium)
+      to_curr(@batches.total_premium)
     end
   end
 
@@ -33,22 +33,35 @@ class LoanInsuranceBatchPresenter
   end
 
   def total_net_premium
-    if @current_user&.is_coop_user? && !@current_user&.userable&.admin?
-      coop = @current_user.userable.cooperative
+    # if @current_user&.is_coop_user? && !@current_user&.userable&.admin?
+    #   coop = @current_user.userable.cooperative
 
-      if coop.consolidated_remittance
-        gross = @batches.sum(:system_premium)
-        denied = @batches.get_denied_principal_premiums
-        coop_sf = @batches.compute_coop_commission
-        net = gross - denied - coop_sf
-        to_curr(net)
-      else
-        to_curr(@batches.compute_net_premium)
-      end
+    #   if coop.consolidated_remittance
+    #     gross = @batches.sum(:system_premium)
+    #     denied = @batches.get_denied_principal_premiums
+    #     coop_sf = @batches.compute_coop_commission
+    #     net = gross - denied - coop_sf
 
-    else
-      to_curr(@batches.compute_net_premium)
-    end
+    #     to_curr(net)
+    #   else
+    #     to_curr(@batches.compute_net_premium)
+    #   end
+
+    # else
+    #   to_curr(@batches.compute_net_premium)
+    # end
+
+    gross = if @current_user&.is_coop_user? && !@current_user&.userable&.admin?
+              @batches.sum(:system_premium)
+            else
+              @batches.total_premium
+            end
+
+    unused = @batches.get_unused_premiums(@current_user)
+    coop_sf = @batches.compute_coop_commission
+
+    net = gross.round(2) - unused.round(2) - coop_sf.round(2)
+    to_curr(net)
   end
 
   #* Single Batch *#
@@ -104,7 +117,7 @@ class LoanInsuranceBatchPresenter
     to_curr(@batches.adjusted_coop_sf)
   end
 
-  def adjusted_unused
+  def adjusted_unuse
     to_curr(@batches.adjusted_unuse)
   end
 

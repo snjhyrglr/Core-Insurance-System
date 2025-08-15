@@ -1,10 +1,17 @@
 class LoanInsurance::RatesController < ApplicationController
-  before_action :set_rate, only: %i[ show edit update destroy ]
+  before_action :set_rate, only: %i[ show edit update destroy change_status ]
 
   # GET /loan_insurance/rates
   def index
     @rates = LoanInsurance::Rate.all
     @grouped_rates = @rates.group_by(&:agreement)
+  end
+
+  def change_status
+    @agreement = @rate.agreement
+    @rate.update(active: params[:status], editor_id: current_user.id)
+
+    redirect_to @agreement, notice: "Rate status was successfully updated."
   end
 
   # GET /loan_insurance/rates/1
