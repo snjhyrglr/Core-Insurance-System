@@ -316,7 +316,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
             '-',
             invoice.branch&.branch_code || 'N/A',
             invoice.employee || 'N/A'
-          ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+          ], style: [alt_styles[:data], alt_styles[:data],alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
         end
       end
     end
@@ -385,7 +385,7 @@ wb.add_worksheet(name: "Receivables Report") do |sheet|
           format_amount(invoice.agent_com),
           invoice.branch&.branch_code || 'N/A',
           invoice.employee || 'N/A'
-        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
+        ], style: [alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:date], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:data], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:currency], alt_styles[:data], alt_styles[:data]]
       end
     end
   end
