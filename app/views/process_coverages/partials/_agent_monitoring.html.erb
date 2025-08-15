@@ -13,7 +13,7 @@
     <% agents.each do |agent| %>
       <tr>
         <td><%= agent.id %></td>
-        <td><%= agent.get_fullname&.upcase %></td>
+        <td><%= agent.get_fullname%></td>
         <td><%= GroupRemit.agent_mis_encoded(agent).count %></td>
         <td><%= GroupRemit.agent_coop_encoded(agent).count %></td>
         <td><%= GroupRemit.agent_mis_encoded_with_process_coverage(agent).count %></td>
