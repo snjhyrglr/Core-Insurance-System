@@ -10,6 +10,17 @@ class Accounting::Check < Accounting::Voucher
     where(status: :posted, claimable: false, audit: :approved)
   }
 
+  scope :disbursements, -> {
+    #* EXCLUSION LOGIC:
+    #* - No debit cash
+    cash_in_bank_ids = Treasury::Account.where("LOWER(name) LIKE ?", "%cash in bank%").select(:id)
+
+    joins(:general_ledgers)
+      .where(general_ledgers: { ledger_type: :debit })
+      .where.not(general_ledgers: { accountable_type: [nil, ""] })
+      .where.not(general_ledgers: { accountable_id: cash_in_bank_ids})
+  }
+
   def self.disbursement_book_pdf(employee_id, date_from, date_to, type)
     Reports::BooksPdfJob.perform_async(employee_id, date_from, date_to, type)
   end

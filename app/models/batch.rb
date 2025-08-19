@@ -260,10 +260,10 @@ class Batch < ApplicationRecord
 
       unused = batch.adjusted_unuse.present? && batch.adjusted_unuse > 0 ? batch.adjusted_unuse : batch.unused
 
-      if unused > chosen_prem
-        unused_prem += chosen_prem
+      if unused.to_d > chosen_prem
+        unused_prem += chosen_prem.to_d
       else
-        unused_prem += unused
+        unused_prem += unused.to_d
       end
     end
 
