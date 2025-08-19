@@ -81,7 +81,7 @@
                   Other Options
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                  <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) && process_coverage.group_remit.under_review? %>
+                  <% if ["for_process", "pending", "reassess"].include?(process_coverage.status) && [process_coverage.group_remit.under_review?, process_coverage.group_remit.with_substandard_members?].include?(true) %>
                     <%= link_to "RETURN TO MIS", 
                         mis_return_group_remit_path(process_coverage.group_remit), 
                         class: "dropdown-item", 

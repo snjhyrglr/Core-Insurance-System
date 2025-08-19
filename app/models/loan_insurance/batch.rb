@@ -283,7 +283,7 @@ class LoanInsurance::Batch < Batch
 
   #* Instance Methods *#
 
-  def process_batch(encoded_premium = nil, current_user = nil, encoded_unused = nil)
+  def process_batch(encoded_premium = nil, current_user = nil, encoded_unused = nil, for_import=nil)
     return :no_dates if effectivity_date.nil? || expiry_date.nil?
 
     agreement = group_remit.agreement

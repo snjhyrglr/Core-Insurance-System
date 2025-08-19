@@ -91,6 +91,7 @@ Rails.application.routes.draw do
   resources :transmittals do
     get :remove_or, on: :member
     get :report, on: :collection
+    get :reindex, on: :collection
   end
 
   resources :special_arrangements
