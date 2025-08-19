@@ -75,11 +75,11 @@ class CoopMember < ApplicationRecord
 
   def active_loans(group_remit, loan_type = nil)
     unused_ids = group_remit.batches.pluck(:unused_loan_id).compact
-
     active_loans = self.loan_batches.joins(:group_remit)
                         .where(group_remit: { status: :paid })
                         .where(insurance_status: [:approved, :with_discrepancy, :reconsidered])
-                        .where.not(status: [:expired, :terminated])
+                        # .where.not(status: [:expired, :terminated])
+                        .where.not(status: :terminated)
                         .where.not(group_remit: group_remit)
                         .where.not(id: unused_ids)
 

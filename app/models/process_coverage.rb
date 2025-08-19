@@ -448,11 +448,11 @@ class ProcessCoverage < ApplicationRecord
   end
 
   def get_or_date
-    # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_date
+    # self.group_remit.payments.first.nil? ? "-" : self.group_remit.payments.first.entries.first.or_date\
     if group_remit&.cashier_entries&.present?
       approved_payments = self.group_remit&.cashier_entries&.posted
       approved_payments&.first&.nil? ? "-" : approved_payments&.first&.or_date
-      group_remit.mis_entry? ? group_remit.or_date : approved_payments&.first&.or_date
+      group_remit.mis_entry? ? (group_remit.or_date.nil? ? approved_payments&.first&.or_date : "-") : approved_payments&.first&.or_date
     else
       if group_remit&.mis_entry?
         if group_remit&.cashier_entries&.present?
@@ -875,7 +875,11 @@ class ProcessCoverage < ApplicationRecord
     if current_user.analyst?
       ["for_process", "pending", "reassess"].include?(status) && processor == current_user.userable
     elsif current_user.head? || current_user.branch_head? || current_user.life_ops_head?
-      (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable || (for_vp_approval? && group_remit.total_premium("approved") <= current_user.get_und_authority_level)
+      if processor == current_user.userable
+        return true
+      else
+        (for_head_approval? && (current_user.head? || current_user.branch_head? || current_user.life_ops_head?)) || processor == current_user.userable || (for_vp_approval? && group_remit.total_premium("approved") <= current_user.get_und_authority_level)
+      end
     elsif current_user.senior_officer?
       (for_head_approval? || for_vp_approval?) && current_user.senior_officer?
     end

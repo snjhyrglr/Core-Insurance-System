@@ -6,6 +6,7 @@ export default class extends Controller {
 
   connect() {
     this.calculateMonths();
+    console.log('connected to date difference controller')
   }
 
   calculateMonths() {
@@ -17,8 +18,14 @@ export default class extends Controller {
       let end = new Date(endDate);
       
       // Use the improved computeTerms method
-      const months = this.computeTerms(end, start);
-      this.termsTarget.value = months;
+      // const months = this.computeTerms(end, start);
+      const diffInTime = end - start;
+      const diffInDays = diffInTime / (1000 * 60 * 60 * 24);
+
+      const months = diffInDays / (365/12);
+      console.log(months)
+      // const months = this.computeTerms(end, start);
+      this.termsTarget.value = Math.round(months);
     } 
   }
 

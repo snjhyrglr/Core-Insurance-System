@@ -111,6 +111,8 @@ class Batch < ApplicationRecord
       months += 1 if leftover_days >= 15
     end
     months
+
+    months = ((expiry_date - effectivity_date) / (365/12)).round
   end
 
 

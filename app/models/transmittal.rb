@@ -17,9 +17,45 @@ class Transmittal < ApplicationRecord
   enum transmittal_type: { mis: 0, und: 1 }
 
   meilisearch do
-    attribute :transmittal_ors do
-      self.transmittal_ors&.collect(&:receipt_number)
+    attribute :code
+
+    attribute :ar_no do
+      # Eager load the associations to avoid N+1 queries
+      transmittal_ors_with_receipts = self.transmittal_ors.includes(
+        transmittable: { reference_receipt_group_remits: :reference_receipt }
+      )
+      
+      transmittal_ors_with_receipts.flat_map do |transmittal_or|
+        if transmittal_or.transmittable&.respond_to?(:reference_receipts)
+          transmittal_or.transmittable.reference_receipts.pluck(:ref_no)
+        else
+          []
+        end
+      end.compact
     end
+
+    attribute :transmittal_ors do
+      # self.transmittal_ors&.collect(&:receipt_number)
+      self.transmittal_ors.map { |o| o.receipt_number }
+    end
+
+    attribute :reference_no do
+      self.transmittal_ors.map { |o| o.transmittable&.name if ["Remittance","LoanInsurance::GroupRemit"].include?(o.transmittable_type) }  
+    end
+
+    # Add filterable attributes
+    attribute :user_id do
+      self.user_id
+    end
+
+    attribute :transmittal_type do
+      self.transmittal_type
+    end
+
+    # Configure searchable attributes
+    searchable_attributes [:code, :ar_no, :transmittal_ors, :reference_no]
+
+    filterable_attributes [:user_id, :transmittal_type]
   end
 
   def save_items(items=nil, group_remit_ids=nil)
@@ -76,5 +112,18 @@ class Transmittal < ApplicationRecord
 
   def self.ransackable_associations(auth_object = nil)
     ["transmittal_ors", "transmittables"]
+  end
+
+  # Debug method to test reference receipt access
+  def debug_reference_receipts
+    self.transmittal_ors.map do |transmittal_or|
+      {
+        transmittable_type: transmittal_or.transmittable_type,
+        transmittable_id: transmittal_or.transmittable_id,
+        has_reference_receipts: transmittal_or.transmittable&.respond_to?(:reference_receipts),
+        reference_receipt_count: transmittal_or.transmittable&.reference_receipts&.count || 0,
+        ref_nos: transmittal_or.transmittable&.reference_receipts&.pluck(:ref_no) || []
+      }
+    end
   end
 end
