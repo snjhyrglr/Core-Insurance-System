@@ -295,7 +295,7 @@ class LoanInsurance::Batch < Batch
     #                       .where(coop_member_id: coop_member.id)
     #                       .order(effectivity: :desc)
     #                       .first
-
+    
     previous_coverage = self.coop_member
                             .loan_batches
                             .approved
