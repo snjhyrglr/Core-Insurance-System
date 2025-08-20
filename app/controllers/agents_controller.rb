@@ -9,7 +9,7 @@ class AgentsController < ApplicationController
     if current_user.life_ops_head? || current_user.senior_officer?
       @agents = Agent.territory_agents(current_user).order(:last_name) 
 
-      @group_remits_mis = GroupRemit.agent_mis_encoded(agent)
+      @group_remits_mis = GroupRemit.agent_mis_encoded(@agents)
     else
       @agents = Agent.where().order(:last_name)
     end
