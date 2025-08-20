@@ -24,15 +24,19 @@ class TransmittalsController < ApplicationController
     else
       @transmittals = Transmittal.all
     end
-
     if params[:q].present?
+      if current_user.is_mis?
+        @transmittals = Transmittal.pagy_search(params[:q], filter: "transmittal_type = 0")
+      elsif current_user.is_und?
+        @transmittals = Transmittal.pagy_search(params[:q], filter: "transmittal_type = 1")
+      else
+        @transmittals = Transmittal.all
+      end
       if params[:e].present?
         @transmittals = Transmittal.pagy_search(params[:q], filter: "user_id = #{params[:e]}")
       else
         @transmittals = Transmittal.pagy_search(params[:q])
       end
-    else
-      @transmittals = Transmittal.all
     end
     # Added receipt_number to transmittal_ors to be able to search by OR number using ransack gem
     # if params[:search].present?
